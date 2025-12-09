@@ -2,6 +2,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fic_tracker/components/single_select_button.dart';
 import 'package:fic_tracker/models/refresh_required.dart';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fic_tracker/models/fic.dart';
@@ -16,6 +17,13 @@ class FicListScreen extends HookWidget {
   Widget build(BuildContext context) {
     // useAutomaticKeepAlive();
     final searchQuery = useState<String>('');
+    final debouncedSearchQuery = useState<String>('');
+    useEffect(() {
+      final timer = Timer(const Duration(milliseconds: 500), () {
+        debouncedSearchQuery.value = searchQuery.value;
+      });
+      return timer.cancel;
+    }, [searchQuery.value]);
     final readStatusFilter = useState<String>('all');
     final sortBy = useState<FicSortBy>(FicSortBy.added);
     final sortOrder = useState<bool>(false);
@@ -99,15 +107,13 @@ class FicListScreen extends HookWidget {
       () {
         List<Fic> fics = loadedFics.value;
 
+        final lowercasedQuery = debouncedSearchQuery.value.toLowerCase();
+
         List<Fic> filteredFics = fics.where((fic) {
           final matchesSearch =
-              searchQuery.value.isEmpty ||
-              fic.title.toLowerCase().contains(
-                searchQuery.value.toLowerCase(),
-              ) ||
-              fic.author.toLowerCase().contains(
-                searchQuery.value.toLowerCase(),
-              );
+              debouncedSearchQuery.value.isEmpty ||
+              fic.title.toLowerCase().contains(lowercasedQuery) ||
+              fic.author.toLowerCase().contains(lowercasedQuery);
 
           final matchesReadStatus =
               readStatusFilter.value == 'all' ||
@@ -149,7 +155,7 @@ class FicListScreen extends HookWidget {
       },
       [
         loadedFics.value,
-        searchQuery.value,
+        debouncedSearchQuery.value,
         readStatusFilter.value,
         sortBy.value,
         sortOrder.value,
@@ -167,7 +173,7 @@ class FicListScreen extends HookWidget {
       [
         sortBy.value,
         sortOrder.value,
-        searchQuery.value,
+        debouncedSearchQuery.value,
         readStatusFilter.value,
         refreshTrigger.value,
         _resetAndFetchFics,
