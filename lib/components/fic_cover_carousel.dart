@@ -13,7 +13,7 @@ class FicCoverCarousel extends HookWidget {
   @override
   Widget build(BuildContext context) {
     if (fics.isEmpty) {
-      return const SizedBox.shrink(); // Don't show carousel if no fics
+      return nil;
     }
 
     return SizedBox.fromSize(

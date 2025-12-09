@@ -67,14 +67,13 @@ class DashboardScreen extends HookWidget {
       body: RefreshIndicator(
         onRefresh: refreshData,
         child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
           controller: scrollController,
           slivers: [
             SliverAppBar(
               automaticallyImplyLeading: false,
               expandedHeight: kToolbarHeight * 2 + 8,
               pinned: true,
-              floating: true,
+              floating: false,
               backgroundColor: context.primaryColor,
               foregroundColor: context.onPrimary,
               flexibleSpace: FlexibleSpaceBar(
@@ -85,6 +84,7 @@ class DashboardScreen extends HookWidget {
               ),
             ),
             SliverPersistentHeader(
+              pinned: true,
               delegate: _SliverAppBarDelegate(
                 minHeight: kToolbarHeight,
                 maxHeight: kToolbarHeight,
@@ -99,74 +99,68 @@ class DashboardScreen extends HookWidget {
                 },
               ),
             ),
-            SliverFillRemaining(
-              child: Builder(
-                builder: (context) {
-                  if (allFicsCountFuture.connectionState ==
-                      ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  } else if (allFicsCountFuture.data?.count == 0) {
-                    return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.auto_stories_outlined,
-                            size: 120,
-                            color: context.primaryColor.withAlpha(127),
-                          ),
-                          const SizedBox(height: 24),
-                          Text(
-                            "It's quiet in here...",
-                            style: context.headlineSmall,
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Add your first fic to start tracking your reading habits.',
-                            style: context.bodyLarge,
-                            textAlign: TextAlign.center,
-                          ).paddingSymmetric(horizontal: 24),
-                        ],
-                      ),
-                    );
-                  } else {
-                    return RefreshIndicator(
-                      onRefresh: refreshData,
-                      child: ListView(
-                        shrinkWrap: true,
-                        primary: false,
-                        children: [
-                          FicCarouselSection(
-                            refreshTrigger: refreshTrigger.value,
-                          ),
-                          LastFicFinishedCard(
-                            refreshTrigger: refreshTrigger.value,
-                          ),
-                          WordsReadStat(
-                            ficsQuery: ficsQuery,
-                            refreshTrigger: refreshTrigger.value,
-                          ),
-                          Row(
-                            mainAxisSize: MainAxisSize.max,
-                            children: [
-                              FicsReadStat(
-                                ficsQuery: ficsQuery,
-                                refreshTrigger: refreshTrigger.value,
-                              ).expanded(),
-                              AuthorsReadStat(
-                                ficsQuery: ficsQuery,
-                                refreshTrigger: refreshTrigger.value,
-                              ).expanded(),
-                            ],
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                },
-              ),
-            ),
+
+            allFicsCountFuture.connectionState == ConnectionState.waiting
+                ? SliverFillRemaining(
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                : allFicsCountFuture.data?.count == 0
+                ? SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: .max,
+                      children: [
+                        Icon(
+                          Icons.auto_stories_outlined,
+                          size: 120,
+                          color: context.primaryColor.withAlpha(127),
+                        ),
+                        const SizedBox(height: 24),
+                        Text(
+                          "It's quiet in here...",
+                          style: context.headlineSmall,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Add your first fic to start tracking your reading habits.',
+                          style: context.bodyLarge,
+                          textAlign: TextAlign.center,
+                        ).paddingSymmetric(horizontal: 24),
+                      ],
+                    ),
+                  )
+                : SliverToBoxAdapter(
+                    child: Column(
+                      mainAxisSize: .min,
+                      children: [
+                        FicCarouselSection(
+                          refreshTrigger: refreshTrigger.value,
+                        ),
+                        LastFicFinishedCard(
+                          refreshTrigger: refreshTrigger.value,
+                        ),
+                        WordsReadStat(
+                          ficsQuery: ficsQuery,
+                          refreshTrigger: refreshTrigger.value,
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.max,
+                          children: [
+                            FicsReadStat(
+                              ficsQuery: ficsQuery,
+                              refreshTrigger: refreshTrigger.value,
+                            ).expanded(),
+                            AuthorsReadStat(
+                              ficsQuery: ficsQuery,
+                              refreshTrigger: refreshTrigger.value,
+                            ).expanded(),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
           ],
         ),
       ),

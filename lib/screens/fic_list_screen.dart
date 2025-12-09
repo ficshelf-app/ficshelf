@@ -267,7 +267,6 @@ class FicListScreen extends HookWidget {
               ],
               backgroundColor: context.primaryColor,
               foregroundColor: context.onPrimary,
-              floating: true,
               pinned: true,
               expandedHeight: kToolbarHeight * 2 + 16,
               flexibleSpace: FlexibleSpaceBar(
@@ -279,6 +278,7 @@ class FicListScreen extends HookWidget {
               ),
             ),
             SliverPersistentHeader(
+              pinned: true,
               delegate: _SliverAppBarDelegate(
                 minHeight: kToolbarHeight * 2 + 8,
                 maxHeight: kToolbarHeight * 2 + 8,
@@ -289,7 +289,6 @@ class FicListScreen extends HookWidget {
                 onReadStatusFilterChanged: (value) =>
                     readStatusFilter.value = value,
               ),
-              pinned: true,
             ),
             if (filteredSortedFics.isEmpty &&
                 !isLoadingMore.value &&

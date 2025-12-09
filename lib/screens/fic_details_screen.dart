@@ -269,9 +269,7 @@ class FicDetailsScreen extends HookWidget {
                           );
 
                           refreshTrigger.value++;
-                          GoRouter.of(
-                            context,
-                          ).pop(); // Go back to the previous screen
+                          GoRouter.of(context).pop();
                         } catch (e) {
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -282,8 +280,8 @@ class FicDetailsScreen extends HookWidget {
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.red,
-                      foregroundColor: Colors.white, // White text
-                      minimumSize: const Size.fromHeight(50), // Full width
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size.fromHeight(50),
                     ),
                     icon: const Icon(Icons.delete_forever),
                     label: const Text('Delete Fic'),
