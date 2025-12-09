@@ -1,4 +1,6 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:fic_tracker/components/date_form_field.dart';
+import 'package:fic_tracker/components/fic_cover_image.dart';
 import 'package:fic_tracker/models/fic_doc.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -45,7 +47,7 @@ class FicDetailsScreen extends HookWidget {
                 IconButton(
                   icon: const Icon(Icons.edit_outlined), // Edit icon
                   onPressed: () async {
-                    await context.push(
+                    await GoRouter.of(context).push(
                       '/edit_fic_details', // Assuming this is the route for EditFicDetailsScreen
                       extra: {'ficToEdit': fic.value, 'ficIdToEdit': ficId},
                     );
@@ -61,58 +63,16 @@ class FicDetailsScreen extends HookWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Center(
-                    child: Card(
-                      elevation: 5,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Container(
-                        width: 200,
-                        height: 300,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Colors.blueGrey.shade700,
-                              Colors.blueGrey.shade900,
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              fic.value!.title,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              maxLines: 5,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              'by ${fic.value!.author}',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Colors.white.withOpacity(0.8),
-                                fontSize: 16,
-                                fontStyle: FontStyle.italic,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
+                    child: FicCoverImage(
+                      title: fic.value!.title,
+                      author: fic.value!.author,
+                      width: 200,
+                      height: 300,
+                      titleFontSize: 16,
+                      authorFontSize: 12,
                     ),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   Center(
                     child: SegmentedButton<String>(
                       selected: {readStatus.value!},
@@ -144,7 +104,7 @@ class FicDetailsScreen extends HookWidget {
                     ),
                   ),
                   if (readStatus.value == 'finished') ...[
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     DateFormField(
                       label: "Finished On",
                       onDateSelected: (updated) {
@@ -153,16 +113,17 @@ class FicDetailsScreen extends HookWidget {
                             .collection('fics')
                             .doc(ficId)
                             .update({'finished': finishedDate.value});
+                            
+                        _refreshFicDetails();
                       },
                     ),
                   ],
-
                   const SizedBox(height: 24.0),
                   Card(
                     margin: EdgeInsets.zero,
                     elevation: 2,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0),
@@ -171,29 +132,25 @@ class FicDetailsScreen extends HookWidget {
                         children: [
                           Text(
                             "Details",
-                            style: Theme.of(context).textTheme.titleLarge
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
+                            style: context.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: context.primary,
+                            ),
                           ),
                           Column(
                             children: [
                               ListTile(
                                 leading: const Icon(Icons.title),
-                                contentPadding: EdgeInsets.zero,
                                 title: const Text('Title'),
                                 subtitle: Text(fic.value!.title),
                               ),
                               ListTile(
                                 leading: const Icon(Icons.person),
-                                contentPadding: EdgeInsets.zero,
                                 title: const Text('Author'),
                                 subtitle: Text(fic.value!.author),
                               ),
                               ListTile(
                                 leading: const Icon(Icons.text_fields),
-                                contentPadding: EdgeInsets.zero,
                                 title: const Text('Words'),
                                 subtitle: Text(
                                   NumberFormat.decimalPattern().format(
@@ -203,7 +160,6 @@ class FicDetailsScreen extends HookWidget {
                               ),
                               ListTile(
                                 leading: const Icon(Icons.list_alt),
-                                contentPadding: EdgeInsets.zero,
                                 title: const Text('Chapters'),
                                 subtitle: Text(
                                   fic.value!.chapters?.toString() ?? 'N/A',
@@ -211,7 +167,6 @@ class FicDetailsScreen extends HookWidget {
                               ),
                               ListTile(
                                 leading: const Icon(Icons.link),
-                                contentPadding: EdgeInsets.zero,
                                 title: const Text('Source'),
                                 subtitle: Text(fic.value!.source),
                                 onTap: () async {
@@ -232,13 +187,11 @@ class FicDetailsScreen extends HookWidget {
                               ),
                               ListTile(
                                 leading: const Icon(Icons.info_outline),
-                                contentPadding: EdgeInsets.zero,
                                 title: const Text('Status'),
                                 subtitle: Text(fic.value!.status),
                               ),
                               ListTile(
                                 leading: const Icon(Icons.calendar_today),
-                                contentPadding: EdgeInsets.zero,
                                 title: const Text('Created'),
                                 subtitle: Text(
                                   fic.value!.created != null
@@ -250,7 +203,6 @@ class FicDetailsScreen extends HookWidget {
                               ),
                               ListTile(
                                 leading: const Icon(Icons.update),
-                                contentPadding: EdgeInsets.zero,
                                 title: const Text('Updated'),
                                 subtitle: Text(
                                   fic.value!.updated != null
@@ -310,7 +262,9 @@ class FicDetailsScreen extends HookWidget {
                               content: Text('Fic deleted successfully!'),
                             ),
                           );
-                          context.pop(); // Go back to the previous screen
+                          GoRouter.of(
+                            context,
+                          ).pop(); // Go back to the previous screen
                         } catch (e) {
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(

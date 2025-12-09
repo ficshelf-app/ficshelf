@@ -1,5 +1,9 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:fic_tracker/components/fic_cover_image.dart';
 import 'package:fic_tracker/models/fic_doc.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 class FicDetailCard extends StatelessWidget {
   final String title;
@@ -16,48 +20,46 @@ class FicDetailCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      elevation: 2,
+      child: InkWell(
+        onTap: () {
+          GoRouterHelper(context).push('/fic/${doc!.id}');
+        },
+        child: Row(
+          crossAxisAlignment: .center,
           children: [
-            Row(
+            Icon(icon, size: 40, color: context.primary),
+            const SizedBox(width: 20),
+            Column(
+              crossAxisAlignment: .start,
+              mainAxisAlignment: .center,
               children: [
-                Icon(icon, size: 24.0, color: Theme.of(context).primaryColor),
-                const SizedBox(width: 8.0),
-                Text(title, style: Theme.of(context).textTheme.headlineSmall),
+                Text(title, style: context.bodyMedium),
+                Text(
+                  doc!.title,
+                  style: context.titleLarge!.copyWith(fontWeight: .bold),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text('by ${doc!.author}', style: context.titleMedium),
+                const SizedBox(height: 8.0),
+                Text(
+                  '${NumberFormat.decimalPattern().format(doc!.words)} words',
+                  style: context.bodyMedium,
+                ),
               ],
             ),
-            const Divider(),
-            doc == null
-                ? Text(
-                    'No fic found.',
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        doc!.title,
-                        style: Theme.of(context).textTheme.titleLarge,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4.0),
-                      Text(
-                        'by ${doc!.author}',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 4.0),
-                      Text(
-                        '${doc!.words} words',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    ],
-                  ),
+            const Spacer(),
+            FicCoverImage(
+              title: doc!.title,
+              author: doc!.author,
+              height: 100,
+              width: 70,
+              titleFontSize: 8,
+              authorFontSize: 6,
+            ),
           ],
         ),
-      ),
+      ).paddingSymmetric(horizontal: 16.0, vertical: 24.0),
     );
   }
 }

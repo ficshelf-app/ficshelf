@@ -1,7 +1,9 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
 
-class StatCard extends StatelessWidget {
+class StatCard extends HookWidget {
   final String title;
   final String value;
   final IconData icon;
@@ -16,24 +18,24 @@ class StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      elevation: 4,
+      elevation: 2,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 16.0),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: .center,
           children: [
-            Icon(icon, size: 40, color: Theme.of(context).colorScheme.primary),
+            Icon(icon, size: 40, color: context.primary),
             const SizedBox(width: 20),
             Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: .start,
+              mainAxisAlignment: .center,
               children: [
-                Text(title, style: Theme.of(context).textTheme.bodyMedium),
+                Text(title, style: context.bodyMedium),
                 Text(
                   NumberFormat.decimalPattern().format(
                     int.tryParse(value) ?? 0,
                   ),
-                  style: Theme.of(context).textTheme.titleLarge,
+                  style: context.titleLarge,
                 ),
               ],
             ),

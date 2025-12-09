@@ -51,7 +51,7 @@ class LoginScreen extends HookWidget {
                 'lastLogIn': loginTime,
                 'status': 'active', // Ensure status is active upon login
               });
-          
+
           if (!context.mounted) return;
           // Login Success
           ScaffoldMessenger.of(

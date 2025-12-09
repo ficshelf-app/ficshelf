@@ -17,6 +17,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.13.0"
+  awesome_extensions:
+    dependency: "direct main"
+    description:
+      name: awesome_extensions
+      sha256: "41eecb104e84df80f7f51d01cefb4c4046dc5ca40c2f4379745a472140e79fad"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.26"
   boolean_selector:
     dependency: transitive
     description:

@@ -22,9 +22,8 @@ class FicCoverImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 3,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(5),
-      ),
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       child: Container(
         width: width,
         height: height,
@@ -57,7 +56,7 @@ class FicCoverImage extends StatelessWidget {
                 'by $author',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withAlpha((0.8 * 255).round()),
                   fontSize: authorFontSize,
                   fontStyle: FontStyle.italic,
                 ),

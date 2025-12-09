@@ -13,13 +13,14 @@ class ClearableTextFormField extends HookWidget {
   final bool readOnly;
   final VoidCallback? onTap;
   final int? maxLines;
-  final bool enabled; // New parameter
+  final bool enabled;
+  final Color? backgroundColor;
 
   const ClearableTextFormField({
     super.key,
     required this.controller,
     required this.labelText,
-    this.helperText, // Changed to helperText
+    this.helperText,
     this.required = false,
     this.validator,
     this.keyboardType,
@@ -27,7 +28,8 @@ class ClearableTextFormField extends HookWidget {
     this.readOnly = false,
     this.onTap,
     this.maxLines = 1,
-    this.enabled = true, // Default to true
+    this.enabled = true,
+    this.backgroundColor,
   });
 
   @override
@@ -46,6 +48,8 @@ class ClearableTextFormField extends HookWidget {
     return TextFormField(
       controller: controller,
       decoration: InputDecoration(
+        filled: backgroundColor != null,
+        fillColor: backgroundColor,
         label: required
             ? RichText(
                 text: TextSpan(

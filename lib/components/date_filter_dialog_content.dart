@@ -1,8 +1,10 @@
 import 'dart:math';
 
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:fic_tracker/components/clearable_text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:intl/intl.dart';
 
 class DateFilterDialogContent extends HookWidget {
   final DateTime? initialStartDate;
@@ -27,7 +29,7 @@ class DateFilterDialogContent extends HookWidget {
     useEffect(() {
       if (dialogStartDate.value != null && dialogEndDate.value != null) {
         dateRangeController.text =
-            '${dialogStartDate.value!.toLocal().toString().split(' ')[0]} - ${dialogEndDate.value!.toLocal().toString().split(' ')[0]}';
+            '${DateFormat("MM/dd/yyyy").format(dialogStartDate.value!)} - ${DateFormat("MM/dd/yyyy").format(dialogEndDate.value!)}';
       } else {
         dateRangeController.text = 'All Time';
       }
@@ -43,39 +45,37 @@ class DateFilterDialogContent extends HookWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AbsorbPointer(
-              absorbing: false,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 8.0),
-                child: ClearableTextFormField(
-                  controller: dateRangeController,
-                  labelText: 'Date Range',
-                  helperText: 'Select date range',
-                  readOnly: true,
-                  enabled: dialogPreset.value == "custom",
-                  onTap: () async {
-                    final pickedRange = await showDateRangePicker(
-                      context: context,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime.now().add(const Duration(days: 365)),
-                      initialDateRange:
-                          dialogStartDate.value != null &&
-                              dialogEndDate.value != null
-                          ? DateTimeRange(
-                              start: dialogStartDate.value!,
-                              end: dialogEndDate.value!,
-                            )
-                          : null,
-                      helpText: 'Select Date Range',
-                      saveText: 'Apply',
-                      cancelText: 'Cancel',
-                    );
-                    if (pickedRange != null) {
-                      dialogStartDate.value = pickedRange.start;
-                      dialogEndDate.value = pickedRange.end;
-                    }
-                  },
-                ),
+            Padding(
+              padding: const EdgeInsets.only(top: 8.0),
+              child: ClearableTextFormField(
+                controller: dateRangeController,
+                backgroundColor: context.surfaceContainer,
+                labelText: 'Date Range',
+                helperText: 'Select date range',
+                readOnly: true,
+                enabled: dialogPreset.value == "custom",
+                onTap: () async {
+                  final pickedRange = await showDateRangePicker(
+                    context: context,
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime.now().add(const Duration(days: 365)),
+                    initialDateRange:
+                        dialogStartDate.value != null &&
+                            dialogEndDate.value != null
+                        ? DateTimeRange(
+                            start: dialogStartDate.value!,
+                            end: dialogEndDate.value!,
+                          )
+                        : null,
+                    helpText: 'Select Date Range',
+                    saveText: 'Apply',
+                    cancelText: 'Cancel',
+                  );
+                  if (pickedRange != null) {
+                    dialogStartDate.value = pickedRange.start;
+                    dialogEndDate.value = pickedRange.end;
+                  }
+                },
               ),
             ),
             Wrap(
@@ -142,7 +142,7 @@ class DateFilterDialogContent extends HookWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('CANCEL'),
+          child: const Text('Cancel'),
         ),
         FilledButton(
           onPressed: () {
@@ -152,7 +152,7 @@ class DateFilterDialogContent extends HookWidget {
               'allTimeSelected': false,
             });
           },
-          child: const Text('APPLY'),
+          child: const Text('Apply'),
         ),
       ],
     );

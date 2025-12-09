@@ -47,8 +47,8 @@ class AddFicModalContent extends HookWidget {
       actions: <Widget>[
         TextButton(
           onPressed: () {
-            Navigator.of(context).pop();
-            context.push('/fic-details');
+            context.pop();
+            context.push('/add_fic');
           },
           child: const Text('Enter Manually'),
         ),
@@ -56,8 +56,8 @@ class AddFicModalContent extends HookWidget {
           onPressed: () {
             final url = urlController.text;
             if (url.isNotEmpty) {
-              Navigator.of(context).pop();
-              context.push('/fic-details?url=$url');
+              context.pop();
+              context.push('/add_fic?url=$url');
             }
           },
           child: const Text('Add'), // Changed text

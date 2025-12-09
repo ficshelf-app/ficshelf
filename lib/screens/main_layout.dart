@@ -23,7 +23,7 @@ class MainLayout extends HookWidget {
     }
 
     return Scaffold(
-      body: widgetOptions.elementAt(selectedIndex.value),
+      body: IndexedStack(index: selectedIndex.value, children: widgetOptions),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           showDialog(

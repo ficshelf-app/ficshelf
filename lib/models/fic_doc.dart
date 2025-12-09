@@ -5,7 +5,6 @@ class FicDoc {
   final String addedBy;
   final String title;
   final String author;
-  final String? authorUrl;
   final int? chapters;
   final DateTime? created;
   final String source;
@@ -22,7 +21,6 @@ class FicDoc {
     required this.addedBy,
     required this.title,
     required this.author,
-    required this.authorUrl,
     required this.chapters,
     required this.created,
     required this.source,
@@ -46,7 +44,6 @@ class FicDoc {
     addedBy: json["addedBy"],
     title: json["title"],
     author: json["author"],
-    authorUrl: json["authorUrl"],
     chapters: json["chapters"],
     created: parseDateOrTimestamp(json["created"]),
     source: json["source"],
@@ -64,7 +61,6 @@ class FicDoc {
     "addedBy": addedBy,
     "title": title,
     "author": author,
-    "authorUrl": authorUrl,
     "chapters": chapters,
     "created": created?.toIso8601String(),
     "source": source,
