@@ -1,11 +1,12 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fic_tracker/components/single_select_button.dart';
+import 'package:fic_tracker/models/refresh_required.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:fic_tracker/models/fic_doc.dart';
+import 'package:fic_tracker/models/fic.dart';
 import 'package:fic_tracker/components/fic_list_item.dart';
 
-// Enum for sorting options
 enum FicSortBy { title, author, words, added, updated, finished }
 
 class FicListScreen extends HookWidget {
@@ -13,18 +14,18 @@ class FicListScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    useAutomaticKeepAlive();
+    // useAutomaticKeepAlive();
     final searchQuery = useState<String>('');
     final readStatusFilter = useState<String>('all');
     final sortBy = useState<FicSortBy>(FicSortBy.added);
     final sortOrder = useState<bool>(false);
 
-    final loadedFics = useState<List<FicDoc>>([]);
+    final loadedFics = useState<List<Fic>>([]);
     final lastDocument = useState<DocumentSnapshot?>(null);
     final hasMore = useState<bool>(true);
     final isLoadingMore = useState<bool>(false);
 
-    final refreshTrigger = useState<int>(0);
+    final refreshTrigger = useRefreshTrigger();
 
     final _fetchFics = useCallback(
       (DocumentSnapshot? startAfterDoc) async {
@@ -34,7 +35,6 @@ class FicListScreen extends HookWidget {
 
         Query query = FirebaseFirestore.instance.collection('fics');
 
-        // Apply sorting to the query for consistent pagination
         switch (sortBy.value) {
           case FicSortBy.title:
             query = query.orderBy('title', descending: sortOrder.value);
@@ -60,9 +60,7 @@ class FicListScreen extends HookWidget {
           query = query.startAfterDocument(startAfterDoc);
         }
 
-        final querySnapshot = await query
-            .limit(20)
-            .get(); // Fetch 20 documents at a time
+        final querySnapshot = await query.limit(20).get();
 
         if (querySnapshot.docs.isEmpty) {
           hasMore.value = false;
@@ -70,7 +68,7 @@ class FicListScreen extends HookWidget {
           final newFics = querySnapshot.docs
               .map(
                 (doc) =>
-                    FicDoc.fromJson(doc.id, doc.data() as Map<String, dynamic>),
+                    Fic.fromJson(doc.id, doc.data() as Map<String, dynamic>),
               )
               .toList();
           loadedFics.value = [...loadedFics.value, ...newFics];
@@ -89,22 +87,19 @@ class FicListScreen extends HookWidget {
       ],
     );
 
-    // Callback to reset state and re-fetch fics from the beginning
     final _resetAndFetchFics = useCallback(() async {
       loadedFics.value = [];
       lastDocument.value = null;
       hasMore.value = true;
-      isLoadingMore.value = false; // Reset loading state
-      await _fetchFics(null); // Await the fetch operation
+      isLoadingMore.value = false;
+      await _fetchFics(null);
     }, [_fetchFics, loadedFics, lastDocument, hasMore, isLoadingMore]);
 
-    // Apply search, filter, and sort logic
     final filteredSortedFics = useMemoized(
       () {
-        List<FicDoc> fics = loadedFics.value;
+        List<Fic> fics = loadedFics.value;
 
-        // Apply search filter
-        List<FicDoc> filteredFics = fics.where((fic) {
+        List<Fic> filteredFics = fics.where((fic) {
           final matchesSearch =
               searchQuery.value.isEmpty ||
               fic.title.toLowerCase().contains(
@@ -121,7 +116,6 @@ class FicListScreen extends HookWidget {
           return matchesSearch && matchesReadStatus;
         }).toList();
 
-        // Apply client-side sorting for search/filter results
         filteredFics.sort((a, b) {
           int compareResult = 0;
           switch (sortBy.value) {
@@ -165,7 +159,6 @@ class FicListScreen extends HookWidget {
     final searchController = useTextEditingController(text: searchQuery.value);
     final scrollController = useScrollController();
 
-    // Effect to trigger initial fetch and re-fetch on filter/sort/refresh changes
     useEffect(
       () {
         _resetAndFetchFics();
@@ -302,7 +295,30 @@ class FicListScreen extends HookWidget {
                 !isLoadingMore.value &&
                 !hasMore.value)
               SliverFillRemaining(
-                child: const Center(child: Text('No fics found.')),
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.bookmark_add_outlined,
+                        size: 120,
+                        color: context.primaryColor.withAlpha(128),
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        "Your library awaits!",
+                        style: context.headlineSmall,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'No fics in your list yet. Start by adding your favorite stories!',
+                        style: context.bodyLarge,
+                        textAlign: TextAlign.center,
+                      ).paddingSymmetric(horizontal: 24),
+                    ],
+                  ),
+                ),
               )
             else if (filteredSortedFics.isEmpty && isLoadingMore.value)
               SliverFillRemaining(child: nil)
@@ -389,29 +405,27 @@ class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
                 borderSide: .none,
               ),
               filled: true,
-              fillColor: context.surfaceContainerHighest,
+              fillColor: context.surface,
             ),
             onChanged: onSearchQueryChanged,
           ),
-          SegmentedButton(
-            selected: {readStatusFilter},
+          SingleSelectButton(
+            selected: readStatusFilter,
             showSelectedIcon: false,
-            onSelectionChanged: (Set<String> newSelection) {
-              onReadStatusFilterChanged(newSelection.first);
+            options: {
+              "all": "All",
+              "unread": "Unread",
+              "reading": "Reading",
+              "finished": "Finished",
             },
             style: SegmentedButton.styleFrom(
               shape: RoundedRectangleBorder(borderRadius: .circular(8)),
               backgroundColor: context.surface,
               visualDensity: .standard,
             ),
-            segments: const [
-              ButtonSegment(value: 'all', label: Text('All')),
-              ButtonSegment(value: 'unread', label: Text('Unread')),
-              ButtonSegment(value: 'in-progress', label: Text('Reading')),
-              ButtonSegment(value: 'finished', label: Text('Finished')),
-            ],
-            emptySelectionAllowed: false,
-            multiSelectionEnabled: false,
+            onChanged: (newSelection) {
+              onReadStatusFilterChanged(newSelection!);
+            },
           ),
         ],
       ).paddingHorizontal(8),
@@ -421,6 +435,8 @@ class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(_SliverAppBarDelegate oldDelegate) {
     return maxHeight != oldDelegate.maxHeight ||
-        minHeight != oldDelegate.minHeight;
+        minHeight != oldDelegate.minHeight ||
+        searchQuery != oldDelegate.searchQuery ||
+        readStatusFilter != oldDelegate.readStatusFilter;
   }
 }

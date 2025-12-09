@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:fic_tracker/screens/main_layout.dart';
 import 'package:fic_tracker/screens/auth/login_screen.dart';
 import 'package:fic_tracker/screens/fic_details_screen.dart';
-import 'package:fic_tracker/models/fic_doc.dart'; // Import FicDoc
+import 'package:fic_tracker/models/fic.dart'; // Import FicDoc
 
 final router = GoRouter(
   redirect: (BuildContext context, GoRouterState state) {
@@ -48,7 +48,7 @@ final router = GoRouter(
       path: '/edit_fic_details',
       builder: (context, state) {
         final args = state.extra as Map<String, dynamic>;
-        final ficToEdit = args['ficToEdit'] as FicDoc;
+        final ficToEdit = args['ficToEdit'] as Fic;
         final ficIdToEdit = args['ficIdToEdit'] as String;
         return EditFicDetailsScreen(
           ficToEdit: ficToEdit,

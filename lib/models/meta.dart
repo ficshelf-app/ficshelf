@@ -6,6 +6,7 @@ class Meta {
   final String? description;
   final String source;
   final String? status;
+  final List<String> tags;
   final String title;
   final DateTime? updated;
   final int words;
@@ -18,6 +19,7 @@ class Meta {
     this.description,
     required this.source,
     this.status,
+    required this.tags,
     required this.title,
     this.updated,
     required this.words,
@@ -31,6 +33,19 @@ class Meta {
     description: json["description"],
     source: json["source"],
     status: json["status"],
+    tags: [
+      // FFN
+      ...r'\[(\w+,\w+\)]'
+          .allMatches(json["rawExtendedMeta"]?["characters"]?.toString() ?? "")
+          .map((match) => match[1])
+          .where((value) => value != null)
+          .cast<String>()
+          .map((pair) => pair.replaceAll(", ", "/")),
+      // AO3
+      ...(json["rawExtendedMeta"]?["category"] ?? []),
+      ...(json["rawExtendedMeta"]?["freeform"] ?? []),
+      ...(json["rawExtendedMeta"]?["relationship"] ?? []),
+    ],
     title: json["title"],
     updated: DateTime.parse(json["updated"]),
     words: json["words"],
@@ -44,6 +59,7 @@ class Meta {
     "description": description,
     "source": source,
     "status": status,
+    "tags": tags,
     "title": title,
     "updated": updated?.toIso8601String(),
     "words": words,

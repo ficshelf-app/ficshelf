@@ -1,12 +1,12 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:fic_tracker/components/fic_cover_image.dart';
-import 'package:fic_tracker/models/fic_doc.dart';
+import 'package:fic_tracker/models/fic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 
 class FicCoverCarousel extends HookWidget {
-  final List<FicDoc> fics;
+  final List<Fic> fics;
 
   const FicCoverCarousel({super.key, required this.fics});
 

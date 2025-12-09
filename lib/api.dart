@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
-import 'package:fic_tracker/models/fic.dart';
+import 'package:fic_tracker/models/meta.dart';
 
 class FicHub {
   static Dio dio = Dio();
 
-  static Future<Fic> fetchFicMetadata(Uri uri) async {
+  static Future<Meta> fetchFicMetadata(Uri uri) async {
     var response = await dio.get(
       "https://cors-anywhere.com/https://fichub.net/api/v0/epub",
       queryParameters: {"q": uri.toString()},
@@ -16,6 +16,6 @@ class FicHub {
       ),
     );
 
-    return Fic.fromJson(response.data);
+    return Meta.fromJson(response.data["meta"]);
   }
 }

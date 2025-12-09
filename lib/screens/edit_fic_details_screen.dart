@@ -2,16 +2,19 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fic_tracker/api.dart';
 import 'package:fic_tracker/components/clearable_text_form_field.dart';
 import 'package:fic_tracker/components/date_form_field.dart';
+import 'package:fic_tracker/components/single_select_button.dart';
+import 'package:fic_tracker/components/tag_list_form_field.dart';
+import 'package:fic_tracker/models/fic.dart';
+import 'package:fic_tracker/models/refresh_required.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
-import 'package:fic_tracker/models/fic_doc.dart'; // Import the Fic model
 
 class EditFicDetailsScreen extends HookWidget {
   final String? url;
-  final FicDoc? ficToEdit;
+  final Fic? ficToEdit;
   final String? ficIdToEdit;
 
   const EditFicDetailsScreen({
@@ -37,12 +40,13 @@ class EditFicDetailsScreen extends HookWidget {
     final createdDate = useState<DateTime?>(null);
     final updatedDate = useState<DateTime?>(null);
     final finishedDate = useState<DateTime?>(DateTime.now());
-    final isCompleted = useState(false);
+    final status = useState<String?>(null);
     final selectedReadState = useState("unread");
+    final tags = useState<List<String>>(const []);
 
     final isLoading = useState(false);
 
-    Future<void> saveFic() async {
+    Future<void> saveFic(void Function() onSuccess) async {
       if (formKey.currentState!.validate()) {
         isLoading.value = true;
 
@@ -56,13 +60,14 @@ class EditFicDetailsScreen extends HookWidget {
                 ? Timestamp.fromDate(createdDate.value!)
                 : null,
             'source': sourceController.text,
-            'status': isCompleted.value ? 'complete' : 'ongoing',
+            'status': status.value,
             'description':
                 summaryController.text, // Assuming description is summary
             'updated': updatedDate.value != null
                 ? Timestamp.fromDate(updatedDate.value!)
                 : null,
             'words': int.tryParse(wordsController.text),
+            'tags': tags.value,
             'readStatus': selectedReadState.value,
             'finished':
                 selectedReadState.value == "finished" &&
@@ -92,7 +97,7 @@ class EditFicDetailsScreen extends HookWidget {
             );
           }
 
-          context.pop();
+          onSuccess();
         } catch (e) {
           if (!context.mounted) return;
           ScaffoldMessenger.of(
@@ -104,89 +109,102 @@ class EditFicDetailsScreen extends HookWidget {
       }
     }
 
-    useEffect(() {
-      void initializeFields() async {
-        if (ficToEdit != null) {
-          // Editing existing fic
-          titleController.text = ficToEdit!.title;
-          authorController.text = ficToEdit!.author;
-          chaptersController.text = ficToEdit!.chapters?.toString() ?? "";
+    void loadFieldsFromUrl(String url) async {
+      isLoading.value = true;
+      try {
+        final meta = await FicHub.fetchFicMetadata(Uri.parse(url));
+        titleController.text = meta.title;
+        authorController.text = meta.author;
+        chaptersController.text = meta.chapters?.toString() ?? "";
 
-          createdDate.value = ficToEdit!.created;
-          createdController.text =
-              ficToEdit!.created?.toIso8601String().substring(0, 10) ?? "";
+        createdDate.value = meta.created;
+        createdController.text =
+            meta.created?.toIso8601String().substring(0, 10) ?? "";
 
-          sourceController.text = ficToEdit!.source;
-          isCompleted.value = ficToEdit!.status == 'complete';
-          summaryController.text =
-              ficToEdit!.summary?.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), "") ??
-              "";
+        sourceController.text = meta.source;
+        status.value = meta.status;
+        summaryController.text =
+            meta.description?.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), "") ?? "";
 
-          updatedDate.value = ficToEdit!.updated;
-          updatedController.text =
-              ficToEdit!.updated?.toIso8601String().substring(0, 10) ?? "";
+        updatedDate.value = meta.updated;
+        updatedController.text =
+            meta.updated?.toIso8601String().substring(0, 10) ?? "";
 
-          wordsController.text = ficToEdit!.words.toString();
-          selectedReadState.value =
-              ficToEdit!.readStatus; // Assuming readStatus exists in Fic
-          // finishedDate.value = ficToEdit!.finishedAt; // Assuming finishedAt exists in Fic
-          // This part needs adjustment based on how finishedAt is stored in Fic.
-          // For now, I'll rely on fetching it from Firestore if it's not directly in Fic model.
-        } else if (url != null) {
-          // Adding new fic from URL
-          isLoading.value = true;
-          try {
-            final fic = await FicHub.fetchFicMetadata(Uri.parse(url!));
-            titleController.text = fic.meta.title;
-            authorController.text = fic.meta.author;
-            chaptersController.text = fic.meta.chapters?.toString() ?? "";
+        print(meta.tags);
+        tags.value = meta.tags;
 
-            createdDate.value = fic.meta.created;
-            createdController.text =
-                fic.meta.created?.toIso8601String().substring(0, 10) ?? "";
-
-            sourceController.text = fic.meta.source;
-            isCompleted.value = fic.meta.status == 'complete';
-            summaryController.text =
-                fic.meta.description?.replaceAll(
-                  RegExp(r'<[^>]*>|&[^;]+;'),
-                  "",
-                ) ??
-                "";
-
-            updatedDate.value = fic.meta.updated;
-            updatedController.text =
-                fic.meta.updated?.toIso8601String().substring(0, 10) ?? "";
-
-            wordsController.text = fic.meta.words.toString();
-          } catch (e) {
-            if (!context.mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Error fetching fic: $e'),
-                action: SnackBarAction(
-                  label: 'Retry',
-                  onPressed: () => initializeFields(),
-                ),
-              ),
-            );
-          } finally {
-            isLoading.value = false;
-          }
-        }
+        wordsController.text = meta.words.toString();
+      } catch (e) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error fetching fic: $e'),
+            action: SnackBarAction(
+              label: 'Retry',
+              onPressed: () => loadFieldsFromUrl(url),
+            ),
+          ),
+        );
+      } finally {
+        isLoading.value = false;
       }
+    }
 
+    void initializeFields() async {
+      if (ficToEdit != null) {
+        titleController.text = ficToEdit!.title;
+        authorController.text = ficToEdit!.author;
+        chaptersController.text = ficToEdit!.chapters?.toString() ?? "";
+
+        createdDate.value = ficToEdit!.created;
+        createdController.text =
+            ficToEdit!.created?.toIso8601String().substring(0, 10) ?? "";
+
+        sourceController.text = ficToEdit!.source;
+        status.value = ficToEdit!.status;
+        summaryController.text =
+            ficToEdit!.description?.replaceAll(
+              RegExp(r'<[^>]*>|&[^;]+;'),
+              "",
+            ) ??
+            "";
+
+        updatedDate.value = ficToEdit!.updated;
+        updatedController.text =
+            ficToEdit!.updated?.toIso8601String().substring(0, 10) ?? "";
+
+        tags.value = ficToEdit!.tags;
+
+        wordsController.text = ficToEdit!.words.toString();
+        selectedReadState.value = ficToEdit!.readStatus;
+      } else if (url != null) {
+        loadFieldsFromUrl(url!);
+      }
+    }
+
+    useEffect(() {
       initializeFields();
       return null;
     }, [url, ficToEdit]);
+
+    var refreshTrigger = useRefreshTrigger();
 
     return Scaffold(
       appBar: AppBar(
         title: Text(ficIdToEdit != null ? "Edit Fic" : "Add Fic"),
         leading: IconButton(
           icon: const Icon(Icons.close),
-          onPressed: () => context.pop(),
+          onPressed: () => GoRouter.of(context).pop(),
         ),
+        actions: [
+          if (url != null || sourceController.text.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.refresh_outlined),
+              onPressed: () => url != null
+                  ? loadFieldsFromUrl(url!)
+                  : loadFieldsFromUrl(sourceController.text),
+            ),
+        ],
       ),
       body: Stack(
         children: [
@@ -268,6 +286,20 @@ class EditFicDetailsScreen extends HookWidget {
                             ),
                           ],
                         ),
+                        TagListFormField(
+                          initialTags: tags.value,
+                          onChanged: (value) => tags.value = value,
+                          helperText: 'e.g., Angst, F/M, Ship, etc.',
+                          labelText: 'Tags',
+                        ),
+                        ClearableTextFormField(
+                          controller: sourceController,
+                          labelText: 'Source',
+                          helperText: 'URL to fic or site where you found it',
+                          required: true,
+                          validator: (value) =>
+                              value!.isEmpty ? 'Please enter a source' : null,
+                        ),
                         Row(
                           spacing: 8,
                           children: [
@@ -319,48 +351,25 @@ class EditFicDetailsScreen extends HookWidget {
                             ),
                           ],
                         ),
-                        ClearableTextFormField(
-                          controller: sourceController,
-                          labelText: 'Source',
-                          helperText: 'URL to fic or site where you found it',
-                          required: true,
-                          validator: (value) =>
-                              value!.isEmpty ? 'Please enter a source' : null,
-                        ),
-                        SwitchListTile(
-                          title: const Text('Completed'),
-                          value: isCompleted.value,
-                          onChanged: (bool value) {
-                            isCompleted.value = value;
+                        SingleSelectButton(
+                          label: "Fic Status",
+                          selected: status.value,
+                          options: {
+                            "ongoing": "Ongoing",
+                            "complete": "Completed",
                           },
-                          contentPadding: EdgeInsets.zero,
+                          onChanged: (value) => status.value = value,
                         ),
-                        Text(
-                          "Read State",
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        SegmentedButton(
-                          direction: .horizontal,
-                          selected: {selectedReadState.value},
-                          multiSelectionEnabled: false,
-                          emptySelectionAllowed: false,
-                          segments: [
-                            ButtonSegment(
-                              value: "unread",
-                              label: const Text('Unread'),
-                            ),
-                            ButtonSegment(
-                              value: "in-progress",
-                              label: const Text('In Progress'),
-                            ),
-                            ButtonSegment(
-                              value: "finished",
-                              label: const Text('Finished'),
-                            ),
-                          ],
-                          onSelectionChanged: (value) => {
-                            selectedReadState.value = value.first,
+                        SingleSelectButton(
+                          label: "Read Status",
+                          selected: selectedReadState.value,
+                          options: {
+                            "unread": "Unread",
+                            "reading": "Reading",
+                            "finished": "Finished",
                           },
+                          onChanged: (value) =>
+                              selectedReadState.value = value!,
                         ),
                         if (selectedReadState.value == "finished")
                           DateFormField(
@@ -375,7 +384,12 @@ class EditFicDetailsScreen extends HookWidget {
               Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: FilledButton.icon(
-                  onPressed: isLoading.value ? null : saveFic,
+                  onPressed: isLoading.value
+                      ? null
+                      : () => saveFic(() {
+                          refreshTrigger.value++;
+                          GoRouter.of(context).pop();
+                        }),
                   icon: const Icon(Icons.save),
                   label: const Text('Save Fic'),
                   style: FilledButton.styleFrom(

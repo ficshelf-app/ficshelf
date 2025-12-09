@@ -1,13 +1,15 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:awesome_extensions/awesome_extensions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fic_tracker/components/date_filter_dialog_content.dart';
-import 'package:fic_tracker/models/fic_doc.dart';
+import 'package:fic_tracker/components/stats/authors_read_stat.dart';
+import 'package:fic_tracker/components/stats/fic_carousel_section.dart';
+import 'package:fic_tracker/components/stats/fics_read_stat.dart';
+import 'package:fic_tracker/components/stats/last_fic_finished_card.dart';
+import 'package:fic_tracker/components/stats/words_read_stat.dart';
+import 'package:fic_tracker/models/refresh_required.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:fic_tracker/components/stat_card.dart';
-import 'package:fic_tracker/components/fic_detail_card.dart';
-import 'package:fic_tracker/components/fic_cover_carousel.dart'; // Import the new carousel
 import 'package:intl/intl.dart';
 
 class DashboardScreen extends HookWidget {
@@ -16,7 +18,7 @@ class DashboardScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     useAutomaticKeepAlive();
-    // Default to current month: first day to today
+
     final DateTime now = DateTime.now();
     final DateTime firstDayOfMonth = DateTime(now.year, now.month, 1);
     final DateTime today = DateTime(now.year, now.month, now.day);
@@ -25,15 +27,12 @@ class DashboardScreen extends HookWidget {
     final endDate = useState<DateTime?>(today);
     final selectedPreset = useState<String>("month");
 
-    // State to trigger refresh
-    final refreshTrigger = useState<int>(0);
+    final refreshTrigger = useRefreshTrigger();
 
-    // Function to trigger a refresh
-    Future<void> _refreshData() async {
+    Future<void> refreshData() async {
       refreshTrigger.value++;
     }
 
-    // This useMemoized now depends on startDate, endDate, and refreshTrigger
     final ficsQuery = useMemoized(() {
       Query query = FirebaseFirestore.instance
           .collection('fics')
@@ -50,197 +49,23 @@ class DashboardScreen extends HookWidget {
               isLessThanOrEqualTo: Timestamp.fromDate(
                 endDate.value!.add(const Duration(days: 1)),
               ),
-            ); // End of day
+            );
       }
 
       return query;
     }, [startDate.value, endDate.value, refreshTrigger.value]);
 
-    final ficsSnapshot = useFuture(
-      useMemoized(() => ficsQuery.get(), [ficsQuery]),
-    );
-
-    // Use count aggregation for totalFics
-    final totalFicsFuture = useFuture(
-      useMemoized(() {
-        return ficsQuery.count().get();
-      }, [ficsQuery]),
-    );
-
-    final totalWordsFuture = useFuture(
-      useMemoized(() {
-        return ficsQuery.aggregate(sum("words")).get();
-      }, [ficsQuery]),
-    );
-
-    final latestAddedFicFuture = useFuture(
-      useMemoized(() {
-        return FirebaseFirestore.instance
-            .collection('fics')
-            .where('addedBy', isEqualTo: FirebaseAuth.instance.currentUser!.uid)
-            .orderBy('added', descending: true)
-            .limit(1)
-            .get();
-      }, [refreshTrigger.value]),
-    );
-
-    final latestFinishedFicFuture = useFuture(
-      useMemoized(() {
-        return FirebaseFirestore.instance
-            .collection('fics')
-            .where('addedBy', isEqualTo: FirebaseAuth.instance.currentUser!.uid)
-            .where('readStatus', isEqualTo: 'finished')
-            .orderBy('finished', descending: true)
-            .limit(1)
-            .get();
-      }, [refreshTrigger.value]),
-    );
-
-    // New futures for the carousel
-    final inProgressFicsFuture = useFuture(
-      useMemoized(() {
-        return FirebaseFirestore.instance
-            .collection('fics')
-            .where('addedBy', isEqualTo: FirebaseAuth.instance.currentUser!.uid)
-            .where('readStatus', isEqualTo: 'in-progress')
-            .orderBy('added', descending: true)
-            .limit(5)
-            .get();
-      }, [refreshTrigger.value]),
-    );
-
-    final unreadFicsFuture = useFuture(
-      useMemoized(() {
-        return FirebaseFirestore.instance
-            .collection('fics')
-            .where('addedBy', isEqualTo: FirebaseAuth.instance.currentUser!.uid)
-            .where('readStatus', isEqualTo: 'unread')
-            .orderBy('added', descending: true)
-            .limit(5)
-            .get();
-      }, [refreshTrigger.value]),
-    );
-
-    final latestFicsFuture = useFuture(
-      useMemoized(() {
-        return FirebaseFirestore.instance
-            .collection('fics')
-            .where('addedBy', isEqualTo: FirebaseAuth.instance.currentUser!.uid)
-            .orderBy('added', descending: true)
-            .limit(5)
-            .get();
-      }, [refreshTrigger.value]),
-    );
-
-    final loadedDashboardData = useState<Map<String, dynamic>?>(null);
     final scrollController = useScrollController();
 
-    useEffect(
-      () {
-        if (ficsSnapshot.hasData &&
-            totalFicsFuture.hasData &&
-            totalWordsFuture.hasData &&
-            latestAddedFicFuture.hasData &&
-            latestFinishedFicFuture.hasData &&
-            inProgressFicsFuture.hasData &&
-            unreadFicsFuture.hasData &&
-            latestFicsFuture.hasData) {
-          final docs = ficsSnapshot.data!.docs;
-          final totalFics = totalFicsFuture.data!.count;
-          final totalWords = totalWordsFuture.data!.getSum("words");
-
-          final authors = docs
-              .map((doc) => doc['author'] as String?)
-              .where((author) => author != null)
-              .toSet();
-          final totalAuthors = authors.length;
-
-          final latestAddedFicDoc = latestAddedFicFuture.data!.docs.isNotEmpty
-              ? latestAddedFicFuture.data!.docs.first
-              : null;
-          final latestAddedFic = latestAddedFicDoc != null
-              ? FicDoc.fromJson(latestAddedFicDoc.id, latestAddedFicDoc.data())
-              : null;
-
-          final latestFinishedFicDoc =
-              latestFinishedFicFuture.data!.docs.isNotEmpty
-              ? latestFinishedFicFuture.data!.docs.first
-              : null;
-          final latestFinishedFic = latestFinishedFicDoc != null
-              ? FicDoc.fromJson(
-                  latestFinishedFicDoc.id,
-                  latestFinishedFicDoc.data(),
-                )
-              : null;
-
-          final inProgressFics = inProgressFicsFuture.data!.docs
-              .map((doc) => FicDoc.fromJson(doc.id, doc.data()))
-              .toList();
-          final unreadFics = unreadFicsFuture.data!.docs
-              .map((doc) => FicDoc.fromJson(doc.id, doc.data()))
-              .toList();
-          final latestFics = latestFicsFuture.data!.docs
-              .map((doc) => FicDoc.fromJson(doc.id, doc.data()))
-              .toList();
-
-          loadedDashboardData.value = {
-            'docs': docs,
-            'totalFics': totalFics,
-            'totalWords': totalWords,
-            'totalAuthors': totalAuthors,
-            'latestAddedFic': latestAddedFic,
-            'latestFinishedFic': latestFinishedFic,
-            'inProgressFics': inProgressFics,
-            'unreadFics': unreadFics,
-            'latestFics': latestFics,
-          };
-        }
-        return null;
-      },
-      [
-        ficsSnapshot.hasData,
-        totalFicsFuture.hasData,
-        totalWordsFuture.hasData,
-        latestAddedFicFuture.hasData,
-        latestFinishedFicFuture.hasData,
-        inProgressFicsFuture.hasData,
-        unreadFicsFuture.hasData,
-        latestFicsFuture.hasData,
-        ficsSnapshot.data,
-        totalFicsFuture.data,
-        totalWordsFuture.data,
-        latestAddedFicFuture.data,
-        latestFinishedFicFuture.data,
-        inProgressFicsFuture.data,
-        unreadFicsFuture.data,
-        latestFicsFuture.data,
-      ],
-    );
-
-    useEffect(
-      () {
-        print(ficsSnapshot.error);
-        print(totalFicsFuture.error);
-        print(latestAddedFicFuture.error);
-        print(latestFinishedFicFuture.error);
-        print(inProgressFicsFuture.error);
-        print(unreadFicsFuture.error);
-        print(latestFicsFuture.error);
-      },
-      [
-        ficsSnapshot,
-        totalFicsFuture,
-        latestAddedFicFuture,
-        latestFinishedFicFuture,
-        inProgressFicsFuture,
-        unreadFicsFuture,
-        latestFicsFuture,
-      ],
+    final allFicsCountFuture = useFuture(
+      useMemoized(() {
+        return ficsQuery.count().get();
+      }, [refreshTrigger.value]),
     );
 
     return Scaffold(
       body: RefreshIndicator(
-        onRefresh: _refreshData,
+        onRefresh: refreshData,
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           controller: scrollController,
@@ -267,7 +92,6 @@ class DashboardScreen extends HookWidget {
                 endDate: endDate.value,
                 selectedPreset: selectedPreset.value,
                 onDateChange: (result) {
-                  print("HERE");
                   startDate.value = result['startDate'] as DateTime?;
                   endDate.value = result['endDate'] as DateTime?;
                   selectedPreset.value = (result['preset'] ?? "all") as String;
@@ -276,108 +100,71 @@ class DashboardScreen extends HookWidget {
               ),
             ),
             SliverFillRemaining(
-              child: RefreshIndicator(
-                onRefresh: _refreshData,
-                child: Builder(
-                  builder: (context) {
-                    final bool anyFutureHasError =
-                        ficsSnapshot.hasError ||
-                        totalFicsFuture.hasError ||
-                        latestAddedFicFuture.hasError ||
-                        latestFinishedFicFuture.hasError ||
-                        inProgressFicsFuture.hasError ||
-                        unreadFicsFuture.hasError ||
-                        latestFicsFuture.hasError;
-
-                    final bool anyFutureIsLoading =
-                        ficsSnapshot.connectionState ==
-                            ConnectionState.waiting ||
-                        totalFicsFuture.connectionState ==
-                            ConnectionState.waiting ||
-                        totalWordsFuture.connectionState ==
-                            ConnectionState.waiting ||
-                        latestAddedFicFuture.connectionState ==
-                            ConnectionState.waiting ||
-                        latestFinishedFicFuture.connectionState ==
-                            ConnectionState.waiting ||
-                        inProgressFicsFuture.connectionState ==
-                            ConnectionState.waiting ||
-                        unreadFicsFuture.connectionState ==
-                            ConnectionState.waiting ||
-                        latestFicsFuture.connectionState ==
-                            ConnectionState.waiting;
-
-                    if (loadedDashboardData.value != null) {
-                      final data = loadedDashboardData.value!;
-
-                      // Determine which list to display
-                      List<FicDoc> carouselFics;
-                      String carouselTitle;
-
-                      final List<FicDoc> inProgressFics =
-                          data['inProgressFics'] as List<FicDoc>;
-                      final List<FicDoc> unreadFics =
-                          data['unreadFics'] as List<FicDoc>;
-                      final List<FicDoc> latestFics =
-                          data['latestFics'] as List<FicDoc>;
-
-                      if (inProgressFics.isNotEmpty) {
-                        carouselFics = inProgressFics;
-                        carouselTitle = 'In-Progress Fics';
-                      } else if (unreadFics.isNotEmpty) {
-                        carouselFics = unreadFics;
-                        carouselTitle = 'Unread Fics';
-                      } else {
-                        carouselFics = latestFics;
-                        carouselTitle = 'Latest Added Fics';
-                      }
-
-                      return ListView(
+              child: Builder(
+                builder: (context) {
+                  if (allFicsCountFuture.connectionState ==
+                      ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  } else if (allFicsCountFuture.data?.count == 0) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(carouselTitle).paddingOnly(top: 8, left: 8),
-                          FicCoverCarousel(fics: carouselFics),
-                          FicDetailCard(
-                            title: 'Last Fic Finished',
-                            doc: data['latestFinishedFic'] as FicDoc?,
-                            icon: Icons.check_circle,
+                          Icon(
+                            Icons.auto_stories_outlined,
+                            size: 120,
+                            color: context.primaryColor.withAlpha(127),
                           ),
-                          StatCard(
-                            title: 'Words Read',
-                            value: (data['totalWords'] as num).toString(),
-                            icon: Icons.font_download,
+                          const SizedBox(height: 24),
+                          Text(
+                            "It's quiet in here...",
+                            style: context.headlineSmall,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Add your first fic to start tracking your reading habits.',
+                            style: context.bodyLarge,
+                            textAlign: TextAlign.center,
+                          ).paddingSymmetric(horizontal: 24),
+                        ],
+                      ),
+                    );
+                  } else {
+                    return RefreshIndicator(
+                      onRefresh: refreshData,
+                      child: ListView(
+                        shrinkWrap: true,
+                        primary: false,
+                        children: [
+                          FicCarouselSection(
+                            refreshTrigger: refreshTrigger.value,
+                          ),
+                          LastFicFinishedCard(
+                            refreshTrigger: refreshTrigger.value,
+                          ),
+                          WordsReadStat(
+                            ficsQuery: ficsQuery,
+                            refreshTrigger: refreshTrigger.value,
                           ),
                           Row(
                             mainAxisSize: MainAxisSize.max,
                             children: [
-                              StatCard(
-                                title: 'Fics Read',
-                                value: (data['totalFics'] as num).toString(),
-                                icon: Icons.menu_book,
+                              FicsReadStat(
+                                ficsQuery: ficsQuery,
+                                refreshTrigger: refreshTrigger.value,
                               ).expanded(),
-                              StatCard(
-                                title: 'Authors Read',
-                                value: (data['totalAuthors'] as int).toString(),
-                                icon: Icons.people,
+                              AuthorsReadStat(
+                                ficsQuery: ficsQuery,
+                                refreshTrigger: refreshTrigger.value,
                               ).expanded(),
                             ],
                           ),
                         ],
-                      );
-                    } else if (anyFutureHasError) {
-                      return Center(
-                        child: Text(
-                          'Error: ${ficsSnapshot.error ?? totalFicsFuture.error ?? latestAddedFicFuture.error ?? latestFinishedFicFuture.error ?? inProgressFicsFuture.error ?? unreadFicsFuture.error ?? latestFicsFuture.error}',
-                        ),
-                      );
-                    } else if (anyFutureIsLoading) {
-                      // Show full screen spinner only if no data has been loaded yet
-                      return const Center(child: CircularProgressIndicator());
-                    } else {
-                      // No data, not loading, and no error (e.g., initial empty state after first load)
-                      return const Text('No data available.');
-                    }
-                  },
-                ),
+                      ),
+                    );
+                  }
+                },
               ),
             ),
           ],

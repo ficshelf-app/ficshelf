@@ -20,7 +20,7 @@ class StatCard extends HookWidget {
     return Card(
       elevation: 2,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 16.0),
+        padding: const EdgeInsets.all(16.0),
         child: Row(
           crossAxisAlignment: .center,
           children: [

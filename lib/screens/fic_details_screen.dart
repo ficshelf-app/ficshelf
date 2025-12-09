@@ -1,7 +1,9 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:fic_tracker/components/date_form_field.dart';
 import 'package:fic_tracker/components/fic_cover_image.dart';
-import 'package:fic_tracker/models/fic_doc.dart';
+import 'package:fic_tracker/components/single_select_button.dart';
+import 'package:fic_tracker/models/fic.dart';
+import 'package:fic_tracker/models/refresh_required.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -16,7 +18,7 @@ class FicDetailsScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fic = useState<FicDoc?>(null);
+    final fic = useState<Fic?>(null);
     final readStatus = useState<String?>(null);
     final finishedDate = useState<DateTime?>(null);
 
@@ -26,7 +28,7 @@ class FicDetailsScreen extends HookWidget {
           .doc(ficId)
           .get();
       if (docSnapshot.exists) {
-        fic.value = FicDoc.fromJson(docSnapshot.id, docSnapshot.data()!);
+        fic.value = Fic.fromJson(docSnapshot.id, docSnapshot.data()!);
         readStatus.value = fic.value!.readStatus;
         finishedDate.value = fic.value!.finished;
       }
@@ -37,6 +39,8 @@ class FicDetailsScreen extends HookWidget {
 
       return null;
     }, [ficId]);
+
+    var refreshTrigger = useRefreshTrigger();
 
     return fic.value == null
         ? Center(child: CircularProgressIndicator())
@@ -68,39 +72,38 @@ class FicDetailsScreen extends HookWidget {
                       author: fic.value!.author,
                       width: 200,
                       height: 300,
-                      titleFontSize: 16,
-                      authorFontSize: 12,
+                      titleFontSize: 18,
+                      authorFontSize: 14,
                     ),
                   ),
                   const SizedBox(height: 16),
                   Center(
-                    child: SegmentedButton<String>(
-                      selected: {readStatus.value!},
-                      onSelectionChanged: (Set<String> newSelection) async {
-                        readStatus.value = newSelection.first;
+                    child: SingleSelectButton(
+                      label: null,
+                      selected: readStatus.value,
+                      options: {
+                        "unread": "Unread",
+                        "reading": "Reading",
+                        "finished": "Finished",
+                      },
+                      onChanged: (newStatus) async {
+                        readStatus.value = newStatus;
                         await FirebaseFirestore.instance
                             .collection('fics')
                             .doc(ficId)
                             .update({'readStatus': readStatus.value});
                         if (readStatus.value != 'finished') {
-                          finishedDate.value = null;
+                          finishedDate.value = DateTime.now();
                           await FirebaseFirestore.instance
                               .collection('fics')
                               .doc(ficId)
-                              .update({'finished': FieldValue.delete()});
+                              .update({'finished': finishedDate.value});
+
+                          _refreshFicDetails();
                         }
+
+                        refreshTrigger.value++;
                       },
-                      segments: const [
-                        ButtonSegment(value: 'unread', label: Text('Unread')),
-                        ButtonSegment(
-                          value: 'in-progress',
-                          label: Text('In Progress'),
-                        ),
-                        ButtonSegment(
-                          value: 'finished',
-                          label: Text('Finished'),
-                        ),
-                      ],
                     ),
                   ),
                   if (readStatus.value == 'finished') ...[
@@ -113,8 +116,10 @@ class FicDetailsScreen extends HookWidget {
                             .collection('fics')
                             .doc(ficId)
                             .update({'finished': finishedDate.value});
-                            
+
                         _refreshFicDetails();
+
+                        refreshTrigger.value++;
                       },
                     ),
                   ],
@@ -262,6 +267,8 @@ class FicDetailsScreen extends HookWidget {
                               content: Text('Fic deleted successfully!'),
                             ),
                           );
+
+                          refreshTrigger.value++;
                           GoRouter.of(
                             context,
                           ).pop(); // Go back to the previous screen

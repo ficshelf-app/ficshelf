@@ -1,77 +1,79 @@
-import 'dart:convert';
-
-import 'package:fic_tracker/models/hashes.dart';
-import 'package:fic_tracker/models/meta.dart';
-import 'package:fic_tracker/models/urls.dart';
-
-Fic ficFromJson(String str) => Fic.fromJson(json.decode(str));
-
-String ficToJson(Fic data) => json.encode(data.toJson());
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Fic {
-  final String epubUrl;
-  final int err;
-  final List<dynamic> fixits;
-  final Hashes hashes;
-  final String htmlUrl;
-  final String info;
-  final Meta meta;
-  final String mobiUrl;
-  final List<dynamic> notes;
-  final String pdfUrl;
-  final String q;
-  final String slug;
-  final String urlId;
-  final Urls urls;
+  final String? id;
+  final String addedBy;
+  final String title;
+  final String author;
+  final int? chapters;
+  final DateTime? created;
+  final String source;
+  final String status;
+  final String? description;
+  final DateTime? updated;
+  final List<String> tags;
+  final int words;
+  final String readStatus;
+  final DateTime? finished;
+  final DateTime added;
 
   Fic({
-    required this.epubUrl,
-    required this.err,
-    required this.fixits,
-    required this.hashes,
-    required this.htmlUrl,
-    required this.info,
-    required this.meta,
-    required this.mobiUrl,
-    required this.notes,
-    required this.pdfUrl,
-    required this.q,
-    required this.slug,
-    required this.urlId,
-    required this.urls,
+    required this.id,
+    required this.addedBy,
+    required this.title,
+    required this.author,
+    required this.chapters,
+    required this.created,
+    required this.source,
+    required this.status,
+    required this.description,
+    required this.updated,
+    required this.tags,
+    required this.words,
+    required this.readStatus,
+    required this.finished,
+    required this.added,
   });
 
-  factory Fic.fromJson(Map<String, dynamic> json) => Fic(
-    epubUrl: json["epub_url"],
-    err: json["err"],
-    fixits: List<dynamic>.from(json["fixits"].map((x) => x)),
-    hashes: Hashes.fromJson(json["hashes"]),
-    htmlUrl: json["html_url"],
-    info: json["info"],
-    meta: Meta.fromJson(json["meta"]),
-    mobiUrl: json["mobi_url"],
-    notes: List<dynamic>.from(json["notes"].map((x) => x)),
-    pdfUrl: json["pdf_url"],
-    q: json["q"],
-    slug: json["slug"],
-    urlId: json["urlId"],
-    urls: Urls.fromJson(json["urls"]),
+  static DateTime? parseDateOrTimestamp(dynamic date) => date is Timestamp
+      ? date.toDate()
+      : date is String
+      ? DateTime.parse(date)
+      : date;
+
+  factory Fic.fromJson(String id, Map<String, dynamic> json) => Fic(
+    id: id,
+    addedBy: json["addedBy"],
+    title: json["title"],
+    author: json["author"],
+    chapters: json["chapters"],
+    created: parseDateOrTimestamp(json["created"]),
+    source: json["source"],
+    status: json["status"],
+    description: json["description"],
+    updated: parseDateOrTimestamp(json["updated"]),
+    tags: json["tags"].cast<String>(),
+    words: json["words"],
+    readStatus: json["readStatus"],
+    finished: parseDateOrTimestamp(json["finished"]),
+    added: parseDateOrTimestamp(json["added"])!,
   );
 
   Map<String, dynamic> toJson() => {
-    "epub_url": epubUrl,
-    "err": err,
-    "fixits": List<dynamic>.from(fixits.map((x) => x)),
-    "hashes": hashes.toJson(),
-    "html_url": htmlUrl,
-    "info": info,
-    "meta": meta.toJson(),
-    "mobi_url": mobiUrl,
-    "notes": List<dynamic>.from(notes.map((x) => x)),
-    "pdf_url": pdfUrl,
-    "q": q,
-    "slug": slug,
-    "urlId": urlId,
-    "urls": urls.toJson(),
+    "id": id,
+    "addedBy": addedBy,
+    "title": title,
+    "author": author,
+    "chapters": chapters,
+    "created": created?.toIso8601String(),
+    "source": source,
+    "status": status,
+    "description": description,
+    "updated": updated?.toIso8601String(),
+    "tags": tags,
+    "words": words,
+    "readStatus": readStatus,
+    "finished": finished?.toIso8601String(),
+    "added": added.toIso8601String(),
   };
 }
