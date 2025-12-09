@@ -289,9 +289,11 @@ class FicListScreen extends HookWidget {
                     readStatusFilter.value = value,
               ),
             ),
-            if (filteredSortedFics.isEmpty &&
-                !isLoadingMore.value &&
-                !hasMore.value)
+            if (isLoadingMore.value && filteredSortedFics.isEmpty)
+              SliverFillRemaining(
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (filteredSortedFics.isEmpty && !isLoadingMore.value)
               SliverFillRemaining(
                 child: Center(
                   child: Column(
@@ -318,22 +320,22 @@ class FicListScreen extends HookWidget {
                   ),
                 ),
               )
-            else if (filteredSortedFics.isEmpty && isLoadingMore.value)
-              SliverFillRemaining(child: nil)
             else
               SliverList.builder(
                 itemCount: filteredSortedFics.length + (hasMore.value ? 1 : 0),
                 itemBuilder: (context, index) {
                   if (index == filteredSortedFics.length) {
-                    if (index % 20 != 0) return nil;
-
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(
-                        vertical: 32.0,
-                        horizontal: 8.0,
-                      ),
-                      child: Center(child: CircularProgressIndicator()),
-                    );
+                    if (hasMore.value) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(
+                          vertical: 32.0,
+                          horizontal: 8.0,
+                        ),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    } else {
+                      return nil;
+                    }
                   }
                   final ficDoc = filteredSortedFics[index];
                   return FicListItem(fic: ficDoc);
