@@ -170,11 +170,10 @@ class FicListScreen extends HookWidget {
         searchQuery.value,
         readStatusFilter.value,
         refreshTrigger.value,
-        _resetAndFetchFics, // Added as a dependency
+        _resetAndFetchFics,
       ],
     );
 
-    // Scroll listener for infinite scrolling
     useEffect(
       () {
         void onScroll() {
@@ -192,8 +191,7 @@ class FicListScreen extends HookWidget {
       },
       [
         scrollController,
-        isLoadingMore
-            .value, // Keep this as a dependency to react to loading state changes
+        isLoadingMore.value,
         hasMore.value,
         lastDocument.value,
         _fetchFics,
@@ -221,6 +219,18 @@ class FicListScreen extends HookWidget {
           slivers: [
             SliverAppBar(
               automaticallyImplyLeading: false,
+              scrolledUnderElevation: 0,
+              pinned: true,
+              backgroundColor: context.primaryColor,
+              foregroundColor: context.onPrimary,
+              expandedHeight: kToolbarHeight * 2 + 16,
+              flexibleSpace: FlexibleSpaceBar(
+                title: Text(
+                  'Fic List',
+                  style: TextStyle(color: context.onPrimary),
+                ).paddingStart(8),
+                background: Container(color: context.primaryColor),
+              ),
               actions: [
                 PopupMenuButton<FicSortBy>(
                   initialValue: sortBy.value,
@@ -265,17 +275,6 @@ class FicListScreen extends HookWidget {
                   },
                 ),
               ],
-              backgroundColor: context.primaryColor,
-              foregroundColor: context.onPrimary,
-              pinned: true,
-              expandedHeight: kToolbarHeight * 2 + 16,
-              flexibleSpace: FlexibleSpaceBar(
-                title: Text(
-                  'Fic List',
-                  style: TextStyle(color: context.onPrimary),
-                ).paddingStart(8),
-                background: Container(color: context.primaryColor),
-              ),
             ),
             SliverPersistentHeader(
               pinned: true,

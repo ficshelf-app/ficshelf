@@ -33,7 +33,7 @@ class EditFicDetailsScreen extends HookWidget {
     final createdController = useTextEditingController();
     final sourceController = useTextEditingController();
 
-    final summaryController = useTextEditingController();
+    final descriptionController = useTextEditingController();
     final updatedController = useTextEditingController();
     final wordsController = useTextEditingController();
 
@@ -45,6 +45,9 @@ class EditFicDetailsScreen extends HookWidget {
     final tags = useState<List<String>>(const []);
 
     final isLoading = useState(false);
+
+    String? nullIfEmpty(String? value) =>
+        value == null || value.isEmpty ? null : value;
 
     Future<void> saveFic(void Function() onSuccess) async {
       if (formKey.currentState!.validate()) {
@@ -59,10 +62,9 @@ class EditFicDetailsScreen extends HookWidget {
             'created': createdDate.value != null
                 ? Timestamp.fromDate(createdDate.value!)
                 : null,
-            'source': sourceController.text,
+            'source': nullIfEmpty(sourceController.text),
             'status': status.value,
-            'description':
-                summaryController.text, // Assuming description is summary
+            'description': nullIfEmpty(descriptionController.text),
             'updated': updatedDate.value != null
                 ? Timestamp.fromDate(updatedDate.value!)
                 : null,
@@ -123,14 +125,13 @@ class EditFicDetailsScreen extends HookWidget {
 
         sourceController.text = meta.source;
         status.value = meta.status;
-        summaryController.text =
+        descriptionController.text =
             meta.description?.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), "") ?? "";
 
         updatedDate.value = meta.updated;
         updatedController.text =
             meta.updated?.toIso8601String().substring(0, 10) ?? "";
 
-        print(meta.tags);
         tags.value = meta.tags;
 
         wordsController.text = meta.words.toString();
@@ -160,9 +161,9 @@ class EditFicDetailsScreen extends HookWidget {
         createdController.text =
             ficToEdit!.created?.toIso8601String().substring(0, 10) ?? "";
 
-        sourceController.text = ficToEdit!.source;
+        sourceController.text = ficToEdit!.source ?? "";
         status.value = ficToEdit!.status;
-        summaryController.text =
+        descriptionController.text =
             ficToEdit!.description?.replaceAll(
               RegExp(r'<[^>]*>|&[^;]+;'),
               "",
@@ -236,9 +237,9 @@ class EditFicDetailsScreen extends HookWidget {
                               value!.isEmpty ? 'Please enter an author' : null,
                         ),
                         ClearableTextFormField(
-                          controller: summaryController,
-                          labelText: 'Summary',
-                          helperText: 'A brief description of the fanfiction',
+                          controller: descriptionController,
+                          labelText: 'Description',
+                          helperText: 'A brief summary of the fanfiction',
                           maxLines: 5,
                         ),
                         Row(
@@ -296,9 +297,6 @@ class EditFicDetailsScreen extends HookWidget {
                           controller: sourceController,
                           labelText: 'Source',
                           helperText: 'URL to fic or site where you found it',
-                          required: true,
-                          validator: (value) =>
-                              value!.isEmpty ? 'Please enter a source' : null,
                         ),
                         Row(
                           spacing: 8,
@@ -309,6 +307,9 @@ class EditFicDetailsScreen extends HookWidget {
                                 labelText: 'Created',
                                 helperText: 'Select date',
                                 readOnly: true,
+                                onClear: () {
+                                  updatedDate.value = null;
+                                },
                                 onTap: () async {
                                   DateTime? pickedDate = await showDatePicker(
                                     context: context,
@@ -332,12 +333,15 @@ class EditFicDetailsScreen extends HookWidget {
                                 labelText: 'Updated',
                                 helperText: 'Select date',
                                 readOnly: true,
+                                onClear: () {
+                                  updatedDate.value = null;
+                                },
                                 onTap: () async {
                                   DateTime? pickedDate = await showDatePicker(
                                     context: context,
                                     initialDate:
                                         updatedDate.value ?? DateTime.now(),
-                                    firstDate: DateTime(1970),
+                                    firstDate: DateTime(0),
                                     lastDate: DateTime.now(),
                                   );
                                   if (pickedDate != null) {

@@ -37,14 +37,14 @@ class FicListItem extends StatelessWidget {
             title: fic.title,
             author: fic.author,
             width: 105,
-            height: 150,
+            height: 160,
             titleFontSize: 11,
             authorFontSize: 9,
           ).paddingLTRB(0, 0, 0, 12),
           const SizedBox(width: 12),
           Expanded(
             child: SizedBox(
-              height: 150,
+              height: 160,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

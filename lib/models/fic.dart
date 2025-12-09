@@ -7,7 +7,7 @@ class Fic {
   final String author;
   final int? chapters;
   final DateTime? created;
-  final String source;
+  final String? source;
   final String status;
   final String? description;
   final DateTime? updated;

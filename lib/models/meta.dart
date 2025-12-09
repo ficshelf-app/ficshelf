@@ -42,7 +42,9 @@ class Meta {
           .cast<String>()
           .map((pair) => pair.replaceAll(", ", "/")),
       // AO3
-      ...(json["rawExtendedMeta"]?["category"] ?? []),
+      ...(json["rawExtendedMeta"]?["category"] is List<dynamic>
+          ? (json["rawExtendedMeta"]?["category"])
+          : []),
       ...(json["rawExtendedMeta"]?["freeform"] ?? []),
       ...(json["rawExtendedMeta"]?["relationship"] ?? []),
     ],

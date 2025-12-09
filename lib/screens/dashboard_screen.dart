@@ -68,10 +68,12 @@ class DashboardScreen extends HookWidget {
         onRefresh: refreshData,
         child: CustomScrollView(
           controller: scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverAppBar(
               automaticallyImplyLeading: false,
               expandedHeight: kToolbarHeight * 2 + 8,
+              scrolledUnderElevation: 0,
               pinned: true,
               floating: false,
               backgroundColor: context.primaryColor,
@@ -100,14 +102,13 @@ class DashboardScreen extends HookWidget {
               ),
             ),
 
-            allFicsCountFuture.connectionState == ConnectionState.waiting
-                ? SliverFillRemaining(
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                : allFicsCountFuture.data?.count == 0
-                ? SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Column(
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child:
+                  allFicsCountFuture.connectionState == ConnectionState.waiting
+                  ? Center(child: CircularProgressIndicator())
+                  : allFicsCountFuture.data?.count == 0
+                  ? Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: .max,
                       children: [
@@ -129,10 +130,8 @@ class DashboardScreen extends HookWidget {
                           textAlign: TextAlign.center,
                         ).paddingSymmetric(horizontal: 24),
                       ],
-                    ),
-                  )
-                : SliverToBoxAdapter(
-                    child: Column(
+                    )
+                  : Column(
                       mainAxisSize: .min,
                       children: [
                         FicCarouselSection(
@@ -160,7 +159,7 @@ class DashboardScreen extends HookWidget {
                         ),
                       ],
                     ),
-                  ),
+            ),
           ],
         ),
       ),

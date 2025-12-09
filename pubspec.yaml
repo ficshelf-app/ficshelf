@@ -1,7 +1,7 @@
 name: fic_tracker
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.1.0
+version: 0.1.1
 
 environment:
   sdk: ^3.10.3
@@ -20,6 +20,8 @@ dependencies:
   awesome_extensions: ^2.0.26
   flutter_input_chips: ^1.1.0
   dio_smart_retry: ^7.0.1
+  file_picker: ^10.3.7
+  file_saver: ^0.3.1
 
 dev_dependencies:
   flutter_test:

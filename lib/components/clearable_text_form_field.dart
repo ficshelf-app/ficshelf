@@ -10,6 +10,7 @@ class ClearableTextFormField extends HookWidget {
   final FormFieldValidator<String>? validator;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
+  final void Function()? onClear;
   final bool readOnly;
   final VoidCallback? onTap;
   final int? maxLines;
@@ -30,6 +31,7 @@ class ClearableTextFormField extends HookWidget {
     this.maxLines = 1,
     this.enabled = true,
     this.backgroundColor,
+    this.onClear,
   });
 
   @override
@@ -65,11 +67,12 @@ class ClearableTextFormField extends HookWidget {
               )
             : Text(labelText),
         helperText: helperText, // Changed to helperText
-        suffixIcon: isNotEmpty.value && !readOnly
+        suffixIcon: isNotEmpty.value
             ? IconButton(
                 icon: const Icon(Icons.clear),
                 onPressed: () {
                   controller.clear();
+                  onClear?.call();
                 },
               )
             : null,

@@ -81,10 +81,11 @@ class DateFilterDialogContent extends HookWidget {
             Wrap(
               spacing: 4.0,
               runSpacing: -8,
+              alignment: .center,
               children: [
                 ChoiceChip(
                   label: Text("All"),
-                  labelStyle: Theme.of(context).textTheme.bodySmall,
+                  labelStyle: context.bodySmall,
                   showCheckmark: false,
                   selected: dialogPreset.value == "all",
                   onSelected: (selected) {
@@ -95,7 +96,7 @@ class DateFilterDialogContent extends HookWidget {
                 ),
                 ChoiceChip(
                   label: Text("This Month"),
-                  labelStyle: Theme.of(context).textTheme.bodySmall,
+                  labelStyle: context.bodySmall,
                   showCheckmark: false,
                   selected: dialogPreset.value == "month",
                   onSelected: (selected) {
@@ -113,7 +114,7 @@ class DateFilterDialogContent extends HookWidget {
                 ),
                 ChoiceChip(
                   label: Text("This Year"),
-                  labelStyle: Theme.of(context).textTheme.bodySmall,
+                  labelStyle: context.bodySmall,
                   showCheckmark: false,
                   selected: dialogPreset.value == "year",
                   onSelected: (selected) {
@@ -125,13 +126,53 @@ class DateFilterDialogContent extends HookWidget {
                 ),
                 ChoiceChip(
                   label: Text("Custom"),
-                  labelStyle: Theme.of(context).textTheme.bodySmall,
+                  labelStyle: context.bodySmall,
                   showCheckmark: false,
                   selected: dialogPreset.value == "custom",
                   onSelected: (selected) {
                     dialogPreset.value = selected
                         ? "custom"
                         : dialogPreset.value;
+                  },
+                ),
+                ChoiceChip(
+                  label: Text("Last Month"),
+                  labelStyle: context.bodySmall,
+                  showCheckmark: false,
+                  selected: dialogPreset.value == "lastMonth",
+                  onSelected: (selected) {
+                    dialogPreset.value = selected
+                        ? "lastMonth"
+                        : dialogPreset.value;
+                    var today = DateTime.now();
+                    dialogStartDate.value = DateTime(
+                      today.year,
+                      today.month - 1,
+                      1,
+                    );
+                    dialogEndDate.value = DateTime(
+                      today.year,
+                      today.month,
+                      1,
+                    ).subtract(const Duration(days: 1));
+                  },
+                ),
+                ChoiceChip(
+                  label: Text("Last Year"),
+                  labelStyle: context.bodySmall,
+                  showCheckmark: false,
+                  selected: dialogPreset.value == "lastYear",
+                  onSelected: (selected) {
+                    dialogPreset.value = selected
+                        ? "lastYear"
+                        : dialogPreset.value;
+                    var today = DateTime.now();
+                    dialogStartDate.value = DateTime(today.year - 1, 1, 1);
+                    dialogEndDate.value = DateTime(
+                      today.year,
+                      1,
+                      1,
+                    ).subtract(const Duration(days: 1));
                   },
                 ),
               ],

@@ -99,7 +99,7 @@ class TagListFormField extends HookWidget {
                     label: Text(tag),
                     visualDensity: VisualDensity.compact,
                     labelPadding: EdgeInsets.zero,
-                    padding: const EdgeInsets.only(left: 8),
+                    padding: const EdgeInsets.only(left: 4),
                     deleteIcon: const Icon(Icons.close, size: 16),
                     onDeleted: () => _removeTag(tag),
                   );

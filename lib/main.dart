@@ -18,7 +18,7 @@ class MainApp extends StatelessWidget {
       routerConfig: router,
       theme: ThemeData(
         useMaterial3: true,
-        colorSchemeSeed: Colors.deepPurple,
+        colorSchemeSeed: Color(0xFF965ED7),
         brightness: Brightness.light,
         inputDecorationTheme: InputDecorationTheme(
           border: OutlineInputBorder(),
