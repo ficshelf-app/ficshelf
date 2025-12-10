@@ -1,5 +1,4 @@
 import 'package:awesome_extensions/awesome_extensions.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fic_tracker/components/dialogs/date_filter_dialog_content.dart';
 import 'package:fic_tracker/components/stats/authors_read_stat.dart';
 import 'package:fic_tracker/components/stats/fic_carousel_section.dart';
@@ -7,7 +6,7 @@ import 'package:fic_tracker/components/stats/fics_read_stat.dart';
 import 'package:fic_tracker/components/stats/last_fic_finished_card.dart';
 import 'package:fic_tracker/components/stats/words_read_stat.dart';
 import 'package:fic_tracker/hooks/refresh_trigger_hook.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fic_tracker/hooks/supabase_hooks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
@@ -25,41 +24,39 @@ class DashboardScreen extends HookWidget {
 
     final startDate = useState<DateTime?>(firstDayOfMonth);
     final endDate = useState<DateTime?>(today);
-    final selectedPreset = useState<String>("month");
+    final selectedPreset = useState("month");
 
     final refreshTrigger = useRefreshTrigger();
+
+    final client = useClient();
+    final user = useCurrentUser();
 
     Future<void> refreshData() async {
       refreshTrigger.value++;
     }
 
-    final ficsQuery = useMemoized(() {
-      Query query = FirebaseFirestore.instance
-          .collection('fics')
-          .where('addedBy', isEqualTo: FirebaseAuth.instance.currentUser!.uid);
+    final applyDashboardFilters = useCallback((Query query) {
+      query = query.eq('user', user!.id);
 
       if (startDate.value != null && endDate.value != null) {
         query = query
-            .where(
-              'added',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startDate.value!),
-            )
-            .where(
-              'added',
-              isLessThanOrEqualTo: Timestamp.fromDate(
-                endDate.value!.add(const Duration(days: 1)),
-              ),
+            .gte('added_at', startDate.value!.toIso8601String())
+            .lte(
+              'added_at',
+              endDate.value!.add(const Duration(days: 1)).toIso8601String(),
             );
       }
 
       return query;
-    }, [startDate.value, endDate.value, refreshTrigger.value]);
+    }, [startDate, endDate, refreshTrigger]);
 
     final scrollController = useScrollController();
 
     final allFicsCountFuture = useFuture(
       useMemoized(() {
-        return ficsQuery.count().get();
+        return applyDashboardFilters(
+          client.from('fics').select('id.count()'),
+        ).single();
       }, [refreshTrigger.value]),
     );
 
@@ -125,6 +122,7 @@ class DashboardScreen extends HookWidget {
                               endDate.value = result['endDate'] as DateTime?;
                               selectedPreset.value =
                                   (result['preset'] ?? "all") as String;
+
                               refreshTrigger.value++;
                             }
                           }
@@ -137,7 +135,7 @@ class DashboardScreen extends HookWidget {
             ),
             SliverFillRemaining(
               hasScrollBody: false,
-              child: allFicsCountFuture.data?.count == 0
+              child: (allFicsCountFuture.data?['count'] ?? 0) == 0
                   ? Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: .max,
@@ -164,28 +162,29 @@ class DashboardScreen extends HookWidget {
                   : Column(
                       mainAxisSize: .min,
                       children: [
-                        FicCarouselSection(
-                          refreshTrigger: refreshTrigger.value,
-                        ),
-                        LastFicFinishedCard(
-                          refreshTrigger: refreshTrigger.value,
-                        ).paddingHorizontal(4),
                         WordsReadStat(
-                          ficsQuery: ficsQuery,
+                          applyDashboardFilters: applyDashboardFilters,
                           refreshTrigger: refreshTrigger.value,
                         ).paddingHorizontal(4),
                         Row(
                           mainAxisSize: MainAxisSize.max,
                           children: [
                             FicsReadStat(
-                              ficsQuery: ficsQuery,
+                              applyDashboardFilters: applyDashboardFilters,
                               refreshTrigger: refreshTrigger.value,
                             ).expanded(),
                             AuthorsReadStat(
-                              ficsQuery: ficsQuery,
+                              applyDashboardFilters: applyDashboardFilters,
                               refreshTrigger: refreshTrigger.value,
                             ).expanded(),
                           ],
+                        ).paddingHorizontal(4),
+                        const Divider().paddingAll(16),
+                        FicCarouselSection(
+                          refreshTrigger: refreshTrigger.value,
+                        ),
+                        LastFicFinishedCard(
+                          refreshTrigger: refreshTrigger.value,
                         ).paddingHorizontal(4),
                       ],
                     ).paddingVertical(8),

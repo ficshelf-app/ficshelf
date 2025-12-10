@@ -1,13 +1,12 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fic_tracker/api.dart';
 import 'package:fic_tracker/components/forms/clearable_text_form_field.dart';
 import 'package:fic_tracker/components/forms/date_form_field.dart';
 import 'package:fic_tracker/components/forms/single_select_button.dart';
 import 'package:fic_tracker/components/forms/tag_list_form_field.dart';
 import 'package:fic_tracker/hooks/refresh_trigger_hook.dart';
+import 'package:fic_tracker/hooks/supabase_hooks.dart';
 import 'package:fic_tracker/models/fic.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -41,11 +40,14 @@ class EditFicDetailsScreen extends HookWidget {
     final createdDate = useState<DateTime?>(null);
     final updatedDate = useState<DateTime?>(null);
     final finishedDate = useState<DateTime?>(DateTime.now());
-    final status = useState<String?>(null);
+    final status = useState('complete');
     final selectedReadState = useState("unread");
     final tags = useState<List<String>>(const []);
 
     final isLoading = useState(false);
+
+    final client = useClient();
+    final user = useCurrentUser();
 
     String? nullIfEmpty(String? value) =>
         value == null || value.isEmpty ? null : value;
@@ -56,50 +58,35 @@ class EditFicDetailsScreen extends HookWidget {
 
         try {
           final ficData = {
-            'addedBy': FirebaseAuth.instance.currentUser!.uid,
+            'user': user!.id,
             'title': titleController.text,
             'author': authorController.text,
-            'chapters': int.tryParse(chaptersController.text),
-            'created': createdDate.value != null
-                ? Timestamp.fromDate(createdDate.value!)
-                : null,
-            'source': nullIfEmpty(sourceController.text),
-            'status': status.value,
-            'description': nullIfEmpty(descriptionController.text),
-            'updated': updatedDate.value != null
-                ? Timestamp.fromDate(updatedDate.value!)
-                : null,
             'words': int.tryParse(wordsController.text),
-            'tags': tags.value,
-            'readStatus': selectedReadState.value,
-            'finished':
+            'source': nullIfEmpty(sourceController.text),
+            'description': nullIfEmpty(descriptionController.text),
+            'chapters': int.tryParse(chaptersController.text),
+            'status': status.value,
+            'read_status': selectedReadState.value,
+            'created_at': createdDate.value?.toIso8601String(),
+            'updated_at': updatedDate.value?.toIso8601String(),
+            'finished_at':
                 selectedReadState.value == "finished" &&
                     finishedDate.value != null
-                ? Timestamp.fromDate(finishedDate.value!)
+                ? finishedDate.value!.toIso8601String()
                 : null,
-            '_meta': {
-              'title': titleController.text.toLowerCase(),
-              'author': authorController.text.toLowerCase(),
-              'description': descriptionController.text.toLowerCase(),
-              'tags': tags.value.map((tag) => tag.toLowerCase()).toList(),
-            } 
+            'tags': tags.value,
           };
 
           if (ficIdToEdit != null) {
-            // Update existing fic
-            await FirebaseFirestore.instance
-                .collection('fics')
-                .doc(ficIdToEdit)
-                .update(ficData);
+            await client.from('fics').update(ficData).eq('id', ficIdToEdit!);
+
             if (!context.mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Fic updated successfully!')),
             );
           } else {
-            // Add new fic
-            ficData['added'] =
-                FieldValue.serverTimestamp(); // Only for new fics
-            await FirebaseFirestore.instance.collection('fics').add(ficData);
+            await client.from('fics').insert(ficData);
+
             if (!context.mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Fic added successfully!')),
@@ -131,7 +118,7 @@ class EditFicDetailsScreen extends HookWidget {
             meta.created?.toIso8601String().substring(0, 10) ?? "";
 
         sourceController.text = meta.source;
-        status.value = meta.status;
+        status.value = meta.status ?? "complete";
         descriptionController.text =
             meta.description?.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), "") ?? "";
 
@@ -164,9 +151,9 @@ class EditFicDetailsScreen extends HookWidget {
         authorController.text = ficToEdit!.author;
         chaptersController.text = ficToEdit!.chapters?.toString() ?? "";
 
-        createdDate.value = ficToEdit!.created;
+        createdDate.value = ficToEdit!.createdAt;
         createdController.text =
-            ficToEdit!.created?.toIso8601String().substring(0, 10) ?? "";
+            ficToEdit!.createdAt?.toIso8601String().substring(0, 10) ?? "";
 
         sourceController.text = ficToEdit!.source ?? "";
         status.value = ficToEdit!.status;
@@ -177,9 +164,9 @@ class EditFicDetailsScreen extends HookWidget {
             ) ??
             "";
 
-        updatedDate.value = ficToEdit!.updated;
+        updatedDate.value = ficToEdit!.updatedAt;
         updatedController.text =
-            ficToEdit!.updated?.toIso8601String().substring(0, 10) ?? "";
+            ficToEdit!.updatedAt?.toIso8601String().substring(0, 10) ?? "";
 
         tags.value = ficToEdit!.tags;
 
@@ -360,7 +347,7 @@ class EditFicDetailsScreen extends HookWidget {
                           "ongoing": "Ongoing",
                           "complete": "Completed",
                         },
-                        onChanged: (value) => status.value = value,
+                        onChanged: (value) => status.value = value!,
                       ),
                       SingleSelectButton(
                         label: "Read Status",

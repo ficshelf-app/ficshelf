@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fic_tracker/components/fic/fic_list_item.dart';
 import 'package:fic_tracker/components/forms/single_select_button.dart';
 import 'package:fic_tracker/hooks/refresh_trigger_hook.dart';
+import 'package:fic_tracker/hooks/supabase_hooks.dart';
 import 'package:fic_tracker/models/fic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
-enum FicSortBy { title, author, words, added, updated, finished }
+enum FicSortBy { title, author, words, addedAt, updatedAt, finishedAt }
 
 class FicListScreen extends HookWidget {
   const FicListScreen({super.key});
@@ -25,7 +25,7 @@ class FicListScreen extends HookWidget {
       return timer.cancel;
     }, [searchQuery.value]);
     final readStatusFilter = useState<String>('all');
-    final sortBy = useState<FicSortBy>(FicSortBy.added);
+    final sortBy = useState<FicSortBy>(FicSortBy.addedAt);
     final sortOrder = useState<bool>(false);
     final error = useState<String?>(null);
 
@@ -35,18 +35,21 @@ class FicListScreen extends HookWidget {
     );
 
     final loadedFics = useState<List<Fic>>([]);
-    final lastDocument = useState<DocumentSnapshot?>(null);
+    final lastDocument = useState<int>(-1);
     final hasMore = useState<bool>(true);
     final isLoadingMore = useState<bool>(false);
 
     final refreshTrigger = useRefreshTrigger();
 
+    final client = useClient();
+    final user = useCurrentUser();
+
     final fetchFics = useCallback(
-      (DocumentSnapshot? startAfterDoc, {bool reset = false}) async {
+      (int? startAfterDoc, {bool reset = false}) async {
         if (reset) {
           error.value = null;
           loadedFics.value = [];
-          lastDocument.value = null;
+          lastDocument.value = -1;
           hasMore.value = true;
         } else if (!hasMore.value) {
           return;
@@ -55,94 +58,47 @@ class FicListScreen extends HookWidget {
         isLoadingMore.value = true;
 
         try {
-          Query query = FirebaseFirestore.instance.collection('fics');
+          Query query = client.from('fics').select().eq('user', user!.id);
 
           if (readStatusFilter.value != 'all') {
-            query = query.where(
-              'readStatus',
-              isEqualTo: readStatusFilter.value,
-            );
+            query = query.eq('read_tatus', readStatusFilter.value);
           }
 
           final searchQueryValue = debouncedSearchQuery.value;
           if (searchQueryValue.isNotEmpty) {
             final searchLower = searchQueryValue.toLowerCase();
 
-            query = query
-                .where(
-                  Filter.or(
-                    Filter.and(
-                      Filter(
-                        '_meta.title',
-                        isGreaterThanOrEqualTo: searchLower,
-                      ),
-                      Filter('_meta.title', isLessThan: '$searchLower\uf8ff'),
-                    ),
-                    Filter.and(
-                      Filter(
-                        '_meta.author',
-                        isGreaterThanOrEqualTo: searchLower,
-                      ),
-                      Filter('_meta.author', isLessThan: '$searchLower\uf8ff'),
-                    ),
-                    Filter.and(
-                      Filter(
-                        '_meta.description',
-                        isGreaterThanOrEqualTo: searchLower,
-                      ),
-                      Filter(
-                        '_meta.description',
-                        isLessThan: '$searchLower\uf8ff',
-                      ),
-                    ),
-                    Filter("_meta.tags", arrayContains: searchLower),
-                  ),
-                )
-                .orderBy('title', descending: sortOrder.value);
-          } else {
-            switch (sortBy.value) {
-              case FicSortBy.title:
-                query = query.orderBy('title', descending: sortOrder.value);
-                break;
-              case FicSortBy.author:
-                query = query.orderBy('author', descending: sortOrder.value);
-                break;
-              case FicSortBy.words:
-                query = query.orderBy('words', descending: !sortOrder.value);
-                break;
-              case FicSortBy.added:
-                query = query.orderBy('added', descending: !sortOrder.value);
-                break;
-              case FicSortBy.updated:
-                query = query.orderBy('updated', descending: !sortOrder.value);
-                break;
-              case FicSortBy.finished:
-                query = query.orderBy('finished', descending: !sortOrder.value);
-                break;
-            }
+            query = query.or('''\
+              title.ilike.$searchLower*,
+              author.ilike.$searchLower*,
+              description.ilike.$searchLower*,
+              tags.cs.{$searchLower}
+            ''');
           }
 
-          if (startAfterDoc != null) {
-            query = query.startAfterDocument(startAfterDoc);
-          }
+          final returnedFics = await query
+              .order(switch (sortBy.value) {
+                .title => 'title',
+                .author => 'author',
+                .words => 'words',
+                .addedAt => 'added_at',
+                .updatedAt => 'updated_at',
+                .finishedAt => 'finished_at',
+              }, ascending: sortOrder.value)
+              .range(startAfterDoc ?? -1 + 1, 20);
 
-          final querySnapshot = await query.limit(20).get();
-
-          if (querySnapshot.docs.isEmpty) {
+          if (returnedFics.isEmpty) {
             hasMore.value = false;
           } else {
-            final newFics = querySnapshot.docs
-                .map(
-                  (doc) =>
-                      Fic.fromJson(doc.id, doc.data() as Map<String, dynamic>),
-                )
+            final newFics = returnedFics
+                .map((doc) => Fic.fromJson(doc))
                 .toList();
             loadedFics.value = [...loadedFics.value, ...newFics];
-            lastDocument.value = querySnapshot.docs.last;
-            hasMore.value = querySnapshot.docs.length == 20;
+            lastDocument.value = startAfterDoc ?? -1 + returnedFics.length;
+            hasMore.value = returnedFics.length == 20;
           }
         } catch (e) {
-          debugPrint(e.toString());
+          debugPrintStack(label: e.toString());
           error.value = 'Failed to load fics: ${e.toString()}';
           hasMore.value = false;
           loadedFics.value = [];
@@ -169,7 +125,7 @@ class FicListScreen extends HookWidget {
       searchQuery.value = '';
       debouncedSearchQuery.value = '';
       readStatusFilter.value = 'all';
-      sortBy.value = FicSortBy.added;
+      sortBy.value = FicSortBy.addedAt;
       sortOrder.value = false;
       error.value = null;
       searchController.clear();
@@ -264,11 +220,11 @@ class FicListScreen extends HookWidget {
                           child: Text('Words'),
                         ),
                         const PopupMenuItem<FicSortBy>(
-                          value: FicSortBy.added,
+                          value: FicSortBy.addedAt,
                           child: Text('Date Added'),
                         ),
                         const PopupMenuItem<FicSortBy>(
-                          value: FicSortBy.updated,
+                          value: FicSortBy.updatedAt,
                           child: Text('Date Updated'),
                         ),
                       ],

@@ -1,9 +1,9 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:cloud_firestore/cloud_firestore.dart'; // Import Firestore
-import 'package:firebase_auth/firebase_auth.dart'; // Import Firebase Auth
+import 'package:fic_tracker/hooks/supabase_hooks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class LoginScreen extends HookWidget {
   const LoginScreen({super.key});
@@ -18,6 +18,7 @@ class LoginScreen extends HookWidget {
 
     final isLoading = useState(false);
     final errorMessage = useState<String?>(null);
+    final auth = useAuth();
 
     void loginUser() async {
       if (!formKey.currentState!.validate()) {
@@ -28,39 +29,19 @@ class LoginScreen extends HookWidget {
       isLoading.value = true;
 
       try {
-        final UserCredential userCredential = await FirebaseAuth.instance
-            .signInWithEmailAndPassword(
-              email: emailController.text.trim(),
-              password: passwordController.text,
-            );
+        await auth.signInWithPassword(
+          email: emailController.text.trim(),
+          password: passwordController.text,
+        );
 
-        final User? user = userCredential.user;
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Login successful!')));
 
-        if (user != null) {
-          final loginTime = Timestamp.now();
-
-          await FirebaseFirestore.instance
-              .collection('users')
-              .doc(user.uid)
-              .update({'lastLogIn': loginTime, 'status': 'active'});
-
-          if (!context.mounted) return;
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('Login successful!')));
-
-          context.replace('/');
-        }
-      } on FirebaseAuthException catch (e) {
-        String message;
-        if (e.code == 'user-not-found' || e.code == 'wrong-password') {
-          message = 'Invalid email or password.';
-        } else if (e.code == 'user-disabled') {
-          message = 'This account has been disabled.';
-        } else {
-          message = 'Login failed: ${e.message}';
-        }
-        errorMessage.value = message;
+        context.replace('/');
+      } on AuthException catch (e) {
+        errorMessage.value = 'Login failed: ${e.message}';
       } catch (e) {
         errorMessage.value = 'An unexpected error occurred.';
       } finally {

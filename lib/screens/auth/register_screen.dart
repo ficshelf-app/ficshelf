@@ -1,9 +1,9 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fic_tracker/hooks/supabase_hooks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class RegisterScreen extends HookWidget {
   const RegisterScreen({super.key});
@@ -22,6 +22,8 @@ class RegisterScreen extends HookWidget {
     final isLoading = useState(false);
     final errorMessage = useState<String?>(null);
 
+    final auth = useAuth();
+
     void registerUser() async {
       if (!formKey.currentState!.validate()) return;
 
@@ -29,50 +31,20 @@ class RegisterScreen extends HookWidget {
       isLoading.value = true;
 
       try {
-        final UserCredential userCredential = await FirebaseAuth.instance
-            .createUserWithEmailAndPassword(
-              email: emailController.text.trim(),
-              password: passwordController.text,
-            );
+        await auth.signUp(
+          email: emailController.text.trim(),
+          password: passwordController.text,
+          data: {'name': nameController.text.trim()},
+        );
 
-        final User? user = userCredential.user;
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Registration successful!')),
+        );
 
-        if (user != null) {
-          await user.updateDisplayName(nameController.text.trim());
-
-          final registrationTime = Timestamp.now();
-
-          await FirebaseFirestore.instance
-              .collection('users')
-              .doc(user.uid)
-              .set({
-                'uid': user.uid,
-                'name': nameController.text.trim(),
-                'email': user.email,
-                'registeredOn': registrationTime,
-                'lastLogIn': registrationTime,
-                'role': 'standard',
-                'status': 'active',
-                'profilePictureUrl': null,
-              });
-
-          if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Registration successful!')),
-          );
-
-          context.replace('/');
-        }
-      } on FirebaseAuthException catch (e) {
-        String message;
-        if (e.code == 'weak-password') {
-          message = 'The password provided is too weak.';
-        } else if (e.code == 'email-already-in-use') {
-          message = 'An account already exists for that email.';
-        } else {
-          message = 'Registration failed: ${e.message}';
-        }
-        errorMessage.value = message;
+        context.replace('/');
+      } on AuthException catch (e) {
+        errorMessage.value = 'Registration failed: ${e.message}';
       } catch (e) {
         errorMessage.value =
             'An unexpected error occurred during registration or database write.';

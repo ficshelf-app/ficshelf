@@ -1,9 +1,8 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fic_tracker/components/display/custom_shimmer.dart';
 import 'package:fic_tracker/components/fic/fic_cover_image.dart';
+import 'package:fic_tracker/hooks/supabase_hooks.dart';
 import 'package:fic_tracker/models/fic.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -16,34 +15,38 @@ class LastFicFinishedCard extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final client = useClient();
+    final user = useCurrentUser();
+
     final latestFinishedFicFuture = useFuture(
-      useMemoized(() {
-        return FirebaseFirestore.instance
-            .collection('fics')
-            .where('addedBy', isEqualTo: FirebaseAuth.instance.currentUser!.uid)
-            .where('readStatus', isEqualTo: 'finished')
-            .orderBy('finished', descending: true)
+      useMemoized(
+        () => client
+            .from('fics')
+            .select()
+            .eq('user', user!.id)
+            .eq('read_status', 'finished')
+            .order('finished_at')
             .limit(1)
-            .get();
-      }, [refreshTrigger]),
+            .single(),
+        [refreshTrigger],
+      ),
     );
 
     var isLoading =
         latestFinishedFicFuture.isLoading &&
         latestFinishedFicFuture.hasData == false;
 
-    final latestFinishedFicDoc =
-        latestFinishedFicFuture.data?.docs.isNotEmpty == true
-        ? latestFinishedFicFuture.data!.docs.first
-        : null;
+    final latestFinishedFicDoc = latestFinishedFicFuture.data;
 
     final latestFinishedFic = latestFinishedFicDoc != null
-        ? Fic.fromJson(latestFinishedFicDoc.id, latestFinishedFicDoc.data())
+        ? Fic.fromJson(latestFinishedFicDoc)
         : null;
 
     return Card(
       elevation: 2,
-      color: Theme.of(context).brightness == .dark ? context.surfaceVariant : null,
+      color: Theme.of(context).brightness == .dark
+          ? context.surfaceVariant
+          : null,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
       clipBehavior: .antiAlias,
       child: InkWell(
@@ -57,7 +60,7 @@ class LastFicFinishedCard extends HookWidget {
           child: Row(
             crossAxisAlignment: .center,
             children: [
-              Icon(Icons.check_circle, size: 40, color: context.primary),
+              Icon(Icons.check_circle, size: 40, color: context.secondary),
               const SizedBox(width: 20),
               Column(
                 crossAxisAlignment: .start,

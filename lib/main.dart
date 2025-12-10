@@ -1,17 +1,19 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:fic_tracker/hooks/theme_mode_hook.dart';
 import 'package:fic_tracker/router.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:global_state_hook/global_state_hook.dart';
 import 'package:system_theme/system_theme.dart';
 
-import 'firebase_options.dart';
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  
+  await Supabase.initialize(
+    url: 'https://REDACTED.supabase.co',
+    anonKey: 'REDACTED_JWT',
+  );
+
   await GlobalStateHook.init();
   await SystemTheme.accentColor.load();
   runApp(const MainApp());

@@ -1,79 +1,74 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 class Fic {
-  final String? id;
-  final String addedBy;
+  final int? id;
+  final String user;
   final String title;
   final String author;
-  final int? chapters;
-  final DateTime? created;
-  final String? source;
-  final String status;
-  final String? description;
-  final DateTime? updated;
-  final List<String> tags;
   final int words;
+  final String? source;
+  final String? description;
+  final int? chapters;
+  final String status;
   final String readStatus;
-  final DateTime? finished;
-  final DateTime added;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final DateTime addedAt;
+  final DateTime? finishedAt;
+  final List<String> tags;
 
   Fic({
     required this.id,
-    required this.addedBy,
+    required this.user,
     required this.title,
     required this.author,
-    required this.chapters,
-    required this.created,
-    required this.source,
-    required this.status,
-    required this.description,
-    required this.updated,
-    required this.tags,
     required this.words,
+    required this.source,
+    required this.description,
+    required this.chapters,
+    required this.status,
     required this.readStatus,
-    required this.finished,
-    required this.added,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.addedAt,
+    required this.finishedAt,
+    required this.tags,
   });
 
-  static DateTime? parseDateOrTimestamp(dynamic date) => date is Timestamp
-      ? date.toDate()
-      : date is String
-      ? DateTime.parse(date)
-      : date;
+  static DateTime? parseDateOrTimestamp(dynamic date) =>
+      date is String ? DateTime.parse(date) : date;
 
-  factory Fic.fromJson(String id, Map<String, dynamic> json) => Fic(
-    id: id,
-    addedBy: json["addedBy"],
+  factory Fic.fromJson(Map<String, dynamic> json) => Fic(
+    id: json['id'],
+    user: json["user"],
     title: json["title"],
     author: json["author"],
-    chapters: json["chapters"],
-    created: parseDateOrTimestamp(json["created"]),
-    source: json["source"],
-    status: json["status"],
-    description: json["description"],
-    updated: parseDateOrTimestamp(json["updated"]),
-    tags: json["tags"].cast<String>(),
     words: json["words"],
-    readStatus: json["readStatus"],
-    finished: parseDateOrTimestamp(json["finished"]),
-    added: parseDateOrTimestamp(json["added"])!,
+    source: json["source"],
+    description: json["description"],
+    chapters: json["chapters"],
+    status: json["status"],
+    readStatus: json["read_status"],
+    createdAt: parseDateOrTimestamp(json["created_at"]),
+    updatedAt: parseDateOrTimestamp(json["updated_at"]),
+    addedAt: parseDateOrTimestamp(json["added_at"])!,
+    finishedAt: parseDateOrTimestamp(json["finished_at"]),
+    tags: json["tags"].cast<String>(),
   );
 
   Map<String, dynamic> toJson() => {
     "id": id,
-    "addedBy": addedBy,
+    "user": user,
     "title": title,
     "author": author,
-    "chapters": chapters,
-    "created": created?.toIso8601String(),
-    "source": source,
-    "status": status,
-    "description": description,
-    "updated": updated?.toIso8601String(),
-    "tags": tags,
     "words": words,
-    "readStatus": readStatus,
-    "finished": finished?.toIso8601String(),
-    "added": added.toIso8601String(),
+    "source": source,
+    "description": description,
+    "chapters": chapters,
+    "status": status,
+    "read_status": readStatus,
+    "created_at": createdAt?.toIso8601String(),
+    "updated_at": updatedAt?.toIso8601String(),
+    "added_at": addedAt.toIso8601String(),
+    "finished_at": finishedAt?.toIso8601String(),
+    "tags": tags,
   };
 }

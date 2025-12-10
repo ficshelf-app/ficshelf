@@ -1,10 +1,10 @@
 import 'package:awesome_extensions/awesome_extensions_dart.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fic_tracker/components/fic/fic_cover_image.dart';
 import 'package:fic_tracker/components/forms/date_form_field.dart';
 import 'package:fic_tracker/components/forms/single_select_button.dart';
 import 'package:fic_tracker/hooks/refresh_trigger_hook.dart';
+import 'package:fic_tracker/hooks/supabase_hooks.dart';
 import 'package:fic_tracker/models/fic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -23,16 +23,14 @@ class FicDetailsScreen extends HookWidget {
     final readStatus = useState<String?>(null);
     final finishedDate = useState<DateTime?>(null);
 
+    final client = useClient();
+
     Future<void> refreshFicDetails() async {
-      final docSnapshot = await FirebaseFirestore.instance
-          .collection('fics')
-          .doc(ficId)
-          .get();
-      if (docSnapshot.exists) {
-        fic.value = Fic.fromJson(docSnapshot.id, docSnapshot.data()!);
-        readStatus.value = fic.value!.readStatus;
-        finishedDate.value = fic.value!.finished;
-      }
+      final doc = await client.from('fics').select().eq('id', ficId).single();
+
+      fic.value = Fic.fromJson(doc);
+      readStatus.value = fic.value!.readStatus;
+      finishedDate.value = fic.value!.finishedAt;
     }
 
     useEffect(() {
@@ -102,27 +100,17 @@ class FicDetailsScreen extends HookWidget {
                           },
                           onChanged: (newStatus) async {
                             readStatus.value = newStatus;
-                            await FirebaseFirestore.instance
-                                .collection('fics')
-                                .doc(ficId)
-                                .update({'readStatus': readStatus.value});
+                            await client
+                                .from('fics')
+                                .update({
+                                  'read_status': readStatus.value,
+                                  'finished_at': readStatus.value == 'finished'
+                                      ? finishedDate.value
+                                      : null,
+                                })
+                                .eq('id', ficId);
 
-                            if (readStatus.value == 'finished' &&
-                                finishedDate.value == null) {
-                              finishedDate.value = DateTime.now();
-                              await FirebaseFirestore.instance
-                                  .collection('fics')
-                                  .doc(ficId)
-                                  .update({'finished': finishedDate.value});
-                            } else if (readStatus.value != 'finished') {
-                              finishedDate.value = null;
-                              await FirebaseFirestore.instance
-                                  .collection('fics')
-                                  .doc(ficId)
-                                  .update({'finished': null});
-                            }
-
-                            refreshFicDetails(); // Refresh to ensure UI consistency
+                            refreshFicDetails();
                             refreshTrigger.value++;
                           },
                         ),
@@ -132,12 +120,12 @@ class FicDetailsScreen extends HookWidget {
                             label: "Finished on",
                             useCompact: true,
                             initialDate: finishedDate.value,
-                            onDateSelected: (updated) {
+                            onDateSelected: (updated) async {
                               finishedDate.value = updated;
-                              FirebaseFirestore.instance
-                                  .collection('fics')
-                                  .doc(ficId)
-                                  .update({'finished': finishedDate.value});
+                              await client
+                                  .from('fics')
+                                  .update({'finished_at': finishedDate.value})
+                                  .eq('id', ficId);
 
                               refreshFicDetails();
 
@@ -216,9 +204,9 @@ class FicDetailsScreen extends HookWidget {
                               Chip(
                                 label: Text(tag),
                                 labelStyle: context.bodySmall?.copyWith(
-                                  color: context.onPrimaryContainer,
+                                  color: context.onSecondaryContainer,
                                 ),
-                                backgroundColor: context.primaryContainer,
+                                backgroundColor: context.secondaryContainer,
                                 visualDensity: VisualDensity.compact,
                                 labelPadding: EdgeInsets.zero,
                                 padding: const EdgeInsets.symmetric(
@@ -257,20 +245,20 @@ class FicDetailsScreen extends HookWidget {
                             : [Text("Chapters: ${fic.value!.chapters}")]),
                         Text("Status: ${fic.value!.status.capitalize}"),
                         Text(
-                          "Added: ${DateFormat.yMMMd().format(fic.value!.added)}",
+                          "Added: ${DateFormat.yMMMd().format(fic.value!.addedAt)}",
                         ),
-                        ...(fic.value!.created == null
+                        ...(fic.value!.createdAt == null
                             ? []
                             : [
                                 Text(
-                                  "Created: ${DateFormat.yMMMd().format(fic.value!.created!)}",
+                                  "Created: ${DateFormat.yMMMd().format(fic.value!.createdAt!)}",
                                 ),
                               ]),
-                        ...(fic.value!.updated == null
+                        ...(fic.value!.updatedAt == null
                             ? []
                             : [
                                 Text(
-                                  "Last Updated: ${DateFormat.yMMMd().format(fic.value!.updated!)}",
+                                  "Last Updated: ${DateFormat.yMMMd().format(fic.value!.updatedAt!)}",
                                 ),
                               ]),
                         if (fic.value!.source != null)
@@ -374,10 +362,8 @@ class FicDetailsScreen extends HookWidget {
 
                       if (confirmDelete) {
                         try {
-                          await FirebaseFirestore.instance
-                              .collection('fics')
-                              .doc(ficId)
-                              .delete();
+                          await client.from('fics').delete().eq('id', ficId);
+
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(

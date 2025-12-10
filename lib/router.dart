@@ -1,16 +1,18 @@
+import 'package:fic_tracker/hooks/supabase_hooks.dart';
 import 'package:fic_tracker/models/fic.dart';
 import 'package:fic_tracker/screens/auth/login_screen.dart';
 import 'package:fic_tracker/screens/auth/register_screen.dart';
 import 'package:fic_tracker/screens/edit_fic_details_screen.dart';
 import 'package:fic_tracker/screens/fic_details_screen.dart';
 import 'package:fic_tracker/screens/main_layout.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 final router = GoRouter(
   redirect: (BuildContext context, GoRouterState state) {
-    final bool loggedIn = FirebaseAuth.instance.currentUser != null;
+    final auth = useAuth();
+
+    final bool loggedIn = auth.currentSession != null;
     final bool loggingIn =
         state.matchedLocation == '/login' ||
         state.matchedLocation == "/register";

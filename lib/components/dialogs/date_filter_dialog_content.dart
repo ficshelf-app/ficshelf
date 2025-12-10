@@ -187,7 +187,7 @@ class DateFilterDialogContent extends HookWidget {
             Navigator.of(context).pop({
               'startDate': dialogStartDate.value,
               'endDate': dialogEndDate.value,
-              'allTimeSelected': false,
+              'preset': dialogPreset.value,
             });
           },
           child: const Text('Apply'),

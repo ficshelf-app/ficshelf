@@ -51,7 +51,6 @@ class FicListItem extends StatelessWidget {
                   fic.title,
                   style: context.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: context.primary,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -59,7 +58,7 @@ class FicListItem extends StatelessWidget {
                 Text(
                   'by ${fic.author}',
                   style: context.bodyMedium?.copyWith(
-                    color: context.onSurfaceVariant,
+                    color: context.primary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

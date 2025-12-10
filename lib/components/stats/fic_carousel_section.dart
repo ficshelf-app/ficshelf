@@ -1,9 +1,8 @@
 import 'package:awesome_extensions/awesome_extensions.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fic_tracker/components/display/custom_shimmer.dart';
 import 'package:fic_tracker/components/fic/fic_cover_carousel.dart';
+import 'package:fic_tracker/hooks/supabase_hooks.dart';
 import 'package:fic_tracker/models/fic.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -14,39 +13,44 @@ class FicCarouselSection extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final client = useClient();
+    final user = useCurrentUser();
     final inProgressFicsFuture = useFuture(
-      useMemoized(() {
-        return FirebaseFirestore.instance
-            .collection('fics')
-            .where('addedBy', isEqualTo: FirebaseAuth.instance.currentUser!.uid)
-            .where('readStatus', isEqualTo: 'in-progress')
-            .orderBy('added', descending: true)
-            .limit(5)
-            .get();
-      }, [refreshTrigger]),
+      useMemoized(
+        () => client
+            .from('fics')
+            .select()
+            .eq('user', user!.id)
+            .eq('read_status', 'in_progress')
+            .order('added_at')
+            .limit(5),
+        [refreshTrigger],
+      ),
     );
 
     final unreadFicsFuture = useFuture(
-      useMemoized(() {
-        return FirebaseFirestore.instance
-            .collection('fics')
-            .where('addedBy', isEqualTo: FirebaseAuth.instance.currentUser!.uid)
-            .where('readStatus', isEqualTo: 'unread')
-            .orderBy('added', descending: true)
-            .limit(5)
-            .get();
-      }, [refreshTrigger]),
+      useMemoized(
+        () => client
+            .from('fics')
+            .select()
+            .eq('user', user!.id)
+            .eq('read_status', 'unread')
+            .order('added_at')
+            .limit(5),
+        [refreshTrigger],
+      ),
     );
 
     final latestFicsFuture = useFuture(
-      useMemoized(() {
-        return FirebaseFirestore.instance
-            .collection('fics')
-            .where('addedBy', isEqualTo: FirebaseAuth.instance.currentUser!.uid)
-            .orderBy('added', descending: true)
-            .limit(5)
-            .get();
-      }, [refreshTrigger]),
+      useMemoized(
+        () => client
+            .from('fics')
+            .select()
+            .eq('user', user!.id)
+            .order('added_at')
+            .limit(5),
+        [refreshTrigger],
+      ),
     );
 
     final bool isLoading =
@@ -56,27 +60,24 @@ class FicCarouselSection extends HookWidget {
         (latestFicsFuture.isLoading && latestFicsFuture.hasData == false);
 
     final inProgressFics =
-        inProgressFicsFuture.data?.docs
-            .map((doc) => Fic.fromJson(doc.id, doc.data()))
-            .toList() ??
+        inProgressFicsFuture.data?.map((doc) => Fic.fromJson(doc)).toList() ??
         [];
     final unreadFics =
-        unreadFicsFuture.data?.docs
-            .map((doc) => Fic.fromJson(doc.id, doc.data()))
-            .toList() ??
-        [];
+        unreadFicsFuture.data?.map((doc) => Fic.fromJson(doc)).toList() ?? [];
     final latestFics =
-        latestFicsFuture.data?.docs
-            .map((doc) => Fic.fromJson(doc.id, doc.data()))
-            .toList() ??
-        [];
+        latestFicsFuture.data?.map((doc) => Fic.fromJson(doc)).toList() ?? [];
 
-    if (inProgressFicsFuture.hasError)
+    if (inProgressFicsFuture.hasError) {
       debugPrint("inProgressFicsFuture error: ${inProgressFicsFuture.error}");
-    if (unreadFicsFuture.hasError)
+    }
+
+    if (unreadFicsFuture.hasError) {
       debugPrint("unreadFicsFuture error: ${unreadFicsFuture.error}");
-    if (latestFicsFuture.hasError)
+    }
+
+    if (latestFicsFuture.hasError) {
       debugPrint("latestFicsFuture error: ${latestFicsFuture.error}");
+    }
 
     List<Fic> carouselFics;
     String carouselTitle;

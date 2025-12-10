@@ -24,7 +24,7 @@ class StatCard extends HookWidget {
       child: Row(
         crossAxisAlignment: .center,
         children: [
-          Icon(icon, size: 40, color: context.primary),
+          Icon(icon, size: 40, color: context.secondary),
           const SizedBox(width: 20),
           Column(
             crossAxisAlignment: .start,

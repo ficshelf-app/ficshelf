@@ -11,6 +11,9 @@ class ErrorCard extends HookWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 2,
+      color: Theme.of(context).brightness == .dark
+          ? context.surfaceVariant
+          : null,
       child: Row(
         crossAxisAlignment: .center,
         children: [
