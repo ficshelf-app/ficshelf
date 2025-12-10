@@ -69,7 +69,7 @@ class DashboardScreen extends HookWidget {
           slivers: [
             SliverAppBar(
               automaticallyImplyLeading: false,
-              expandedHeight: kToolbarHeight * 4,
+              expandedHeight: kToolbarHeight * 3.5,
               pinned: true,
               forceElevated: true,
               primary: true,
