@@ -1,4 +1,7 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fic_tracker/components/error_card.dart';
+import 'package:fic_tracker/components/loading_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fic_tracker/components/stat_card.dart';
@@ -16,7 +19,7 @@ class WordsReadStat extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final totalWordsFuture = useFuture(
-      useMemoized(() {
+      useMemoized(() async {
         return ficsQuery
             .where("readStatus", isEqualTo: "finished")
             .aggregate(sum("words"))
@@ -24,19 +27,16 @@ class WordsReadStat extends HookWidget {
       }, [ficsQuery, refreshTrigger]),
     );
 
-    String value;
-    IconData icon;
-    if (totalWordsFuture.hasError) {
-      value = 'Error';
-      icon = Icons.error_outline;
-    } else if (totalWordsFuture.hasData) {
-      value = (totalWordsFuture.data?.getSum("words") ?? 0).toString();
-      icon = Icons.font_download;
+    if (totalWordsFuture.hasData) {
+      return StatCard(
+        title: 'Words Read',
+        value: totalWordsFuture.data!.getSum("words")!.toInt(),
+        icon: Icons.font_download,
+      );
+    } else if (totalWordsFuture.isLoading) {
+      return const LoadingCard(title: 'Words Read', icon: Icons.font_download);
     } else {
-      value = '...';
-      icon = Icons.font_download;
+      return const ErrorCard(title: 'Words Read');
     }
-
-    return StatCard(title: 'Words Read', value: value, icon: icon);
   }
 }

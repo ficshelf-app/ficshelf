@@ -86,7 +86,7 @@ class GlobalValue<T> {
 
   GlobalValue(ValueNotifier<T> this.notifier);
 
-  setValue(T newValue, [String? key]) {
+  void setValue(T newValue, [String? key]) {
     (notifier as ValueNotifier).value = newValue;
   }
 }

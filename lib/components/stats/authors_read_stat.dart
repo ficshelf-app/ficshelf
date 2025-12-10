@@ -1,4 +1,7 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fic_tracker/components/error_card.dart';
+import 'package:fic_tracker/components/loading_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fic_tracker/components/stat_card.dart';
@@ -19,25 +22,21 @@ class AuthorsReadStat extends HookWidget {
       useMemoized(() => ficsQuery.get(), [ficsQuery, refreshTrigger]),
     );
 
-    String value;
-    IconData icon;
-
-    if (ficsSnapshot.hasError) {
-      value = 'Error';
-      icon = Icons.error_outline;
-    } else if (ficsSnapshot.hasData) {
+    if (ficsSnapshot.hasData) {
       final docs = ficsSnapshot.data!.docs;
       final authors = docs
           .map((doc) => doc['author'] as String?)
           .where((author) => author != null)
           .toSet();
-      value = authors.length.toString();
-      icon = Icons.people;
+      return StatCard(
+        title: 'Authors Read',
+        value: authors.length,
+      icon: Icons.people,
+      );
+    } else if (ficsSnapshot.isLoading) {
+      return const LoadingCard(title: 'Authors Read', icon: Icons.people);
     } else {
-      value = '...';
-      icon = Icons.people;
+      return const ErrorCard(title: 'Authors Read');
     }
-
-    return StatCard(title: 'Authors Read', value: value, icon: icon);
   }
 }

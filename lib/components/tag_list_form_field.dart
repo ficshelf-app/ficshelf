@@ -31,7 +31,7 @@ class TagListFormField extends HookWidget {
 
     final inputKey = useMemoized(() => GlobalKey<FormFieldState>());
 
-    void _addTag(String tag) {
+    void addTag(String tag) {
       final trimmedTag = tag.trim();
       if (trimmedTag.isNotEmpty && !tags.value.contains(trimmedTag)) {
         tags.value = [...tags.value, trimmedTag];
@@ -42,7 +42,7 @@ class TagListFormField extends HookWidget {
       }
     }
 
-    void _removeTag(String tag) {
+    void removeTag(String tag) {
       tags.value = tags.value.where((t) => t != tag).toList();
 
       onChanged(tags.value);
@@ -67,19 +67,17 @@ class TagListFormField extends HookWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Expanded(
-                child: TextFormField(
-                  key: inputKey,
-                  controller: inputController,
-                  decoration: InputDecoration.collapsed(hintText: helperText),
-                  onFieldSubmitted: _addTag,
-                ),
-              ),
+              TextFormField(
+                key: inputKey,
+                controller: inputController,
+                decoration: InputDecoration.collapsed(hintText: helperText),
+                onFieldSubmitted: addTag,
+              ).expanded(),
               IconButton(
                 icon: const Icon(Icons.add),
                 onPressed: () {
                   if (inputController.text.isNotEmpty) {
-                    _addTag(inputController.text);
+                    addTag(inputController.text);
                   }
                 },
                 visualDensity: VisualDensity.compact,
@@ -101,7 +99,7 @@ class TagListFormField extends HookWidget {
                     labelPadding: EdgeInsets.zero,
                     padding: const EdgeInsets.only(left: 4),
                     deleteIcon: const Icon(Icons.close, size: 16),
-                    onDeleted: () => _removeTag(tag),
+                    onDeleted: () => removeTag(tag),
                   );
                 }).toList(),
               ),

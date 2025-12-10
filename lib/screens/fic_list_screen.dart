@@ -1,7 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fic_tracker/components/single_select_button.dart';
-import 'package:fic_tracker/models/refresh_required.dart';
+import 'package:fic_tracker/hooks/refresh_trigger_hook.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -15,7 +15,6 @@ class FicListScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    // useAutomaticKeepAlive();
     final searchQuery = useState<String>('');
     final debouncedSearchQuery = useState<String>('');
     useEffect(() {
@@ -27,6 +26,21 @@ class FicListScreen extends HookWidget {
     final readStatusFilter = useState<String>('all');
     final sortBy = useState<FicSortBy>(FicSortBy.added);
     final sortOrder = useState<bool>(false);
+    final error = useState<String?>(null);
+
+    final allFiltersAreDefault = useMemoized(
+      () =>
+          searchQuery.value.isEmpty &&
+          readStatusFilter.value == 'all' &&
+          sortBy.value == FicSortBy.added &&
+          !sortOrder.value,
+      [
+        searchQuery.value,
+        readStatusFilter.value,
+        sortBy.value,
+        sortOrder.value,
+      ],
+    );
 
     final loadedFics = useState<List<Fic>>([]);
     final lastDocument = useState<DocumentSnapshot?>(null);
@@ -35,139 +49,114 @@ class FicListScreen extends HookWidget {
 
     final refreshTrigger = useRefreshTrigger();
 
-    final _fetchFics = useCallback(
-      (DocumentSnapshot? startAfterDoc) async {
-        if (!hasMore.value || isLoadingMore.value) return;
+    final fetchFics = useCallback(
+      (DocumentSnapshot? startAfterDoc, {bool reset = false}) async {
+        if (reset) {
+          error.value = null;
+          loadedFics.value = [];
+          lastDocument.value = null;
+          hasMore.value = true;
+        } else if (!hasMore.value) {
+          return;
+        }
 
         isLoadingMore.value = true;
 
-        Query query = FirebaseFirestore.instance.collection('fics');
+        try {
+          Query query = FirebaseFirestore.instance.collection('fics');
 
-        switch (sortBy.value) {
-          case FicSortBy.title:
-            query = query.orderBy('title', descending: sortOrder.value);
-            break;
-          case FicSortBy.author:
-            query = query.orderBy('author', descending: sortOrder.value);
-            break;
-          case FicSortBy.words:
-            query = query.orderBy('words', descending: !sortOrder.value);
-            break;
-          case FicSortBy.added:
-            query = query.orderBy('added', descending: !sortOrder.value);
-            break;
-          case FicSortBy.updated:
-            query = query.orderBy('updated', descending: !sortOrder.value);
-            break;
-          case FicSortBy.finished:
-            query = query.orderBy('finished', descending: !sortOrder.value);
-            break;
-        }
+          if (readStatusFilter.value != 'all') {
+            query = query.where(
+              'readStatus',
+              isEqualTo: readStatusFilter.value,
+            );
+          }
 
-        if (startAfterDoc != null) {
-          query = query.startAfterDocument(startAfterDoc);
-        }
+          final searchQueryValue = debouncedSearchQuery.value;
+          if (searchQueryValue.isNotEmpty) {
+            query = query
+                .where('title', isGreaterThanOrEqualTo: searchQueryValue)
+                .where('title', isLessThan: '$searchQueryValue\uf8ff')
+                .orderBy('title', descending: sortOrder.value);
+          } else {
+            switch (sortBy.value) {
+              case FicSortBy.title:
+                query = query.orderBy('title', descending: sortOrder.value);
+                break;
+              case FicSortBy.author:
+                query = query.orderBy('author', descending: sortOrder.value);
+                break;
+              case FicSortBy.words:
+                query = query.orderBy('words', descending: !sortOrder.value);
+                break;
+              case FicSortBy.added:
+                query = query.orderBy('added', descending: !sortOrder.value);
+                break;
+              case FicSortBy.updated:
+                query = query.orderBy('updated', descending: !sortOrder.value);
+                break;
+              case FicSortBy.finished:
+                query = query.orderBy('finished', descending: !sortOrder.value);
+                break;
+            }
+          }
 
-        final querySnapshot = await query.limit(20).get();
+          if (startAfterDoc != null) {
+            query = query.startAfterDocument(startAfterDoc);
+          }
 
-        if (querySnapshot.docs.isEmpty) {
+          final querySnapshot = await query.limit(20).get();
+
+          if (querySnapshot.docs.isEmpty) {
+            hasMore.value = false;
+          } else {
+            final newFics = querySnapshot.docs
+                .map(
+                  (doc) =>
+                      Fic.fromJson(doc.id, doc.data() as Map<String, dynamic>),
+                )
+                .toList();
+            loadedFics.value = [...loadedFics.value, ...newFics];
+            lastDocument.value = querySnapshot.docs.last;
+            hasMore.value = querySnapshot.docs.length == 20;
+          }
+        } catch (e) {
+          error.value = 'Failed to load fics: ${e.toString()}';
           hasMore.value = false;
-        } else {
-          final newFics = querySnapshot.docs
-              .map(
-                (doc) =>
-                    Fic.fromJson(doc.id, doc.data() as Map<String, dynamic>),
-              )
-              .toList();
-          loadedFics.value = [...loadedFics.value, ...newFics];
-          lastDocument.value = querySnapshot.docs.last;
-          hasMore.value = querySnapshot.docs.length == 20;
+          loadedFics.value = [];
+        } finally {
+          isLoadingMore.value = false;
         }
-        isLoadingMore.value = false;
       },
       [
-        hasMore,
-        isLoadingMore,
-        loadedFics,
-        lastDocument,
         sortBy.value,
         sortOrder.value,
-      ],
-    );
-
-    final _resetAndFetchFics = useCallback(() async {
-      loadedFics.value = [];
-      lastDocument.value = null;
-      hasMore.value = true;
-      isLoadingMore.value = false;
-      await _fetchFics(null);
-    }, [_fetchFics, loadedFics, lastDocument, hasMore, isLoadingMore]);
-
-    final filteredSortedFics = useMemoized(
-      () {
-        List<Fic> fics = loadedFics.value;
-
-        final lowercasedQuery = debouncedSearchQuery.value.toLowerCase();
-
-        List<Fic> filteredFics = fics.where((fic) {
-          final matchesSearch =
-              debouncedSearchQuery.value.isEmpty ||
-              fic.title.toLowerCase().contains(lowercasedQuery) ||
-              fic.author.toLowerCase().contains(lowercasedQuery);
-
-          final matchesReadStatus =
-              readStatusFilter.value == 'all' ||
-              fic.readStatus == readStatusFilter.value;
-
-          return matchesSearch && matchesReadStatus;
-        }).toList();
-
-        filteredFics.sort((a, b) {
-          int compareResult = 0;
-          switch (sortBy.value) {
-            case FicSortBy.title:
-              compareResult = a.title.compareTo(b.title);
-              break;
-            case FicSortBy.author:
-              compareResult = a.author.compareTo(b.author);
-              break;
-            case FicSortBy.words:
-              compareResult = a.words.compareTo(b.words);
-              break;
-            case FicSortBy.added:
-              compareResult = (a.added).compareTo(b.added);
-              break;
-            case FicSortBy.updated:
-              compareResult = (a.updated ?? DateTime(0)).compareTo(
-                b.updated ?? DateTime(0),
-              );
-              break;
-            case FicSortBy.finished:
-              compareResult = (a.finished ?? DateTime(0)).compareTo(
-                b.finished ?? DateTime(0),
-              );
-              break;
-          }
-          return sortOrder.value ? compareResult : -compareResult;
-        });
-
-        return filteredFics;
-      },
-      [
-        loadedFics.value,
         debouncedSearchQuery.value,
         readStatusFilter.value,
-        sortBy.value,
-        sortOrder.value,
       ],
     );
+
+    final resetAndFetchFics = useCallback(() async {
+      await fetchFics(null, reset: true);
+    }, [fetchFics]);
 
     final searchController = useTextEditingController(text: searchQuery.value);
     final scrollController = useScrollController();
 
+    final resetAllFilters = useCallback(() {
+      searchQuery.value = '';
+      debouncedSearchQuery.value = '';
+      readStatusFilter.value = 'all';
+      sortBy.value = FicSortBy.added;
+      sortOrder.value = false;
+      error.value = null;
+      searchController.clear();
+      resetAndFetchFics();
+    }, [searchController, resetAndFetchFics]);
+
     useEffect(
       () {
-        _resetAndFetchFics();
+        resetAndFetchFics();
         return null;
       },
       [
@@ -176,35 +165,24 @@ class FicListScreen extends HookWidget {
         debouncedSearchQuery.value,
         readStatusFilter.value,
         refreshTrigger.value,
-        _resetAndFetchFics,
+        error.value,
       ],
     );
 
-    useEffect(
-      () {
-        void onScroll() {
-          if (scrollController.position.pixels >
-                  scrollController.position.maxScrollExtent *
-                      0.8 && // 80% of the way down
-              !isLoadingMore.value &&
-              hasMore.value) {
-            _fetchFics(lastDocument.value);
-          }
+    useEffect(() {
+      void onScroll() {
+        if (scrollController.position.pixels >
+                scrollController.position.maxScrollExtent * 0.8 &&
+            !isLoadingMore.value &&
+            hasMore.value) {
+          fetchFics(lastDocument.value);
         }
+      }
 
-        scrollController.addListener(onScroll);
-        return () => scrollController.removeListener(onScroll);
-      },
-      [
-        scrollController,
-        isLoadingMore.value,
-        hasMore.value,
-        lastDocument.value,
-        _fetchFics,
-      ],
-    );
+      scrollController.addListener(onScroll);
+      return () => scrollController.removeListener(onScroll);
+    }, [scrollController, fetchFics]);
 
-    // Keep searchController and searchQuery.value in sync
     useEffect(() {
       searchController.addListener(() {
         if (searchQuery.value != searchController.text) {
@@ -225,17 +203,23 @@ class FicListScreen extends HookWidget {
           slivers: [
             SliverAppBar(
               automaticallyImplyLeading: false,
+              expandedHeight: kToolbarHeight * 4,
               scrolledUnderElevation: 0,
               pinned: true,
-              backgroundColor: context.primaryColor,
+              forceElevated: true,
+              primary: true,
+              backgroundColor: context.primary,
               foregroundColor: context.onPrimary,
-              expandedHeight: kToolbarHeight * 2 + 16,
               flexibleSpace: FlexibleSpaceBar(
                 title: Text(
                   'Fic List',
                   style: TextStyle(color: context.onPrimary),
-                ).paddingStart(8),
-                background: Container(color: context.primaryColor),
+                ),
+                titlePadding: const EdgeInsets.only(
+                  left: 8.0,
+                  bottom: (kToolbarHeight + 4) * 2.125,
+                ),
+                background: Container(color: context.primary),
               ),
               actions: [
                 PopupMenuButton<FicSortBy>(
@@ -266,84 +250,187 @@ class FicListScreen extends HookWidget {
                           child: Text('Date Updated'),
                         ),
                       ],
-                  icon: Icon(
-                    Icons.sort,
-                    color: Theme.of(context).colorScheme.onPrimary,
-                  ),
+                  icon: Icon(Icons.sort, color: context.onPrimary),
                 ),
                 IconButton(
                   icon: Icon(
                     sortOrder.value ? Icons.arrow_upward : Icons.arrow_downward,
-                    color: Theme.of(context).colorScheme.onPrimary,
+                    color: context.onPrimary,
                   ),
                   onPressed: () {
                     sortOrder.value = !sortOrder.value;
                   },
                 ),
               ],
-            ),
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: _SliverAppBarDelegate(
-                minHeight: kToolbarHeight * 2 + 8,
-                maxHeight: kToolbarHeight * 2 + 8,
-                searchController: searchController,
-                searchQuery: searchQuery.value,
-                onSearchQueryChanged: (value) => searchQuery.value = value,
-                readStatusFilter: readStatusFilter.value,
-                onReadStatusFilterChanged: (value) =>
-                    readStatusFilter.value = value,
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(kToolbarHeight * 2 + 4),
+                child: Container(
+                  color: context.primary,
+                  height: kToolbarHeight * 2 + 4,
+                  child: Column(
+                    mainAxisSize: .min,
+                    crossAxisAlignment: .stretch,
+                    spacing: 8,
+                    children: [
+                      TextField(
+                        controller: searchController,
+                        decoration: InputDecoration(
+                          hintText: 'Search by title or author...',
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: searchQuery.value.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Icons.clear),
+                                  onPressed: () {
+                                    searchController.clear();
+                                    searchQuery.value = '';
+                                    FocusScope.of(context).unfocus();
+                                  },
+                                )
+                              : null,
+                          border: OutlineInputBorder(
+                            borderRadius: .circular(10),
+                            borderSide: .none,
+                          ),
+                          filled: true,
+                          fillColor: context.surfaceVariant,
+                        ),
+                        onChanged: (value) => searchQuery.value = value,
+                      ),
+                      SingleSelectButton(
+                        selected: readStatusFilter.value,
+                        showSelectedIcon: false,
+                        options: {
+                          "all": "All",
+                          "unread": "Unread",
+                          "reading": "Reading",
+                          "finished": "Finished",
+                        },
+                        style: SegmentedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: .circular(8),
+                          ),
+                          backgroundColor: context.surfaceVariant,
+                          selectedBackgroundColor: context.primaryContainer,
+                          visualDensity: .standard,
+                        ),
+                        onChanged: (value) => readStatusFilter.value = value!,
+                      ),
+                    ],
+                  ).paddingHorizontal(8),
+                ),
               ),
             ),
-            if (isLoadingMore.value && filteredSortedFics.isEmpty)
+            if (isLoadingMore.value && loadedFics.value.isEmpty)
               SliverFillRemaining(
-                child: Center(child: CircularProgressIndicator()),
+                child: const CircularProgressIndicator().toCenter(),
               )
-            else if (filteredSortedFics.isEmpty && !isLoadingMore.value)
+            else if (error.value != null)
               SliverFillRemaining(
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.bookmark_add_outlined,
-                        size: 120,
-                        color: context.primaryColor.withAlpha(128),
-                      ),
-                      const SizedBox(height: 24),
-                      Text(
-                        "Your library awaits!",
-                        style: context.headlineSmall,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'No fics in your list yet. Start by adding your favorite stories!',
-                        style: context.bodyLarge,
-                        textAlign: TextAlign.center,
-                      ).paddingSymmetric(horizontal: 24),
-                    ],
-                  ),
-                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      size: 120,
+                      color: context.colorScheme.error,
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      "Error!",
+                      style: context.headlineSmall,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      error.value!,
+                      style: context.bodyLarge,
+                      textAlign: TextAlign.center,
+                    ).paddingSymmetric(horizontal: 24),
+                    const SizedBox(height: 24),
+                    TextButton.icon(
+                      onPressed: resetAllFilters,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text("Reset Filters"),
+                    ),
+                  ],
+                ).toCenter(),
+              )
+            else if (loadedFics.value.isEmpty &&
+                !isLoadingMore.value &&
+                !allFiltersAreDefault)
+              SliverFillRemaining(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.filter_alt_off,
+                      size: 120,
+                      color: context.primary.withAlpha(128),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      "No matching fics!",
+                      style: context.headlineSmall,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Try adjusting your filters or clearing them to see more stories.',
+                      style: context.bodyLarge,
+                      textAlign: TextAlign.center,
+                    ).paddingSymmetric(horizontal: 24),
+                    const SizedBox(height: 24),
+                    TextButton.icon(
+                      onPressed: resetAllFilters,
+                      icon: const Icon(Icons.clear),
+                      label: const Text("Clear Filters"),
+                    ),
+                  ],
+                ).toCenter(),
+              )
+            else if (loadedFics.value.isEmpty && !isLoadingMore.value)
+              SliverFillRemaining(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.bookmark_add_outlined,
+                      size: 120,
+                      color: context.primary.withAlpha(128),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      "Your library awaits!",
+                      style: context.headlineSmall,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'No fics in your list yet. Start by adding your favorite stories!',
+                      style: context.bodyLarge,
+                      textAlign: TextAlign.center,
+                    ).paddingSymmetric(horizontal: 24),
+                  ],
+                ).toCenter(),
               )
             else
               SliverList.builder(
-                itemCount: filteredSortedFics.length + (hasMore.value ? 1 : 0),
+                itemCount: loadedFics.value.length + (hasMore.value ? 1 : 0),
                 itemBuilder: (context, index) {
-                  if (index == filteredSortedFics.length) {
+                  if (index == loadedFics.value.length) {
                     if (hasMore.value) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
                           vertical: 32.0,
                           horizontal: 8.0,
                         ),
-                        child: Center(child: CircularProgressIndicator()),
+                        child: const CircularProgressIndicator().toCenter(),
                       );
                     } else {
                       return nil;
                     }
                   }
-                  final ficDoc = filteredSortedFics[index];
+                  final ficDoc = loadedFics.value[index];
                   return FicListItem(fic: ficDoc);
                 },
               ),
@@ -351,98 +438,5 @@ class FicListScreen extends HookWidget {
         ),
       ),
     );
-  }
-}
-
-class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
-  _SliverAppBarDelegate({
-    required this.minHeight,
-    required this.maxHeight,
-    required this.searchController,
-    required this.searchQuery,
-    required this.onSearchQueryChanged,
-    required this.readStatusFilter,
-    required this.onReadStatusFilterChanged,
-  });
-
-  final double minHeight;
-  final double maxHeight;
-  final TextEditingController searchController;
-  final String searchQuery;
-  final ValueChanged<String> onSearchQueryChanged;
-  final String readStatusFilter;
-  final ValueChanged<String> onReadStatusFilterChanged;
-
-  @override
-  double get minExtent => minHeight;
-
-  @override
-  double get maxExtent => maxHeight;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    return Container(
-      color: context.primaryColor,
-      child: Column(
-        crossAxisAlignment: .stretch,
-        spacing: 8,
-        children: [
-          TextField(
-            controller: searchController,
-            decoration: InputDecoration(
-              hintText: 'Search by title or author...',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: searchQuery.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        searchController.clear();
-                        onSearchQueryChanged("");
-                        FocusScope.of(context).unfocus();
-                      },
-                    )
-                  : null,
-              border: OutlineInputBorder(
-                borderRadius: .circular(10),
-                borderSide: .none,
-              ),
-              filled: true,
-              fillColor: context.surface,
-            ),
-            onChanged: onSearchQueryChanged,
-          ),
-          SingleSelectButton(
-            selected: readStatusFilter,
-            showSelectedIcon: false,
-            options: {
-              "all": "All",
-              "unread": "Unread",
-              "reading": "Reading",
-              "finished": "Finished",
-            },
-            style: SegmentedButton.styleFrom(
-              shape: RoundedRectangleBorder(borderRadius: .circular(8)),
-              backgroundColor: context.surface,
-              visualDensity: .standard,
-            ),
-            onChanged: (newSelection) {
-              onReadStatusFilterChanged(newSelection!);
-            },
-          ),
-        ],
-      ).paddingHorizontal(8),
-    );
-  }
-
-  @override
-  bool shouldRebuild(_SliverAppBarDelegate oldDelegate) {
-    return maxHeight != oldDelegate.maxHeight ||
-        minHeight != oldDelegate.minHeight ||
-        searchQuery != oldDelegate.searchQuery ||
-        readStatusFilter != oldDelegate.readStatusFilter;
   }
 }

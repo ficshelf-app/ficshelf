@@ -41,7 +41,6 @@ class DateFormField extends HookWidget {
         dateController.text = useCompact
             ? 'Finished on: ${DateFormat("MM/dd/yyyy").format(selectedDate.value)}'
             : DateFormat('MM/dd/yyyy').format(picked);
-        ;
       }
     }
 
@@ -55,11 +54,14 @@ class DateFormField extends HookWidget {
         scrollPadding: EdgeInsets.zero,
         decoration: InputDecoration(
           hintText: 'MM/DD/YYYY',
-          prefixIcon: Icon(Icons.calendar_today, size: 18).paddingStart(8),
+          prefixIcon: const Icon(
+            Icons.calendar_today,
+            size: 18,
+          ).paddingStart(8),
           prefixIconColor: context.secondary,
-          prefixIconConstraints: BoxConstraints(maxWidth: 0),
+          prefixIconConstraints: const BoxConstraints(maxWidth: 0),
           contentPadding: EdgeInsets.zero,
-          constraints: BoxConstraints(maxHeight: 32),
+          constraints: const BoxConstraints(maxHeight: 32),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(100.0),
           ),
@@ -82,8 +84,8 @@ class DateFormField extends HookWidget {
       decoration: InputDecoration(
         labelText: label,
         hintText: 'MM/DD/YYYY',
-        prefixIcon: Icon(Icons.calendar_today),
-        border: OutlineInputBorder(),
+        prefixIcon: const Icon(Icons.calendar_today),
+        border: const OutlineInputBorder(),
       ),
       validator: (value) {
         if (value == null || value.isEmpty) {

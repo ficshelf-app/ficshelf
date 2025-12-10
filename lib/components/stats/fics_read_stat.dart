@@ -1,4 +1,7 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fic_tracker/components/error_card.dart';
+import 'package:fic_tracker/components/loading_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fic_tracker/components/stat_card.dart';
@@ -21,20 +24,16 @@ class FicsReadStat extends HookWidget {
       }, [ficsQuery, refreshTrigger]),
     );
 
-    String value;
-    IconData icon;
-
-    if (totalFicsFuture.hasError) {
-      value = 'Error';
-      icon = Icons.error_outline;
-    } else if (totalFicsFuture.hasData) {
-      value = (totalFicsFuture.data?.count ?? 0).toString();
-      icon = Icons.menu_book;
+    if (totalFicsFuture.hasData) {
+      return StatCard(
+        title: 'Fics Read',
+        value: totalFicsFuture.data!.count!,
+        icon: Icons.menu_book,
+      );
+    } else if (totalFicsFuture.isLoading) {
+      return const LoadingCard(title: 'Fics Read', icon: Icons.menu_book);
     } else {
-      value = '...';
-      icon = Icons.menu_book;
+      return const ErrorCard(title: 'Fics Read');
     }
-
-    return StatCard(title: 'Fics Read', value: value, icon: icon);
   }
 }

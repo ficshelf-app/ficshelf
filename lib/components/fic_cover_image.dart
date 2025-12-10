@@ -1,3 +1,4 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 
 class FicCoverImage extends StatelessWidget {
@@ -31,11 +32,12 @@ class FicCoverImage extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Colors.blueGrey.shade700, Colors.blueGrey.shade900],
+            colors: Theme.of(context).brightness == Brightness.light
+                ? [context.primary.darken(10), context.primary.darken(40)]
+                : [context.primary.darken(50), context.primary.darken(70)],
           ),
           borderRadius: BorderRadius.circular(5),
         ),
-        padding: const EdgeInsets.all(8.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -65,7 +67,7 @@ class FicCoverImage extends StatelessWidget {
               ),
             ],
           ],
-        ),
+        ).paddingAll(8.0),
       ),
     );
   }

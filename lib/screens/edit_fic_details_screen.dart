@@ -1,3 +1,4 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fic_tracker/api.dart';
 import 'package:fic_tracker/components/clearable_text_form_field.dart';
@@ -5,7 +6,7 @@ import 'package:fic_tracker/components/date_form_field.dart';
 import 'package:fic_tracker/components/single_select_button.dart';
 import 'package:fic_tracker/components/tag_list_form_field.dart';
 import 'package:fic_tracker/models/fic.dart';
-import 'package:fic_tracker/models/refresh_required.dart';
+import 'package:fic_tracker/hooks/refresh_trigger_hook.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -211,180 +212,169 @@ class EditFicDetailsScreen extends HookWidget {
         children: [
           Column(
             children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0),
-                  child: Form(
-                    key: formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 16,
-                      children: [
-                        ClearableTextFormField(
-                          controller: titleController,
-                          labelText: 'Title',
-                          helperText: 'e.g., The Adventures of Sherlock Holmes',
-                          required: true,
-                          validator: (value) =>
-                              value!.isEmpty ? 'Please enter a title' : null,
+              SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0),
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 16,
+                    children: [
+                      ClearableTextFormField(
+                        controller: titleController,
+                        labelText: 'Title',
+                        helperText: 'e.g., The Adventures of Sherlock Holmes',
+                        required: true,
+                        validator: (value) =>
+                            value!.isEmpty ? 'Please enter a title' : null,
+                      ),
+                      ClearableTextFormField(
+                        controller: authorController,
+                        labelText: 'Author',
+                        helperText: 'e.g., Arthur Conan Doyle',
+                        required: true,
+                        validator: (value) =>
+                            value!.isEmpty ? 'Please enter an author' : null,
+                      ),
+                      ClearableTextFormField(
+                        controller: descriptionController,
+                        labelText: 'Description',
+                        helperText: 'A brief summary of the fanfiction',
+                        maxLines: 5,
+                      ),
+                      Row(
+                        spacing: 8,
+                        children: [
+                          ClearableTextFormField(
+                            controller: chaptersController,
+                            labelText: 'Chapters',
+                            helperText: 'e.g., 25',
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            validator: (value) {
+                              if (value != null && value.isNotEmpty) {
+                                if (int.tryParse(value) == null) {
+                                  return 'Please enter a valid number';
+                                }
+                              }
+                              return null;
+                            },
+                          ).expanded(),
+                          ClearableTextFormField(
+                            controller: wordsController,
+                            labelText: 'Words',
+                            helperText: 'e.g., 50000',
+                            required: true,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter the word count';
+                              }
+                              if (int.tryParse(value) == null) {
+                                return 'Please enter a valid number';
+                              }
+                              return null;
+                            },
+                          ).expanded(),
+                        ],
+                      ),
+                      TagListFormField(
+                        initialTags: tags.value,
+                        onChanged: (value) => tags.value = value,
+                        helperText: 'e.g., Angst, F/M, Ship, etc.',
+                        labelText: 'Tags',
+                      ),
+                      ClearableTextFormField(
+                        controller: sourceController,
+                        labelText: 'Source',
+                        helperText: 'URL to fic or site where you found it',
+                      ),
+                      Row(
+                        spacing: 8,
+                        children: [
+                          ClearableTextFormField(
+                            controller: createdController,
+                            labelText: 'Created',
+                            helperText: 'Select date',
+                            readOnly: true,
+                            onClear: () {
+                              updatedDate.value = null;
+                            },
+                            onTap: () async {
+                              DateTime? pickedDate = await showDatePicker(
+                                context: context,
+                                initialDate:
+                                    createdDate.value ?? DateTime.now(),
+                                firstDate: DateTime(1970),
+                                lastDate: DateTime.now(),
+                              );
+                              if (pickedDate != null) {
+                                createdDate.value = pickedDate;
+                                createdController.text = pickedDate
+                                    .toIso8601String()
+                                    .substring(0, 10);
+                              }
+                            },
+                          ).expanded(),
+                          ClearableTextFormField(
+                            controller: updatedController,
+                            labelText: 'Updated',
+                            helperText: 'Select date',
+                            readOnly: true,
+                            onClear: () {
+                              updatedDate.value = null;
+                            },
+                            onTap: () async {
+                              DateTime? pickedDate = await showDatePicker(
+                                context: context,
+                                initialDate:
+                                    updatedDate.value ?? DateTime.now(),
+                                firstDate: DateTime(0),
+                                lastDate: DateTime.now(),
+                              );
+                              if (pickedDate != null) {
+                                updatedDate.value = pickedDate;
+                                updatedController.text = pickedDate
+                                    .toIso8601String()
+                                    .substring(0, 10);
+                              }
+                            },
+                          ).expanded(),
+                        ],
+                      ),
+                      SingleSelectButton(
+                        label: "Fic Status",
+                        selected: status.value,
+                        options: {
+                          "ongoing": "Ongoing",
+                          "complete": "Completed",
+                        },
+                        onChanged: (value) => status.value = value,
+                      ),
+                      SingleSelectButton(
+                        label: "Read Status",
+                        selected: selectedReadState.value,
+                        options: {
+                          "unread": "Unread",
+                          "reading": "Reading",
+                          "finished": "Finished",
+                        },
+                        onChanged: (value) => selectedReadState.value = value!,
+                      ),
+                      if (selectedReadState.value == "finished")
+                        DateFormField(
+                          onDateSelected: (updated) =>
+                              finishedDate.value = updated,
                         ),
-                        ClearableTextFormField(
-                          controller: authorController,
-                          labelText: 'Author',
-                          helperText: 'e.g., Arthur Conan Doyle',
-                          required: true,
-                          validator: (value) =>
-                              value!.isEmpty ? 'Please enter an author' : null,
-                        ),
-                        ClearableTextFormField(
-                          controller: descriptionController,
-                          labelText: 'Description',
-                          helperText: 'A brief summary of the fanfiction',
-                          maxLines: 5,
-                        ),
-                        Row(
-                          spacing: 8,
-                          children: [
-                            Expanded(
-                              child: ClearableTextFormField(
-                                controller: chaptersController,
-                                labelText: 'Chapters',
-                                helperText: 'e.g., 25',
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                ],
-                                validator: (value) {
-                                  if (value != null && value.isNotEmpty) {
-                                    if (int.tryParse(value) == null) {
-                                      return 'Please enter a valid number';
-                                    }
-                                  }
-                                  return null;
-                                },
-                              ),
-                            ),
-                            Expanded(
-                              child: ClearableTextFormField(
-                                controller: wordsController,
-                                labelText: 'Words',
-                                helperText: 'e.g., 50000',
-                                required: true,
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                ],
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return 'Please enter the word count';
-                                  }
-                                  if (int.tryParse(value) == null) {
-                                    return 'Please enter a valid number';
-                                  }
-                                  return null;
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                        TagListFormField(
-                          initialTags: tags.value,
-                          onChanged: (value) => tags.value = value,
-                          helperText: 'e.g., Angst, F/M, Ship, etc.',
-                          labelText: 'Tags',
-                        ),
-                        ClearableTextFormField(
-                          controller: sourceController,
-                          labelText: 'Source',
-                          helperText: 'URL to fic or site where you found it',
-                        ),
-                        Row(
-                          spacing: 8,
-                          children: [
-                            Expanded(
-                              child: ClearableTextFormField(
-                                controller: createdController,
-                                labelText: 'Created',
-                                helperText: 'Select date',
-                                readOnly: true,
-                                onClear: () {
-                                  updatedDate.value = null;
-                                },
-                                onTap: () async {
-                                  DateTime? pickedDate = await showDatePicker(
-                                    context: context,
-                                    initialDate:
-                                        createdDate.value ?? DateTime.now(),
-                                    firstDate: DateTime(1970),
-                                    lastDate: DateTime.now(),
-                                  );
-                                  if (pickedDate != null) {
-                                    createdDate.value = pickedDate;
-                                    createdController.text = pickedDate
-                                        .toIso8601String()
-                                        .substring(0, 10);
-                                  }
-                                },
-                              ),
-                            ),
-                            Expanded(
-                              child: ClearableTextFormField(
-                                controller: updatedController,
-                                labelText: 'Updated',
-                                helperText: 'Select date',
-                                readOnly: true,
-                                onClear: () {
-                                  updatedDate.value = null;
-                                },
-                                onTap: () async {
-                                  DateTime? pickedDate = await showDatePicker(
-                                    context: context,
-                                    initialDate:
-                                        updatedDate.value ?? DateTime.now(),
-                                    firstDate: DateTime(0),
-                                    lastDate: DateTime.now(),
-                                  );
-                                  if (pickedDate != null) {
-                                    updatedDate.value = pickedDate;
-                                    updatedController.text = pickedDate
-                                        .toIso8601String()
-                                        .substring(0, 10);
-                                  }
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                        SingleSelectButton(
-                          label: "Fic Status",
-                          selected: status.value,
-                          options: {
-                            "ongoing": "Ongoing",
-                            "complete": "Completed",
-                          },
-                          onChanged: (value) => status.value = value,
-                        ),
-                        SingleSelectButton(
-                          label: "Read Status",
-                          selected: selectedReadState.value,
-                          options: {
-                            "unread": "Unread",
-                            "reading": "Reading",
-                            "finished": "Finished",
-                          },
-                          onChanged: (value) =>
-                              selectedReadState.value = value!,
-                        ),
-                        if (selectedReadState.value == "finished")
-                          DateFormField(
-                            onDateSelected: (updated) =>
-                                finishedDate.value = updated,
-                          ),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
-              ),
+              ).expanded(),
               Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: FilledButton.icon(
@@ -405,7 +395,7 @@ class EditFicDetailsScreen extends HookWidget {
           ),
           if (isLoading.value)
             const Opacity(
-              opacity: 0.8,
+              opacity: 0.54,
               child: ModalBarrier(dismissible: false, color: Colors.black),
             ),
           if (isLoading.value) const Center(child: CircularProgressIndicator()),

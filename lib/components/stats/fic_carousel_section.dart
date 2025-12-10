@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fic_tracker/components/custom_shimmer.dart';
 import 'package:fic_tracker/components/fic_cover_carousel.dart';
 import 'package:fic_tracker/models/fic.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -49,13 +50,10 @@ class FicCarouselSection extends HookWidget {
     );
 
     final bool isLoading =
-        inProgressFicsFuture.connectionState == ConnectionState.waiting ||
-        unreadFicsFuture.connectionState == ConnectionState.waiting ||
-        latestFicsFuture.connectionState == ConnectionState.waiting;
-
-    if (isLoading && !inProgressFicsFuture.hasData) {
-      return const Center(child: CircularProgressIndicator());
-    }
+        (inProgressFicsFuture.isLoading &&
+            inProgressFicsFuture.hasData == false) ||
+        (unreadFicsFuture.isLoading && unreadFicsFuture.hasData == false) ||
+        (latestFicsFuture.isLoading && latestFicsFuture.hasData == false);
 
     final inProgressFics =
         inProgressFicsFuture.data?.docs
@@ -84,18 +82,18 @@ class FicCarouselSection extends HookWidget {
       carouselTitle = 'Unread Fics';
     } else {
       carouselFics = latestFics;
-      carouselTitle = 'Latest Added Fics';
-    }
-
-    if (carouselFics.isEmpty) {
-      return const SizedBox.shrink();
+      carouselTitle = 'Recently Added Fics';
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: .min,
       children: [
-        Text(carouselTitle).paddingOnly(top: 8, left: 8),
-        FicCoverCarousel(fics: carouselFics),
+        (!isLoading
+                ? Text(carouselTitle)
+                : const CustomShimmer(width: 128, height: 20))
+            .paddingStart(9),
+        SizedBox(height: 208, child: FicCoverCarousel(fics: carouselFics)),
       ],
     );
   }

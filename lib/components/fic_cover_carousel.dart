@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:fic_tracker/components/custom_shimmer.dart';
 import 'package:fic_tracker/components/fic_cover_image.dart';
 import 'package:fic_tracker/models/fic.dart';
 import 'package:flutter/material.dart';
@@ -12,32 +13,28 @@ class FicCoverCarousel extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (fics.isEmpty) {
-      return nil;
-    }
-
-    return SizedBox.fromSize(
-      size: const Size.fromHeight(200),
-      child: CarouselView(
-        scrollDirection: .horizontal,
-        itemExtent: 133,
-        shrinkExtent: 133,
-        itemClipBehavior: .none,
-        onTap: (int item) {
-          GoRouterHelper(context).push('/fic/${fics[item].id}');
-        },
-        children: [
-          for (var fic in fics)
-            FicCoverImage(
+    return ListView(
+      scrollDirection: Axis.horizontal,
+      children: [
+        const SizedBox(width: 3),
+        for (var fic in fics)
+          InkWell(
+            onTap: () {
+              GoRouterHelper(context).push('/fic/${fic.id}', extra: fic);
+            },
+            child: FicCoverImage(
               title: fic.title,
               author: fic.author,
-              width: 133,
+              width: 130,
               height: 200,
               titleFontSize: 14,
               authorFontSize: 12,
-            ).paddingAll(4),
-        ],
-      ),
+            ).paddingLTRB(5, 4, 5, 8),
+          ),
+        if (fics.isEmpty)
+          const CustomShimmer(height: 200, width: 130).paddingLTRB(5, 4, 5, 8),
+        const SizedBox(width: 3),
+      ],
     );
   }
 }

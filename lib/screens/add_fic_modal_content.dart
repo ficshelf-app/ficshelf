@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -20,21 +21,21 @@ class AddFicModalContent extends HookWidget {
     }
 
     return AlertDialog(
-      insetPadding: EdgeInsets.symmetric(horizontal: 16),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16),
       title: const Text('Add Fanfiction'),
       content: SizedBox(
-        width: min(MediaQuery.of(context).size.width - 32, 400),
+        width: min(context.width - 32, 400),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextFormField(
               controller: urlController,
               decoration: InputDecoration(
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
                 labelText: 'URL',
                 helperText: 'Enter fanfiction URL',
                 suffixIcon: IconButton(
-                  icon: Icon(Icons.paste_outlined),
+                  icon: const Icon(Icons.paste_outlined),
                   onPressed: onPaste,
                 ),
               ),
@@ -47,8 +48,8 @@ class AddFicModalContent extends HookWidget {
       actions: <Widget>[
         TextButton(
           onPressed: () {
-            context.pop();
-            context.push('/add_fic');
+            GoRouter.of(context).pop();
+            GoRouter.of(context).push('/add_fic');
           },
           child: const Text('Enter Manually'),
         ),
@@ -56,8 +57,8 @@ class AddFicModalContent extends HookWidget {
           onPressed: () {
             final url = urlController.text;
             if (url.isNotEmpty) {
-              context.pop();
-              context.push('/add_fic?url=$url');
+              GoRouter.of(context).pop();
+              GoRouter.of(context).push('/add_fic?url=$url');
             }
           },
           child: const Text('Add'), // Changed text

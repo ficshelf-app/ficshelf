@@ -37,54 +37,51 @@ class DateFilterDialogContent extends HookWidget {
     }, [dialogStartDate.value, dialogEndDate.value]);
 
     return AlertDialog(
-      insetPadding: EdgeInsets.symmetric(horizontal: 16),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16),
       title: const Text('Filter Data'),
       content: SizedBox(
-        width: min(MediaQuery.of(context).size.width - 32, 400),
+        width: min(context.width - 32, 400),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: ClearableTextFormField(
-                controller: dateRangeController,
-                backgroundColor: context.surfaceContainer,
-                labelText: 'Date Range',
-                helperText: 'Select date range',
-                readOnly: true,
-                enabled: dialogPreset.value == "custom",
-                onTap: () async {
-                  final pickedRange = await showDateRangePicker(
-                    context: context,
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime.now().add(const Duration(days: 365)),
-                    initialDateRange:
-                        dialogStartDate.value != null &&
-                            dialogEndDate.value != null
-                        ? DateTimeRange(
-                            start: dialogStartDate.value!,
-                            end: dialogEndDate.value!,
-                          )
-                        : null,
-                    helpText: 'Select Date Range',
-                    saveText: 'Apply',
-                    cancelText: 'Cancel',
-                  );
-                  if (pickedRange != null) {
-                    dialogStartDate.value = pickedRange.start;
-                    dialogEndDate.value = pickedRange.end;
-                  }
-                },
-              ),
-            ),
+            ClearableTextFormField(
+              controller: dateRangeController,
+              backgroundColor: context.surfaceContainer,
+              labelText: 'Date Range',
+              helperText: 'Select date range',
+              readOnly: true,
+              enabled: dialogPreset.value == "custom",
+              onTap: () async {
+                final pickedRange = await showDateRangePicker(
+                  context: context,
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime.now().add(const Duration(days: 365)),
+                  initialDateRange:
+                      dialogStartDate.value != null &&
+                          dialogEndDate.value != null
+                      ? DateTimeRange(
+                          start: dialogStartDate.value!,
+                          end: dialogEndDate.value!,
+                        )
+                      : null,
+                  helpText: 'Select Date Range',
+                  saveText: 'Apply',
+                  cancelText: 'Cancel',
+                );
+                if (pickedRange != null) {
+                  dialogStartDate.value = pickedRange.start;
+                  dialogEndDate.value = pickedRange.end;
+                }
+              },
+            ).paddingOnly(top: 8.0),
             Wrap(
               spacing: 4.0,
               runSpacing: -8,
               alignment: .center,
               children: [
                 ChoiceChip(
-                  label: Text("All"),
+                  label: const Text("All"),
                   labelStyle: context.bodySmall,
                   showCheckmark: false,
                   selected: dialogPreset.value == "all",
@@ -95,7 +92,7 @@ class DateFilterDialogContent extends HookWidget {
                   },
                 ),
                 ChoiceChip(
-                  label: Text("This Month"),
+                  label: const Text("This Month"),
                   labelStyle: context.bodySmall,
                   showCheckmark: false,
                   selected: dialogPreset.value == "month",
@@ -113,7 +110,7 @@ class DateFilterDialogContent extends HookWidget {
                   },
                 ),
                 ChoiceChip(
-                  label: Text("This Year"),
+                  label: const Text("This Year"),
                   labelStyle: context.bodySmall,
                   showCheckmark: false,
                   selected: dialogPreset.value == "year",
@@ -125,7 +122,7 @@ class DateFilterDialogContent extends HookWidget {
                   },
                 ),
                 ChoiceChip(
-                  label: Text("Custom"),
+                  label: const Text("Custom"),
                   labelStyle: context.bodySmall,
                   showCheckmark: false,
                   selected: dialogPreset.value == "custom",
@@ -136,7 +133,7 @@ class DateFilterDialogContent extends HookWidget {
                   },
                 ),
                 ChoiceChip(
-                  label: Text("Last Month"),
+                  label: const Text("Last Month"),
                   labelStyle: context.bodySmall,
                   showCheckmark: false,
                   selected: dialogPreset.value == "lastMonth",
@@ -158,7 +155,7 @@ class DateFilterDialogContent extends HookWidget {
                   },
                 ),
                 ChoiceChip(
-                  label: Text("Last Year"),
+                  label: const Text("Last Year"),
                   labelStyle: context.bodySmall,
                   showCheckmark: false,
                   selected: dialogPreset.value == "lastYear",

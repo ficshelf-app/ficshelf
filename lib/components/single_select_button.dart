@@ -22,26 +22,24 @@ class SingleSelectButton extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          ...(label == null ? [] : [Text(label!, style: context.titleMedium)]),
-          SegmentedButton(
-            direction: .horizontal,
-            selected: {selected},
-            multiSelectionEnabled: false,
-            emptySelectionAllowed: false,
-            showSelectedIcon: showSelectedIcon,
-            style: style,
-            segments: [
-              for (var kv in options.entries)
-                ButtonSegment(value: kv.key, label: Text(kv.value)),
-            ],
-            onSelectionChanged: (value) => onChanged(value.first),
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        ...(label == null ? [] : [Text(label!, style: context.titleMedium)]),
+        SegmentedButton(
+          direction: .horizontal,
+          selected: {selected},
+          multiSelectionEnabled: false,
+          emptySelectionAllowed: false,
+          showSelectedIcon: showSelectedIcon,
+          style: style,
+          segments: [
+            for (var kv in options.entries)
+              ButtonSegment(value: kv.key, label: Text(kv.value)),
+          ],
+          onSelectionChanged: (value) => onChanged(value.first),
+        ),
+      ],
     );
   }
 }

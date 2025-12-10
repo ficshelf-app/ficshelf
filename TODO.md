@@ -1,8 +1,1 @@
-- Add pull to refresh to dashboard and fic list
-- Auto refresh dashboard and fic list when adding new fic
-- Add log out to settings menu
-- Add export to settings menu
-- horizontal scroll for in progress or tbr if none in progress
 - list and thumbnail view for list
-- infinite scroll for list
-- list could start with half being search plus filter chips and switch to small search plus 

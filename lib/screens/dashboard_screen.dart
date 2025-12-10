@@ -6,7 +6,7 @@ import 'package:fic_tracker/components/stats/fic_carousel_section.dart';
 import 'package:fic_tracker/components/stats/fics_read_stat.dart';
 import 'package:fic_tracker/components/stats/last_fic_finished_card.dart';
 import 'package:fic_tracker/components/stats/words_read_stat.dart';
-import 'package:fic_tracker/models/refresh_required.dart';
+import 'package:fic_tracker/hooks/refresh_trigger_hook.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -72,42 +72,72 @@ class DashboardScreen extends HookWidget {
           slivers: [
             SliverAppBar(
               automaticallyImplyLeading: false,
-              expandedHeight: kToolbarHeight * 2 + 8,
-              scrolledUnderElevation: 0,
+              expandedHeight: kToolbarHeight * 4,
               pinned: true,
-              floating: false,
-              backgroundColor: context.primaryColor,
+              forceElevated: true,
+              primary: true,
+              backgroundColor: context.primary,
               foregroundColor: context.onPrimary,
               flexibleSpace: FlexibleSpaceBar(
-                title: Text(
-                  'Dashboard',
-                ).textColor(context.onPrimary).paddingStart(8),
-                background: Container(color: context.primaryColor),
+                title: const Text('Dashboard').textColor(context.onPrimary),
+                titlePadding: const EdgeInsets.only(
+                  left: 8.0,
+                  bottom: kToolbarHeight * 1.25,
+                ),
+                background: Container(color: context.primary),
               ),
-            ),
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: _SliverAppBarDelegate(
-                minHeight: kToolbarHeight,
-                maxHeight: kToolbarHeight,
-                startDate: startDate.value,
-                endDate: endDate.value,
-                selectedPreset: selectedPreset.value,
-                onDateChange: (result) {
-                  startDate.value = result['startDate'] as DateTime?;
-                  endDate.value = result['endDate'] as DateTime?;
-                  selectedPreset.value = (result['preset'] ?? "all") as String;
-                  refreshTrigger.value++;
-                },
-              ),
-            ),
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(kToolbarHeight),
+                child: Container(
+                  height: kToolbarHeight,
+                  color: context.primary,
+                  child: Row(
+                    children: [
+                      const Text(
+                        'Showing stats for: ',
+                      ).textColor(context.onPrimary).bold(),
+                      Text(
+                        startDate.value == null && endDate.value == null
+                            ? 'All Time'
+                            : '${DateFormat("MM/dd/yyyy").format(startDate.value!)} - ${DateFormat("MM/dd/yyyy").format(endDate.value!)}',
+                      ).textColor(context.onPrimary),
+                      const Spacer(),
+                      IconButton(
+                        icon: const Icon(Icons.filter_list),
+                        color: context.onPrimary,
+                        onPressed: () async {
+                          {
+                            final result =
+                                await showDialog<Map<String, dynamic>?>(
+                                  context: context,
+                                  builder: (BuildContext dialogContext) {
+                                    return DateFilterDialogContent(
+                                      initialStartDate: startDate.value,
+                                      initialEndDate: endDate.value,
+                                      initialPreset: selectedPreset.value,
+                                    );
+                                  },
+                                );
 
+                            if (result != null) {
+                              startDate.value =
+                                  result['startDate'] as DateTime?;
+                              endDate.value = result['endDate'] as DateTime?;
+                              selectedPreset.value =
+                                  (result['preset'] ?? "all") as String;
+                              refreshTrigger.value++;
+                            }
+                          }
+                        },
+                      ),
+                    ],
+                  ).paddingStart(8),
+                ),
+              ),
+            ),
             SliverFillRemaining(
               hasScrollBody: false,
-              child:
-                  allFicsCountFuture.connectionState == ConnectionState.waiting
-                  ? Center(child: CircularProgressIndicator())
-                  : allFicsCountFuture.data?.count == 0
+              child: allFicsCountFuture.data?.count == 0
                   ? Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: .max,
@@ -115,7 +145,7 @@ class DashboardScreen extends HookWidget {
                         Icon(
                           Icons.auto_stories_outlined,
                           size: 120,
-                          color: context.primaryColor.withAlpha(127),
+                          color: context.primary.withAlpha(127),
                         ),
                         const SizedBox(height: 24),
                         Text(
@@ -139,11 +169,11 @@ class DashboardScreen extends HookWidget {
                         ),
                         LastFicFinishedCard(
                           refreshTrigger: refreshTrigger.value,
-                        ),
+                        ).paddingHorizontal(4),
                         WordsReadStat(
                           ficsQuery: ficsQuery,
                           refreshTrigger: refreshTrigger.value,
-                        ),
+                        ).paddingHorizontal(4),
                         Row(
                           mainAxisSize: MainAxisSize.max,
                           children: [
@@ -156,91 +186,13 @@ class DashboardScreen extends HookWidget {
                               refreshTrigger: refreshTrigger.value,
                             ).expanded(),
                           ],
-                        ),
+                        ).paddingHorizontal(4),
                       ],
-                    ),
+                    ).paddingVertical(8),
             ),
           ],
         ),
       ),
     );
-  }
-}
-
-class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
-  _SliverAppBarDelegate({
-    required this.minHeight,
-    required this.maxHeight,
-    required this.startDate,
-    required this.endDate,
-    required this.selectedPreset,
-    required this.onDateChange,
-  });
-
-  final double minHeight;
-  final double maxHeight;
-  final DateTime? startDate;
-  final DateTime? endDate;
-  final String selectedPreset;
-  final ValueChanged<Map<String, dynamic>> onDateChange;
-
-  @override
-  double get minExtent => minHeight;
-
-  @override
-  double get maxExtent => maxHeight;
-
-  Future<void> showFilterDialog(BuildContext context) async {
-    final result = await showDialog<Map<String, dynamic>?>(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return DateFilterDialogContent(
-          initialStartDate: startDate,
-          initialEndDate: endDate,
-          initialPreset: selectedPreset,
-        );
-      },
-    );
-
-    if (result != null) {
-      onDateChange(result);
-    }
-  }
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    return Container(
-      height: maxExtent,
-      color: context.primaryColor,
-      child: Row(
-        children: [
-          const Text('Showing stats for: ').textColor(context.onPrimary).bold(),
-          Text(
-            startDate == null && endDate == null
-                ? 'All Time'
-                : '${DateFormat("MM/dd/yyyy").format(startDate!)} - ${DateFormat("MM/dd/yyyy").format(endDate!)}',
-          ).textColor(context.onPrimary),
-          const Spacer(),
-          IconButton(
-            icon: const Icon(Icons.filter_list),
-            color: context.onPrimary,
-            onPressed: () => showFilterDialog(context),
-          ),
-        ],
-      ).paddingStart(16),
-    );
-  }
-
-  @override
-  bool shouldRebuild(_SliverAppBarDelegate oldDelegate) {
-    return maxHeight != oldDelegate.maxHeight ||
-        minHeight != oldDelegate.minHeight ||
-        startDate != oldDelegate.startDate ||
-        endDate != oldDelegate.endDate ||
-        selectedPreset != oldDelegate.selectedPreset;
   }
 }

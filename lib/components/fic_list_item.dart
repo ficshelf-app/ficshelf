@@ -42,76 +42,74 @@ class FicListItem extends StatelessWidget {
             authorFontSize: 9,
           ).paddingLTRB(0, 0, 0, 12),
           const SizedBox(width: 12),
-          Expanded(
-            child: SizedBox(
-              height: 160,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    fic.title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+          SizedBox(
+            height: 160,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  fic.title,
+                  style: context.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: context.primary,
                   ),
-                  Text(
-                    'by ${fic.author}',
-                    style: context.bodyMedium?.copyWith(
-                      color: context.onSurfaceVariant,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  'by ${fic.author}',
+                  style: context.bodyMedium?.copyWith(
+                    color: context.onSurfaceVariant,
                   ),
-                  if (fic.description != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      fic.description!,
-                      maxLines: 3,
-                      style: context.bodySmall,
-                      overflow: .ellipsis,
-                    ),
-                  ],
-                  const Spacer(),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.library_books,
-                        size: 16,
-                        color: context.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${NumberFormat.decimalPattern().format(fic.words)} words',
-                        style: context.bodySmall,
-                      ),
-                      const Spacer(),
-                      Chip(
-                        label: Text(
-                          fic.readStatus.replaceAll("-", " ").capitalize,
-                        ),
-                        visualDensity: VisualDensity.compact,
-                        labelStyle: context.bodySmall,
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(1000),
-                          side: BorderSide.none,
-                        ),
-                        backgroundColor: _getReadStatusColor(
-                          context,
-                          fic.readStatus,
-                        ),
-                      ),
-                    ],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (fic.description != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    fic.description!,
+                    maxLines: 3,
+                    style: context.bodySmall,
+                    overflow: .ellipsis,
                   ),
                 ],
-              ),
+                const Spacer(),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.library_books,
+                      size: 16,
+                      color: context.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${NumberFormat.decimalPattern().format(fic.words)} words',
+                      style: context.bodySmall,
+                    ),
+                    const Spacer(),
+                    Chip(
+                      label: Text(
+                        fic.readStatus.replaceAll("-", " ").capitalize,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      labelStyle: context.bodySmall,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(1000),
+                        side: BorderSide.none,
+                      ),
+                      backgroundColor: _getReadStatusColor(
+                        context,
+                        fic.readStatus,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ),
+          ).expanded(),
         ],
-      ).paddingLTRB(12.0, 12.0, 12.0, 0),
+      ).paddingLTRB(8.0, 12.0, 8.0, 0),
     );
   }
 }

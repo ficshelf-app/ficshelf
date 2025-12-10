@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 
 class StatCard extends HookWidget {
   final String title;
-  final String value;
+  final int value;
   final IconData icon;
 
   const StatCard({
@@ -19,29 +19,26 @@ class StatCard extends HookWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Row(
-          crossAxisAlignment: .center,
-          children: [
-            Icon(icon, size: 40, color: context.primary),
-            const SizedBox(width: 20),
-            Column(
-              crossAxisAlignment: .start,
-              mainAxisAlignment: .center,
-              children: [
-                Text(title, style: context.bodyMedium),
-                Text(
-                  NumberFormat.decimalPattern().format(
-                    int.tryParse(value) ?? 0,
-                  ),
-                  style: context.titleLarge,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+      color: context.surfaceVariant,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+      child: Row(
+        crossAxisAlignment: .center,
+        children: [
+          Icon(icon, size: 40, color: context.primary),
+          const SizedBox(width: 20),
+          Column(
+            crossAxisAlignment: .start,
+            mainAxisAlignment: .center,
+            children: [
+              Text(title, style: context.bodyMedium),
+              Text(
+                NumberFormat.decimalPattern().format(value),
+                style: context.titleLarge,
+              ),
+            ],
+          ),
+        ],
+      ).paddingAll(16.0),
     );
   }
 }
