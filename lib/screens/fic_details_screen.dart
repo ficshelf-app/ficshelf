@@ -53,7 +53,7 @@ class FicDetailsScreen extends HookWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(fic.value!.title, style: context.titleMedium),
-                  Text(fic.value!.author, style: context.bodyLarge),
+                  Text(fic.value!.author, style: context.bodySmall),
                 ],
               ),
               actions: [
@@ -85,6 +85,9 @@ class FicDetailsScreen extends HookWidget {
                   const SizedBox(height: 16),
                   Card(
                     elevation: 1,
+                    color: Theme.of(context).brightness == .dark
+                        ? context.surfaceVariant
+                        : null,
                     child: Column(
                       mainAxisSize: .min,
                       crossAxisAlignment: .stretch,
@@ -231,6 +234,9 @@ class FicDetailsScreen extends HookWidget {
                   ],
                   Card(
                     elevation: 1,
+                    color: Theme.of(context).brightness == .dark
+                        ? context.surfaceVariant
+                        : null,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),

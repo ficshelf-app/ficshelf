@@ -57,7 +57,7 @@ class DateFormField extends HookWidget {
           prefixIcon: const Icon(
             Icons.calendar_today,
             size: 18,
-          ).paddingStart(8),
+          ).paddingStart(12),
           prefixIconColor: context.secondary,
           prefixIconConstraints: const BoxConstraints(maxWidth: 0),
           contentPadding: EdgeInsets.zero,

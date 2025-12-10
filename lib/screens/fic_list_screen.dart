@@ -293,7 +293,7 @@ class FicListScreen extends HookWidget {
                             borderSide: .none,
                           ),
                           filled: true,
-                          fillColor: context.surfaceVariant,
+                          fillColor: Theme.of(context).brightness == .dark ? context.surfaceVariant : context.surface,
                         ),
                         onChanged: (value) => searchQuery.value = value,
                       ),
@@ -310,7 +310,7 @@ class FicListScreen extends HookWidget {
                           shape: RoundedRectangleBorder(
                             borderRadius: .circular(8),
                           ),
-                          backgroundColor: context.surfaceVariant,
+                          backgroundColor: Theme.of(context).brightness == .dark ? context.surfaceVariant : context.surface,
                           selectedBackgroundColor: context.primaryContainer,
                           visualDensity: .standard,
                         ),

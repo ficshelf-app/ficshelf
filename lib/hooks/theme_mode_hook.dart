@@ -1,6 +1,16 @@
-import 'package:fic_tracker/hooks/global_state_hook.dart';
+import 'package:global_state_hook/global_state_hook.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+
+class ThemeModeSerializer extends Serializer<ThemeMode> {
+  @override
+  // ignore: prefer_function_declarations_over_variables
+  final ThemeMode Function(String str) deserialize = (str) =>
+      ThemeMode.values.firstWhere((mode) => mode.name == str);
+  @override
+  // ignore: prefer_function_declarations_over_variables
+  final String Function(ThemeMode value) serialize = (value) => value.name;
+}
 
 GlobalHookResult<ThemeMode> useThemeMode() => useGlobalState<ThemeMode>(
   'theme-mode',
@@ -8,4 +18,6 @@ GlobalHookResult<ThemeMode> useThemeMode() => useGlobalState<ThemeMode>(
     .light => .light,
     .dark => .dark,
   },
+  persisted: true,
+  serializer: ThemeModeSerializer(),
 );

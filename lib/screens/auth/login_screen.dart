@@ -77,10 +77,10 @@ class LoginScreen extends HookWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(
+              Icon(
                 Icons.lock_outline_rounded,
                 size: 80,
-                color: Colors.deepPurple,
+                color: context.primary,
               ),
               const SizedBox(height: 32),
 

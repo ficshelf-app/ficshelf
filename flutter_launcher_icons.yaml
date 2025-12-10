@@ -1,16 +1,16 @@
 # flutter pub run flutter_launcher_icons
 flutter_launcher_icons:
-  image_path: "assets/icon/icon-transparent.png"
+  image_path: "assets/icon/app-icon.png"
 
   android: true
-  adaptive_icon_background: "#965ED7"
-  adaptive_icon_foreground: "assets/icon/icon-transparent.png"
+  adaptive_icon_background: "#b57dea"
+  adaptive_icon_foreground: "assets/icon/app-icon.png"
 
   ios: true
   remove_alpha_ios: true
 
   web:
     generate: true
-    image_path: "assets/icon/icon-transparent.png"
-    background_color: "#965ED7"
-    theme_color: "#965ED7"
+    image_path: "assets/icon/app-icon.png"
+    background_color: "#b57dea"
+    theme_color: "#b57dea"

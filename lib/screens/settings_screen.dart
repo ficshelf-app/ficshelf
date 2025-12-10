@@ -140,16 +140,9 @@ class SettingsScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final User? user = FirebaseAuth.instance.currentUser;
+    final User user = FirebaseAuth.instance.currentUser!;
     final refreshTrigger = useRefreshTrigger();
     final brightness = useThemeMode();
-
-    if (user == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Settings')),
-        body: const Text('Please log in to view settings.').toCenter(),
-      );
-    }
 
     final userDataFuture = useMemoized(() => _fetchUserData(user.uid), [
       user.uid,
@@ -172,15 +165,17 @@ class SettingsScreen extends HookWidget {
                 style: context.headlineSmall?.copyWith(
                   color: context.onPrimary,
                 ),
-              ).paddingStart(16),
+              ).paddingStart(8),
               background: Container(color: context.primary),
             ),
           ),
           SliverList(
             delegate: SliverChildListDelegate([
               Card(
-                color: context.surfaceVariant,
-                elevation: 0,
+                color: Theme.of(context).brightness == .dark
+                    ? context.surfaceVariant
+                    : null,
+                elevation: 1,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12.0),
                 ),
@@ -232,12 +227,14 @@ class SettingsScreen extends HookWidget {
                           ),
                   ],
                 ).paddingAll(16.0),
-              ).paddingAll(16.0),
+              ).paddingSymmetric(vertical: 16.0, horizontal: 8),
 
               // General Settings Section
               Card(
-                color: context.surfaceVariant,
-                elevation: 0,
+                color: Theme.of(context).brightness == .dark
+                    ? context.surfaceVariant
+                    : null,
+                elevation: 1,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12.0),
                 ),
@@ -319,7 +316,7 @@ class SettingsScreen extends HookWidget {
                     // Add more settings ListTiles here as needed
                   ],
                 ),
-              ).paddingSymmetric(horizontal: 16.0),
+              ).paddingSymmetric(horizontal: 8.0),
               ElevatedButton(
                 onPressed: () async {
                   try {
@@ -346,7 +343,7 @@ class SettingsScreen extends HookWidget {
                   'Log Out',
                   style: context.titleMedium?.copyWith(color: context.onError),
                 ),
-              ).paddingSymmetric(horizontal: 16.0, vertical: 20.0),
+              ).paddingSymmetric(horizontal: 8.0, vertical: 20.0),
               const SizedBox(
                 height: 40,
               ), // Provide some extra space at the bottom

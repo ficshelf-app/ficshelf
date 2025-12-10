@@ -4,10 +4,10 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   cloud_firestore
-  dynamic_color
   file_saver
   firebase_auth
   firebase_core
+  system_theme
   url_launcher_windows
 )
 

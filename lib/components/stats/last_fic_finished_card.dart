@@ -1,7 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fic_tracker/components/display/custom_shimmer.dart';
-import 'package:fic_tracker/components/fic_cover_image.dart';
+import 'package:fic_tracker/components/fic/fic_cover_image.dart';
 import 'package:fic_tracker/models/fic.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -43,7 +43,7 @@ class LastFicFinishedCard extends HookWidget {
 
     return Card(
       elevation: 2,
-      color: context.surfaceVariant,
+      color: Theme.of(context).brightness == .dark ? context.surfaceVariant : null,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
       clipBehavior: .antiAlias,
       child: InkWell(

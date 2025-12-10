@@ -1,6 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:fic_tracker/components/display/custom_shimmer.dart';
-import 'package:fic_tracker/components/fic_cover_image.dart';
+import 'package:fic_tracker/components/fic/fic_cover_image.dart';
 import 'package:fic_tracker/models/fic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';

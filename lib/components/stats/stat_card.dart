@@ -19,7 +19,7 @@ class StatCard extends HookWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 2,
-      color: context.surfaceVariant,
+      color: Theme.of(context).brightness == .dark ? context.surfaceVariant : null,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
       child: Row(
         crossAxisAlignment: .center,
