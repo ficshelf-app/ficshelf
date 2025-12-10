@@ -12,21 +12,9 @@ import 'firebase_options.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const MainWrapper());
-}
-
-class MainWrapper extends StatelessWidget {
-  const MainWrapper({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: () async { return await GlobalStateHook.init(); }(),
-      builder: (context, snapshot) => snapshot.isLoading
-          ? const CircularProgressIndicator().toCenter()
-          : const MainApp(),
-    );
-  }
+  await GlobalStateHook.init();
+  await SystemTheme.accentColor.load();
+  runApp(const MainApp());
 }
 
 class MainApp extends HookWidget {

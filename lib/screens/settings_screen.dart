@@ -101,6 +101,13 @@ class SettingsScreen extends HookWidget {
               ? null
               : DateTime.parse(ficData['finished']);
 
+          ficData['_meta'] = {
+            'title': ficData['title'].toLowerCase(),
+            'author': ficData['author'].toLowerCase(),
+            'description': ficData['description'].toLowerCase(),
+            'tags': ficData['tags'].map((tag) => tag.toLowerCase()).toList(),
+          };
+
           if (ficData['id'] != null) {
             final String docId = ficData['id'];
             ficData.remove('id');

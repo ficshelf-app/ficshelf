@@ -71,6 +71,13 @@ class FicCarouselSection extends HookWidget {
             .toList() ??
         [];
 
+    if (inProgressFicsFuture.hasError)
+      debugPrint("inProgressFicsFuture error: ${inProgressFicsFuture.error}");
+    if (unreadFicsFuture.hasError)
+      debugPrint("unreadFicsFuture error: ${unreadFicsFuture.error}");
+    if (latestFicsFuture.hasError)
+      debugPrint("latestFicsFuture error: ${latestFicsFuture.error}");
+
     List<Fic> carouselFics;
     String carouselTitle;
 

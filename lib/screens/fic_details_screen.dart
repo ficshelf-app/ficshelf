@@ -106,7 +106,7 @@ class FicDetailsScreen extends HookWidget {
                                 .collection('fics')
                                 .doc(ficId)
                                 .update({'readStatus': readStatus.value});
-                            // Only update finished date if status is 'finished' and date is not already set
+
                             if (readStatus.value == 'finished' &&
                                 finishedDate.value == null) {
                               finishedDate.value = DateTime.now();
@@ -115,7 +115,6 @@ class FicDetailsScreen extends HookWidget {
                                   .doc(ficId)
                                   .update({'finished': finishedDate.value});
                             } else if (readStatus.value != 'finished') {
-                              // Clear finished date if status is not 'finished'
                               finishedDate.value = null;
                               await FirebaseFirestore.instance
                                   .collection('fics')

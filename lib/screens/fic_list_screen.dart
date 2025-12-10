@@ -30,17 +30,8 @@ class FicListScreen extends HookWidget {
     final error = useState<String?>(null);
 
     final allFiltersAreDefault = useMemoized(
-      () =>
-          searchQuery.value.isEmpty &&
-          readStatusFilter.value == 'all' &&
-          sortBy.value == FicSortBy.added &&
-          !sortOrder.value,
-      [
-        searchQuery.value,
-        readStatusFilter.value,
-        sortBy.value,
-        sortOrder.value,
-      ],
+      () => searchQuery.value.isEmpty && readStatusFilter.value == 'all',
+      [searchQuery.value, readStatusFilter.value],
     );
 
     final loadedFics = useState<List<Fic>>([]);
@@ -75,9 +66,38 @@ class FicListScreen extends HookWidget {
 
           final searchQueryValue = debouncedSearchQuery.value;
           if (searchQueryValue.isNotEmpty) {
+            final searchLower = searchQueryValue.toLowerCase();
+
             query = query
-                .where('title', isGreaterThanOrEqualTo: searchQueryValue)
-                .where('title', isLessThan: '$searchQueryValue\uf8ff')
+                .where(
+                  Filter.or(
+                    Filter.and(
+                      Filter(
+                        '_meta.title',
+                        isGreaterThanOrEqualTo: searchLower,
+                      ),
+                      Filter('_meta.title', isLessThan: '$searchLower\uf8ff'),
+                    ),
+                    Filter.and(
+                      Filter(
+                        '_meta.author',
+                        isGreaterThanOrEqualTo: searchLower,
+                      ),
+                      Filter('_meta.author', isLessThan: '$searchLower\uf8ff'),
+                    ),
+                    Filter.and(
+                      Filter(
+                        '_meta.description',
+                        isGreaterThanOrEqualTo: searchLower,
+                      ),
+                      Filter(
+                        '_meta.description',
+                        isLessThan: '$searchLower\uf8ff',
+                      ),
+                    ),
+                    Filter("_meta.tags", arrayContains: searchLower),
+                  ),
+                )
                 .orderBy('title', descending: sortOrder.value);
           } else {
             switch (sortBy.value) {
@@ -122,6 +142,7 @@ class FicListScreen extends HookWidget {
             hasMore.value = querySnapshot.docs.length == 20;
           }
         } catch (e) {
+          debugPrint(e.toString());
           error.value = 'Failed to load fics: ${e.toString()}';
           hasMore.value = false;
           loadedFics.value = [];
@@ -293,7 +314,9 @@ class FicListScreen extends HookWidget {
                             borderSide: .none,
                           ),
                           filled: true,
-                          fillColor: Theme.of(context).brightness == .dark ? context.surfaceVariant : context.surface,
+                          fillColor: Theme.of(context).brightness == .dark
+                              ? context.surfaceVariant
+                              : context.surface,
                         ),
                         onChanged: (value) => searchQuery.value = value,
                       ),
@@ -310,7 +333,9 @@ class FicListScreen extends HookWidget {
                           shape: RoundedRectangleBorder(
                             borderRadius: .circular(8),
                           ),
-                          backgroundColor: Theme.of(context).brightness == .dark ? context.surfaceVariant : context.surface,
+                          backgroundColor: Theme.of(context).brightness == .dark
+                              ? context.surfaceVariant
+                              : context.surface,
                           selectedBackgroundColor: context.primaryContainer,
                           visualDensity: .standard,
                         ),

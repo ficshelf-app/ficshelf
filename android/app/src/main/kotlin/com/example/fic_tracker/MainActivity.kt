@@ -1,4 +1,4 @@
-package com.example.fic_tracker
+package app.fic_tracker
 
 import io.flutter.embedding.android.FlutterActivity
 

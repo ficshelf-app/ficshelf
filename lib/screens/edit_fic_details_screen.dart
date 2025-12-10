@@ -77,6 +77,12 @@ class EditFicDetailsScreen extends HookWidget {
                     finishedDate.value != null
                 ? Timestamp.fromDate(finishedDate.value!)
                 : null,
+            '_meta': {
+              'title': titleController.text.toLowerCase(),
+              'author': authorController.text.toLowerCase(),
+              'description': descriptionController.text.toLowerCase(),
+              'tags': tags.value.map((tag) => tag.toLowerCase()).toList(),
+            } 
           };
 
           if (ficIdToEdit != null) {
