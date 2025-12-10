@@ -3,16 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 class TagListFormField extends HookWidget {
-  /// Callback fired when the list of tags changes.
   final ValueChanged<List<String>> onChanged;
 
-  /// Optional initial list of tags.
   final List<String> initialTags;
 
-  /// Optional label for the input field.
   final String? labelText;
 
-  /// Optional hint for the input field.
   final String? helperText;
 
   const TagListFormField({

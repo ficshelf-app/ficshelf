@@ -1,12 +1,12 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fic_tracker/api.dart';
-import 'package:fic_tracker/components/clearable_text_form_field.dart';
-import 'package:fic_tracker/components/date_form_field.dart';
-import 'package:fic_tracker/components/single_select_button.dart';
-import 'package:fic_tracker/components/tag_list_form_field.dart';
-import 'package:fic_tracker/models/fic.dart';
+import 'package:fic_tracker/components/forms/clearable_text_form_field.dart';
+import 'package:fic_tracker/components/forms/date_form_field.dart';
+import 'package:fic_tracker/components/forms/single_select_button.dart';
+import 'package:fic_tracker/components/forms/tag_list_form_field.dart';
 import 'package:fic_tracker/hooks/refresh_trigger_hook.dart';
+import 'package:fic_tracker/models/fic.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

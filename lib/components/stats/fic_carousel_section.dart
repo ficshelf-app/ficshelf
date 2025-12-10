@@ -1,7 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:fic_tracker/components/custom_shimmer.dart';
-import 'package:fic_tracker/components/fic_cover_carousel.dart';
+import 'package:fic_tracker/components/display/custom_shimmer.dart';
+import 'package:fic_tracker/components/fic/fic_cover_carousel.dart';
 import 'package:fic_tracker/models/fic.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';

@@ -1,6 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:fic_tracker/components/date_filter_dialog_content.dart';
+import 'package:fic_tracker/components/dialogs/date_filter_dialog_content.dart';
 import 'package:fic_tracker/components/stats/authors_read_stat.dart';
 import 'package:fic_tracker/components/stats/fic_carousel_section.dart';
 import 'package:fic_tracker/components/stats/fics_read_stat.dart';

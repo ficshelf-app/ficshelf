@@ -1,12 +1,12 @@
-import 'package:fic_tracker/screens/edit_fic_details_screen.dart';
+import 'package:fic_tracker/models/fic.dart';
+import 'package:fic_tracker/screens/auth/login_screen.dart';
 import 'package:fic_tracker/screens/auth/register_screen.dart';
+import 'package:fic_tracker/screens/edit_fic_details_screen.dart';
+import 'package:fic_tracker/screens/fic_details_screen.dart';
+import 'package:fic_tracker/screens/main_layout.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:fic_tracker/screens/main_layout.dart';
-import 'package:fic_tracker/screens/auth/login_screen.dart';
-import 'package:fic_tracker/screens/fic_details_screen.dart';
-import 'package:fic_tracker/models/fic.dart'; // Import FicDoc
 
 final router = GoRouter(
   redirect: (BuildContext context, GoRouterState state) {

@@ -6,7 +6,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 class ClearableTextFormField extends HookWidget {
   final TextEditingController controller;
   final String labelText;
-  final String? helperText; // Changed to helperText
+  final String? helperText;
   final bool required;
   final FormFieldValidator<String>? validator;
   final TextInputType? keyboardType;

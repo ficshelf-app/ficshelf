@@ -1,7 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:intl/intl.dart'; // Add 'intl' package to pubspec.yaml for date formatting
+import 'package:intl/intl.dart';
 
 class DateFormField extends HookWidget {
   const DateFormField({
