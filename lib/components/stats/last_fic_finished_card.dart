@@ -33,8 +33,7 @@ class LastFicFinishedCard extends HookWidget {
     );
 
     var isLoading =
-        latestFinishedFicFuture.isLoading &&
-        latestFinishedFicFuture.hasData == false;
+        latestFinishedFicFuture.isLoading && !latestFinishedFicFuture.hasData;
 
     final latestFinishedFicDoc = latestFinishedFicFuture.data;
 

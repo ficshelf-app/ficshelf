@@ -48,7 +48,7 @@ class DashboardScreen extends HookWidget {
       }
 
       return query;
-    }, [startDate, endDate, refreshTrigger]);
+    }, [refreshTrigger.value]);
 
     final scrollController = useScrollController();
 

@@ -29,7 +29,7 @@ class FicsReadStat extends HookWidget {
       ),
     );
 
-    if (totalFicsFuture.isLoading) {
+    if (totalFicsFuture.isLoading && !totalFicsFuture.hasData) {
       return const LoadingCard(title: 'Fics Read', icon: Icons.menu_book);
     } else if (totalFicsFuture.hasData) {
       return StatCard(

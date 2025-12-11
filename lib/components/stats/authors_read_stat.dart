@@ -30,7 +30,7 @@ class AuthorsReadStat extends HookWidget {
       ),
     );
 
-    if (distinctAuthorsFuture.isLoading) {
+    if (distinctAuthorsFuture.isLoading && !distinctAuthorsFuture.hasData) {
       return const LoadingCard(title: 'Authors Read', icon: Icons.people);
     } else if (distinctAuthorsFuture.hasData) {
       return StatCard(

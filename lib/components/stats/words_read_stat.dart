@@ -31,7 +31,7 @@ class WordsReadStat extends HookWidget {
       }, [applyDashboardFilters, refreshTrigger]),
     );
 
-    if (totalWordsFuture.isLoading) {
+    if (totalWordsFuture.isLoading && !totalWordsFuture.hasData) {
       return const LoadingCard(title: 'Words Read', icon: Icons.font_download);
     } else if (totalWordsFuture.hasData) {
       return StatCard(

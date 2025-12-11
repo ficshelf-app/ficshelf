@@ -54,10 +54,9 @@ class FicCarouselSection extends HookWidget {
     );
 
     final bool isLoading =
-        (inProgressFicsFuture.isLoading &&
-            inProgressFicsFuture.hasData == false) ||
-        (unreadFicsFuture.isLoading && unreadFicsFuture.hasData == false) ||
-        (latestFicsFuture.isLoading && latestFicsFuture.hasData == false);
+        (inProgressFicsFuture.isLoading && !inProgressFicsFuture.hasData) ||
+        (unreadFicsFuture.isLoading && !unreadFicsFuture.hasData) ||
+        (latestFicsFuture.isLoading && !latestFicsFuture.hasData);
 
     final inProgressFics =
         inProgressFicsFuture.data?.map((doc) => Fic.fromJson(doc)).toList() ??

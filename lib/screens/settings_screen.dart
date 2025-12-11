@@ -26,7 +26,7 @@ class SettingsScreen extends HookWidget {
       ).showSnackBar(const SnackBar(content: Text('Exporting data...')));
       try {
         final String jsonString = jsonEncode(
-          await client.from('fics').select().eq('user', user!.id),
+          await client.from('fics').select().eq('user', user!.id).order('id'),
         );
 
         final String fileName =
