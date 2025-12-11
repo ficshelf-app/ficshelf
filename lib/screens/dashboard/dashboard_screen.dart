@@ -1,5 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions.dart';
-import 'package:fic_tracker/components/dialogs/date_filter_dialog_content.dart';
+import 'package:fic_tracker/screens/dashboard/date_filter_dialog.dart';
 import 'package:fic_tracker/components/stats/authors_read_stat.dart';
 import 'package:fic_tracker/components/stats/fic_carousel_section.dart';
 import 'package:fic_tracker/components/stats/fics_read_stat.dart';
@@ -108,7 +108,7 @@ class DashboardScreen extends HookWidget {
                                 await showDialog<Map<String, dynamic>?>(
                                   context: context,
                                   builder: (BuildContext dialogContext) {
-                                    return DateFilterDialogContent(
+                                    return DateFilterDialog(
                                       initialStartDate: startDate.value,
                                       initialEndDate: endDate.value,
                                       initialPreset: selectedPreset.value,
@@ -135,7 +135,7 @@ class DashboardScreen extends HookWidget {
             ),
             SliverFillRemaining(
               hasScrollBody: false,
-              child: (allFicsCountFuture.data?['count'] ?? 0) == 0
+              child: (allFicsCountFuture.data?['count'] ?? -1) == 0
                   ? Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: .max,
@@ -179,7 +179,7 @@ class DashboardScreen extends HookWidget {
                             ).expanded(),
                           ],
                         ).paddingHorizontal(4),
-                        const Divider().paddingAll(16),
+                        const Divider().paddingLTRB(8, 12, 8, 8),
                         FicCarouselSection(
                           refreshTrigger: refreshTrigger.value,
                         ),

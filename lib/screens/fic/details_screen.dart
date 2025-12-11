@@ -54,7 +54,7 @@ class FicDetailsScreen extends HookWidget {
                 ? null
                 : () async {
                     await GoRouter.of(context).push(
-                      '/edit_fic_details',
+                      '/edit-fic',
                       extra: {
                         'ficToEdit': ficSnapshot.data,
                         'ficIdToEdit': ficId,

@@ -8,6 +8,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
+import 'package:intl/intl.dart';
 
 class SettingsScreen extends HookWidget {
   const SettingsScreen({super.key});
@@ -151,10 +152,80 @@ class SettingsScreen extends HookWidget {
                   borderRadius: BorderRadius.circular(12.0),
                 ),
                 child: Column(
+                  children: [
+                    ListTile(
+                      leading: Icon(switch (brightness.value) {
+                        .light => Icons.wb_sunny,
+                        .dark => Icons.nightlight_round,
+                        .system => throw UnimplementedError(),
+                      }, color: context.onSurfaceVariant),
+                      title: Text('App Theme', style: context.bodyLarge),
+                      subtitle: Text(
+                        'Light, Dark, or System Default',
+                        style: context.bodyMedium?.copyWith(
+                          color: context.onSurfaceVariant,
+                        ),
+                      ),
+                      onTap: () {
+                        brightness.value = switch (brightness.value) {
+                          .light => .dark,
+                          .dark => .light,
+                          .system => throw UnimplementedError(),
+                        };
+                      },
+                    ),
+                    const Divider(indent: 16, endIndent: 16),
+                    ListTile(
+                      leading: Icon(
+                        Icons.upload,
+                        color: context.onSurfaceVariant,
+                      ),
+                      title: Text('Import Data', style: context.bodyLarge),
+                      subtitle: Text(
+                        'Import fic data from a JSON file',
+                        style: context.bodyMedium?.copyWith(
+                          color: context.onSurfaceVariant,
+                        ),
+                      ),
+                      onTap: () async {
+                        if (await importData()) {
+                          refreshTrigger.value++;
+                        }
+                      },
+                    ),
+                    const Divider(indent: 16, endIndent: 16),
+                    ListTile(
+                      leading: Icon(
+                        Icons.download,
+                        color: context.onSurfaceVariant,
+                      ),
+                      title: Text('Export Data', style: context.bodyLarge),
+                      subtitle: Text(
+                        'Export all your fic data to a JSON file',
+                        style: context.bodyMedium?.copyWith(
+                          color: context.onSurfaceVariant,
+                        ),
+                      ),
+                      onTap: () => exportData(),
+                    ),
+                    // Add more settings ListTiles here as needed
+                  ],
+                ),
+              ).paddingLTRB(8, 16, 8, 8),
+
+              Card(
+                color: Theme.of(context).brightness == .dark
+                    ? context.surfaceVariant
+                    : null,
+                elevation: 1,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.0),
+                ),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Account Details',
+                      'Account',
                       style: context.titleLarge?.copyWith(
                         color: context.onSurfaceVariant,
                       ),
@@ -174,101 +245,16 @@ class SettingsScreen extends HookWidget {
                           context,
                           Icons.calendar_today,
                           'Registered On',
-                          user.createdAt,
+                          DateFormat.yMMMd().format(
+                            DateTime.parse(user.createdAt),
+                          ),
                         ),
                       ],
                     ),
                   ],
-                ).paddingAll(16.0),
-              ).paddingSymmetric(vertical: 16.0, horizontal: 8),
+                ).paddingLTRB(16.0, 16.0, 16.0, 8),
+              ).paddingHorizontal(8),
 
-              Card(
-                color: Theme.of(context).brightness == .dark
-                    ? context.surfaceVariant
-                    : null,
-                elevation: 1,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.0),
-                ),
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: Icon(
-                        Icons.brightness_medium,
-                        color: context.onSurfaceVariant,
-                      ),
-                      title: Text('App Theme', style: context.bodyLarge),
-                      subtitle: Text(
-                        'Light, Dark, or System Default',
-                        style: context.bodyMedium?.copyWith(
-                          color: context.onSurfaceVariant,
-                        ),
-                      ),
-                      trailing: Icon(
-                        switch (brightness.value) {
-                          .light => Icons.wb_sunny,
-                          .dark => Icons.nightlight_round,
-                          .system => throw UnimplementedError(),
-                        },
-                        size: 18,
-                        color: context.onSurfaceVariant,
-                      ),
-                      onTap: () {
-                        brightness.value = switch (brightness.value) {
-                          .light => .dark,
-                          .dark => .light,
-                          .system => throw UnimplementedError(),
-                        };
-                      },
-                    ),
-                    const Divider(indent: 16, endIndent: 16),
-                    ListTile(
-                      leading: Icon(
-                        Icons.download,
-                        color: context.onSurfaceVariant,
-                      ),
-                      title: Text('Export Data', style: context.bodyLarge),
-                      subtitle: Text(
-                        'Export all your fic data to a JSON file',
-                        style: context.bodyMedium?.copyWith(
-                          color: context.onSurfaceVariant,
-                        ),
-                      ),
-                      trailing: Icon(
-                        Icons.arrow_forward_ios,
-                        size: 18,
-                        color: context.onSurfaceVariant,
-                      ),
-                      onTap: () => exportData(),
-                    ),
-                    const Divider(indent: 16, endIndent: 16),
-                    ListTile(
-                      leading: Icon(
-                        Icons.upload_file,
-                        color: context.onSurfaceVariant,
-                      ),
-                      title: Text('Import Data', style: context.bodyLarge),
-                      subtitle: Text(
-                        'Import fic data from a JSON file',
-                        style: context.bodyMedium?.copyWith(
-                          color: context.onSurfaceVariant,
-                        ),
-                      ),
-                      trailing: Icon(
-                        Icons.arrow_forward_ios,
-                        size: 18,
-                        color: context.onSurfaceVariant,
-                      ),
-                      onTap: () async {
-                        if (await importData()) {
-                          refreshTrigger.value++;
-                        }
-                      },
-                    ),
-                    // Add more settings ListTiles here as needed
-                  ],
-                ),
-              ).paddingSymmetric(horizontal: 8.0),
               ElevatedButton(
                 onPressed: () async {
                   try {
@@ -296,10 +282,8 @@ class SettingsScreen extends HookWidget {
                   'Log Out',
                   style: context.titleMedium?.copyWith(color: context.onError),
                 ),
-              ).paddingSymmetric(horizontal: 8.0, vertical: 20.0),
-              const SizedBox(
-                height: 40,
-              ), // Provide some extra space at the bottom
+              ).paddingSymmetric(horizontal: 12, vertical: 12),
+              const SizedBox(height: 40),
             ]),
           ),
         ],

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:fic_tracker/screens/add_fic_modal_content.dart';
-import 'package:fic_tracker/screens/dashboard_screen.dart';
-import 'package:fic_tracker/screens/fic_list_screen.dart';
+import 'package:fic_tracker/screens/fic/add_dialog.dart';
+import 'package:fic_tracker/screens/dashboard/dashboard_screen.dart';
+import 'package:fic_tracker/screens/fic/list_screen.dart';
 import 'package:fic_tracker/screens/settings_screen.dart';
 
 class MainLayout extends HookWidget {
@@ -12,7 +12,7 @@ class MainLayout extends HookWidget {
   Widget build(BuildContext context) {
     final selectedIndex = useState(0);
 
-    final List<Widget> widgetOptions = <Widget>[
+    final widgetOptions = [
       const DashboardScreen(),
       const FicListScreen(),
       const SettingsScreen(),
@@ -29,7 +29,7 @@ class MainLayout extends HookWidget {
           showDialog(
             context: context,
             builder: (BuildContext context) {
-              return const AddFicModalContent();
+              return const FicAddDialog();
             },
           );
         },

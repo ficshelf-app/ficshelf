@@ -6,8 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 
-class AddFicModalContent extends HookWidget {
-  const AddFicModalContent({super.key});
+class FicAddDialog extends HookWidget {
+  const FicAddDialog({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +49,7 @@ class AddFicModalContent extends HookWidget {
         TextButton(
           onPressed: () {
             GoRouter.of(context).pop();
-            GoRouter.of(context).push('/add_fic');
+            GoRouter.of(context).push('/add-fic');
           },
           child: const Text('Enter Manually'),
         ),
@@ -58,7 +58,7 @@ class AddFicModalContent extends HookWidget {
             final url = urlController.text;
             if (url.isNotEmpty) {
               GoRouter.of(context).pop();
-              GoRouter.of(context).push('/add_fic?url=$url');
+              GoRouter.of(context).push('/add-fic?url=$url');
             }
           },
           child: const Text('Add'), // Changed text

@@ -2,8 +2,8 @@ import 'package:fic_tracker/hooks/supabase_hooks.dart';
 import 'package:fic_tracker/models/fic.dart';
 import 'package:fic_tracker/screens/auth/login_screen.dart';
 import 'package:fic_tracker/screens/auth/register_screen.dart';
-import 'package:fic_tracker/screens/edit_fic_details_screen.dart';
-import 'package:fic_tracker/screens/fic_details_screen.dart';
+import 'package:fic_tracker/screens/fic/edit_screen.dart';
+import 'package:fic_tracker/screens/fic/details_screen.dart';
 import 'package:fic_tracker/screens/main_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -42,17 +42,17 @@ final router = GoRouter(
       },
     ),
     GoRoute(
-      path: '/add_fic',
+      path: '/add-fic',
       builder: (context, state) =>
-          EditFicDetailsScreen(url: state.uri.queryParameters['url']),
+          FicEditScreen(url: state.uri.queryParameters['url']),
     ),
     GoRoute(
-      path: '/edit_fic_details',
+      path: '/edit-fic',
       builder: (context, state) {
         final args = state.extra as Map<String, dynamic>;
         final ficToEdit = args['ficToEdit'] as Fic;
         final ficIdToEdit = args['ficIdToEdit'] as String;
-        return EditFicDetailsScreen(
+        return FicEditScreen(
           ficToEdit: ficToEdit,
           ficIdToEdit: ficIdToEdit,
         );

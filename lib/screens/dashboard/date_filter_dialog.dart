@@ -6,12 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
 
-class DateFilterDialogContent extends HookWidget {
+class DateFilterDialog extends HookWidget {
   final DateTime? initialStartDate;
   final DateTime? initialEndDate;
   final String? initialPreset;
 
-  const DateFilterDialogContent({
+  const DateFilterDialog({
     super.key,
     this.initialStartDate,
     this.initialEndDate,

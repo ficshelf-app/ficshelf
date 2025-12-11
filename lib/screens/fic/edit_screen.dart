@@ -12,12 +12,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 
-class EditFicDetailsScreen extends HookWidget {
+class FicEditScreen extends HookWidget {
   final String? url;
   final Fic? ficToEdit;
   final String? ficIdToEdit;
 
-  const EditFicDetailsScreen({
+  const FicEditScreen({
     super.key,
     this.url,
     this.ficToEdit,
