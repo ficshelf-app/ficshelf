@@ -61,7 +61,7 @@ class FicListScreen extends HookWidget {
           Query query = client.from('fics').select().eq('user', user!.id);
 
           if (readStatusFilter.value != 'all') {
-            query = query.eq('read_tatus', readStatusFilter.value);
+            query = query.eq('read_status', readStatusFilter.value);
           }
 
           final searchQueryValue = debouncedSearchQuery.value;

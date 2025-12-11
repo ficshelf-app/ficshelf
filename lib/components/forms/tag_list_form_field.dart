@@ -89,8 +89,13 @@ class TagListFormField extends HookWidget {
                 runSpacing: -6.0,
                 children: tags.value.map((tag) {
                   return Chip(
-                    backgroundColor: context.primaryFixed.withAlpha(196),
-                    label: Text(tag),
+                    backgroundColor: context.primaryContainer,
+                    label: Text(
+                      tag,
+                      style: context.bodySmall?.copyWith(
+                        color: context.onPrimaryContainer,
+                      ),
+                    ),
                     visualDensity: VisualDensity.compact,
                     labelPadding: EdgeInsets.zero,
                     padding: const EdgeInsets.only(left: 4),
