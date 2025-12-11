@@ -7,6 +7,7 @@ import 'package:fic_tracker/hooks/refresh_trigger_hook.dart';
 import 'package:fic_tracker/hooks/supabase_hooks.dart';
 import 'package:fic_tracker/models/fic.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 enum FicSortBy { title, author, words, addedAt, updatedAt, finishedAt }
@@ -16,17 +17,17 @@ class FicListScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final searchQuery = useState<String>('');
-    final debouncedSearchQuery = useState<String>('');
+    final searchQuery = useState('');
+    final debouncedSearchQuery = useState('');
     useEffect(() {
       final timer = Timer(const Duration(milliseconds: 500), () {
         debouncedSearchQuery.value = searchQuery.value;
       });
       return timer.cancel;
     }, [searchQuery.value]);
-    final readStatusFilter = useState<String>('all');
-    final sortBy = useState<FicSortBy>(FicSortBy.addedAt);
-    final sortOrder = useState<bool>(false);
+    final readStatusFilter = useState('all');
+    final sortBy = useState(FicSortBy.addedAt);
+    final sortOrder = useState(false);
     final error = useState<String?>(null);
 
     final allFiltersAreDefault = useMemoized(
@@ -35,9 +36,9 @@ class FicListScreen extends HookWidget {
     );
 
     final loadedFics = useState<List<Fic>>([]);
-    final lastDocument = useState<int>(-1);
-    final hasMore = useState<bool>(true);
-    final isLoadingMore = useState<bool>(false);
+    final lastDocument = useState(-1);
+    final hasMore = useState(true);
+    final isLoadingMore = useState(false);
 
     final refreshTrigger = useRefreshTrigger();
 
@@ -76,6 +77,8 @@ class FicListScreen extends HookWidget {
             ''');
           }
 
+          var first = (startAfterDoc ?? -1) + 1;
+
           final returnedFics = await query
               .order(switch (sortBy.value) {
                 .title => 'title',
@@ -85,7 +88,7 @@ class FicListScreen extends HookWidget {
                 .updatedAt => 'updated_at',
                 .finishedAt => 'finished_at',
               }, ascending: sortOrder.value)
-              .range(startAfterDoc ?? -1 + 1, 20);
+              .range(first, first + 19);
 
           if (returnedFics.isEmpty) {
             hasMore.value = false;
@@ -94,7 +97,7 @@ class FicListScreen extends HookWidget {
                 .map((doc) => Fic.fromJson(doc))
                 .toList();
             loadedFics.value = [...loadedFics.value, ...newFics];
-            lastDocument.value = startAfterDoc ?? -1 + returnedFics.length;
+            lastDocument.value = first + returnedFics.length;
             hasMore.value = returnedFics.length == 20;
           }
         } catch (e) {
@@ -147,13 +150,19 @@ class FicListScreen extends HookWidget {
       ],
     );
 
+    final debouncer = Debouncer();
+
     useEffect(() {
       void onScroll() {
         if (scrollController.position.pixels >
                 scrollController.position.maxScrollExtent * 0.8 &&
             !isLoadingMore.value &&
             hasMore.value) {
-          fetchFics(lastDocument.value);
+          debouncer.debounce(
+            duration: const Duration(milliseconds: 500),
+            type: BehaviorType.leadingEdge,
+            onDebounce: () => fetchFics(lastDocument.value),
+          );
         }
       }
 

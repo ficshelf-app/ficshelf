@@ -25,7 +25,7 @@ class AuthorsReadStat extends HookWidget {
       useMemoized(
         () => applyDashboardFilters(
           client.from('fics').select('author, count()').eq('user', user!.id),
-        ).count(),
+        ),
         [applyDashboardFilters, refreshTrigger],
       ),
     );
@@ -35,7 +35,7 @@ class AuthorsReadStat extends HookWidget {
     } else if (distinctAuthorsFuture.hasData) {
       return StatCard(
         title: 'Authors Read',
-        value: distinctAuthorsFuture.data!.count,
+        value: distinctAuthorsFuture.data!.length,
         icon: Icons.people,
       );
     } else {

@@ -61,7 +61,17 @@ class LastFicFinishedCard extends HookWidget {
             crossAxisAlignment: .center,
             children: [
               Icon(Icons.check_circle, size: 40, color: context.secondary),
-              const SizedBox(width: 20),
+              const SizedBox(width: 16),
+              if (!isLoading)
+                FicCoverImage(
+                  title: latestFinishedFic!.title,
+                  author: latestFinishedFic.author,
+                  height: 100,
+                  width: 70,
+                  titleFontSize: 8,
+                  authorFontSize: 6,
+                ),
+              const SizedBox(width: 16),
               Column(
                 crossAxisAlignment: .start,
                 mainAxisAlignment: .start,
@@ -95,16 +105,7 @@ class LastFicFinishedCard extends HookWidget {
                         const Spacer(),
                         const CustomShimmer(height: 12, width: 90),
                       ],
-              ).paddingOnly(right: 16).expanded(),
-              if (!isLoading)
-                FicCoverImage(
-                  title: latestFinishedFic!.title,
-                  author: latestFinishedFic.author,
-                  height: 100,
-                  width: 70,
-                  titleFontSize: 8,
-                  authorFontSize: 6,
-                ),
+              ).paddingOnly(right: 16),
             ],
           ),
         ).paddingAll(16.0),
