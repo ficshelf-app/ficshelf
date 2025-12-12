@@ -1,5 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions.dart';
-import 'package:fic_tracker/screens/dashboard/date_filter_dialog.dart';
+import 'package:fic_tracker/screens/dashboard/date_filter_sheet.dart';
 import 'package:fic_tracker/components/stats/authors_read_stat.dart';
 import 'package:fic_tracker/components/stats/fic_carousel_section.dart';
 import 'package:fic_tracker/components/stats/fics_read_stat.dart';
@@ -98,10 +98,14 @@ class DashboardScreen extends HookWidget {
                         onPressed: () async {
                           {
                             final result =
-                                await showDialog<Map<String, dynamic>?>(
+                                await showModalBottomSheet<
+                                  Map<String, dynamic>?
+                                >(
+                                  useSafeArea: true,
+                                  isDismissible: false,
                                   context: context,
                                   builder: (BuildContext dialogContext) {
-                                    return DateFilterDialog(
+                                    return DateFilterSheet(
                                       initialStartDate: startDate.value,
                                       initialEndDate: endDate.value,
                                       initialPreset: selectedPreset.value,
@@ -173,12 +177,12 @@ class DashboardScreen extends HookWidget {
                           ],
                         ).paddingHorizontal(4),
                         const Divider().paddingLTRB(8, 12, 8, 8),
-                        FicCarouselSection(
-                          refreshTrigger: refreshTrigger.value,
-                        ),
                         LastFicFinishedCard(
                           refreshTrigger: refreshTrigger.value,
                         ).paddingHorizontal(4),
+                        FicCarouselSection(
+                          refreshTrigger: refreshTrigger.value,
+                        ),
                       ],
                     ).paddingVertical(8),
             ),

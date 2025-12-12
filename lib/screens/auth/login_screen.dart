@@ -153,10 +153,7 @@ class LoginScreen extends HookWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    "Don't have an account?",
-                    style: TextStyle(color: context.onSurfaceVariant),
-                  ),
+                  const Text("Don't have an account?"),
                   TextButton(
                     onPressed: () {
                       context.replace(

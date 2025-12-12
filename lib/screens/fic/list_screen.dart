@@ -11,8 +11,9 @@ import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 enum FicSortOption {
-  newest,
-  oldest,
+  recentlyAdded,
+  leastRecentlyAdded,
+  recentlyFinished,
   titleAz,
   titleZa,
   authorAz,
@@ -35,7 +36,7 @@ class FicListScreen extends HookWidget {
       return timer.cancel;
     }, [searchQuery.value]);
     final readStatusFilter = useState('all');
-    final sortOption = useState(FicSortOption.newest);
+    final sortOption = useState(FicSortOption.recentlyAdded);
     final error = useState<String?>(null);
 
     final allFiltersAreDefault = useMemoized(
@@ -90,8 +91,9 @@ class FicListScreen extends HookWidget {
               FicSortOption.authorZa => ('author', false),
               FicSortOption.mostWords => ('words', false),
               FicSortOption.fewestWords => ('words', true),
-              FicSortOption.oldest => ('added_at', true),
-              FicSortOption.newest => ('added_at', false),
+              FicSortOption.leastRecentlyAdded => ('added_at', true),
+              FicSortOption.recentlyAdded => ('added_at', false),
+              FicSortOption.recentlyFinished => ('finished_at', false),
             };
 
         params['sort_field'] = sortProps.$1;
@@ -130,7 +132,7 @@ class FicListScreen extends HookWidget {
       searchQuery.value = '';
       debouncedSearchQuery.value = '';
       readStatusFilter.value = 'all';
-      sortOption.value = FicSortOption.newest;
+      sortOption.value = FicSortOption.recentlyAdded;
       error.value = null;
       searchController.clear();
       resetAndFetchFics();
@@ -208,151 +210,165 @@ class FicListScreen extends HookWidget {
                   onPressed: () {
                     showModalBottomSheet(
                       context: context,
-                      showDragHandle: true,
                       useSafeArea: true,
                       isScrollControlled: true,
                       builder: (context) {
-                        return RadioGroup<FicSortOption>(
-                          groupValue: sortOption.value,
-                          onChanged: (value) {
-                            if (value != null) {
-                              sortOption.value = value;
-                              Navigator.pop(context);
-                            }
-                          },
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (final option in FicSortOption.values)
-                                RadioListTile<FicSortOption>(
-                                  title: switch (option) {
-                                    FicSortOption.newest => const Text(
-                                      'Newest',
-                                    ),
-                                    FicSortOption.oldest => const Text(
-                                      'Oldest',
-                                    ),
-                                    FicSortOption.titleAz => RichText(
-                                      text: TextSpan(
-                                        children: [
-                                          TextSpan(
-                                            text: 'Title A',
-                                            style: context.bodyLarge,
-                                          ),
-                                          WidgetSpan(
-                                            child:
-                                                Icon(
-                                                  Icons.east_rounded,
-                                                  size: context
-                                                      .bodyMedium!
-                                                      .fontSize,
-                                                ).paddingOnly(
-                                                  bottom: 2,
-                                                  left: 2,
-                                                  right: 2,
-                                                ),
-                                          ),
-                                          TextSpan(
-                                            text: 'Z',
-                                            style: context.bodyLarge,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    FicSortOption.titleZa => RichText(
-                                      text: TextSpan(
-                                        children: [
-                                          TextSpan(
-                                            text: 'Title Z',
-                                            style: context.bodyLarge,
-                                          ),
-                                          WidgetSpan(
-                                            child:
-                                                Icon(
-                                                  Icons.east_rounded,
-                                                  size: context
-                                                      .bodyMedium!
-                                                      .fontSize,
-                                                ).paddingOnly(
-                                                  bottom: 2,
-                                                  left: 2,
-                                                  right: 2,
-                                                ),
-                                          ),
-                                          TextSpan(
-                                            text: 'A',
-                                            style: context.bodyLarge,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    FicSortOption.authorAz => RichText(
-                                      text: TextSpan(
-                                        children: [
-                                          TextSpan(
-                                            text: 'Author A',
-                                            style: context.bodyLarge,
-                                          ),
-                                          WidgetSpan(
-                                            child:
-                                                Icon(
-                                                  Icons.east_rounded,
-                                                  size: context
-                                                      .bodyMedium!
-                                                      .fontSize,
-                                                ).paddingOnly(
-                                                  bottom: 2,
-                                                  left: 2,
-                                                  right: 2,
-                                                ),
-                                          ),
-                                          TextSpan(
-                                            text: 'Z',
-                                            style: context.bodyLarge,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    FicSortOption.authorZa => RichText(
-                                      text: TextSpan(
-                                        children: [
-                                          TextSpan(
-                                            text: 'Author Z',
-                                            style: context.bodyLarge,
-                                          ),
-                                          WidgetSpan(
-                                            child:
-                                                Icon(
-                                                  Icons.east_rounded,
-                                                  size: context
-                                                      .bodyMedium!
-                                                      .fontSize,
-                                                ).paddingOnly(
-                                                  bottom: 2,
-                                                  left: 2,
-                                                  right: 2,
-                                                ),
-                                          ),
-                                          TextSpan(
-                                            text: 'A',
-                                            style: context.bodyLarge,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    FicSortOption.mostWords => const Text(
-                                      'Most Words',
-                                    ),
-                                    FicSortOption.fewestWords => const Text(
-                                      'Fewest Words',
-                                    ),
-                                  },
-                                  value: option,
+                        return Column(
+                          mainAxisSize: .min,
+                          children: [
+                            Container(
+                              width: 48,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(2),
+                                color: context.colorScheme.outline.withAlpha(
+                                  128,
                                 ),
-                              const SizedBox(height: 32),
-                            ],
-                          ),
-                        );
+                              ),
+                            ).toCenter().paddingOnly(bottom: 16),
+                            RadioGroup<FicSortOption>(
+                              groupValue: sortOption.value,
+                              onChanged: (value) {
+                                if (value != null) {
+                                  sortOption.value = value;
+                                  Navigator.pop(context);
+                                }
+                              },
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (final option in FicSortOption.values)
+                                    RadioListTile<FicSortOption>(
+                                      title: switch (option) {
+                                        FicSortOption.recentlyAdded =>
+                                          const Text('Recently Added'),
+                                        FicSortOption.leastRecentlyAdded =>
+                                          const Text('Least Recently Added'),
+                                        FicSortOption.recentlyFinished =>
+                                          const Text('Recently Finished'),
+                                        FicSortOption.titleAz => RichText(
+                                          text: TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: 'Title A',
+                                                style: context.bodyLarge,
+                                              ),
+                                              WidgetSpan(
+                                                child:
+                                                    Icon(
+                                                      Icons.east_rounded,
+                                                      size: context
+                                                          .bodyMedium!
+                                                          .fontSize,
+                                                    ).paddingOnly(
+                                                      bottom: 2,
+                                                      left: 2,
+                                                      right: 2,
+                                                    ),
+                                              ),
+                                              TextSpan(
+                                                text: 'Z',
+                                                style: context.bodyLarge,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        FicSortOption.titleZa => RichText(
+                                          text: TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: 'Title Z',
+                                                style: context.bodyLarge,
+                                              ),
+                                              WidgetSpan(
+                                                child:
+                                                    Icon(
+                                                      Icons.east_rounded,
+                                                      size: context
+                                                          .bodyMedium!
+                                                          .fontSize,
+                                                    ).paddingOnly(
+                                                      bottom: 2,
+                                                      left: 2,
+                                                      right: 2,
+                                                    ),
+                                              ),
+                                              TextSpan(
+                                                text: 'A',
+                                                style: context.bodyLarge,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        FicSortOption.authorAz => RichText(
+                                          text: TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: 'Author A',
+                                                style: context.bodyLarge,
+                                              ),
+                                              WidgetSpan(
+                                                child:
+                                                    Icon(
+                                                      Icons.east_rounded,
+                                                      size: context
+                                                          .bodyMedium!
+                                                          .fontSize,
+                                                    ).paddingOnly(
+                                                      bottom: 2,
+                                                      left: 2,
+                                                      right: 2,
+                                                    ),
+                                              ),
+                                              TextSpan(
+                                                text: 'Z',
+                                                style: context.bodyLarge,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        FicSortOption.authorZa => RichText(
+                                          text: TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: 'Author Z',
+                                                style: context.bodyLarge,
+                                              ),
+                                              WidgetSpan(
+                                                child:
+                                                    Icon(
+                                                      Icons.east_rounded,
+                                                      size: context
+                                                          .bodyMedium!
+                                                          .fontSize,
+                                                    ).paddingOnly(
+                                                      bottom: 2,
+                                                      left: 2,
+                                                      right: 2,
+                                                    ),
+                                              ),
+                                              TextSpan(
+                                                text: 'A',
+                                                style: context.bodyLarge,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        FicSortOption.mostWords => const Text(
+                                          'Most Words',
+                                        ),
+                                        FicSortOption.fewestWords => const Text(
+                                          'Fewest Words',
+                                        ),
+                                      },
+                                      value: option,
+                                    ),
+                                  const SizedBox(height: 32),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ).paddingOnly(top: 16);
                       },
                     );
                   },
@@ -401,9 +417,6 @@ class FicListScreen extends HookWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: .circular(8),
                         ),
-                        backgroundColor: Theme.of(context).brightness == .dark
-                            ? context.surfaceVariant
-                            : context.surface,
                         selectedBackgroundColor: context.primaryContainer,
                         visualDensity: .standard,
                       ),

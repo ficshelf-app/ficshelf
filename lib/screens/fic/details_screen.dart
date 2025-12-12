@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:awesome_extensions/awesome_extensions_dart.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:fic_tracker/components/display/custom_shimmer.dart';
@@ -32,7 +34,7 @@ class FicDetailsScreen extends HookWidget {
       ),
     );
 
-    final isLoading =  ficSnapshot.isLoading && !ficSnapshot.hasData;
+    final isLoading = ficSnapshot.isLoading && !ficSnapshot.hasData;
 
     return Scaffold(
       appBar: AppBar(
@@ -80,10 +82,7 @@ class FicDetailsScreen extends HookWidget {
                   ).toCenter(),
             const SizedBox(height: 16),
             Card(
-              elevation: 1,
-              color: Theme.of(context).brightness == .dark
-                  ? context.surfaceVariant
-                  : null,
+              elevation: 0,
               child: Column(
                 mainAxisSize: .min,
                 crossAxisAlignment: .stretch,
@@ -100,9 +99,8 @@ class FicDetailsScreen extends HookWidget {
                       await client
                           .from('fics')
                           .update({
-                            'read_status': ficSnapshot.data!.readStatus,
-                            'finished_at':
-                                ficSnapshot.data!.readStatus == 'finished'
+                            'read_status': newStatus,
+                            'finished_at': newStatus == 'finished'
                                 ? DateTime.now().toIso8601String()
                                 : null,
                           })
@@ -135,19 +133,32 @@ class FicDetailsScreen extends HookWidget {
                               showModalBottomSheet(
                                 context: context,
                                 isScrollControlled: true,
-                                showDragHandle: true,
                                 useSafeArea: true,
                                 builder: (context) => SingleChildScrollView(
                                   child: Column(
                                     mainAxisSize: .min,
                                     children: [
-                                      Text("Summary", style: context.titleLarge).bold().toCenter(),
+                                      Container(
+                                        width: 48,
+                                        height: 4,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            2,
+                                          ),
+                                          color: context.colorScheme.outline
+                                              .withAlpha(128),
+                                        ),
+                                      ).toCenter().paddingOnly(bottom: 16),
+                                      Text(
+                                        "Summary",
+                                        style: context.bodyLarge,
+                                      ).bold().toCenter(),
                                       Text(
                                         ficSnapshot.data!.description!,
                                         style: context.bodyMedium,
-                                      ).paddingLTRB(16, 16, 16, 64),
+                                      ).paddingOnly(top: 8, bottom: 16),
                                     ],
-                                  ),
+                                  ).paddingLTRB(16, 8, 16, 16),
                                 ),
                               );
                             },
@@ -222,10 +233,7 @@ class FicDetailsScreen extends HookWidget {
               const SizedBox(height: 16.0),
             ],
             Card(
-              elevation: 1,
-              color: Theme.of(context).brightness == .dark
-                  ? context.surfaceVariant
-                  : null,
+              elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -368,9 +376,15 @@ class FicDetailsScreen extends HookWidget {
                             context: context,
                             builder: (BuildContext dialogContext) {
                               return AlertDialog(
+                                insetPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
                                 title: const Text('Confirm Deletion'),
-                                content: Text(
-                                  'Are you sure you want to delete "${ficSnapshot.data!.title}"? This action cannot be undone.',
+                                content: SizedBox(
+                                  width: min(context.width - 32, 400),
+                                  child: Text(
+                                    'Are you sure you want to delete "${ficSnapshot.data!.title}"?\n\nThis action cannot be undone.',
+                                  ),
                                 ),
                                 actions: <Widget>[
                                   TextButton(
@@ -378,11 +392,12 @@ class FicDetailsScreen extends HookWidget {
                                         Navigator.of(dialogContext).pop(false),
                                     child: const Text('Cancel'),
                                   ),
-                                  TextButton(
+                                  FilledButton(
                                     onPressed: () =>
                                         Navigator.of(dialogContext).pop(true),
                                     style: TextButton.styleFrom(
-                                      foregroundColor: context.error,
+                                      backgroundColor: context.error,
+                                      foregroundColor: context.onError,
                                     ),
                                     child: const Text('Delete'),
                                   ),

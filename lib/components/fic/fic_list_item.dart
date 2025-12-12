@@ -69,11 +69,7 @@ class FicListItem extends StatelessWidget {
                 const Spacer(),
                 Row(
                   children: [
-                    Icon(
-                      Icons.library_books,
-                      size: 16,
-                      color: context.onSurfaceVariant,
-                    ),
+                    const Icon(Icons.library_books, size: 16),
                     const SizedBox(width: 4),
                     Text(
                       '${NumberFormat.decimalPattern().format(fic.words)} words',
@@ -93,7 +89,7 @@ class FicListItem extends StatelessWidget {
                       ),
                       backgroundColor: switch (fic.readStatus) {
                         'unread' => context.onSurface.withAlpha(13),
-                        'reading' => Colors.blue.shade300.withAlpha(80),
+                        'reading' => context.onSurface.withAlpha(40),
                         'finished' => context.inversePrimary.withAlpha(116),
                         _ => context.onSurface.withAlpha(13),
                       },

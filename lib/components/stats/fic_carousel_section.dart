@@ -15,7 +15,7 @@ class FicCarouselSection extends HookWidget {
   Widget build(BuildContext context) {
     final client = useClient();
     final user = useCurrentUser();
-    final inProgressFicsFuture = useFuture(
+    final readingFicsFuture = useFuture(
       useMemoized(
         () => client
             .from('fics')
@@ -53,21 +53,20 @@ class FicCarouselSection extends HookWidget {
       ),
     );
 
+    final carouselSelected = useState("latest");
+
     final bool isLoading =
-        (inProgressFicsFuture.isLoading && !inProgressFicsFuture.hasData) ||
+        (readingFicsFuture.isLoading && !readingFicsFuture.hasData) ||
         (unreadFicsFuture.isLoading && !unreadFicsFuture.hasData) ||
         (latestFicsFuture.isLoading && !latestFicsFuture.hasData);
 
-    final inProgressFics =
-        inProgressFicsFuture.data?.map((doc) => Fic.fromJson(doc)).toList() ??
-        [];
-    final unreadFics =
-        unreadFicsFuture.data?.map((doc) => Fic.fromJson(doc)).toList() ?? [];
-    final latestFics =
-        latestFicsFuture.data?.map((doc) => Fic.fromJson(doc)).toList() ?? [];
+    final readingFics =
+        readingFicsFuture.data?.map(Fic.fromJson).toList() ?? [];
+    final unreadFics = unreadFicsFuture.data?.map(Fic.fromJson).toList() ?? [];
+    final latestFics = latestFicsFuture.data?.map(Fic.fromJson).toList() ?? [];
 
-    if (inProgressFicsFuture.hasError) {
-      debugPrint("inProgressFicsFuture error: ${inProgressFicsFuture.error}");
+    if (readingFicsFuture.hasError) {
+      debugPrint("inProgressFicsFuture error: ${readingFicsFuture.error}");
     }
 
     if (unreadFicsFuture.hasError) {
@@ -78,29 +77,75 @@ class FicCarouselSection extends HookWidget {
       debugPrint("latestFicsFuture error: ${latestFicsFuture.error}");
     }
 
-    List<Fic> carouselFics;
-    String carouselTitle;
+    useEffect(
+      () {
+        if (readingFicsFuture.hasData && readingFicsFuture.data!.isNotEmpty) {
+          carouselSelected.value = "reading";
+        } else if (unreadFicsFuture.hasData &&
+            unreadFicsFuture.data!.isNotEmpty) {
+          carouselSelected.value = "unread";
+        } else {
+          carouselSelected.value = "latest";
+        }
 
-    if (inProgressFics.isNotEmpty) {
-      carouselFics = inProgressFics;
-      carouselTitle = 'In-Progress Fics';
-    } else if (unreadFics.isNotEmpty) {
-      carouselFics = unreadFics;
-      carouselTitle = 'Unread Fics';
-    } else {
-      carouselFics = latestFics;
-      carouselTitle = 'Recently Added Fics';
-    }
+        return null;
+      },
+      [
+        readingFicsFuture.hasData,
+        unreadFicsFuture.hasData,
+        latestFicsFuture.hasData,
+      ],
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: .min,
       children: [
         (!isLoading
-                ? Text(carouselTitle)
+                ? Row(
+                    spacing: 4,
+                    children: [
+                      if (readingFics.isNotEmpty)
+                        ChoiceChip(
+                          label: const Text("Currently Reading"),
+                          visualDensity: .compact,
+                          selected: carouselSelected.value == "reading",
+                          onSelected: (value) => carouselSelected.value = value
+                              ? "reading"
+                              : carouselSelected.value,
+                        ),
+                      if (unreadFics.isNotEmpty)
+                        ChoiceChip(
+                          label: const Text("Unread"),
+                          visualDensity: .compact,
+                          selected: carouselSelected.value == "unread",
+                          onSelected: (value) => carouselSelected.value = value
+                              ? "unread"
+                              : carouselSelected.value,
+                        ),
+
+                      ChoiceChip(
+                        label: const Text("Recently Added"),
+                        visualDensity: .compact,
+                        selected: carouselSelected.value == "latest",
+                        onSelected: (value) => carouselSelected.value = value
+                            ? "latest"
+                            : carouselSelected.value,
+                      ),
+                    ],
+                  )
                 : const CustomShimmer(width: 128, height: 20))
             .paddingStart(9),
-        SizedBox(height: 208, child: FicCoverCarousel(fics: carouselFics)),
+        SizedBox(
+          height: 208,
+          child: FicCoverCarousel(
+            fics: switch (carouselSelected.value) {
+              "reading" => readingFics,
+              "unread" => unreadFics,
+              _ => latestFics,
+            },
+          ),
+        ),
       ],
     );
   }

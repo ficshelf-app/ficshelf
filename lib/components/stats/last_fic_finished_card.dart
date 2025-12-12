@@ -42,10 +42,7 @@ class LastFicFinishedCard extends HookWidget {
         : null;
 
     return Card(
-      elevation: 2,
-      color: Theme.of(context).brightness == .dark
-          ? context.surfaceVariant
-          : null,
+      elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
       clipBehavior: .antiAlias,
       child: InkWell(
@@ -59,8 +56,6 @@ class LastFicFinishedCard extends HookWidget {
           child: Row(
             crossAxisAlignment: .center,
             children: [
-              Icon(Icons.check_circle, size: 40, color: context.secondary),
-              const SizedBox(width: 16),
               if (!isLoading)
                 FicCoverImage(
                   title: latestFinishedFic!.title,
@@ -70,7 +65,7 @@ class LastFicFinishedCard extends HookWidget {
                   titleFontSize: 8,
                   authorFontSize: 6,
                 ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 20),
               Column(
                 crossAxisAlignment: .start,
                 mainAxisAlignment: .start,

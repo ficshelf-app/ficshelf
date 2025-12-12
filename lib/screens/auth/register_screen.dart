@@ -71,9 +71,7 @@ class RegisterScreen extends HookWidget {
               const SizedBox(height: 8),
               Text(
                 'Create an account to get started.',
-                style: context.bodyMedium?.copyWith(
-                  color: context.onSurfaceVariant,
-                ),
+                style: context.bodyMedium,
               ),
               const SizedBox(height: 32),
 
@@ -191,10 +189,7 @@ class RegisterScreen extends HookWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    "Already have an account?",
-                    style: TextStyle(color: context.onSurfaceVariant),
-                  ),
+                  const Text("Already have an account?"),
                   TextButton(
                     onPressed: () {
                       context.replace("/login");

@@ -140,10 +140,8 @@ class SettingsScreen extends HookWidget {
           SliverList(
             delegate: SliverChildListDelegate([
               Card(
-                color: Theme.of(context).brightness == .dark
-                    ? context.surfaceVariant
-                    : null,
-                elevation: 1,
+                clipBehavior: .hardEdge,
+                elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12.0),
                 ),
@@ -154,13 +152,12 @@ class SettingsScreen extends HookWidget {
                         .light => Icons.wb_sunny,
                         .dark => Icons.nightlight_round,
                         .system => throw UnimplementedError(),
-                      }, color: context.onSurfaceVariant),
+                      }),
                       title: Text('App Theme', style: context.bodyLarge),
+                      visualDensity: .compact,
                       subtitle: Text(
                         'Light, Dark, or System Default',
-                        style: context.bodyMedium?.copyWith(
-                          color: context.onSurfaceVariant,
-                        ),
+                        style: context.bodyMedium,
                       ),
                       onTap: () {
                         brightness.value = switch (brightness.value) {
@@ -170,38 +167,30 @@ class SettingsScreen extends HookWidget {
                         };
                       },
                     ),
-                    const Divider(indent: 16, endIndent: 16),
+                    const Divider(height: 1),
                     ListTile(
-                      leading: Icon(
-                        Icons.upload,
-                        color: context.onSurfaceVariant,
-                      ),
+                      leading: const Icon(Icons.upload),
                       title: Text('Import Data', style: context.bodyLarge),
                       subtitle: Text(
                         'Import fic data from a JSON file',
-                        style: context.bodyMedium?.copyWith(
-                          color: context.onSurfaceVariant,
-                        ),
+                        style: context.bodyMedium,
                       ),
+                      visualDensity: .compact,
                       onTap: () async {
                         if (await importData()) {
                           refreshTrigger.value++;
                         }
                       },
                     ),
-                    const Divider(indent: 16, endIndent: 16),
+                    const Divider(height: 1),
                     ListTile(
-                      leading: Icon(
-                        Icons.download,
-                        color: context.onSurfaceVariant,
-                      ),
+                      leading: const Icon(Icons.download),
                       title: Text('Export Data', style: context.bodyLarge),
                       subtitle: Text(
                         'Export all your fic data to a JSON file',
-                        style: context.bodyMedium?.copyWith(
-                          color: context.onSurfaceVariant,
-                        ),
+                        style: context.bodyMedium,
                       ),
+                      visualDensity: .compact,
                       onTap: () => exportData(),
                     ),
                     // Add more settings ListTiles here as needed
@@ -210,22 +199,14 @@ class SettingsScreen extends HookWidget {
               ).paddingLTRB(8, 16, 8, 8),
 
               Card(
-                color: Theme.of(context).brightness == .dark
-                    ? context.surfaceVariant
-                    : null,
-                elevation: 1,
+                elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12.0),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Account',
-                      style: context.titleLarge?.copyWith(
-                        color: context.onSurfaceVariant,
-                      ),
-                    ),
+                    Text('Account', style: context.titleLarge),
                     const Divider(height: 20),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,7 +277,7 @@ class SettingsScreen extends HookWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: context.onSurfaceVariant, size: 20),
+        Icon(icon, size: 20),
         const SizedBox(width: 12),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -305,12 +286,7 @@ class SettingsScreen extends HookWidget {
               title,
               style: context.labelLarge?.copyWith(color: context.onSurface),
             ),
-            Text(
-              value,
-              style: context.bodyMedium?.copyWith(
-                color: context.onSurfaceVariant,
-              ),
-            ),
+            Text(value, style: context.bodyMedium),
           ],
         ),
       ],
