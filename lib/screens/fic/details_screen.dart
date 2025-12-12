@@ -32,7 +32,7 @@ class FicDetailsScreen extends HookWidget {
       ),
     );
 
-    final isLoading = ficSnapshot.isLoading && !ficSnapshot.hasData;
+    final isLoading =  ficSnapshot.isLoading && !ficSnapshot.hasData;
 
     return Scaffold(
       appBar: AppBar(
@@ -136,16 +136,12 @@ class FicDetailsScreen extends HookWidget {
                                 context: context,
                                 isScrollControlled: true,
                                 showDragHandle: true,
+                                useSafeArea: true,
                                 builder: (context) => SingleChildScrollView(
                                   child: Column(
                                     mainAxisSize: .min,
                                     children: [
-                                      AppBar(
-                                        automaticallyImplyLeading: false,
-                                        backgroundColor: Colors.transparent,
-                                        centerTitle: true,
-                                        title: const Text("Summary"),
-                                      ),
+                                      Text("Summary", style: context.titleLarge).bold().toCenter(),
                                       Text(
                                         ficSnapshot.data!.description!,
                                         style: context.bodyMedium,
@@ -168,18 +164,15 @@ class FicDetailsScreen extends HookWidget {
                           const SizedBox(height: 8),
                           isLoading
                               ? Column(
+                                  crossAxisAlignment: .stretch,
+                                  spacing: 8,
                                   children: [
-                                    for (var i = 0; i < 4; i++)
+                                    for (var i = 0; i < 5; i++)
                                       const CustomShimmer(
                                         height: 14,
                                         width: 75,
                                         radius: 8,
                                       ),
-                                    const CustomShimmer(
-                                      height: 14,
-                                      width: 50,
-                                      radius: 8,
-                                    ),
                                   ],
                                 )
                               : Text(
@@ -237,16 +230,16 @@ class FicDetailsScreen extends HookWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
-                crossAxisAlignment: .start,
+                crossAxisAlignment: .stretch,
+                spacing: isLoading ? 8 : 0,
                 children:
-                    [
+                    <Widget>[
                       Text(
                         "Metadata",
                         style: context.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 8.0),
                     ] +
                     (isLoading
                         ? [
@@ -258,6 +251,7 @@ class FicDetailsScreen extends HookWidget {
                               ),
                           ]
                         : [
+                            const SizedBox(height: 8),
                             Text(
                               "Words: ${NumberFormat.decimalPattern().format(ficSnapshot.data!.words)}",
                             ),

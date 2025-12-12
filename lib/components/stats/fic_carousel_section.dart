@@ -21,7 +21,7 @@ class FicCarouselSection extends HookWidget {
             .from('fics')
             .select()
             .eq('user', user!.id)
-            .eq('read_status', 'in_progress')
+            .eq('read_status', 'reading')
             .order('added_at')
             .limit(5),
         [refreshTrigger],

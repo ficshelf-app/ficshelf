@@ -71,37 +71,30 @@ class DashboardScreen extends HookWidget {
               automaticallyImplyLeading: false,
               expandedHeight: kToolbarHeight * 3.5,
               pinned: true,
-              forceElevated: true,
               primary: true,
-              backgroundColor: context.primary,
-              foregroundColor: context.onPrimary,
-              flexibleSpace: FlexibleSpaceBar(
-                title: const Text('Dashboard').textColor(context.onPrimary),
-                titlePadding: const EdgeInsets.only(
+              backgroundColor: context.scaffoldBackgroundColor,
+              flexibleSpace: const FlexibleSpaceBar(
+                title: Text('Dashboard'),
+                titlePadding: EdgeInsets.only(
                   left: 8.0,
                   bottom: kToolbarHeight * 1.25,
                 ),
-                background: Container(color: context.primary),
               ),
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(kToolbarHeight),
-                child: Container(
+                child: SizedBox(
                   height: kToolbarHeight,
-                  color: context.primary,
                   child: Row(
                     children: [
-                      const Text(
-                        'Showing stats for: ',
-                      ).textColor(context.onPrimary).bold(),
+                      const Text('Showing stats for: ').bold(),
                       Text(
                         startDate.value == null && endDate.value == null
                             ? 'All Time'
                             : '${DateFormat("MM/dd/yyyy").format(startDate.value!)} - ${DateFormat("MM/dd/yyyy").format(endDate.value!)}',
-                      ).textColor(context.onPrimary),
+                      ),
                       const Spacer(),
                       IconButton(
                         icon: const Icon(Icons.filter_list),
-                        color: context.onPrimary,
                         onPressed: () async {
                           {
                             final result =

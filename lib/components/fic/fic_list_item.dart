@@ -11,19 +11,6 @@ class FicListItem extends StatelessWidget {
 
   const FicListItem({super.key, required this.fic});
 
-  Color _getReadStatusColor(BuildContext context, String readStatus) {
-    switch (readStatus) {
-      case 'unread':
-        return context.onSurface.withAlpha(13);
-      case 'in-progress':
-        return Colors.blue.shade300.withAlpha(80);
-      case 'finished':
-        return context.inversePrimary.withAlpha(116);
-      default:
-        return context.onSurface.withAlpha(13);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -55,13 +42,20 @@ class FicListItem extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                Text(
-                  'by ${fic.author}',
-                  style: context.bodyMedium?.copyWith(
-                    color: context.primary,
-                  ),
+                RichText(
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  overflow: .ellipsis,
+                  text: TextSpan(
+                    children: [
+                      TextSpan(text: "by ", style: context.bodyMedium),
+                      TextSpan(
+                        text: fic.author,
+                        style: context.bodyMedium?.copyWith(
+                          color: context.primary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 if (fic.description != null) ...[
                   const SizedBox(height: 8),
@@ -97,10 +91,12 @@ class FicListItem extends StatelessWidget {
                         borderRadius: BorderRadius.circular(1000),
                         side: BorderSide.none,
                       ),
-                      backgroundColor: _getReadStatusColor(
-                        context,
-                        fic.readStatus,
-                      ),
+                      backgroundColor: switch (fic.readStatus) {
+                        'unread' => context.onSurface.withAlpha(13),
+                        'reading' => Colors.blue.shade300.withAlpha(80),
+                        'finished' => context.inversePrimary.withAlpha(116),
+                        _ => context.onSurface.withAlpha(13),
+                      },
                     ),
                   ],
                 ),

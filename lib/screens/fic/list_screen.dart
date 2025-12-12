@@ -10,7 +10,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
-enum FicSortBy { title, author, words, addedAt, updatedAt, finishedAt }
+enum FicSortOption {
+  newest,
+  oldest,
+  titleAz,
+  titleZa,
+  authorAz,
+  authorZa,
+  mostWords,
+  fewestWords,
+}
 
 class FicListScreen extends HookWidget {
   const FicListScreen({super.key});
@@ -26,8 +35,7 @@ class FicListScreen extends HookWidget {
       return timer.cancel;
     }, [searchQuery.value]);
     final readStatusFilter = useState('all');
-    final sortBy = useState(FicSortBy.addedAt);
-    final sortOrder = useState(false);
+    final sortOption = useState(FicSortOption.newest);
     final error = useState<String?>(null);
 
     final allFiltersAreDefault = useMemoized(
@@ -45,77 +53,71 @@ class FicListScreen extends HookWidget {
     final client = useClient();
     final user = useCurrentUser();
 
-    final fetchFics = useCallback(
-      (int? startAfterDoc, {bool reset = false}) async {
-        if (reset) {
-          error.value = null;
-          loadedFics.value = [];
-          lastDocument.value = -1;
-          hasMore.value = true;
-        } else if (!hasMore.value) {
-          return;
+    final fetchFics = useCallback((
+      int? startAfterDoc, {
+      bool reset = false,
+    }) async {
+      if (reset) {
+        error.value = null;
+        loadedFics.value = [];
+        lastDocument.value = -1;
+        hasMore.value = true;
+      } else if (!hasMore.value) {
+        return;
+      }
+
+      isLoadingMore.value = true;
+
+      try {
+        Map<String, dynamic> params = {'user_id': user!.id};
+
+        if (readStatusFilter.value != 'all') {
+          params['read_status'] = readStatusFilter.value;
         }
 
-        isLoadingMore.value = true;
+        final searchQueryValue = debouncedSearchQuery.value;
+        if (searchQueryValue.isNotEmpty) {
+          params['search_term'] = searchQueryValue;
+        }
 
-        try {
-          Query query = client.from('fics').select().eq('user', user!.id);
+        var first = (startAfterDoc ?? -1) + 1;
 
-          if (readStatusFilter.value != 'all') {
-            query = query.eq('read_status', readStatusFilter.value);
-          }
+        final (String column, bool ascending) sortProps =
+            switch (sortOption.value) {
+              FicSortOption.titleAz => ('title', true),
+              FicSortOption.titleZa => ('title', false),
+              FicSortOption.authorAz => ('author', true),
+              FicSortOption.authorZa => ('author', false),
+              FicSortOption.mostWords => ('words', false),
+              FicSortOption.fewestWords => ('words', true),
+              FicSortOption.oldest => ('added_at', true),
+              FicSortOption.newest => ('added_at', false),
+            };
 
-          final searchQueryValue = debouncedSearchQuery.value;
-          if (searchQueryValue.isNotEmpty) {
-            final searchLower = searchQueryValue.toLowerCase();
+        params['sort_field'] = sortProps.$1;
+        params['is_ascending'] = sortProps.$2;
 
-            query = query.or('''\
-              title.ilike.$searchLower*,
-              author.ilike.$searchLower*,
-              description.ilike.$searchLower*,
-              tags.cs.{$searchLower}
-            ''');
-          }
+        List<dynamic> returnedFics = await client
+            .rpc("fic_search", params: params)
+            .range(first, first + 19);
 
-          var first = (startAfterDoc ?? -1) + 1;
-
-          final returnedFics = await query
-              .order(switch (sortBy.value) {
-                .title => 'title',
-                .author => 'author',
-                .words => 'words',
-                .addedAt => 'added_at',
-                .updatedAt => 'updated_at',
-                .finishedAt => 'finished_at',
-              }, ascending: sortOrder.value)
-              .range(first, first + 19);
-
-          if (returnedFics.isEmpty) {
-            hasMore.value = false;
-          } else {
-            final newFics = returnedFics
-                .map((doc) => Fic.fromJson(doc))
-                .toList();
-            loadedFics.value = [...loadedFics.value, ...newFics];
-            lastDocument.value = first + returnedFics.length;
-            hasMore.value = returnedFics.length == 20;
-          }
-        } catch (e) {
-          debugPrintStack(label: e.toString());
-          error.value = 'Failed to load fics: ${e.toString()}';
+        if (returnedFics.isEmpty) {
           hasMore.value = false;
-          loadedFics.value = [];
-        } finally {
-          isLoadingMore.value = false;
+        } else {
+          final newFics = returnedFics.map((doc) => Fic.fromJson(doc)).toList();
+          loadedFics.value = [...loadedFics.value, ...newFics];
+          lastDocument.value = first + returnedFics.length;
+          hasMore.value = returnedFics.length == 20;
         }
-      },
-      [
-        sortBy.value,
-        sortOrder.value,
-        debouncedSearchQuery.value,
-        readStatusFilter.value,
-      ],
-    );
+      } catch (e) {
+        debugPrintStack(label: e.toString());
+        error.value = 'Failed to load fics: ${e.toString()}';
+        hasMore.value = false;
+        loadedFics.value = [];
+      } finally {
+        isLoadingMore.value = false;
+      }
+    }, [sortOption.value, debouncedSearchQuery.value, readStatusFilter.value]);
 
     final resetAndFetchFics = useCallback(() async {
       await fetchFics(null, reset: true);
@@ -128,8 +130,7 @@ class FicListScreen extends HookWidget {
       searchQuery.value = '';
       debouncedSearchQuery.value = '';
       readStatusFilter.value = 'all';
-      sortBy.value = FicSortBy.addedAt;
-      sortOrder.value = false;
+      sortOption.value = FicSortOption.newest;
       error.value = null;
       searchController.clear();
       resetAndFetchFics();
@@ -141,8 +142,7 @@ class FicListScreen extends HookWidget {
         return null;
       },
       [
-        sortBy.value,
-        sortOrder.value,
+        sortOption.value,
         debouncedSearchQuery.value,
         readStatusFilter.value,
         refreshTrigger.value,
@@ -193,122 +193,224 @@ class FicListScreen extends HookWidget {
               expandedHeight: kToolbarHeight * 4,
               scrolledUnderElevation: 0,
               pinned: true,
-              forceElevated: true,
-              primary: true,
-              backgroundColor: context.primary,
-              foregroundColor: context.onPrimary,
-              flexibleSpace: FlexibleSpaceBar(
-                title: Text(
-                  'Fic List',
-                  style: TextStyle(color: context.onPrimary),
-                ),
-                titlePadding: const EdgeInsets.only(
+              backgroundColor: context.scaffoldBackgroundColor,
+              flexibleSpace: const FlexibleSpaceBar(
+                collapseMode: .parallax,
+                title: Text('Fic List'),
+                titlePadding: EdgeInsets.only(
                   left: 8.0,
                   bottom: (kToolbarHeight + 4) * 2.125,
                 ),
-                background: Container(color: context.primary),
               ),
               actions: [
-                PopupMenuButton<FicSortBy>(
-                  initialValue: sortBy.value,
-                  onSelected: (FicSortBy result) {
-                    sortBy.value = result;
-                  },
-                  itemBuilder: (BuildContext context) =>
-                      <PopupMenuEntry<FicSortBy>>[
-                        const PopupMenuItem<FicSortBy>(
-                          value: FicSortBy.title,
-                          child: Text('Title'),
-                        ),
-                        const PopupMenuItem<FicSortBy>(
-                          value: FicSortBy.author,
-                          child: Text('Author'),
-                        ),
-                        const PopupMenuItem<FicSortBy>(
-                          value: FicSortBy.words,
-                          child: Text('Words'),
-                        ),
-                        const PopupMenuItem<FicSortBy>(
-                          value: FicSortBy.addedAt,
-                          child: Text('Date Added'),
-                        ),
-                        const PopupMenuItem<FicSortBy>(
-                          value: FicSortBy.updatedAt,
-                          child: Text('Date Updated'),
-                        ),
-                      ],
-                  icon: Icon(Icons.sort, color: context.onPrimary),
-                ),
                 IconButton(
-                  icon: Icon(
-                    sortOrder.value ? Icons.arrow_upward : Icons.arrow_downward,
-                    color: context.onPrimary,
-                  ),
+                  icon: const Icon(Icons.sort),
                   onPressed: () {
-                    sortOrder.value = !sortOrder.value;
+                    showModalBottomSheet(
+                      context: context,
+                      showDragHandle: true,
+                      useSafeArea: true,
+                      isScrollControlled: true,
+                      builder: (context) {
+                        return RadioGroup<FicSortOption>(
+                          groupValue: sortOption.value,
+                          onChanged: (value) {
+                            if (value != null) {
+                              sortOption.value = value;
+                              Navigator.pop(context);
+                            }
+                          },
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final option in FicSortOption.values)
+                                RadioListTile<FicSortOption>(
+                                  title: switch (option) {
+                                    FicSortOption.newest => const Text(
+                                      'Newest',
+                                    ),
+                                    FicSortOption.oldest => const Text(
+                                      'Oldest',
+                                    ),
+                                    FicSortOption.titleAz => RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: 'Title A',
+                                            style: context.bodyLarge,
+                                          ),
+                                          WidgetSpan(
+                                            child:
+                                                Icon(
+                                                  Icons.east_rounded,
+                                                  size: context
+                                                      .bodyMedium!
+                                                      .fontSize,
+                                                ).paddingOnly(
+                                                  bottom: 2,
+                                                  left: 2,
+                                                  right: 2,
+                                                ),
+                                          ),
+                                          TextSpan(
+                                            text: 'Z',
+                                            style: context.bodyLarge,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    FicSortOption.titleZa => RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: 'Title Z',
+                                            style: context.bodyLarge,
+                                          ),
+                                          WidgetSpan(
+                                            child:
+                                                Icon(
+                                                  Icons.east_rounded,
+                                                  size: context
+                                                      .bodyMedium!
+                                                      .fontSize,
+                                                ).paddingOnly(
+                                                  bottom: 2,
+                                                  left: 2,
+                                                  right: 2,
+                                                ),
+                                          ),
+                                          TextSpan(
+                                            text: 'A',
+                                            style: context.bodyLarge,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    FicSortOption.authorAz => RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: 'Author A',
+                                            style: context.bodyLarge,
+                                          ),
+                                          WidgetSpan(
+                                            child:
+                                                Icon(
+                                                  Icons.east_rounded,
+                                                  size: context
+                                                      .bodyMedium!
+                                                      .fontSize,
+                                                ).paddingOnly(
+                                                  bottom: 2,
+                                                  left: 2,
+                                                  right: 2,
+                                                ),
+                                          ),
+                                          TextSpan(
+                                            text: 'Z',
+                                            style: context.bodyLarge,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    FicSortOption.authorZa => RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: 'Author Z',
+                                            style: context.bodyLarge,
+                                          ),
+                                          WidgetSpan(
+                                            child:
+                                                Icon(
+                                                  Icons.east_rounded,
+                                                  size: context
+                                                      .bodyMedium!
+                                                      .fontSize,
+                                                ).paddingOnly(
+                                                  bottom: 2,
+                                                  left: 2,
+                                                  right: 2,
+                                                ),
+                                          ),
+                                          TextSpan(
+                                            text: 'A',
+                                            style: context.bodyLarge,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    FicSortOption.mostWords => const Text(
+                                      'Most Words',
+                                    ),
+                                    FicSortOption.fewestWords => const Text(
+                                      'Fewest Words',
+                                    ),
+                                  },
+                                  value: option,
+                                ),
+                              const SizedBox(height: 32),
+                            ],
+                          ),
+                        );
+                      },
+                    );
                   },
                 ),
               ],
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(kToolbarHeight * 2 + 4),
-                child: Container(
-                  color: context.primary,
-                  height: kToolbarHeight * 2 + 4,
-                  child: Column(
-                    mainAxisSize: .min,
-                    crossAxisAlignment: .stretch,
-                    spacing: 8,
-                    children: [
-                      TextField(
-                        controller: searchController,
-                        decoration: InputDecoration(
-                          hintText: 'Search by title or author...',
-                          prefixIcon: const Icon(Icons.search),
-                          suffixIcon: searchQuery.value.isNotEmpty
-                              ? IconButton(
-                                  icon: const Icon(Icons.clear),
-                                  onPressed: () {
-                                    searchController.clear();
-                                    searchQuery.value = '';
-                                    FocusScope.of(context).unfocus();
-                                  },
-                                )
-                              : null,
-                          border: OutlineInputBorder(
-                            borderRadius: .circular(10),
-                            borderSide: .none,
-                          ),
-                          filled: true,
-                          fillColor: Theme.of(context).brightness == .dark
-                              ? context.surfaceVariant
-                              : context.surface,
+                child: Column(
+                  mainAxisSize: .min,
+                  crossAxisAlignment: .stretch,
+                  spacing: 8,
+                  children: [
+                    TextField(
+                      controller: searchController,
+                      decoration: InputDecoration(
+                        hintText: 'Search by title or author...',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: searchQuery.value.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear),
+                                onPressed: () {
+                                  searchController.clear();
+                                  searchQuery.value = '';
+                                  FocusScope.of(context).unfocus();
+                                },
+                              )
+                            : null,
+                        border: OutlineInputBorder(
+                          borderRadius: .circular(10),
+                          borderSide: .none,
                         ),
-                        onChanged: (value) => searchQuery.value = value,
+                        filled: true,
                       ),
-                      SingleSelectButton(
-                        selected: readStatusFilter.value,
-                        showSelectedIcon: false,
-                        options: {
-                          "all": "All",
-                          "unread": "Unread",
-                          "reading": "Reading",
-                          "finished": "Finished",
-                        },
-                        style: SegmentedButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: .circular(8),
-                          ),
-                          backgroundColor: Theme.of(context).brightness == .dark
-                              ? context.surfaceVariant
-                              : context.surface,
-                          selectedBackgroundColor: context.primaryContainer,
-                          visualDensity: .standard,
+                      onChanged: (value) => searchQuery.value = value,
+                    ),
+                    SingleSelectButton(
+                      selected: readStatusFilter.value,
+                      showSelectedIcon: false,
+                      options: {
+                        "all": "All",
+                        "unread": "Unread",
+                        "reading": "Reading",
+                        "finished": "Finished",
+                      },
+                      style: SegmentedButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: .circular(8),
                         ),
-                        onChanged: (value) => readStatusFilter.value = value!,
+                        backgroundColor: Theme.of(context).brightness == .dark
+                            ? context.surfaceVariant
+                            : context.surface,
+                        selectedBackgroundColor: context.primaryContainer,
+                        visualDensity: .standard,
                       ),
-                    ],
-                  ).paddingHorizontal(8),
-                ),
+                      onChanged: (value) => readStatusFilter.value = value!,
+                    ),
+                  ],
+                ).paddingOnly(left: 8, right: 8, bottom: 4),
               ),
             ),
             if (isLoadingMore.value && loadedFics.value.isEmpty)

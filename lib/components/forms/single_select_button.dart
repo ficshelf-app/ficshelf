@@ -23,6 +23,7 @@ class SingleSelectButton extends HookWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: .min,
       crossAxisAlignment: .stretch,
       children: [
         ...(label == null ? [] : [Text(label!, style: context.titleMedium)]),

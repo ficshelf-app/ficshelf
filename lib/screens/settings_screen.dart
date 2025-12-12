@@ -129,16 +129,12 @@ class SettingsScreen extends HookWidget {
             floating: true,
             pinned: true,
             automaticallyImplyLeading: false,
-            backgroundColor: context.primary,
-            foregroundColor: context.onPrimary,
+            backgroundColor: context.surface,
             flexibleSpace: FlexibleSpaceBar(
               title: Text(
                 "Settings",
-                style: context.headlineSmall?.copyWith(
-                  color: context.onPrimary,
-                ),
+                style: context.headlineSmall,
               ).paddingStart(8),
-              background: Container(color: context.primary),
             ),
           ),
           SliverList(

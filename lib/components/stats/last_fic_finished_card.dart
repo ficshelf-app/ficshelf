@@ -86,13 +86,22 @@ class LastFicFinishedCard extends HookWidget {
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
-                        Text(
-                          'by ${latestFinishedFic?.author ?? ""}',
-                          style: context.bodyMedium,
+                        RichText(
+                          text: TextSpan(
+                            children: [
+                              TextSpan(text: "by ", style: context.bodyMedium),
+                              TextSpan(
+                                text: latestFinishedFic?.author ?? "",
+                                style: context.bodyMedium?.copyWith(
+                                  color: context.primary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         const Spacer(),
                         Text(
-                          '${NumberFormat.decimalPattern().format(latestFinishedFic?.words ?? 0)} words',
+                          'Finished on ${DateFormat.yMMMd().format(latestFinishedFic!.finishedAt!)}',
                           style: context.bodySmall,
                         ),
                       ]
@@ -104,7 +113,7 @@ class LastFicFinishedCard extends HookWidget {
                         const Spacer(),
                         const CustomShimmer(height: 12, width: 90),
                       ],
-              ).paddingOnly(right: 16),
+              ).expanded(),
             ],
           ),
         ).paddingAll(16.0),

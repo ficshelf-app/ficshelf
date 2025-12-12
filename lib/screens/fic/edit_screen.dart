@@ -172,6 +172,7 @@ class FicEditScreen extends HookWidget {
 
         wordsController.text = ficToEdit!.words.toString();
         selectedReadState.value = ficToEdit!.readStatus;
+        finishedDate.value = ficToEdit!.finishedAt ?? DateTime.now();
       } else if (url != null) {
         loadFieldsFromUrl(url!);
       }
@@ -361,6 +362,7 @@ class FicEditScreen extends HookWidget {
                       ),
                       if (selectedReadState.value == "finished")
                         DateFormField(
+                          initialDate: finishedDate.value,
                           onDateSelected: (updated) =>
                               finishedDate.value = updated,
                         ),
