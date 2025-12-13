@@ -1,9 +1,10 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:fic_tracker/components/forms/password_form_field.dart';
 import 'package:fic_tracker/hooks/supabase_hooks.dart';
+import 'package:fic_tracker/hooks/auth_action_hook.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class LoginScreen extends HookWidget {
   const LoginScreen({super.key});
@@ -12,40 +13,26 @@ class LoginScreen extends HookWidget {
   Widget build(BuildContext context) {
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
-
-    final isPasswordVisible = useState(false);
     final formKey = useMemoized(() => GlobalKey<FormState>());
-
-    final isLoading = useState(false);
-    final errorMessage = useState<String?>(null);
     final auth = useAuth();
 
-    void loginUser() async {
-      if (!formKey.currentState!.validate()) {
-        return;
-      }
-
-      errorMessage.value = null;
-      isLoading.value = true;
-
-      try {
-        await auth.signInWithPassword(
-          email: emailController.text.trim(),
-          password: passwordController.text,
-        );
-
+    final authAction = useAuthAction(
+      () => auth.signInWithPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text,
+      ),
+      onSuccess: () {
         if (!context.mounted) return;
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('Login successful!')));
-
         context.replace('/');
-      } on AuthException catch (e) {
-        errorMessage.value = 'Login failed: ${e.message}';
-      } catch (e) {
-        errorMessage.value = 'An unexpected error occurred.';
-      } finally {
-        isLoading.value = false;
+      },
+    );
+
+    void submit() {
+      if (formKey.currentState!.validate()) {
+        authAction.run();
       }
     }
 
@@ -73,8 +60,8 @@ class LoginScreen extends HookWidget {
 
               TextFormField(
                 controller: emailController,
-                autofillHints: [AutofillHints.email],
-                keyboardType: .emailAddress,
+                autofillHints: const [AutofillHints.email],
+                keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(
                   labelText: 'Email',
                   prefixIcon: Icon(Icons.email_outlined),
@@ -88,53 +75,30 @@ class LoginScreen extends HookWidget {
               ),
               const SizedBox(height: 24),
 
-              TextFormField(
-                controller: passwordController,
-                obscureText: !isPasswordVisible.value,
-                autofillHints: [AutofillHints.password],
-                decoration: InputDecoration(
-                  labelText: 'Password',
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      isPasswordVisible.value
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                    ),
-                    onPressed: () {
-                      isPasswordVisible.value = !isPasswordVisible.value;
-                    },
-                  ),
-                ),
-                validator: (value) {
-                  if (value == null || value.length < 6) {
-                    return 'Password must be at least 6 characters';
-                  }
-                  return null;
-                },
-              ),
+              PasswordFormField(controller: passwordController),
 
               const SizedBox(height: 16),
 
-              // ERROR MESSAGE DISPLAY
-              if (errorMessage.value != null)
+              if (authAction.errorMessage.value != null)
                 Text(
-                  errorMessage.value!,
+                  authAction.errorMessage.value!,
                   style: TextStyle(color: context.error, fontWeight: .bold),
                   textAlign: .center,
                 ).paddingOnly(bottom: 16.0),
 
-              // Login Button
-              FilledButton(
-                style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
-                onPressed: isLoading.value ? null : loginUser, // Call the login function
-                child: isLoading.value
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Login', style: TextStyle(fontSize: 16)),
+              ValueListenableBuilder(
+                valueListenable: authAction.isLoading,
+                builder: (context, isLoading, child) => FilledButton(
+                  style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
+                  onPressed: isLoading ? null : submit,
+                  child: isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Login', style: TextStyle(fontSize: 16)),
+                ),
               ),
               const SizedBox(height: 24),
 
@@ -145,7 +109,7 @@ class LoginScreen extends HookWidget {
                   const Text("Don't have an account?"),
                   TextButton(
                     onPressed: () {
-                      context.replace('/register'); // Navigation using go_router
+                      context.replace('/register');
                     },
                     child: const Text('Sign up', style: TextStyle(fontWeight: .bold)),
                   ),

@@ -1,9 +1,10 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:fic_tracker/components/forms/password_form_field.dart';
 import 'package:fic_tracker/hooks/supabase_hooks.dart';
+import 'package:fic_tracker/hooks/auth_action_hook.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class RegisterScreen extends HookWidget {
   const RegisterScreen({super.key});
@@ -15,40 +16,29 @@ class RegisterScreen extends HookWidget {
     final passwordController = useTextEditingController();
     final confirmPasswordController = useTextEditingController();
 
-    final isPasswordVisible = useState(false);
     final isConfirmPasswordVisible = useState(false);
     final formKey = useMemoized(() => GlobalKey<FormState>());
 
-    final isLoading = useState(false);
-    final errorMessage = useState<String?>(null);
-
     final auth = useAuth();
 
-    void registerUser() async {
-      if (!formKey.currentState!.validate()) return;
-
-      errorMessage.value = null;
-      isLoading.value = true;
-
-      try {
-        await auth.signUp(
-          email: emailController.text.trim(),
-          password: passwordController.text,
-          data: {'name': nameController.text.trim()},
-        );
-
+    final authAction = useAuthAction(
+      () => auth.signUp(
+        email: emailController.text.trim(),
+        password: passwordController.text,
+        data: {'name': nameController.text.trim()},
+      ),
+      onSuccess: () {
         if (!context.mounted) return;
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('Registration successful!')));
-
         context.replace('/');
-      } on AuthException catch (e) {
-        errorMessage.value = 'Registration failed: ${e.message}';
-      } catch (e) {
-        errorMessage.value = 'An unexpected error occurred during registration or database write.';
-      } finally {
-        isLoading.value = false;
+      },
+    );
+
+    void submit() {
+      if (formKey.currentState!.validate()) {
+        authAction.run();
       }
     }
 
@@ -68,11 +58,10 @@ class RegisterScreen extends HookWidget {
               Text('Create an account to get started.', style: context.bodyMedium),
               const SizedBox(height: 32),
 
-              // Name Field
               TextFormField(
                 controller: nameController,
-                autofillHints: [AutofillHints.name],
-                textCapitalization: .words,
+                autofillHints: const [AutofillHints.name],
+                textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
                   labelText: 'Full Name',
                   prefixIcon: Icon(Icons.person_outline),
@@ -86,11 +75,10 @@ class RegisterScreen extends HookWidget {
               ),
               const SizedBox(height: 16),
 
-              // Email Field
               TextFormField(
                 controller: emailController,
-                autofillHints: [AutofillHints.email],
-                keyboardType: .emailAddress,
+                autofillHints: const [AutofillHints.email],
+                keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(
                   labelText: 'Email',
                   prefixIcon: Icon(Icons.email_outlined),
@@ -107,40 +95,12 @@ class RegisterScreen extends HookWidget {
               ),
               const SizedBox(height: 16),
 
-              // Password Field
-              TextFormField(
-                controller: passwordController,
-                autofillHints: [AutofillHints.password],
-                obscureText: !isPasswordVisible.value,
-                decoration: InputDecoration(
-                  labelText: 'Password',
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      isPasswordVisible.value
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                    ),
-                    onPressed: () {
-                      isPasswordVisible.value = !isPasswordVisible.value;
-                    },
-                  ),
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter a password';
-                  }
-                  if (value.length < 6) {
-                    return 'Password must be at least 6 characters';
-                  }
-                  return null;
-                },
-              ),
+              PasswordFormField(controller: passwordController),
               const SizedBox(height: 16),
 
               TextFormField(
                 controller: confirmPasswordController,
-                autofillHints: [AutofillHints.password],
+                autofillHints: const [AutofillHints.password],
                 obscureText: !isConfirmPasswordVisible.value,
                 decoration: InputDecoration(
                   labelText: 'Confirm Password',
@@ -166,18 +126,34 @@ class RegisterScreen extends HookWidget {
                   return null;
                 },
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 16),
 
-              FilledButton(
-                style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
-                onPressed: isLoading.value ? null : registerUser,
-                child: const Text('Sign Up', style: TextStyle(fontSize: 16)),
+              if (authAction.errorMessage.value != null)
+                Text(
+                  authAction.errorMessage.value!,
+                  style: TextStyle(color: context.error, fontWeight: .bold),
+                  textAlign: .center,
+                ).paddingOnly(bottom: 16.0),
+
+              ValueListenableBuilder(
+                valueListenable: authAction.isLoading,
+                builder: (context, isLoading, child) => FilledButton(
+                  style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
+                  onPressed: isLoading ? null : submit,
+                  child: isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Sign Up', style: TextStyle(fontSize: 16)),
+                ),
               ),
 
               const SizedBox(height: 24),
 
               Row(
-                mainAxisAlignment: .center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text("Already have an account?"),
                   TextButton(

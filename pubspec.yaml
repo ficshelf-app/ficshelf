@@ -27,6 +27,8 @@ dependencies:
   global_state_hook: ^0.0.2
   supabase_flutter: ^2.10.3
   flutter_debouncer: ^2.1.1
+  local_auth: ^3.0.0
+  shared_preferences: ^2.5.4
 
 dev_dependencies:
   flutter_test:

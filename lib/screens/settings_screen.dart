@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:fic_tracker/hooks/biometric_setting_hook.dart';
 import 'package:fic_tracker/hooks/refresh_trigger_hook.dart';
 import 'package:fic_tracker/hooks/supabase_hooks.dart';
 import 'package:fic_tracker/hooks/theme_mode_hook.dart';
@@ -20,6 +21,7 @@ class SettingsScreen extends HookWidget {
     final user = useCurrentUser();
     final refreshTrigger = useRefreshTrigger();
     final brightness = useThemeMode();
+    final biometricSetting = useBiometricSetting();
 
     Future<void> exportData() async {
       ScaffoldMessenger.of(
@@ -174,7 +176,15 @@ class SettingsScreen extends HookWidget {
                       visualDensity: .compact,
                       onTap: () => exportData(),
                     ),
-                    // Add more settings ListTiles here as needed
+                    const Divider(height: 1),
+                    SwitchListTile(
+                      secondary: const Icon(Icons.fingerprint),
+                      visualDensity: .compact,
+                      title: Text('Fingerprint Lock', style: context.bodyLarge),
+                      subtitle: Text('Lock the app on startup', style: context.bodyMedium),
+                      value: biometricSetting.isEnabled,
+                      onChanged: biometricSetting.isAvailable ? biometricSetting.setEnabled : null,
+                    ),
                   ],
                 ),
               ).paddingLTRB(8, 16, 8, 8),
