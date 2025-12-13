@@ -22,9 +22,7 @@ class FicsReadStat extends HookWidget {
 
     final totalFicsFuture = useFuture(
       useMemoized(
-        () => applyDashboardFilters(
-          client.from('fics').select('fic_count:id.count()'),
-        ).single(),
+        () => applyDashboardFilters(client.from('fics').select('fic_count:id.count()')).single(),
         [applyDashboardFilters, refreshTrigger],
       ),
     );

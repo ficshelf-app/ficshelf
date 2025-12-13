@@ -26,7 +26,7 @@ class FicAddDialog extends HookWidget {
       content: SizedBox(
         width: min(context.width - 32, 400),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: [
             TextFormField(
               controller: urlController,
@@ -34,12 +34,9 @@ class FicAddDialog extends HookWidget {
                 border: const OutlineInputBorder(),
                 labelText: 'URL',
                 helperText: 'Enter fanfiction URL',
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.paste_outlined),
-                  onPressed: onPaste,
-                ),
+                suffixIcon: IconButton(icon: const Icon(Icons.paste_outlined), onPressed: onPaste),
               ),
-              keyboardType: TextInputType.url,
+              keyboardType: .url,
               autofocus: true,
             ),
           ],

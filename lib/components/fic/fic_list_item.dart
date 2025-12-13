@@ -18,7 +18,7 @@ class FicListItem extends StatelessWidget {
         GoRouterHelper(context).push('/fic/${fic.id}', extra: fic);
       },
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           FicCoverImage(
             title: fic.title,
@@ -32,15 +32,13 @@ class FicListItem extends StatelessWidget {
           SizedBox(
             height: 160,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: .start,
               children: [
                 Text(
                   fic.title,
-                  style: context.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: context.titleMedium?.copyWith(fontWeight: .bold),
                   maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  overflow: .ellipsis,
                 ),
                 RichText(
                   maxLines: 1,
@@ -50,9 +48,7 @@ class FicListItem extends StatelessWidget {
                       TextSpan(text: "by ", style: context.bodyMedium),
                       TextSpan(
                         text: fic.author,
-                        style: context.bodyMedium?.copyWith(
-                          color: context.primary,
-                        ),
+                        style: context.bodyMedium?.copyWith(color: context.primary),
                       ),
                     ],
                   ),
@@ -77,16 +73,11 @@ class FicListItem extends StatelessWidget {
                     ),
                     const Spacer(),
                     Chip(
-                      label: Text(
-                        fic.readStatus.replaceAll("-", " ").capitalize,
-                      ),
-                      visualDensity: VisualDensity.compact,
+                      label: Text(fic.readStatus.replaceAll("-", " ").capitalize),
+                      visualDensity: .compact,
                       labelStyle: context.bodySmall,
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(1000),
-                        side: BorderSide.none,
-                      ),
+                      materialTapTargetSize: .shrinkWrap,
+                      shape: RoundedRectangleBorder(borderRadius: .circular(1000), side: .none),
                       backgroundColor: switch (fic.readStatus) {
                         'unread' => context.onSurface.withAlpha(13),
                         'reading' => context.onSurface.withAlpha(40),

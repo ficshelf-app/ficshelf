@@ -14,8 +14,7 @@ final router = GoRouter(
 
     final bool loggedIn = auth.currentSession != null;
     final bool loggingIn =
-        state.matchedLocation == '/login' ||
-        state.matchedLocation == "/register";
+        state.matchedLocation == '/login' || state.matchedLocation == "/register";
 
     if (!loggedIn) {
       return loggingIn ? null : '/login';
@@ -30,10 +29,7 @@ final router = GoRouter(
   routes: [
     GoRoute(path: '/', builder: (context, state) => const MainLayout()),
     GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
-    GoRoute(
-      path: '/register',
-      builder: (context, state) => const RegisterScreen(),
-    ),
+    GoRoute(path: '/register', builder: (context, state) => const RegisterScreen()),
     GoRoute(
       path: '/fic/:ficId',
       builder: (context, state) {
@@ -43,8 +39,7 @@ final router = GoRouter(
     ),
     GoRoute(
       path: '/add-fic',
-      builder: (context, state) =>
-          FicEditScreen(url: state.uri.queryParameters['url']),
+      builder: (context, state) => FicEditScreen(url: state.uri.queryParameters['url']),
     ),
     GoRoute(
       path: '/edit-fic',
@@ -52,10 +47,7 @@ final router = GoRouter(
         final args = state.extra as Map<String, dynamic>;
         final ficToEdit = args['ficToEdit'] as Fic;
         final ficIdToEdit = args['ficIdToEdit'] as String;
-        return FicEditScreen(
-          ficToEdit: ficToEdit,
-          ficIdToEdit: ficIdToEdit,
-        );
+        return FicEditScreen(ficToEdit: ficToEdit, ficIdToEdit: ficIdToEdit);
       },
     ),
   ],

@@ -35,13 +35,10 @@ class DateFilterSheet extends HookWidget {
     }, [startDate.value, endDate.value]);
 
     return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: .min,
+      crossAxisAlignment: .start,
       children: [
-        Text(
-          'Filter Data',
-          style: context.headlineSmall,
-        ).paddingOnly(top: 12, bottom: 8),
+        Text('Filter Data', style: context.headlineSmall).paddingOnly(top: 12, bottom: 8),
         ClearableTextFormField(
           controller: dateRangeController,
           backgroundColor: context.surfaceContainer,
@@ -54,12 +51,8 @@ class DateFilterSheet extends HookWidget {
               context: context,
               firstDate: DateTime(2000),
               lastDate: DateTime.now().add(const Duration(days: 365)),
-              initialDateRange:
-                  startDate.value != null && endDate.value != null
-                  ? DateTimeRange(
-                      start: startDate.value!,
-                      end: endDate.value!,
-                    )
+              initialDateRange: startDate.value != null && endDate.value != null
+                  ? DateTimeRange(start: startDate.value!, end: endDate.value!)
                   : null,
               helpText: 'Select Date Range',
               saveText: 'Apply',
@@ -126,15 +119,9 @@ class DateFilterSheet extends HookWidget {
               showCheckmark: false,
               selected: preset.value == "lastMonth",
               onSelected: (selected) {
-                preset.value = selected
-                    ? "lastMonth"
-                    : preset.value;
+                preset.value = selected ? "lastMonth" : preset.value;
                 var today = DateTime.now();
-                startDate.value = DateTime(
-                  today.year,
-                  today.month - 1,
-                  1,
-                );
+                startDate.value = DateTime(today.year, today.month - 1, 1);
                 endDate.value = DateTime(
                   today.year,
                   today.month,
@@ -151,11 +138,7 @@ class DateFilterSheet extends HookWidget {
                 preset.value = selected ? "lastYear" : preset.value;
                 var today = DateTime.now();
                 startDate.value = DateTime(today.year - 1, 1, 1);
-                endDate.value = DateTime(
-                  today.year,
-                  1,
-                  1,
-                ).subtract(const Duration(days: 1));
+                endDate.value = DateTime(today.year, 1, 1).subtract(const Duration(days: 1));
               },
             ),
           ],
@@ -163,10 +146,7 @@ class DateFilterSheet extends HookWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
-            ),
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
             const SizedBox(width: 8),
             FilledButton(
               onPressed: () {

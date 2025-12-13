@@ -51,25 +51,21 @@ class LoginScreen extends HookWidget {
 
     return Scaffold(
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
+        padding: const .all(24.0),
         child: Form(
           key: formKey,
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: .center,
+            crossAxisAlignment: .stretch,
             children: [
-              Icon(
-                Icons.lock_outline_rounded,
-                size: 80,
-                color: context.primary,
-              ),
+              Icon(Icons.lock_outline_rounded, size: 80, color: context.primary),
               const SizedBox(height: 32),
 
               Text(
                 'Welcome Back',
-                textAlign: TextAlign.center,
+                textAlign: .center,
                 style: context.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: .bold,
                   color: context.onSurface,
                 ),
               ),
@@ -78,7 +74,7 @@ class LoginScreen extends HookWidget {
               TextFormField(
                 controller: emailController,
                 autofillHints: [AutofillHints.email],
-                keyboardType: TextInputType.emailAddress,
+                keyboardType: .emailAddress,
                 decoration: const InputDecoration(
                   labelText: 'Email',
                   prefixIcon: Icon(Icons.email_outlined),
@@ -124,21 +120,14 @@ class LoginScreen extends HookWidget {
               if (errorMessage.value != null)
                 Text(
                   errorMessage.value!,
-                  style: TextStyle(
-                    color: context.error,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  textAlign: TextAlign.center,
+                  style: TextStyle(color: context.error, fontWeight: .bold),
+                  textAlign: .center,
                 ).paddingOnly(bottom: 16.0),
 
               // Login Button
               FilledButton(
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                onPressed: isLoading.value
-                    ? null
-                    : loginUser, // Call the login function
+                style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
+                onPressed: isLoading.value ? null : loginUser, // Call the login function
                 child: isLoading.value
                     ? const SizedBox(
                         height: 20,
@@ -156,14 +145,9 @@ class LoginScreen extends HookWidget {
                   const Text("Don't have an account?"),
                   TextButton(
                     onPressed: () {
-                      context.replace(
-                        '/register',
-                      ); // Navigation using go_router
+                      context.replace('/register'); // Navigation using go_router
                     },
-                    child: const Text(
-                      'Sign up',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
+                    child: const Text('Sign up', style: TextStyle(fontWeight: .bold)),
                   ),
                 ],
               ),

@@ -12,11 +12,7 @@ class MainLayout extends HookWidget {
   Widget build(BuildContext context) {
     final selectedIndex = useState(0);
 
-    final widgetOptions = [
-      const DashboardScreen(),
-      const FicListScreen(),
-      const SettingsScreen(),
-    ];
+    final widgetOptions = [const DashboardScreen(), const FicListScreen(), const SettingsScreen()];
 
     void onItemTapped(int index) {
       selectedIndex.value = index;
@@ -37,18 +33,9 @@ class MainLayout extends HookWidget {
       ),
       bottomNavigationBar: BottomNavigationBar(
         items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard),
-            label: 'Dashboard',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.collections_bookmark),
-            label: 'All Fics',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
-            label: 'Settings',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.dashboard), label: 'Dashboard'),
+          BottomNavigationBarItem(icon: Icon(Icons.collections_bookmark), label: 'All Fics'),
+          BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Settings'),
         ],
         currentIndex: selectedIndex.value,
         onTap: onItemTapped,

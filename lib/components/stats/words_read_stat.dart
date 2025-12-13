@@ -23,10 +23,7 @@ class WordsReadStat extends HookWidget {
     final totalWordsFuture = useFuture(
       useMemoized(() {
         return applyDashboardFilters(
-          client
-              .from('fics')
-              .select('word_count:words.sum()')
-              .eq('read_status', 'finished'),
+          client.from('fics').select('word_count:words.sum()').eq('read_status', 'finished'),
         ).single();
       }, [applyDashboardFilters, refreshTrigger]),
     );

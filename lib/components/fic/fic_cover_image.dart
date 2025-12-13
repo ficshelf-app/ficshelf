@@ -23,47 +23,43 @@ class FicCoverImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 3,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      margin: .zero,
+      shape: RoundedRectangleBorder(borderRadius: .circular(8)),
       child: Container(
         width: width,
         height: height,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: Theme.of(context).brightness == Brightness.light
+            begin: .topLeft,
+            end: .bottomRight,
+            colors: Theme.of(context).brightness == .light
                 ? [context.primary.darken(10), context.primary.darken(40)]
                 : [context.primary.darken(50), context.primary.darken(70)],
           ),
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: .circular(5),
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
           children: [
             Text(
               title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: titleFontSize,
-                fontWeight: FontWeight.bold,
-              ),
+              textAlign: .center,
+              style: TextStyle(color: Colors.white, fontSize: titleFontSize, fontWeight: .bold),
               maxLines: 3,
-              overflow: TextOverflow.ellipsis,
+              overflow: .ellipsis,
             ),
             if (author.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
                 'by $author',
-                textAlign: TextAlign.center,
+                textAlign: .center,
                 style: TextStyle(
                   color: Colors.white.withAlpha((0.8 * 255).round()),
                   fontSize: authorFontSize,
-                  fontStyle: FontStyle.italic,
+                  fontStyle: .italic,
                 ),
                 maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                overflow: .ellipsis,
               ),
             ],
           ],

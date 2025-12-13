@@ -14,7 +14,7 @@ class FicCoverCarousel extends HookWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      scrollDirection: Axis.horizontal,
+      scrollDirection: .horizontal,
       children: [
         const SizedBox(width: 3),
         for (var fic in fics)
@@ -31,8 +31,7 @@ class FicCoverCarousel extends HookWidget {
               authorFontSize: 12,
             ).paddingLTRB(5, 4, 5, 8),
           ),
-        if (fics.isEmpty)
-          const CustomShimmer(height: 200, width: 130).paddingLTRB(5, 4, 5, 8),
+        if (fics.isEmpty) const CustomShimmer(height: 200, width: 130).paddingLTRB(5, 4, 5, 8),
         const SizedBox(width: 3),
       ],
     );

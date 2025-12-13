@@ -8,10 +8,11 @@ import 'package:system_theme/system_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   await Supabase.initialize(
     url: 'https://REDACTED.supabase.co',
-    anonKey: 'REDACTED_JWT',
+    anonKey:
+        'REDACTED_JWT',
   );
 
   await GlobalStateHook.init();
@@ -32,17 +33,13 @@ class MainApp extends HookWidget {
         useMaterial3: true,
         colorSchemeSeed: SystemTheme.accentColor.accent,
         brightness: .light,
-        inputDecorationTheme: const InputDecorationTheme(
-          border: OutlineInputBorder(),
-        ),
+        inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
         colorSchemeSeed: SystemTheme.accentColor.accent,
         brightness: .dark,
-        inputDecorationTheme: const InputDecorationTheme(
-          border: OutlineInputBorder(),
-        ),
+        inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
       ),
       themeMode: themeMode.value,
     );

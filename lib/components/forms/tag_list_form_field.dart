@@ -13,9 +13,9 @@ class TagListFormField extends HookWidget {
 
   const TagListFormField({
     required this.onChanged,
-    this.initialTags = const [],
-    this.labelText,
-    this.helperText = 'Add a tag (e.g., "Dart", "Flutter")',
+    required this.labelText,
+    required this.helperText,
+    required this.initialTags,
     super.key,
   });
 
@@ -54,19 +54,19 @@ class TagListFormField extends HookWidget {
       decoration: InputDecoration(
         labelText: labelText,
         border: const OutlineInputBorder(),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        contentPadding: const .symmetric(horizontal: 12, vertical: 8),
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: .min,
+        crossAxisAlignment: .start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: .center,
             children: [
               TextFormField(
                 key: inputKey,
                 controller: inputController,
-                decoration: InputDecoration.collapsed(hintText: helperText),
+                decoration: .collapsed(hintText: helperText),
                 onFieldSubmitted: addTag,
               ).expanded(),
               IconButton(
@@ -83,7 +83,7 @@ class TagListFormField extends HookWidget {
           ),
           if (tags.value.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
+              padding: const .only(bottom: 8.0),
               child: Wrap(
                 spacing: 4.0,
                 runSpacing: -6.0,
@@ -92,13 +92,11 @@ class TagListFormField extends HookWidget {
                     backgroundColor: context.primaryContainer,
                     label: Text(
                       tag,
-                      style: context.bodySmall?.copyWith(
-                        color: context.onPrimaryContainer,
-                      ),
+                      style: context.bodySmall?.copyWith(color: context.onPrimaryContainer),
                     ),
-                    visualDensity: VisualDensity.compact,
-                    labelPadding: EdgeInsets.zero,
-                    padding: const EdgeInsets.only(left: 4),
+                    visualDensity: .compact,
+                    labelPadding: .zero,
+                    padding: const .only(left: 4),
                     deleteIcon: const Icon(Icons.close, size: 16),
                     onDeleted: () => removeTag(tag),
                   );

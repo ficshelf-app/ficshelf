@@ -77,38 +77,30 @@ class SettingsScreen extends HookWidget {
                 'title': item['title'],
                 'author': item['author'],
                 'words': item['words'],
-                'source': item['source'].startsWith("NOLINK")
-                    ? null
-                    : item['source'],
+                'source': item['source'].startsWith("NOLINK") ? null : item['source'],
                 'description': item['description'],
                 'chapters': item['chapters'],
                 'status': item['status'] ?? "complete",
                 'read_status': item['read_status'] ?? "unread",
-                'created_at': item['created_at'] == null
-                    ? null
-                    : DateTime.parse(item['created_at']).toIso8601String(),
-                'updated_at': item['updated_at'] == null
-                    ? null
-                    : DateTime.parse(item['updated_at']).toIso8601String(),
+                'created_at': item['created_at']?.convert(DateTime.parse)?.toIso8601String(),
+                'updated_at': item['updated_at']?.convert(DateTime.parse)?.toIso8601String(),
                 'added_at': DateTime.parse(item['added_at']).toIso8601String(),
-                'finished_at': item['finished_at'] == null
-                    ? null
-                    : DateTime.parse(item['finished_at']).toIso8601String(),
+                'finished_at': item['finished_at']?.convert(DateTime.parse)?.toIso8601String(),
                 'tags': item['tags'],
               },
           ]);
 
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Data imported successfully!')),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('Data imported successfully!')));
 
             return true;
           }
         } else if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('No file selected or file is empty.')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('No file selected or file is empty.')));
         }
       } catch (e) {
         if (context.mounted) {
@@ -131,10 +123,7 @@ class SettingsScreen extends HookWidget {
             automaticallyImplyLeading: false,
             backgroundColor: context.surface,
             flexibleSpace: FlexibleSpaceBar(
-              title: Text(
-                "Settings",
-                style: context.headlineSmall,
-              ).paddingStart(8),
+              title: Text("Settings", style: context.headlineSmall).paddingStart(8),
             ),
           ),
           SliverList(
@@ -142,9 +131,7 @@ class SettingsScreen extends HookWidget {
               Card(
                 clipBehavior: .hardEdge,
                 elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.0),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
                 child: Column(
                   children: [
                     ListTile(
@@ -155,10 +142,7 @@ class SettingsScreen extends HookWidget {
                       }),
                       title: Text('App Theme', style: context.bodyLarge),
                       visualDensity: .compact,
-                      subtitle: Text(
-                        'Light, Dark, or System Default',
-                        style: context.bodyMedium,
-                      ),
+                      subtitle: Text('Light, Dark, or System Default', style: context.bodyMedium),
                       onTap: () {
                         brightness.value = switch (brightness.value) {
                           .light => .dark,
@@ -171,10 +155,7 @@ class SettingsScreen extends HookWidget {
                     ListTile(
                       leading: const Icon(Icons.upload),
                       title: Text('Import Data', style: context.bodyLarge),
-                      subtitle: Text(
-                        'Import fic data from a JSON file',
-                        style: context.bodyMedium,
-                      ),
+                      subtitle: Text('Import fic data from a JSON file', style: context.bodyMedium),
                       visualDensity: .compact,
                       onTap: () async {
                         if (await importData()) {
@@ -200,9 +181,7 @@ class SettingsScreen extends HookWidget {
 
               Card(
                 elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.0),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -211,20 +190,13 @@ class SettingsScreen extends HookWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildInfoRow(
-                          context,
-                          Icons.email,
-                          'Email',
-                          user!.email ?? 'N/A',
-                        ),
+                        _buildInfoRow(context, Icons.email, 'Email', user!.email ?? 'N/A'),
                         _buildInfoRow(context, Icons.badge, 'User ID', user.id),
                         _buildInfoRow(
                           context,
                           Icons.calendar_today,
                           'Registered On',
-                          DateFormat.yMMMd().format(
-                            DateTime.parse(user.createdAt),
-                          ),
+                          DateFormat.yMMMd().format(DateTime.parse(user.createdAt)),
                         ),
                       ],
                     ),
@@ -241,19 +213,18 @@ class SettingsScreen extends HookWidget {
                       context.replace('/login');
                     }
                   } catch (e) {
-                    // ignore: use_build_context_synchronously
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Error logging out: $e')),
-                    );
+                    if (!context.mounted) return;
+
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text('Error logging out: $e')));
                   }
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: context.error,
                   foregroundColor: context.onError,
                   padding: const EdgeInsets.symmetric(vertical: 15.0),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.0),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
                 ),
                 child: Text(
                   'Log Out',
@@ -268,12 +239,7 @@ class SettingsScreen extends HookWidget {
     );
   }
 
-  Widget _buildInfoRow(
-    BuildContext context,
-    IconData icon,
-    String title,
-    String value,
-  ) {
+  Widget _buildInfoRow(BuildContext context, IconData icon, String title, String value) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -282,10 +248,7 @@ class SettingsScreen extends HookWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: context.labelLarge?.copyWith(color: context.onSurface),
-            ),
+            Text(title, style: context.labelLarge?.copyWith(color: context.onSurface)),
             Text(value, style: context.bodyMedium),
           ],
         ),

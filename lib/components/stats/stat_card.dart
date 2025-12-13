@@ -8,18 +8,13 @@ class StatCard extends HookWidget {
   final int value;
   final IconData icon;
 
-  const StatCard({
-    super.key,
-    required this.title,
-    required this.value,
-    required this.icon,
-  });
+  const StatCard({super.key, required this.title, required this.value, required this.icon});
 
   @override
   Widget build(BuildContext context) {
     return Card(
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+      shape: RoundedRectangleBorder(borderRadius: .circular(12.0)),
       child: Row(
         crossAxisAlignment: .center,
         children: [
@@ -30,10 +25,7 @@ class StatCard extends HookWidget {
             mainAxisAlignment: .center,
             children: [
               Text(title, style: context.bodyMedium),
-              Text(
-                NumberFormat.decimalPattern().format(value),
-                style: context.titleLarge,
-              ),
+              Text(NumberFormat.decimalPattern().format(value), style: context.titleLarge),
             ],
           ),
         ],

@@ -17,12 +17,7 @@ class FicEditScreen extends HookWidget {
   final Fic? ficToEdit;
   final String? ficIdToEdit;
 
-  const FicEditScreen({
-    super.key,
-    this.url,
-    this.ficToEdit,
-    this.ficIdToEdit,
-  });
+  const FicEditScreen({super.key, this.url, this.ficToEdit, this.ficIdToEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -49,8 +44,7 @@ class FicEditScreen extends HookWidget {
     final client = useClient();
     final user = useCurrentUser();
 
-    String? nullIfEmpty(String? value) =>
-        value == null || value.isEmpty ? null : value;
+    String? nullIfEmpty(String? value) => value == null || value.isEmpty ? null : value;
 
     Future<void> saveFic(void Function() onSuccess) async {
       if (formKey.currentState!.validate()) {
@@ -69,9 +63,7 @@ class FicEditScreen extends HookWidget {
             'read_status': selectedReadState.value,
             'created_at': createdDate.value?.toIso8601String(),
             'updated_at': updatedDate.value?.toIso8601String(),
-            'finished_at':
-                selectedReadState.value == "finished" &&
-                    finishedDate.value != null
+            'finished_at': selectedReadState.value == "finished" && finishedDate.value != null
                 ? finishedDate.value!.toIso8601String()
                 : null,
             'tags': tags.value,
@@ -81,16 +73,16 @@ class FicEditScreen extends HookWidget {
             await client.from('fics').update(ficData).eq('id', ficIdToEdit!);
 
             if (!context.mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Fic updated successfully!')),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('Fic updated successfully!')));
           } else {
             await client.from('fics').insert(ficData);
 
             if (!context.mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Fic added successfully!')),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('Fic added successfully!')));
           }
 
           onSuccess();
@@ -114,8 +106,7 @@ class FicEditScreen extends HookWidget {
         chaptersController.text = meta.chapters?.toString() ?? "";
 
         createdDate.value = meta.created;
-        createdController.text =
-            meta.created?.toIso8601String().substring(0, 10) ?? "";
+        createdController.text = meta.created?.toIso8601String().substring(0, 10) ?? "";
 
         sourceController.text = meta.source;
         status.value = meta.status ?? "complete";
@@ -123,8 +114,7 @@ class FicEditScreen extends HookWidget {
             meta.description?.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), "") ?? "";
 
         updatedDate.value = meta.updated;
-        updatedController.text =
-            meta.updated?.toIso8601String().substring(0, 10) ?? "";
+        updatedController.text = meta.updated?.toIso8601String().substring(0, 10) ?? "";
 
         tags.value = meta.tags;
 
@@ -134,10 +124,7 @@ class FicEditScreen extends HookWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error fetching fic: $e'),
-            action: SnackBarAction(
-              label: 'Retry',
-              onPressed: () => loadFieldsFromUrl(url),
-            ),
+            action: SnackBarAction(label: 'Retry', onPressed: () => loadFieldsFromUrl(url)),
           ),
         );
       } finally {
@@ -152,21 +139,15 @@ class FicEditScreen extends HookWidget {
         chaptersController.text = ficToEdit!.chapters?.toString() ?? "";
 
         createdDate.value = ficToEdit!.createdAt;
-        createdController.text =
-            ficToEdit!.createdAt?.toIso8601String().substring(0, 10) ?? "";
+        createdController.text = ficToEdit!.createdAt?.toIso8601String().substring(0, 10) ?? "";
 
         sourceController.text = ficToEdit!.source ?? "";
         status.value = ficToEdit!.status;
         descriptionController.text =
-            ficToEdit!.description?.replaceAll(
-              RegExp(r'<[^>]*>|&[^;]+;'),
-              "",
-            ) ??
-            "";
+            ficToEdit!.description?.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), "") ?? "";
 
         updatedDate.value = ficToEdit!.updatedAt;
-        updatedController.text =
-            ficToEdit!.updatedAt?.toIso8601String().substring(0, 10) ?? "";
+        updatedController.text = ficToEdit!.updatedAt?.toIso8601String().substring(0, 10) ?? "";
 
         tags.value = ficToEdit!.tags;
 
@@ -196,9 +177,8 @@ class FicEditScreen extends HookWidget {
           if (url != null || sourceController.text.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.refresh_outlined),
-              onPressed: () => url != null
-                  ? loadFieldsFromUrl(url!)
-                  : loadFieldsFromUrl(sourceController.text),
+              onPressed: () =>
+                  url != null ? loadFieldsFromUrl(url!) : loadFieldsFromUrl(sourceController.text),
             ),
         ],
       ),
@@ -219,16 +199,14 @@ class FicEditScreen extends HookWidget {
                         labelText: 'Title',
                         helperText: 'e.g., The Adventures of Sherlock Holmes',
                         required: true,
-                        validator: (value) =>
-                            value!.isEmpty ? 'Please enter a title' : null,
+                        validator: (value) => value!.isEmpty ? 'Please enter a title' : null,
                       ),
                       ClearableTextFormField(
                         controller: authorController,
                         labelText: 'Author',
                         helperText: 'e.g., Arthur Conan Doyle',
                         required: true,
-                        validator: (value) =>
-                            value!.isEmpty ? 'Please enter an author' : null,
+                        validator: (value) => value!.isEmpty ? 'Please enter an author' : null,
                       ),
                       ClearableTextFormField(
                         controller: descriptionController,
@@ -244,9 +222,7 @@ class FicEditScreen extends HookWidget {
                             labelText: 'Chapters',
                             helperText: 'e.g., 25',
                             keyboardType: TextInputType.number,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                            ],
+                            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                             validator: (value) {
                               if (value != null && value.isNotEmpty) {
                                 if (int.tryParse(value) == null) {
@@ -262,9 +238,7 @@ class FicEditScreen extends HookWidget {
                             helperText: 'e.g., 50000',
                             required: true,
                             keyboardType: TextInputType.number,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                            ],
+                            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                             validator: (value) {
                               if (value == null || value.isEmpty) {
                                 return 'Please enter the word count';
@@ -302,16 +276,16 @@ class FicEditScreen extends HookWidget {
                             onTap: () async {
                               DateTime? pickedDate = await showDatePicker(
                                 context: context,
-                                initialDate:
-                                    createdDate.value ?? DateTime.now(),
+                                initialDate: createdDate.value ?? DateTime.now(),
                                 firstDate: DateTime(1970),
                                 lastDate: DateTime.now(),
                               );
                               if (pickedDate != null) {
                                 createdDate.value = pickedDate;
-                                createdController.text = pickedDate
-                                    .toIso8601String()
-                                    .substring(0, 10);
+                                createdController.text = pickedDate.toIso8601String().substring(
+                                  0,
+                                  10,
+                                );
                               }
                             },
                           ).expanded(),
@@ -326,16 +300,16 @@ class FicEditScreen extends HookWidget {
                             onTap: () async {
                               DateTime? pickedDate = await showDatePicker(
                                 context: context,
-                                initialDate:
-                                    updatedDate.value ?? DateTime.now(),
+                                initialDate: updatedDate.value ?? DateTime.now(),
                                 firstDate: DateTime(0),
                                 lastDate: DateTime.now(),
                               );
                               if (pickedDate != null) {
                                 updatedDate.value = pickedDate;
-                                updatedController.text = pickedDate
-                                    .toIso8601String()
-                                    .substring(0, 10);
+                                updatedController.text = pickedDate.toIso8601String().substring(
+                                  0,
+                                  10,
+                                );
                               }
                             },
                           ).expanded(),
@@ -344,27 +318,19 @@ class FicEditScreen extends HookWidget {
                       SingleSelectButton(
                         label: "Fic Status",
                         selected: status.value,
-                        options: {
-                          "ongoing": "Ongoing",
-                          "complete": "Completed",
-                        },
+                        options: {"ongoing": "Ongoing", "complete": "Completed"},
                         onChanged: (value) => status.value = value!,
                       ),
                       SingleSelectButton(
                         label: "Read Status",
                         selected: selectedReadState.value,
-                        options: {
-                          "unread": "Unread",
-                          "reading": "Reading",
-                          "finished": "Finished",
-                        },
+                        options: {"unread": "Unread", "reading": "Reading", "finished": "Finished"},
                         onChanged: (value) => selectedReadState.value = value!,
                       ),
                       if (selectedReadState.value == "finished")
                         DateFormField(
                           initialDate: finishedDate.value,
-                          onDateSelected: (updated) =>
-                              finishedDate.value = updated,
+                          onDateSelected: (updated) => finishedDate.value = updated,
                         ),
                     ],
                   ),
@@ -381,9 +347,7 @@ class FicEditScreen extends HookWidget {
                         }),
                   icon: const Icon(Icons.save),
                   label: const Text('Save Fic'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(50),
-                  ),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
                 ),
               ),
             ],

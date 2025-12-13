@@ -32,8 +32,7 @@ class LastFicFinishedCard extends HookWidget {
       ),
     );
 
-    var isLoading =
-        latestFinishedFicFuture.isLoading && !latestFinishedFicFuture.hasData;
+    var isLoading = latestFinishedFicFuture.isLoading && !latestFinishedFicFuture.hasData;
 
     final latestFinishedFicDoc = latestFinishedFicFuture.data;
 
@@ -76,9 +75,7 @@ class LastFicFinishedCard extends HookWidget {
                         Text(
                           latestFinishedFic?.title ?? "",
                           maxLines: 1,
-                          style: context.titleMedium!.copyWith(
-                            fontWeight: .bold,
-                          ),
+                          style: context.titleMedium!.copyWith(fontWeight: .bold),
                           overflow: TextOverflow.ellipsis,
                         ),
                         RichText(
@@ -87,9 +84,7 @@ class LastFicFinishedCard extends HookWidget {
                               TextSpan(text: "by ", style: context.bodyMedium),
                               TextSpan(
                                 text: latestFinishedFic?.author ?? "",
-                                style: context.bodyMedium?.copyWith(
-                                  color: context.primary,
-                                ),
+                                style: context.bodyMedium?.copyWith(color: context.primary),
                               ),
                             ],
                           ),

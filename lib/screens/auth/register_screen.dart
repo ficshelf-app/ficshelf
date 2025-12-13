@@ -38,16 +38,15 @@ class RegisterScreen extends HookWidget {
         );
 
         if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Registration successful!')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Registration successful!')));
 
         context.replace('/');
       } on AuthException catch (e) {
         errorMessage.value = 'Registration failed: ${e.message}';
       } catch (e) {
-        errorMessage.value =
-            'An unexpected error occurred during registration or database write.';
+        errorMessage.value = 'An unexpected error occurred during registration or database write.';
       } finally {
         isLoading.value = false;
       }
@@ -55,31 +54,25 @@ class RegisterScreen extends HookWidget {
 
     return Scaffold(
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
+        padding: const .all(24.0),
         child: Form(
           key: formKey,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: .stretch,
             children: [
               Text(
                 'Join Us!',
-                style: context.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: context.primary,
-                ),
+                style: context.headlineMedium?.copyWith(fontWeight: .bold, color: context.primary),
               ),
               const SizedBox(height: 8),
-              Text(
-                'Create an account to get started.',
-                style: context.bodyMedium,
-              ),
+              Text('Create an account to get started.', style: context.bodyMedium),
               const SizedBox(height: 32),
 
               // Name Field
               TextFormField(
                 controller: nameController,
                 autofillHints: [AutofillHints.name],
-                textCapitalization: TextCapitalization.words,
+                textCapitalization: .words,
                 decoration: const InputDecoration(
                   labelText: 'Full Name',
                   prefixIcon: Icon(Icons.person_outline),
@@ -97,7 +90,7 @@ class RegisterScreen extends HookWidget {
               TextFormField(
                 controller: emailController,
                 autofillHints: [AutofillHints.email],
-                keyboardType: TextInputType.emailAddress,
+                keyboardType: .emailAddress,
                 decoration: const InputDecoration(
                   labelText: 'Email',
                   prefixIcon: Icon(Icons.email_outlined),
@@ -159,8 +152,7 @@ class RegisterScreen extends HookWidget {
                           : Icons.visibility_outlined,
                     ),
                     onPressed: () {
-                      isConfirmPasswordVisible.value =
-                          !isConfirmPasswordVisible.value;
+                      isConfirmPasswordVisible.value = !isConfirmPasswordVisible.value;
                     },
                   ),
                 ),
@@ -177,9 +169,7 @@ class RegisterScreen extends HookWidget {
               const SizedBox(height: 32),
 
               FilledButton(
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
+                style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
                 onPressed: isLoading.value ? null : registerUser,
                 child: const Text('Sign Up', style: TextStyle(fontSize: 16)),
               ),
@@ -187,17 +177,14 @@ class RegisterScreen extends HookWidget {
               const SizedBox(height: 24),
 
               Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: .center,
                 children: [
                   const Text("Already have an account?"),
                   TextButton(
                     onPressed: () {
                       context.replace("/login");
                     },
-                    child: const Text(
-                      'Login',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
+                    child: const Text('Login', style: TextStyle(fontWeight: .bold)),
                   ),
                 ],
               ),

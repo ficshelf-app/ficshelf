@@ -41,10 +41,7 @@ class DashboardScreen extends HookWidget {
       if (startDate.value != null && endDate.value != null) {
         query = query
             .gte('added_at', startDate.value!.toIso8601String())
-            .lte(
-              'added_at',
-              endDate.value!.add(const Duration(days: 1)).toIso8601String(),
-            );
+            .lte('added_at', endDate.value!.add(const Duration(days: 1)).toIso8601String());
       }
 
       return query;
@@ -54,9 +51,7 @@ class DashboardScreen extends HookWidget {
 
     final allFicsCountFuture = useFuture(
       useMemoized(() {
-        return applyDashboardFilters(
-          client.from('fics').select('id.count()'),
-        ).single();
+        return applyDashboardFilters(client.from('fics').select('id.count()')).single();
       }, [refreshTrigger.value]),
     );
 
@@ -75,13 +70,10 @@ class DashboardScreen extends HookWidget {
               backgroundColor: context.scaffoldBackgroundColor,
               flexibleSpace: const FlexibleSpaceBar(
                 title: Text('Dashboard'),
-                titlePadding: EdgeInsets.only(
-                  left: 8.0,
-                  bottom: kToolbarHeight * 1.25,
-                ),
+                titlePadding: .only(left: 8.0, bottom: kToolbarHeight * 1.25),
               ),
               bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(kToolbarHeight),
+                preferredSize: const .fromHeight(kToolbarHeight),
                 child: SizedBox(
                   height: kToolbarHeight,
                   child: Row(
@@ -97,28 +89,23 @@ class DashboardScreen extends HookWidget {
                         icon: const Icon(Icons.filter_list),
                         onPressed: () async {
                           {
-                            final result =
-                                await showModalBottomSheet<
-                                  Map<String, dynamic>?
-                                >(
-                                  useSafeArea: true,
-                                  isDismissible: false,
-                                  context: context,
-                                  builder: (BuildContext dialogContext) {
-                                    return DateFilterSheet(
-                                      initialStartDate: startDate.value,
-                                      initialEndDate: endDate.value,
-                                      initialPreset: selectedPreset.value,
-                                    );
-                                  },
+                            final result = await showModalBottomSheet<Map<String, dynamic>?>(
+                              useSafeArea: true,
+                              isDismissible: false,
+                              context: context,
+                              builder: (BuildContext dialogContext) {
+                                return DateFilterSheet(
+                                  initialStartDate: startDate.value,
+                                  initialEndDate: endDate.value,
+                                  initialPreset: selectedPreset.value,
                                 );
+                              },
+                            );
 
                             if (result != null) {
-                              startDate.value =
-                                  result['startDate'] as DateTime?;
+                              startDate.value = result['startDate'] as DateTime?;
                               endDate.value = result['endDate'] as DateTime?;
-                              selectedPreset.value =
-                                  (result['preset'] ?? "all") as String;
+                              selectedPreset.value = (result['preset'] ?? "all") as String;
 
                               refreshTrigger.value++;
                             }
@@ -134,7 +121,7 @@ class DashboardScreen extends HookWidget {
               hasScrollBody: false,
               child: (allFicsCountFuture.data?['count'] ?? -1) == 0
                   ? Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisAlignment: .center,
                       mainAxisSize: .max,
                       children: [
                         Icon(
@@ -146,13 +133,13 @@ class DashboardScreen extends HookWidget {
                         Text(
                           "It's quiet in here...",
                           style: context.headlineSmall,
-                          textAlign: TextAlign.center,
+                          textAlign: .center,
                         ),
                         const SizedBox(height: 8),
                         Text(
                           'Add your first fic to start tracking your reading habits.',
                           style: context.bodyLarge,
-                          textAlign: TextAlign.center,
+                          textAlign: .center,
                         ).paddingSymmetric(horizontal: 24),
                       ],
                     )
@@ -180,9 +167,7 @@ class DashboardScreen extends HookWidget {
                         LastFicFinishedCard(
                           refreshTrigger: refreshTrigger.value,
                         ).paddingHorizontal(4),
-                        FicCarouselSection(
-                          refreshTrigger: refreshTrigger.value,
-                        ),
+                        FicCarouselSection(refreshTrigger: refreshTrigger.value),
                       ],
                     ).paddingVertical(8),
             ),

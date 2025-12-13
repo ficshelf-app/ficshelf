@@ -43,12 +43,7 @@ class FicCarouselSection extends HookWidget {
 
     final latestFicsFuture = useFuture(
       useMemoized(
-        () => client
-            .from('fics')
-            .select()
-            .eq('user', user!.id)
-            .order('added_at')
-            .limit(5),
+        () => client.from('fics').select().eq('user', user!.id).order('added_at').limit(5),
         [refreshTrigger],
       ),
     );
@@ -60,8 +55,7 @@ class FicCarouselSection extends HookWidget {
         (unreadFicsFuture.isLoading && !unreadFicsFuture.hasData) ||
         (latestFicsFuture.isLoading && !latestFicsFuture.hasData);
 
-    final readingFics =
-        readingFicsFuture.data?.map(Fic.fromJson).toList() ?? [];
+    final readingFics = readingFicsFuture.data?.map(Fic.fromJson).toList() ?? [];
     final unreadFics = unreadFicsFuture.data?.map(Fic.fromJson).toList() ?? [];
     final latestFics = latestFicsFuture.data?.map(Fic.fromJson).toList() ?? [];
 
@@ -77,28 +71,20 @@ class FicCarouselSection extends HookWidget {
       debugPrint("latestFicsFuture error: ${latestFicsFuture.error}");
     }
 
-    useEffect(
-      () {
-        if (readingFicsFuture.hasData && readingFicsFuture.data!.isNotEmpty) {
-          carouselSelected.value = "reading";
-        } else if (unreadFicsFuture.hasData &&
-            unreadFicsFuture.data!.isNotEmpty) {
-          carouselSelected.value = "unread";
-        } else {
-          carouselSelected.value = "latest";
-        }
+    useEffect(() {
+      if (readingFicsFuture.hasData && readingFicsFuture.data!.isNotEmpty) {
+        carouselSelected.value = "reading";
+      } else if (unreadFicsFuture.hasData && unreadFicsFuture.data!.isNotEmpty) {
+        carouselSelected.value = "unread";
+      } else {
+        carouselSelected.value = "latest";
+      }
 
-        return null;
-      },
-      [
-        readingFicsFuture.hasData,
-        unreadFicsFuture.hasData,
-        latestFicsFuture.hasData,
-      ],
-    );
+      return null;
+    }, [readingFicsFuture.hasData, unreadFicsFuture.hasData, latestFicsFuture.hasData]);
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: .start,
       mainAxisSize: .min,
       children: [
         (!isLoading
@@ -110,27 +96,24 @@ class FicCarouselSection extends HookWidget {
                           label: const Text("Currently Reading"),
                           visualDensity: .compact,
                           selected: carouselSelected.value == "reading",
-                          onSelected: (value) => carouselSelected.value = value
-                              ? "reading"
-                              : carouselSelected.value,
+                          onSelected: (value) =>
+                              carouselSelected.value = value ? "reading" : carouselSelected.value,
                         ),
                       if (unreadFics.isNotEmpty)
                         ChoiceChip(
                           label: const Text("Unread"),
                           visualDensity: .compact,
                           selected: carouselSelected.value == "unread",
-                          onSelected: (value) => carouselSelected.value = value
-                              ? "unread"
-                              : carouselSelected.value,
+                          onSelected: (value) =>
+                              carouselSelected.value = value ? "unread" : carouselSelected.value,
                         ),
 
                       ChoiceChip(
                         label: const Text("Recently Added"),
                         visualDensity: .compact,
                         selected: carouselSelected.value == "latest",
-                        onSelected: (value) => carouselSelected.value = value
-                            ? "latest"
-                            : carouselSelected.value,
+                        onSelected: (value) =>
+                            carouselSelected.value = value ? "latest" : carouselSelected.value,
                       ),
                     ],
                   )

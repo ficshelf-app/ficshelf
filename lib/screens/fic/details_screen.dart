@@ -9,11 +9,12 @@ import 'package:fic_tracker/components/forms/single_select_button.dart';
 import 'package:fic_tracker/hooks/refresh_trigger_hook.dart';
 import 'package:fic_tracker/hooks/supabase_hooks.dart';
 import 'package:fic_tracker/models/fic.dart';
+import 'package:fic_tracker/utils/convert_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart'; // Import url_launcher
+import 'package:url_launcher/url_launcher.dart';
 
 class FicDetailsScreen extends HookWidget {
   final String ficId;
@@ -27,9 +28,7 @@ class FicDetailsScreen extends HookWidget {
 
     final ficSnapshot = useFuture(
       useMemoized(
-        () async => Fic.fromJson(
-          await client.from('fics').select().eq('id', ficId).single(),
-        ),
+        () async => Fic.fromJson(await client.from('fics').select().eq('id', ficId).single()),
         [ficId, refreshTrigger.value],
       ),
     );
@@ -57,10 +56,7 @@ class FicDetailsScreen extends HookWidget {
                 : () async {
                     await GoRouter.of(context).push(
                       '/edit-fic',
-                      extra: {
-                        'ficToEdit': ficSnapshot.data,
-                        'ficIdToEdit': ficId,
-                      },
+                      extra: {'ficToEdit': ficSnapshot.data, 'ficIdToEdit': ficId},
                     );
                   },
           ),
@@ -68,7 +64,7 @@ class FicDetailsScreen extends HookWidget {
       ),
       body: SingleChildScrollView(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: .stretch,
           children: [
             isLoading
                 ? const CustomShimmer(width: 200, height: 300).toCenter()
@@ -142,17 +138,11 @@ class FicDetailsScreen extends HookWidget {
                                         width: 48,
                                         height: 4,
                                         decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            2,
-                                          ),
-                                          color: context.colorScheme.outline
-                                              .withAlpha(128),
+                                          borderRadius: .circular(2),
+                                          color: context.colorScheme.outline.withAlpha(128),
                                         ),
-                                      ).toCenter().paddingOnly(bottom: 16),
-                                      Text(
-                                        "Summary",
-                                        style: context.bodyLarge,
-                                      ).bold().toCenter(),
+                                      ).paddingOnly(bottom: 16).toCenter(),
+                                      Text("Summary", style: context.bodyLarge).bold().toCenter(),
                                       Text(
                                         ficSnapshot.data!.description!,
                                         style: context.bodyMedium,
@@ -168,9 +158,7 @@ class FicDetailsScreen extends HookWidget {
                           Text(
                             "Summary",
                             textAlign: .start,
-                            style: context.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: context.titleMedium?.copyWith(fontWeight: .bold),
                           ),
                           const SizedBox(height: 8),
                           isLoading
@@ -179,17 +167,13 @@ class FicDetailsScreen extends HookWidget {
                                   spacing: 8,
                                   children: [
                                     for (var i = 0; i < 5; i++)
-                                      const CustomShimmer(
-                                        height: 14,
-                                        width: 75,
-                                        radius: 8,
-                                      ),
+                                      const CustomShimmer(height: 14, width: 75, radius: 8),
                                   ],
                                 )
                               : Text(
                                   ficSnapshot.data!.description!,
                                   maxLines: 15,
-                                  overflow: TextOverflow.ellipsis,
+                                  overflow: .ellipsis,
                                   style: context.bodyMedium,
                                 ),
                         ],
@@ -206,9 +190,7 @@ class FicDetailsScreen extends HookWidget {
                 children: [
                   Text(
                     "Tags",
-                    style: context.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: context.titleMedium?.copyWith(fontWeight: .bold),
                   ).paddingStart(4),
                   Wrap(
                     spacing: 4.0,
@@ -222,9 +204,9 @@ class FicDetailsScreen extends HookWidget {
                             color: context.onSecondaryContainer,
                           ),
                           backgroundColor: context.secondaryContainer,
-                          visualDensity: VisualDensity.compact,
-                          labelPadding: EdgeInsets.zero,
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          visualDensity: .compact,
+                          labelPadding: .zero,
+                          padding: const .symmetric(horizontal: 4),
                         ),
                     ],
                   ),
@@ -234,78 +216,49 @@ class FicDetailsScreen extends HookWidget {
             ],
             Card(
               elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: .circular(12)),
               child: Column(
                 crossAxisAlignment: .stretch,
                 spacing: isLoading ? 8 : 0,
                 children:
                     <Widget>[
-                      Text(
-                        "Metadata",
-                        style: context.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      Text("Metadata", style: context.titleMedium?.copyWith(fontWeight: .bold)),
                     ] +
                     (isLoading
                         ? [
                             for (var i = 0; i < 4; i++)
-                              const CustomShimmer(
-                                height: 14,
-                                width: 75,
-                                radius: 8,
-                              ),
+                              const CustomShimmer(height: 14, width: 75, radius: 8),
                           ]
                         : [
                             const SizedBox(height: 8),
                             Text(
                               "Words: ${NumberFormat.decimalPattern().format(ficSnapshot.data!.words)}",
                             ),
-                            ...(ficSnapshot.data!.chapters == null
-                                ? []
-                                : [
-                                    Text(
-                                      "Chapters: ${ficSnapshot.data!.chapters}",
-                                    ),
-                                  ]),
-                            Text(
-                              "Status: ${ficSnapshot.data!.status.capitalize}",
+                            ...?ficSnapshot.data!.chapters?.convert(
+                              (chapters) => [Text("Chapters: $chapters")],
                             ),
-                            Text(
-                              "Added: ${DateFormat.yMMMd().format(ficSnapshot.data!.addedAt)}",
+                            Text("Status: ${ficSnapshot.data!.status.capitalize}"),
+                            Text("Added: ${DateFormat.yMMMd().format(ficSnapshot.data!.addedAt)}"),
+                            ...?ficSnapshot.data!.createdAt?.convert(
+                              (createdAt) => [
+                                Text("Created: ${DateFormat.yMMMd().format(createdAt)}"),
+                              ],
                             ),
-                            ...(ficSnapshot.data!.createdAt == null
-                                ? []
-                                : [
-                                    Text(
-                                      "Created: ${DateFormat.yMMMd().format(ficSnapshot.data!.createdAt!)}",
-                                    ),
-                                  ]),
-                            ...(ficSnapshot.data!.updatedAt == null
-                                ? []
-                                : [
-                                    Text(
-                                      "Last Updated: ${DateFormat.yMMMd().format(ficSnapshot.data!.updatedAt!)}",
-                                    ),
-                                  ]),
+                            ...?ficSnapshot.data!.updatedAt?.convert(
+                              (updatedAt) => [
+                                Text("Updated: ${DateFormat.yMMMd().format(updatedAt)}"),
+                              ],
+                            ),
+                            const SizedBox(height: 8.0),
                             if (ficSnapshot.data!.source != null)
                               InkWell(
-                                onTap:
-                                    !ficSnapshot.data!.source!.startsWith(
-                                      "http",
-                                    )
+                                onTap: !ficSnapshot.data!.source!.startsWith("http")
                                     ? null
                                     : () async {
-                                        final uri = Uri.parse(
-                                          ficSnapshot.data!.source!,
-                                        );
+                                        final uri = Uri.parse(ficSnapshot.data!.source!);
                                         if (!await launchUrl(uri)) {
                                           if (!context.mounted) return;
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
+                                          ScaffoldMessenger.of(context).showSnackBar(
                                             SnackBar(
                                               content: Text(
                                                 'Could not launch ${ficSnapshot.data!.source}',
@@ -315,33 +268,22 @@ class FicDetailsScreen extends HookWidget {
                                         }
                                       },
                                 child:
-                                    (ficSnapshot.data!.source!.startsWith(
-                                              "http",
-                                            )
+                                    (ficSnapshot.data!.source!.startsWith("http")
                                             ? RichText(
-                                                textHeightBehavior:
-                                                    const TextHeightBehavior(
-                                                      applyHeightToFirstAscent:
-                                                          false,
-                                                      applyHeightToLastDescent:
-                                                          false,
-                                                    ),
+                                                textHeightBehavior: const TextHeightBehavior(
+                                                  applyHeightToFirstAscent: false,
+                                                  applyHeightToLastDescent: false,
+                                                ),
                                                 text: TextSpan(
                                                   style: context.bodyMedium,
                                                   children: [
-                                                    const TextSpan(
-                                                      text: "Source: ",
-                                                    ),
+                                                    const TextSpan(text: "Source: "),
                                                     TextSpan(
-                                                      text: ficSnapshot
-                                                          .data!
-                                                          .source!,
+                                                      text: ficSnapshot.data!.source!,
                                                       style: TextStyle(
                                                         height: 1.5,
                                                         color: context.primary,
-                                                        decoration:
-                                                            TextDecoration
-                                                                .underline,
+                                                        decoration: TextDecoration.underline,
                                                       ),
                                                     ),
                                                   ],
@@ -349,20 +291,14 @@ class FicDetailsScreen extends HookWidget {
                                               )
                                             : Text(
                                                 "Source: ${ficSnapshot.data!.source}",
-                                                textHeightBehavior:
-                                                    const TextHeightBehavior(
-                                                      applyHeightToFirstAscent:
-                                                          false,
-                                                      applyHeightToLastDescent:
-                                                          false,
-                                                    ),
-                                                style: context.bodyMedium
-                                                    ?.copyWith(height: 1.5),
+                                                textHeightBehavior: const TextHeightBehavior(
+                                                  applyHeightToFirstAscent: false,
+                                                  applyHeightToLastDescent: false,
+                                                ),
+                                                style: context.bodyMedium?.copyWith(height: 1.5),
                                               ))
-                                        .paddingOnly(top: 8, bottom: 16),
-                              )
-                            else
-                              const SizedBox(height: 8.0),
+                                        .paddingOnly(bottom: 16),
+                              ),
                           ]),
               ).paddingAll(16),
             ),
@@ -376,9 +312,7 @@ class FicDetailsScreen extends HookWidget {
                             context: context,
                             builder: (BuildContext dialogContext) {
                               return AlertDialog(
-                                insetPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                ),
+                                insetPadding: const EdgeInsets.symmetric(horizontal: 16),
                                 title: const Text('Confirm Deletion'),
                                 content: SizedBox(
                                   width: min(context.width - 32, 400),
@@ -388,13 +322,11 @@ class FicDetailsScreen extends HookWidget {
                                 ),
                                 actions: <Widget>[
                                   TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(dialogContext).pop(false),
+                                    onPressed: () => Navigator.of(dialogContext).pop(false),
                                     child: const Text('Cancel'),
                                   ),
                                   FilledButton(
-                                    onPressed: () =>
-                                        Navigator.of(dialogContext).pop(true),
+                                    onPressed: () => Navigator.of(dialogContext).pop(true),
                                     style: TextButton.styleFrom(
                                       backgroundColor: context.error,
                                       foregroundColor: context.onError,
@@ -413,18 +345,16 @@ class FicDetailsScreen extends HookWidget {
 
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Fic deleted successfully!'),
-                            ),
+                            const SnackBar(content: Text('Fic deleted successfully!')),
                           );
 
                           refreshTrigger.value++;
                           GoRouter.of(context).pop();
                         } catch (e) {
                           if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Error deleting fic: $e')),
-                          );
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text('Error deleting fic: $e')));
                         }
                       }
                     },

@@ -32,7 +32,6 @@ class FicHub {
         followRedirects: true,
         sendTimeout: const Duration(seconds: 6),
         receiveTimeout: const Duration(seconds: 300),
-        headers: kIsWeb ? {} : {"User-Agent": "fichub_cli/1.0.0"},
       ),
     );
 

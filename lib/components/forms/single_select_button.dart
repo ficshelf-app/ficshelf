@@ -35,8 +35,7 @@ class SingleSelectButton extends HookWidget {
           showSelectedIcon: showSelectedIcon,
           style: style,
           segments: [
-            for (var kv in options.entries)
-              ButtonSegment(value: kv.key, label: Text(kv.value)),
+            for (var kv in options.entries) ButtonSegment(value: kv.key, label: Text(kv.value)),
           ],
           onSelectionChanged: (value) => onChanged(value.first),
         ),
