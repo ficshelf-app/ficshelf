@@ -1,6 +1,6 @@
-import 'package:fic_tracker/hooks/theme_mode_hook.dart';
-import 'package:fic_tracker/router.dart';
-import 'package:fic_tracker/screens/auth/biometric_gate.dart';
+import 'package:fic_shelf/hooks/theme_mode_hook.dart';
+import 'package:fic_shelf/router.dart';
+import 'package:fic_shelf/screens/auth/biometric_gate.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';

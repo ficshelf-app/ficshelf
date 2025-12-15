@@ -1,4 +1,4 @@
-package app.fic_tracker
+package app.ficshelf
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

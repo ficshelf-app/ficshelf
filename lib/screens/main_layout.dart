@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:fic_tracker/screens/fic/add_dialog.dart';
-import 'package:fic_tracker/screens/dashboard/dashboard_screen.dart';
-import 'package:fic_tracker/screens/fic/list_screen.dart';
-import 'package:fic_tracker/screens/settings_screen.dart';
+import 'package:fic_shelf/screens/fic/add_dialog.dart';
+import 'package:fic_shelf/screens/dashboard/dashboard_screen.dart';
+import 'package:fic_shelf/screens/fic/list_screen.dart';
+import 'package:fic_shelf/screens/settings_screen.dart';
 
 class MainLayout extends HookWidget {
   const MainLayout({super.key});

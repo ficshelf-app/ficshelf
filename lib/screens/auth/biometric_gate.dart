@@ -1,4 +1,4 @@
-import 'package:fic_tracker/hooks/biometric_setting_hook.dart';
+import 'package:fic_shelf/hooks/biometric_setting_hook.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -18,7 +18,7 @@ class BiometricGate extends HookWidget {
     Future<void> authenticate() async {
       try {
         final didAuthenticate = await localAuth.authenticate(
-          localizedReason: 'Please authenticate to open Fic Tracker',
+          localizedReason: 'Please authenticate to open FicShelf',
           biometricOnly: true,
         );
         if (didAuthenticate) {
@@ -51,7 +51,7 @@ class BiometricGate extends HookWidget {
           children: [
             const Icon(Icons.fingerprint, size: 80),
             const SizedBox(height: 24),
-            Text('Fic Tracker is Locked', style: Theme.of(context).textTheme.headlineSmall),
+            Text('FicShelf is Locked', style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 8),
             const Text('Please authenticate to continue.'),
             const SizedBox(height: 24),

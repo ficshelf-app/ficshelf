@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:dio_smart_retry/dio_smart_retry.dart';
-import 'package:fic_tracker/models/meta.dart';
+import 'package:fic_shelf/models/meta.dart';
 import 'package:flutter/foundation.dart';
 
 class FicHub {

@@ -1,8 +1,8 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:fic_tracker/hooks/biometric_setting_hook.dart';
-import 'package:fic_tracker/hooks/refresh_trigger_hook.dart';
-import 'package:fic_tracker/hooks/supabase_hooks.dart';
-import 'package:fic_tracker/hooks/theme_mode_hook.dart';
+import 'package:fic_shelf/hooks/biometric_setting_hook.dart';
+import 'package:fic_shelf/hooks/refresh_trigger_hook.dart';
+import 'package:fic_shelf/hooks/supabase_hooks.dart';
+import 'package:fic_shelf/hooks/theme_mode_hook.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -33,7 +33,7 @@ class SettingsScreen extends HookWidget {
         );
 
         final String fileName =
-            'fic_tracker_export_${DateTime.now().toIso8601String().split('.').first}.json';
+            'fic_shelf_export_${DateTime.now().toIso8601String().split('.').first}.json';
 
         await FileSaver.instance.saveFile(
           name: fileName,
@@ -115,6 +115,23 @@ class SettingsScreen extends HookWidget {
       return false;
     }
 
+    Widget buildInfoRow(IconData icon, String title, String value) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20),
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: context.labelLarge?.copyWith(color: context.onSurface)),
+              Text(value, style: context.bodyMedium),
+            ],
+          ),
+        ],
+      ).paddingSymmetric(vertical: 8.0);
+    }
+
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -133,27 +150,9 @@ class SettingsScreen extends HookWidget {
               Card(
                 clipBehavior: .hardEdge,
                 elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                shape: RoundedRectangleBorder(borderRadius: .circular(12.0)),
                 child: Column(
                   children: [
-                    ListTile(
-                      leading: Icon(switch (brightness.value) {
-                        .light => Icons.wb_sunny,
-                        .dark => Icons.nightlight_round,
-                        .system => throw UnimplementedError(),
-                      }),
-                      title: Text('App Theme', style: context.bodyLarge),
-                      visualDensity: .compact,
-                      subtitle: Text('Light, Dark, or System Default', style: context.bodyMedium),
-                      onTap: () {
-                        brightness.value = switch (brightness.value) {
-                          .light => .dark,
-                          .dark => .light,
-                          .system => throw UnimplementedError(),
-                        };
-                      },
-                    ),
-                    const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.upload),
                       title: Text('Import Data', style: context.bodyLarge),
@@ -175,6 +174,24 @@ class SettingsScreen extends HookWidget {
                       ),
                       visualDensity: .compact,
                       onTap: () => exportData(),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: Icon(switch (brightness.value) {
+                        .light => Icons.wb_sunny,
+                        .dark => Icons.nightlight_round,
+                        .system => throw UnimplementedError(),
+                      }),
+                      title: Text('App Theme', style: context.bodyLarge),
+                      visualDensity: .compact,
+                      subtitle: Text('Light, Dark, or System Default', style: context.bodyMedium),
+                      onTap: () {
+                        brightness.value = switch (brightness.value) {
+                          .light => .dark,
+                          .dark => .light,
+                          .system => throw UnimplementedError(),
+                        };
+                      },
                     ),
                     const Divider(height: 1),
                     SwitchListTile(
@@ -200,10 +217,9 @@ class SettingsScreen extends HookWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildInfoRow(context, Icons.email, 'Email', user!.email ?? 'N/A'),
-                        _buildInfoRow(context, Icons.badge, 'User ID', user.id),
-                        _buildInfoRow(
-                          context,
+                        buildInfoRow(Icons.email, 'Email', user!.email ?? 'N/A'),
+                        buildInfoRow(Icons.badge, 'User ID', user.id),
+                        buildInfoRow(
                           Icons.calendar_today,
                           'Registered On',
                           DateFormat.yMMMd().format(DateTime.parse(user.createdAt)),
@@ -247,22 +263,5 @@ class SettingsScreen extends HookWidget {
         ],
       ),
     );
-  }
-
-  Widget _buildInfoRow(BuildContext context, IconData icon, String title, String value) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 20),
-        const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: context.labelLarge?.copyWith(color: context.onSurface)),
-            Text(value, style: context.bodyMedium),
-          ],
-        ),
-      ],
-    ).paddingSymmetric(vertical: 8.0);
   }
 }

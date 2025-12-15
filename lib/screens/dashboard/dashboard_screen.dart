@@ -1,12 +1,11 @@
 import 'package:awesome_extensions/awesome_extensions.dart';
-import 'package:fic_tracker/screens/dashboard/date_filter_sheet.dart';
-import 'package:fic_tracker/components/stats/authors_read_stat.dart';
-import 'package:fic_tracker/components/stats/fic_carousel_section.dart';
-import 'package:fic_tracker/components/stats/fics_read_stat.dart';
-import 'package:fic_tracker/components/stats/last_fic_finished_card.dart';
-import 'package:fic_tracker/components/stats/words_read_stat.dart';
-import 'package:fic_tracker/hooks/refresh_trigger_hook.dart';
-import 'package:fic_tracker/hooks/supabase_hooks.dart';
+import 'package:fic_shelf/screens/dashboard/date_filter_sheet.dart';
+import 'package:fic_shelf/components/stats/authors_read_stat.dart';
+import 'package:fic_shelf/components/stats/fic_carousel_section.dart';
+import 'package:fic_shelf/components/stats/fics_read_stat.dart';
+import 'package:fic_shelf/components/stats/words_read_stat.dart';
+import 'package:fic_shelf/hooks/refresh_trigger_hook.dart';
+import 'package:fic_shelf/hooks/supabase_hooks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
@@ -46,6 +45,52 @@ class DashboardScreen extends HookWidget {
 
       return query;
     }, [refreshTrigger.value]);
+
+    final previousPeriod = useMemoized(() {
+      if (startDate.value == null || endDate.value == null || selectedPreset.value == 'all') {
+        return null;
+      }
+
+      final duration = endDate.value!.difference(startDate.value!);
+      final previousEndDate = startDate.value!.subtract(const Duration(days: 1));
+      final previousStartDate = previousEndDate.subtract(duration);
+
+      String periodDescription;
+      switch (selectedPreset.value) {
+        case 'week':
+          periodDescription = 'previous 7 days';
+          break;
+        case 'month':
+          periodDescription = 'previous 30 days';
+          break;
+        case 'year':
+          periodDescription = 'previous year';
+          break;
+        default:
+          final days = duration.inDays + 1;
+          periodDescription = 'previous $days days';
+      }
+
+      return {
+        'startDate': previousStartDate,
+        'endDate': previousEndDate,
+        'description': periodDescription,
+      };
+    }, [startDate.value, endDate.value, selectedPreset.value]);
+
+    final applyPreviousPeriodFilters = useCallback((Query query) {
+      if (previousPeriod == null) {
+        return query;
+      }
+      query = query
+          .eq('user', user!.id)
+          .gte('added_at', (previousPeriod['startDate'] as DateTime).toIso8601String())
+          .lte(
+            'added_at',
+            (previousPeriod['endDate'] as DateTime).add(const Duration(days: 1)).toIso8601String(),
+          );
+      return query;
+    }, [previousPeriod]);
 
     final scrollController = useScrollController();
 
@@ -146,25 +191,28 @@ class DashboardScreen extends HookWidget {
                   : Column(
                       mainAxisSize: .min,
                       children: [
-                        WordsReadStat(
+                        FicsReadStat(
                           applyDashboardFilters: applyDashboardFilters,
+                          applyPreviousPeriodFilters: previousPeriod != null
+                              ? applyPreviousPeriodFilters
+                              : null,
+                          periodDescription: previousPeriod?['description'] as String?,
                           refreshTrigger: refreshTrigger.value,
                         ).paddingHorizontal(4),
-                        Row(
-                          mainAxisSize: MainAxisSize.max,
-                          children: [
-                            FicsReadStat(
-                              applyDashboardFilters: applyDashboardFilters,
-                              refreshTrigger: refreshTrigger.value,
-                            ).expanded(),
-                            AuthorsReadStat(
-                              applyDashboardFilters: applyDashboardFilters,
-                              refreshTrigger: refreshTrigger.value,
-                            ).expanded(),
-                          ],
+                        WordsReadStat(
+                          applyDashboardFilters: applyDashboardFilters,
+                          applyPreviousPeriodFilters: previousPeriod != null
+                              ? applyPreviousPeriodFilters
+                              : null,
+                          periodDescription: previousPeriod?['description'] as String?,
+                          refreshTrigger: refreshTrigger.value,
                         ).paddingHorizontal(4),
-                        const Divider().paddingLTRB(8, 12, 8, 8),
-                        LastFicFinishedCard(
+                        AuthorsReadStat(
+                          applyDashboardFilters: applyDashboardFilters,
+                          applyPreviousPeriodFilters: previousPeriod != null
+                              ? applyPreviousPeriodFilters
+                              : null,
+                          periodDescription: previousPeriod?['description'] as String?,
                           refreshTrigger: refreshTrigger.value,
                         ).paddingHorizontal(4),
                         FicCarouselSection(refreshTrigger: refreshTrigger.value),

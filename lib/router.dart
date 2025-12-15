@@ -1,10 +1,10 @@
-import 'package:fic_tracker/hooks/supabase_hooks.dart';
-import 'package:fic_tracker/models/fic.dart';
-import 'package:fic_tracker/screens/auth/login_screen.dart';
-import 'package:fic_tracker/screens/auth/register_screen.dart';
-import 'package:fic_tracker/screens/fic/edit_screen.dart';
-import 'package:fic_tracker/screens/fic/details_screen.dart';
-import 'package:fic_tracker/screens/main_layout.dart';
+import 'package:fic_shelf/hooks/supabase_hooks.dart';
+import 'package:fic_shelf/models/fic.dart';
+import 'package:fic_shelf/screens/auth/login_screen.dart';
+import 'package:fic_shelf/screens/auth/register_screen.dart';
+import 'package:fic_shelf/screens/fic/edit_screen.dart';
+import 'package:fic_shelf/screens/fic/details_screen.dart';
+import 'package:fic_shelf/screens/main_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

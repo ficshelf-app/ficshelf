@@ -1,4 +1,4 @@
-# Fic Tracker
+# FicShelf
 
 A Flutter application to track fanfictions.
 
