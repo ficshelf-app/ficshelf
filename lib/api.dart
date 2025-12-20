@@ -1,18 +1,21 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:dio_smart_retry/dio_smart_retry.dart';
 import 'package:ficshelf/models/meta.dart';
+import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart';
 
 class FicHub {
-  static Dio? dio;
+  static Dio? _dio;
 
-  static Future<Meta> fetchFicMetadata(Uri uri) async {
-    if (dio == null) {
-      dio = Dio();
+  static Dio getDio() {
+    if (_dio == null) {
+      _dio = Dio();
 
-      dio!.interceptors.add(
+      _dio!.interceptors.add(
         RetryInterceptor(
-          dio: dio!,
+          dio: _dio!,
           retries: 3,
           retryDelays: [
             const Duration(seconds: 1),
@@ -23,10 +26,14 @@ class FicHub {
       );
     }
 
-    var response = await dio!.get(
-      kIsWeb
-          ? "https://cors-anywhere.com/https://fichub.net/api/v0/epub"
-          : "https://fichub.net/api/v0/epub",
+    return _dio!;
+  }
+
+  static Future<Meta> fetchFicMetadata(Uri uri) async {
+    final dio = getDio();
+
+    var response = await dio.get(
+      kIsWeb ? "http://localhost:8080/api/v0/epub" : "https://fichub.net/api/v0/epub",
       queryParameters: {"q": uri.toString()},
       options: Options(
         followRedirects: true,
@@ -36,5 +43,39 @@ class FicHub {
     );
 
     return Meta.fromJson(response.data["meta"]);
+  }
+
+  static Future<String?> downloadFic(Uri uri) async {
+    final dio = getDio();
+
+    var metaResponse = await dio.get(
+      kIsWeb ? "http://localhost:8080/api/v0/epub" : "https://fichub.net/api/v0/epub",
+      queryParameters: {"q": uri.toString()},
+      options: Options(
+        followRedirects: true,
+        sendTimeout: const Duration(seconds: 6),
+        receiveTimeout: const Duration(seconds: 300),
+      ),
+    );
+
+    final epubResponse = await dio.get(
+      kIsWeb
+          ? "http://localhost:8080${metaResponse.data["epub_url"]}"
+          : "https://fichub.net${metaResponse.data["epub_url"]}",
+      options: Options(
+        followRedirects: true,
+        sendTimeout: const Duration(seconds: 6),
+        receiveTimeout: const Duration(seconds: 300),
+      ),
+    );
+
+    final fun = kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs;
+
+    return fun(
+      name: "${metaResponse.data["meta"]["title"]} - ${metaResponse.data["meta"]["author"]}",
+      bytes: utf8.encode(epubResponse.data),
+      fileExtension: 'epub',
+      mimeType: MimeType.epub,
+    );
   }
 }

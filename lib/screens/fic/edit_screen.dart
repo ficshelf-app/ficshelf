@@ -123,7 +123,7 @@ class FicEditScreen extends HookWidget {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error fetching fic: $e'),
+            content: const Text('Error fetching fic metadata'),
             action: SnackBarAction(label: 'Retry', onPressed: () => loadFieldsFromUrl(url)),
           ),
         );

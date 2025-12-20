@@ -137,6 +137,7 @@ class DashboardScreen extends HookWidget {
                             final result = await showModalBottomSheet<Map<String, dynamic>?>(
                               useSafeArea: true,
                               isDismissible: false,
+                              useRootNavigator: true,
                               context: context,
                               builder: (BuildContext dialogContext) {
                                 return DateFilterSheet(

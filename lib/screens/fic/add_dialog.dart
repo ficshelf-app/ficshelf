@@ -46,7 +46,7 @@ class FicAddDialog extends HookWidget {
         TextButton(
           onPressed: () {
             GoRouter.of(context).pop();
-            GoRouter.of(context).push('/add-fic');
+            GoRouter.of(context).push('/fics/add');
           },
           child: const Text('Enter Manually'),
         ),
@@ -55,7 +55,7 @@ class FicAddDialog extends HookWidget {
             final url = urlController.text;
             if (url.isNotEmpty) {
               GoRouter.of(context).pop();
-              GoRouter.of(context).push('/add-fic?url=$url');
+              GoRouter.of(context).push('/fics/add?url=$url');
             }
           },
           child: const Text('Add'), // Changed text

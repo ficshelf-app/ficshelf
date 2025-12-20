@@ -1,25 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ficshelf/screens/fic/add_dialog.dart';
-import 'package:ficshelf/screens/dashboard/dashboard_screen.dart';
-import 'package:ficshelf/screens/fic/list_screen.dart';
-import 'package:ficshelf/screens/settings_screen.dart';
+import 'package:go_router/go_router.dart';
 
 class MainLayout extends HookWidget {
-  const MainLayout({super.key});
+  final StatefulNavigationShell navigationShell;
+
+  const MainLayout({super.key, required this.navigationShell});
 
   @override
   Widget build(BuildContext context) {
-    final selectedIndex = useState(0);
-
-    final widgetOptions = [const DashboardScreen(), const FicListScreen(), const SettingsScreen()];
-
     void onItemTapped(int index) {
-      selectedIndex.value = index;
+      navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex);
     }
 
     return Scaffold(
-      body: IndexedStack(index: selectedIndex.value, children: widgetOptions),
+      body: navigationShell,
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           showDialog(
@@ -32,12 +28,12 @@ class MainLayout extends HookWidget {
         child: const Icon(Icons.add),
       ),
       bottomNavigationBar: BottomNavigationBar(
-        items: const <BottomNavigationBarItem>[
+        items: const [
           BottomNavigationBarItem(icon: Icon(Icons.dashboard), label: 'Dashboard'),
           BottomNavigationBarItem(icon: Icon(Icons.collections_bookmark), label: 'All Fics'),
           BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Settings'),
         ],
-        currentIndex: selectedIndex.value,
+        currentIndex: navigationShell.currentIndex,
         onTap: onItemTapped,
       ),
     );

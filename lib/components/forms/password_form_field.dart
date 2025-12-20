@@ -26,16 +26,15 @@ class PasswordFormField extends HookWidget {
         prefixIcon: const Icon(Icons.lock_outline),
         suffixIcon: IconButton(
           icon: Icon(
-            isPasswordVisible.value
-                ? Icons.visibility_off_outlined
-                : Icons.visibility_outlined,
+            isPasswordVisible.value ? Icons.visibility_off_outlined : Icons.visibility_outlined,
           ),
           onPressed: () {
             isPasswordVisible.value = !isPasswordVisible.value;
           },
         ),
       ),
-      validator: validator ??
+      validator:
+          validator ??
           (value) {
             if (value == null || value.length < 6) {
               return 'Password must be at least 6 characters';

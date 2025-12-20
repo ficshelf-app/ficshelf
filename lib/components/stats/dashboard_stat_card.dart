@@ -23,12 +23,14 @@ class DashboardStatCard extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final future = useFuture(useMemoized(() {
-      if (previousValueFuture != null) {
-        return Future.wait([valueFuture, previousValueFuture!]);
-      }
-      return Future.wait([valueFuture]);
-    }, [valueFuture, previousValueFuture]));
+    final future = useFuture(
+      useMemoized(() {
+        if (previousValueFuture != null) {
+          return Future.wait([valueFuture, previousValueFuture!]);
+        }
+        return Future.wait([valueFuture]);
+      }, [valueFuture, previousValueFuture]),
+    );
 
     if (future.isLoading && !future.hasData) {
       return LoadingCard(title: title, icon: icon);
@@ -42,8 +44,7 @@ class DashboardStatCard extends HookWidget {
       Widget? subtitleWidget;
       if (previousValue != null && periodDescription != null) {
         final difference = currentValue - previousValue;
-        final formattedDifference =
-            NumberFormat.decimalPattern().format(difference.abs());
+        final formattedDifference = NumberFormat.decimalPattern().format(difference.abs());
 
         if (difference != 0) {
           subtitleWidget = Row(
@@ -65,10 +66,7 @@ class DashboardStatCard extends HookWidget {
             ],
           );
         } else {
-          subtitleWidget = Text(
-            'No change from the $periodDescription',
-            style: context.bodySmall,
-          );
+          subtitleWidget = Text('No change from the $periodDescription', style: context.bodySmall);
         }
       }
 
@@ -98,10 +96,7 @@ class DashboardStatCard extends HookWidget {
                 ),
               ],
             ),
-            if (subtitleWidget != null) ...[
-              const SizedBox(height: 8),
-              subtitleWidget,
-            ],
+            if (subtitleWidget != null) ...[const SizedBox(height: 8), subtitleWidget],
           ],
         ).paddingAll(16.0),
       );

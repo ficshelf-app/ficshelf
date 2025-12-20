@@ -44,13 +44,13 @@ class SettingsScreen extends HookWidget {
 
         if (context.mounted) {
           if (path != null && path.isNotEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Data exported to $path')),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text('Data exported to $path')));
           } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Export cancelled.')),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('Export cancelled.')));
           }
         }
       } catch (e) {

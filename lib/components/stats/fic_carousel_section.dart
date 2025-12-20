@@ -1,10 +1,12 @@
 import 'package:awesome_extensions/awesome_extensions.dart';
 import 'package:ficshelf/components/display/custom_shimmer.dart';
 import 'package:ficshelf/components/fic/fic_cover_carousel.dart';
+import 'package:ficshelf/components/fic/fic_see_all_cover.dart';
 import 'package:ficshelf/hooks/supabase_hooks.dart';
 import 'package:ficshelf/models/fic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 
 class FicCarouselSection extends HookWidget {
   final int refreshTrigger;
@@ -74,7 +76,8 @@ class FicCarouselSection extends HookWidget {
     useEffect(() {
       if (readingFicsFuture.hasData && readingFicsFuture.data!.isNotEmpty) {
         carouselSelected.value = "reading";
-      } else if (recentlyFinishedFicsFuture.hasData && recentlyFinishedFicsFuture.data!.isNotEmpty) {
+      } else if (recentlyFinishedFicsFuture.hasData &&
+          recentlyFinishedFicsFuture.data!.isNotEmpty) {
         carouselSelected.value = "recentlyFinished";
       } else {
         carouselSelected.value = "latest";
@@ -82,6 +85,12 @@ class FicCarouselSection extends HookWidget {
 
       return null;
     }, [readingFicsFuture.hasData, recentlyFinishedFicsFuture.hasData, latestFicsFuture.hasData]);
+
+    final fics = switch (carouselSelected.value) {
+      "reading" => readingFics,
+      "recentlyFinished" => recentlyFinishedFics,
+      _ => latestFics,
+    };
 
     return Column(
       crossAxisAlignment: .start,
@@ -104,10 +113,10 @@ class FicCarouselSection extends HookWidget {
                           label: const Text("Recently Finished"),
                           visualDensity: .compact,
                           selected: carouselSelected.value == "recentlyFinished",
-                          onSelected: (value) =>
-                              carouselSelected.value = value ? "recentlyFinished" : carouselSelected.value,
+                          onSelected: (value) => carouselSelected.value = value
+                              ? "recentlyFinished"
+                              : carouselSelected.value,
                         ),
-
                       ChoiceChip(
                         label: const Text("Just Added"),
                         visualDensity: .compact,
@@ -122,11 +131,17 @@ class FicCarouselSection extends HookWidget {
         SizedBox(
           height: 208,
           child: FicCoverCarousel(
-            fics: switch (carouselSelected.value) {
-              "reading" => readingFics,
-              "recentlyFinished" => recentlyFinishedFics,
-              _ => latestFics,
-            },
+            fics: fics,
+            seeAll: FicSeeAllCover(
+              onTap: () {
+                final readStatus = switch (carouselSelected.value) {
+                  "reading" => "reading",
+                  "recentlyFinished" => "finished",
+                  _ => "all",
+                };
+                GoRouter.of(context).go('/fics?readStatus=$readStatus');
+              },
+            ),
           ),
         ),
       ],

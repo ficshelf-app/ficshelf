@@ -8,8 +8,9 @@ import 'package:go_router/go_router.dart';
 
 class FicCoverCarousel extends HookWidget {
   final List<Fic> fics;
+  final Widget? seeAll;
 
-  const FicCoverCarousel({super.key, required this.fics});
+  const FicCoverCarousel({super.key, required this.fics, this.seeAll});
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +32,7 @@ class FicCoverCarousel extends HookWidget {
               authorFontSize: 12,
             ).paddingLTRB(5, 4, 5, 8),
           ),
+        if (seeAll != null) seeAll!.paddingLTRB(5, 4, 5, 8),
         if (fics.isEmpty) const CustomShimmer(height: 200, width: 130).paddingLTRB(5, 4, 5, 8),
         const SizedBox(width: 3),
       ],

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:awesome_extensions/awesome_extensions_dart.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/api.dart';
 import 'package:ficshelf/components/display/custom_shimmer.dart';
 import 'package:ficshelf/components/fic/fic_cover_image.dart';
 import 'package:ficshelf/components/forms/date_form_field.dart';
@@ -39,8 +40,8 @@ class FicDetailsScreen extends HookWidget {
       appBar: AppBar(
         backgroundColor: context.surface,
         title: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: .center,
+          crossAxisAlignment: .start,
           children: isLoading
               ? []
               : [
@@ -55,10 +56,32 @@ class FicDetailsScreen extends HookWidget {
                 ? null
                 : () async {
                     await GoRouter.of(context).push(
-                      '/edit-fic',
+                      '/fics/edit',
                       extra: {'ficToEdit': ficSnapshot.data, 'ficIdToEdit': ficId},
                     );
                   },
+          ),
+          IconButton(
+            icon: const Icon(Icons.download_outlined),
+            onPressed: () async {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('Starting download...')));
+
+              final path = await FicHub.downloadFic(Uri.parse(ficSnapshot.data!.source!));
+
+              if (context.mounted) {
+                if (path != null && path.isNotEmpty) {
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text('Fic saved to $path')));
+                } else {
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(const SnackBar(content: Text('Download cancelled.')));
+                }
+              }
+            },
           ),
         ],
       ),
@@ -130,6 +153,7 @@ class FicDetailsScreen extends HookWidget {
                                 context: context,
                                 isScrollControlled: true,
                                 useSafeArea: true,
+                                useRootNavigator: true,
                                 builder: (context) => SingleChildScrollView(
                                   child: Column(
                                     mainAxisSize: .min,

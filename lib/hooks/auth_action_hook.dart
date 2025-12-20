@@ -7,11 +7,7 @@ class AuthActionHookResult {
   final ValueNotifier<String?> errorMessage;
   final Future<void> Function() run;
 
-  AuthActionHookResult({
-    required this.isLoading,
-    required this.errorMessage,
-    required this.run,
-  });
+  AuthActionHookResult({required this.isLoading, required this.errorMessage, required this.run});
 }
 
 AuthActionHookResult useAuthAction(
@@ -36,9 +32,5 @@ AuthActionHookResult useAuthAction(
     }
   }, [authFunction, onSuccess]);
 
-  return AuthActionHookResult(
-    isLoading: isLoading,
-    errorMessage: errorMessage,
-    run: run,
-  );
+  return AuthActionHookResult(isLoading: isLoading, errorMessage: errorMessage, run: run);
 }

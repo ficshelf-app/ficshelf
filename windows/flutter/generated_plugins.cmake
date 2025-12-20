@@ -4,10 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   app_links
-  cloud_firestore
   file_saver
-  firebase_auth
-  firebase_core
   local_auth_windows
   system_theme
   url_launcher_windows

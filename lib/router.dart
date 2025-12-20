@@ -2,9 +2,12 @@ import 'package:ficshelf/hooks/supabase_hooks.dart';
 import 'package:ficshelf/models/fic.dart';
 import 'package:ficshelf/screens/auth/login_screen.dart';
 import 'package:ficshelf/screens/auth/register_screen.dart';
+import 'package:ficshelf/screens/dashboard/dashboard_screen.dart';
 import 'package:ficshelf/screens/fic/edit_screen.dart';
 import 'package:ficshelf/screens/fic/details_screen.dart';
+import 'package:ficshelf/screens/fic/list_screen.dart';
 import 'package:ficshelf/screens/main_layout.dart';
+import 'package:ficshelf/screens/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -27,7 +30,26 @@ final router = GoRouter(
     return null;
   },
   routes: [
-    GoRoute(path: '/', builder: (context, state) => const MainLayout()),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) => MainLayout(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(
+          routes: [GoRoute(path: '/', builder: (context, state) => const DashboardScreen())],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/fics',
+              builder: (context, state) =>
+                  FicListScreen(readStatus: state.uri.queryParameters['readStatus']),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen())],
+        ),
+      ],
+    ),
     GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
     GoRoute(path: '/register', builder: (context, state) => const RegisterScreen()),
     GoRoute(
@@ -38,11 +60,11 @@ final router = GoRouter(
       },
     ),
     GoRoute(
-      path: '/add-fic',
+      path: '/fics/add',
       builder: (context, state) => FicEditScreen(url: state.uri.queryParameters['url']),
     ),
     GoRoute(
-      path: '/edit-fic',
+      path: '/fics/edit',
       builder: (context, state) {
         final args = state.extra as Map<String, dynamic>;
         final ficToEdit = args['ficToEdit'] as Fic;
