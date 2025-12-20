@@ -1,8 +1,8 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:fic_shelf/hooks/biometric_setting_hook.dart';
-import 'package:fic_shelf/hooks/refresh_trigger_hook.dart';
-import 'package:fic_shelf/hooks/supabase_hooks.dart';
-import 'package:fic_shelf/hooks/theme_mode_hook.dart';
+import 'package:ficshelf/hooks/biometric_setting_hook.dart';
+import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
+import 'package:ficshelf/hooks/supabase_hooks.dart';
+import 'package:ficshelf/hooks/theme_mode_hook.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -33,18 +33,25 @@ class SettingsScreen extends HookWidget {
         );
 
         final String fileName =
-            'fic_shelf_export_${DateTime.now().toIso8601String().split('.').first}.json';
+            'ficshelf_export_${DateTime.now().toIso8601String().split('.').first}';
 
-        await FileSaver.instance.saveFile(
+        final String? path = await FileSaver.instance.saveAs(
           name: fileName,
           bytes: utf8.encode(jsonString),
+          fileExtension: 'json',
           mimeType: MimeType.json,
         );
 
         if (context.mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Data exported to $fileName')));
+          if (path != null && path.isNotEmpty) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Data exported to $path')),
+            );
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Export cancelled.')),
+            );
+          }
         }
       } catch (e) {
         if (context.mounted) {

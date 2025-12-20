@@ -1,6 +1,6 @@
 {
-    "name": "fic_tracker",
-    "short_name": "fic_tracker",
+    "name": "FicShelf",
+    "short_name": "ficshelf",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#b57dea",

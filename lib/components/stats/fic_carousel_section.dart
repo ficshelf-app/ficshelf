@@ -1,8 +1,8 @@
 import 'package:awesome_extensions/awesome_extensions.dart';
-import 'package:fic_shelf/components/display/custom_shimmer.dart';
-import 'package:fic_shelf/components/fic/fic_cover_carousel.dart';
-import 'package:fic_shelf/hooks/supabase_hooks.dart';
-import 'package:fic_shelf/models/fic.dart';
+import 'package:ficshelf/components/display/custom_shimmer.dart';
+import 'package:ficshelf/components/fic/fic_cover_carousel.dart';
+import 'package:ficshelf/hooks/supabase_hooks.dart';
+import 'package:ficshelf/models/fic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 

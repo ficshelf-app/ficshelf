@@ -1,7 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_dart.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:fic_shelf/components/fic/fic_cover_image.dart';
-import 'package:fic_shelf/models/fic.dart';
+import 'package:ficshelf/components/fic/fic_cover_image.dart';
+import 'package:ficshelf/models/fic.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';

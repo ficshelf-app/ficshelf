@@ -1,4 +1,4 @@
-name: fic_shelf
+name: ficshelf
 description: "A Flutter application to track fanfictions."
 publish_to: 'none'
 version: 0.1.1
