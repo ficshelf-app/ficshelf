@@ -5,6 +5,7 @@ import 'package:dio_smart_retry/dio_smart_retry.dart';
 import 'package:ficshelf/models/meta.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart';
+import 'package:legalize/legalize.dart';
 
 class FicHub {
   static Dio? _dio;
@@ -72,7 +73,9 @@ class FicHub {
     final fun = kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs;
 
     return fun(
-      name: "${metaResponse.data["meta"]["title"]} - ${metaResponse.data["meta"]["author"]}",
+      name: legalizeFilename(
+        "${metaResponse.data["meta"]["title"]} - ${metaResponse.data["meta"]["author"]}",
+      ),
       bytes: utf8.encode(epubResponse.data),
       fileExtension: 'epub',
       mimeType: MimeType.epub,

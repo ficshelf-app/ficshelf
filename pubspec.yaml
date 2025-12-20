@@ -29,6 +29,7 @@ dependencies:
   flutter_native_splash: ^2.4.7
   share_handler: ^0.0.25
   flutter_dotenv: ^6.0.0
+  legalize: ^1.2.2
 
 dev_dependencies:
   flutter_test:

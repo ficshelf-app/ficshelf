@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:intl/intl.dart';
+import 'package:legalize/legalize.dart';
 
 class SettingsScreen extends HookWidget {
   const SettingsScreen({super.key});
@@ -32,8 +33,9 @@ class SettingsScreen extends HookWidget {
           await client.from('fics').select().eq('user', user!.id).order('id'),
         );
 
-        final String fileName =
-            'ficshelf_export_${DateTime.now().toIso8601String().split('.').first}';
+        final String fileName = legalizeFilename(
+          'ficshelf_export_${DateTime.now().toIso8601String().split('.').first}',
+        );
 
         final String? path = await FileSaver.instance.saveAs(
           name: fileName,
