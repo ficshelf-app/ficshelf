@@ -115,6 +115,7 @@ class FicDetailsScreen extends HookWidget {
                       "reading": "Reading",
                       "finished": "Finished",
                     },
+                    hiddenOptions: const {"abandoned": "Abandoned"},
                     onChanged: (newStatus) async {
                       await client
                           .from('fics')
@@ -204,17 +205,17 @@ class FicDetailsScreen extends HookWidget {
                         ],
                       ),
                     ),
-                  const SizedBox(height: 12.0),
+                  const SizedBox(height: 16.0),
                   Column(
                     mainAxisSize: .min,
                     crossAxisAlignment: .center,
                     children: [
                       Text(
-                        "Rating",
+                        "Review",
                         style: context.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ).paddingSymmetric(horizontal: 4),
                       StarRatingInput(
-                        value: ficSnapshot.data!.rating ?? 0,
+                        value: ficSnapshot.data?.rating ?? 0,
                         onChanged: (v) async {
                           await client
                               .from('fics')
@@ -225,18 +226,14 @@ class FicDetailsScreen extends HookWidget {
                       ).paddingSymmetric(horizontal: 4),
                       const SizedBox(height: 12.0),
                       Text(
-                        "My Review",
-                        style: context.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                      ).paddingSymmetric(horizontal: 4),
-                      Text(
-                        ficSnapshot.data!.review?.isNotEmpty == true
+                        ficSnapshot.data?.review?.isNotEmpty == true
                             ? ficSnapshot.data!.review!
                             : "No review yet.",
                         style: context.bodyMedium?.copyWith(
-                          fontStyle: ficSnapshot.data!.review?.isNotEmpty == true
+                          fontStyle: ficSnapshot.data?.review?.isNotEmpty == true
                               ? null
                               : FontStyle.italic,
-                          color: ficSnapshot.data!.review?.isNotEmpty == true
+                          color: ficSnapshot.data?.review?.isNotEmpty == true
                               ? null
                               : context.onSurface.withAlpha(128),
                         ),

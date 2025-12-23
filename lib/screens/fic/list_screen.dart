@@ -12,19 +12,6 @@ import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
 
-enum FicSortOption {
-  recentlyAdded,
-  leastRecentlyAdded,
-  recentlyFinished,
-  titleAz,
-  titleZa,
-  authorAz,
-  authorZa,
-  mostWords,
-  fewestWords,
-  highestRating,
-}
-
 class FicListScreen extends HookWidget {
   final String? readStatus;
 
@@ -41,7 +28,8 @@ class FicListScreen extends HookWidget {
       return timer.cancel;
     }, [searchQuery.value]);
     final readStatusFilter = useState(readStatus ?? 'all');
-    final sortOption = useState(FicSortOption.recentlyAdded);
+    final sortField = useState('added_at');
+    final sortAscending = useState(false);
     final startDate = useState<DateTime?>(null);
     final endDate = useState<DateTime?>(null);
     final minRating = useState(0);
@@ -54,8 +42,18 @@ class FicListScreen extends HookWidget {
           readStatusFilter.value == 'all' &&
           startDate.value == null &&
           endDate.value == null &&
-          minRating.value == 0,
-      [searchQuery.value, readStatusFilter.value, startDate.value, endDate.value, minRating.value],
+          minRating.value == 0 &&
+          sortField.value == 'added_at' &&
+          !sortAscending.value,
+      [
+        searchQuery.value,
+        readStatusFilter.value,
+        startDate.value,
+        endDate.value,
+        minRating.value,
+        sortField.value,
+        sortAscending.value,
+      ],
     );
 
     final loadedFics = useState(<Fic>[]);
@@ -115,21 +113,8 @@ class FicListScreen extends HookWidget {
 
           var first = (startAfterDoc ?? -1) + 1;
 
-          final (String column, bool ascending) sortProps = switch (sortOption.value) {
-            FicSortOption.titleAz => ('title', true),
-            FicSortOption.titleZa => ('title', false),
-            FicSortOption.authorAz => ('author', true),
-            FicSortOption.authorZa => ('author', false),
-            FicSortOption.mostWords => ('words', false),
-            FicSortOption.fewestWords => ('words', true),
-            FicSortOption.leastRecentlyAdded => ('added_at', true),
-            FicSortOption.recentlyAdded => ('added_at', false),
-            FicSortOption.recentlyFinished => ('finished_at', false),
-            FicSortOption.highestRating => ('rating', false),
-          };
-
-          params['sort_field'] = sortProps.$1;
-          params['is_ascending'] = sortProps.$2;
+          params['sort_field'] = sortField.value;
+          params['is_ascending'] = sortAscending.value;
 
           List<dynamic> returnedFics = await client
               .rpc("fic_search", params: params)
@@ -153,7 +138,8 @@ class FicListScreen extends HookWidget {
         }
       },
       [
-        sortOption.value,
+        sortField.value,
+        sortAscending.value,
         debouncedSearchQuery.value,
         readStatusFilter.value,
         startDate.value,
@@ -171,6 +157,7 @@ class FicListScreen extends HookWidget {
       "unread": "Unread",
       "reading": "Reading",
       "finished": "Finished",
+      "abandoned": "Abandoned",
     };
 
     final openReadStatusFilter = useCallback(() {
@@ -221,105 +208,94 @@ class FicListScreen extends HookWidget {
         isScrollControlled: true,
         useRootNavigator: true,
         builder: (context) {
-          return Column(
-            mainAxisSize: .min,
-            children: [
-              Container(
-                width: 48,
-                height: 4,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(2),
-                  color: context.colorScheme.outline.withAlpha(128),
-                ),
-              ).toCenter().paddingOnly(bottom: 16),
-              RadioGroup<FicSortOption>(
-                groupValue: sortOption.value,
-                onChanged: (value) {
-                  if (value != null) {
-                    sortOption.value = value;
-                    Navigator.pop(context);
-                  }
-                },
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final option in FicSortOption.values)
-                      RadioListTile<FicSortOption>(
-                        title: switch (option) {
-                          FicSortOption.recentlyAdded => const Text('Recently Added'),
-                          FicSortOption.leastRecentlyAdded => const Text('Least Recently Added'),
-                          FicSortOption.recentlyFinished => const Text('Recently Finished'),
-                          FicSortOption.titleAz => RichText(
-                            text: TextSpan(
-                              children: [
-                                TextSpan(text: 'Title A', style: context.bodyLarge),
-                                WidgetSpan(
-                                  child: Icon(
-                                    Icons.east_rounded,
-                                    size: context.bodyMedium!.fontSize,
-                                  ).paddingOnly(bottom: 2, left: 2, right: 2),
-                                ),
-                                TextSpan(text: 'Z', style: context.bodyLarge),
-                              ],
-                            ),
-                          ),
-                          FicSortOption.titleZa => RichText(
-                            text: TextSpan(
-                              children: [
-                                TextSpan(text: 'Title Z', style: context.bodyLarge),
-                                WidgetSpan(
-                                  child: Icon(
-                                    Icons.east_rounded,
-                                    size: context.bodyMedium!.fontSize,
-                                  ).paddingOnly(bottom: 2, left: 2, right: 2),
-                                ),
-                                TextSpan(text: 'A', style: context.bodyLarge),
-                              ],
-                            ),
-                          ),
-                          FicSortOption.authorAz => RichText(
-                            text: TextSpan(
-                              children: [
-                                TextSpan(text: 'Author A', style: context.bodyLarge),
-                                WidgetSpan(
-                                  child: Icon(
-                                    Icons.east_rounded,
-                                    size: context.bodyMedium!.fontSize,
-                                  ).paddingOnly(bottom: 2, left: 2, right: 2),
-                                ),
-                                TextSpan(text: 'Z', style: context.bodyLarge),
-                              ],
-                            ),
-                          ),
-                          FicSortOption.authorZa => RichText(
-                            text: TextSpan(
-                              children: [
-                                TextSpan(text: 'Author Z', style: context.bodyLarge),
-                                WidgetSpan(
-                                  child: Icon(
-                                    Icons.east_rounded,
-                                    size: context.bodyMedium!.fontSize,
-                                  ).paddingOnly(bottom: 2, left: 2, right: 2),
-                                ),
-                                TextSpan(text: 'A', style: context.bodyLarge),
-                              ],
-                            ),
-                          ),
-                          FicSortOption.mostWords => const Text('Most Words'),
-                          FicSortOption.fewestWords => const Text('Fewest Words'),
-                          FicSortOption.highestRating => const Text('Highest Rating'),
+          return HookBuilder(
+            builder: (context) {
+              final localField = useState(sortField.value);
+              final localAscending = useState(sortAscending.value);
+
+              final apply = () {
+                sortField.value = localField.value;
+                sortAscending.value = localAscending.value;
+                Navigator.pop(context);
+              };
+
+              const sortOptions = {
+                "added_at": "Date Added",
+                "finished_at": "Date Finished",
+                "title": "Title",
+                "author": "Author",
+                "words": "Word Count",
+                "rating": "Rating",
+              };
+
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(2),
+                      color: context.colorScheme.outline.withAlpha(128),
+                    ),
+                  ).toCenter().paddingSymmetric(vertical: 12),
+                  Text(
+                    "Sort By",
+                    style: context.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                  ).paddingSymmetric(horizontal: 16),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 4,
+                    runSpacing: -4,
+                    alignment: .center,
+                    children: sortOptions.entries.map((e) {
+                      return ChoiceChip(
+                        label: Text(e.value),
+                        selected: localField.value == e.key,
+                        onSelected: (selected) {
+                          if (selected) localField.value = e.key;
                         },
-                        value: option,
+                      );
+                    }).toList(),
+                  ).paddingSymmetric(horizontal: 16),
+                  const SizedBox(height: 12),
+                  Text(
+                    "Order",
+                    style: context.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                  ).paddingSymmetric(horizontal: 16),
+                  const SizedBox(height: 12),
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(
+                        value: true,
+                        label: Text("Ascending"),
+                        icon: Icon(Icons.arrow_upward),
                       ),
-                    const SizedBox(height: 32),
-                  ],
-                ),
-              ),
-            ],
-          ).paddingOnly(top: 16);
+                      ButtonSegment(
+                        value: false,
+                        label: Text("Descending"),
+                        icon: Icon(Icons.arrow_downward),
+                      ),
+                    ],
+                    selected: {localAscending.value},
+                    onSelectionChanged: (newSelection) {
+                      localAscending.value = newSelection.first;
+                    },
+                  ).paddingSymmetric(horizontal: 16),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: apply,
+                    child: const Text("Apply Sort"),
+                  ).paddingSymmetric(horizontal: 16, vertical: 8),
+                  const SizedBox(height: 16),
+                ],
+              );
+            },
+          );
         },
       );
-    }, [sortOption]);
+    }, [sortField, sortAscending]);
 
     final openDateFilter = useCallback(() async {
       final result = await showModalBottomSheet<Map<String, dynamic>>(
@@ -408,7 +384,8 @@ class FicListScreen extends HookWidget {
       searchQuery.value = '';
       debouncedSearchQuery.value = '';
       readStatusFilter.value = 'all';
-      sortOption.value = FicSortOption.recentlyAdded;
+      sortField.value = 'added_at';
+      sortAscending.value = false;
       startDate.value = null;
       endDate.value = null;
       minRating.value = 0;
@@ -424,7 +401,8 @@ class FicListScreen extends HookWidget {
         return null;
       },
       [
-        sortOption.value,
+        sortField.value,
+        sortAscending.value,
         debouncedSearchQuery.value,
         readStatusFilter.value,
         startDate.value,
@@ -497,7 +475,7 @@ class FicListScreen extends HookWidget {
                     TextField(
                       controller: searchController,
                       decoration: InputDecoration(
-                        hintText: 'Search by title or author...',
+                        hintText: 'Search',
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: searchQuery.value.isNotEmpty
                             ? IconButton(
@@ -513,36 +491,105 @@ class FicListScreen extends HookWidget {
                         filled: true,
                       ),
                       onChanged: (value) => searchQuery.value = value,
-                    ),
+                    ).paddingOnly(right: 4),
                     Row(
                       children: [
-                        ActionChip(
-                          avatar: const Icon(Icons.check_circle_outline, size: 16),
-                          label: Text(readStatusOptions[readStatusFilter.value] ?? 'Status'),
-                          onPressed: openReadStatusFilter,
+                        Expanded(
+                          child: HookBuilder(
+                            builder: (context) {
+                              final scrollController = useScrollController();
+                              final showLeftFade = useState(false);
+                              final showRightFade = useState(true);
+
+                              void onScroll() {
+                                if (!scrollController.hasClients) return;
+                                final position = scrollController.position;
+                                showLeftFade.value = position.pixels > 0;
+                                showRightFade.value =
+                                    position.pixels < position.maxScrollExtent;
+                              }
+
+                              useEffect(() {
+                                // Initial check after build
+                                WidgetsBinding.instance.addPostFrameCallback((_) => onScroll());
+                                scrollController.addListener(onScroll);
+                                return () => scrollController.removeListener(onScroll);
+                              }, [scrollController]);
+
+                              return ShaderMask(
+                                shaderCallback: (Rect bounds) {
+                                  return LinearGradient(
+                                    begin: Alignment.centerLeft,
+                                    end: Alignment.centerRight,
+                                    colors: [
+                                      showLeftFade.value
+                                          ? Colors.transparent
+                                          : Colors.white,
+                                      Colors.white,
+                                      Colors.white,
+                                      showRightFade.value
+                                          ? Colors.transparent
+                                          : Colors.white,
+                                    ],
+                                    stops: const [0.0, 0.1, 0.9, 1.0],
+                                  ).createShader(bounds);
+                                },
+                                blendMode: BlendMode.dstIn,
+                                child: SingleChildScrollView(
+                                  controller: scrollController,
+                                  scrollDirection: Axis.horizontal,
+                                  child: Row(
+                                    spacing: 4,
+                                    children: [
+                                      ActionChip(
+                                        avatar: const Icon(
+                                          Icons.check_circle_outline,
+                                          size: 16,
+                                        ),
+                                        label: Text(
+                                          readStatusOptions[readStatusFilter.value] ??
+                                              'Status',
+                                        ),
+                                        onPressed: openReadStatusFilter,
+                                      ),
+                                      ActionChip(
+                                        avatar: const Icon(
+                                          Icons.calendar_today_outlined,
+                                          size: 16,
+                                        ),
+                                        label: Text(dateFilterLabel),
+                                        onPressed: openDateFilter,
+                                      ),
+                                      ActionChip(
+                                        avatar: const Icon(
+                                          Icons.star_outline,
+                                          size: 16,
+                                        ),
+                                        label: Text(
+                                          minRating.value > 0
+                                              ? 'Rating: ${minRating.value / 2}+'
+                                              : 'Rating',
+                                        ),
+                                        onPressed: openRatingFilter,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
                         ),
-                        const SizedBox(width: 8),
-                        ActionChip(
-                          avatar: const Icon(Icons.calendar_today_outlined, size: 16),
-                          label: Text(dateFilterLabel),
-                          onPressed: openDateFilter,
-                        ),
-                        const SizedBox(width: 8),
-                        ActionChip(
-                          avatar: const Icon(Icons.star_outline, size: 16),
-                          label: Text(minRating.value > 0 ? '${minRating.value / 2}+' : 'Rating'),
-                          onPressed: openRatingFilter,
-                        ),
-                        const Spacer(),
+                        const SizedBox(width: 4),
                         ActionChip(
                           avatar: const Icon(Icons.sort, size: 16),
-                          label: const Text('Sort'),
+                          label: const SizedBox.shrink(),
+                          labelPadding: const EdgeInsets.symmetric(vertical: 2),
                           onPressed: openSortOptions,
                         ),
                       ],
                     ),
                   ],
-                ).paddingOnly(left: 8, right: 8, bottom: 4),
+                ).paddingOnly(left: 8, right: 4, bottom: 4),
               ),
             ),
             if (isLoadingMore.value && loadedFics.value.isEmpty)

@@ -332,6 +332,7 @@ class FicEditScreen extends HookWidget {
                         label: "Read Status",
                         selected: selectedReadState.value,
                         options: {"unread": "Unread", "reading": "Reading", "finished": "Finished"},
+                        hiddenOptions: const {"abandoned": "Abandoned"},
                         onChanged: (value) => selectedReadState.value = value!,
                       ),
                       if (selectedReadState.value == "finished")
