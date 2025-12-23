@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/fic/fic_list_item.dart';
+import 'package:ficshelf/components/forms/star_rating_input.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/supabase_hooks.dart';
 import 'package:ficshelf/models/fic.dart';
@@ -21,6 +22,7 @@ enum FicSortOption {
   authorZa,
   mostWords,
   fewestWords,
+  highestRating,
 }
 
 class FicListScreen extends HookWidget {
@@ -42,6 +44,7 @@ class FicListScreen extends HookWidget {
     final sortOption = useState(FicSortOption.recentlyAdded);
     final startDate = useState<DateTime?>(null);
     final endDate = useState<DateTime?>(null);
+    final minRating = useState(0);
     final preset = useState<String?>('all');
     final error = useState<String?>(null);
 
@@ -50,8 +53,9 @@ class FicListScreen extends HookWidget {
           searchQuery.value.isEmpty &&
           readStatusFilter.value == 'all' &&
           startDate.value == null &&
-          endDate.value == null,
-      [searchQuery.value, readStatusFilter.value, startDate.value, endDate.value],
+          endDate.value == null &&
+          minRating.value == 0,
+      [searchQuery.value, readStatusFilter.value, startDate.value, endDate.value, minRating.value],
     );
 
     final loadedFics = useState(<Fic>[]);
@@ -100,6 +104,10 @@ class FicListScreen extends HookWidget {
             params['end_date'] = endDate.value!.toUtc().toIso8601String();
           }
 
+          if (minRating.value > 0) {
+            params['min_rating'] = minRating.value;
+          }
+
           final searchQueryValue = debouncedSearchQuery.value;
           if (searchQueryValue.isNotEmpty) {
             params['search_term'] = searchQueryValue;
@@ -117,6 +125,7 @@ class FicListScreen extends HookWidget {
             FicSortOption.leastRecentlyAdded => ('added_at', true),
             FicSortOption.recentlyAdded => ('added_at', false),
             FicSortOption.recentlyFinished => ('finished_at', false),
+            FicSortOption.highestRating => ('rating', false),
           };
 
           params['sort_field'] = sortProps.$1;
@@ -149,6 +158,7 @@ class FicListScreen extends HookWidget {
         readStatusFilter.value,
         startDate.value,
         endDate.value,
+        minRating.value,
       ],
     );
 
@@ -161,6 +171,7 @@ class FicListScreen extends HookWidget {
       "unread": "Unread",
       "reading": "Reading",
       "finished": "Finished",
+      "abandoned": "Abandoned",
     };
 
     final openReadStatusFilter = useCallback(() {
@@ -297,6 +308,7 @@ class FicListScreen extends HookWidget {
                           ),
                           FicSortOption.mostWords => const Text('Most Words'),
                           FicSortOption.fewestWords => const Text('Fewest Words'),
+                          FicSortOption.highestRating => const Text('Highest Rating'),
                         },
                         value: option,
                       ),
@@ -330,6 +342,51 @@ class FicListScreen extends HookWidget {
       }
     }, [startDate.value, endDate.value, preset.value]);
 
+    final openRatingFilter = useCallback(() {
+      showModalBottomSheet(
+        context: context,
+        useSafeArea: true,
+        useRootNavigator: true,
+        builder: (context) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 48,
+                height: 4,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(2),
+                  color: context.colorScheme.outline.withAlpha(128),
+                ),
+              ).toCenter().paddingSymmetric(vertical: 12),
+              Text(
+                "Minimum Rating",
+                style: context.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              ).paddingOnly(bottom: 16),
+              StarRatingInput(
+                value: minRating.value,
+                size: 40,
+                onChanged: (v) {
+                  minRating.value = v;
+                  Navigator.pop(context);
+                },
+              ),
+              const SizedBox(height: 16),
+              if (minRating.value > 0)
+                TextButton(
+                  onPressed: () {
+                    minRating.value = 0;
+                    Navigator.pop(context);
+                  },
+                  child: const Text("Clear Filter"),
+                ),
+              const SizedBox(height: 32),
+            ],
+          );
+        },
+      );
+    }, [minRating]);
+
     final String dateFilterLabel = useMemoized(() {
       if (preset.value == 'all' || preset.value == null) return 'All Time';
       if (preset.value == 'month') return 'This Month';
@@ -355,6 +412,7 @@ class FicListScreen extends HookWidget {
       sortOption.value = FicSortOption.recentlyAdded;
       startDate.value = null;
       endDate.value = null;
+      minRating.value = 0;
       preset.value = 'all';
       error.value = null;
       searchController.clear();
@@ -372,6 +430,7 @@ class FicListScreen extends HookWidget {
         readStatusFilter.value,
         startDate.value,
         endDate.value,
+        minRating.value,
         refreshTrigger.value,
         error.value,
       ],
@@ -468,6 +527,12 @@ class FicListScreen extends HookWidget {
                           avatar: const Icon(Icons.calendar_today_outlined, size: 16),
                           label: Text(dateFilterLabel),
                           onPressed: openDateFilter,
+                        ),
+                        const SizedBox(width: 8),
+                        ActionChip(
+                          avatar: const Icon(Icons.star_outline, size: 16),
+                          label: Text(minRating.value > 0 ? '${minRating.value / 2}+' : 'Rating'),
+                          onPressed: openRatingFilter,
                         ),
                         const Spacer(),
                         ActionChip(

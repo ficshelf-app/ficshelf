@@ -2,6 +2,7 @@ import 'package:ficshelf/hooks/theme_mode_hook.dart';
 import 'package:ficshelf/router.dart';
 import 'package:ficshelf/screens/auth/biometric_gate.dart';
 import 'package:ficshelf/themes.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -30,30 +31,27 @@ class FicShelfApp extends HookWidget {
     final themeMode = useThemeMode();
 
     useEffect(() {
-      try {
-        final sub = ShareHandlerPlatform.instance.sharedMediaStream.listen((SharedMedia media) {
-          final url = media.content;
+      if (kIsWeb) return null;
+
+      final sub = ShareHandlerPlatform.instance.sharedMediaStream.listen((SharedMedia media) {
+        final url = media.content;
+        if (url != null) {
+          router.go("/");
+          router.push('/fics/add?url=$url');
+        }
+      });
+
+      ShareHandlerPlatform.instance.getInitialSharedMedia().then((initialMedia) {
+        if (initialMedia != null) {
+          final url = initialMedia.content;
           if (url != null) {
             router.go("/");
             router.push('/fics/add?url=$url');
           }
-        });
+        }
+      });
 
-        ShareHandlerPlatform.instance.getInitialSharedMedia().then((initialMedia) {
-          if (initialMedia != null) {
-            final url = initialMedia.content;
-            if (url != null) {
-              router.go("/");
-              router.push('/fics/add?url=$url');
-            }
-          }
-        });
-        return sub.cancel;
-      } catch (e) {
-        debugPrint("Sharing not supported by platform");
-      }
-
-      return null;
+      return sub.cancel;
     }, const []);
 
     return BiometricGate(

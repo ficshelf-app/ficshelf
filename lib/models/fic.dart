@@ -9,6 +9,8 @@ class Fic {
   final int? chapters;
   final String status;
   final String readStatus;
+  final int? rating;
+  final String? review;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime addedAt;
@@ -26,6 +28,8 @@ class Fic {
     required this.chapters,
     required this.status,
     required this.readStatus,
+    required this.rating,
+    required this.review,
     required this.createdAt,
     required this.updatedAt,
     required this.addedAt,
@@ -47,6 +51,8 @@ class Fic {
     chapters: json["chapters"],
     status: json["status"],
     readStatus: json["read_status"],
+    rating: json["rating"],
+    review: json["review"],
     createdAt: parseDateOrTimestamp(json["created_at"]),
     updatedAt: parseDateOrTimestamp(json["updated_at"]),
     addedAt: parseDateOrTimestamp(json["added_at"])!,
@@ -65,6 +71,8 @@ class Fic {
     "chapters": chapters,
     "status": status,
     "read_status": readStatus,
+    "rating": rating,
+    "review": review,
     "created_at": createdAt?.toIso8601String(),
     "updated_at": updatedAt?.toIso8601String(),
     "added_at": addedAt.toIso8601String(),

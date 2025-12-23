@@ -3,6 +3,7 @@ import 'package:ficshelf/api.dart';
 import 'package:ficshelf/components/forms/clearable_text_form_field.dart';
 import 'package:ficshelf/components/forms/date_form_field.dart';
 import 'package:ficshelf/components/forms/single_select_button.dart';
+import 'package:ficshelf/components/forms/star_rating_input.dart';
 import 'package:ficshelf/components/forms/tag_list_form_field.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/supabase_hooks.dart';
@@ -31,12 +32,14 @@ class FicEditScreen extends HookWidget {
     final descriptionController = useTextEditingController();
     final updatedController = useTextEditingController();
     final wordsController = useTextEditingController();
+    final reviewController = useTextEditingController();
 
     final createdDate = useState<DateTime?>(null);
     final updatedDate = useState<DateTime?>(null);
     final finishedDate = useState<DateTime?>(DateTime.now());
     final status = useState('complete');
     final selectedReadState = useState("unread");
+    final rating = useState<int>(0);
     final tags = useState<List<String>>(const []);
 
     final isLoading = useState(false);
@@ -61,6 +64,8 @@ class FicEditScreen extends HookWidget {
             'chapters': int.tryParse(chaptersController.text),
             'status': status.value,
             'read_status': selectedReadState.value,
+            'rating': rating.value > 0 ? rating.value : null,
+            'review': nullIfEmpty(reviewController.text),
             'created_at': createdDate.value?.toIso8601String(),
             'updated_at': updatedDate.value?.toIso8601String(),
             'finished_at': selectedReadState.value == "finished" && finishedDate.value != null
@@ -154,6 +159,8 @@ class FicEditScreen extends HookWidget {
         wordsController.text = ficToEdit!.words.toString();
         selectedReadState.value = ficToEdit!.readStatus;
         finishedDate.value = ficToEdit!.finishedAt ?? DateTime.now();
+        rating.value = ficToEdit!.rating ?? 0;
+        reviewController.text = ficToEdit!.review ?? "";
       } else if (url != null) {
         loadFieldsFromUrl(url!);
       }
@@ -324,7 +331,7 @@ class FicEditScreen extends HookWidget {
                       SingleSelectButton(
                         label: "Read Status",
                         selected: selectedReadState.value,
-                        options: {"unread": "Unread", "reading": "Reading", "finished": "Finished"},
+                        options: {"unread": "Unread", "reading": "Reading", "finished": "Finished", "abandoned": "Abandoned"},
                         onChanged: (value) => selectedReadState.value = value!,
                       ),
                       if (selectedReadState.value == "finished")
@@ -332,6 +339,20 @@ class FicEditScreen extends HookWidget {
                           initialDate: finishedDate.value,
                           onDateSelected: (updated) => finishedDate.value = updated,
                         ),
+
+                      const SizedBox(height: 8),
+                      Text("Rating", style: context.titleMedium),
+                      StarRatingInput(
+                        value: rating.value,
+                        onChanged: (v) => rating.value = v,
+                        size: 40,
+                      ).toCenter(),
+                      ClearableTextFormField(
+                        controller: reviewController,
+                        labelText: 'Review',
+                        helperText: 'Your thoughts on this fic',
+                        maxLines: 5,
+                      ),
                     ],
                   ),
                 ),

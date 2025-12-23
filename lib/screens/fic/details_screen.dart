@@ -7,6 +7,7 @@ import 'package:ficshelf/components/display/custom_shimmer.dart';
 import 'package:ficshelf/components/fic/fic_cover_image.dart';
 import 'package:ficshelf/components/forms/date_form_field.dart';
 import 'package:ficshelf/components/forms/single_select_button.dart';
+import 'package:ficshelf/components/forms/star_rating_input.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/supabase_hooks.dart';
 import 'package:ficshelf/models/fic.dart';
@@ -113,6 +114,7 @@ class FicDetailsScreen extends HookWidget {
                       "unread": "Unread",
                       "reading": "Reading",
                       "finished": "Finished",
+                      "abandoned": "Abandoned",
                     },
                     onChanged: (newStatus) async {
                       await client
@@ -203,6 +205,45 @@ class FicDetailsScreen extends HookWidget {
                         ],
                       ),
                     ),
+                  const SizedBox(height: 12.0),
+                  Column(
+                    mainAxisSize: .min,
+                    crossAxisAlignment: .center,
+                    children: [
+                      Text(
+                        "Rating",
+                        style: context.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                      ).paddingSymmetric(horizontal: 4),
+                      StarRatingInput(
+                        value: ficSnapshot.data!.rating ?? 0,
+                        onChanged: (v) async {
+                          await client
+                              .from('fics')
+                              .update({'rating': v == 0 ? null : v})
+                              .eq('id', ficId);
+                          refreshTrigger.value++;
+                        },
+                      ).paddingSymmetric(horizontal: 4),
+                      const SizedBox(height: 12.0),
+                      Text(
+                        "My Review",
+                        style: context.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                      ).paddingSymmetric(horizontal: 4),
+                      Text(
+                        ficSnapshot.data!.review?.isNotEmpty == true
+                            ? ficSnapshot.data!.review!
+                            : "No review yet.",
+                        style: context.bodyMedium?.copyWith(
+                          fontStyle: ficSnapshot.data!.review?.isNotEmpty == true
+                              ? null
+                              : FontStyle.italic,
+                          color: ficSnapshot.data!.review?.isNotEmpty == true
+                              ? null
+                              : context.onSurface.withAlpha(128),
+                        ),
+                      ).paddingSymmetric(horizontal: 4),
+                    ],
+                  ),
                 ],
               ).paddingAll(16.0),
             ),
