@@ -92,6 +92,45 @@ class DashboardScreen extends HookWidget {
       return query;
     }, [previousPeriod]);
 
+    final String dateFilterLabel = useMemoized(() {
+      if (selectedPreset.value == 'all') return 'All Time';
+      if (selectedPreset.value == 'month') return 'This Month';
+      if (selectedPreset.value == 'year') return 'This Year';
+      if (selectedPreset.value == 'lastMonth') return 'Last Month';
+      if (selectedPreset.value == 'lastYear') return 'Last Year';
+      if (selectedPreset.value == 'custom' && startDate.value != null && endDate.value != null) {
+        return '${DateFormat("MM/dd/yy").format(startDate.value!)} - ${DateFormat("MM/dd/yy").format(endDate.value!)}';
+      }
+      if (startDate.value != null && endDate.value != null) {
+        return '${DateFormat("MM/dd/yy").format(startDate.value!)} - ${DateFormat("MM/dd/yy").format(endDate.value!)}';
+      }
+      return 'Date Filter';
+    }, [startDate.value, endDate.value, selectedPreset.value]);
+
+    final openDateFilter = useCallback(() async {
+      final result = await showModalBottomSheet<Map<String, dynamic>?>(
+        useSafeArea: true,
+        useRootNavigator: true,
+        context: context,
+        isScrollControlled: true,
+        builder: (BuildContext dialogContext) {
+          return DateFilterSheet(
+            initialStartDate: startDate.value,
+            initialEndDate: endDate.value,
+            initialPreset: selectedPreset.value,
+          );
+        },
+      );
+
+      if (result != null) {
+        startDate.value = result['startDate'] as DateTime?;
+        endDate.value = result['endDate'] as DateTime?;
+        selectedPreset.value = (result['preset'] ?? "all") as String;
+
+        refreshTrigger.value++;
+      }
+    }, [startDate.value, endDate.value, selectedPreset.value, refreshTrigger]);
+
     final scrollController = useScrollController();
 
     final allFicsCountFuture = useFuture(
@@ -123,43 +162,13 @@ class DashboardScreen extends HookWidget {
                   height: kToolbarHeight,
                   child: Row(
                     children: [
-                      const Text('Showing stats for: ').bold(),
-                      Text(
-                        startDate.value == null && endDate.value == null
-                            ? 'All Time'
-                            : '${DateFormat("MM/dd/yyyy").format(startDate.value!)} - ${DateFormat("MM/dd/yyyy").format(endDate.value!)}',
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        icon: const Icon(Icons.filter_list),
-                        onPressed: () async {
-                          {
-                            final result = await showModalBottomSheet<Map<String, dynamic>?>(
-                              useSafeArea: true,
-                              isDismissible: false,
-                              useRootNavigator: true,
-                              context: context,
-                              builder: (BuildContext dialogContext) {
-                                return DateFilterSheet(
-                                  initialStartDate: startDate.value,
-                                  initialEndDate: endDate.value,
-                                  initialPreset: selectedPreset.value,
-                                );
-                              },
-                            );
-
-                            if (result != null) {
-                              startDate.value = result['startDate'] as DateTime?;
-                              endDate.value = result['endDate'] as DateTime?;
-                              selectedPreset.value = (result['preset'] ?? "all") as String;
-
-                              refreshTrigger.value++;
-                            }
-                          }
-                        },
+                      ActionChip(
+                        avatar: const Icon(Icons.calendar_today_outlined, size: 16),
+                        label: Text(dateFilterLabel),
+                        onPressed: openDateFilter,
                       ),
                     ],
-                  ).paddingStart(8),
+                  ).paddingSymmetric(horizontal: 8),
                 ),
               ),
             ),
