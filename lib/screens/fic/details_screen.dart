@@ -114,7 +114,6 @@ class FicDetailsScreen extends HookWidget {
                       "unread": "Unread",
                       "reading": "Reading",
                       "finished": "Finished",
-                      "abandoned": "Abandoned",
                     },
                     onChanged: (newStatus) async {
                       await client

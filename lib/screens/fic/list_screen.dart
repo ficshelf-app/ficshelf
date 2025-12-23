@@ -171,7 +171,6 @@ class FicListScreen extends HookWidget {
       "unread": "Unread",
       "reading": "Reading",
       "finished": "Finished",
-      "abandoned": "Abandoned",
     };
 
     final openReadStatusFilter = useCallback(() {

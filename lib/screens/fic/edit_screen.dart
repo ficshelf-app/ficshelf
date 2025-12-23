@@ -331,7 +331,7 @@ class FicEditScreen extends HookWidget {
                       SingleSelectButton(
                         label: "Read Status",
                         selected: selectedReadState.value,
-                        options: {"unread": "Unread", "reading": "Reading", "finished": "Finished", "abandoned": "Abandoned"},
+                        options: {"unread": "Unread", "reading": "Reading", "finished": "Finished"},
                         onChanged: (value) => selectedReadState.value = value!,
                       ),
                       if (selectedReadState.value == "finished")
