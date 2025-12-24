@@ -64,6 +64,7 @@ class FicHub {
           ? "http://localhost:8080${metaResponse.data["epub_url"]}"
           : "https://fichub.net${metaResponse.data["epub_url"]}",
       options: Options(
+        responseType: ResponseType.bytes,
         followRedirects: true,
         sendTimeout: const Duration(seconds: 6),
         receiveTimeout: const Duration(seconds: 300),
@@ -76,7 +77,7 @@ class FicHub {
       name: legalizeFilename(
         "${metaResponse.data["meta"]["title"]} - ${metaResponse.data["meta"]["author"]}",
       ),
-      bytes: utf8.encode(epubResponse.data),
+      bytes: epubResponse.data,
       fileExtension: 'epub',
       mimeType: MimeType.epub,
     );
