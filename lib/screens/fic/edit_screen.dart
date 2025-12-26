@@ -2,6 +2,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/api.dart';
 import 'package:ficshelf/components/forms/clearable_text_form_field.dart';
 import 'package:ficshelf/components/forms/date_form_field.dart';
+import 'package:ficshelf/components/forms/read_chapter_input.dart';
 import 'package:ficshelf/components/forms/single_select_button.dart';
 import 'package:ficshelf/components/forms/star_rating_input.dart';
 import 'package:ficshelf/components/forms/tag_list_form_field.dart';
@@ -41,6 +42,7 @@ class FicEditScreen extends HookWidget {
     final selectedReadState = useState("unread");
     final rating = useState<int>(0);
     final tags = useState<List<String>>(const []);
+    final readChapter = useState<int>(0);
 
     final isLoading = useState(false);
 
@@ -71,6 +73,7 @@ class FicEditScreen extends HookWidget {
             'finished_at': selectedReadState.value == "finished" && finishedDate.value != null
                 ? finishedDate.value!.toIso8601String()
                 : null,
+            'read_chapter': selectedReadState.value == "reading" ? readChapter.value : null,
             'tags': tags.value,
           };
 
@@ -161,6 +164,7 @@ class FicEditScreen extends HookWidget {
         finishedDate.value = ficToEdit!.finishedAt ?? DateTime.now();
         rating.value = ficToEdit!.rating ?? 0;
         reviewController.text = ficToEdit!.review ?? "";
+        readChapter.value = ficToEdit!.readChapter ?? 0;
       } else if (url != null) {
         loadFieldsFromUrl(url!);
       }
@@ -335,6 +339,11 @@ class FicEditScreen extends HookWidget {
                         hiddenOptions: const {"abandoned": "Abandoned"},
                         onChanged: (value) => selectedReadState.value = value!,
                       ),
+                      if (selectedReadState.value == "reading" || selectedReadState.value == "abandoned")
+                        ReadChapterInput(
+                          value: readChapter.value,
+                          onChanged: (value) => readChapter.value = value,
+                        ),
                       if (selectedReadState.value == "finished")
                         DateFormField(
                           initialDate: finishedDate.value,
