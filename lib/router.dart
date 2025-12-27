@@ -41,7 +41,7 @@ final router = GoRouter(
             GoRoute(
               path: '/fics',
               builder: (context, state) =>
-                  FicListScreen(readStatus: state.uri.queryParameters['readStatus']),
+                  FicListScreen(initialReadStatus: state.uri.queryParameters['readStatus']),
             ),
           ],
         ),

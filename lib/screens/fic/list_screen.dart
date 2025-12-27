@@ -1,10 +1,13 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/filter_sheets/date_filter_sheet.dart';
+import 'package:ficshelf/components/filter_sheets/rating_filter_sheet.dart';
+import 'package:ficshelf/components/filter_sheets/sort_filter_sheet.dart';
+import 'package:ficshelf/components/filter_sheets/status_filter_sheet.dart';
 import 'package:ficshelf/components/fic/fic_list_item.dart';
-import 'package:ficshelf/components/forms/star_rating_input.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/supabase_hooks.dart';
 import 'package:ficshelf/models/fic.dart';
-import 'package:ficshelf/screens/dashboard/date_filter_sheet.dart';
+import 'package:ficshelf/models/fic_list_filters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -12,40 +15,18 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 class FicListScreen extends HookWidget {
-  final String? readStatus;
+  final String? initialReadStatus;
 
-  const FicListScreen({super.key, this.readStatus});
+  const FicListScreen({super.key, this.initialReadStatus});
 
   @override
   Widget build(BuildContext context) {
-    final searchQuery = useState('');
-    final readStatusFilter = useState(readStatus ?? 'all');
-    final sortField = useState('added_at');
-    final sortAscending = useState(false);
-    final startDate = useState<DateTime?>(null);
-    final endDate = useState<DateTime?>(null);
-    final minRating = useState(0);
-    final preset = useState<String?>('all');
+    final filters = useState(FicListFilters(readStatus: initialReadStatus ?? 'all'));
     final error = useState<String?>(null);
 
     final allFiltersAreDefault = useMemoized(
-      () =>
-          searchQuery.value.isEmpty &&
-          readStatusFilter.value == 'all' &&
-          startDate.value == null &&
-          endDate.value == null &&
-          minRating.value == 0 &&
-          sortField.value == 'added_at' &&
-          !sortAscending.value,
-      [
-        searchQuery.value,
-        readStatusFilter.value,
-        startDate.value,
-        endDate.value,
-        minRating.value,
-        sortField.value,
-        sortAscending.value,
-      ],
+      () => filters.value.isDefault,
+      [filters.value],
     );
 
     final loadedFics = useState(<Fic>[]);
@@ -59,12 +40,12 @@ class FicListScreen extends HookWidget {
     final user = useCurrentUser();
 
     useEffect(() {
-      if ((readStatus ?? "all") != readStatusFilter.value) {
-        readStatusFilter.value = readStatus ?? "all";
+      if ((initialReadStatus ?? "all") != filters.value.readStatus) {
+        filters.value = filters.value.copyWith(readStatus: initialReadStatus ?? "all");
       }
 
       return null;
-    }, [readStatus]);
+    }, [initialReadStatus]);
 
     final fetchFics = useCallback(
       (int? startAfterDoc, {bool reset = false}) async {
@@ -82,30 +63,30 @@ class FicListScreen extends HookWidget {
         try {
           Map<String, dynamic> params = {'user_id': user!.id};
 
-          if (readStatusFilter.value != 'all') {
-            params['read_status'] = readStatusFilter.value;
+          if (filters.value.readStatus != 'all') {
+            params['read_status'] = filters.value.readStatus;
           }
 
-          if (startDate.value != null) {
-            params['start_date'] = startDate.value!.toUtc().toIso8601String();
+          if (filters.value.dateMin != null) {
+            params['start_date'] = filters.value.dateMin!.toUtc().toIso8601String();
           }
 
-          if (endDate.value != null) {
-            params['end_date'] = endDate.value!.toUtc().toIso8601String();
+          if (filters.value.dateMax != null) {
+            params['end_date'] = filters.value.dateMax!.toUtc().toIso8601String();
           }
 
-          if (minRating.value > 0) {
-            params['min_rating'] = minRating.value;
+          if (filters.value.ratingMin > 0) {
+            params['min_rating'] = filters.value.ratingMin;
           }
 
-          if (searchQuery.value.isNotEmpty) {
-            params['search_term'] = searchQuery.value;
+          if (filters.value.searchQuery.isNotEmpty) {
+            params['search_term'] = filters.value.searchQuery;
           }
 
           var first = (startAfterDoc ?? -1) + 1;
 
-          params['sort_field'] = sortField.value;
-          params['is_ascending'] = sortAscending.value;
+          params['sort_field'] = filters.value.sortField;
+          params['is_ascending'] = filters.value.sortAscending;
 
           List<dynamic> returnedFics = await client
               .rpc("fic_search", params: params)
@@ -128,15 +109,7 @@ class FicListScreen extends HookWidget {
           isLoadingMore.value = false;
         }
       },
-      [
-        sortField.value,
-        sortAscending.value,
-        searchQuery.value,
-        readStatusFilter.value,
-        startDate.value,
-        endDate.value,
-        minRating.value,
-      ],
+      [filters.value],
     );
 
     final resetAndFetchFics = useCallback(() async {
@@ -157,142 +130,49 @@ class FicListScreen extends HookWidget {
         useSafeArea: true,
         useRootNavigator: true,
         builder: (modalContext) {
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 48,
-                height: 4,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(2),
-                  color: context.colorScheme.outline.withAlpha(128),
-                ),
-              ).toCenter().paddingSymmetric(vertical: 12),
-              RadioGroup<String>(
-                groupValue: readStatusFilter.value,
-                onChanged: (value) {
-                  if (value != null) {
-                    readStatusFilter.value = value;
-                    Navigator.pop(modalContext, value);
-                  }
-                },
-                child: Column(
-                  mainAxisSize: .min,
-                  children: [
-                    for (final entry in readStatusOptions.entries)
-                      RadioListTile<String>(title: Text(entry.value), value: entry.key),
-                    const SizedBox(height: 32),
-                  ],
-                ),
-              ),
-            ],
+          return StatusFilterSheet(
+            initialValue: filters.value.readStatus,
+            options: readStatusOptions,
           );
         },
       );
 
-      if (context.mounted) {
+      if (result != null && context.mounted) {
         GoRouter.of(
           context,
-        ).replace((result ?? 'all') != 'all' ? '/fics?readStatus=$result' : '/fics');
+        ).replace(result != 'all' ? '/fics?readStatus=$result' : '/fics');
       }
-    }, [readStatusFilter]);
+    }, [filters.value.readStatus]);
 
-    final openSortOptions = useCallback(() {
-      showModalBottomSheet(
+    final openSortOptions = useCallback(() async {
+      final result = await showModalBottomSheet<Map<String, dynamic>>(
         context: context,
         useSafeArea: true,
         isScrollControlled: true,
         useRootNavigator: true,
         builder: (context) {
-          return HookBuilder(
-            builder: (context) {
-              final localField = useState(sortField.value);
-              final localAscending = useState(sortAscending.value);
-
-              void apply() {
-                sortField.value = localField.value;
-                sortAscending.value = localAscending.value;
-                Navigator.pop(context);
-              }
-
-              const sortOptions = {
-                "added_at": "Date Added",
-                "finished_at": "Date Finished",
-                "title": "Title",
-                "author": "Author",
-                "words": "Word Count",
-                "rating": "Rating",
-              };
-
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    width: 48,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(2),
-                      color: context.colorScheme.outline.withAlpha(128),
-                    ),
-                  ).toCenter().paddingSymmetric(vertical: 12),
-                  Text(
-                    "Sort By",
-                    style: context.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                  ).paddingSymmetric(horizontal: 16),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 4,
-                    runSpacing: -4,
-                    alignment: .center,
-                    children: sortOptions.entries.map((e) {
-                      return ChoiceChip(
-                        label: Text(e.value),
-                        selected: localField.value == e.key,
-                        onSelected: (selected) {
-                          if (selected) localField.value = e.key;
-                        },
-                      );
-                    }).toList(),
-                  ).paddingSymmetric(horizontal: 16),
-                  const SizedBox(height: 12),
-                  Text(
-                    "Order",
-                    style: context.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                  ).paddingSymmetric(horizontal: 16),
-                  const SizedBox(height: 12),
-                  SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment(
-                        value: true,
-                        label: Text("Ascending"),
-                        icon: Icon(Icons.arrow_upward),
-                      ),
-                      ButtonSegment(
-                        value: false,
-                        label: Text("Descending"),
-                        icon: Icon(Icons.arrow_downward),
-                      ),
-                    ],
-                    selected: {localAscending.value},
-                    onSelectionChanged: (newSelection) {
-                      localAscending.value = newSelection.first;
-                    },
-                  ).paddingSymmetric(horizontal: 16),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: apply,
-                    child: const Text("Apply Sort"),
-                  ).paddingSymmetric(horizontal: 16, vertical: 8),
-                  const SizedBox(height: 16),
-                ],
-              );
+          return SortFilterSheet(
+            initialField: filters.value.sortField,
+            initialAscending: filters.value.sortAscending,
+            sortOptions: {
+              "added_at": "Date Added",
+              "finished_at": "Date Finished",
+              "title": "Title",
+              "author": "Author",
+              "words": "Word Count",
+              "rating": "Rating",
             },
           );
         },
       );
-    }, [sortField, sortAscending]);
+
+      if (result != null) {
+        filters.value = filters.value.copyWith(
+          sortField: result['sortField'],
+          sortAscending: result['sortAscending'],
+        );
+      }
+    }, [filters.value.sortField, filters.value.sortAscending]);
 
     final openDateFilter = useCallback(() async {
       final result = await showModalBottomSheet<Map<String, dynamic>>(
@@ -301,91 +181,56 @@ class FicListScreen extends HookWidget {
         useSafeArea: true,
         useRootNavigator: true,
         builder: (context) => DateFilterSheet(
-          initialStartDate: startDate.value,
-          initialEndDate: endDate.value,
-          initialPreset: preset.value,
+          initialStartDate: filters.value.dateMin,
+          initialEndDate: filters.value.dateMax,
+          initialPreset: filters.value.datePreset,
         ),
       );
 
       if (result != null) {
-        startDate.value = result['startDate'];
-        endDate.value = result['endDate'];
-        preset.value = result['preset'];
+        filters.value = filters.value.copyWith(
+          dateMin: result['startDate'],
+          dateMax: result['endDate'],
+          datePreset: result['preset'],
+        );
       }
-    }, [startDate.value, endDate.value, preset.value]);
+    }, [filters.value.dateMin, filters.value.dateMax, filters.value.datePreset]);
 
-    final openRatingFilter = useCallback(() {
-      showModalBottomSheet(
+    final openRatingFilter = useCallback(() async {
+      final result = await showModalBottomSheet<int?>(
         context: context,
         useSafeArea: true,
         useRootNavigator: true,
-        builder: (context) {
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 48,
-                height: 4,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(2),
-                  color: context.colorScheme.outline.withAlpha(128),
-                ),
-              ).toCenter().paddingSymmetric(vertical: 12),
-              Text(
-                "Minimum Rating",
-                style: context.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-              ).paddingOnly(bottom: 16),
-              StarRatingInput(
-                value: minRating.value,
-                size: 40,
-                onChanged: (v) {
-                  minRating.value = v;
-                  Navigator.pop(context);
-                },
-              ),
-              const SizedBox(height: 16),
-              if (minRating.value > 0)
-                TextButton(
-                  onPressed: () {
-                    minRating.value = 0;
-                    Navigator.pop(context);
-                  },
-                  child: const Text("Clear Filter"),
-                ),
-              const SizedBox(height: 32),
-            ],
-          );
-        },
+        builder: (context) => RatingFilterSheet(initialRating: filters.value.ratingMin),
       );
-    }, [minRating]);
+
+      if (result != null) {
+        filters.value = filters.value.copyWith(ratingMin: result);
+      }
+    }, [filters.value.ratingMin]);
 
     final String dateFilterLabel = useMemoized(() {
-      if (preset.value == 'all' || preset.value == null) return 'All Time';
-      if (preset.value == 'month') return 'This Month';
-      if (preset.value == 'year') return 'This Year';
-      if (preset.value == 'lastMonth') return 'Last Month';
-      if (preset.value == 'lastYear') return 'Last Year';
-      if (preset.value == 'custom' && startDate.value != null && endDate.value != null) {
-        return '${DateFormat("MM/dd/yy").format(startDate.value!)} - ${DateFormat("MM/dd/yy").format(endDate.value!)}';
+      if (filters.value.datePreset == 'all' || filters.value.datePreset == null) return 'All Time';
+      if (filters.value.datePreset == 'month') return 'This Month';
+      if (filters.value.datePreset == 'year') return 'This Year';
+      if (filters.value.datePreset == 'lastMonth') return 'Last Month';
+      if (filters.value.datePreset == 'lastYear') return 'Last Year';
+      if (filters.value.datePreset == 'custom' &&
+          filters.value.dateMin != null &&
+          filters.value.dateMax != null) {
+        return '${DateFormat("MM/dd/yy").format(filters.value.dateMin!)} - ${DateFormat("MM/dd/yy").format(filters.value.dateMax!)}';
       }
-      if (startDate.value != null && endDate.value != null) {
-        return '${DateFormat("MM/dd/yy").format(startDate.value!)} - ${DateFormat("MM/dd/yy").format(endDate.value!)}';
+      if (filters.value.dateMin != null && filters.value.dateMax != null) {
+        return '${DateFormat("MM/dd/yy").format(filters.value.dateMin!)} - ${DateFormat("MM/dd/yy").format(filters.value.dateMax!)}';
       }
       return 'Date Filter';
-    }, [startDate.value, endDate.value, preset.value]);
+    }, [filters.value.dateMin, filters.value.dateMax, filters.value.datePreset]);
 
-    final searchController = useTextEditingController(text: searchQuery.value);
+    final searchController = useTextEditingController(text: filters.value.searchQuery);
     final scrollController = useScrollController();
 
     final resetAllFilters = useCallback(() {
-      searchQuery.value = '';
-      readStatusFilter.value = 'all';
-      sortField.value = 'added_at';
-      sortAscending.value = false;
-      startDate.value = null;
-      endDate.value = null;
-      minRating.value = 0;
-      preset.value = 'all';
+      filters.value = const FicListFilters();
       error.value = null;
       searchController.clear();
       resetAndFetchFics();
@@ -397,13 +242,7 @@ class FicListScreen extends HookWidget {
         return null;
       },
       [
-        sortField.value,
-        sortAscending.value,
-        searchQuery.value,
-        readStatusFilter.value,
-        startDate.value,
-        endDate.value,
-        minRating.value,
+        filters.value,
         refreshTrigger.value,
         error.value,
       ],
@@ -464,12 +303,12 @@ class FicListScreen extends HookWidget {
                       decoration: InputDecoration(
                         hintText: 'Search',
                         prefixIcon: const Icon(Icons.search),
-                        suffixIcon: searchQuery.value.isNotEmpty
+                        suffixIcon: filters.value.searchQuery.isNotEmpty
                             ? IconButton(
                                 icon: const Icon(Icons.clear),
                                 onPressed: () {
                                   searchController.clear();
-                                  searchQuery.value = '';
+                                  filters.value = filters.value.copyWith(searchQuery: '');
                                   FocusScope.of(context).unfocus();
                                 },
                               )
@@ -480,7 +319,7 @@ class FicListScreen extends HookWidget {
                       onChanged: (value) {
                         debouncer.debounce(
                           duration: const Duration(milliseconds: 500),
-                          onDebounce: () => searchQuery.value = value,
+                          onDebounce: () => filters.value = filters.value.copyWith(searchQuery: value),
                         );
                       },
                     ).paddingOnly(right: 4),
@@ -531,7 +370,7 @@ class FicListScreen extends HookWidget {
                                       ActionChip(
                                         avatar: const Icon(Icons.check_circle_outline, size: 16),
                                         label: Text(
-                                          readStatusOptions[readStatusFilter.value] ?? 'Status',
+                                          readStatusOptions[filters.value.readStatus] ?? 'Status',
                                         ),
                                         onPressed: openReadStatusFilter,
                                       ),
@@ -543,8 +382,8 @@ class FicListScreen extends HookWidget {
                                       ActionChip(
                                         avatar: const Icon(Icons.star_outline, size: 16),
                                         label: Text(
-                                          minRating.value > 0
-                                              ? 'Rating: ${minRating.value / 2}+'
+                                          filters.value.ratingMin > 0
+                                              ? 'Rating: ${filters.value.ratingMin / 2}+'
                                               : 'Rating',
                                         ),
                                         onPressed: openRatingFilter,
