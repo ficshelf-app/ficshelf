@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/fic/fic_list_item.dart';
 import 'package:ficshelf/components/forms/star_rating_input.dart';
@@ -21,13 +19,6 @@ class FicListScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final searchQuery = useState('');
-    final debouncedSearchQuery = useState('');
-    useEffect(() {
-      final timer = Timer(const Duration(milliseconds: 500), () {
-        debouncedSearchQuery.value = searchQuery.value;
-      });
-      return timer.cancel;
-    }, [searchQuery.value]);
     final readStatusFilter = useState(readStatus ?? 'all');
     final sortField = useState('added_at');
     final sortAscending = useState(false);
@@ -107,9 +98,8 @@ class FicListScreen extends HookWidget {
             params['min_rating'] = minRating.value;
           }
 
-          final searchQueryValue = debouncedSearchQuery.value;
-          if (searchQueryValue.isNotEmpty) {
-            params['search_term'] = searchQueryValue;
+          if (searchQuery.value.isNotEmpty) {
+            params['search_term'] = searchQuery.value;
           }
 
           var first = (startAfterDoc ?? -1) + 1;
@@ -141,7 +131,7 @@ class FicListScreen extends HookWidget {
       [
         sortField.value,
         sortAscending.value,
-        debouncedSearchQuery.value,
+        searchQuery.value,
         readStatusFilter.value,
         startDate.value,
         endDate.value,
@@ -389,7 +379,6 @@ class FicListScreen extends HookWidget {
 
     final resetAllFilters = useCallback(() {
       searchQuery.value = '';
-      debouncedSearchQuery.value = '';
       readStatusFilter.value = 'all';
       sortField.value = 'added_at';
       sortAscending.value = false;
@@ -410,7 +399,7 @@ class FicListScreen extends HookWidget {
       [
         sortField.value,
         sortAscending.value,
-        debouncedSearchQuery.value,
+        searchQuery.value,
         readStatusFilter.value,
         startDate.value,
         endDate.value,
@@ -438,15 +427,6 @@ class FicListScreen extends HookWidget {
       scrollController.addListener(onScroll);
       return () => scrollController.removeListener(onScroll);
     }, [scrollController, fetchFics]);
-
-    useEffect(() {
-      searchController.addListener(() {
-        if (searchQuery.value != searchController.text) {
-          searchQuery.value = searchController.text;
-        }
-      });
-      return null;
-    }, [searchController]);
 
     return Scaffold(
       body: RefreshIndicator(
@@ -497,7 +477,12 @@ class FicListScreen extends HookWidget {
                         border: OutlineInputBorder(borderRadius: .circular(10), borderSide: .none),
                         filled: true,
                       ),
-                      onChanged: (value) => searchQuery.value = value,
+                      onChanged: (value) {
+                        debouncer.debounce(
+                          duration: const Duration(milliseconds: 500),
+                          onDebounce: () => searchQuery.value = value,
+                        );
+                      },
                     ).paddingOnly(right: 4),
                     Row(
                       children: [
