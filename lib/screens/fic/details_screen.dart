@@ -14,7 +14,6 @@ import 'package:ficshelf/hooks/supabase_hooks.dart';
 import 'package:ficshelf/models/fic.dart';
 import 'package:ficshelf/utils/convert_extension.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -126,16 +125,21 @@ class FicDetailsScreen extends HookWidget {
                             'finished_at': newStatus == 'finished'
                                 ? DateTime.now().toIso8601String()
                                 : null,
+                            'read_chapter': newStatus == 'finished'
+                                ? ficSnapshot.data!.chapters
+                                : ficSnapshot.data!.readChapter,
                           })
                           .eq('id', ficId);
 
                       refreshTrigger.value++;
                     },
                   ),
-                  if (ficSnapshot.data?.readStatus == 'reading' || ficSnapshot.data?.readStatus == 'abandoned') ...[
+                  if (ficSnapshot.data?.readStatus == 'reading' ||
+                      ficSnapshot.data?.readStatus == 'abandoned') ...[
                     const SizedBox(height: 8.0),
                     ReadChapterInput(
                       value: ficSnapshot.data!.readChapter ?? 1,
+                      maxValue: ficSnapshot.data!.chapters ?? 1,
                       onChanged: (newValue) async {
                         await client
                             .from('fics')

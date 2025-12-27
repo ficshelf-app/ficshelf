@@ -339,9 +339,13 @@ class FicEditScreen extends HookWidget {
                         hiddenOptions: const {"abandoned": "Abandoned"},
                         onChanged: (value) => selectedReadState.value = value!,
                       ),
-                      if (selectedReadState.value == "reading" || selectedReadState.value == "abandoned")
+                      if (selectedReadState.value == "reading" ||
+                          selectedReadState.value == "abandoned")
                         ReadChapterInput(
                           value: readChapter.value,
+                          maxValue: chaptersController.text.isNotEmpty
+                              ? int.parse(chaptersController.text)
+                              : -1 >>> 1,
                           onChanged: (value) => readChapter.value = value,
                         ),
                       if (selectedReadState.value == "finished")

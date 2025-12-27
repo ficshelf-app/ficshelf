@@ -45,7 +45,13 @@ class FicCarouselSection extends HookWidget {
 
     final latestFicsFuture = useFuture(
       useMemoized(
-        () => client.from('fics').select().eq('user', user!.id).order('added_at').limit(5),
+        () => client
+            .from('fics')
+            .select()
+            .eq('user', user!.id)
+            .eq('read_status', 'unread')
+            .order('added_at')
+            .limit(5),
         [refreshTrigger],
       ),
     );
@@ -84,7 +90,7 @@ class FicCarouselSection extends HookWidget {
       }
 
       return null;
-    }, [readingFicsFuture.hasData, recentlyFinishedFicsFuture.hasData, latestFicsFuture.hasData]);
+    }, [readingFicsFuture.data, recentlyFinishedFicsFuture.data, latestFicsFuture.data]);
 
     final fics = switch (carouselSelected.value) {
       "reading" => readingFics,
@@ -137,7 +143,7 @@ class FicCarouselSection extends HookWidget {
                 final readStatus = switch (carouselSelected.value) {
                   "reading" => "reading",
                   "recentlyFinished" => "finished",
-                  _ => "all",
+                  _ => "unread",
                 };
                 GoRouter.of(context).go('/fics?readStatus=$readStatus');
               },

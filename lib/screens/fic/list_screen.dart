@@ -10,6 +10,7 @@ import 'package:ficshelf/screens/dashboard/date_filter_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 class FicListScreen extends HookWidget {
@@ -160,8 +161,8 @@ class FicListScreen extends HookWidget {
       "abandoned": "Abandoned",
     };
 
-    final openReadStatusFilter = useCallback(() {
-      showModalBottomSheet<void>(
+    final openReadStatusFilter = useCallback(() async {
+      final result = await showModalBottomSheet<String?>(
         context: context,
         useSafeArea: true,
         useRootNavigator: true,
@@ -183,7 +184,7 @@ class FicListScreen extends HookWidget {
                 onChanged: (value) {
                   if (value != null) {
                     readStatusFilter.value = value;
-                    Navigator.pop(modalContext);
+                    Navigator.pop(modalContext, value);
                   }
                 },
                 child: Column(
@@ -199,6 +200,12 @@ class FicListScreen extends HookWidget {
           );
         },
       );
+
+      if (context.mounted) {
+        GoRouter.of(
+          context,
+        ).replace((result ?? 'all') != 'all' ? '/fics?readStatus=$result' : '/fics');
+      }
     }, [readStatusFilter]);
 
     final openSortOptions = useCallback(() {
@@ -213,11 +220,11 @@ class FicListScreen extends HookWidget {
               final localField = useState(sortField.value);
               final localAscending = useState(sortAscending.value);
 
-              final apply = () {
+              void apply() {
                 sortField.value = localField.value;
                 sortAscending.value = localAscending.value;
                 Navigator.pop(context);
-              };
+              }
 
               const sortOptions = {
                 "added_at": "Date Added",
@@ -505,8 +512,7 @@ class FicListScreen extends HookWidget {
                                 if (!scrollController.hasClients) return;
                                 final position = scrollController.position;
                                 showLeftFade.value = position.pixels > 0;
-                                showRightFade.value =
-                                    position.pixels < position.maxScrollExtent;
+                                showRightFade.value = position.pixels < position.maxScrollExtent;
                               }
 
                               useEffect(() {
@@ -522,14 +528,10 @@ class FicListScreen extends HookWidget {
                                     begin: Alignment.centerLeft,
                                     end: Alignment.centerRight,
                                     colors: [
-                                      showLeftFade.value
-                                          ? Colors.transparent
-                                          : Colors.white,
+                                      showLeftFade.value ? Colors.transparent : Colors.white,
                                       Colors.white,
                                       Colors.white,
-                                      showRightFade.value
-                                          ? Colors.transparent
-                                          : Colors.white,
+                                      showRightFade.value ? Colors.transparent : Colors.white,
                                     ],
                                     stops: const [0.0, 0.1, 0.9, 1.0],
                                   ).createShader(bounds);
@@ -542,29 +544,19 @@ class FicListScreen extends HookWidget {
                                     spacing: 4,
                                     children: [
                                       ActionChip(
-                                        avatar: const Icon(
-                                          Icons.check_circle_outline,
-                                          size: 16,
-                                        ),
+                                        avatar: const Icon(Icons.check_circle_outline, size: 16),
                                         label: Text(
-                                          readStatusOptions[readStatusFilter.value] ??
-                                              'Status',
+                                          readStatusOptions[readStatusFilter.value] ?? 'Status',
                                         ),
                                         onPressed: openReadStatusFilter,
                                       ),
                                       ActionChip(
-                                        avatar: const Icon(
-                                          Icons.calendar_today_outlined,
-                                          size: 16,
-                                        ),
+                                        avatar: const Icon(Icons.calendar_today_outlined, size: 16),
                                         label: Text(dateFilterLabel),
                                         onPressed: openDateFilter,
                                       ),
                                       ActionChip(
-                                        avatar: const Icon(
-                                          Icons.star_outline,
-                                          size: 16,
-                                        ),
+                                        avatar: const Icon(Icons.star_outline, size: 16),
                                         label: Text(
                                           minRating.value > 0
                                               ? 'Rating: ${minRating.value / 2}+'
