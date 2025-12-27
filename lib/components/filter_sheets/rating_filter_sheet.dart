@@ -5,10 +5,7 @@ import 'package:flutter/material.dart';
 class RatingFilterSheet extends StatelessWidget {
   final int initialRating;
 
-  const RatingFilterSheet({
-    super.key,
-    required this.initialRating,
-  });
+  const RatingFilterSheet({super.key, required this.initialRating});
 
   @override
   Widget build(BuildContext context) {

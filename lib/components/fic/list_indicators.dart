@@ -1,0 +1,85 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:flutter/material.dart';
+
+class FicListErrorIndicator extends StatelessWidget {
+  final String error;
+  final VoidCallback onRetry;
+
+  const FicListErrorIndicator({super.key, required this.error, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.error_outline, size: 120, color: context.colorScheme.error),
+        const SizedBox(height: 24),
+        Text("Error!", style: context.headlineSmall, textAlign: TextAlign.center),
+        const SizedBox(height: 8),
+        Text(
+          error,
+          style: context.bodyLarge,
+          textAlign: TextAlign.center,
+        ).paddingSymmetric(horizontal: 24),
+        const SizedBox(height: 24),
+        TextButton.icon(
+          onPressed: onRetry,
+          icon: const Icon(Icons.refresh),
+          label: const Text("Reset Filters"),
+        ),
+      ],
+    ).toCenter();
+  }
+}
+
+class FicListNoResultsIndicator extends StatelessWidget {
+  final VoidCallback onClearFilters;
+
+  const FicListNoResultsIndicator({super.key, required this.onClearFilters});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.filter_alt_off, size: 120, color: context.primary.withAlpha(128)),
+        const SizedBox(height: 24),
+        Text("No matching fics!", style: context.headlineSmall, textAlign: TextAlign.center),
+        const SizedBox(height: 8),
+        Text(
+          'Try adjusting your filters or clearing them to see more stories.',
+          style: context.bodyLarge,
+          textAlign: TextAlign.center,
+        ).paddingSymmetric(horizontal: 24),
+        const SizedBox(height: 24),
+        TextButton.icon(
+          onPressed: onClearFilters,
+          icon: const Icon(Icons.clear),
+          label: const Text("Clear Filters"),
+        ),
+      ],
+    ).toCenter();
+  }
+}
+
+class FicListEmptyLibraryIndicator extends StatelessWidget {
+  const FicListEmptyLibraryIndicator({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.bookmark_add_outlined, size: 120, color: context.primary.withAlpha(128)),
+        const SizedBox(height: 24),
+        Text("Your library awaits!", style: context.headlineSmall, textAlign: TextAlign.center),
+        const SizedBox(height: 8),
+        Text(
+          'No fics in your list yet. Start by adding your favorite stories!',
+          style: context.bodyLarge,
+          textAlign: TextAlign.center,
+        ).paddingSymmetric(horizontal: 24),
+      ],
+    ).toCenter();
+  }
+}

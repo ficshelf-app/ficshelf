@@ -5,11 +5,7 @@ class StatusFilterSheet extends StatelessWidget {
   final String initialValue;
   final Map<String, String> options;
 
-  const StatusFilterSheet({
-    super.key,
-    required this.initialValue,
-    required this.options,
-  });
+  const StatusFilterSheet({super.key, required this.initialValue, required this.options});
 
   @override
   Widget build(BuildContext context) {

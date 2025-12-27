@@ -1,17 +1,21 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/display/fading_horizontal_scroll_view.dart';
 import 'package:ficshelf/components/filter_sheets/date_filter_sheet.dart';
 import 'package:ficshelf/components/filter_sheets/rating_filter_sheet.dart';
 import 'package:ficshelf/components/filter_sheets/sort_filter_sheet.dart';
 import 'package:ficshelf/components/filter_sheets/status_filter_sheet.dart';
 import 'package:ficshelf/components/fic/fic_list_item.dart';
+import 'package:ficshelf/components/fic/list_indicators.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/supabase_hooks.dart';
 import 'package:ficshelf/models/fic.dart';
 import 'package:ficshelf/models/fic_list_filters.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
+import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:intl/intl.dart';
 
 class FicListScreen extends HookWidget {
@@ -22,17 +26,12 @@ class FicListScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final filters = useState(FicListFilters(readStatus: initialReadStatus ?? 'all'));
-    final error = useState<String?>(null);
 
-    final allFiltersAreDefault = useMemoized(
-      () => filters.value.isDefault,
-      [filters.value],
-    );
+    final allFiltersAreDefault = useMemoized(() => filters.value.isDefault, [filters.value]);
 
-    final loadedFics = useState(<Fic>[]);
-    final lastDocument = useState(-1);
-    final hasMore = useState(true);
-    final isLoadingMore = useState(false);
+    final pagingController = useMemoized(() => PagingController<int, Fic>(firstPageKey: 0), []);
+
+    useEffect(() => pagingController.dispose, [pagingController]);
 
     final refreshTrigger = useRefreshTrigger();
 
@@ -47,74 +46,47 @@ class FicListScreen extends HookWidget {
       return null;
     }, [initialReadStatus]);
 
-    final fetchFics = useCallback(
-      (int? startAfterDoc, {bool reset = false}) async {
-        if (reset) {
-          error.value = null;
-          loadedFics.value = [];
-          lastDocument.value = -1;
-          hasMore.value = true;
-        } else if (!hasMore.value) {
-          return;
-        }
+    final fetchFics = useCallback((int pageKey) async {
+      if (user == null) return;
 
-        isLoadingMore.value = true;
+      try {
+        final params = {
+          'user_id': user.id,
+          if (filters.value.readStatus != 'all') 'read_status': filters.value.readStatus,
+          if (filters.value.dateMin != null)
+            'start_date': filters.value.dateMin!.toUtc().toIso8601String(),
+          if (filters.value.dateMax != null)
+            'end_date': filters.value.dateMax!.toUtc().toIso8601String(),
+          if (filters.value.ratingMin > 0) 'min_rating': filters.value.ratingMin,
+          if (filters.value.searchQuery.isNotEmpty) 'search_term': filters.value.searchQuery,
+          'sort_field': filters.value.sortField,
+          'is_ascending': filters.value.sortAscending,
+        };
 
-        try {
-          Map<String, dynamic> params = {'user_id': user!.id};
+        List<dynamic> returnedFics = await client
+            .rpc("fic_search", params: params)
+            .range(pageKey, pageKey + 19);
 
-          if (filters.value.readStatus != 'all') {
-            params['read_status'] = filters.value.readStatus;
-          }
+        final newFics = returnedFics.map((doc) => Fic.fromJson(doc)).toList();
+        final isLastPage = newFics.length < 20;
 
-          if (filters.value.dateMin != null) {
-            params['start_date'] = filters.value.dateMin!.toUtc().toIso8601String();
-          }
+        final previousItems = pageKey == 0 ? <Fic>[] : (pagingController.itemList ?? []);
 
-          if (filters.value.dateMax != null) {
-            params['end_date'] = filters.value.dateMax!.toUtc().toIso8601String();
-          }
+        pagingController.value = PagingState<int, Fic>(
+          itemList: [...previousItems, ...newFics],
+          nextPageKey: isLastPage ? null : pageKey + newFics.length,
+          error: null,
+        );
+      } catch (e) {
+        debugPrintStack(label: e.toString());
+        pagingController.error = e;
+      }
+    }, [filters.value, user, client, pagingController]);
 
-          if (filters.value.ratingMin > 0) {
-            params['min_rating'] = filters.value.ratingMin;
-          }
-
-          if (filters.value.searchQuery.isNotEmpty) {
-            params['search_term'] = filters.value.searchQuery;
-          }
-
-          var first = (startAfterDoc ?? -1) + 1;
-
-          params['sort_field'] = filters.value.sortField;
-          params['is_ascending'] = filters.value.sortAscending;
-
-          List<dynamic> returnedFics = await client
-              .rpc("fic_search", params: params)
-              .range(first, first + 19);
-
-          if (returnedFics.isEmpty) {
-            hasMore.value = false;
-          } else {
-            final newFics = returnedFics.map((doc) => Fic.fromJson(doc)).toList();
-            loadedFics.value = [...loadedFics.value, ...newFics];
-            lastDocument.value = first + returnedFics.length;
-            hasMore.value = returnedFics.length == 20;
-          }
-        } catch (e) {
-          debugPrintStack(label: e.toString());
-          error.value = 'Failed to load fics: ${e.toString()}';
-          hasMore.value = false;
-          loadedFics.value = [];
-        } finally {
-          isLoadingMore.value = false;
-        }
-      },
-      [filters.value],
-    );
-
-    final resetAndFetchFics = useCallback(() async {
-      await fetchFics(null, reset: true);
-    }, [fetchFics]);
+    useEffect(() {
+      pagingController.addPageRequestListener(fetchFics);
+      return () => pagingController.removePageRequestListener(fetchFics);
+    }, [pagingController, fetchFics]);
 
     const readStatusOptions = {
       "all": "All",
@@ -138,9 +110,7 @@ class FicListScreen extends HookWidget {
       );
 
       if (result != null && context.mounted) {
-        GoRouter.of(
-          context,
-        ).replace(result != 'all' ? '/fics?readStatus=$result' : '/fics');
+        GoRouter.of(context).replace(result != 'all' ? '/fics?readStatus=$result' : '/fics');
       }
     }, [filters.value.readStatus]);
 
@@ -209,72 +179,59 @@ class FicListScreen extends HookWidget {
       }
     }, [filters.value.ratingMin]);
 
-    final String dateFilterLabel = useMemoized(() {
-      if (filters.value.datePreset == 'all' || filters.value.datePreset == null) return 'All Time';
-      if (filters.value.datePreset == 'month') return 'This Month';
-      if (filters.value.datePreset == 'year') return 'This Year';
-      if (filters.value.datePreset == 'lastMonth') return 'Last Month';
-      if (filters.value.datePreset == 'lastYear') return 'Last Year';
-      if (filters.value.datePreset == 'custom' &&
-          filters.value.dateMin != null &&
-          filters.value.dateMax != null) {
-        return '${DateFormat("MM/dd/yy").format(filters.value.dateMin!)} - ${DateFormat("MM/dd/yy").format(filters.value.dateMax!)}';
-      }
-      if (filters.value.dateMin != null && filters.value.dateMax != null) {
-        return '${DateFormat("MM/dd/yy").format(filters.value.dateMin!)} - ${DateFormat("MM/dd/yy").format(filters.value.dateMax!)}';
-      }
-      return 'Date Filter';
-    }, [filters.value.dateMin, filters.value.dateMax, filters.value.datePreset]);
+    final String dateFilterLabel = useMemoized(
+      () => switch (filters.value.datePreset) {
+        'all' || null => 'All Time',
+        'month' => 'This Month',
+        'year' => 'This Year',
+        'lastMonth' => 'Last Month',
+        'lastYear' => 'Last Year',
+        _ when filters.value.dateMin != null && filters.value.dateMax != null =>
+          '${DateFormat("MM/dd/yy").format(filters.value.dateMin!)} - ${DateFormat("MM/dd/yy").format(filters.value.dateMax!)}',
+        _ => 'Date Filter',
+      },
+      [filters.value.dateMin, filters.value.dateMax, filters.value.datePreset],
+    );
 
     final searchController = useTextEditingController(text: filters.value.searchQuery);
-    final scrollController = useScrollController();
 
     final resetAllFilters = useCallback(() {
       filters.value = const FicListFilters();
-      error.value = null;
       searchController.clear();
-      resetAndFetchFics();
-    }, [searchController, resetAndFetchFics]);
-
-    useEffect(
-      () {
-        resetAndFetchFics();
-        return null;
-      },
-      [
-        filters.value,
-        refreshTrigger.value,
-        error.value,
-      ],
-    );
-
-    final debouncer = Debouncer();
+      pagingController.refresh();
+    }, [searchController, pagingController]);
 
     useEffect(() {
-      void onScroll() {
-        if (scrollController.position.pixels > scrollController.position.maxScrollExtent * 0.8 &&
-            !isLoadingMore.value &&
-            hasMore.value) {
-          debouncer.debounce(
-            duration: const Duration(milliseconds: 500),
-            type: BehaviorType.leadingEdge,
-            onDebounce: () => fetchFics(lastDocument.value),
-          );
+      pagingController.refresh();
+      return null;
+    }, [filters.value, refreshTrigger.value]);
+
+    final debouncer = useMemoized(() => Debouncer(), []);
+    final scrollController = useScrollController();
+    final showScrollToTop = useState(false);
+
+    useEffect(() {
+      void listener() {
+        if (scrollController.hasClients) {
+          final isScrollingUp =
+              scrollController.position.userScrollDirection == ScrollDirection.forward;
+          final isAboveThreshold = scrollController.offset > 200;
+          showScrollToTop.value = isScrollingUp && isAboveThreshold;
         }
       }
 
-      scrollController.addListener(onScroll);
-      return () => scrollController.removeListener(onScroll);
-    }, [scrollController, fetchFics]);
+      scrollController.addListener(listener);
+      return () => scrollController.removeListener(listener);
+    }, [scrollController]);
 
     return Scaffold(
       body: RefreshIndicator(
         onRefresh: () async {
-          refreshTrigger.value++;
+          pagingController.refresh();
         },
         child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
           controller: scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverAppBar(
               automaticallyImplyLeading: false,
@@ -319,80 +276,41 @@ class FicListScreen extends HookWidget {
                       onChanged: (value) {
                         debouncer.debounce(
                           duration: const Duration(milliseconds: 500),
-                          onDebounce: () => filters.value = filters.value.copyWith(searchQuery: value),
+                          onDebounce: () =>
+                              filters.value = filters.value.copyWith(searchQuery: value),
                         );
                       },
                     ).paddingOnly(right: 4),
                     Row(
                       children: [
                         Expanded(
-                          child: HookBuilder(
-                            builder: (context) {
-                              final scrollController = useScrollController();
-                              final showLeftFade = useState(false);
-                              final showRightFade = useState(true);
-
-                              void onScroll() {
-                                if (!scrollController.hasClients) return;
-                                final position = scrollController.position;
-                                showLeftFade.value = position.pixels > 0;
-                                showRightFade.value = position.pixels < position.maxScrollExtent;
-                              }
-
-                              useEffect(() {
-                                // Initial check after build
-                                WidgetsBinding.instance.addPostFrameCallback((_) => onScroll());
-                                scrollController.addListener(onScroll);
-                                return () => scrollController.removeListener(onScroll);
-                              }, [scrollController]);
-
-                              return ShaderMask(
-                                shaderCallback: (Rect bounds) {
-                                  return LinearGradient(
-                                    begin: Alignment.centerLeft,
-                                    end: Alignment.centerRight,
-                                    colors: [
-                                      showLeftFade.value ? Colors.transparent : Colors.white,
-                                      Colors.white,
-                                      Colors.white,
-                                      showRightFade.value ? Colors.transparent : Colors.white,
-                                    ],
-                                    stops: const [0.0, 0.1, 0.9, 1.0],
-                                  ).createShader(bounds);
-                                },
-                                blendMode: BlendMode.dstIn,
-                                child: SingleChildScrollView(
-                                  controller: scrollController,
-                                  scrollDirection: Axis.horizontal,
-                                  child: Row(
-                                    spacing: 4,
-                                    children: [
-                                      ActionChip(
-                                        avatar: const Icon(Icons.check_circle_outline, size: 16),
-                                        label: Text(
-                                          readStatusOptions[filters.value.readStatus] ?? 'Status',
-                                        ),
-                                        onPressed: openReadStatusFilter,
-                                      ),
-                                      ActionChip(
-                                        avatar: const Icon(Icons.calendar_today_outlined, size: 16),
-                                        label: Text(dateFilterLabel),
-                                        onPressed: openDateFilter,
-                                      ),
-                                      ActionChip(
-                                        avatar: const Icon(Icons.star_outline, size: 16),
-                                        label: Text(
-                                          filters.value.ratingMin > 0
-                                              ? 'Rating: ${filters.value.ratingMin / 2}+'
-                                              : 'Rating',
-                                        ),
-                                        onPressed: openRatingFilter,
-                                      ),
-                                    ],
+                          child: FadingHorizontalScrollView(
+                            child: Row(
+                              spacing: 4,
+                              children: [
+                                ActionChip(
+                                  avatar: const Icon(Icons.check_circle_outline, size: 16),
+                                  label: Text(
+                                    readStatusOptions[filters.value.readStatus] ?? 'Status',
                                   ),
+                                  onPressed: openReadStatusFilter,
                                 ),
-                              );
-                            },
+                                ActionChip(
+                                  avatar: const Icon(Icons.calendar_today_outlined, size: 16),
+                                  label: Text(dateFilterLabel),
+                                  onPressed: openDateFilter,
+                                ),
+                                ActionChip(
+                                  avatar: const Icon(Icons.star_outline, size: 16),
+                                  label: Text(
+                                    filters.value.ratingMin > 0
+                                        ? 'Rating: ${filters.value.ratingMin / 2}+'
+                                        : 'Rating',
+                                  ),
+                                  onPressed: openRatingFilter,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         const SizedBox(width: 4),
@@ -408,102 +326,49 @@ class FicListScreen extends HookWidget {
                 ).paddingOnly(left: 8, right: 4, bottom: 4),
               ),
             ),
-            if (isLoadingMore.value && loadedFics.value.isEmpty)
-              SliverFillRemaining(child: const CircularProgressIndicator().toCenter())
-            else if (error.value != null)
-              SliverFillRemaining(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.error_outline, size: 120, color: context.colorScheme.error),
-                    const SizedBox(height: 24),
-                    Text("Error!", style: context.headlineSmall, textAlign: TextAlign.center),
-                    const SizedBox(height: 8),
-                    Text(
-                      error.value!,
-                      style: context.bodyLarge,
-                      textAlign: TextAlign.center,
-                    ).paddingSymmetric(horizontal: 24),
-                    const SizedBox(height: 24),
-                    TextButton.icon(
-                      onPressed: resetAllFilters,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text("Reset Filters"),
-                    ),
-                  ],
-                ).toCenter(),
-              )
-            else if (loadedFics.value.isEmpty && !isLoadingMore.value && !allFiltersAreDefault)
-              SliverFillRemaining(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.filter_alt_off, size: 120, color: context.primary.withAlpha(128)),
-                    const SizedBox(height: 24),
-                    Text(
-                      "No matching fics!",
-                      style: context.headlineSmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Try adjusting your filters or clearing them to see more stories.',
-                      style: context.bodyLarge,
-                      textAlign: TextAlign.center,
-                    ).paddingSymmetric(horizontal: 24),
-                    const SizedBox(height: 24),
-                    TextButton.icon(
-                      onPressed: resetAllFilters,
-                      icon: const Icon(Icons.clear),
-                      label: const Text("Clear Filters"),
-                    ),
-                  ],
-                ).toCenter(),
-              )
-            else if (loadedFics.value.isEmpty && !isLoadingMore.value)
-              SliverFillRemaining(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.bookmark_add_outlined,
-                      size: 120,
-                      color: context.primary.withAlpha(128),
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      "Your library awaits!",
-                      style: context.headlineSmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'No fics in your list yet. Start by adding your favorite stories!',
-                      style: context.bodyLarge,
-                      textAlign: TextAlign.center,
-                    ).paddingSymmetric(horizontal: 24),
-                  ],
-                ).toCenter(),
-              )
-            else
-              SliverList.builder(
-                itemCount: loadedFics.value.length + (hasMore.value ? 1 : 0),
-                itemBuilder: (context, index) {
-                  if (index == loadedFics.value.length) {
-                    if (hasMore.value) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 8.0),
-                        child: const CircularProgressIndicator().toCenter(),
-                      );
-                    } else {
-                      return nil;
-                    }
+            PagedSliverList<int, Fic>(
+              pagingController: pagingController,
+              builderDelegate: PagedChildBuilderDelegate<Fic>(
+                itemBuilder: (context, item, index) => FicListItem(fic: item),
+                firstPageErrorIndicatorBuilder: (context) => FicListErrorIndicator(
+                  error: pagingController.error.toString(),
+                  onRetry: resetAllFilters,
+                ),
+                noItemsFoundIndicatorBuilder: (context) {
+                  if (!allFiltersAreDefault) {
+                    return FicListNoResultsIndicator(onClearFilters: resetAllFilters);
                   }
-                  final ficDoc = loadedFics.value[index];
-                  return FicListItem(fic: ficDoc);
+                  return const FicListEmptyLibraryIndicator();
                 },
+                firstPageProgressIndicatorBuilder: (context) =>
+                    const CircularProgressIndicator().toCenter(),
+                newPageProgressIndicatorBuilder: (context) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 8.0),
+                  child: const CircularProgressIndicator().toCenter(),
+                ),
               ),
+            ),
           ],
+        ),
+      ),
+      floatingActionButton: AnimatedSlide(
+        duration: const Duration(milliseconds: 300),
+        offset: showScrollToTop.value ? Offset.zero : const Offset(0, 1),
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 300),
+          opacity: showScrollToTop.value ? 1 : 0,
+          child: FloatingActionButton(
+            mini: true,
+            backgroundColor: context.inversePrimary,
+            onPressed: () {
+              scrollController.animateTo(
+                0,
+                duration: const Duration(milliseconds: 500),
+                curve: Curves.easeInOut,
+              );
+            },
+            child: const Icon(Icons.keyboard_arrow_up),
+          ).paddingOnly(bottom: 56),
         ),
       ),
     );

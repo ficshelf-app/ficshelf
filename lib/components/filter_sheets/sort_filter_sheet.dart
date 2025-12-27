@@ -65,11 +65,7 @@ class SortFilterSheet extends HookWidget {
         const SizedBox(height: 12),
         SegmentedButton<bool>(
           segments: const [
-            ButtonSegment(
-              value: true,
-              label: Text("Ascending"),
-              icon: Icon(Icons.arrow_upward),
-            ),
+            ButtonSegment(value: true, label: Text("Ascending"), icon: Icon(Icons.arrow_upward)),
             ButtonSegment(
               value: false,
               label: Text("Descending"),

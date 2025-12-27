@@ -51,4 +51,29 @@ class FicListFilters {
       ratingMin == 0 &&
       sortField == 'added_at' &&
       !sortAscending;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FicListFilters &&
+          runtimeType == other.runtimeType &&
+          searchQuery == other.searchQuery &&
+          readStatus == other.readStatus &&
+          sortField == other.sortField &&
+          sortAscending == other.sortAscending &&
+          dateMin == other.dateMin &&
+          dateMax == other.dateMax &&
+          datePreset == other.datePreset &&
+          ratingMin == other.ratingMin;
+
+  @override
+  int get hashCode =>
+      searchQuery.hashCode ^
+      readStatus.hashCode ^
+      sortField.hashCode ^
+      sortAscending.hashCode ^
+      dateMin.hashCode ^
+      dateMax.hashCode ^
+      datePreset.hashCode ^
+      ratingMin.hashCode;
 }
