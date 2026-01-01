@@ -6,9 +6,8 @@ import 'package:ficshelf/components/stats/fic_quick_update_card.dart';
 import 'package:ficshelf/components/stats/fics_read_stat.dart';
 import 'package:ficshelf/components/stats/words_read_stat.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
-import 'package:ficshelf/hooks/supabase_hooks.dart';
+import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/models/enums.dart';
-import 'package:ficshelf/models/fic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -35,24 +34,14 @@ class DashboardScreen extends HookWidget {
 
     final refreshTrigger = useRefreshTrigger();
 
-    final client = useClient();
+    final repository = useFicRepository();
     final user = useCurrentUser();
 
     Future<void> refreshData() async {
       refreshTrigger.value++;
     }
 
-    final applyDashboardFilters = useCallback((Query query) {
-      query = query.eq('user', user!.id);
 
-      if (startDate.value != null && endDate.value != null) {
-        query = query
-            .gte('added_at', startDate.value!.toIso8601String())
-            .lte('added_at', endDate.value!.add(const Duration(days: 1)).toIso8601String());
-      }
-
-      return query;
-    }, [refreshTrigger.value]);
 
     final previousPeriod = useMemoized(() {
       if (startDate.value == null || endDate.value == null || selectedPreset.value == .all) {
@@ -83,19 +72,7 @@ class DashboardScreen extends HookWidget {
       };
     }, [startDate.value, endDate.value, selectedPreset.value]);
 
-    final applyPreviousPeriodFilters = useCallback((Query query) {
-      if (previousPeriod == null) {
-        return query;
-      }
-      query = query
-          .eq('user', user!.id)
-          .gte('added_at', (previousPeriod['startDate'] as DateTime).toIso8601String())
-          .lte(
-            'added_at',
-            (previousPeriod['endDate'] as DateTime).add(const Duration(days: 1)).toIso8601String(),
-          );
-      return query;
-    }, [previousPeriod]);
+
 
     final String dateFilterLabel = useMemoized(() {
       if (selectedPreset.value == .all) return 'All Time';
@@ -140,16 +117,7 @@ class DashboardScreen extends HookWidget {
 
     final ficsReadingFuture = useFuture(
       useMemoized(
-        () async =>
-            (await client
-                    .from('fics')
-                    .select()
-                    .eq('user', user!.id)
-                    .eq('read_status', ReadStatus.reading.value)
-                    .order('updated_at', ascending: false)
-                    .limit(5))
-                .map((e) => Fic.fromJson(e))
-                .toList(),
+        () => repository.getReadingFics(user!.id, 5),
         [refreshTrigger.value],
       ),
     );
@@ -247,26 +215,26 @@ class DashboardScreen extends HookWidget {
                       ],
                     ),
                   FicsReadStat(
-                    applyDashboardFilters: applyDashboardFilters,
-                    applyPreviousPeriodFilters: previousPeriod != null
-                        ? applyPreviousPeriodFilters
-                        : null,
+                    startDate: startDate.value,
+                    endDate: endDate.value,
+                    previousStartDate: previousPeriod?['startDate'] as DateTime?,
+                    previousEndDate: previousPeriod?['endDate'] as DateTime?,
                     periodDescription: previousPeriod?['description'] as String?,
                     refreshTrigger: refreshTrigger.value,
                   ).paddingHorizontal(4),
                   WordsReadStat(
-                    applyDashboardFilters: applyDashboardFilters,
-                    applyPreviousPeriodFilters: previousPeriod != null
-                        ? applyPreviousPeriodFilters
-                        : null,
+                    startDate: startDate.value,
+                    endDate: endDate.value,
+                    previousStartDate: previousPeriod?['startDate'] as DateTime?,
+                    previousEndDate: previousPeriod?['endDate'] as DateTime?,
                     periodDescription: previousPeriod?['description'] as String?,
                     refreshTrigger: refreshTrigger.value,
                   ).paddingHorizontal(4),
                   AuthorsReadStat(
-                    applyDashboardFilters: applyDashboardFilters,
-                    applyPreviousPeriodFilters: previousPeriod != null
-                        ? applyPreviousPeriodFilters
-                        : null,
+                    startDate: startDate.value,
+                    endDate: endDate.value,
+                    previousStartDate: previousPeriod?['startDate'] as DateTime?,
+                    previousEndDate: previousPeriod?['endDate'] as DateTime?,
                     periodDescription: previousPeriod?['description'] as String?,
                     refreshTrigger: refreshTrigger.value,
                   ).paddingHorizontal(4),

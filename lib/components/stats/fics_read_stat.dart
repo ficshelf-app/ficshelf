@@ -1,39 +1,48 @@
 import 'package:ficshelf/components/stats/dashboard_stat_card.dart';
-import 'package:ficshelf/hooks/supabase_hooks.dart';
+import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 class FicsReadStat extends HookWidget {
-  final Query Function(Query) applyDashboardFilters;
-  final Query Function(Query)? applyPreviousPeriodFilters;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final DateTime? previousStartDate;
+  final DateTime? previousEndDate;
   final String? periodDescription;
   final int refreshTrigger;
 
   const FicsReadStat({
     super.key,
-    required this.applyDashboardFilters,
-    this.applyPreviousPeriodFilters,
+    this.startDate,
+    this.endDate,
+    this.previousStartDate,
+    this.previousEndDate,
     this.periodDescription,
     required this.refreshTrigger,
   });
 
   @override
   Widget build(BuildContext context) {
-    final client = useClient();
+    var repository = useFicRepository();
+    var user = useCurrentUser();
 
     final totalFicsFuture = useMemoized(
-      () => applyDashboardFilters(
-        client.from('fics').select('fic_count:id.count()').eq('read_status', 'finished'),
-      ).single().then((data) => data['fic_count'] as int?),
-      [applyDashboardFilters, refreshTrigger],
+      () => repository.getFicsReadCount(
+        user!.id,
+        startDate: startDate,
+        endDate: endDate,
+      ),
+      [startDate, endDate, refreshTrigger],
     );
 
     final previousTotalFicsFuture = useMemoized(() {
-      if (applyPreviousPeriodFilters == null) return Future.value(null);
-      return applyPreviousPeriodFilters!(
-        client.from('fics').select('fic_count:id.count()').eq('read_status', 'finished'),
-      ).single().then((data) => data['fic_count'] as int?);
-    }, [applyPreviousPeriodFilters, refreshTrigger]);
+      if (previousStartDate == null || previousEndDate == null) return Future.value(null);
+      return repository.getFicsReadCount(
+        user!.id,
+        startDate: previousStartDate,
+        endDate: previousEndDate,
+      );
+    }, [previousStartDate, previousEndDate, refreshTrigger]);
 
     return DashboardStatCard(
       title: 'Fics Read',

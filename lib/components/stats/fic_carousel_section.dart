@@ -2,8 +2,8 @@ import 'package:awesome_extensions/awesome_extensions.dart';
 import 'package:ficshelf/components/display/custom_shimmer.dart';
 import 'package:ficshelf/components/fic/fic_cover_carousel.dart';
 import 'package:ficshelf/components/fic/fic_see_all_cover.dart';
-import 'package:ficshelf/hooks/supabase_hooks.dart';
-import 'package:ficshelf/models/fic.dart';
+import 'package:ficshelf/hooks/repository_hooks.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -15,30 +15,18 @@ class FicCarouselSection extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final client = useClient();
+    final repository = useFicRepository();
     final user = useCurrentUser();
     final recentlyFinishedFicsFuture = useFuture(
       useMemoized(
-        () => client
-            .from('fics')
-            .select()
-            .eq('user', user!.id)
-            .eq('read_status', 'finished')
-            .order('finished_at', ascending: false)
-            .limit(5),
+        () => repository.getRecentlyFinishedFics(user!.id, 5),
         [refreshTrigger],
       ),
     );
 
     final latestFicsFuture = useFuture(
       useMemoized(
-        () => client
-            .from('fics')
-            .select()
-            .eq('user', user!.id)
-            .eq('read_status', 'unread')
-            .order('added_at')
-            .limit(5),
+        () => repository.getLatestUnreadFics(user!.id, 5),
         [refreshTrigger],
       ),
     );
@@ -49,8 +37,8 @@ class FicCarouselSection extends HookWidget {
         (recentlyFinishedFicsFuture.isLoading && !recentlyFinishedFicsFuture.hasData) ||
         (latestFicsFuture.isLoading && !latestFicsFuture.hasData);
 
-    final recentlyFinishedFics = recentlyFinishedFicsFuture.data?.map(Fic.fromJson).toList() ?? [];
-    final latestFics = latestFicsFuture.data?.map(Fic.fromJson).toList() ?? [];
+    final recentlyFinishedFics = recentlyFinishedFicsFuture.data ?? [];
+    final latestFics = latestFicsFuture.data ?? [];
 
     if (recentlyFinishedFicsFuture.hasError) {
       debugPrint("recentlyFinishedFicsFuture error: ${recentlyFinishedFicsFuture.error}");

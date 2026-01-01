@@ -1,6 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/forms/password_form_field.dart';
-import 'package:ficshelf/hooks/supabase_hooks.dart';
+import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/hooks/auth_action_hook.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';

@@ -9,7 +9,7 @@ import 'package:ficshelf/components/fic/fic_list_item.dart';
 import 'package:ficshelf/components/fic/list_indicators.dart';
 import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
-import 'package:ficshelf/hooks/supabase_hooks.dart';
+import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/fic.dart';
 import 'package:ficshelf/models/fic_list_filters.dart';
@@ -38,7 +38,7 @@ class FicListScreen extends HookWidget {
 
     final refreshTrigger = useRefreshTrigger();
 
-    final client = useClient();
+    final repository = useFicRepository();
     final user = useCurrentUser();
     final errorReporter = useErrorReporter();
 
@@ -55,8 +55,7 @@ class FicListScreen extends HookWidget {
       if (user == null) return;
 
       try {
-        final params = {
-          'user_id': user.id,
+        final filtersMap = {
           if (filters.value.readStatus != .all) 'read_status': filters.value.readStatus.value,
           if (filters.value.dateMin != null)
             'start_date': filters.value.dateMin!.toUtc().toIso8601String(),
@@ -68,11 +67,12 @@ class FicListScreen extends HookWidget {
           'is_ascending': filters.value.sortAscending,
         };
 
-        List<dynamic> returnedFics = await client
-            .rpc("fic_search", params: params)
-            .range(pageKey, pageKey + 19);
-
-        final newFics = returnedFics.map((doc) => Fic.fromJson(doc)).toList();
+        final newFics = await repository.getFics(
+          userId: user.id,
+          filters: filtersMap,
+          pageKey: pageKey,
+          pageSize: 20,
+        );
         final isLastPage = newFics.length < 20;
 
         final previousItems = pageKey == 0 ? <Fic>[] : (pagingController.itemList ?? []);
@@ -86,7 +86,7 @@ class FicListScreen extends HookWidget {
         errorReporter.log(e, stackTrace);
         pagingController.error = e;
       }
-    }, [filters.value, user, client, pagingController]);
+    }, [filters.value, user, repository, pagingController]);
 
     useEffect(() {
       pagingController.addPageRequestListener(fetchFics);

@@ -1,7 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/hooks/biometric_setting_hook.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
-import 'package:ficshelf/hooks/supabase_hooks.dart';
+import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/hooks/theme_mode_hook.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -17,7 +17,7 @@ class SettingsScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final client = useClient();
+    final repository = useFicRepository();
     final auth = useAuth();
     final user = useCurrentUser();
     final refreshTrigger = useRefreshTrigger();
@@ -29,9 +29,8 @@ class SettingsScreen extends HookWidget {
         context,
       ).showSnackBar(const SnackBar(content: Text('Exporting data...')));
       try {
-        final String jsonString = jsonEncode(
-          await client.from('fics').select().eq('user', user!.id).order('id'),
-        );
+        final data = await repository.exportUserData(user!.id);
+        final String jsonString = jsonEncode(data);
 
         final String fileName = legalizeFilename(
           'ficshelf_export_${DateTime.now().toIso8601String().split('.').first}',
@@ -81,7 +80,7 @@ class SettingsScreen extends HookWidget {
           final String jsonString = utf8.decode(result.files.single.bytes!);
           final List<dynamic> jsonList = jsonDecode(jsonString);
 
-          await client.from('fics').upsert([
+          await repository.importUserData([
             for (final item in jsonList)
               {
                 'user': user!.id,

@@ -8,7 +8,7 @@ import 'package:ficshelf/components/forms/star_rating_input.dart';
 import 'package:ficshelf/components/forms/tag_list_form_field.dart';
 import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
-import 'package:ficshelf/hooks/supabase_hooks.dart';
+import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/fic.dart';
 import 'package:flutter/material.dart';
@@ -19,7 +19,7 @@ import 'package:go_router/go_router.dart';
 class FicEditScreen extends HookWidget {
   final String? url;
   final Fic? ficToEdit;
-  final String? ficIdToEdit;
+  final int? ficIdToEdit;
 
   const FicEditScreen({super.key, this.url, this.ficToEdit, this.ficIdToEdit});
 
@@ -48,7 +48,7 @@ class FicEditScreen extends HookWidget {
 
     final isLoading = useState(false);
 
-    final client = useClient();
+    final repository = useFicRepository();
     final user = useCurrentUser();
     final errorReporter = useErrorReporter();
 
@@ -81,14 +81,14 @@ class FicEditScreen extends HookWidget {
           };
 
           if (ficIdToEdit != null) {
-            await client.from('fics').update(ficData).eq('id', ficIdToEdit!);
+            await repository.updateFic(ficIdToEdit!, ficData);
 
             if (!context.mounted) return;
             ScaffoldMessenger.of(
               context,
             ).showSnackBar(const SnackBar(content: Text('Fic updated successfully!')));
           } else {
-            await client.from('fics').insert(ficData);
+            await repository.createFic(ficData);
 
             if (!context.mounted) return;
             ScaffoldMessenger.of(

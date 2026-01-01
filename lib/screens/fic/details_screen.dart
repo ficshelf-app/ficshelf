@@ -9,8 +9,7 @@ import 'package:ficshelf/components/fic/read_progress_control.dart';
 import 'package:ficshelf/components/forms/star_rating_input.dart';
 import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
-import 'package:ficshelf/hooks/supabase_hooks.dart';
-import 'package:ficshelf/models/fic.dart';
+import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/utils/convert_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -19,21 +18,18 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class FicDetailsScreen extends HookWidget {
-  final String ficId;
+  final int ficId;
 
   const FicDetailsScreen({super.key, required this.ficId});
 
   @override
   Widget build(BuildContext context) {
-    final client = useClient();
+    final repository = useFicRepository();
     var refreshTrigger = useRefreshTrigger();
     final errorReporter = useErrorReporter();
 
     final ficSnapshot = useFuture(
-      useMemoized(
-        () async => Fic.fromJson(await client.from('fics').select().eq('id', ficId).single()),
-        [ficId, refreshTrigger.value],
-      ),
+      useMemoized(() async => await repository.getFic(ficId), [ficId, refreshTrigger.value]),
     );
 
     final isLoading = ficSnapshot.isLoading && !ficSnapshot.hasData;
@@ -192,10 +188,7 @@ class FicDetailsScreen extends HookWidget {
                         value: ficSnapshot.data?.rating ?? 0,
                         onChanged: (v) async {
                           try {
-                            await client
-                                .from('fics')
-                                .update({'rating': v == 0 ? null : v})
-                                .eq('id', ficId);
+                            await repository.updateFicRating(ficId, v == 0 ? null : v);
                             refreshTrigger.value++;
                           } catch (e, stackTrace) {
                             if (context.mounted) {
@@ -387,7 +380,7 @@ class FicDetailsScreen extends HookWidget {
 
                       if (confirmDelete) {
                         try {
-                          await client.from('fics').delete().eq('id', ficId);
+                          await repository.deleteFic(ficId);
 
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
