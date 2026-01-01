@@ -23,10 +23,14 @@ class DashboardScreen extends HookWidget {
 
     final DateTime now = DateTime.now();
     final DateTime firstDayOfMonth = DateTime(now.year, now.month, 1);
-    final DateTime today = DateTime(now.year, now.month, now.day);
+    final DateTime lastDayOfMonth = DateTime(
+      now.year,
+      now.month + 1,
+      1,
+    ).subtract(const Duration(days: 1));
 
     final startDate = useState<DateTime?>(firstDayOfMonth);
-    final endDate = useState<DateTime?>(today);
+    final endDate = useState<DateTime?>(lastDayOfMonth);
     final selectedPreset = useState(DateFilterPreset.month);
 
     final refreshTrigger = useRefreshTrigger();
@@ -134,12 +138,6 @@ class DashboardScreen extends HookWidget {
 
     final scrollController = useScrollController();
 
-    final allFicsCountFuture = useFuture(
-      useMemoized(() {
-        return applyDashboardFilters(client.from('fics').select('id.count()')).single();
-      }, [refreshTrigger.value]),
-    );
-
     final ficsReadingFuture = useFuture(
       useMemoized(
         () async =>
@@ -165,20 +163,20 @@ class DashboardScreen extends HookWidget {
           slivers: [
             SliverAppBar(
               automaticallyImplyLeading: false,
-              expandedHeight: kToolbarHeight * 3.5,
+              expandedHeight: kToolbarHeight * 4,
               pinned: true,
-              scrolledUnderElevation: 0,
               backgroundColor: context.scaffoldBackgroundColor,
               flexibleSpace: const FlexibleSpaceBar(
                 collapseMode: .parallax,
                 title: Text('Dashboard'),
-                titlePadding: .only(left: 8.0, bottom: kToolbarHeight),
+                titlePadding: .only(left: 8.0, bottom: (kToolbarHeight + 4) * 1.125),
               ),
               bottom: PreferredSize(
                 preferredSize: const .fromHeight(kToolbarHeight),
                 child: SizedBox(
                   height: kToolbarHeight,
                   child: Row(
+                    crossAxisAlignment: .start,
                     children: [
                       ActionChip(
                         avatar: const Icon(Icons.calendar_today_outlined, size: 16),
@@ -192,114 +190,88 @@ class DashboardScreen extends HookWidget {
             ),
             SliverFillRemaining(
               hasScrollBody: false,
-              child: (allFicsCountFuture.data?['count'] ?? -1) == 0
-                  ? Column(
-                      mainAxisAlignment: .center,
-                      mainAxisSize: .max,
-                      children: [
-                        Icon(
-                          Icons.auto_stories_outlined,
-                          size: 120,
-                          color: context.primary.withAlpha(127),
-                        ),
-                        const SizedBox(height: 24),
-                        Text(
-                          "It's quiet in here...",
-                          style: context.headlineSmall,
-                          textAlign: .center,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Add your first fic to start tracking your reading habits.',
-                          style: context.bodyLarge,
-                          textAlign: .center,
-                        ).paddingSymmetric(horizontal: 24),
-                      ],
-                    )
-                  : Column(
+              child: Column(
+                mainAxisSize: .min,
+                children: [
+                  if (ficsReadingFuture.hasData && ficsReadingFuture.data!.isNotEmpty)
+                    Column(
                       mainAxisSize: .min,
                       children: [
-                        if (ficsReadingFuture.hasData && ficsReadingFuture.data!.isNotEmpty)
-                          Column(
-                            mainAxisSize: .min,
+                        Padding(
+                          padding: const .symmetric(horizontal: 16),
+                          child: Row(
+                            mainAxisAlignment: .spaceBetween,
                             children: [
-                              Padding(
-                                padding: const .symmetric(horizontal: 16),
-                                child: Row(
-                                  mainAxisAlignment: .spaceBetween,
-                                  children: [
-                                    Text(
-                                      "Quick Update",
-                                      style: context.titleMedium?.copyWith(fontWeight: .bold),
-                                    ),
-                                    TextButton(
-                                      style: TextButton.styleFrom(
-                                        visualDensity: VisualDensity.compact,
-                                      ),
-                                      onPressed: () {
-                                        GoRouter.of(context).go('/fics?readStatus=reading');
-                                      },
-                                      child: const Text("View All"),
-                                    ),
-                                  ],
-                                ),
+                              Text(
+                                "Quick Update",
+                                style: context.titleMedium?.copyWith(fontWeight: .bold),
                               ),
-                              SizedBox(
-                                height: 150,
-                                child: LayoutBuilder(
-                                  builder: (context, constraints) => CarouselView(
-                                    itemExtent: ficsReadingFuture.data!.length > 1
-                                        ? constraints.maxWidth - 20
-                                        : constraints.maxWidth - 8,
-                                    shrinkExtent: ficsReadingFuture.data!.length > 1
-                                        ? constraints.maxWidth - 20
-                                        : constraints.maxWidth - 8,
-                                    itemSnapping: true,
-                                    enableSplash: false,
-                                    shape: const RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.all(Radius.zero),
-                                    ),
-                                    padding: const .all(0),
-                                    children: [
-                                      for (final fic in ficsReadingFuture.data!)
-                                        FicQuickUpdateCard(
-                                          fic: fic,
-                                          onUpdate: refreshData,
-                                          compact: true,
-                                        ),
-                                    ],
-                                  ).paddingHorizontal(4),
-                                ),
+                              TextButton(
+                                style: TextButton.styleFrom(visualDensity: .compact),
+                                onPressed: () {
+                                  GoRouter.of(context).go('/fics?readStatus=reading');
+                                },
+                                child: const Text("View All"),
                               ),
                             ],
                           ),
-                        FicsReadStat(
-                          applyDashboardFilters: applyDashboardFilters,
-                          applyPreviousPeriodFilters: previousPeriod != null
-                              ? applyPreviousPeriodFilters
-                              : null,
-                          periodDescription: previousPeriod?['description'] as String?,
-                          refreshTrigger: refreshTrigger.value,
-                        ).paddingHorizontal(4),
-                        WordsReadStat(
-                          applyDashboardFilters: applyDashboardFilters,
-                          applyPreviousPeriodFilters: previousPeriod != null
-                              ? applyPreviousPeriodFilters
-                              : null,
-                          periodDescription: previousPeriod?['description'] as String?,
-                          refreshTrigger: refreshTrigger.value,
-                        ).paddingHorizontal(4),
-                        AuthorsReadStat(
-                          applyDashboardFilters: applyDashboardFilters,
-                          applyPreviousPeriodFilters: previousPeriod != null
-                              ? applyPreviousPeriodFilters
-                              : null,
-                          periodDescription: previousPeriod?['description'] as String?,
-                          refreshTrigger: refreshTrigger.value,
-                        ).paddingHorizontal(4),
-                        FicCarouselSection(refreshTrigger: refreshTrigger.value),
+                        ),
+                        SizedBox(
+                          height: 150,
+                          child: LayoutBuilder(
+                            builder: (context, constraints) => CarouselView(
+                              itemExtent: ficsReadingFuture.data!.length > 1
+                                  ? constraints.maxWidth - 20
+                                  : constraints.maxWidth - 8,
+                              shrinkExtent: ficsReadingFuture.data!.length > 1
+                                  ? constraints.maxWidth - 20
+                                  : constraints.maxWidth - 8,
+                              itemSnapping: true,
+                              enableSplash: false,
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.all(Radius.zero),
+                              ),
+                              padding: const .all(0),
+                              children: [
+                                for (final fic in ficsReadingFuture.data!)
+                                  FicQuickUpdateCard(
+                                    fic: fic,
+                                    onUpdate: refreshData,
+                                    compact: true,
+                                  ),
+                              ],
+                            ).paddingHorizontal(4),
+                          ),
+                        ),
                       ],
-                    ).paddingVertical(8),
+                    ),
+                  FicsReadStat(
+                    applyDashboardFilters: applyDashboardFilters,
+                    applyPreviousPeriodFilters: previousPeriod != null
+                        ? applyPreviousPeriodFilters
+                        : null,
+                    periodDescription: previousPeriod?['description'] as String?,
+                    refreshTrigger: refreshTrigger.value,
+                  ).paddingHorizontal(4),
+                  WordsReadStat(
+                    applyDashboardFilters: applyDashboardFilters,
+                    applyPreviousPeriodFilters: previousPeriod != null
+                        ? applyPreviousPeriodFilters
+                        : null,
+                    periodDescription: previousPeriod?['description'] as String?,
+                    refreshTrigger: refreshTrigger.value,
+                  ).paddingHorizontal(4),
+                  AuthorsReadStat(
+                    applyDashboardFilters: applyDashboardFilters,
+                    applyPreviousPeriodFilters: previousPeriod != null
+                        ? applyPreviousPeriodFilters
+                        : null,
+                    periodDescription: previousPeriod?['description'] as String?,
+                    refreshTrigger: refreshTrigger.value,
+                  ).paddingHorizontal(4),
+                  FicCarouselSection(refreshTrigger: refreshTrigger.value),
+                ],
+              ).paddingVertical(8),
             ),
           ],
         ),

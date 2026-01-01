@@ -243,13 +243,12 @@ class FicListScreen extends HookWidget {
             SliverAppBar(
               automaticallyImplyLeading: false,
               expandedHeight: kToolbarHeight * 4,
-              scrolledUnderElevation: 0,
               pinned: true,
               backgroundColor: context.scaffoldBackgroundColor,
               flexibleSpace: const FlexibleSpaceBar(
                 collapseMode: .parallax,
                 title: Text('Fic List'),
-                titlePadding: EdgeInsets.only(left: 8.0, bottom: (kToolbarHeight + 4) * 2.125),
+                titlePadding: .only(left: 8.0, bottom: (kToolbarHeight + 4) * 2.125),
               ),
               actions: [
                 if (!allFiltersAreDefault)
