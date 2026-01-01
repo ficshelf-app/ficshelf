@@ -167,9 +167,10 @@ class DashboardScreen extends HookWidget {
               automaticallyImplyLeading: false,
               expandedHeight: kToolbarHeight * 3.5,
               pinned: true,
-              primary: true,
+              scrolledUnderElevation: 0,
               backgroundColor: context.scaffoldBackgroundColor,
               flexibleSpace: const FlexibleSpaceBar(
+                collapseMode: .parallax,
                 title: Text('Dashboard'),
                 titlePadding: .only(left: 8.0, bottom: kToolbarHeight),
               ),
