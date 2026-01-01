@@ -206,13 +206,14 @@ class DashboardScreen extends HookWidget {
                                 "Quick Update",
                                 style: context.titleMedium?.copyWith(fontWeight: .bold),
                               ),
-                              TextButton(
-                                style: TextButton.styleFrom(visualDensity: .compact),
-                                onPressed: () {
-                                  GoRouter.of(context).go('/fics?readStatus=reading');
-                                },
-                                child: const Text("View All"),
-                              ),
+                              if (ficsReadingFuture.data!.length > 1)
+                                TextButton(
+                                  style: TextButton.styleFrom(visualDensity: .compact),
+                                  onPressed: () {
+                                    GoRouter.of(context).go('/fics?readStatus=reading');
+                                  },
+                                  child: const Text("View All"),
+                                ),
                             ],
                           ),
                         ),

@@ -359,6 +359,7 @@ class FicListScreen extends HookWidget {
           duration: const Duration(milliseconds: 300),
           opacity: showScrollToTop.value ? 1 : 0,
           child: FloatingActionButton(
+            heroTag: 'fic_list_scroll_to_top',
             mini: true,
             backgroundColor: context.inversePrimary,
             onPressed: () {
