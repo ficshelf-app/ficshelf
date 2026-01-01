@@ -104,6 +104,7 @@ class SingleSelectButton extends HookWidget {
                           // Open Bottom Sheet
                           showModalBottomSheet(
                             context: context,
+                            useRootNavigator: true,
                             builder: (context) {
                               return SafeArea(
                                 child: RadioGroup<String>(
