@@ -1,5 +1,6 @@
-import 'package:awesome_extensions/awesome_extensions.dart';
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/filter_sheets/date_filter_sheet.dart';
+import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/components/stats/authors_read_stat.dart';
 import 'package:ficshelf/components/stats/fic_carousel_section.dart';
 import 'package:ficshelf/components/stats/fics_read_stat.dart';
@@ -23,7 +24,7 @@ class DashboardScreen extends HookWidget {
 
     final startDate = useState<DateTime?>(firstDayOfMonth);
     final endDate = useState<DateTime?>(today);
-    final selectedPreset = useState("month");
+    final selectedPreset = useState(DateFilterPreset.month);
 
     final refreshTrigger = useRefreshTrigger();
 
@@ -47,7 +48,7 @@ class DashboardScreen extends HookWidget {
     }, [refreshTrigger.value]);
 
     final previousPeriod = useMemoized(() {
-      if (startDate.value == null || endDate.value == null || selectedPreset.value == 'all') {
+      if (startDate.value == null || endDate.value == null || selectedPreset.value == .all) {
         return null;
       }
 
@@ -57,13 +58,10 @@ class DashboardScreen extends HookWidget {
 
       String periodDescription;
       switch (selectedPreset.value) {
-        case 'week':
-          periodDescription = 'previous 7 days';
-          break;
-        case 'month':
+        case .month:
           periodDescription = 'previous 30 days';
           break;
-        case 'year':
+        case .year:
           periodDescription = 'previous year';
           break;
         default:
@@ -93,12 +91,12 @@ class DashboardScreen extends HookWidget {
     }, [previousPeriod]);
 
     final String dateFilterLabel = useMemoized(() {
-      if (selectedPreset.value == 'all') return 'All Time';
-      if (selectedPreset.value == 'month') return 'This Month';
-      if (selectedPreset.value == 'year') return 'This Year';
-      if (selectedPreset.value == 'lastMonth') return 'Last Month';
-      if (selectedPreset.value == 'lastYear') return 'Last Year';
-      if (selectedPreset.value == 'custom' && startDate.value != null && endDate.value != null) {
+      if (selectedPreset.value == .all) return 'All Time';
+      if (selectedPreset.value == .month) return 'This Month';
+      if (selectedPreset.value == .year) return 'This Year';
+      if (selectedPreset.value == .lastMonth) return 'Last Month';
+      if (selectedPreset.value == .lastYear) return 'Last Year';
+      if (selectedPreset.value == .custom && startDate.value != null && endDate.value != null) {
         return '${DateFormat("MM/dd/yy").format(startDate.value!)} - ${DateFormat("MM/dd/yy").format(endDate.value!)}';
       }
       if (startDate.value != null && endDate.value != null) {
@@ -125,7 +123,7 @@ class DashboardScreen extends HookWidget {
       if (result != null) {
         startDate.value = result['startDate'] as DateTime?;
         endDate.value = result['endDate'] as DateTime?;
-        selectedPreset.value = (result['preset'] ?? "all") as String;
+        selectedPreset.value = (result['preset'] ?? DateFilterPreset.all) as DateFilterPreset;
 
         refreshTrigger.value++;
       }

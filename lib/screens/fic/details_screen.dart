@@ -1,16 +1,18 @@
 import 'dart:math';
 
-import 'package:awesome_extensions/awesome_extensions_dart.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/api.dart';
 import 'package:ficshelf/components/display/custom_shimmer.dart';
 import 'package:ficshelf/components/fic/fic_cover_image.dart';
+import 'package:ficshelf/components/fic/fic_cover_shimmer.dart';
 import 'package:ficshelf/components/forms/date_form_field.dart';
 import 'package:ficshelf/components/forms/read_chapter_input.dart';
 import 'package:ficshelf/components/forms/single_select_button.dart';
 import 'package:ficshelf/components/forms/star_rating_input.dart';
+import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/supabase_hooks.dart';
+import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/fic.dart';
 import 'package:ficshelf/utils/convert_extension.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +30,7 @@ class FicDetailsScreen extends HookWidget {
   Widget build(BuildContext context) {
     final client = useClient();
     var refreshTrigger = useRefreshTrigger();
+    final errorReporter = useErrorReporter();
 
     final ficSnapshot = useFuture(
       useMemoized(
@@ -45,7 +48,11 @@ class FicDetailsScreen extends HookWidget {
           mainAxisAlignment: .center,
           crossAxisAlignment: .start,
           children: isLoading
-              ? []
+              ? [
+                  const CustomShimmer(height: 16, width: 150),
+                  const SizedBox(height: 4),
+                  const CustomShimmer(height: 12, width: 100),
+                ]
               : [
                   Text(ficSnapshot.data!.title, style: context.titleMedium),
                   Text(ficSnapshot.data!.author, style: context.bodySmall),
@@ -92,7 +99,7 @@ class FicDetailsScreen extends HookWidget {
           crossAxisAlignment: .stretch,
           children: [
             isLoading
-                ? const CustomShimmer(width: 200, height: 300).toCenter()
+                ? const FicCoverShimmer(width: 200, height: 300).toCenter()
                 : FicCoverImage(
                     title: ficSnapshot.data!.title,
                     author: ficSnapshot.data!.author,
@@ -110,58 +117,91 @@ class FicDetailsScreen extends HookWidget {
                 children: [
                   SingleSelectButton(
                     label: null,
-                    selected: ficSnapshot.data?.readStatus,
-                    options: const {
-                      "unread": "Unread",
-                      "reading": "Reading",
-                      "finished": "Finished",
+                    selected: ficSnapshot.data?.readStatus.value,
+                    options: {
+                      ReadStatus.unread.value: ReadStatus.unread.label,
+                      ReadStatus.reading.value: ReadStatus.reading.label,
+                      ReadStatus.finished.value: ReadStatus.finished.label,
                     },
-                    hiddenOptions: const {"abandoned": "Abandoned"},
+                    hiddenOptions: {ReadStatus.abandoned.value: ReadStatus.abandoned.label},
                     onChanged: (newStatus) async {
-                      await client
-                          .from('fics')
-                          .update({
-                            'read_status': newStatus,
-                            'finished_at': newStatus == 'finished'
-                                ? DateTime.now().toIso8601String()
-                                : null,
-                            'read_chapter': newStatus == 'finished'
-                                ? ficSnapshot.data!.chapters
-                                : ficSnapshot.data!.readChapter,
-                          })
-                          .eq('id', ficId);
+                      try {
+                        await client
+                            .from('fics')
+                            .update({
+                              'read_status': newStatus,
+                              'finished_at': newStatus == 'finished'
+                                  ? DateTime.now().toIso8601String()
+                                  : null,
+                              'read_chapter': newStatus == 'finished'
+                                  ? ficSnapshot.data!.chapters
+                                  : ficSnapshot.data!.readChapter,
+                            })
+                            .eq('id', ficId);
 
-                      refreshTrigger.value++;
+                        refreshTrigger.value++;
+                      } catch (e, stackTrace) {
+                        if (context.mounted) {
+                          errorReporter.handle(
+                            e,
+                            stackTrace,
+                            context: context,
+                            message: "Error updating status",
+                          );
+                        }
+                      }
                     },
                   ),
-                  if (ficSnapshot.data?.readStatus == 'reading' ||
-                      ficSnapshot.data?.readStatus == 'abandoned') ...[
+                  if (ficSnapshot.data?.readStatus == ReadStatus.reading ||
+                      ficSnapshot.data?.readStatus == ReadStatus.abandoned) ...[
                     const SizedBox(height: 8.0),
                     ReadChapterInput(
                       value: ficSnapshot.data!.readChapter ?? 1,
                       maxValue: ficSnapshot.data!.chapters ?? 1,
                       onChanged: (newValue) async {
-                        await client
-                            .from('fics')
-                            .update({'read_chapter': newValue})
-                            .eq('id', ficId);
-                        refreshTrigger.value++;
+                        try {
+                          await client
+                              .from('fics')
+                              .update({'read_chapter': newValue})
+                              .eq('id', ficId);
+                          refreshTrigger.value++;
+                        } catch (e, stackTrace) {
+                          if (context.mounted) {
+                            errorReporter.handle(
+                              e,
+                              stackTrace,
+                              context: context,
+                              message: "Error updating read chapter",
+                            );
+                          }
+                        }
                       },
                     ),
                   ],
-                  if (ficSnapshot.data?.readStatus == 'finished') ...[
+                  if (ficSnapshot.data?.readStatus == .finished) ...[
                     const SizedBox(height: 8.0),
                     DateFormField(
                       label: "Finished on",
                       useCompact: true,
                       initialDate: ficSnapshot.data!.finishedAt,
                       onDateSelected: (updated) async {
-                        await client
-                            .from('fics')
-                            .update({'finished_at': updated?.toIso8601String()})
-                            .eq('id', ficId);
+                        try {
+                          await client
+                              .from('fics')
+                              .update({'finished_at': updated?.toIso8601String()})
+                              .eq('id', ficId);
 
-                        refreshTrigger.value++;
+                          refreshTrigger.value++;
+                        } catch (e, stackTrace) {
+                          if (context.mounted) {
+                            errorReporter.handle(
+                              e,
+                              stackTrace,
+                              context: context,
+                              message: "Error updating finished date",
+                            );
+                          }
+                        }
                       },
                     ),
                   ],
@@ -232,16 +272,27 @@ class FicDetailsScreen extends HookWidget {
                     children: [
                       Text(
                         "Review",
-                        style: context.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                        style: context.titleMedium?.copyWith(fontWeight: .bold),
                       ).paddingSymmetric(horizontal: 4),
                       StarRatingInput(
                         value: ficSnapshot.data?.rating ?? 0,
                         onChanged: (v) async {
-                          await client
-                              .from('fics')
-                              .update({'rating': v == 0 ? null : v})
-                              .eq('id', ficId);
-                          refreshTrigger.value++;
+                          try {
+                            await client
+                                .from('fics')
+                                .update({'rating': v == 0 ? null : v})
+                                .eq('id', ficId);
+                            refreshTrigger.value++;
+                          } catch (e, stackTrace) {
+                            if (context.mounted) {
+                              errorReporter.handle(
+                                e,
+                                stackTrace,
+                                context: context,
+                                message: "Error updating rating",
+                              );
+                            }
+                          }
                         },
                       ).paddingSymmetric(horizontal: 4),
                       const SizedBox(height: 12.0),
@@ -318,7 +369,7 @@ class FicDetailsScreen extends HookWidget {
                             ...?ficSnapshot.data!.chapters?.convert(
                               (chapters) => [Text("Chapters: $chapters")],
                             ),
-                            Text("Status: ${ficSnapshot.data!.status.capitalize}"),
+                            Text("Status: ${ficSnapshot.data!.status.label}"),
                             Text("Added: ${DateFormat.yMMMd().format(ficSnapshot.data!.addedAt)}"),
                             ...?ficSnapshot.data!.createdAt?.convert(
                               (createdAt) => [
@@ -364,7 +415,7 @@ class FicDetailsScreen extends HookWidget {
                                                       style: TextStyle(
                                                         height: 1.5,
                                                         color: context.primary,
-                                                        decoration: TextDecoration.underline,
+                                                        decoration: .underline,
                                                       ),
                                                     ),
                                                   ],
@@ -431,11 +482,15 @@ class FicDetailsScreen extends HookWidget {
 
                           refreshTrigger.value++;
                           GoRouter.of(context).pop();
-                        } catch (e) {
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(
-                            context,
-                          ).showSnackBar(SnackBar(content: Text('Error deleting fic: $e')));
+                        } catch (e, stackTrace) {
+                          if (context.mounted) {
+                            errorReporter.handle(
+                              e,
+                              stackTrace,
+                              context: context,
+                              message: "Error deleting fic",
+                            );
+                          }
                         }
                       }
                     },

@@ -1,5 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/components/display/custom_shimmer.dart';
+import 'package:ficshelf/components/fic/fic_cover_shimmer.dart';
 import 'package:ficshelf/components/fic/fic_cover_image.dart';
 import 'package:ficshelf/models/fic.dart';
 import 'package:flutter/material.dart';
@@ -33,7 +33,9 @@ class FicCoverCarousel extends HookWidget {
             ).paddingLTRB(5, 4, 5, 8),
           ),
         if (seeAll != null) seeAll!.paddingLTRB(5, 4, 5, 8),
-        if (fics.isEmpty) const CustomShimmer(height: 200, width: 130).paddingLTRB(5, 4, 5, 8),
+        if (fics.isEmpty)
+          for (var i = 0; i < 3; i++)
+            const FicCoverShimmer(height: 200, width: 130).paddingLTRB(5, 4, 5, 8),
         const SizedBox(width: 3),
       ],
     );

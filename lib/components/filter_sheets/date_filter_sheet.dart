@@ -1,6 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/forms/clearable_text_form_field.dart';
-import 'package:ficshelf/router.dart';
+import 'package:ficshelf/models/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 class DateFilterSheet extends HookWidget {
   final DateTime? initialStartDate;
   final DateTime? initialEndDate;
-  final String? initialPreset;
+  final DateFilterPreset? initialPreset;
 
   const DateFilterSheet({
     super.key,
@@ -21,7 +21,7 @@ class DateFilterSheet extends HookWidget {
   Widget build(BuildContext context) {
     final startDate = useState<DateTime?>(initialStartDate);
     final endDate = useState<DateTime?>(initialEndDate);
-    final preset = useState<String?>(initialPreset);
+    final preset = useState<DateFilterPreset?>(initialPreset);
 
     final dateRangeController = useTextEditingController();
 
@@ -29,7 +29,7 @@ class DateFilterSheet extends HookWidget {
       if (startDate.value != null && endDate.value != null) {
         dateRangeController.text =
             '${DateFormat("MM/dd/yyyy").format(startDate.value!)} - ${DateFormat("MM/dd/yyyy").format(endDate.value!)}';
-      } else if (preset.value == 'custom') {
+      } else if (preset.value == .custom) {
         dateRangeController.text = 'Select a date range';
       } else {
         dateRangeController.text = 'All Time';
@@ -37,36 +37,40 @@ class DateFilterSheet extends HookWidget {
       return null;
     }, [startDate.value, endDate.value, preset.value]);
 
-    void handlePreset(String p) {
+    void handlePreset(DateFilterPreset p) {
       final Map<String, dynamic> result;
       var today = DateTime.now();
 
       switch (p) {
-        case 'all':
-          result = {'startDate': null, 'endDate': null, 'preset': 'all'};
+        case .all:
+          result = {'startDate': null, 'endDate': null, 'preset': DateFilterPreset.all};
           break;
-        case 'month':
+        case .month:
           result = {
             'startDate': DateTime(today.year, today.month, 1),
             'endDate': today,
-            'preset': 'month',
+            'preset': DateFilterPreset.month,
           };
           break;
-        case 'year':
-          result = {'startDate': DateTime(today.year, 1, 1), 'endDate': today, 'preset': 'year'};
+        case .year:
+          result = {
+            'startDate': DateTime(today.year, 1, 1),
+            'endDate': today,
+            'preset': DateFilterPreset.year,
+          };
           break;
-        case 'lastMonth':
+        case .lastMonth:
           result = {
             'startDate': DateTime(today.year, today.month - 1, 1),
             'endDate': DateTime(today.year, today.month, 1).subtract(const Duration(days: 1)),
-            'preset': 'lastMonth',
+            'preset': DateFilterPreset.lastMonth,
           };
           break;
-        case 'lastYear':
+        case .lastYear:
           result = {
             'startDate': DateTime(today.year - 1, 1, 1),
             'endDate': DateTime(today.year, 1, 1).subtract(const Duration(days: 1)),
-            'preset': 'lastYear',
+            'preset': DateFilterPreset.lastYear,
           };
           break;
         default:
@@ -87,11 +91,11 @@ class DateFilterSheet extends HookWidget {
             color: context.colorScheme.outline.withAlpha(128),
           ),
         ).toCenter().paddingSymmetric(vertical: 12),
-        RadioGroup<String>(
+        RadioGroup<DateFilterPreset>(
           groupValue: preset.value,
           onChanged: (v) {
             if (v != null) {
-              if (v == 'custom') {
+              if (v == DateFilterPreset.custom) {
                 preset.value = v;
               } else {
                 handlePreset(v);
@@ -99,15 +103,30 @@ class DateFilterSheet extends HookWidget {
             }
           },
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: .min,
             children: [
-              const RadioListTile<String>(title: Text("All"), value: "all"),
-              const RadioListTile<String>(title: Text("This Month"), value: "month"),
-              const RadioListTile<String>(title: Text("This Year"), value: "year"),
-              const RadioListTile<String>(title: Text("Last Month"), value: "lastMonth"),
-              const RadioListTile<String>(title: Text("Last Year"), value: "lastYear"),
-              const RadioListTile<String>(title: Text("Custom"), value: "custom"),
-              if (preset.value == 'custom')
+              RadioListTile<DateFilterPreset>(title: Text(DateFilterPreset.all.label), value: .all),
+              RadioListTile<DateFilterPreset>(
+                title: Text(DateFilterPreset.month.label),
+                value: .month,
+              ),
+              RadioListTile<DateFilterPreset>(
+                title: Text(DateFilterPreset.year.label),
+                value: .year,
+              ),
+              RadioListTile<DateFilterPreset>(
+                title: Text(DateFilterPreset.lastMonth.label),
+                value: .lastMonth,
+              ),
+              RadioListTile<DateFilterPreset>(
+                title: Text(DateFilterPreset.lastYear.label),
+                value: .lastYear,
+              ),
+              RadioListTile<DateFilterPreset>(
+                title: Text(DateFilterPreset.custom.label),
+                value: .custom,
+              ),
+              if (preset.value == .custom)
                 ClearableTextFormField(
                   controller: dateRangeController,
                   backgroundColor: context.surfaceContainer,
@@ -126,11 +145,11 @@ class DateFilterSheet extends HookWidget {
                       saveText: 'Apply',
                       cancelText: 'Cancel',
                     );
-                    if (pickedRange != null) {
-                      router.pop({
+                    if (pickedRange != null && context.mounted) {
+                      Navigator.of(context).pop({
                         'startDate': pickedRange.start,
                         'endDate': pickedRange.end,
-                        'preset': "custom",
+                        'preset': DateFilterPreset.custom,
                       });
                     }
                   },

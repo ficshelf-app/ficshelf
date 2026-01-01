@@ -1,13 +1,16 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/display/fading_horizontal_scroll_view.dart';
+import 'package:ficshelf/components/fic/fic_list_item_shimmer.dart';
 import 'package:ficshelf/components/filter_sheets/date_filter_sheet.dart';
 import 'package:ficshelf/components/filter_sheets/rating_filter_sheet.dart';
 import 'package:ficshelf/components/filter_sheets/sort_filter_sheet.dart';
 import 'package:ficshelf/components/filter_sheets/status_filter_sheet.dart';
 import 'package:ficshelf/components/fic/fic_list_item.dart';
 import 'package:ficshelf/components/fic/list_indicators.dart';
+import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/supabase_hooks.dart';
+import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/fic.dart';
 import 'package:ficshelf/models/fic_list_filters.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +28,7 @@ class FicListScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final filters = useState(FicListFilters(readStatus: initialReadStatus ?? 'all'));
+    final filters = useState(FicListFilters(readStatus: ReadStatus.fromValue(initialReadStatus)));
 
     final allFiltersAreDefault = useMemoized(() => filters.value.isDefault, [filters.value]);
 
@@ -37,10 +40,12 @@ class FicListScreen extends HookWidget {
 
     final client = useClient();
     final user = useCurrentUser();
+    final errorReporter = useErrorReporter();
 
     useEffect(() {
-      if ((initialReadStatus ?? "all") != filters.value.readStatus) {
-        filters.value = filters.value.copyWith(readStatus: initialReadStatus ?? "all");
+      final initialStatus = ReadStatus.fromValue(initialReadStatus);
+      if (initialStatus != filters.value.readStatus) {
+        filters.value = filters.value.copyWith(readStatus: initialStatus);
       }
 
       return null;
@@ -52,14 +57,14 @@ class FicListScreen extends HookWidget {
       try {
         final params = {
           'user_id': user.id,
-          if (filters.value.readStatus != 'all') 'read_status': filters.value.readStatus,
+          if (filters.value.readStatus != .all) 'read_status': filters.value.readStatus.value,
           if (filters.value.dateMin != null)
             'start_date': filters.value.dateMin!.toUtc().toIso8601String(),
           if (filters.value.dateMax != null)
             'end_date': filters.value.dateMax!.toUtc().toIso8601String(),
           if (filters.value.ratingMin > 0) 'min_rating': filters.value.ratingMin,
           if (filters.value.searchQuery.isNotEmpty) 'search_term': filters.value.searchQuery,
-          'sort_field': filters.value.sortField,
+          'sort_field': filters.value.sortField.value,
           'is_ascending': filters.value.sortAscending,
         };
 
@@ -77,8 +82,8 @@ class FicListScreen extends HookWidget {
           nextPageKey: isLastPage ? null : pageKey + newFics.length,
           error: null,
         );
-      } catch (e) {
-        debugPrintStack(label: e.toString());
+      } catch (e, stackTrace) {
+        errorReporter.log(e, stackTrace);
         pagingController.error = e;
       }
     }, [filters.value, user, client, pagingController]);
@@ -97,7 +102,7 @@ class FicListScreen extends HookWidget {
     };
 
     final openReadStatusFilter = useCallback(() async {
-      final result = await showModalBottomSheet<String?>(
+      final result = await showModalBottomSheet<ReadStatus?>(
         context: context,
         useSafeArea: true,
         useRootNavigator: true,
@@ -110,7 +115,9 @@ class FicListScreen extends HookWidget {
       );
 
       if (result != null && context.mounted) {
-        GoRouter.of(context).replace(result != 'all' ? '/fics?readStatus=$result' : '/fics');
+        GoRouter.of(
+          context,
+        ).replace(result != ReadStatus.all ? '/fics?readStatus=${result.value}' : '/fics');
       }
     }, [filters.value.readStatus]);
 
@@ -125,12 +132,12 @@ class FicListScreen extends HookWidget {
             initialField: filters.value.sortField,
             initialAscending: filters.value.sortAscending,
             sortOptions: {
-              "added_at": "Date Added",
-              "finished_at": "Date Finished",
-              "title": "Title",
-              "author": "Author",
-              "words": "Word Count",
-              "rating": "Rating",
+              SortField.addedAt.value: SortField.addedAt.label,
+              SortField.finishedAt.value: SortField.finishedAt.label,
+              SortField.title.value: SortField.title.label,
+              SortField.author.value: SortField.author.label,
+              SortField.words.value: SortField.words.label,
+              SortField.rating.value: SortField.rating.label,
             },
           );
         },
@@ -138,8 +145,8 @@ class FicListScreen extends HookWidget {
 
       if (result != null) {
         filters.value = filters.value.copyWith(
-          sortField: result['sortField'],
-          sortAscending: result['sortAscending'],
+          sortField: result['sortField'] as SortField,
+          sortAscending: result['sortAscending'] as bool,
         );
       }
     }, [filters.value.sortField, filters.value.sortAscending]);
@@ -161,7 +168,7 @@ class FicListScreen extends HookWidget {
         filters.value = filters.value.copyWith(
           dateMin: result['startDate'],
           dateMax: result['endDate'],
-          datePreset: result['preset'],
+          datePreset: result['preset'] as DateFilterPreset,
         );
       }
     }, [filters.value.dateMin, filters.value.dateMax, filters.value.datePreset]);
@@ -181,11 +188,11 @@ class FicListScreen extends HookWidget {
 
     final String dateFilterLabel = useMemoized(
       () => switch (filters.value.datePreset) {
-        'all' || null => 'All Time',
-        'month' => 'This Month',
-        'year' => 'This Year',
-        'lastMonth' => 'Last Month',
-        'lastYear' => 'Last Year',
+        DateFilterPreset.all => 'All Time',
+        DateFilterPreset.month => 'This Month',
+        DateFilterPreset.year => 'This Year',
+        DateFilterPreset.lastMonth => 'Last Month',
+        DateFilterPreset.lastYear => 'Last Year',
         _ when filters.value.dateMin != null && filters.value.dateMax != null =>
           '${DateFormat("MM/dd/yy").format(filters.value.dateMin!)} - ${DateFormat("MM/dd/yy").format(filters.value.dateMax!)}',
         _ => 'Date Filter',
@@ -290,9 +297,7 @@ class FicListScreen extends HookWidget {
                               children: [
                                 ActionChip(
                                   avatar: const Icon(Icons.check_circle_outline, size: 16),
-                                  label: Text(
-                                    readStatusOptions[filters.value.readStatus] ?? 'Status',
-                                  ),
+                                  label: Text(filters.value.readStatus.label),
                                   onPressed: openReadStatusFilter,
                                 ),
                                 ActionChip(
@@ -341,11 +346,8 @@ class FicListScreen extends HookWidget {
                   return const FicListEmptyLibraryIndicator();
                 },
                 firstPageProgressIndicatorBuilder: (context) =>
-                    const CircularProgressIndicator().toCenter(),
-                newPageProgressIndicatorBuilder: (context) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 8.0),
-                  child: const CircularProgressIndicator().toCenter(),
-                ),
+                    Column(children: [for (var i = 0; i < 5; i++) const FicListItemShimmer()]),
+                newPageProgressIndicatorBuilder: (context) => const FicListItemShimmer(),
               ),
             ),
           ],

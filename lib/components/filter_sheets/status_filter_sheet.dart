@@ -1,8 +1,9 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/models/enums.dart';
 import 'package:flutter/material.dart';
 
 class StatusFilterSheet extends StatelessWidget {
-  final String initialValue;
+  final ReadStatus initialValue;
   final Map<String, String> options;
 
   const StatusFilterSheet({super.key, required this.initialValue, required this.options});
@@ -10,18 +11,18 @@ class StatusFilterSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: .min,
+      crossAxisAlignment: .start,
       children: [
         Container(
           width: 48,
           height: 4,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: .circular(2),
             color: context.colorScheme.outline.withAlpha(128),
           ),
         ).toCenter().paddingSymmetric(vertical: 12),
-        RadioGroup<String>(
+        RadioGroup<ReadStatus>(
           groupValue: initialValue,
           onChanged: (value) {
             if (value != null) {
@@ -29,10 +30,10 @@ class StatusFilterSheet extends StatelessWidget {
             }
           },
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: .min,
             children: [
               for (final entry in options.entries)
-                RadioListTile<String>(title: Text(entry.value), value: entry.key),
+                RadioListTile<ReadStatus>(title: Text(entry.value), value: .fromValue(entry.key)),
               const SizedBox(height: 32),
             ],
           ),

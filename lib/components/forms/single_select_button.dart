@@ -29,12 +29,6 @@ class SingleSelectButton extends HookWidget {
     final isOverflowSelected = showOverflow && hiddenOptions!.containsKey(selected);
     final effectiveSelected = isOverflowSelected ? '__overflow__' : selected;
 
-    // Ensure the effective selection is valid (part of segments) to avoid errors
-    // distinct from the external 'selected' which might be in hiddenOptions
-    // If selected is not in options AND not in hiddenOptions, we might have an issue if we force selection.
-    // However, SegmentedButton usually errors if selected is not in segments.
-    // So we should handle that safe guard or assume 'selected' is always valid.
-
     return Column(
       mainAxisSize: .min,
       crossAxisAlignment: showOverflow ? .start : .stretch,
@@ -44,7 +38,7 @@ class SingleSelectButton extends HookWidget {
           height: 40,
           decoration: BoxDecoration(
             borderRadius: .circular(20),
-            border: Border.all(color: context.colorScheme.outline),
+            border: .all(color: context.colorScheme.outline),
           ),
           child: ClipRRect(
             borderRadius: .circular(20),

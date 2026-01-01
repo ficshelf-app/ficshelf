@@ -1,3 +1,5 @@
+import 'package:ficshelf/models/enums.dart';
+
 class Fic {
   final int? id;
   final String user;
@@ -7,8 +9,8 @@ class Fic {
   final String? source;
   final String? description;
   final int? chapters;
-  final String status;
-  final String readStatus;
+  final FicStatus status;
+  final ReadStatus readStatus;
   final int? readChapter;
   final int? rating;
   final String? review;
@@ -51,8 +53,8 @@ class Fic {
     source: json["source"],
     description: json["description"],
     chapters: json["chapters"],
-    status: json["status"],
-    readStatus: json["read_status"],
+    status: .fromValue(json["status"]),
+    readStatus: .fromValue(json["read_status"]),
     readChapter: json["read_chapter"],
     rating: json["rating"],
     review: json["review"],
@@ -72,8 +74,8 @@ class Fic {
     "source": source,
     "description": description,
     "chapters": chapters,
-    "status": status,
-    "read_status": readStatus,
+    "status": status.value,
+    "read_status": readStatus.value,
     "read_chapter": readChapter,
     "rating": rating,
     "review": review,

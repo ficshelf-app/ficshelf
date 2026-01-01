@@ -1,9 +1,10 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/models/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 class SortFilterSheet extends HookWidget {
-  final String initialField;
+  final SortField initialField;
   final bool initialAscending;
   final Map<String, String> sortOptions;
 
@@ -27,32 +28,32 @@ class SortFilterSheet extends HookWidget {
     }
 
     return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
       children: [
         Container(
           width: 48,
           height: 4,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: .circular(2),
             color: context.colorScheme.outline.withAlpha(128),
           ),
         ).toCenter().paddingSymmetric(vertical: 12),
         Text(
           "Sort By",
-          style: context.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          style: context.titleMedium?.copyWith(fontWeight: .bold),
         ).paddingSymmetric(horizontal: 16),
         const SizedBox(height: 12),
         Wrap(
           spacing: 4,
           runSpacing: -4,
-          alignment: WrapAlignment.center,
+          alignment: .center,
           children: sortOptions.entries.map((e) {
             return ChoiceChip(
               label: Text(e.value),
-              selected: localField.value == e.key,
+              selected: localField.value.value == e.key,
               onSelected: (selected) {
-                if (selected) localField.value = e.key;
+                if (selected) localField.value = .fromValue(e.key);
               },
             );
           }).toList(),

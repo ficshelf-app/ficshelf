@@ -1,4 +1,3 @@
-import 'package:awesome_extensions/awesome_extensions_dart.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/fic/fic_cover_image.dart';
 import 'package:ficshelf/models/fic.dart';
@@ -73,15 +72,15 @@ class FicListItem extends StatelessWidget {
                     ),
                     const Spacer(),
                     Chip(
-                      label: Text(fic.readStatus.replaceAll("-", " ").capitalize),
+                      label: Text(fic.readStatus.label),
                       visualDensity: .compact,
                       labelStyle: context.bodySmall,
                       materialTapTargetSize: .shrinkWrap,
                       shape: RoundedRectangleBorder(borderRadius: .circular(1000), side: .none),
                       backgroundColor: switch (fic.readStatus) {
-                        'unread' => context.onSurface.withAlpha(13),
-                        'reading' => context.onSurface.withAlpha(40),
-                        'finished' => context.inversePrimary.withAlpha(116),
+                        .unread => context.onSurface.withAlpha(13),
+                        .reading => context.onSurface.withAlpha(40),
+                        .finished => context.inversePrimary.withAlpha(116),
                         _ => context.onSurface.withAlpha(13),
                       },
                     ),
