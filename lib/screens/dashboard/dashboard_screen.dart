@@ -171,7 +171,7 @@ class DashboardScreen extends HookWidget {
               backgroundColor: context.scaffoldBackgroundColor,
               flexibleSpace: const FlexibleSpaceBar(
                 title: Text('Dashboard'),
-                titlePadding: .only(left: 8.0, bottom: kToolbarHeight * 1.25),
+                titlePadding: .only(left: 8.0, bottom: kToolbarHeight),
               ),
               bottom: PreferredSize(
                 preferredSize: const .fromHeight(kToolbarHeight),
