@@ -105,39 +105,44 @@ class SingleSelectButton extends HookWidget {
                           showModalBottomSheet(
                             context: context,
                             useRootNavigator: true,
+                            useSafeArea: true,
                             builder: (context) {
-                              return SafeArea(
-                                child: RadioGroup<String>(
-                                  groupValue: selected,
-                                  onChanged: (val) {
-                                    if (val != null) {
-                                      onChanged(val);
-                                      Navigator.pop(context);
-                                    }
-                                  },
-                                  child: Column(
-                                    mainAxisSize: .min,
-                                    children: [
+                              return RadioGroup<String>(
+                                groupValue: selected,
+                                onChanged: (val) {
+                                  if (val != null) {
+                                    onChanged(val);
+                                    Navigator.pop(context);
+                                  }
+                                },
+                                child: Column(
+                                  mainAxisSize: .min,
+                                  children: [
+                                    Container(
+                                      width: 48,
+                                      height: 4,
+                                      decoration: BoxDecoration(
+                                        borderRadius: .circular(2),
+                                        color: context.colorScheme.outline.withAlpha(128),
+                                      ),
+                                    ).toCenter().paddingSymmetric(vertical: 12),
+                                    if (label != null) ...[
+                                      Text("Select $label", style: context.titleLarge),
                                       const SizedBox(height: 16),
-                                      if (label != null)
-                                        Text("Select $label", style: context.titleLarge),
-                                      const SizedBox(height: 16),
-                                      ...options.entries.map(
+                                    ],
+                                    ...options.entries.map(
+                                      (e) =>
+                                          RadioListTile<String>(title: Text(e.value), value: e.key),
+                                    ),
+                                    if (hiddenOptions != null)
+                                      ...hiddenOptions!.entries.map(
                                         (e) => RadioListTile<String>(
                                           title: Text(e.value),
                                           value: e.key,
                                         ),
                                       ),
-                                      if (hiddenOptions != null)
-                                        ...hiddenOptions!.entries.map(
-                                          (e) => RadioListTile<String>(
-                                            title: Text(e.value),
-                                            value: e.key,
-                                          ),
-                                        ),
-                                      const SizedBox(height: 16),
-                                    ],
-                                  ),
+                                    const SizedBox(height: 16),
+                                  ],
                                 ),
                               );
                             },
