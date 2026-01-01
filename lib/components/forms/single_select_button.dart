@@ -9,6 +9,7 @@ class SingleSelectButton extends HookWidget {
   final ValueChanged<String?> onChanged;
   final ButtonStyle? style;
   final bool showSelectedIcon;
+  final bool compact;
 
   const SingleSelectButton({
     super.key,
@@ -17,8 +18,9 @@ class SingleSelectButton extends HookWidget {
     required this.options,
     required this.onChanged,
     this.style,
-    this.showSelectedIcon = true,
+    this.showSelectedIcon = false,
     this.hiddenOptions,
+    this.compact = false,
   });
 
   final Map<String, String>? hiddenOptions;
@@ -35,7 +37,7 @@ class SingleSelectButton extends HookWidget {
       children: [
         if (label != null) Text(label!, style: context.titleMedium),
         Container(
-          height: 40,
+          height: compact ? 32 : 40,
           decoration: BoxDecoration(
             borderRadius: .circular(20),
             border: .all(color: context.colorScheme.outline),
@@ -73,11 +75,12 @@ class SingleSelectButton extends HookWidget {
                                     ],
                                     Text(
                                       e.value,
-                                      style: context.labelLarge?.copyWith(
-                                        color: isSelected
-                                            ? context.colorScheme.onSecondaryContainer
-                                            : context.colorScheme.onSurface,
-                                      ),
+                                      style: (compact ? context.labelMedium : context.labelLarge)
+                                          ?.copyWith(
+                                            color: isSelected
+                                                ? context.colorScheme.onSecondaryContainer
+                                                : context.colorScheme.onSurface,
+                                          ),
                                       overflow: .ellipsis,
                                     ),
                                   ],

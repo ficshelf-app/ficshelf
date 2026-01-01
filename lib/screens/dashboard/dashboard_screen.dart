@@ -1,14 +1,17 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/filter_sheets/date_filter_sheet.dart';
-import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/components/stats/authors_read_stat.dart';
 import 'package:ficshelf/components/stats/fic_carousel_section.dart';
+import 'package:ficshelf/components/stats/fic_quick_update_card.dart';
 import 'package:ficshelf/components/stats/fics_read_stat.dart';
 import 'package:ficshelf/components/stats/words_read_stat.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/supabase_hooks.dart';
+import 'package:ficshelf/models/enums.dart';
+import 'package:ficshelf/models/fic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 class DashboardScreen extends HookWidget {
@@ -137,6 +140,22 @@ class DashboardScreen extends HookWidget {
       }, [refreshTrigger.value]),
     );
 
+    final ficsReadingFuture = useFuture(
+      useMemoized(
+        () async =>
+            (await client
+                    .from('fics')
+                    .select()
+                    .eq('user', user!.id)
+                    .eq('read_status', ReadStatus.reading.value)
+                    .order('updated_at', ascending: false)
+                    .limit(5))
+                .map((e) => Fic.fromJson(e))
+                .toList(),
+        [refreshTrigger.value],
+      ),
+    );
+
     return Scaffold(
       body: RefreshIndicator(
         onRefresh: refreshData,
@@ -199,6 +218,60 @@ class DashboardScreen extends HookWidget {
                   : Column(
                       mainAxisSize: .min,
                       children: [
+                        if (ficsReadingFuture.hasData && ficsReadingFuture.data!.isNotEmpty)
+                          Column(
+                            mainAxisSize: .min,
+                            children: [
+                              Padding(
+                                padding: const .symmetric(horizontal: 16),
+                                child: Row(
+                                  mainAxisAlignment: .spaceBetween,
+                                  children: [
+                                    Text(
+                                      "Quick Update",
+                                      style: context.titleMedium?.copyWith(fontWeight: .bold),
+                                    ),
+                                    TextButton(
+                                      style: TextButton.styleFrom(
+                                        visualDensity: VisualDensity.compact,
+                                      ),
+                                      onPressed: () {
+                                        GoRouter.of(context).go('/fics?readStatus=reading');
+                                      },
+                                      child: const Text("View All"),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(
+                                height: 150,
+                                child: LayoutBuilder(
+                                  builder: (context, constraints) => CarouselView(
+                                    itemExtent: ficsReadingFuture.data!.length > 1
+                                        ? constraints.maxWidth - 20
+                                        : constraints.maxWidth - 8,
+                                    shrinkExtent: ficsReadingFuture.data!.length > 1
+                                        ? constraints.maxWidth - 20
+                                        : constraints.maxWidth - 8,
+                                    itemSnapping: true,
+                                    enableSplash: false,
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.all(Radius.zero),
+                                    ),
+                                    padding: const .all(0),
+                                    children: [
+                                      for (final fic in ficsReadingFuture.data!)
+                                        FicQuickUpdateCard(
+                                          fic: fic,
+                                          onUpdate: refreshData,
+                                          compact: true,
+                                        ),
+                                    ],
+                                  ).paddingHorizontal(4),
+                                ),
+                              ),
+                            ],
+                          ),
                         FicsReadStat(
                           applyDashboardFilters: applyDashboardFilters,
                           applyPreviousPeriodFilters: previousPeriod != null

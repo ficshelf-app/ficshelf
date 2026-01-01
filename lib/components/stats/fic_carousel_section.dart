@@ -17,19 +17,6 @@ class FicCarouselSection extends HookWidget {
   Widget build(BuildContext context) {
     final client = useClient();
     final user = useCurrentUser();
-    final readingFicsFuture = useFuture(
-      useMemoized(
-        () => client
-            .from('fics')
-            .select()
-            .eq('user', user!.id)
-            .eq('read_status', 'reading')
-            .order('added_at')
-            .limit(5),
-        [refreshTrigger],
-      ),
-    );
-
     final recentlyFinishedFicsFuture = useFuture(
       useMemoized(
         () => client
@@ -59,17 +46,11 @@ class FicCarouselSection extends HookWidget {
     final carouselSelected = useState("latest");
 
     final bool isLoading =
-        (readingFicsFuture.isLoading && !readingFicsFuture.hasData) ||
         (recentlyFinishedFicsFuture.isLoading && !recentlyFinishedFicsFuture.hasData) ||
         (latestFicsFuture.isLoading && !latestFicsFuture.hasData);
 
-    final readingFics = readingFicsFuture.data?.map(Fic.fromJson).toList() ?? [];
     final recentlyFinishedFics = recentlyFinishedFicsFuture.data?.map(Fic.fromJson).toList() ?? [];
     final latestFics = latestFicsFuture.data?.map(Fic.fromJson).toList() ?? [];
-
-    if (readingFicsFuture.hasError) {
-      debugPrint("inProgressFicsFuture error: ${readingFicsFuture.error}");
-    }
 
     if (recentlyFinishedFicsFuture.hasError) {
       debugPrint("recentlyFinishedFicsFuture error: ${recentlyFinishedFicsFuture.error}");
@@ -80,20 +61,16 @@ class FicCarouselSection extends HookWidget {
     }
 
     useEffect(() {
-      if (readingFicsFuture.hasData && readingFicsFuture.data!.isNotEmpty) {
-        carouselSelected.value = "reading";
-      } else if (recentlyFinishedFicsFuture.hasData &&
-          recentlyFinishedFicsFuture.data!.isNotEmpty) {
+      if (recentlyFinishedFicsFuture.hasData && recentlyFinishedFicsFuture.data!.isNotEmpty) {
         carouselSelected.value = "recentlyFinished";
       } else {
         carouselSelected.value = "latest";
       }
 
       return null;
-    }, [readingFicsFuture.data, recentlyFinishedFicsFuture.data, latestFicsFuture.data]);
+    }, [recentlyFinishedFicsFuture.data, latestFicsFuture.data]);
 
     final fics = switch (carouselSelected.value) {
-      "reading" => readingFics,
       "recentlyFinished" => recentlyFinishedFics,
       _ => latestFics,
     };
@@ -106,14 +83,6 @@ class FicCarouselSection extends HookWidget {
                 ? Row(
                     spacing: 4,
                     children: [
-                      if (readingFics.isNotEmpty)
-                        ChoiceChip(
-                          label: const Text("Now Reading"),
-                          visualDensity: .compact,
-                          selected: carouselSelected.value == "reading",
-                          onSelected: (value) =>
-                              carouselSelected.value = value ? "reading" : carouselSelected.value,
-                        ),
                       if (recentlyFinishedFics.isNotEmpty)
                         ChoiceChip(
                           label: const Text("Recently Finished"),
@@ -141,7 +110,6 @@ class FicCarouselSection extends HookWidget {
             seeAll: FicSeeAllCover(
               onTap: () {
                 final readStatus = switch (carouselSelected.value) {
-                  "reading" => "reading",
                   "recentlyFinished" => "finished",
                   _ => "unread",
                 };

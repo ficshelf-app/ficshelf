@@ -5,14 +5,11 @@ import 'package:ficshelf/api.dart';
 import 'package:ficshelf/components/display/custom_shimmer.dart';
 import 'package:ficshelf/components/fic/fic_cover_image.dart';
 import 'package:ficshelf/components/fic/fic_cover_shimmer.dart';
-import 'package:ficshelf/components/forms/date_form_field.dart';
-import 'package:ficshelf/components/forms/read_chapter_input.dart';
-import 'package:ficshelf/components/forms/single_select_button.dart';
+import 'package:ficshelf/components/fic/read_progress_control.dart';
 import 'package:ficshelf/components/forms/star_rating_input.dart';
 import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/supabase_hooks.dart';
-import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/fic.dart';
 import 'package:ficshelf/utils/convert_extension.dart';
 import 'package:flutter/material.dart';
@@ -115,96 +112,13 @@ class FicDetailsScreen extends HookWidget {
                 mainAxisSize: .min,
                 crossAxisAlignment: .stretch,
                 children: [
-                  SingleSelectButton(
-                    label: null,
-                    selected: ficSnapshot.data?.readStatus.value,
-                    options: {
-                      ReadStatus.unread.value: ReadStatus.unread.label,
-                      ReadStatus.reading.value: ReadStatus.reading.label,
-                      ReadStatus.finished.value: ReadStatus.finished.label,
-                    },
-                    hiddenOptions: {ReadStatus.abandoned.value: ReadStatus.abandoned.label},
-                    onChanged: (newStatus) async {
-                      try {
-                        await client
-                            .from('fics')
-                            .update({
-                              'read_status': newStatus,
-                              'finished_at': newStatus == 'finished'
-                                  ? DateTime.now().toIso8601String()
-                                  : null,
-                              'read_chapter': newStatus == 'finished'
-                                  ? ficSnapshot.data!.chapters
-                                  : ficSnapshot.data!.readChapter,
-                            })
-                            .eq('id', ficId);
-
-                        refreshTrigger.value++;
-                      } catch (e, stackTrace) {
-                        if (context.mounted) {
-                          errorReporter.handle(
-                            e,
-                            stackTrace,
-                            context: context,
-                            message: "Error updating status",
-                          );
-                        }
-                      }
-                    },
-                  ),
-                  if (ficSnapshot.data?.readStatus == ReadStatus.reading ||
-                      ficSnapshot.data?.readStatus == ReadStatus.abandoned) ...[
-                    const SizedBox(height: 8.0),
-                    ReadChapterInput(
-                      value: ficSnapshot.data!.readChapter ?? 1,
-                      maxValue: ficSnapshot.data!.chapters ?? 1,
-                      onChanged: (newValue) async {
-                        try {
-                          await client
-                              .from('fics')
-                              .update({'read_chapter': newValue})
-                              .eq('id', ficId);
-                          refreshTrigger.value++;
-                        } catch (e, stackTrace) {
-                          if (context.mounted) {
-                            errorReporter.handle(
-                              e,
-                              stackTrace,
-                              context: context,
-                              message: "Error updating read chapter",
-                            );
-                          }
-                        }
-                      },
-                    ),
-                  ],
-                  if (ficSnapshot.data?.readStatus == .finished) ...[
-                    const SizedBox(height: 8.0),
-                    DateFormField(
-                      label: "Finished on",
-                      useCompact: true,
-                      initialDate: ficSnapshot.data!.finishedAt,
-                      onDateSelected: (updated) async {
-                        try {
-                          await client
-                              .from('fics')
-                              .update({'finished_at': updated?.toIso8601String()})
-                              .eq('id', ficId);
-
-                          refreshTrigger.value++;
-                        } catch (e, stackTrace) {
-                          if (context.mounted) {
-                            errorReporter.handle(
-                              e,
-                              stackTrace,
-                              context: context,
-                              message: "Error updating finished date",
-                            );
-                          }
-                        }
-                      },
-                    ),
-                  ],
+                  isLoading
+                      ? const CustomShimmer(height: 60, width: double.infinity)
+                      : ReadProgressControl(
+                          fic: ficSnapshot.data!,
+                          onUpdate: () => refreshTrigger.value++,
+                        ),
+                  const SizedBox(height: 12.0),
                   const SizedBox(height: 12.0),
                   if (ficSnapshot.data?.description?.isNotEmpty ?? false)
                     GestureDetector(
