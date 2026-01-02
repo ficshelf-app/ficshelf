@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/fic.dart';
@@ -122,8 +123,8 @@ class FicRepository {
 
     if (startDate != null && endDate != null) {
       query = query
-          .gte('added_at', startDate.toIso8601String())
-          .lte('added_at', endDate.add(const Duration(days: 1)).toIso8601String());
+          .gte('finished_at', startDate.toIso8601String())
+          .lte('finished_at', endDate.add(const Duration(days: 1)).toIso8601String());
     }
 
     final data = await query;
@@ -139,8 +140,8 @@ class FicRepository {
 
     if (startDate != null && endDate != null) {
       query = query
-          .gte('added_at', startDate.toIso8601String())
-          .lte('added_at', endDate.add(const Duration(days: 1)).toIso8601String());
+          .gte('finished_at', startDate.toIso8601String())
+          .lte('finished_at', endDate.add(const Duration(days: 1)).toIso8601String());
     }
 
     final data = await query.single();
@@ -156,8 +157,8 @@ class FicRepository {
 
     if (startDate != null && endDate != null) {
       query = query
-          .gte('added_at', startDate.toIso8601String())
-          .lte('added_at', endDate.add(const Duration(days: 1)).toIso8601String());
+          .gte('finished_at', startDate.toIso8601String())
+          .lte('finished_at', endDate.add(const Duration(days: 1)).toIso8601String());
     }
 
     final data = await query.single();

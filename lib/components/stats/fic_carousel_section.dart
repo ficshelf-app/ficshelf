@@ -2,6 +2,7 @@ import 'package:awesome_extensions/awesome_extensions.dart';
 import 'package:ficshelf/components/display/custom_shimmer.dart';
 import 'package:ficshelf/components/fic/fic_cover_carousel.dart';
 import 'package:ficshelf/components/fic/fic_see_all_cover.dart';
+import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
 
 import 'package:flutter/material.dart';
@@ -17,18 +18,13 @@ class FicCarouselSection extends HookWidget {
   Widget build(BuildContext context) {
     final repository = useFicRepository();
     final user = useCurrentUser();
+    final errorReporter = useErrorReporter();
     final recentlyFinishedFicsFuture = useFuture(
-      useMemoized(
-        () => repository.getRecentlyFinishedFics(user!.id, 5),
-        [refreshTrigger],
-      ),
+      useMemoized(() => repository.getRecentlyFinishedFics(user!.id, 5), [refreshTrigger]),
     );
 
     final latestFicsFuture = useFuture(
-      useMemoized(
-        () => repository.getLatestUnreadFics(user!.id, 5),
-        [refreshTrigger],
-      ),
+      useMemoized(() => repository.getLatestUnreadFics(user!.id, 5), [refreshTrigger]),
     );
 
     final carouselSelected = useState("latest");
@@ -41,17 +37,16 @@ class FicCarouselSection extends HookWidget {
     final latestFics = latestFicsFuture.data ?? [];
 
     if (recentlyFinishedFicsFuture.hasError) {
-      debugPrint("recentlyFinishedFicsFuture error: ${recentlyFinishedFicsFuture.error}");
+      errorReporter.handle(recentlyFinishedFicsFuture.error, recentlyFinishedFicsFuture.stackTrace);
     }
 
     if (latestFicsFuture.hasError) {
-      debugPrint("latestFicsFuture error: ${latestFicsFuture.error}");
+      errorReporter.handle(latestFicsFuture.error, latestFicsFuture.stackTrace);
     }
 
     useEffect(() {
-      if (recentlyFinishedFicsFuture.hasData && recentlyFinishedFicsFuture.data!.isNotEmpty) {
-        carouselSelected.value = "recentlyFinished";
-      } else {
+      if (carouselSelected.value == "recentlyFinished" &&
+          (!recentlyFinishedFicsFuture.hasData || !recentlyFinishedFicsFuture.data!.isNotEmpty)) {
         carouselSelected.value = "latest";
       }
 
@@ -71,6 +66,13 @@ class FicCarouselSection extends HookWidget {
                 ? Row(
                     spacing: 4,
                     children: [
+                      ChoiceChip(
+                        label: const Text("Just Added"),
+                        visualDensity: .compact,
+                        selected: carouselSelected.value == "latest",
+                        onSelected: (value) =>
+                            carouselSelected.value = value ? "latest" : carouselSelected.value,
+                      ),
                       if (recentlyFinishedFics.isNotEmpty)
                         ChoiceChip(
                           label: const Text("Recently Finished"),
@@ -80,13 +82,6 @@ class FicCarouselSection extends HookWidget {
                               ? "recentlyFinished"
                               : carouselSelected.value,
                         ),
-                      ChoiceChip(
-                        label: const Text("Just Added"),
-                        visualDensity: .compact,
-                        selected: carouselSelected.value == "latest",
-                        onSelected: (value) =>
-                            carouselSelected.value = value ? "latest" : carouselSelected.value,
-                      ),
                     ],
                   )
                 : const CustomShimmer(width: 128, height: 20))

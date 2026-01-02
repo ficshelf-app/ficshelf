@@ -27,11 +27,7 @@ class AuthorsReadStat extends HookWidget {
     var user = useCurrentUser();
 
     final distinctAuthorsFuture = useMemoized(
-      () => repository.getAuthorsReadCount(
-        user!.id,
-        startDate: startDate,
-        endDate: endDate,
-      ),
+      () => repository.getAuthorsReadCount(user!.id, startDate: startDate, endDate: endDate),
       [startDate, endDate, refreshTrigger],
     );
 
