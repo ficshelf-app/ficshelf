@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/auth/branding_header.dart';
 import 'package:ficshelf/components/forms/password_form_field.dart';
 import 'package:ficshelf/hooks/biometric_setting_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
@@ -47,16 +48,9 @@ class LoginScreen extends HookWidget {
             mainAxisAlignment: .center,
             crossAxisAlignment: .stretch,
             children: [
-              Icon(Icons.lock_outline_rounded, size: 80, color: context.primary),
-              const SizedBox(height: 32),
-
-              Text(
-                'Welcome Back',
-                textAlign: .center,
-                style: context.headlineMedium?.copyWith(
-                  fontWeight: .bold,
-                  color: context.onSurface,
-                ),
+              const BrandingHeader(
+                title: 'Welcome Back',
+                subtitle: 'Sign in to continue your reading journey',
               ),
               const SizedBox(height: 48),
 

@@ -1,3 +1,4 @@
+import 'package:ficshelf/components/auth/branding_header.dart';
 import 'package:ficshelf/hooks/biometric_setting_hook.dart';
 import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:flutter/material.dart';
@@ -58,11 +59,10 @@ class BiometricGate extends HookWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.fingerprint, size: 80),
-            const SizedBox(height: 24),
-            Text('FicShelf is Locked', style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 8),
-            const Text('Please authenticate to continue.'),
+            const BrandingHeader(
+              title: 'App Locked',
+              subtitle: 'Please authenticate to open FicShelf',
+            ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: isAuthenticating.value ? null : authenticate,

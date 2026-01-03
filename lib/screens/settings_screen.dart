@@ -210,6 +210,13 @@ class SettingsScreen extends HookWidget {
                       value: biometricSetting.isEnabled,
                       onChanged: biometricSetting.isAvailable ? biometricSetting.setEnabled : null,
                     ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.info_outline),
+                      title: Text('About FicShelf', style: context.bodyLarge),
+                      visualDensity: .compact,
+                      onTap: () => GoRouter.of(context).push('/about'),
+                    ),
                   ],
                 ),
               ).paddingLTRB(8, 16, 8, 8),

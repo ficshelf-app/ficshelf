@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/auth/branding_header.dart';
 import 'package:ficshelf/components/forms/password_form_field.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/hooks/auth_action_hook.dart';
@@ -50,12 +51,10 @@ class RegisterScreen extends HookWidget {
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              Text(
-                'Join Us!',
-                style: context.headlineMedium?.copyWith(fontWeight: .bold, color: context.primary),
+              const BrandingHeader(
+                title: 'Join FicShelf',
+                subtitle: 'Create an account to start tracking your favorite fics',
               ),
-              const SizedBox(height: 8),
-              Text('Create an account to get started.', style: context.bodyMedium),
               const SizedBox(height: 32),
 
               TextFormField(
