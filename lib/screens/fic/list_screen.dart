@@ -115,9 +115,7 @@ class FicListScreen extends HookWidget {
       );
 
       if (result != null && context.mounted) {
-        GoRouter.of(
-          context,
-        ).replace(result != ReadStatus.all ? '/fics?readStatus=${result.value}' : '/fics');
+        context.replace(result != ReadStatus.all ? '/fics?readStatus=${result.value}' : '/fics');
       }
     }, [filters.value.readStatus]);
 
@@ -188,11 +186,11 @@ class FicListScreen extends HookWidget {
 
     final String dateFilterLabel = useMemoized(
       () => switch (filters.value.datePreset) {
-        DateFilterPreset.all => 'All Time',
-        DateFilterPreset.month => 'This Month',
-        DateFilterPreset.year => 'This Year',
-        DateFilterPreset.lastMonth => 'Last Month',
-        DateFilterPreset.lastYear => 'Last Year',
+        .all => 'All Time',
+        .month => 'This Month',
+        .year => 'This Year',
+        .lastMonth => 'Last Month',
+        .lastYear => 'Last Year',
         _ when filters.value.dateMin != null && filters.value.dateMax != null =>
           '${DateFormat("MM/dd/yy").format(filters.value.dateMin!)} - ${DateFormat("MM/dd/yy").format(filters.value.dateMax!)}',
         _ => 'Date Filter',
@@ -204,6 +202,7 @@ class FicListScreen extends HookWidget {
 
     final resetAllFilters = useCallback(() {
       filters.value = const FicListFilters();
+      context.replace('/fics');
       searchController.clear();
       pagingController.refresh();
     }, [searchController, pagingController]);
