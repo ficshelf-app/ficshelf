@@ -17,12 +17,12 @@ class DashboardCategoryToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: .circular(8),
       child: Container(
         padding: const .symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: selected ? context.secondaryContainer : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: .circular(8),
         ),
         child: Text(
           label,

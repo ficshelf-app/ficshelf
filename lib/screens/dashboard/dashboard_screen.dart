@@ -133,13 +133,15 @@ class DashboardScreen extends HookWidget {
                     title: "Quick Update",
                     subtitle: "Continue where you left off",
                     action: ActionChip(
+                      padding: const .symmetric(horizontal: 8, vertical: 4),
+                      materialTapTargetSize: .shrinkWrap,
                       label: Text(
                         "View All",
                         style: TextStyle(fontSize: 12, color: context.primary),
                       ),
                       onPressed: () => GoRouter.of(context).go('/fics?readStatus=reading'),
                       visualDensity: .compact,
-                      side: BorderSide.none,
+                      side: .none,
                       backgroundColor: context.surface.withAlpha(150),
                     ),
                   ),

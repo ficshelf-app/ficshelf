@@ -1,7 +1,7 @@
-import 'dart:math';
-
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/api.dart';
+import 'package:ficshelf/components/dashboard/dashboard_section.dart';
+import 'package:ficshelf/components/dashboard/dashboard_section_header.dart';
 import 'package:ficshelf/components/display/custom_shimmer.dart';
 import 'package:ficshelf/components/fic/fic_cover_image.dart';
 import 'package:ficshelf/components/fic/fic_cover_shimmer.dart';
@@ -10,7 +10,6 @@ import 'package:ficshelf/components/forms/star_rating_input.dart';
 import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:ficshelf/utils/convert_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -36,22 +35,34 @@ class FicDetailsScreen extends HookWidget {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: context.surface,
-        title: Column(
-          mainAxisAlignment: .center,
-          crossAxisAlignment: .start,
-          children: isLoading
-              ? [
-                  const CustomShimmer(height: 16, width: 150),
-                  const SizedBox(height: 4),
-                  const CustomShimmer(height: 12, width: 100),
-                ]
-              : [
-                  Text(ficSnapshot.data!.title, style: context.titleMedium),
-                  Text(ficSnapshot.data!.author, style: context.bodySmall),
-                ],
-        ),
+        title: isLoading
+            ? const CustomShimmer(height: 16, width: 120)
+            : Text(ficSnapshot.data!.title, style: context.titleMedium),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.download_outlined),
+            onPressed: isLoading
+                ? null
+                : () async {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(const SnackBar(content: Text('Starting download...')));
+
+                    final path = await FicHub.downloadFic(Uri.parse(ficSnapshot.data!.source!));
+
+                    if (context.mounted) {
+                      if (path != null && path.isNotEmpty) {
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text('Fic saved to $path')));
+                      } else {
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(const SnackBar(content: Text('Download cancelled.')));
+                      }
+                    }
+                  },
+          ),
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             onPressed: isLoading
@@ -63,64 +74,83 @@ class FicDetailsScreen extends HookWidget {
                     );
                   },
           ),
-          IconButton(
-            icon: const Icon(Icons.download_outlined),
-            onPressed: () async {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(const SnackBar(content: Text('Starting download...')));
-
-              final path = await FicHub.downloadFic(Uri.parse(ficSnapshot.data!.source!));
-
-              if (context.mounted) {
-                if (path != null && path.isNotEmpty) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text('Fic saved to $path')));
-                } else {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(const SnackBar(content: Text('Download cancelled.')));
-                }
-              }
-            },
-          ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: .stretch,
-          children: [
-            isLoading
-                ? const FicCoverShimmer(width: 200, height: 300).toCenter()
-                : FicCoverImage(
-                    title: ficSnapshot.data!.title,
-                    author: ficSnapshot.data!.author,
-                    width: 200,
-                    height: 300,
-                    titleFontSize: 18,
-                    authorFontSize: 14,
-                  ).toCenter(),
-            const SizedBox(height: 16),
-            Card(
-              elevation: 0,
-              child: Column(
-                mainAxisSize: .min,
-                crossAxisAlignment: .stretch,
+      body: RefreshIndicator(
+        onRefresh: () async => refreshTrigger.value++,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              // Cover and Title Section
+              Column(
                 children: [
                   isLoading
-                      ? const CustomShimmer(height: 60, width: double.infinity)
-                      : ReadProgressControl(
-                          fic: ficSnapshot.data!,
-                          onUpdate: () => refreshTrigger.value++,
-                        ),
-                  const SizedBox(height: 12.0),
-                  const SizedBox(height: 12.0),
-                  if (ficSnapshot.data?.description?.isNotEmpty ?? false)
-                    GestureDetector(
-                      onTap: isLoading
-                          ? null
-                          : () {
+                      ? const FicCoverShimmer(width: 140, height: 210).toCenter()
+                      : FicCoverImage(
+                          title: ficSnapshot.data!.title,
+                          author: ficSnapshot.data!.author,
+                          width: 140,
+                          height: 210,
+                          titleFontSize: 14,
+                          authorFontSize: 10,
+                        ).toCenter(),
+                  const SizedBox(height: 16),
+                  if (!isLoading) ...[
+                    Text(
+                      ficSnapshot.data!.title,
+                      style: context.titleLarge?.copyWith(fontWeight: .bold),
+                      textAlign: .center,
+                    ).paddingSymmetric(horizontal: 24),
+                    Text(
+                      ficSnapshot.data!.author,
+                      style: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
+                      textAlign: .center,
+                    ),
+                  ],
+                ],
+              ).paddingSymmetric(vertical: 24),
+
+              // Update Section
+              DashboardSection(
+                header: const DashboardSectionHeader(
+                  title: "Reading Progress",
+                  subtitle: "Track your current position",
+                ),
+                child: Card(
+                  margin: const EdgeInsets.symmetric(horizontal: 8),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: isLoading
+                        ? const CustomShimmer(height: 100, width: double.infinity)
+                        : ReadProgressControl(
+                            fic: ficSnapshot.data!,
+                            onUpdate: () => refreshTrigger.value++,
+                          ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // Summary Section
+              if (isLoading || (ficSnapshot.data?.description?.isNotEmpty == true))
+                DashboardSection(
+                  header: DashboardSectionHeader(
+                    title: "Summary",
+                    action: isLoading
+                        ? null
+                        : ActionChip(
+                            padding: const .symmetric(horizontal: 8, vertical: 4),
+                            materialTapTargetSize: .shrinkWrap,
+                            label: Text(
+                              "View All",
+                              style: TextStyle(fontSize: 12, color: context.primary),
+                            ),
+                            onPressed: () {
                               showModalBottomSheet(
                                 context: context,
                                 isScrollControlled: true,
@@ -148,269 +178,361 @@ class FicDetailsScreen extends HookWidget {
                                 ),
                               );
                             },
-                      child: Column(
-                        mainAxisSize: .min,
-                        children: [
-                          Text(
-                            "Summary",
-                            textAlign: .start,
-                            style: context.titleMedium?.copyWith(fontWeight: .bold),
+                            visualDensity: .compact,
+                            side: .none,
+                            backgroundColor: context.surface.withAlpha(150),
                           ),
-                          const SizedBox(height: 8),
+                  ),
+                  child: Card(
+                    margin: const EdgeInsets.symmetric(horizontal: 8),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: isLoading
+                          ? const Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: 8,
+                              children: [
+                                CustomShimmer(height: 14, width: double.infinity),
+                                CustomShimmer(height: 14, width: double.infinity),
+                                CustomShimmer(height: 14, width: 200),
+                              ],
+                            )
+                          : Text(
+                              ficSnapshot.data!.description!,
+                              maxLines: 5,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
+                            ),
+                    ),
+                  ),
+                ),
+
+              const SizedBox(height: 16),
+
+              // Review Section
+              DashboardSection(
+                header: const DashboardSectionHeader(title: "Review", subtitle: "Your thoughts"),
+                child: Card(
+                  margin: const .symmetric(horizontal: 8),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                  child: Padding(
+                    padding: const .all(12),
+                    child: Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        if (isLoading)
+                          const CustomShimmer(height: 40, width: double.infinity)
+                        else
+                          StarRatingInput(
+                            value: ficSnapshot.data?.rating ?? 0,
+                            onChanged: (v) async {
+                              try {
+                                await repository.updateFicRating(ficId, v == 0 ? null : v);
+                                refreshTrigger.value++;
+                              } catch (e, stackTrace) {
+                                if (context.mounted) {
+                                  errorReporter.handle(
+                                    e,
+                                    stackTrace,
+                                    context: context,
+                                    message: "Error updating rating",
+                                  );
+                                }
+                              }
+                            },
+                          ).toCenter(),
+                        const SizedBox(height: 12),
+                        if (isLoading)
+                          const CustomShimmer(height: 14, width: 100).toCenter()
+                        else
+                          Text(
+                            ficSnapshot.data?.review?.isNotEmpty == true
+                                ? ficSnapshot.data!.review!
+                                : "No review yet.",
+                            textAlign: TextAlign.center,
+                            style: context.bodyMedium?.copyWith(
+                              fontStyle: ficSnapshot.data?.review?.isNotEmpty == true
+                                  ? null
+                                  : FontStyle.italic,
+                              color: context.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // Tags Section
+              if (isLoading || (ficSnapshot.data?.tags.isNotEmpty ?? false))
+                DashboardSection(
+                  header: const DashboardSectionHeader(title: "Tags"),
+                  child: Card(
+                    margin: const EdgeInsets.symmetric(horizontal: 8),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: .stretch,
+                        children: [
                           isLoading
-                              ? Column(
-                                  crossAxisAlignment: .stretch,
-                                  spacing: 8,
+                              ? const Wrap(
+                                  spacing: 4,
                                   children: [
-                                    for (var i = 0; i < 5; i++)
-                                      const CustomShimmer(height: 14, width: 75, radius: 8),
+                                    CustomShimmer(height: 24, width: 80, radius: 16),
+                                    CustomShimmer(height: 24, width: 60, radius: 16),
+                                    CustomShimmer(height: 24, width: 100, radius: 16),
                                   ],
                                 )
-                              : Text(
-                                  ficSnapshot.data!.description!,
-                                  maxLines: 15,
-                                  overflow: .ellipsis,
-                                  style: context.bodyMedium,
+                              : Wrap(
+                                  spacing: 4.0,
+                                  runSpacing: 4.0,
+                                  children: [
+                                    for (final tag in ficSnapshot.data!.tags)
+                                      ActionChip(
+                                        label: Text(tag, style: const TextStyle(fontSize: 11)),
+                                        labelStyle: context.bodySmall?.copyWith(
+                                          color: context.primary,
+                                        ),
+                                        onPressed: () => GoRouter.of(context).go('/fics?tag=$tag'),
+                                        visualDensity: VisualDensity.compact,
+                                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        side: BorderSide.none,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 4,
+                                          vertical: 0,
+                                        ),
+                                        backgroundColor: context.surface.withAlpha(150),
+                                      ),
+                                  ],
                                 ),
                         ],
                       ),
                     ),
-                  const SizedBox(height: 16.0),
-                  Column(
-                    mainAxisSize: .min,
-                    crossAxisAlignment: .center,
-                    children: [
-                      Text(
-                        "Review",
-                        style: context.titleMedium?.copyWith(fontWeight: .bold),
-                      ).paddingSymmetric(horizontal: 4),
-                      StarRatingInput(
-                        value: ficSnapshot.data?.rating ?? 0,
-                        onChanged: (v) async {
-                          try {
-                            await repository.updateFicRating(ficId, v == 0 ? null : v);
-                            refreshTrigger.value++;
-                          } catch (e, stackTrace) {
-                            if (context.mounted) {
-                              errorReporter.handle(
-                                e,
-                                stackTrace,
-                                context: context,
-                                message: "Error updating rating",
-                              );
-                            }
-                          }
-                        },
-                      ).paddingSymmetric(horizontal: 4),
-                      const SizedBox(height: 12.0),
-                      Text(
-                        ficSnapshot.data?.review?.isNotEmpty == true
-                            ? ficSnapshot.data!.review!
-                            : "No review yet.",
-                        style: context.bodyMedium?.copyWith(
-                          fontStyle: ficSnapshot.data?.review?.isNotEmpty == true
-                              ? null
-                              : FontStyle.italic,
-                          color: ficSnapshot.data?.review?.isNotEmpty == true
-                              ? null
-                              : context.onSurface.withAlpha(128),
-                        ),
-                      ).paddingSymmetric(horizontal: 4),
-                    ],
                   ),
-                ],
-              ).paddingAll(16.0),
-            ),
-            const SizedBox(height: 16.0),
-            if (ficSnapshot.data?.tags.isNotEmpty ?? false) ...[
-              Column(
-                mainAxisSize: .min,
-                crossAxisAlignment: .stretch,
-                children: [
-                  Text(
-                    "Tags",
-                    style: context.titleMedium?.copyWith(fontWeight: .bold),
-                  ).paddingStart(4),
-                  Wrap(
-                    spacing: 4.0,
-                    runSpacing: -4.0,
-                    alignment: .start,
-                    children: [
-                      for (final tag in ficSnapshot.data!.tags)
-                        Chip(
-                          label: Text(tag),
-                          labelStyle: context.bodySmall?.copyWith(
-                            color: context.onSecondaryContainer,
-                          ),
-                          backgroundColor: context.secondaryContainer,
-                          visualDensity: .compact,
-                          labelPadding: .zero,
-                          padding: const .symmetric(horizontal: 4),
-                        ),
-                    ],
-                  ),
-                ],
-              ).paddingSymmetric(horizontal: 12),
-              const SizedBox(height: 16.0),
-            ],
-            Card(
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                spacing: isLoading ? 8 : 0,
-                children:
-                    <Widget>[
-                      Text("Metadata", style: context.titleMedium?.copyWith(fontWeight: .bold)),
-                    ] +
-                    (isLoading
-                        ? [
-                            for (var i = 0; i < 4; i++)
-                              const CustomShimmer(height: 14, width: 75, radius: 8),
-                          ]
-                        : [
-                            const SizedBox(height: 8),
-                            Text(
-                              "Words: ${NumberFormat.decimalPattern().format(ficSnapshot.data!.words)}",
-                            ),
-                            ...?ficSnapshot.data!.chapters?.convert(
-                              (chapters) => [Text("Chapters: $chapters")],
-                            ),
-                            Text("Status: ${ficSnapshot.data!.status.label}"),
-                            Text("Added: ${DateFormat.yMMMd().format(ficSnapshot.data!.addedAt)}"),
-                            ...?ficSnapshot.data!.createdAt?.convert(
-                              (createdAt) => [
-                                Text("Created: ${DateFormat.yMMMd().format(createdAt)}"),
-                              ],
-                            ),
-                            ...?ficSnapshot.data!.updatedAt?.convert(
-                              (updatedAt) => [
-                                Text("Updated: ${DateFormat.yMMMd().format(updatedAt)}"),
-                              ],
-                            ),
-                            const SizedBox(height: 8.0),
-                            if (ficSnapshot.data!.source != null)
-                              InkWell(
-                                onTap: !ficSnapshot.data!.source!.startsWith("http")
-                                    ? null
-                                    : () async {
-                                        final uri = Uri.parse(ficSnapshot.data!.source!);
-                                        if (!await launchUrl(uri)) {
-                                          if (!context.mounted) return;
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                'Could not launch ${ficSnapshot.data!.source}',
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      },
-                                child:
-                                    (ficSnapshot.data!.source!.startsWith("http")
-                                            ? RichText(
-                                                textHeightBehavior: const TextHeightBehavior(
-                                                  applyHeightToFirstAscent: false,
-                                                  applyHeightToLastDescent: false,
-                                                ),
-                                                text: TextSpan(
-                                                  style: context.bodyMedium,
-                                                  children: [
-                                                    const TextSpan(text: "Source: "),
-                                                    TextSpan(
-                                                      text: ficSnapshot.data!.source!,
-                                                      style: TextStyle(
-                                                        height: 1.5,
-                                                        color: context.primary,
-                                                        decoration: .underline,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              )
-                                            : Text(
-                                                "Source: ${ficSnapshot.data!.source}",
-                                                textHeightBehavior: const TextHeightBehavior(
-                                                  applyHeightToFirstAscent: false,
-                                                  applyHeightToLastDescent: false,
-                                                ),
-                                                style: context.bodyMedium?.copyWith(height: 1.5),
-                                              ))
-                                        .paddingOnly(bottom: 16),
+                ),
+
+              const SizedBox(height: 16),
+
+              // Metadata Section
+              DashboardSection(
+                header: const DashboardSectionHeader(
+                  title: "Metadata",
+                  subtitle: "Additional info",
+                ),
+                child: Card(
+                  margin: const EdgeInsets.symmetric(horizontal: 8),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        if (isLoading)
+                          const Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 8,
+                            children: [
+                              CustomShimmer(height: 14, width: 150),
+                              CustomShimmer(height: 14, width: 120),
+                              CustomShimmer(height: 14, width: 180),
+                            ],
+                          )
+                        else
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _MetadataRow(
+                                label: "Words",
+                                value: NumberFormat.decimalPattern().format(
+                                  ficSnapshot.data!.words,
+                                ),
                               ),
-                          ]),
-              ).paddingAll(16),
-            ),
-            const SizedBox(height: 16.0),
-            ElevatedButton.icon(
-              onPressed: isLoading
-                  ? null
-                  : () async {
-                      final bool confirmDelete =
-                          await showDialog(
-                            context: context,
-                            builder: (BuildContext dialogContext) {
-                              return AlertDialog(
-                                insetPadding: const EdgeInsets.symmetric(horizontal: 16),
-                                title: const Text('Confirm Deletion'),
-                                content: SizedBox(
-                                  width: min(context.width - 32, 400),
-                                  child: Text(
-                                    'Are you sure you want to delete "${ficSnapshot.data!.title}"?\n\nThis action cannot be undone.',
+                              if (ficSnapshot.data!.chapters != null)
+                                _MetadataRow(
+                                  label: "Chapters",
+                                  value: ficSnapshot.data!.chapters.toString(),
+                                ),
+                              _MetadataRow(label: "Status", value: ficSnapshot.data!.status.label),
+                              _MetadataRow(
+                                label: "Added",
+                                value: DateFormat.yMMMd().format(ficSnapshot.data!.addedAt),
+                              ),
+                              if (ficSnapshot.data!.createdAt != null)
+                                _MetadataRow(
+                                  label: "Created",
+                                  value: DateFormat.yMMMd().format(ficSnapshot.data!.createdAt!),
+                                ),
+                              if (ficSnapshot.data!.updatedAt != null)
+                                _MetadataRow(
+                                  label: "Updated",
+                                  value: DateFormat.yMMMd().format(ficSnapshot.data!.updatedAt!),
+                                ),
+                              if (ficSnapshot.data!.source != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  child: Row(
+                                    children: [
+                                      Text(
+                                        "Source: ",
+                                        style: context.bodySmall
+                                            ?.copyWith(color: context.onSurfaceVariant),
+                                      ),
+                                      Flexible(
+                                        child: InkWell(
+                                          onTap: !ficSnapshot.data!.source!.startsWith("http")
+                                              ? null
+                                              : () async {
+                                                  final uri = Uri.parse(ficSnapshot.data!.source!);
+                                                  if (!await launchUrl(uri)) {
+                                                    if (!context.mounted) return;
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      SnackBar(
+                                                        content: Text(
+                                                          'Could not launch ${ficSnapshot.data!.source}',
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }
+                                                },
+                                          child: Text(
+                                            ficSnapshot.data!.source!,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: context.bodySmall?.copyWith(
+                                              color: ficSnapshot.data!.source!.startsWith("http")
+                                                  ? context.primary
+                                                  : context.onSurfaceVariant,
+                                              decoration:
+                                                  ficSnapshot.data!.source!.startsWith("http")
+                                                      ? TextDecoration.underline
+                                                      : null,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                actions: <Widget>[
-                                  TextButton(
-                                    onPressed: () => Navigator.of(dialogContext).pop(false),
-                                    child: const Text('Cancel'),
-                                  ),
-                                  FilledButton(
-                                    onPressed: () => Navigator.of(dialogContext).pop(true),
-                                    style: TextButton.styleFrom(
-                                      backgroundColor: context.error,
-                                      foregroundColor: context.onError,
-                                    ),
-                                    child: const Text('Delete'),
-                                  ),
-                                ],
-                              );
-                            },
-                          ) ??
-                          false;
-
-                      if (confirmDelete) {
-                        try {
-                          await repository.deleteFic(ficId);
-
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Fic deleted successfully!')),
-                          );
-
-                          refreshTrigger.value++;
-                          GoRouter.of(context).pop();
-                        } catch (e, stackTrace) {
-                          if (context.mounted) {
-                            errorReporter.handle(
-                              e,
-                              stackTrace,
-                              context: context,
-                              message: "Error deleting fic",
-                            );
-                          }
-                        }
-                      }
-                    },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.error,
-                foregroundColor: context.onError,
-                minimumSize: const Size.fromHeight(50),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-              icon: const Icon(Icons.delete_forever),
-              label: const Text('Delete Fic'),
-            ),
-          ],
-        ).paddingAll(16.0),
+
+              const SizedBox(height: 16),
+              if (!isLoading)
+                DashboardSection(
+                  header: const DashboardSectionHeader(
+                    title: "Danger Zone",
+                    subtitle: "Destructive actions",
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            final bool confirmDelete =
+                                await showDialog(
+                                  context: context,
+                                  builder: (BuildContext dialogContext) {
+                                    return AlertDialog(
+                                      insetPadding: const EdgeInsets.symmetric(horizontal: 16),
+                                      title: const Text('Confirm Deletion'),
+                                      content: SizedBox(
+                                        width: 400,
+                                        child: Text(
+                                          'Are you sure you want to delete "${ficSnapshot.data!.title}"?\n\nThis action cannot be undone.',
+                                        ),
+                                      ),
+                                      actions: <Widget>[
+                                        TextButton(
+                                          onPressed: () => Navigator.of(dialogContext).pop(false),
+                                          child: const Text('Cancel'),
+                                        ),
+                                        FilledButton(
+                                          onPressed: () => Navigator.of(dialogContext).pop(true),
+                                          style: TextButton.styleFrom(
+                                            backgroundColor: context.error,
+                                            foregroundColor: context.onError,
+                                          ),
+                                          child: const Text('Delete'),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                ) ??
+                                false;
+
+                            if (confirmDelete) {
+                              try {
+                                await repository.deleteFic(ficId);
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Fic deleted successfully!')),
+                                );
+                                refreshTrigger.value++;
+                                GoRouter.of(context).pop();
+                              } catch (e, stackTrace) {
+                                if (context.mounted) {
+                                  errorReporter.handle(
+                                    e,
+                                    stackTrace,
+                                    context: context,
+                                    message: "Error deleting fic",
+                                  );
+                                }
+                              }
+                            }
+                          },
+                          icon: Icon(Icons.delete_outline, color: context.error),
+                          label: Text("Delete Fic", style: TextStyle(color: context.error)),
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: context.error.withAlpha(100)),
+                            padding: const EdgeInsets.all(16),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+              const SizedBox(height: 48),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MetadataRow extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _MetadataRow({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: .spaceBetween,
+        children: [
+          Text(label, style: context.bodySmall?.copyWith(color: context.onSurfaceVariant)),
+          Text(value, style: context.bodySmall?.copyWith(fontWeight: .bold)),
+        ],
       ),
     );
   }
