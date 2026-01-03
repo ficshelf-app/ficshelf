@@ -70,35 +70,34 @@ class DashboardStatCard extends HookWidget {
         }
       }
 
+      final content = Column(
+        crossAxisAlignment: .start,
+        mainAxisSize: .min,
+        children: [
+          Row(
+            mainAxisAlignment: .spaceBetween,
+            children: [
+              Text(
+                title,
+                style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
+              ),
+              Icon(icon, size: 16, color: context.onSurfaceVariant.withAlpha(150)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            NumberFormat.decimalPattern().format(currentValue),
+            style: context.headlineSmall?.copyWith(fontWeight: .bold),
+          ),
+          if (subtitleWidget != null) ...[const SizedBox(height: 4), subtitleWidget],
+        ],
+      ).paddingAll(16.0);
+
       return Card(
         elevation: 0,
+        margin: .zero,
         shape: RoundedRectangleBorder(borderRadius: .circular(12.0)),
-        child: Column(
-          crossAxisAlignment: .start,
-          mainAxisAlignment: .center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              crossAxisAlignment: .center,
-              children: [
-                Icon(icon, size: 40, color: context.secondary),
-                const SizedBox(width: 20),
-                Column(
-                  crossAxisAlignment: .start,
-                  mainAxisAlignment: .center,
-                  children: [
-                    Text(title, style: context.bodyMedium),
-                    Text(
-                      NumberFormat.decimalPattern().format(currentValue),
-                      style: context.titleLarge,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            if (subtitleWidget != null) ...[const SizedBox(height: 8), subtitleWidget],
-          ],
-        ).paddingAll(16.0),
+        child: content,
       );
     } else {
       return ErrorCard(title: title);

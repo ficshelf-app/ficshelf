@@ -13,19 +13,26 @@ class LoadingCard extends HookWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 0,
-      child: Row(
-        crossAxisAlignment: .center,
+      margin: .zero,
+      shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+      child: Column(
+        crossAxisAlignment: .start,
+        mainAxisSize: .min,
         children: [
-          Icon(icon, size: 40, color: context.primary),
-          const SizedBox(width: 20),
-          Column(
-            crossAxisAlignment: .start,
-            mainAxisAlignment: .center,
+          Row(
+            mainAxisAlignment: .spaceBetween,
             children: [
-              Text(title, style: context.bodyMedium),
-              const CustomShimmer(height: 30, width: 60),
+              Text(
+                title,
+                style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
+              ),
+              Icon(icon, size: 16, color: context.onSurfaceVariant.withAlpha(150)),
             ],
           ),
+          const SizedBox(height: 4),
+          const CustomShimmer(height: 24, width: 80),
+          const SizedBox(height: 4),
+          const CustomShimmer(height: 12, width: 120),
         ],
       ).paddingAll(16.0),
     );

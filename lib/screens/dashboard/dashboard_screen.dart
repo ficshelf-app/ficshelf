@@ -1,10 +1,13 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/filter_sheets/date_filter_sheet.dart';
-import 'package:ficshelf/components/stats/authors_read_stat.dart';
-import 'package:ficshelf/components/stats/fic_carousel_section.dart';
-import 'package:ficshelf/components/stats/fic_quick_update_card.dart';
-import 'package:ficshelf/components/stats/fics_read_stat.dart';
-import 'package:ficshelf/components/stats/words_read_stat.dart';
+import 'package:ficshelf/components/dashboard/authors_read_stat.dart';
+import 'package:ficshelf/components/dashboard/dashboard_category_toggle.dart';
+import 'package:ficshelf/components/dashboard/dashboard_section.dart';
+import 'package:ficshelf/components/dashboard/dashboard_section_header.dart';
+import 'package:ficshelf/components/dashboard/discovery_section.dart';
+import 'package:ficshelf/components/dashboard/fic_quick_update_card.dart';
+import 'package:ficshelf/components/dashboard/fics_read_stat.dart';
+import 'package:ficshelf/components/dashboard/words_read_stat.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/models/enums.dart';
@@ -70,8 +73,6 @@ class DashboardScreen extends HookWidget {
       };
     }, [startDate.value, endDate.value, selectedPreset.value]);
 
-
-
     final String dateFilterLabel = useMemoized(() {
       if (selectedPreset.value == .all) return 'All Time';
       if (selectedPreset.value == .month) return 'This Month';
@@ -86,6 +87,8 @@ class DashboardScreen extends HookWidget {
       }
       return 'Date Filter';
     }, [startDate.value, endDate.value, selectedPreset.value]);
+
+    final discoveryCategory = useState("latest");
 
     final openDateFilter = useCallback(() async {
       final result = await showModalBottomSheet<Map<String, dynamic>?>(
@@ -111,136 +114,169 @@ class DashboardScreen extends HookWidget {
       }
     }, [startDate.value, endDate.value, selectedPreset.value, refreshTrigger]);
 
-    final scrollController = useScrollController();
-
     final ficsReadingFuture = useFuture(
-      useMemoized(
-        () => repository.getReadingFics(user!.id, 5),
-        [refreshTrigger.value],
-      ),
+      useMemoized(() => repository.getReadingFics(user!.id, 5), [refreshTrigger.value]),
     );
 
     return Scaffold(
+      appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Dashboard')),
       body: RefreshIndicator(
         onRefresh: refreshData,
-        child: CustomScrollView(
-          controller: scrollController,
+        child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverAppBar(
-              automaticallyImplyLeading: false,
-              expandedHeight: kToolbarHeight * 4,
-              pinned: true,
-              backgroundColor: context.scaffoldBackgroundColor,
-              flexibleSpace: const FlexibleSpaceBar(
-                collapseMode: .parallax,
-                title: Text('Dashboard'),
-                titlePadding: .only(left: 8.0, bottom: (kToolbarHeight + 4) * 1.125),
-              ),
-              bottom: PreferredSize(
-                preferredSize: const .fromHeight(kToolbarHeight),
-                child: SizedBox(
-                  height: kToolbarHeight,
-                  child: Row(
-                    crossAxisAlignment: .start,
-                    children: [
-                      ActionChip(
-                        avatar: const Icon(Icons.calendar_today_outlined, size: 16),
-                        label: Text(dateFilterLabel),
-                        onPressed: openDateFilter,
+          child: Column(
+            children: [
+              // 1. Quick Update Section
+              if (ficsReadingFuture.hasData && ficsReadingFuture.data!.isNotEmpty)
+                DashboardSection(
+                  header: DashboardSectionHeader(
+                    title: "Quick Update",
+                    subtitle: "Continue where you left off",
+                    action: ActionChip(
+                      label: Text(
+                        "View All",
+                        style: TextStyle(fontSize: 12, color: context.primary),
                       ),
-                    ],
-                  ).paddingSymmetric(horizontal: 8),
+                      onPressed: () => GoRouter.of(context).go('/fics?readStatus=reading'),
+                      visualDensity: .compact,
+                      side: BorderSide.none,
+                      backgroundColor: context.surface.withAlpha(150),
+                    ),
+                  ),
+                  child: SizedBox(
+                    height: 156,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => CarouselView(
+                        itemExtent: ficsReadingFuture.data!.length > 1
+                            ? constraints.maxWidth - 20
+                            : constraints.maxWidth - 8,
+                        shrinkExtent: ficsReadingFuture.data!.length > 1
+                            ? constraints.maxWidth - 20
+                            : constraints.maxWidth - 8,
+                        itemSnapping: true,
+                        enableSplash: false,
+                        elevation: 0,
+                        backgroundColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        padding: const .all(0),
+                        children: [
+                          for (final fic in ficsReadingFuture.data!)
+                            FicQuickUpdateCard(
+                              fic: fic,
+                              onUpdate: refreshData,
+                              compact: true,
+                              flat: true,
+                            ).paddingVertical(4),
+                        ],
+                      ).paddingHorizontal(4),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Column(
-                mainAxisSize: .min,
-                children: [
-                  if (ficsReadingFuture.hasData && ficsReadingFuture.data!.isNotEmpty)
-                    Column(
-                      mainAxisSize: .min,
+
+              // 2. Statistics Section
+              DashboardSection(
+                header: DashboardSectionHeader(
+                  title: "Statistics",
+                  subtitle: "Based on reading activity",
+                  action: ActionChip(
+                    avatar: const Icon(Icons.calendar_today_outlined, size: 14),
+                    label: Text(
+                      dateFilterLabel,
+                      style: TextStyle(fontSize: 12, color: context.primary),
+                    ),
+                    onPressed: openDateFilter,
+                    visualDensity: .compact,
+                    side: BorderSide.none,
+                    backgroundColor: context.surface.withAlpha(150),
+                  ),
+                ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.maxWidth;
+                    final itemWidth = (width - 24) / 2;
+
+                    return Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
-                        Padding(
-                          padding: const .symmetric(horizontal: 16),
-                          child: Row(
-                            mainAxisAlignment: .spaceBetween,
-                            children: [
-                              Text(
-                                "Quick Update",
-                                style: context.titleMedium?.copyWith(fontWeight: .bold),
-                              ),
-                              if (ficsReadingFuture.data!.length > 1)
-                                TextButton(
-                                  style: TextButton.styleFrom(visualDensity: .compact),
-                                  onPressed: () {
-                                    GoRouter.of(context).go('/fics?readStatus=reading');
-                                  },
-                                  child: const Text("View All"),
-                                ),
-                            ],
+                        SizedBox(
+                          width: itemWidth,
+                          child: FicsReadStat(
+                            startDate: startDate.value,
+                            endDate: endDate.value,
+                            previousStartDate: previousPeriod?['startDate'] as DateTime?,
+                            previousEndDate: previousPeriod?['endDate'] as DateTime?,
+                            periodDescription: previousPeriod?['description'] as String?,
+                            refreshTrigger: refreshTrigger.value,
                           ),
                         ),
                         SizedBox(
-                          height: 150,
-                          child: LayoutBuilder(
-                            builder: (context, constraints) => CarouselView(
-                              itemExtent: ficsReadingFuture.data!.length > 1
-                                  ? constraints.maxWidth - 20
-                                  : constraints.maxWidth - 8,
-                              shrinkExtent: ficsReadingFuture.data!.length > 1
-                                  ? constraints.maxWidth - 20
-                                  : constraints.maxWidth - 8,
-                              itemSnapping: true,
-                              enableSplash: false,
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.all(Radius.zero),
-                              ),
-                              padding: const .all(0),
-                              children: [
-                                for (final fic in ficsReadingFuture.data!)
-                                  FicQuickUpdateCard(
-                                    fic: fic,
-                                    onUpdate: refreshData,
-                                    compact: true,
-                                  ),
-                              ],
-                            ).paddingHorizontal(4),
+                          width: itemWidth,
+                          child: AuthorsReadStat(
+                            startDate: startDate.value,
+                            endDate: endDate.value,
+                            previousStartDate: previousPeriod?['startDate'] as DateTime?,
+                            previousEndDate: previousPeriod?['endDate'] as DateTime?,
+                            periodDescription: previousPeriod?['description'] as String?,
+                            refreshTrigger: refreshTrigger.value,
+                          ),
+                        ),
+                        SizedBox(
+                          width: width - 16,
+                          child: WordsReadStat(
+                            startDate: startDate.value,
+                            endDate: endDate.value,
+                            previousStartDate: previousPeriod?['startDate'] as DateTime?,
+                            previousEndDate: previousPeriod?['endDate'] as DateTime?,
+                            periodDescription: previousPeriod?['description'] as String?,
+                            refreshTrigger: refreshTrigger.value,
                           ),
                         ),
                       ],
-                    ),
-                  FicsReadStat(
-                    startDate: startDate.value,
-                    endDate: endDate.value,
-                    previousStartDate: previousPeriod?['startDate'] as DateTime?,
-                    previousEndDate: previousPeriod?['endDate'] as DateTime?,
-                    periodDescription: previousPeriod?['description'] as String?,
-                    refreshTrigger: refreshTrigger.value,
-                  ).paddingHorizontal(4),
-                  WordsReadStat(
-                    startDate: startDate.value,
-                    endDate: endDate.value,
-                    previousStartDate: previousPeriod?['startDate'] as DateTime?,
-                    previousEndDate: previousPeriod?['endDate'] as DateTime?,
-                    periodDescription: previousPeriod?['description'] as String?,
-                    refreshTrigger: refreshTrigger.value,
-                  ).paddingHorizontal(4),
-                  AuthorsReadStat(
-                    startDate: startDate.value,
-                    endDate: endDate.value,
-                    previousStartDate: previousPeriod?['startDate'] as DateTime?,
-                    previousEndDate: previousPeriod?['endDate'] as DateTime?,
-                    periodDescription: previousPeriod?['description'] as String?,
-                    refreshTrigger: refreshTrigger.value,
-                  ).paddingHorizontal(4),
-                  FicCarouselSection(refreshTrigger: refreshTrigger.value),
-                ],
-              ).paddingVertical(8),
-            ),
-          ],
+                    ).paddingSymmetric(horizontal: 8, vertical: 8);
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              // 3. Discovery Section
+              DashboardSection(
+                header: DashboardSectionHeader(
+                  title: "Discovery",
+                  subtitle: "See how your library's changed",
+                  action: Row(
+                    mainAxisSize: .min,
+                    children: [
+                      DashboardCategoryToggle(
+                        label: "Just Added",
+                        selected: discoveryCategory.value == "latest",
+                        onTap: () => discoveryCategory.value = "latest",
+                      ),
+                      const SizedBox(width: 4),
+                      DashboardCategoryToggle(
+                        label: "Recently Finished",
+                        selected: discoveryCategory.value == "recentlyFinished",
+                        onTap: () => discoveryCategory.value = "recentlyFinished",
+                      ),
+                    ],
+                  ),
+                ),
+                child: DiscoverySection(
+                  refreshTrigger: refreshTrigger.value,
+                  category: discoveryCategory.value,
+                  onSeeAll: () {
+                    final readStatus = discoveryCategory.value == "recentlyFinished"
+                        ? "finished"
+                        : "unread";
+                    GoRouter.of(context).go('/fics?readStatus=$readStatus');
+                  },
+                ).paddingOnly(top: 8),
+              ),
+
+              const SizedBox(height: 80),
+            ],
+          ),
         ),
       ),
     );
