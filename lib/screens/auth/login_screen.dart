@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/forms/password_form_field.dart';
+import 'package:ficshelf/hooks/biometric_setting_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/hooks/auth_action_hook.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +16,7 @@ class LoginScreen extends HookWidget {
     final passwordController = useTextEditingController();
     final formKey = useMemoized(() => GlobalKey<FormState>());
     final auth = useAuth();
+    final biometricSetting = useBiometricSetting();
 
     final authAction = useAuthAction(
       () => auth.signInWithPassword(
@@ -76,6 +78,18 @@ class LoginScreen extends HookWidget {
               const SizedBox(height: 24),
 
               PasswordFormField(controller: passwordController),
+
+              const SizedBox(height: 16),
+
+              if (biometricSetting.isAvailable)
+                SwitchListTile(
+                  title: const Text('Enable Biometric Lock'),
+                  subtitle: const Text('Use fingerprint/face to unlock app'),
+                  value: biometricSetting.isEnabled,
+                  onChanged: biometricSetting.setEnabled,
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.fingerprint),
+                ),
 
               const SizedBox(height: 16),
 
