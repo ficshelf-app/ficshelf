@@ -241,15 +241,11 @@ class FicListScreen extends HookWidget {
               automaticallyImplyLeading: false,
               pinned: true,
               floating: true,
-              backgroundColor: context.scaffoldBackgroundColor,
-              surfaceTintColor: Colors.transparent,
-              elevation: 0,
               title: const Text("Fic List"),
               expandedHeight: kToolbarHeight * 2.8 - 4,
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(kToolbarHeight * 2 - 4),
                 child: Container(
-                  color: context.scaffoldBackgroundColor,
                   padding: const EdgeInsets.only(left: 8, right: 8, bottom: 8),
                   child: Column(
                     mainAxisSize: .min,
@@ -274,13 +270,13 @@ class FicListScreen extends HookWidget {
                                 )
                               : null,
                           isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          contentPadding: const .symmetric(horizontal: 16, vertical: 12),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide.none,
+                            borderRadius: .circular(12),
+                            borderSide: .none,
                           ),
                           filled: true,
-                          fillColor: context.surfaceContainerHighest.withAlpha(100),
+                          fillColor: context.surfaceContainerLow,
                         ),
                         onChanged: (value) {
                           debouncer.debounce(
