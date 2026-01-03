@@ -53,7 +53,6 @@ class TagListFormField extends HookWidget {
     return InputDecorator(
       decoration: InputDecoration(
         labelText: labelText,
-        border: const OutlineInputBorder(),
         contentPadding: const .symmetric(horizontal: 12, vertical: 8),
       ),
       child: Column(

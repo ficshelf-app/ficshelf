@@ -16,7 +16,7 @@ class MainLayout extends HookWidget {
 
     return Scaffold(
       body: navigationShell,
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: navigationShell.currentIndex == 2 ? null : FloatingActionButton(
         onPressed: () {
           showDialog(
             context: context,

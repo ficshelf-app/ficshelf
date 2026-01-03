@@ -6,13 +6,13 @@ class Themes {
     useMaterial3: true,
     colorSchemeSeed: SystemTheme.accentColor.accent,
     brightness: Brightness.light,
-    inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
+    inputDecorationTheme: const InputDecorationTheme(filled: true),
   );
 
   static final darkTheme = ThemeData(
     useMaterial3: true,
     colorSchemeSeed: SystemTheme.accentColor.accent,
     brightness: Brightness.dark,
-    inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
+    inputDecorationTheme: const InputDecorationTheme(filled: true),
   );
 }

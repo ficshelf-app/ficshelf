@@ -16,7 +16,6 @@ class ClearableTextFormField extends HookWidget {
   final VoidCallback? onTap;
   final int? maxLines;
   final bool enabled;
-  final Color? backgroundColor;
 
   const ClearableTextFormField({
     super.key,
@@ -31,7 +30,6 @@ class ClearableTextFormField extends HookWidget {
     this.onTap,
     this.maxLines = 1,
     this.enabled = true,
-    this.backgroundColor,
     this.onClear,
   });
 
@@ -51,8 +49,6 @@ class ClearableTextFormField extends HookWidget {
     return TextFormField(
       controller: controller,
       decoration: InputDecoration(
-        filled: backgroundColor != null,
-        fillColor: backgroundColor,
         label: required
             ? RichText(
                 text: TextSpan(

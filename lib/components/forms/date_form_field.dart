@@ -53,15 +53,13 @@ class DateFormField extends HookWidget {
         textAlign: .center,
         scrollPadding: .zero,
         decoration: InputDecoration(
+          isDense: true,
           hintText: 'MM/DD/YYYY',
           prefixIcon: const Icon(Icons.calendar_today, size: 18).paddingStart(12),
           prefixIconColor: context.outline,
           prefixIconConstraints: const BoxConstraints(maxWidth: 0),
-          contentPadding: .zero,
-          constraints: const BoxConstraints(maxHeight: 32),
-          border: OutlineInputBorder(borderRadius: .circular(100.0), borderSide: BorderSide.none),
-          filled: true,
-          fillColor: context.surfaceContainerHigh,
+          constraints: const BoxConstraints(minHeight: 32, maxHeight: 32),
+          border: UnderlineInputBorder(borderRadius: .circular(100.0), borderSide: BorderSide.none),
         ),
         validator: (value) {
           if (value == null || value.isEmpty) {

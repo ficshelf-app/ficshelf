@@ -1,8 +1,12 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/dashboard/dashboard_section.dart';
+import 'package:ficshelf/components/dashboard/dashboard_section_header.dart';
+import 'package:ficshelf/components/forms/password_form_field.dart';
 import 'package:ficshelf/hooks/biometric_setting_hook.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/hooks/theme_mode_hook.dart';
+import 'package:ficshelf/components/settings/settings_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -11,6 +15,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:intl/intl.dart';
 import 'package:legalize/legalize.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'dart:math';
 
 class SettingsScreen extends HookWidget {
   const SettingsScreen({super.key});
@@ -107,10 +113,6 @@ class SettingsScreen extends HookWidget {
 
             return true;
           }
-        } else if (context.mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('No file selected or file is empty.')));
         }
       } catch (e) {
         if (context.mounted) {
@@ -123,159 +125,294 @@ class SettingsScreen extends HookWidget {
       return false;
     }
 
-    Widget buildInfoRow(IconData icon, String title, String value) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 20),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: context.labelLarge?.copyWith(color: context.onSurface)),
-              Text(value, style: context.bodyMedium),
-            ],
+    Future<void> updatePassword() async {
+      final controller = TextEditingController();
+      final confirmController = TextEditingController();
+      final formKey = GlobalKey<FormState>();
+
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => HookBuilder(
+          builder: (context) {
+            final isConfirmVisible = useState(false);
+
+            return AlertDialog(
+              insetPadding: const EdgeInsets.symmetric(horizontal: 16),
+              title: const Text('Update Password'),
+              content: SizedBox(
+                width: min(context.width - 32, 400),
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      PasswordFormField(
+                        controller: controller,
+                        labelText: 'New Password',
+                        validator: (val) => (val?.length ?? 0) < 6 ? 'Minimum 6 characters' : null,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: confirmController,
+                        obscureText: !isConfirmVisible.value,
+                        decoration: InputDecoration(
+                          labelText: 'Confirm Password',
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              isConfirmVisible.value
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                            ),
+                            onPressed: () => isConfirmVisible.value = !isConfirmVisible.value,
+                          ),
+                        ),
+                        validator: (val) {
+                          if (val != controller.text) return 'Passwords do not match';
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+                FilledButton(
+                  onPressed: () {
+                    if (formKey.currentState!.validate()) {
+                      Navigator.pop(context, true);
+                    }
+                  },
+                  child: const Text('Update'),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+
+      if (confirmed == true && context.mounted) {
+        try {
+          await auth.updateUser(UserAttributes(password: controller.text));
+          if (context.mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('Password updated successfully!')));
+          }
+        } catch (e) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text('Error updating password: $e')));
+          }
+        }
+      }
+    }
+
+    Future<void> deleteAccount() async {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16),
+          title: const Text('Delete Account?'),
+          content: SizedBox(
+            width: min(context.width - 32, 400),
+            child: const Text(
+              'This action is irreversible and will delete all your fic data. Are you absolutely sure?',
+            ),
           ),
-        ],
-      ).paddingSymmetric(vertical: 8.0);
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              style: FilledButton.styleFrom(
+                backgroundColor: context.error,
+                foregroundColor: context.onError,
+              ),
+              child: const Text('Delete Everything'),
+            ),
+          ],
+        ),
+      );
+
+      if (confirmed == true && context.mounted) {
+        try {
+          await Supabase.instance.client.rpc('delete_user');
+          await auth.signOut();
+          if (context.mounted) {
+            context.go('/login');
+          }
+        } catch (e) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text('Error deleting account: $e')));
+          }
+        }
+      }
     }
 
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            expandedHeight: 200.0,
-            floating: true,
-            pinned: true,
-            automaticallyImplyLeading: false,
-            backgroundColor: context.surface,
-            flexibleSpace: FlexibleSpaceBar(
-              title: Text("Settings", style: context.headlineSmall).paddingStart(8),
-            ),
-          ),
-          SliverList(
-            delegate: SliverChildListDelegate([
-              Card(
-                clipBehavior: .hardEdge,
-                elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: .circular(12.0)),
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.upload),
-                      title: Text('Import Data', style: context.bodyLarge),
-                      subtitle: Text('Import fic data from a JSON file', style: context.bodyMedium),
-                      visualDensity: .compact,
-                      onTap: () async {
-                        if (await importData()) {
-                          refreshTrigger.value++;
-                        }
-                      },
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.download),
-                      title: Text('Export Data', style: context.bodyLarge),
-                      subtitle: Text(
-                        'Export all your fic data to a JSON file',
-                        style: context.bodyMedium,
-                      ),
-                      visualDensity: .compact,
-                      onTap: () => exportData(),
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: Icon(switch (brightness.value) {
-                        .light => Icons.wb_sunny,
-                        .dark => Icons.nightlight_round,
-                        .system => throw UnimplementedError(),
-                      }),
-                      title: Text('App Theme', style: context.bodyLarge),
-                      visualDensity: .compact,
-                      subtitle: Text('Light, Dark, or System Default', style: context.bodyMedium),
-                      onTap: () {
-                        brightness.value = switch (brightness.value) {
-                          .light => .dark,
-                          .dark => .light,
-                          .system => throw UnimplementedError(),
-                        };
-                      },
-                    ),
-                    const Divider(height: 1),
-                    SwitchListTile(
-                      secondary: const Icon(Icons.fingerprint),
-                      visualDensity: .compact,
-                      title: Text('Fingerprint Lock', style: context.bodyLarge),
-                      subtitle: Text('Lock the app on startup', style: context.bodyMedium),
+      appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Settings')),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            DashboardSection(
+              header: const DashboardSectionHeader(
+                title: "General",
+                subtitle: "App appearance and information",
+              ),
+              child: Column(
+                children: [
+                  SettingsTile(
+                    index: 0,
+                    total: 3,
+                    leading: const Icon(Icons.info_outline),
+                    title: 'About FicShelf',
+                    onTap: () => GoRouter.of(context).push('/about'),
+                  ),
+                  const SizedBox(height: 2),
+                  SettingsTile(
+                    index: 1,
+                    total: 3,
+                    leading: Icon(switch (brightness.value) {
+                      .light => Icons.wb_sunny,
+                      .dark => Icons.nightlight_round,
+                      .system => Icons.brightness_auto,
+                    }),
+                    title: 'App Theme',
+                    subtitle: 'Light, Dark, or System Default',
+                    onTap: () {
+                      brightness.value = switch (brightness.value) {
+                        .light => .dark,
+                        .dark => .light,
+                        .system => .system,
+                      };
+                    },
+                  ),
+                  const SizedBox(height: 2),
+                  SettingsTile(
+                    index: 2,
+                    total: 3,
+                    leading: const Icon(Icons.fingerprint),
+                    title: 'Fingerprint Lock',
+                    subtitle: 'Lock the app on startup',
+                    trailing: Switch(
                       value: biometricSetting.isEnabled,
                       onChanged: biometricSetting.isAvailable ? biometricSetting.setEnabled : null,
                     ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.info_outline),
-                      title: Text('About FicShelf', style: context.bodyLarge),
-                      visualDensity: .compact,
-                      onTap: () => GoRouter.of(context).push('/about'),
-                    ),
-                  ],
-                ),
-              ).paddingLTRB(8, 16, 8, 8),
+                    onTap: biometricSetting.isAvailable
+                        ? () => biometricSetting.setEnabled(!biometricSetting.isEnabled)
+                        : null,
+                  ),
+                ],
+              ),
+            ),
 
-              Card(
-                elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Account', style: context.titleLarge),
-                    const Divider(height: 20),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        buildInfoRow(Icons.email, 'Email', user!.email ?? 'N/A'),
-                        buildInfoRow(Icons.badge, 'User ID', user.id),
-                        buildInfoRow(
-                          Icons.calendar_today,
-                          'Registered On',
-                          DateFormat.yMMMd().format(DateTime.parse(user.createdAt)),
-                        ),
-                      ],
-                    ),
-                  ],
-                ).paddingLTRB(16.0, 16.0, 16.0, 8),
-              ).paddingHorizontal(8),
+            DashboardSection(
+              header: const DashboardSectionHeader(
+                title: "Account",
+                subtitle: "Profile details and data management",
+              ),
+              child: Column(
+                children: [
+                  SettingsTile(
+                    index: 0,
+                    total: 4,
+                    leading: const Icon(Icons.email),
+                    title: 'Email',
+                    subtitle: user!.email ?? 'N/A',
+                  ),
+                  const SizedBox(height: 2),
+                  SettingsTile(
+                    index: 1,
+                    total: 4,
+                    leading: const Icon(Icons.calendar_today),
+                    title: 'Registered On',
+                    subtitle: DateFormat.yMMMd().format(DateTime.parse(user.createdAt)),
+                  ),
+                  const SizedBox(height: 2),
+                  SettingsTile(
+                    index: 2,
+                    total: 4,
+                    leading: const Icon(Icons.upload),
+                    title: 'Import Data',
+                    onTap: () async {
+                      if (await importData()) {
+                        refreshTrigger.value++;
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 2),
+                  SettingsTile(
+                    index: 3,
+                    total: 4,
+                    leading: const Icon(Icons.download),
+                    title: 'Export Data',
+                    onTap: () => exportData(),
+                  ),
+                ],
+              ),
+            ),
 
-              ElevatedButton(
-                onPressed: () async {
-                  try {
-                    await auth.signOut();
+            DashboardSection(
+              header: const DashboardSectionHeader(
+                title: "Security & Privacy",
+                subtitle: "Manage your credentials and account",
+              ),
+              child: Column(
+                children: [
+                  SettingsTile(
+                    index: 0,
+                    total: 2,
+                    leading: const Icon(Icons.lock_outline),
+                    title: 'Change Password',
+                    onTap: () async {
+                      updatePassword();
+                    },
+                    trailing: const Icon(Icons.chevron_right, size: 20),
+                  ),
+                  const SizedBox(height: 2),
+                  SettingsTile(
+                    index: 1,
+                    total: 2,
+                    leading: Icon(Icons.delete_forever, color: context.error),
+                    title: 'Delete Account',
+                    onTap: () async {
+                      deleteAccount();
+                    },
+                    trailing: const Icon(Icons.chevron_right, size: 20),
+                  ),
+                ],
+              ),
+            ),
 
-                    if (context.mounted) {
-                      context.replace('/login');
-                    }
-                  } catch (e) {
-                    if (!context.mounted) return;
-
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text('Error logging out: $e')));
+            ElevatedButton(
+              onPressed: () async {
+                try {
+                  await auth.signOut();
+                  if (context.mounted) {
+                    context.replace('/login');
                   }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: context.error,
-                  foregroundColor: context.onError,
-                  padding: const EdgeInsets.symmetric(vertical: 15.0),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                ),
-                child: Text(
-                  'Log Out',
-                  style: context.titleMedium?.copyWith(color: context.onError),
-                ),
-              ).paddingSymmetric(horizontal: 12, vertical: 12),
-              const SizedBox(height: 40),
-            ]),
-          ),
-        ],
+                } catch (e) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text('Error logging out: $e')));
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: context.error,
+                foregroundColor: context.onError,
+                padding: const .symmetric(vertical: 15.0),
+                shape: RoundedRectangleBorder(borderRadius: .circular(12.0)),
+              ),
+              child: Text('Log Out', style: context.titleMedium?.copyWith(color: context.onError)),
+            ).paddingSymmetric(horizontal: 8, vertical: 12),
+          ],
+        ),
       ),
     );
   }

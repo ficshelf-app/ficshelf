@@ -7,90 +7,113 @@ import 'package:intl/intl.dart';
 
 class FicListItem extends StatelessWidget {
   final Fic fic;
+  final bool first;
 
-  const FicListItem({super.key, required this.fic});
+  const FicListItem({super.key, required this.fic, this.first = false});
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        GoRouterHelper(context).push('/fic/${fic.id}', extra: fic);
-      },
-      child: Row(
-        crossAxisAlignment: .start,
-        children: [
-          FicCoverImage(
-            title: fic.title,
-            author: fic.author,
-            width: 105,
-            height: 160,
-            titleFontSize: 11,
-            authorFontSize: 9,
-          ).paddingLTRB(0, 0, 0, 12),
-          const SizedBox(width: 12),
-          SizedBox(
-            height: 160,
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                Text(
-                  fic.title,
-                  style: context.titleMedium?.copyWith(fontWeight: .bold),
-                  maxLines: 2,
-                  overflow: .ellipsis,
-                ),
-                RichText(
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                  text: TextSpan(
-                    children: [
-                      TextSpan(text: "by ", style: context.bodyMedium),
-                      TextSpan(
-                        text: fic.author,
-                        style: context.bodyMedium?.copyWith(color: context.primary),
+    return Material(
+      color: context.surfaceContainerLow,
+      borderRadius: first
+          ? const BorderRadius.only(
+              topLeft: Radius.circular(16),
+              topRight: Radius.circular(16),
+              bottomLeft: Radius.circular(6),
+              bottomRight: Radius.circular(6),
+            )
+          : BorderRadius.circular(6),
+      clipBehavior: .antiAlias,
+      child: InkWell(
+        onTap: () {
+          GoRouterHelper(context).push('/fic/${fic.id}', extra: fic);
+        },
+        child: Row(
+          crossAxisAlignment: .start,
+          children: [
+            FicCoverImage(
+              title: fic.title,
+              author: fic.author,
+              width: 80,
+              height: 120,
+              titleFontSize: 10,
+              authorFontSize: 8,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: SizedBox(
+                height: 120,
+                child: Column(
+                  crossAxisAlignment: .start,
+                  children: [
+                    Text(
+                      fic.title,
+                      style: context.bodyMedium?.copyWith(fontWeight: .bold),
+                      maxLines: 2,
+                      overflow: .ellipsis,
+                    ),
+                    Text(
+                      fic.author,
+                      style: context.bodySmall?.copyWith(color: context.primary),
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                    ),
+                    if (fic.description != null) ...[
+                      const SizedBox(height: 4),
+                      Expanded(
+                        child: Text(
+                          fic.description!,
+                          maxLines: 2,
+                          style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
+                          overflow: .ellipsis,
+                        ),
                       ),
                     ],
-                  ),
-                ),
-                if (fic.description != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    fic.description!,
-                    maxLines: 3,
-                    style: context.bodySmall,
-                    overflow: .ellipsis,
-                  ),
-                ],
-                const Spacer(),
-                Row(
-                  children: [
-                    const Icon(Icons.library_books, size: 16),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${NumberFormat.decimalPattern().format(fic.words)} words',
-                      style: context.bodySmall,
-                    ),
-                    const Spacer(),
-                    Chip(
-                      label: Text(fic.readStatus.label),
-                      visualDensity: .compact,
-                      labelStyle: context.bodySmall,
-                      materialTapTargetSize: .shrinkWrap,
-                      shape: RoundedRectangleBorder(borderRadius: .circular(1000), side: .none),
-                      backgroundColor: switch (fic.readStatus) {
-                        .unread => context.onSurface.withAlpha(13),
-                        .reading => context.onSurface.withAlpha(40),
-                        .finished => context.inversePrimary.withAlpha(116),
-                        _ => context.onSurface.withAlpha(13),
-                      },
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(Icons.library_books, size: 14, color: Colors.grey),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${NumberFormat.compact().format(fic.words)} words',
+                          style: context.bodySmall?.copyWith(
+                            color: context.onSurfaceVariant,
+                            fontSize: 10,
+                          ),
+                        ),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: switch (fic.readStatus) {
+                              .unread => context.onSurface.withAlpha(13),
+                              .reading => context.primaryContainer,
+                              .finished => context.inversePrimary.withAlpha(116),
+                              _ => context.onSurface.withAlpha(13),
+                            },
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            fic.readStatus.label.toUpperCase(),
+                            style: context.bodySmall?.copyWith(
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                              color: switch (fic.readStatus) {
+                                .reading => context.onPrimaryContainer,
+                                _ => null,
+                              },
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
-          ).expanded(),
-        ],
-      ).paddingLTRB(8.0, 12.0, 8.0, 0),
-    );
+          ],
+        ).paddingAll(12),
+      ),
+    ).paddingSymmetric(horizontal: 8, vertical: 1.5);
   }
 }

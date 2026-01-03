@@ -129,7 +129,6 @@ class DateFilterSheet extends HookWidget {
               if (preset.value == .custom)
                 ClearableTextFormField(
                   controller: dateRangeController,
-                  backgroundColor: context.surfaceContainer,
                   labelText: 'Date Range',
                   helperText: 'Select date range',
                   readOnly: true,

@@ -44,7 +44,6 @@ class FicAddDialog extends HookWidget {
             TextFormField(
               controller: urlController,
               decoration: InputDecoration(
-                border: const OutlineInputBorder(),
                 labelText: 'URL',
                 helperText: 'Enter fanfiction URL',
                 suffixIcon: IconButton(icon: const Icon(Icons.paste_outlined), onPressed: onPaste),

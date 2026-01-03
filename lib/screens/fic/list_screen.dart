@@ -30,8 +30,6 @@ class FicListScreen extends HookWidget {
   Widget build(BuildContext context) {
     final filters = useState(FicListFilters(readStatus: ReadStatus.fromValue(initialReadStatus)));
 
-    final allFiltersAreDefault = useMemoized(() => filters.value.isDefault, [filters.value]);
-
     final pagingController = useMemoized(() => PagingController<int, Fic>(firstPageKey: 0), []);
 
     useEffect(() => pagingController.dispose, [pagingController]);
@@ -241,104 +239,137 @@ class FicListScreen extends HookWidget {
           slivers: [
             SliverAppBar(
               automaticallyImplyLeading: false,
-              expandedHeight: kToolbarHeight * 4,
               pinned: true,
+              floating: true,
               backgroundColor: context.scaffoldBackgroundColor,
-              flexibleSpace: const FlexibleSpaceBar(
-                collapseMode: .parallax,
-                title: Text('Fic List'),
-                titlePadding: .only(left: 8.0, bottom: (kToolbarHeight + 4) * 2.125),
-              ),
-              actions: [
-                if (!allFiltersAreDefault)
-                  IconButton(icon: const Icon(Icons.filter_alt_off), onPressed: resetAllFilters),
-              ],
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              title: const Text("Fic List"),
+              expandedHeight: kToolbarHeight * 2.8 - 4,
               bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(kToolbarHeight * 2 + 4),
-                child: Column(
-                  mainAxisSize: .min,
-                  crossAxisAlignment: .stretch,
-                  spacing: 8,
-                  children: [
-                    TextField(
-                      controller: searchController,
-                      decoration: InputDecoration(
-                        hintText: 'Search',
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon: filters.value.searchQuery.isNotEmpty
-                            ? IconButton(
-                                icon: const Icon(Icons.clear),
-                                onPressed: () {
-                                  searchController.clear();
-                                  filters.value = filters.value.copyWith(searchQuery: '');
-                                  FocusScope.of(context).unfocus();
-                                },
-                              )
-                            : null,
-                        border: OutlineInputBorder(borderRadius: .circular(10), borderSide: .none),
-                        filled: true,
+                preferredSize: const Size.fromHeight(kToolbarHeight * 2 - 4),
+                child: Container(
+                  color: context.scaffoldBackgroundColor,
+                  padding: const EdgeInsets.only(left: 8, right: 8, bottom: 8),
+                  child: Column(
+                    mainAxisSize: .min,
+                    crossAxisAlignment: .stretch,
+                    spacing: 8,
+                    children: [
+                      TextField(
+                        controller: searchController,
+                        style: context.bodyMedium,
+                        decoration: InputDecoration(
+                          hintText: 'Search your library...',
+                          hintStyle: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
+                          prefixIcon: const Icon(Icons.search, size: 20),
+                          suffixIcon: filters.value.searchQuery.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Icons.clear, size: 20),
+                                  onPressed: () {
+                                    searchController.clear();
+                                    filters.value = filters.value.copyWith(searchQuery: '');
+                                    FocusScope.of(context).unfocus();
+                                  },
+                                )
+                              : null,
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                          filled: true,
+                          fillColor: context.surfaceContainerHighest.withAlpha(100),
+                        ),
+                        onChanged: (value) {
+                          debouncer.debounce(
+                            duration: const Duration(milliseconds: 500),
+                            onDebounce: () =>
+                                filters.value = filters.value.copyWith(searchQuery: value),
+                          );
+                        },
                       ),
-                      onChanged: (value) {
-                        debouncer.debounce(
-                          duration: const Duration(milliseconds: 500),
-                          onDebounce: () =>
-                              filters.value = filters.value.copyWith(searchQuery: value),
-                        );
-                      },
-                    ).paddingOnly(right: 4),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: FadingHorizontalScrollView(
-                            child: Row(
-                              spacing: 4,
-                              children: [
-                                ActionChip(
-                                  avatar: const Icon(Icons.check_circle_outline, size: 16),
-                                  label: Text(filters.value.readStatus.label),
-                                  onPressed: openReadStatusFilter,
-                                ),
-                                ActionChip(
-                                  avatar: const Icon(Icons.calendar_today_outlined, size: 16),
-                                  label: Text(dateFilterLabel),
-                                  onPressed: openDateFilter,
-                                ),
-                                ActionChip(
-                                  avatar: const Icon(Icons.star_outline, size: 16),
-                                  label: Text(
-                                    filters.value.ratingMin > 0
-                                        ? 'Rating: ${filters.value.ratingMin / 2}+'
-                                        : 'Rating',
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FadingHorizontalScrollView(
+                              child: Row(
+                                spacing: 6,
+                                children: [
+                                  ActionChip(
+                                    padding: const .symmetric(horizontal: 8, vertical: 4),
+                                    materialTapTargetSize: .shrinkWrap,
+                                    avatar: const Icon(Icons.check_circle_outline, size: 14),
+                                    label: Text(
+                                      filters.value.readStatus.label,
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                    onPressed: openReadStatusFilter,
                                   ),
-                                  onPressed: openRatingFilter,
-                                ),
-                              ],
+                                  ActionChip(
+                                    padding: const .symmetric(horizontal: 8, vertical: 4),
+                                    materialTapTargetSize: .shrinkWrap,
+                                    avatar: const Icon(Icons.calendar_today_outlined, size: 14),
+                                    label: Text(
+                                      dateFilterLabel,
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                    onPressed: openDateFilter,
+                                  ),
+                                  ActionChip(
+                                    padding: const .symmetric(horizontal: 8, vertical: 4),
+                                    materialTapTargetSize: .shrinkWrap,
+                                    avatar: const Icon(Icons.star_outline, size: 14),
+                                    label: Text(
+                                      filters.value.ratingMin > 0
+                                          ? 'Rating: ${filters.value.ratingMin / 2}+'
+                                          : 'Rating',
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                    onPressed: openRatingFilter,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        ActionChip(
-                          avatar: const Icon(Icons.sort, size: 16),
-                          label: const SizedBox.shrink(),
-                          labelPadding: const EdgeInsets.symmetric(vertical: 2),
-                          onPressed: openSortOptions,
-                        ),
-                      ],
-                    ),
-                  ],
-                ).paddingOnly(left: 8, right: 4, bottom: 4),
+                          const SizedBox(width: 8),
+                          ActionChip(
+                            materialTapTargetSize: .shrinkWrap,
+                            avatar: const Icon(Icons.sort, size: 14),
+                            label: const SizedBox.shrink(),
+                            padding: .zero,
+                            labelPadding: .zero,
+                            onPressed: openSortOptions,
+                          ),
+                          if (!filters.value.isDefault) ...[
+                            const SizedBox(width: 4),
+                            ActionChip(
+                              materialTapTargetSize: .shrinkWrap,
+                              avatar: const Icon(Icons.filter_alt_off_outlined, size: 14),
+                              label: const SizedBox.shrink(),
+                              padding: .zero,
+                              labelPadding: .zero,
+                              onPressed: resetAllFilters,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
             PagedSliverList<int, Fic>(
               pagingController: pagingController,
               builderDelegate: PagedChildBuilderDelegate<Fic>(
-                itemBuilder: (context, item, index) => FicListItem(fic: item),
+                itemBuilder: (context, item, index) => FicListItem(fic: item, first: index == 0),
                 firstPageErrorIndicatorBuilder: (context) => FicListErrorIndicator(
                   error: pagingController.error.toString(),
                   onRetry: resetAllFilters,
                 ),
                 noItemsFoundIndicatorBuilder: (context) {
-                  if (!allFiltersAreDefault) {
+                  if (!filters.value.isDefault) {
                     return FicListNoResultsIndicator(onClearFilters: resetAllFilters);
                   }
                   return const FicListEmptyLibraryIndicator();
@@ -353,7 +384,7 @@ class FicListScreen extends HookWidget {
       ),
       floatingActionButton: AnimatedSlide(
         duration: const Duration(milliseconds: 300),
-        offset: showScrollToTop.value ? Offset.zero : const Offset(0, 1),
+        offset: showScrollToTop.value ? Offset.zero : const Offset(0, 0.5),
         child: AnimatedOpacity(
           duration: const Duration(milliseconds: 300),
           opacity: showScrollToTop.value ? 1 : 0,

@@ -94,6 +94,7 @@ class ReadChapterInput extends HookWidget {
               style: context.bodyMedium,
               decoration: const InputDecoration(
                 isDense: true,
+                filled: false,
                 border: .none,
                 contentPadding: .zero,
               ),

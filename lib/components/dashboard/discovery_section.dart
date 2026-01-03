@@ -145,9 +145,7 @@ class DiscoverySection extends HookWidget {
           if (i < totalItems - 1) const SizedBox(height: 2),
         ],
         if (onSeeAll != null && fics.isNotEmpty)
-          Padding(
-            padding: const .symmetric(horizontal: 8),
-            child: Material(
+          Material(
               color: context.surfaceContainerLow,
               borderRadius: getItemRadius(totalItems - 1),
               clipBehavior: .antiAlias,
@@ -157,14 +155,13 @@ class DiscoverySection extends HookWidget {
                   "View All",
                   style: context.bodySmall?.copyWith(
                     color: context.primary,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: .w600,
                   ),
                 ),
                 trailing: Icon(Icons.arrow_forward_rounded, size: 16, color: context.primary),
                 onTap: onSeeAll,
               ),
-            ),
-          ),
+            ).paddingHorizontal(8),
       ],
     );
   }

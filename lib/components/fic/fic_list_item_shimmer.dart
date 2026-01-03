@@ -8,39 +8,53 @@ class FicListItemShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: .start,
-      children: [
-        const FicCoverShimmer(width: 105, height: 160).paddingLTRB(0, 0, 0, 12),
-        const SizedBox(width: 12),
-        const Expanded(
-          child: SizedBox(
-            height: 160,
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                CustomShimmer(height: 20, width: .infinity),
-                SizedBox(height: 8),
-                CustomShimmer(height: 16, width: 150),
-                SizedBox(height: 12),
-                CustomShimmer(height: 12, width: .infinity),
-                SizedBox(height: 4),
-                CustomShimmer(height: 12, width: .infinity),
-                SizedBox(height: 4),
-                CustomShimmer(height: 12, width: 200),
-                Spacer(),
-                Row(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: context.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          crossAxisAlignment: .start,
+          children: [
+            const FicCoverShimmer(width: 80, height: 120),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: SizedBox(
+                height: 120,
+                child: Column(
+                  crossAxisAlignment: .start,
                   children: [
-                    CustomShimmer(height: 16, width: 100),
-                    Spacer(),
-                    CustomShimmer(height: 24, width: 80, radius: 1000),
+                    CustomShimmer(height: 16, width: .infinity),
+                    SizedBox(height: 6),
+                    CustomShimmer(height: 12, width: 120),
+                    SizedBox(height: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: .start,
+                        children: [
+                          CustomShimmer(height: 10, width: .infinity),
+                          SizedBox(height: 4),
+                          CustomShimmer(height: 10, width: 200),
+                        ],
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        CustomShimmer(height: 12, width: 60),
+                        Spacer(),
+                        CustomShimmer(height: 18, width: 60, radius: 4),
+                      ],
+                    ),
                   ],
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
-      ],
-    ).paddingLTRB(8.0, 12.0, 8.0, 0);
+      ),
+    );
   }
 }
