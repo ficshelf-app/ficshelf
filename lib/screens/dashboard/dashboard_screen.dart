@@ -41,8 +41,6 @@ class DashboardScreen extends HookWidget {
       refreshTrigger.value++;
     }
 
-
-
     final previousPeriod = useMemoized(() {
       if (startDate.value == null || endDate.value == null || selectedPreset.value == .all) {
         return null;

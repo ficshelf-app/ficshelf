@@ -68,8 +68,8 @@ final router = GoRouter(
       builder: (context, state) {
         final args = state.extra as Map<String, dynamic>;
         final ficToEdit = args['ficToEdit'] as Fic;
-        final ficIdToEdit = args['ficIdToEdit'] as String;
-        return FicEditScreen(ficToEdit: ficToEdit, ficIdToEdit: int.parse(ficIdToEdit));
+        final ficIdToEdit = args['ficIdToEdit'] as int;
+        return FicEditScreen(ficToEdit: ficToEdit, ficIdToEdit: ficIdToEdit);
       },
     ),
   ],
