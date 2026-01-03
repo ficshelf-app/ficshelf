@@ -55,14 +55,13 @@ class FicShelfApp extends HookWidget {
       return sub.cancel;
     }, const []);
 
-    return BiometricGate(
-      child: MaterialApp.router(
-        title: 'FicShelf',
-        theme: Themes.lightTheme,
-        darkTheme: Themes.darkTheme,
-        themeMode: themeMode.value,
-        routerConfig: router,
-      ),
+    return MaterialApp.router(
+      title: 'FicShelf',
+      theme: Themes.lightTheme,
+      darkTheme: Themes.darkTheme,
+      themeMode: themeMode.value,
+      routerConfig: router,
+      builder: (context, child) => BiometricGate(child: child!),
     );
   }
 }

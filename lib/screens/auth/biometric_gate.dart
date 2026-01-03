@@ -1,4 +1,5 @@
 import 'package:ficshelf/hooks/biometric_setting_hook.dart';
+import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -14,8 +15,12 @@ class BiometricGate extends HookWidget {
     final biometricSetting = useBiometricSetting();
     final isAuthenticated = useState(false);
     final localAuth = useMemoized(() => LocalAuthentication());
+    final errorReporter = useErrorReporter();
+    final isAuthenticating = useState(false);
 
     Future<void> authenticate() async {
+      if (isAuthenticating.value) return;
+      isAuthenticating.value = true;
       try {
         final didAuthenticate = await localAuth.authenticate(
           localizedReason: 'Please authenticate to open FicShelf',
@@ -24,8 +29,12 @@ class BiometricGate extends HookWidget {
         if (didAuthenticate) {
           isAuthenticated.value = true;
         }
-      } on PlatformException {
-        // Handle error
+      } on PlatformException catch (e, stack) {
+        if (context.mounted) {
+          errorReporter.handle(e, stack, context: context, message: 'Authentication failed');
+        }
+      } finally {
+        isAuthenticating.value = false;
       }
     }
 
@@ -56,9 +65,15 @@ class BiometricGate extends HookWidget {
             const Text('Please authenticate to continue.'),
             const SizedBox(height: 24),
             ElevatedButton.icon(
-              onPressed: authenticate,
-              icon: const Icon(Icons.fingerprint),
-              label: const Text('Authenticate'),
+              onPressed: isAuthenticating.value ? null : authenticate,
+              icon: isAuthenticating.value
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.fingerprint),
+              label: Text(isAuthenticating.value ? 'Authenticating...' : 'Authenticate'),
             ),
           ],
         ),
