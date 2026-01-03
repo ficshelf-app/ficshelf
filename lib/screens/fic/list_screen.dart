@@ -375,6 +375,7 @@ class FicListScreen extends HookWidget {
                 newPageProgressIndicatorBuilder: (context) => const FicListItemShimmer(),
               ),
             ),
+            const SliverPadding(padding: .only(bottom: 80)),
           ],
         ),
       ),
