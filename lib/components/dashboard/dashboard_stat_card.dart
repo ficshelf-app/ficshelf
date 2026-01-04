@@ -32,7 +32,7 @@ class DashboardStatCard extends HookWidget {
       }, [valueFuture, previousValueFuture]),
     );
 
-    if (future.isLoading && !future.hasData) {
+    if (future.isLoading) {
       return LoadingCard(title: title, icon: icon);
     } else if (future.hasData) {
       final currentValue = future.data![0] ?? 0;
