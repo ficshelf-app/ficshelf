@@ -40,8 +40,6 @@ class FicListScreen extends HookWidget {
     final user = useCurrentUser();
     final errorReporter = useErrorReporter();
 
-
-
     final fetchFics = useCallback((int pageKey) async {
       if (user == null) return;
 
@@ -214,8 +212,7 @@ class FicListScreen extends HookWidget {
     useEffect(() {
       void listener() {
         if (scrollController.hasClients) {
-          final isScrollingUp =
-              scrollController.position.userScrollDirection == .forward;
+          final isScrollingUp = scrollController.position.userScrollDirection == .forward;
           final isAboveThreshold = scrollController.offset > 200;
           showScrollToTop.value = isScrollingUp && isAboveThreshold;
         }
@@ -356,7 +353,11 @@ class FicListScreen extends HookWidget {
             PagedSliverList<int, Fic>(
               pagingController: pagingController,
               builderDelegate: PagedChildBuilderDelegate<Fic>(
-                itemBuilder: (context, item, index) => FicListItem(fic: item, first: index == 0),
+                itemBuilder: (context, item, index) => FicListItem(
+                  fic: item,
+                  first: index == 0,
+                  last: index == pagingController.itemList!.length - 1,
+                ),
                 firstPageErrorIndicatorBuilder: (context) => FicListErrorIndicator(
                   error: pagingController.error.toString(),
                   onRetry: resetAllFilters,
@@ -367,9 +368,10 @@ class FicListScreen extends HookWidget {
                   }
                   return const FicListEmptyLibraryIndicator();
                 },
-                firstPageProgressIndicatorBuilder: (context) =>
-                    Column(children: [for (var i = 0; i < 5; i++) FicListItemShimmer(first: i == 0)]),
-                newPageProgressIndicatorBuilder: (context) => const FicListItemShimmer(),
+                firstPageProgressIndicatorBuilder: (context) => Column(
+                  children: [for (var i = 0; i < 5; i++) FicListItemShimmer(first: i == 0)],
+                ),
+                newPageProgressIndicatorBuilder: (context) => const FicListItemShimmer(last: true),
               ),
             ),
             const SliverPadding(padding: .only(bottom: 80)),

@@ -8,8 +8,9 @@ import 'package:intl/intl.dart';
 class FicListItem extends StatelessWidget {
   final Fic fic;
   final bool first;
+  final bool last;
 
-  const FicListItem({super.key, required this.fic, this.first = false});
+  const FicListItem({super.key, required this.fic, this.first = false, this.last = false});
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +22,13 @@ class FicListItem extends StatelessWidget {
               topRight: .circular(16),
               bottomLeft: .circular(6),
               bottomRight: .circular(6),
+            )
+          : last
+          ? const BorderRadius.only(
+              topLeft: .circular(6),
+              topRight: .circular(6),
+              bottomLeft: .circular(16),
+              bottomRight: .circular(16),
             )
           : BorderRadius.circular(6),
       clipBehavior: .antiAlias,

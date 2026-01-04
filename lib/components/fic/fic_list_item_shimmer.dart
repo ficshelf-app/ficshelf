@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 
 class FicListItemShimmer extends StatelessWidget {
   final bool first;
+  final bool last;
 
-  const FicListItemShimmer({super.key, this.first = false});
+  const FicListItemShimmer({super.key, this.first = false, this.last = false});
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +20,13 @@ class FicListItemShimmer extends StatelessWidget {
                 topRight: .circular(16),
                 bottomLeft: .circular(6),
                 bottomRight: .circular(6),
+              )
+            : last
+            ? const BorderRadius.only(
+                topLeft: .circular(6),
+                topRight: .circular(6),
+                bottomLeft: .circular(16),
+                bottomRight: .circular(16),
               )
             : BorderRadius.circular(6),
       ),
