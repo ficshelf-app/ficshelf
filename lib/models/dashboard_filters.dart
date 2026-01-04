@@ -42,7 +42,9 @@ class DashboardFilters {
   factory DashboardFilters.fromMap(Map<String, String> map) {
     final DateTime now = .now();
     final firstDayOfMonth = DateTime(now.year, now.month, 1);
-    final lastDayOfMonth = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
+    final lastDayOfMonth = (now.month < 12)
+        ? DateTime(now.year, now.month + 1, 0)
+        : DateTime(now.year + 1, 1, 0);
 
     final DateFilterPreset preset = .fromValue(map['date_preset'] ?? 'month');
 

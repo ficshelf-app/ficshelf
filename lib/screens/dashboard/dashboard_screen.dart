@@ -46,22 +46,37 @@ class DashboardScreen extends HookWidget {
         return null;
       }
 
+      if (filters.value.datePreset == .month || filters.value.datePreset == .lastMonth) {
+        final firstDayOfMonth = DateTime(
+          filters.value.startDate!.year,
+          filters.value.startDate!.month - 1,
+          1,
+        );
+        final lastDayOfMonth = DateTime(
+          filters.value.startDate!.year,
+          filters.value.startDate!.month,
+          0,
+        );
+        return {
+          'startDate': firstDayOfMonth,
+          'endDate': lastDayOfMonth,
+          'description': 'previous month',
+        };
+      } else if (filters.value.datePreset == .year || filters.value.datePreset == .lastYear) {
+        final firstDayOfYear = DateTime(filters.value.startDate!.year - 1, 1, 1);
+        final lastDayOfYear = DateTime(filters.value.startDate!.year, 1, 0);
+        return {
+          'startDate': firstDayOfYear,
+          'endDate': lastDayOfYear,
+          'description': 'previous year',
+        };
+      }
       final duration = filters.value.endDate!.difference(filters.value.startDate!);
-      final previousEndDate = filters.value.startDate!.subtract(const Duration(days: 1));
+      final previousEndDate = filters.value.startDate!.subtract(const Duration(seconds: 1));
       final previousStartDate = previousEndDate.subtract(duration);
 
-      String periodDescription;
-      switch (filters.value.datePreset) {
-        case .month:
-          periodDescription = 'previous 30 days';
-          break;
-        case .year:
-          periodDescription = 'previous year';
-          break;
-        default:
-          final days = duration.inDays + 1;
-          periodDescription = 'previous $days days';
-      }
+      final days = duration.inDays + 1;
+      String periodDescription = 'previous $days days';
 
       return {
         'startDate': previousStartDate,
