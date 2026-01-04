@@ -3,7 +3,7 @@ import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/fic.dart';
 
 class FicRepository {
-  static final FicRepository _instance = FicRepository._internal();
+  static final FicRepository _instance = ._internal();
 
   factory FicRepository() {
     return _instance;
@@ -171,5 +171,14 @@ class FicRepository {
 
   Future<void> importUserData(List<Map<String, dynamic>> data) async {
     await client.from('fics').upsert(data);
+  }
+
+  Future<int> getFicCount(String userId) async {
+    final data = await client
+        .from('fics')
+        .select('fic_count:id.count()')
+        .eq('user', userId)
+        .single();
+    return data['fic_count'] as int;
   }
 }

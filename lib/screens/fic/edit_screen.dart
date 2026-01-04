@@ -110,7 +110,7 @@ class FicEditScreen extends HookWidget {
     void loadFieldsFromUrl(String url) async {
       isLoading.value = true;
       try {
-        final meta = await FicHub.fetchFicMetadata(Uri.parse(url));
+        final meta = await FicHub.fetchFicMetadata(.parse(url));
         titleController.text = meta.title;
         authorController.text = meta.author;
         chaptersController.text = meta.chapters?.toString() ?? "";
@@ -119,7 +119,7 @@ class FicEditScreen extends HookWidget {
         createdController.text = meta.created?.toIso8601String().substring(0, 10) ?? "";
 
         sourceController.text = meta.source;
-        status.value = FicStatus.fromValue(meta.status);
+        status.value = .fromValue(meta.status);
         descriptionController.text =
             meta.description?.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), "") ?? "";
 
@@ -137,7 +137,7 @@ class FicEditScreen extends HookWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: const Text('Error fetching fic metadata'),
-              behavior: SnackBarBehavior.floating,
+              behavior: .floating,
               action: SnackBarAction(
                 label: 'Enter Manually',
                 onPressed: () {
@@ -173,7 +173,7 @@ class FicEditScreen extends HookWidget {
 
         wordsController.text = ficToEdit!.words.toString();
         selectedReadState.value = ficToEdit!.readStatus;
-        finishedDate.value = ficToEdit!.finishedAt ?? DateTime.now();
+        finishedDate.value = ficToEdit!.finishedAt ?? .now();
         rating.value = ficToEdit!.rating ?? 0;
         reviewController.text = ficToEdit!.review ?? "";
         readChapter.value = ficToEdit!.readChapter ?? 0;
@@ -210,7 +210,7 @@ class FicEditScreen extends HookWidget {
           Column(
             children: [
               SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0),
+                padding: const .fromLTRB(16.0, 16.0, 16.0, 0),
                 child: Form(
                   key: formKey,
                   child: Column(
@@ -299,9 +299,9 @@ class FicEditScreen extends HookWidget {
                             onTap: () async {
                               DateTime? pickedDate = await showDatePicker(
                                 context: context,
-                                initialDate: createdDate.value ?? DateTime.now(),
+                                initialDate: createdDate.value ?? .now(),
                                 firstDate: DateTime(1970),
-                                lastDate: DateTime.now(),
+                                lastDate: .now(),
                               );
                               if (pickedDate != null) {
                                 createdDate.value = pickedDate;
@@ -323,9 +323,9 @@ class FicEditScreen extends HookWidget {
                             onTap: () async {
                               DateTime? pickedDate = await showDatePicker(
                                 context: context,
-                                initialDate: updatedDate.value ?? DateTime.now(),
+                                initialDate: updatedDate.value ?? .now(),
                                 firstDate: DateTime(0),
-                                lastDate: DateTime.now(),
+                                lastDate: .now(),
                               );
                               if (pickedDate != null) {
                                 updatedDate.value = pickedDate;
@@ -391,7 +391,7 @@ class FicEditScreen extends HookWidget {
                 ),
               ).expanded(),
               Padding(
-                padding: const EdgeInsets.all(16.0),
+                padding: const .all(16.0),
                 child: FilledButton.icon(
                   onPressed: isLoading.value
                       ? null
@@ -401,7 +401,7 @@ class FicEditScreen extends HookWidget {
                         }),
                   icon: const Icon(Icons.save),
                   label: const Text('Save Fic'),
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+                  style: FilledButton.styleFrom(minimumSize: const .fromHeight(50)),
                 ),
               ),
             ],

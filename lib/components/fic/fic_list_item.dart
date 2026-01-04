@@ -17,10 +17,10 @@ class FicListItem extends StatelessWidget {
       color: context.surfaceContainerLow,
       borderRadius: first
           ? const BorderRadius.only(
-              topLeft: Radius.circular(16),
-              topRight: Radius.circular(16),
-              bottomLeft: Radius.circular(6),
-              bottomRight: Radius.circular(6),
+              topLeft: .circular(16),
+              topRight: .circular(16),
+              bottomLeft: .circular(6),
+              bottomRight: .circular(6),
             )
           : BorderRadius.circular(6),
       clipBehavior: .antiAlias,
@@ -83,7 +83,7 @@ class FicListItem extends StatelessWidget {
                         ),
                         const Spacer(),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const .symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
                             color: switch (fic.readStatus) {
                               .unread => context.onSurface.withAlpha(13),
@@ -91,13 +91,13 @@ class FicListItem extends StatelessWidget {
                               .finished => context.inversePrimary.withAlpha(116),
                               _ => context.onSurface.withAlpha(13),
                             },
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: .circular(4),
                           ),
                           child: Text(
                             fic.readStatus.label.toUpperCase(),
                             style: context.bodySmall?.copyWith(
                               fontSize: 9,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: .bold,
                               color: switch (fic.readStatus) {
                                 .reading => context.onPrimaryContainer,
                                 _ => null,

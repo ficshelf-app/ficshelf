@@ -29,7 +29,7 @@ class Meta {
     author: json["author"],
     authorUrl: json["authorUrl"],
     chapters: json["chapters"],
-    created: DateTime.parse(json["created"]),
+    created: .parse(json["created"]),
     description: json["description"],
     source: json["source"],
     status: json["status"],
@@ -49,7 +49,7 @@ class Meta {
       ...(json["rawExtendedMeta"]?["relationship"] ?? []),
     ],
     title: json["title"],
-    updated: DateTime.parse(json["updated"]),
+    updated: .parse(json["updated"]),
     words: json["words"],
   );
 

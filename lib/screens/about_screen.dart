@@ -11,7 +11,7 @@ class AboutScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('About')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
+        padding: const .all(24.0),
         child: Column(
           children: [
             const BrandingHeader(subtitle: 'A modern fanfiction tracker', iconSize: 80),
@@ -19,7 +19,7 @@ class AboutScreen extends StatelessWidget {
             Card(
               elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: .circular(16),
                 side: BorderSide(color: context.outlineVariant),
               ),
               child: Column(
@@ -29,7 +29,7 @@ class AboutScreen extends StatelessWidget {
                     title: const Text('Source Code'),
                     subtitle: const Text('github.com/ficshelf-app/ficshelf'),
                     trailing: const Icon(Icons.open_in_new, size: 20),
-                    onTap: () => launchUrl(Uri.parse('https://github.com/ficshelf-app/ficshelf')),
+                    onTap: () => launchUrl(.parse('https://github.com/ficshelf-app/ficshelf')),
                     shape: RoundedRectangleBorder(
                       borderRadius: const .only(
                         bottomLeft: .circular(16),
@@ -44,7 +44,7 @@ class AboutScreen extends StatelessWidget {
             const SizedBox(height: 24),
             Text(
               'FicShelf is designed to help you organize and track your fanfiction reading across different platforms.',
-              textAlign: TextAlign.center,
+              textAlign: .center,
               style: context.bodyLarge?.copyWith(color: context.onSurfaceVariant),
             ),
           ],

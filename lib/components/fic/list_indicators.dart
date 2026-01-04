@@ -10,16 +10,16 @@ class FicListErrorIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: .center,
       children: [
         Icon(Icons.error_outline, size: 120, color: context.colorScheme.error),
         const SizedBox(height: 24),
-        Text("Error!", style: context.headlineSmall, textAlign: TextAlign.center),
+        Text("Error!", style: context.headlineSmall, textAlign: .center),
         const SizedBox(height: 8),
         Text(
           error,
           style: context.bodyLarge,
-          textAlign: TextAlign.center,
+          textAlign: .center,
         ).paddingSymmetric(horizontal: 24),
         const SizedBox(height: 24),
         TextButton.icon(
@@ -40,16 +40,16 @@ class FicListNoResultsIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: .center,
       children: [
         Icon(Icons.filter_alt_off, size: 120, color: context.primary.withAlpha(128)),
         const SizedBox(height: 24),
-        Text("No matching fics!", style: context.headlineSmall, textAlign: TextAlign.center),
+        Text("No matching fics!", style: context.headlineSmall, textAlign: .center),
         const SizedBox(height: 8),
         Text(
           'Try adjusting your filters or clearing them to see more stories.',
           style: context.bodyLarge,
-          textAlign: TextAlign.center,
+          textAlign: .center,
         ).paddingSymmetric(horizontal: 24),
         const SizedBox(height: 24),
         TextButton.icon(
@@ -68,16 +68,16 @@ class FicListEmptyLibraryIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: .center,
       children: [
         Icon(Icons.bookmark_add_outlined, size: 120, color: context.primary.withAlpha(128)),
         const SizedBox(height: 24),
-        Text("Your library awaits!", style: context.headlineSmall, textAlign: TextAlign.center),
+        Text("Your library awaits!", style: context.headlineSmall, textAlign: .center),
         const SizedBox(height: 8),
         Text(
           'No fics in your list yet. Start by adding your favorite stories!',
           style: context.bodyLarge,
-          textAlign: TextAlign.center,
+          textAlign: .center,
         ).paddingSymmetric(horizontal: 24),
       ],
     ).toCenter();

@@ -44,6 +44,32 @@ class FicListFilters {
     );
   }
 
+  Map<String, String> toMap() {
+    return {
+      if (searchQuery.isNotEmpty) 'q': searchQuery,
+      if (readStatus != .all) 'status': readStatus.value,
+      if (sortField != .addedAt) 'sort': sortField.value,
+      if (sortAscending) 'order': 'asc',
+      if (datePreset != .all) 'date_preset': datePreset.value,
+      if (dateMin != null) 'date_min': dateMin!.toIso8601String(),
+      if (dateMax != null) 'date_max': dateMax!.toIso8601String(),
+      if (ratingMin > 0) 'rating': ratingMin.toString(),
+    };
+  }
+
+  factory FicListFilters.fromMap(Map<String, String> map) {
+    return FicListFilters(
+      searchQuery: map['q'] ?? '',
+      readStatus: .fromValue(map['status']),
+      sortField: .fromValue(map['sort']),
+      sortAscending: map['order'] == 'asc',
+      datePreset: .fromValue(map['date_preset']),
+      dateMin: map['date_min'] != null ? DateTime.tryParse(map['date_min']!) : null,
+      dateMax: map['date_max'] != null ? DateTime.tryParse(map['date_max']!) : null,
+      ratingMin: int.tryParse(map['rating'] ?? '0') ?? 0,
+    );
+  }
+
   // Helper to check if filters are default
   bool get isDefault =>
       searchQuery.isEmpty &&

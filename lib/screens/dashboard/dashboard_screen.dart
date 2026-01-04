@@ -8,8 +8,10 @@ import 'package:ficshelf/components/dashboard/discovery_section.dart';
 import 'package:ficshelf/components/dashboard/fic_quick_update_card.dart';
 import 'package:ficshelf/components/dashboard/fics_read_stat.dart';
 import 'package:ficshelf/components/dashboard/words_read_stat.dart';
+import 'package:ficshelf/hooks/query_param_hook.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/models/dashboard_filters.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -23,17 +25,10 @@ class DashboardScreen extends HookWidget {
   Widget build(BuildContext context) {
     useAutomaticKeepAlive();
 
-    final DateTime now = DateTime.now();
-    final DateTime firstDayOfMonth = DateTime(now.year, now.month, 1);
-    final DateTime lastDayOfMonth = DateTime(
-      now.year,
-      now.month + 1,
-      1,
-    ).subtract(const Duration(days: 1));
-
-    final startDate = useState<DateTime?>(firstDayOfMonth);
-    final endDate = useState<DateTime?>(lastDayOfMonth);
-    final selectedPreset = useState(DateFilterPreset.month);
+    final filters = useQueryState<DashboardFilters>(
+      fromParams: DashboardFilters.fromMap,
+      toParams: (f) => f.toMap(),
+    );
 
     final refreshTrigger = useRefreshTrigger();
 
@@ -45,16 +40,18 @@ class DashboardScreen extends HookWidget {
     }
 
     final previousPeriod = useMemoized(() {
-      if (startDate.value == null || endDate.value == null || selectedPreset.value == .all) {
+      if (filters.value.startDate == null ||
+          filters.value.endDate == null ||
+          filters.value.datePreset == .all) {
         return null;
       }
 
-      final duration = endDate.value!.difference(startDate.value!);
-      final previousEndDate = startDate.value!.subtract(const Duration(days: 1));
+      final duration = filters.value.endDate!.difference(filters.value.startDate!);
+      final previousEndDate = filters.value.startDate!.subtract(const Duration(days: 1));
       final previousStartDate = previousEndDate.subtract(duration);
 
       String periodDescription;
-      switch (selectedPreset.value) {
+      switch (filters.value.datePreset) {
         case .month:
           periodDescription = 'previous 30 days';
           break;
@@ -71,24 +68,24 @@ class DashboardScreen extends HookWidget {
         'endDate': previousEndDate,
         'description': periodDescription,
       };
-    }, [startDate.value, endDate.value, selectedPreset.value]);
+    }, [filters.value.startDate, filters.value.endDate, filters.value.datePreset]);
 
     final String dateFilterLabel = useMemoized(() {
-      if (selectedPreset.value == .all) return 'All Time';
-      if (selectedPreset.value == .month) return 'This Month';
-      if (selectedPreset.value == .year) return 'This Year';
-      if (selectedPreset.value == .lastMonth) return 'Last Month';
-      if (selectedPreset.value == .lastYear) return 'Last Year';
-      if (selectedPreset.value == .custom && startDate.value != null && endDate.value != null) {
-        return '${DateFormat("MM/dd/yy").format(startDate.value!)} - ${DateFormat("MM/dd/yy").format(endDate.value!)}';
+      if (filters.value.datePreset == .all) return 'All Time';
+      if (filters.value.datePreset == .month) return 'This Month';
+      if (filters.value.datePreset == .year) return 'This Year';
+      if (filters.value.datePreset == .lastMonth) return 'Last Month';
+      if (filters.value.datePreset == .lastYear) return 'Last Year';
+      if (filters.value.datePreset == .custom &&
+          filters.value.startDate != null &&
+          filters.value.endDate != null) {
+        return '${DateFormat("MM/dd/yy").format(filters.value.startDate!)} - ${DateFormat("MM/dd/yy").format(filters.value.endDate!)}';
       }
-      if (startDate.value != null && endDate.value != null) {
-        return '${DateFormat("MM/dd/yy").format(startDate.value!)} - ${DateFormat("MM/dd/yy").format(endDate.value!)}';
+      if (filters.value.startDate != null && filters.value.endDate != null) {
+        return '${DateFormat("MM/dd/yy").format(filters.value.startDate!)} - ${DateFormat("MM/dd/yy").format(filters.value.endDate!)}';
       }
       return 'Date Filter';
-    }, [startDate.value, endDate.value, selectedPreset.value]);
-
-    final discoveryCategory = useState("latest");
+    }, [filters.value.startDate, filters.value.endDate, filters.value.datePreset]);
 
     final openDateFilter = useCallback(() async {
       final result = await showModalBottomSheet<Map<String, dynamic>?>(
@@ -98,21 +95,23 @@ class DashboardScreen extends HookWidget {
         isScrollControlled: true,
         builder: (BuildContext dialogContext) {
           return DateFilterSheet(
-            initialStartDate: startDate.value,
-            initialEndDate: endDate.value,
-            initialPreset: selectedPreset.value,
+            initialStartDate: filters.value.startDate,
+            initialEndDate: filters.value.endDate,
+            initialPreset: filters.value.datePreset,
           );
         },
       );
 
       if (result != null) {
-        startDate.value = result['startDate'] as DateTime?;
-        endDate.value = result['endDate'] as DateTime?;
-        selectedPreset.value = (result['preset'] ?? DateFilterPreset.all) as DateFilterPreset;
+        filters.value = filters.value.copyWith(
+          startDate: result['startDate'] as DateTime?,
+          endDate: result['endDate'] as DateTime?,
+          datePreset: (result['preset'] ?? DateFilterPreset.all) as DateFilterPreset,
+        );
 
         refreshTrigger.value++;
       }
-    }, [startDate.value, endDate.value, selectedPreset.value, refreshTrigger]);
+    }, [filters.value, refreshTrigger]);
 
     final ficsReadingFuture = useFuture(
       useMemoized(() => repository.getReadingFics(user!.id, 5), [refreshTrigger.value]),
@@ -159,7 +158,7 @@ class DashboardScreen extends HookWidget {
                         enableSplash: false,
                         elevation: 0,
                         backgroundColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        shape: RoundedRectangleBorder(borderRadius: .circular(16)),
                         padding: const .all(0),
                         children: [
                           for (final fic in ficsReadingFuture.data!)
@@ -188,7 +187,7 @@ class DashboardScreen extends HookWidget {
                     ),
                     onPressed: openDateFilter,
                     visualDensity: .compact,
-                    side: BorderSide.none,
+                    side: .none,
                     backgroundColor: context.surface.withAlpha(150),
                   ),
                 ),
@@ -204,8 +203,8 @@ class DashboardScreen extends HookWidget {
                         SizedBox(
                           width: itemWidth,
                           child: FicsReadStat(
-                            startDate: startDate.value,
-                            endDate: endDate.value,
+                            startDate: filters.value.startDate,
+                            endDate: filters.value.endDate,
                             previousStartDate: previousPeriod?['startDate'] as DateTime?,
                             previousEndDate: previousPeriod?['endDate'] as DateTime?,
                             periodDescription: previousPeriod?['description'] as String?,
@@ -215,8 +214,8 @@ class DashboardScreen extends HookWidget {
                         SizedBox(
                           width: itemWidth,
                           child: AuthorsReadStat(
-                            startDate: startDate.value,
-                            endDate: endDate.value,
+                            startDate: filters.value.startDate,
+                            endDate: filters.value.endDate,
                             previousStartDate: previousPeriod?['startDate'] as DateTime?,
                             previousEndDate: previousPeriod?['endDate'] as DateTime?,
                             periodDescription: previousPeriod?['description'] as String?,
@@ -226,8 +225,8 @@ class DashboardScreen extends HookWidget {
                         SizedBox(
                           width: width - 16,
                           child: WordsReadStat(
-                            startDate: startDate.value,
-                            endDate: endDate.value,
+                            startDate: filters.value.startDate,
+                            endDate: filters.value.endDate,
                             previousStartDate: previousPeriod?['startDate'] as DateTime?,
                             previousEndDate: previousPeriod?['endDate'] as DateTime?,
                             periodDescription: previousPeriod?['description'] as String?,
@@ -252,23 +251,26 @@ class DashboardScreen extends HookWidget {
                     children: [
                       DashboardCategoryToggle(
                         label: "Just Added",
-                        selected: discoveryCategory.value == "latest",
-                        onTap: () => discoveryCategory.value = "latest",
+                        selected: filters.value.discoveryCategory == "latest",
+                        onTap: () =>
+                            filters.value = filters.value.copyWith(discoveryCategory: "latest"),
                       ),
                       const SizedBox(width: 4),
                       DashboardCategoryToggle(
                         label: "Recently Finished",
-                        selected: discoveryCategory.value == "recentlyFinished",
-                        onTap: () => discoveryCategory.value = "recentlyFinished",
+                        selected: filters.value.discoveryCategory == "recentlyFinished",
+                        onTap: () => filters.value = filters.value.copyWith(
+                          discoveryCategory: "recentlyFinished",
+                        ),
                       ),
                     ],
                   ),
                 ),
                 child: DiscoverySection(
                   refreshTrigger: refreshTrigger.value,
-                  category: discoveryCategory.value,
+                  category: filters.value.discoveryCategory,
                   onSeeAll: () {
-                    final readStatus = discoveryCategory.value == "recentlyFinished"
+                    final readStatus = filters.value.discoveryCategory == "recentlyFinished"
                         ? "finished"
                         : "unread";
                     GoRouter.of(context).go('/fics?readStatus=$readStatus');

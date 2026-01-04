@@ -57,7 +57,7 @@ class BiometricGate extends HookWidget {
     return Scaffold(
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
           children: [
             const BrandingHeader(
               title: 'App Locked',

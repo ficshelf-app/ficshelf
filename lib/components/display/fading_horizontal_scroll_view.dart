@@ -40,10 +40,10 @@ class FadingHorizontalScrollView extends HookWidget {
           stops: const [0.0, 0.1, 0.9, 1.0],
         ).createShader(bounds);
       },
-      blendMode: BlendMode.dstIn,
+      blendMode: .dstIn,
       child: SingleChildScrollView(
         controller: scrollController,
-        scrollDirection: Axis.horizontal,
+        scrollDirection: .horizontal,
         child: child,
       ),
     );

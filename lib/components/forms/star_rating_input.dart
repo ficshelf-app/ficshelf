@@ -19,8 +19,8 @@ class StarRatingInput extends StatelessWidget {
     final effectiveColor = color ?? Colors.amber;
 
     return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(5, (index) {
+      mainAxisSize: .min,
+      children: .generate(5, (index) {
         final starValue = (index + 1) * 2;
         IconData icon;
         if (value >= starValue) {

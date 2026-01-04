@@ -39,7 +39,7 @@ class DateFilterSheet extends HookWidget {
 
     void handlePreset(DateFilterPreset p) {
       final Map<String, dynamic> result;
-      var today = DateTime.now();
+      DateTime today = .now();
 
       switch (p) {
         case .all:
@@ -87,7 +87,7 @@ class DateFilterSheet extends HookWidget {
           width: 48,
           height: 4,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: .circular(2),
             color: context.colorScheme.outline.withAlpha(128),
           ),
         ).toCenter().paddingSymmetric(vertical: 12),
@@ -95,7 +95,7 @@ class DateFilterSheet extends HookWidget {
           groupValue: preset.value,
           onChanged: (v) {
             if (v != null) {
-              if (v == DateFilterPreset.custom) {
+              if (v == .custom) {
                 preset.value = v;
               } else {
                 handlePreset(v);

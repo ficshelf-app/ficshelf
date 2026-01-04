@@ -10,19 +10,19 @@ class RatingFilterSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: .min,
       children: [
         Container(
           width: 48,
           height: 4,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: .circular(2),
             color: context.colorScheme.outline.withAlpha(128),
           ),
         ).toCenter().paddingSymmetric(vertical: 12),
         Text(
           "Minimum Rating",
-          style: context.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          style: context.titleMedium?.copyWith(fontWeight: .bold),
         ).paddingOnly(bottom: 16),
         StarRatingInput(
           value: initialRating,

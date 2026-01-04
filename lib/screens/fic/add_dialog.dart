@@ -34,7 +34,7 @@ class FicAddDialog extends HookWidget {
     }
 
     return AlertDialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16),
+      insetPadding: const .symmetric(horizontal: 16),
       title: const Text('Add Fanfiction'),
       content: SizedBox(
         width: min(context.width - 32, 400),

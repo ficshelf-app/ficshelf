@@ -21,10 +21,10 @@ class BrandingHeader extends StatelessWidget {
       crossAxisAlignment: crossAxisAlignment,
       children: [
         Container(
-          padding: EdgeInsets.all(iconSize / 4),
+          padding: .all(iconSize / 4),
           decoration: BoxDecoration(
             color: context.primaryContainer.withAlpha(50),
-            shape: BoxShape.circle,
+            shape: .circle,
           ),
           child: Icon(
             Icons.auto_stories_rounded,
@@ -36,7 +36,7 @@ class BrandingHeader extends StatelessWidget {
         Text(
           'FicShelf',
           style: context.headlineLarge?.copyWith(
-            fontWeight: FontWeight.bold,
+            fontWeight: .bold,
             color: context.onSurface,
             letterSpacing: -1,
           ),
@@ -46,7 +46,7 @@ class BrandingHeader extends StatelessWidget {
           Text(
             title!,
             style: context.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w500,
+              fontWeight: .w500,
               color: context.secondary,
             ),
           ),
@@ -55,7 +55,7 @@ class BrandingHeader extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             subtitle!,
-            textAlign: crossAxisAlignment == CrossAxisAlignment.center
+            textAlign: crossAxisAlignment == .center
                 ? TextAlign.center
                 : TextAlign.start,
             style: context.bodyMedium?.copyWith(

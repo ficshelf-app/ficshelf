@@ -41,8 +41,7 @@ final router = GoRouter(
           routes: [
             GoRoute(
               path: '/fics',
-              builder: (context, state) =>
-                  FicListScreen(initialReadStatus: state.uri.queryParameters['readStatus']),
+              builder: (context, state) => const FicListScreen(),
             ),
           ],
         ),
@@ -59,7 +58,7 @@ final router = GoRouter(
       path: '/fic/:ficId',
       builder: (context, state) {
         final ficId = state.pathParameters['ficId']!;
-        return FicDetailsScreen(ficId: int.parse(ficId));
+        return FicDetailsScreen(ficId: .parse(ficId));
       },
     ),
     GoRoute(

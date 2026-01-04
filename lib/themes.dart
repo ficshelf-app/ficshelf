@@ -5,14 +5,14 @@ class Themes {
   static final lightTheme = ThemeData(
     useMaterial3: true,
     colorSchemeSeed: SystemTheme.accentColor.accent,
-    brightness: Brightness.light,
+    brightness: .light,
     inputDecorationTheme: const InputDecorationTheme(filled: true),
   );
 
   static final darkTheme = ThemeData(
     useMaterial3: true,
     colorSchemeSeed: SystemTheme.accentColor.accent,
-    brightness: Brightness.dark,
+    brightness: .dark,
     inputDecorationTheme: const InputDecorationTheme(filled: true),
   );
 }

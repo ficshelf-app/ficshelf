@@ -8,27 +8,27 @@ import 'package:ficshelf/components/filter_sheets/status_filter_sheet.dart';
 import 'package:ficshelf/components/fic/fic_list_item.dart';
 import 'package:ficshelf/components/fic/list_indicators.dart';
 import 'package:ficshelf/hooks/error_hooks.dart';
+import 'package:ficshelf/hooks/query_param_hook.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/fic.dart';
 import 'package:ficshelf/models/fic_list_filters.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:intl/intl.dart';
 
 class FicListScreen extends HookWidget {
-  final String? initialReadStatus;
-
-  const FicListScreen({super.key, this.initialReadStatus});
+  const FicListScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final filters = useState(FicListFilters(readStatus: ReadStatus.fromValue(initialReadStatus)));
+    final filters = useQueryState<FicListFilters>(
+      fromParams: FicListFilters.fromMap,
+      toParams: (f) => f.toMap(),
+    );
 
     final pagingController = useMemoized(() => PagingController<int, Fic>(firstPageKey: 0), []);
 
@@ -40,14 +40,7 @@ class FicListScreen extends HookWidget {
     final user = useCurrentUser();
     final errorReporter = useErrorReporter();
 
-    useEffect(() {
-      final initialStatus = ReadStatus.fromValue(initialReadStatus);
-      if (initialStatus != filters.value.readStatus) {
-        filters.value = filters.value.copyWith(readStatus: initialStatus);
-      }
 
-      return null;
-    }, [initialReadStatus]);
 
     final fetchFics = useCallback((int pageKey) async {
       if (user == null) return;
@@ -113,7 +106,7 @@ class FicListScreen extends HookWidget {
       );
 
       if (result != null && context.mounted) {
-        context.replace(result != ReadStatus.all ? '/fics?readStatus=${result.value}' : '/fics');
+        filters.value = filters.value.copyWith(readStatus: result);
       }
     }, [filters.value.readStatus]);
 
@@ -198,9 +191,13 @@ class FicListScreen extends HookWidget {
 
     final searchController = useTextEditingController(text: filters.value.searchQuery);
 
+    useEffect(() {
+      searchController.text = filters.value.searchQuery;
+      return null;
+    }, [filters.value.searchQuery]);
+
     final resetAllFilters = useCallback(() {
       filters.value = const FicListFilters();
-      context.replace('/fics');
       searchController.clear();
       pagingController.refresh();
     }, [searchController, pagingController]);
@@ -218,7 +215,7 @@ class FicListScreen extends HookWidget {
       void listener() {
         if (scrollController.hasClients) {
           final isScrollingUp =
-              scrollController.position.userScrollDirection == ScrollDirection.forward;
+              scrollController.position.userScrollDirection == .forward;
           final isAboveThreshold = scrollController.offset > 200;
           showScrollToTop.value = isScrollingUp && isAboveThreshold;
         }
@@ -244,9 +241,9 @@ class FicListScreen extends HookWidget {
               title: const Text("Fic List"),
               expandedHeight: kToolbarHeight * 2.8 - 4,
               bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(kToolbarHeight * 2 - 4),
+                preferredSize: const .fromHeight(kToolbarHeight * 2 - 4),
                 child: Container(
-                  padding: const EdgeInsets.only(left: 8, right: 8, bottom: 8),
+                  padding: const .only(left: 8, right: 8, bottom: 8),
                   child: Column(
                     mainAxisSize: .min,
                     crossAxisAlignment: .stretch,

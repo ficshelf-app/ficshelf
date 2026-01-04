@@ -15,10 +15,10 @@ class FicListItemShimmer extends StatelessWidget {
         color: context.surfaceContainerLow,
         borderRadius: first
             ? const BorderRadius.only(
-                topLeft: Radius.circular(16),
-                topRight: Radius.circular(16),
-                bottomLeft: Radius.circular(6),
-                bottomRight: Radius.circular(6),
+                topLeft: .circular(16),
+                topRight: .circular(16),
+                bottomLeft: .circular(6),
+                bottomRight: .circular(6),
               )
             : BorderRadius.circular(6),
       ),

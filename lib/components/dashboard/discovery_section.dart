@@ -58,24 +58,24 @@ class DiscoverySection extends HookWidget {
     final totalItems = isLoading ? 3 : fics.length + (onSeeAll != null && fics.isNotEmpty ? 1 : 0);
 
     BorderRadius getRadius(int index, int total) {
-      if (total <= 1) return BorderRadius.circular(16);
+      if (total <= 1) return .circular(16);
       if (index == 0) {
-        return const BorderRadius.only(
-          topLeft: Radius.circular(16),
-          topRight: Radius.circular(16),
-          bottomLeft: Radius.circular(3),
-          bottomRight: Radius.circular(3),
+        return const .only(
+          topLeft: .circular(16),
+          topRight: .circular(16),
+          bottomLeft: .circular(3),
+          bottomRight: .circular(3),
         );
       }
       if (index == total - 1) {
-        return const BorderRadius.only(
-          topLeft: Radius.circular(3),
-          topRight: Radius.circular(3),
-          bottomLeft: Radius.circular(16),
-          bottomRight: Radius.circular(16),
+        return const .only(
+          topLeft: .circular(3),
+          topRight: .circular(3),
+          bottomLeft: .circular(16),
+          bottomRight: .circular(16),
         );
       }
-      return BorderRadius.circular(3);
+      return .circular(3);
     }
 
     if (isLoading) {

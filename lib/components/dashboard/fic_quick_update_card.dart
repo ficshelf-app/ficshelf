@@ -25,7 +25,7 @@ class FicQuickUpdateCard extends StatelessWidget {
       elevation: flat ? 0 : 2,
       shape: flat
           ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: .circular(12),
               side: const BorderSide(color: Colors.transparent),
             )
           : null,

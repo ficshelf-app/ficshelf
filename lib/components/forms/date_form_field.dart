@@ -19,7 +19,7 @@ class DateFormField extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selectedDate = useState<DateTime>(initialDate ?? DateTime.now());
+    final selectedDate = useState<DateTime>(initialDate ?? .now());
 
     final dateController = useTextEditingController(
       text: useCompact
@@ -59,7 +59,7 @@ class DateFormField extends HookWidget {
           prefixIconColor: context.outline,
           prefixIconConstraints: const BoxConstraints(maxWidth: 0),
           constraints: const BoxConstraints(minHeight: 32, maxHeight: 32),
-          border: UnderlineInputBorder(borderRadius: .circular(100.0), borderSide: BorderSide.none),
+          border: UnderlineInputBorder(borderRadius: .circular(100.0), borderSide: .none),
         ),
         validator: (value) {
           if (value == null || value.isEmpty) {

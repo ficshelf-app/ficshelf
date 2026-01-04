@@ -30,12 +30,14 @@ class SettingsScreen extends HookWidget {
     final brightness = useThemeMode();
     final biometricSetting = useBiometricSetting();
 
+    final ficCount = useFuture(repository.getFicCount(user!.id));
+
     Future<void> exportData() async {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Exporting data...')));
       try {
-        final data = await repository.exportUserData(user!.id);
+        final data = await repository.exportUserData(user.id);
         final String jsonString = jsonEncode(data);
 
         final String fileName = legalizeFilename(
@@ -46,7 +48,7 @@ class SettingsScreen extends HookWidget {
           name: fileName,
           bytes: utf8.encode(jsonString),
           fileExtension: 'json',
-          mimeType: MimeType.json,
+          mimeType: .json,
         );
 
         if (context.mounted) {
@@ -72,7 +74,7 @@ class SettingsScreen extends HookWidget {
     Future<bool> importData() async {
       try {
         FilePickerResult? result = await FilePicker.platform.pickFiles(
-          type: FileType.custom,
+          type: .custom,
           allowedExtensions: ['json'],
         );
 
@@ -89,7 +91,7 @@ class SettingsScreen extends HookWidget {
           await repository.importUserData([
             for (final item in jsonList)
               {
-                'user': user!.id,
+                'user': user.id,
                 'title': item['title'],
                 'author': item['author'],
                 'words': item['words'],
@@ -137,14 +139,14 @@ class SettingsScreen extends HookWidget {
             final isConfirmVisible = useState(false);
 
             return AlertDialog(
-              insetPadding: const EdgeInsets.symmetric(horizontal: 16),
+              insetPadding: const .symmetric(horizontal: 16),
               title: const Text('Update Password'),
               content: SizedBox(
                 width: min(context.width - 32, 400),
                 child: Form(
                   key: formKey,
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisSize: .min,
                     children: [
                       PasswordFormField(
                         controller: controller,
@@ -214,7 +216,7 @@ class SettingsScreen extends HookWidget {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16),
+          insetPadding: const .symmetric(horizontal: 16),
           title: const Text('Delete Account?'),
           content: SizedBox(
             width: min(context.width - 32, 400),
@@ -320,25 +322,44 @@ class SettingsScreen extends HookWidget {
                 children: [
                   SettingsTile(
                     index: 0,
-                    total: 4,
+                    total: 3,
                     leading: const Icon(Icons.email),
                     title: 'Email',
-                    subtitle: user!.email ?? 'N/A',
+                    subtitle: user.email ?? 'N/A',
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
                     index: 1,
-                    total: 4,
+                    total: 3,
                     leading: const Icon(Icons.calendar_today),
                     title: 'Registered On',
-                    subtitle: DateFormat.yMMMd().format(DateTime.parse(user.createdAt)),
+                    subtitle: DateFormat.yMMMd().format(.parse(user.createdAt)),
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
                     index: 2,
+                    total: 3,
+                    leading: const Icon(Icons.numbers),
+                    title: 'Total Fic Count',
+                    subtitle: ficCount.hasData ? ficCount.data.toString() : "...",
+                  ),
+                ],
+              ),
+            ),
+
+            DashboardSection(
+              header: const DashboardSectionHeader(
+                title: "Security & Data",
+                subtitle: "Manage your credentials and account data",
+              ),
+              child: Column(
+                children: [
+                  SettingsTile(
+                    index: 0,
                     total: 4,
                     leading: const Icon(Icons.upload),
                     title: 'Import Data',
+                    subtitle: 'Import data from a JSON file',
                     onTap: () async {
                       if (await importData()) {
                         refreshTrigger.value++;
@@ -347,43 +368,32 @@ class SettingsScreen extends HookWidget {
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
-                    index: 3,
+                    index: 1,
                     total: 4,
                     leading: const Icon(Icons.download),
                     title: 'Export Data',
+                    subtitle: 'Export data to a JSON file',
                     onTap: () => exportData(),
                   ),
-                ],
-              ),
-            ),
-
-            DashboardSection(
-              header: const DashboardSectionHeader(
-                title: "Security & Privacy",
-                subtitle: "Manage your credentials and account",
-              ),
-              child: Column(
-                children: [
+                  const SizedBox(height: 2),
                   SettingsTile(
-                    index: 0,
-                    total: 2,
+                    index: 2,
+                    total: 4,
                     leading: const Icon(Icons.lock_outline),
                     title: 'Change Password',
                     onTap: () async {
                       updatePassword();
                     },
-                    trailing: const Icon(Icons.chevron_right, size: 20),
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
-                    index: 1,
-                    total: 2,
+                    index: 3,
+                    total: 4,
                     leading: Icon(Icons.delete_forever, color: context.error),
                     title: 'Delete Account',
                     onTap: () async {
                       deleteAccount();
                     },
-                    trailing: const Icon(Icons.chevron_right, size: 20),
                   ),
                 ],
               ),

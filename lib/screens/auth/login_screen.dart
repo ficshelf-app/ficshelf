@@ -57,7 +57,7 @@ class LoginScreen extends HookWidget {
               TextFormField(
                 controller: emailController,
                 autofillHints: const [AutofillHints.email],
-                keyboardType: TextInputType.emailAddress,
+                keyboardType: .emailAddress,
                 decoration: const InputDecoration(
                   labelText: 'Email',
                   prefixIcon: Icon(Icons.email_outlined),
@@ -112,7 +112,7 @@ class LoginScreen extends HookWidget {
 
               // Register Link
               Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: .center,
                 children: [
                   const Text("Don't have an account?"),
                   TextButton(

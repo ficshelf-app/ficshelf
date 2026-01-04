@@ -48,7 +48,7 @@ class FicDetailsScreen extends HookWidget {
                       context,
                     ).showSnackBar(const SnackBar(content: Text('Starting download...')));
 
-                    final path = await FicHub.downloadFic(Uri.parse(ficSnapshot.data!.source!));
+                    final path = await FicHub.downloadFic(.parse(ficSnapshot.data!.source!));
 
                     if (context.mounted) {
                       if (path != null && path.isNotEmpty) {
@@ -119,13 +119,13 @@ class FicDetailsScreen extends HookWidget {
                   subtitle: "Track your current position",
                 ),
                 child: Card(
-                  margin: const EdgeInsets.symmetric(horizontal: 8),
+                  margin: const .symmetric(horizontal: 8),
                   elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(borderRadius: .circular(12)),
                   child: Padding(
-                    padding: const EdgeInsets.all(12),
+                    padding: const .all(12),
                     child: isLoading
-                        ? const CustomShimmer(height: 100, width: double.infinity)
+                        ? const CustomShimmer(height: 100, width: .infinity)
                         : ReadProgressControl(
                             fic: ficSnapshot.data!,
                             onUpdate: () => refreshTrigger.value++,
@@ -184,25 +184,25 @@ class FicDetailsScreen extends HookWidget {
                           ),
                   ),
                   child: Card(
-                    margin: const EdgeInsets.symmetric(horizontal: 8),
+                    margin: const .symmetric(horizontal: 8),
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(borderRadius: .circular(12)),
                     child: Padding(
-                      padding: const EdgeInsets.all(12),
+                      padding: const .all(12),
                       child: isLoading
                           ? const Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              crossAxisAlignment: .stretch,
                               spacing: 8,
                               children: [
-                                CustomShimmer(height: 14, width: double.infinity),
-                                CustomShimmer(height: 14, width: double.infinity),
+                                CustomShimmer(height: 14, width: .infinity),
+                                CustomShimmer(height: 14, width: .infinity),
                                 CustomShimmer(height: 14, width: 200),
                               ],
                             )
                           : Text(
                               ficSnapshot.data!.description!,
                               maxLines: 5,
-                              overflow: TextOverflow.ellipsis,
+                              overflow: .ellipsis,
                               style: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
                             ),
                     ),
@@ -224,7 +224,7 @@ class FicDetailsScreen extends HookWidget {
                       crossAxisAlignment: .stretch,
                       children: [
                         if (isLoading)
-                          const CustomShimmer(height: 40, width: double.infinity)
+                          const CustomShimmer(height: 40, width: .infinity)
                         else
                           StarRatingInput(
                             value: ficSnapshot.data?.rating ?? 0,
@@ -252,7 +252,7 @@ class FicDetailsScreen extends HookWidget {
                             ficSnapshot.data?.review?.isNotEmpty == true
                                 ? ficSnapshot.data!.review!
                                 : "No review yet.",
-                            textAlign: TextAlign.center,
+                            textAlign: .center,
                             style: context.bodyMedium?.copyWith(
                               fontStyle: ficSnapshot.data?.review?.isNotEmpty == true
                                   ? null
@@ -273,11 +273,11 @@ class FicDetailsScreen extends HookWidget {
                 DashboardSection(
                   header: const DashboardSectionHeader(title: "Tags"),
                   child: Card(
-                    margin: const EdgeInsets.symmetric(horizontal: 8),
+                    margin: const .symmetric(horizontal: 8),
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(borderRadius: .circular(12)),
                     child: Padding(
-                      padding: const EdgeInsets.all(12),
+                      padding: const .all(12),
                       child: Column(
                         crossAxisAlignment: .stretch,
                         children: [
@@ -300,11 +300,11 @@ class FicDetailsScreen extends HookWidget {
                                         labelStyle: context.bodySmall?.copyWith(
                                           color: context.primary,
                                         ),
-                                        onPressed: () => GoRouter.of(context).go('/fics?tag=$tag'),
-                                        visualDensity: VisualDensity.compact,
-                                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        side: BorderSide.none,
-                                        padding: const EdgeInsets.symmetric(
+                                        onPressed: () => GoRouter.of(context).go('/fics?q=$tag'),
+                                        visualDensity: .compact,
+                                        materialTapTargetSize: .shrinkWrap,
+                                        side: .none,
+                                        padding: const .symmetric(
                                           horizontal: 4,
                                           vertical: 0,
                                         ),
@@ -327,17 +327,17 @@ class FicDetailsScreen extends HookWidget {
                   subtitle: "Additional info",
                 ),
                 child: Card(
-                  margin: const EdgeInsets.symmetric(horizontal: 8),
+                  margin: const .symmetric(horizontal: 8),
                   elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(borderRadius: .circular(12)),
                   child: Padding(
-                    padding: const EdgeInsets.all(12),
+                    padding: const .all(12),
                     child: Column(
                       crossAxisAlignment: .stretch,
                       children: [
                         if (isLoading)
                           const Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            crossAxisAlignment: .stretch,
                             spacing: 8,
                             children: [
                               CustomShimmer(height: 14, width: 150),
@@ -347,7 +347,7 @@ class FicDetailsScreen extends HookWidget {
                           )
                         else
                           Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            crossAxisAlignment: .stretch,
                             children: [
                               _MetadataRow(
                                 label: "Words",
@@ -377,7 +377,7 @@ class FicDetailsScreen extends HookWidget {
                                 ),
                               if (ficSnapshot.data!.source != null)
                                 Padding(
-                                  padding: const EdgeInsets.only(top: 12),
+                                  padding: const .only(top: 12),
                                   child: Row(
                                     children: [
                                       Text(
@@ -390,7 +390,7 @@ class FicDetailsScreen extends HookWidget {
                                           onTap: !ficSnapshot.data!.source!.startsWith("http")
                                               ? null
                                               : () async {
-                                                  final uri = Uri.parse(ficSnapshot.data!.source!);
+                                                  final Uri uri = .parse(ficSnapshot.data!.source!);
                                                   if (!await launchUrl(uri)) {
                                                     if (!context.mounted) return;
                                                     ScaffoldMessenger.of(context).showSnackBar(
@@ -404,7 +404,7 @@ class FicDetailsScreen extends HookWidget {
                                                 },
                                           child: Text(
                                             ficSnapshot.data!.source!,
-                                            overflow: TextOverflow.ellipsis,
+                                            overflow: .ellipsis,
                                             style: context.bodySmall?.copyWith(
                                               color: ficSnapshot.data!.source!.startsWith("http")
                                                   ? context.primary
@@ -436,9 +436,9 @@ class FicDetailsScreen extends HookWidget {
                     subtitle: "Destructive actions",
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    padding: const .symmetric(horizontal: 8),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      crossAxisAlignment: .stretch,
                       children: [
                         OutlinedButton.icon(
                           onPressed: () async {
@@ -447,7 +447,7 @@ class FicDetailsScreen extends HookWidget {
                                   context: context,
                                   builder: (BuildContext dialogContext) {
                                     return AlertDialog(
-                                      insetPadding: const EdgeInsets.symmetric(horizontal: 16),
+                                      insetPadding: const .symmetric(horizontal: 16),
                                       title: const Text('Confirm Deletion'),
                                       content: SizedBox(
                                         width: 400,
@@ -499,8 +499,8 @@ class FicDetailsScreen extends HookWidget {
                           label: Text("Delete Fic", style: TextStyle(color: context.error)),
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(color: context.error.withAlpha(100)),
-                            padding: const EdgeInsets.all(16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            padding: const .all(16),
+                            shape: RoundedRectangleBorder(borderRadius: .circular(12)),
                           ),
                         ),
                       ],
@@ -526,7 +526,7 @@ class _MetadataRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const .symmetric(vertical: 4),
       child: Row(
         mainAxisAlignment: .spaceBetween,
         children: [

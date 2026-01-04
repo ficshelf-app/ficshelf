@@ -60,7 +60,7 @@ class RegisterScreen extends HookWidget {
               TextFormField(
                 controller: nameController,
                 autofillHints: const [AutofillHints.name],
-                textCapitalization: TextCapitalization.words,
+                textCapitalization: .words,
                 decoration: const InputDecoration(
                   labelText: 'Full Name',
                   prefixIcon: Icon(Icons.person_outline),
@@ -77,7 +77,7 @@ class RegisterScreen extends HookWidget {
               TextFormField(
                 controller: emailController,
                 autofillHints: const [AutofillHints.email],
-                keyboardType: TextInputType.emailAddress,
+                keyboardType: .emailAddress,
                 decoration: const InputDecoration(
                   labelText: 'Email',
                   prefixIcon: Icon(Icons.email_outlined),
@@ -152,7 +152,7 @@ class RegisterScreen extends HookWidget {
               const SizedBox(height: 24),
 
               Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: .center,
                 children: [
                   const Text("Already have an account?"),
                   TextButton(

@@ -38,7 +38,7 @@ class ReadProgressControl extends HookWidget {
             try {
               await repository.updateFicStatus(
                 fic.id!,
-                ReadStatus.fromValue(newStatus),
+                .fromValue(newStatus),
                 finishedAt: newStatus == 'finished' ? DateTime.now() : null,
                 readChapter: newStatus == 'finished' ? fic.chapters : fic.readChapter,
               );

@@ -75,7 +75,7 @@ class TagListFormField extends HookWidget {
                     addTag(inputController.text);
                   }
                 },
-                visualDensity: VisualDensity.compact,
+                visualDensity: .compact,
                 splashRadius: 20,
               ),
             ],

@@ -61,7 +61,7 @@ class SortFilterSheet extends HookWidget {
         const SizedBox(height: 12),
         Text(
           "Order",
-          style: context.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          style: context.titleMedium?.copyWith(fontWeight: .bold),
         ).paddingSymmetric(horizontal: 16),
         const SizedBox(height: 12),
         SegmentedButton<bool>(
