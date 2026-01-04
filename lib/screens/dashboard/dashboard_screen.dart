@@ -107,6 +107,7 @@ class DashboardScreen extends HookWidget {
           startDate: result['startDate'] as DateTime?,
           endDate: result['endDate'] as DateTime?,
           datePreset: (result['preset'] ?? DateFilterPreset.all) as DateFilterPreset,
+          clearDates: (result['preset'] ?? DateFilterPreset.all) == DateFilterPreset.all,
         );
 
         refreshTrigger.value++;

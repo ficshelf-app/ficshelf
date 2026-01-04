@@ -32,8 +32,8 @@ class DashboardFilters {
     return {
       if (datePreset != .month) ...{
         'date_preset': datePreset.value,
-        'date_min': startDate!.toIso8601String(),
-        'date_max': endDate!.toIso8601String(),
+        if (startDate != null) 'date_min': startDate!.toIso8601String(),
+        if (endDate != null) 'date_max': endDate!.toIso8601String(),
       },
       if (discoveryCategory != 'latest') 'category': discoveryCategory,
     };
