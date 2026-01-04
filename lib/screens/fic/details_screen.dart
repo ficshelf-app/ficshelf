@@ -103,10 +103,15 @@ class FicDetailsScreen extends HookWidget {
                       style: context.titleLarge?.copyWith(fontWeight: .bold),
                       textAlign: .center,
                     ).paddingSymmetric(horizontal: 24),
-                    Text(
-                      ficSnapshot.data!.author,
-                      style: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
-                      textAlign: .center,
+                    InkWell(
+                      onTap: () {
+                        context.replace('/fics?q=${ficSnapshot.data!.author}');
+                      },
+                      child: Text(
+                        ficSnapshot.data!.author,
+                        style: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
+                        textAlign: .center,
+                      ),
                     ),
                   ],
                 ],
@@ -304,10 +309,7 @@ class FicDetailsScreen extends HookWidget {
                                         visualDensity: .compact,
                                         materialTapTargetSize: .shrinkWrap,
                                         side: .none,
-                                        padding: const .symmetric(
-                                          horizontal: 4,
-                                          vertical: 0,
-                                        ),
+                                        padding: const .symmetric(horizontal: 4, vertical: 0),
                                         backgroundColor: context.surface.withAlpha(150),
                                       ),
                                   ],
@@ -382,8 +384,9 @@ class FicDetailsScreen extends HookWidget {
                                     children: [
                                       Text(
                                         "Source: ",
-                                        style: context.bodySmall
-                                            ?.copyWith(color: context.onSurfaceVariant),
+                                        style: context.bodySmall?.copyWith(
+                                          color: context.onSurfaceVariant,
+                                        ),
                                       ),
                                       Flexible(
                                         child: InkWell(
@@ -411,8 +414,8 @@ class FicDetailsScreen extends HookWidget {
                                                   : context.onSurfaceVariant,
                                               decoration:
                                                   ficSnapshot.data!.source!.startsWith("http")
-                                                      ? TextDecoration.underline
-                                                      : null,
+                                                  ? TextDecoration.underline
+                                                  : null,
                                             ),
                                           ),
                                         ),
