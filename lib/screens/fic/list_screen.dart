@@ -371,7 +371,7 @@ class FicListScreen extends HookWidget {
                   return const FicListEmptyLibraryIndicator();
                 },
                 firstPageProgressIndicatorBuilder: (context) =>
-                    Column(children: [for (var i = 0; i < 5; i++) const FicListItemShimmer()]),
+                    Column(children: [for (var i = 0; i < 5; i++) FicListItemShimmer(first: i == 0)]),
                 newPageProgressIndicatorBuilder: (context) => const FicListItemShimmer(),
               ),
             ),

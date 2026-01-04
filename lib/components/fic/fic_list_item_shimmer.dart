@@ -4,57 +4,63 @@ import 'package:ficshelf/components/fic/fic_cover_shimmer.dart';
 import 'package:flutter/material.dart';
 
 class FicListItemShimmer extends StatelessWidget {
-  const FicListItemShimmer({super.key});
+  final bool first;
+
+  const FicListItemShimmer({super.key, this.first = false});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: context.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          crossAxisAlignment: .start,
-          children: [
-            const FicCoverShimmer(width: 80, height: 120),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: SizedBox(
-                height: 120,
-                child: Column(
-                  crossAxisAlignment: .start,
-                  children: [
-                    CustomShimmer(height: 16, width: .infinity),
-                    SizedBox(height: 6),
-                    CustomShimmer(height: 12, width: 120),
-                    SizedBox(height: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          CustomShimmer(height: 10, width: .infinity),
-                          SizedBox(height: 4),
-                          CustomShimmer(height: 10, width: 200),
-                        ],
-                      ),
-                    ),
-                    Row(
+    return Container(
+      decoration: BoxDecoration(
+        color: context.surfaceContainerLow,
+        borderRadius: first
+            ? const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
+                bottomLeft: Radius.circular(6),
+                bottomRight: Radius.circular(6),
+              )
+            : BorderRadius.circular(6),
+      ),
+      child: const Row(
+        crossAxisAlignment: .start,
+        children: [
+          FicCoverShimmer(width: 80, height: 120),
+          SizedBox(width: 12),
+          Expanded(
+            child: SizedBox(
+              height: 120,
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  CustomShimmer(height: 16, width: .infinity),
+                  SizedBox(height: 6),
+                  CustomShimmer(height: 12, width: 120),
+                  SizedBox(height: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: .start,
                       children: [
-                        CustomShimmer(height: 12, width: 60),
-                        Spacer(),
-                        CustomShimmer(height: 18, width: 60, radius: 4),
+                        CustomShimmer(height: 10, width: .infinity),
+                        SizedBox(height: 4),
+                        CustomShimmer(height: 10, width: 200),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                  SizedBox(height: 4),
+                  Row(
+                    children: [
+                      CustomShimmer(height: 12, width: 60),
+                      Spacer(),
+                      CustomShimmer(height: 18, width: 60, radius: 4),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      ),
-    );
+          ),
+        ],
+      ).paddingAll(12),
+    ).paddingSymmetric(horizontal: 8, vertical: 1.5);
   }
 }

@@ -11,22 +11,26 @@ class MainLayout extends HookWidget {
   @override
   Widget build(BuildContext context) {
     void onItemTapped(int index) {
-      navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex);
+      if (index != navigationShell.currentIndex) {
+        navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex);
+      }
     }
 
     return Scaffold(
       body: navigationShell,
-      floatingActionButton: navigationShell.currentIndex == 2 ? null : FloatingActionButton(
-        onPressed: () {
-          showDialog(
-            context: context,
-            builder: (BuildContext context) {
-              return const FicAddDialog();
-            },
-          );
-        },
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: navigationShell.currentIndex == 2
+          ? null
+          : FloatingActionButton(
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return const FicAddDialog();
+                  },
+                );
+              },
+              child: const Icon(Icons.add),
+            ),
       bottomNavigationBar: BottomNavigationBar(
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.dashboard), label: 'Dashboard'),

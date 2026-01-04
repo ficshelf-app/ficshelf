@@ -10,6 +10,6 @@ class FicCoverShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomShimmer(width: width, height: height, radius: radius ?? 12);
+    return CustomShimmer(width: width, height: height, radius: radius ?? 8);
   }
 }
