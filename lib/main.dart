@@ -1,3 +1,4 @@
+import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/hooks/theme_mode_hook.dart';
 import 'package:ficshelf/repositories/fic_repository.dart';
 import 'package:ficshelf/router.dart';
@@ -30,24 +31,33 @@ class FicShelfApp extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final themeMode = useThemeMode();
+    final repository = useFicRepository();
 
     useEffect(() {
       if (kIsWeb) return null;
 
-      final sub = ShareHandlerPlatform.instance.sharedMediaStream.listen((SharedMedia media) {
+      final sub = ShareHandlerPlatform.instance.sharedMediaStream.listen((SharedMedia media) async {
         final url = media.content;
         if (url != null) {
-          router.go("/");
-          router.push('/fics/add?url=$url');
+          final fic = await repository.getFicForSource(url);
+          if (fic != null) {
+            router.push('/fics/edit', extra: {'ficToEdit': fic, 'ficIdToEdit': fic.id});
+          } else {
+            router.push('/fics/add?url=$url');
+          }
         }
       });
 
-      ShareHandlerPlatform.instance.getInitialSharedMedia().then((initialMedia) {
+      ShareHandlerPlatform.instance.getInitialSharedMedia().then((initialMedia) async {
         if (initialMedia != null) {
           final url = initialMedia.content;
           if (url != null) {
-            router.go("/");
-            router.push('/fics/add?url=$url');
+            final fic = await repository.getFicForSource(url);
+            if (fic != null) {
+              router.push('/fics/edit', extra: {'ficToEdit': fic, 'ficIdToEdit': fic.id});
+            } else {
+              router.push('/fics/add?url=$url');
+            }
           }
         }
       });

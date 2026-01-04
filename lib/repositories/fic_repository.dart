@@ -181,4 +181,13 @@ class FicRepository {
         .single();
     return data['fic_count'] as int;
   }
+
+  Future<Fic?> getFicForSource(String source) async {
+    try {
+      final data = await client.from('fics').select().eq('source', source).single();
+      return Fic.fromJson(data);
+    } catch (_) {
+      return null;
+    }
+  }
 }
