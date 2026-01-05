@@ -1,7 +1,7 @@
 name: ficshelf
 description: "A Flutter application to track fanfictions."
 publish_to: 'none'
-version: 0.1.1
+version: 0.5.0
 
 environment:
   sdk: ^3.10.3
