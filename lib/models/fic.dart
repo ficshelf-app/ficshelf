@@ -41,8 +41,7 @@ class Fic {
     required this.tags,
   });
 
-  static DateTime? parseDateOrTimestamp(dynamic date) =>
-      date is String ? .parse(date) : date;
+  static DateTime? parseDateOrTimestamp(dynamic date) => date is String ? .parse(date) : date;
 
   factory Fic.fromJson(Map<String, dynamic> json) => Fic(
     id: json['id'],

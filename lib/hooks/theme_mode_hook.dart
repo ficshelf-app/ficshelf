@@ -1,6 +1,6 @@
-import 'package:global_state_hook/global_state_hook.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:global_state_hook/global_state_hook.dart';
 
 class ThemeModeSerializer extends Serializer<ThemeMode> {
   @override

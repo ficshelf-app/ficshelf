@@ -16,11 +16,7 @@ class FicListErrorIndicator extends StatelessWidget {
         const SizedBox(height: 24),
         Text("Error!", style: context.headlineSmall, textAlign: .center),
         const SizedBox(height: 8),
-        Text(
-          error,
-          style: context.bodyLarge,
-          textAlign: .center,
-        ).paddingSymmetric(horizontal: 24),
+        Text(error, style: context.bodyLarge, textAlign: .center).paddingSymmetric(horizontal: 24),
         const SizedBox(height: 24),
         TextButton.icon(
           onPressed: onRetry,

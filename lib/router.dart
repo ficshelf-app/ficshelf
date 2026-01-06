@@ -1,14 +1,14 @@
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/models/fic.dart';
+import 'package:ficshelf/screens/about_screen.dart';
 import 'package:ficshelf/screens/auth/login_screen.dart';
 import 'package:ficshelf/screens/auth/register_screen.dart';
 import 'package:ficshelf/screens/dashboard/dashboard_screen.dart';
-import 'package:ficshelf/screens/fic/edit_screen.dart';
 import 'package:ficshelf/screens/fic/details_screen.dart';
+import 'package:ficshelf/screens/fic/edit_screen.dart';
 import 'package:ficshelf/screens/fic/list_screen.dart';
 import 'package:ficshelf/screens/main_layout.dart';
 import 'package:ficshelf/screens/settings_screen.dart';
-import 'package:ficshelf/screens/about_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -38,12 +38,7 @@ final router = GoRouter(
           routes: [GoRoute(path: '/', builder: (context, state) => const DashboardScreen())],
         ),
         StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/fics',
-              builder: (context, state) => const FicListScreen(),
-            ),
-          ],
+          routes: [GoRoute(path: '/fics', builder: (context, state) => const FicListScreen())],
         ),
         StatefulShellBranch(
           routes: [GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen())],

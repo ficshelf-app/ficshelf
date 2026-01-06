@@ -22,10 +22,7 @@ class LoadingCard extends HookWidget {
           Row(
             mainAxisAlignment: .spaceBetween,
             children: [
-              Text(
-                title,
-                style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
-              ),
+              Text(title, style: context.bodySmall?.copyWith(color: context.onSurfaceVariant)),
               Icon(icon, size: 16, color: context.onSurfaceVariant.withAlpha(150)),
             ],
           ),

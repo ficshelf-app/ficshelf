@@ -1,5 +1,5 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ficshelf/repositories/fic_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 FicRepository useFicRepository() {
   return FicRepository();

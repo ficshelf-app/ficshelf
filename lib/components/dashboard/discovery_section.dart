@@ -2,7 +2,6 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/display/custom_shimmer.dart';
 import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -146,22 +145,19 @@ class DiscoverySection extends HookWidget {
         ],
         if (onSeeAll != null && fics.isNotEmpty)
           Material(
-              color: context.surfaceContainerLow,
-              borderRadius: getItemRadius(totalItems - 1),
-              clipBehavior: .antiAlias,
-              child: ListTile(
-                dense: true,
-                title: Text(
-                  "View All",
-                  style: context.bodySmall?.copyWith(
-                    color: context.primary,
-                    fontWeight: .w600,
-                  ),
-                ),
-                trailing: Icon(Icons.arrow_forward_rounded, size: 16, color: context.primary),
-                onTap: onSeeAll,
+            color: context.surfaceContainerLow,
+            borderRadius: getItemRadius(totalItems - 1),
+            clipBehavior: .antiAlias,
+            child: ListTile(
+              dense: true,
+              title: Text(
+                "View All",
+                style: context.bodySmall?.copyWith(color: context.primary, fontWeight: .w600),
               ),
-            ).paddingHorizontal(8),
+              trailing: Icon(Icons.arrow_forward_rounded, size: 16, color: context.primary),
+              onTap: onSeeAll,
+            ),
+          ).paddingHorizontal(8),
       ],
     );
   }

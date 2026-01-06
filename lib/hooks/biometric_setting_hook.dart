@@ -1,6 +1,6 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:local_auth/local_auth.dart';
 import 'package:global_state_hook/global_state_hook.dart';
+import 'package:local_auth/local_auth.dart';
 
 class BiometricSetting {
   final bool isEnabled;

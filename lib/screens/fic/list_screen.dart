@@ -1,12 +1,12 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/display/fading_horizontal_scroll_view.dart';
+import 'package:ficshelf/components/fic/fic_list_item.dart';
 import 'package:ficshelf/components/fic/fic_list_item_shimmer.dart';
+import 'package:ficshelf/components/fic/list_indicators.dart';
 import 'package:ficshelf/components/filter_sheets/date_filter_sheet.dart';
 import 'package:ficshelf/components/filter_sheets/rating_filter_sheet.dart';
 import 'package:ficshelf/components/filter_sheets/sort_filter_sheet.dart';
 import 'package:ficshelf/components/filter_sheets/status_filter_sheet.dart';
-import 'package:ficshelf/components/fic/fic_list_item.dart';
-import 'package:ficshelf/components/fic/list_indicators.dart';
 import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:ficshelf/hooks/query_param_hook.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';

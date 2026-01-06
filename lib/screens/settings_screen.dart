@@ -1,22 +1,23 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/dashboard/dashboard_section.dart';
 import 'package:ficshelf/components/dashboard/dashboard_section_header.dart';
 import 'package:ficshelf/components/forms/password_form_field.dart';
+import 'package:ficshelf/components/settings/settings_tile.dart';
 import 'package:ficshelf/hooks/biometric_setting_hook.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/hooks/theme_mode_hook.dart';
-import 'package:ficshelf/components/settings/settings_tile.dart';
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
-import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:legalize/legalize.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'dart:math';
 
 class SettingsScreen extends HookWidget {
   const SettingsScreen({super.key});

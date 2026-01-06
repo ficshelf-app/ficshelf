@@ -27,11 +27,7 @@ class WordsReadStat extends HookWidget {
     var user = useCurrentUser();
 
     final totalWordsFuture = useMemoized(
-      () => repository.getWordsReadCount(
-        user!.id,
-        startDate: startDate,
-        endDate: endDate,
-      ),
+      () => repository.getWordsReadCount(user!.id, startDate: startDate, endDate: endDate),
       [startDate, endDate, refreshTrigger],
     );
 

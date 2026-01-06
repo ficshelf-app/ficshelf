@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/hooks/theme_mode_hook.dart';
 import 'package:ficshelf/repositories/fic_repository.dart';
@@ -9,9 +11,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:global_state_hook/global_state_hook.dart';
 import 'package:share_handler/share_handler.dart';
-
 import 'package:system_theme/system_theme.dart';
-import 'dart:io' show Platform;
 
 void main() async {
   await dotenv.load(fileName: ".env");

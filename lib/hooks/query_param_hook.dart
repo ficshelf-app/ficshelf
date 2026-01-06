@@ -11,9 +11,7 @@ ValueNotifier<T> useQueryState<T>({
   final GoRouterState routerState = .of(context);
 
   // Initialize state from current URL parameters
-  final state = useState<T>(
-    useMemoized(() => fromParams(routerState.uri.queryParameters), []),
-  );
+  final state = useState<T>(useMemoized(() => fromParams(routerState.uri.queryParameters), []));
 
   // Sync state if URL changes externally (e.g., browser back button)
   useEffect(() {

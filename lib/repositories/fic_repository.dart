@@ -1,6 +1,6 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/fic.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class FicRepository {
   static final FicRepository _instance = ._internal();
