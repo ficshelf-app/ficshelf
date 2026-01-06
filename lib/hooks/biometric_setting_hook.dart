@@ -17,7 +17,9 @@ BiometricSetting useBiometricSetting() {
 
   Future<void> checkAvailability() async {
     try {
-      isAvailable.value = await localAuth.canCheckBiometrics;
+      isAvailable.value =
+          await localAuth.canCheckBiometrics &&
+          (await localAuth.getAvailableBiometrics()).isNotEmpty;
     } catch (e) {
       isAvailable.value = false;
     }

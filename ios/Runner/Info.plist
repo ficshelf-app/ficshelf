@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>FicShelf</string>
+	<string>Ficshelf</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -46,26 +46,27 @@
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
-	<string>For authenticating using Face ID</string>
-    <key>NSExtension</key>
-    <dict>
-        <key>NSExtensionAttributes</key>
+	<string>Application allows locking using biometrics for privacy</string>
+
+    <!-- Add for share_handler start -->
+    <!-- The 'NSUserActivityTypes' key is only needed if you plan to use the recordSentMessage API allowing for conversations to show up as direct share suggestions -->
+
+    <!-- Uncomment below lines if you want to use a custom group id rather than the default. Set it in Build Settings -> User-Defined -->
+    <!-- <key>AppGroupId</key>
+    <string>$(CUSTOM_GROUP_ID)</string> -->
+
+    <key>CFBundleURLTypes</key>
+    <array>
         <dict>
-            <key>NSExtensionActivationRule</key>
-            <string>SUBQUERY (
-                extensionItems,
-                $extensionItem,
-                SUBQUERY (
-                    $extensionItem.attachments,
-                    $attachment,
-                    ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.url"
-                ).@count == 1
-            ).@count == 1</string>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>ShareMedia-$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+            </array>
         </dict>
-        <key>NSExtensionMainStoryboard</key>
-        <string>MainInterface</string>
-        <key>NSExtensionPointIdentifier</key>
-        <string>com.apple.share-services</string>
-    </dict>
+    </array>
+
+    <!-- Add for share_handler end -->
 </dict>
 </plist>
