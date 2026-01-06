@@ -6,6 +6,7 @@ import 'package:ficshelf/repositories/fic_repository.dart';
 import 'package:ficshelf/router.dart';
 import 'package:ficshelf/screens/auth/biometric_gate.dart';
 import 'package:ficshelf/themes.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -34,7 +35,7 @@ class FicShelfApp extends HookWidget {
     final repository = useFicRepository();
 
     useEffect(() {
-      if (!Platform.isAndroid && !Platform.isIOS) return null;
+      if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return null;
 
       final sub = ShareHandlerPlatform.instance.sharedMediaStream.listen((SharedMedia media) async {
         final url = media.content;
