@@ -14,6 +14,7 @@ import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/fic.dart';
 import 'package:ficshelf/models/fic_list_filters.dart';
+import 'package:ficshelf/utils/search_query_parser.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -44,16 +45,40 @@ class FicListScreen extends HookWidget {
       if (user == null) return;
 
       try {
-        final filtersMap = {
-          if (filters.value.readStatus != .all) 'read_status': filters.value.readStatus.value,
-          if (filters.value.dateMin != null)
-            'start_date': filters.value.dateMin!.toUtc().toIso8601String(),
-          if (filters.value.dateMax != null)
-            'end_date': filters.value.dateMax!.toUtc().toIso8601String(),
-          if (filters.value.ratingMin > 0) 'min_rating': filters.value.ratingMin,
-          if (filters.value.searchQuery.isNotEmpty) 'search_term': filters.value.searchQuery,
+        final queryParts = <String>[];
+
+        if (filters.value.readStatus != .all) {
+          queryParts.add('read_status:${filters.value.readStatus.value}');
+        }
+
+        if (filters.value.dateMin != null || filters.value.dateMax != null) {
+          final dateMin = filters.value.dateMin?.toIso8601String().split('T').first;
+          final dateMax = filters.value.dateMax?.toIso8601String().split('T').first;
+
+          if (dateMin != null && dateMax != null) {
+            queryParts.add('added_at:$dateMin..$dateMax');
+          } else if (dateMin != null) {
+            queryParts.add('added_at:>=$dateMin');
+          } else if (dateMax != null) {
+            queryParts.add('added_at:<=$dateMax');
+          }
+        }
+
+        if (filters.value.ratingMin > 0) {
+          queryParts.add('rating:${filters.value.ratingMin}+');
+        }
+
+        if (filters.value.searchQuery.isNotEmpty) {
+          queryParts.add(filters.value.searchQuery);
+        }
+
+        final queryText = queryParts.join(' ');
+        final searchCriteria = SearchQueryParser.parse(queryText);
+
+        final filtersMap = <String, dynamic>{
+          ...searchCriteria.toRpcParams(),
           'sort_field': filters.value.sortField.value,
-          'is_ascending': filters.value.sortAscending,
+          'sort_direction': filters.value.sortAscending ? 'asc' : 'desc',
         };
 
         final newFics = await repository.getFics(
@@ -190,7 +215,16 @@ class FicListScreen extends HookWidget {
     final searchController = useTextEditingController(text: filters.value.searchQuery);
 
     useEffect(() {
-      searchController.text = filters.value.searchQuery;
+      if (searchController.text != filters.value.searchQuery) {
+        final cursorPosition = searchController.selection.baseOffset;
+        final wasFocused = searchController.selection.isValid;
+        searchController.text = filters.value.searchQuery;
+        if (wasFocused && cursorPosition <= searchController.text.length) {
+          searchController.selection = TextSelection.fromPosition(
+            TextPosition(offset: cursorPosition),
+          );
+        }
+      }
       return null;
     }, [filters.value.searchQuery]);
 

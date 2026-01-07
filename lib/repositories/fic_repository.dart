@@ -25,10 +25,8 @@ class FicRepository {
     required int pageKey,
     required int pageSize,
   }) async {
-    final params = {'user_id': userId, ...filters};
-
     List<dynamic> returnedFics = await client
-        .rpc("fic_search", params: params)
+        .rpc("fic_search_advanced", params: filters)
         .range(pageKey, pageKey + pageSize - 1);
 
     return returnedFics.map((doc) => Fic.fromJson(doc)).toList();
