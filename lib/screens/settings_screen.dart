@@ -403,10 +403,8 @@ class SettingsScreen extends HookWidget {
             ElevatedButton(
               onPressed: () async {
                 try {
+                  context.replace('/login');
                   await auth.signOut();
-                  if (context.mounted) {
-                    context.replace('/login');
-                  }
                 } catch (e) {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(
