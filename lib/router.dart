@@ -11,6 +11,7 @@ import 'package:ficshelf/screens/main_layout.dart';
 import 'package:ficshelf/screens/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 final router = GoRouter(
   redirect: (BuildContext context, GoRouterState state) {
@@ -19,6 +20,13 @@ final router = GoRouter(
     final bool loggedIn = auth.currentSession != null;
     final bool loggingIn =
         state.matchedLocation == '/login' || state.matchedLocation == "/register";
+    final bool loggingOut = state.matchedLocation == '/logout';
+
+    if (loggingOut) {
+      Supabase.instance.client.auth.signOut();
+      userService.clearLocalMode();
+      return '/login';
+    }
 
     if (!loggedIn) {
       return loggingIn ? null : '/login';

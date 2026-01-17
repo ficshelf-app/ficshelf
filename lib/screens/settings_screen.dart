@@ -402,15 +402,7 @@ class SettingsScreen extends HookWidget {
 
             ElevatedButton(
               onPressed: () async {
-                try {
-                  context.replace('/login');
-                  await auth.signOut();
-                } catch (e) {
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text('Error logging out: $e')));
-                }
+                context.go('/logout');
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: context.error,
