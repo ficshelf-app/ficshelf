@@ -9,6 +9,8 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 
 class LoginScreen extends HookWidget {
+  static const String _emailFieldKey = 'login_email_field';
+  static const String _passwordFieldKey = 'login_password_field';
   const LoginScreen({super.key});
 
   @override
@@ -44,86 +46,93 @@ class LoginScreen extends HookWidget {
         padding: const .all(24.0),
         child: Form(
           key: formKey,
-          child: Column(
-            mainAxisAlignment: .center,
-            crossAxisAlignment: .stretch,
-            children: [
-              const BrandingHeader(
-                title: 'Welcome Back',
-                subtitle: 'Sign in to continue your reading journey',
-              ),
-              const SizedBox(height: 48),
-
-              TextFormField(
-                controller: emailController,
-                autofillHints: const [AutofillHints.email],
-                keyboardType: .emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  prefixIcon: Icon(Icons.email_outlined),
+          child: PageStorage(
+            bucket: PageStorageBucket(),
+            child: Column(
+              mainAxisAlignment: .center,
+              crossAxisAlignment: .stretch,
+              children: [
+                const BrandingHeader(
+                  title: 'Welcome Back',
+                  subtitle: 'Sign in to continue your reading journey',
                 ),
-                validator: (value) {
-                  if (value == null || !value.contains('@')) {
-                    return 'Please enter a valid email';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 24),
+                const SizedBox(height: 48),
 
-              PasswordFormField(controller: passwordController),
-
-              const SizedBox(height: 16),
-
-              if (biometricSetting.isAvailable)
-                SwitchListTile(
-                  title: const Text('Enable Biometric Lock'),
-                  subtitle: const Text('Use fingerprint/face to unlock app'),
-                  value: biometricSetting.isEnabled,
-                  onChanged: biometricSetting.setEnabled,
-                  contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(Icons.fingerprint),
-                ),
-
-              const SizedBox(height: 16),
-
-              if (authAction.errorMessage.value != null)
-                Text(
-                  authAction.errorMessage.value!,
-                  style: TextStyle(color: context.error, fontWeight: .bold),
-                  textAlign: .center,
-                ).paddingOnly(bottom: 16.0),
-
-              ValueListenableBuilder(
-                valueListenable: authAction.isLoading,
-                builder: (context, isLoading, child) => FilledButton(
-                  style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
-                  onPressed: isLoading ? null : submit,
-                  child: isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Login', style: TextStyle(fontSize: 16)),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Register Link
-              Row(
-                mainAxisAlignment: .center,
-                children: [
-                  const Text("Don't have an account?"),
-                  TextButton(
-                    onPressed: () {
-                      context.replace('/register');
-                    },
-                    child: const Text('Sign up', style: TextStyle(fontWeight: .bold)),
+                TextFormField(
+                  key: const ValueKey(_emailFieldKey),
+                  controller: emailController,
+                  autofillHints: const [AutofillHints.email],
+                  keyboardType: .emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    prefixIcon: Icon(Icons.email_outlined),
                   ),
-                ],
-              ),
-            ],
+                  validator: (value) {
+                    if (value == null || !value.contains('@')) {
+                      return 'Please enter a valid email';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 24),
+
+                PasswordFormField(
+                  key: const ValueKey(_passwordFieldKey),
+                  controller: passwordController,
+                ),
+
+                const SizedBox(height: 16),
+
+                if (biometricSetting.isAvailable)
+                  SwitchListTile(
+                    title: const Text('Enable Biometric Lock'),
+                    subtitle: const Text('Use fingerprint/face to unlock app'),
+                    value: biometricSetting.isEnabled,
+                    onChanged: biometricSetting.setEnabled,
+                    contentPadding: EdgeInsets.zero,
+                    secondary: const Icon(Icons.fingerprint),
+                  ),
+
+                const SizedBox(height: 16),
+
+                if (authAction.errorMessage.value != null)
+                  Text(
+                    authAction.errorMessage.value!,
+                    style: TextStyle(color: context.error, fontWeight: .bold),
+                    textAlign: .center,
+                  ).paddingOnly(bottom: 16.0),
+
+                ValueListenableBuilder(
+                  valueListenable: authAction.isLoading,
+                  builder: (context, isLoading, child) => FilledButton(
+                    style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
+                    onPressed: isLoading ? null : submit,
+                    child: isLoading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('Login', style: TextStyle(fontSize: 16)),
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Register Link
+                Row(
+                  mainAxisAlignment: .center,
+                  children: [
+                    const Text("Don't have an account?"),
+                    TextButton(
+                      onPressed: () {
+                        context.replace('/register');
+                      },
+                      child: const Text('Sign up', style: TextStyle(fontWeight: .bold)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ).toCenter(),

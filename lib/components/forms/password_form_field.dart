@@ -18,6 +18,7 @@ class PasswordFormField extends HookWidget {
     final isPasswordVisible = useState(false);
 
     return TextFormField(
+      key: key,
       controller: controller,
       obscureText: !isPasswordVisible.value,
       autofillHints: const [AutofillHints.password],

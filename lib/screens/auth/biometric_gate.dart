@@ -46,38 +46,38 @@ class BiometricGate extends HookWidget {
       return null;
     }, [biometricSetting.isEnabled]);
 
-    if (!biometricSetting.isEnabled) {
-      return child;
-    }
-
-    if (isAuthenticated.value) {
-      return child;
-    }
-
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: .center,
-          children: [
-            const BrandingHeader(
-              title: 'App Locked',
-              subtitle: 'Please authenticate to open FicShelf',
+    return Stack(
+      children: [
+        child,
+        if (biometricSetting.isEnabled && !isAuthenticated.value)
+          Positioned.fill(
+            child: Scaffold(
+              body: Center(
+                child: Column(
+                  mainAxisAlignment: .center,
+                  children: [
+                    const BrandingHeader(
+                      title: 'App Locked',
+                      subtitle: 'Please authenticate to open FicShelf',
+                    ),
+                    const SizedBox(height: 24),
+                    ElevatedButton.icon(
+                      onPressed: isAuthenticating.value ? null : authenticate,
+                      icon: isAuthenticating.value
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.fingerprint),
+                      label: Text(isAuthenticating.value ? 'Authenticating...' : 'Authenticate'),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: isAuthenticating.value ? null : authenticate,
-              icon: isAuthenticating.value
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.fingerprint),
-              label: Text(isAuthenticating.value ? 'Authenticating...' : 'Authenticate'),
-            ),
-          ],
-        ),
-      ),
+          ),
+      ],
     );
   }
 }
