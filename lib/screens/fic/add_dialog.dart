@@ -14,6 +14,7 @@ class FicAddDialog extends HookWidget {
   Widget build(BuildContext context) {
     final urlController = useTextEditingController();
     final errorReporter = useErrorReporter();
+    final formKey = useMemoized(() => GlobalKey<FormState>());
 
     void onPaste() async {
       try {
@@ -38,20 +39,36 @@ class FicAddDialog extends HookWidget {
       title: const Text('Add Fanfiction'),
       content: SizedBox(
         width: min(context.width - 32, 400),
-        child: Column(
-          mainAxisSize: .min,
-          children: [
-            TextFormField(
-              controller: urlController,
-              decoration: InputDecoration(
-                labelText: 'URL',
-                helperText: 'Enter fanfiction URL',
-                suffixIcon: IconButton(icon: const Icon(Icons.paste_outlined), onPressed: onPaste),
+        child: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: .min,
+            children: [
+              TextFormField(
+                controller: urlController,
+                decoration: InputDecoration(
+                  labelText: 'URL',
+                  helperText: 'Enter fanfiction URL',
+                  suffixIcon: IconButton(icon: const Icon(Icons.paste_outlined), onPressed: onPaste),
+                ),
+                keyboardType: .url,
+                autofocus: true,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter a URL';
+                  }
+                  if (!value.startsWith('http://') && !value.startsWith('https://')) {
+                    return 'URL must start with http:// or https://';
+                  }
+                  final uri = Uri.tryParse(value);
+                  if (uri == null || !uri.hasAbsolutePath) {
+                    return 'Please enter a valid URL';
+                  }
+                  return null;
+                },
               ),
-              keyboardType: .url,
-              autofocus: true,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       actions: <Widget>[

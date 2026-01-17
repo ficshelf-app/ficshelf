@@ -284,6 +284,17 @@ class FicEditScreen extends HookWidget {
                         controller: sourceController,
                         labelText: 'Source',
                         helperText: 'URL to fic or site where you found it',
+                        validator: (value) {
+                          if (value == null || value.isEmpty) return null;
+                          if (!value.startsWith('http://') && !value.startsWith('https://')) {
+                            return 'URL must start with http:// or https://';
+                          }
+                          final uri = Uri.tryParse(value);
+                          if (uri == null || !uri.hasAbsolutePath) {
+                            return 'Please enter a valid URL';
+                          }
+                          return null;
+                        },
                       ),
                       Row(
                         spacing: 8,
@@ -294,7 +305,7 @@ class FicEditScreen extends HookWidget {
                             helperText: 'Select date',
                             readOnly: true,
                             onClear: () {
-                              updatedDate.value = null;
+                              createdDate.value = null;
                             },
                             onTap: () async {
                               DateTime? pickedDate = await showDatePicker(
