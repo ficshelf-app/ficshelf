@@ -23,8 +23,11 @@ final router = GoRouter(
     final bool loggingOut = state.matchedLocation == '/logout';
 
     if (loggingOut) {
+      while (context.canPop()) {
+        context.pop();
+      }
+
       Supabase.instance.client.auth.signOut();
-      userService.clearLocalMode();
       return '/login';
     }
 

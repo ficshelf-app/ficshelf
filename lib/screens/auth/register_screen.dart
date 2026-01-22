@@ -37,15 +37,8 @@ class RegisterScreen extends HookWidget {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('Registration successful!')));
-<<<<<<< HEAD
-=======
-
-        if (userService.canSync()) {
-          await repository.fullSync();
-        }
 
         if (!context.mounted) return;
->>>>>>> aaad92e (feat(auth): add form field keys and improve biometric gate UI)
         context.replace('/');
       },
     );
@@ -185,41 +178,8 @@ class RegisterScreen extends HookWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-
-<<<<<<< HEAD
-              const SizedBox(height: 24),
-
-              Row(
-                mainAxisAlignment: .center,
-                children: [
-                  const Text("Already have an account?"),
-                  TextButton(
-                    onPressed: () {
-                      context.replace("/login");
-                    },
-                    child: const Text('Login', style: TextStyle(fontWeight: .bold)),
-                  ),
-                ],
-              ),
-            ],
-=======
-                TextButton.icon(
-                  onPressed: () async {
-                    await userService.setLocalMode();
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(const SnackBar(content: Text('Using app in local mode')));
-                      context.replace('/');
-                    }
-                  },
-                  icon: const Icon(Icons.offline_bolt_outlined),
-                  label: const Text('Continue without account'),
-                ),
               ],
             ),
->>>>>>> aaad92e (feat(auth): add form field keys and improve biometric gate UI)
           ),
         ),
       ).toCenter(),
