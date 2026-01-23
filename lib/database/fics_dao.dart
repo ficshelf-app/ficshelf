@@ -1,12 +1,13 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:drift/extensions/json1.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_table.dart';
 import 'package:ficshelf/models/enums.dart';
-import 'package:drift/extensions/json1.dart';
 import 'package:ficshelf/models/search_criteria.dart';
 import 'package:uuid/uuid.dart';
+import 'package:ficshelf/utils/convert_extension.dart';
 
 part 'fics_dao.g.dart';
 
@@ -46,10 +47,10 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     }
 
     if (criteria.titleQueries.isNotEmpty) {
-      final titleQueries = criteria.titleQueries;
       query.where(
-        (fics) =>
-            Expression.or([for (final titleQuery in titleQueries) fics.title.contains(titleQuery)]),
+        (fics) => Expression.or([
+          for (final titleQuery in criteria.titleQueries) fics.title.contains(titleQuery),
+        ]),
       );
     }
 
@@ -73,17 +74,15 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     }
 
     if (criteria.tagQueries.isNotEmpty) {
-      final tagQueries = criteria.tagQueries;
-      query.where((fics) {
-        final jsonTags = fics.tags.jsonEach(super.attachedDatabase);
-        return Expression.or([
-          for (final tagQuery in tagQueries)
+      query.where(
+        (fics) => Expression.or([
+          for (final tagQuery in criteria.tagQueries)
             existsQuery(
-              jsonTags.select()
-                ..where((tags) => (tags.value as Expression<String>).contains(tagQuery)),
+              select(fics.tags.jsonEach(this))
+                ..where((tags) => tags.value.cast<String>().contains(tagQuery)),
             ),
-        ]);
-      });
+        ]),
+      );
     }
 
     query.orderBy([
@@ -204,8 +203,10 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         .getSingleOrNull();
   }
 
-  Future<void> updateFic(Insertable<Fic> fic) {
-    return update(fics).replace(fic);
+  Future<void> updateFic(FicsCompanion fic) {
+    return (update(fics)..where((fics) => fics.id.equals(fic.id.value)))
+        .writeReturning(fic)
+        .then((updated) => updated.first);
   }
 
   Future<Fic> updateRating(String id, int? rating) async {
@@ -280,7 +281,12 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
           (map) => Fic.fromJson({
             ...map,
             "id": const Uuid().v4(),
-            "tags": jsonEncode((map["tags"] as List<dynamic>).cast<String>()),
+            "tags":
+                (map["tags"] as List<dynamic>?)?.convert(
+                  (tags) => jsonEncode(tags.cast<String>()),
+                ) ??
+                '[]',
+            "added_at": map["added_at"] ?? DateTime.now().toIso8601String(),
             "modified_at": DateTime.now().toIso8601String(),
             "is_deleted": switch (map['is_deleted']) {
               0 => false,
