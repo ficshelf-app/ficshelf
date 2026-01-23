@@ -386,16 +386,13 @@ class SettingsScreen extends HookWidget {
               child: Column(
                 children: [
                   SettingsTile(
-                    index: 0,
-                    total: 3,
+                    first: true,
                     leading: const Icon(Icons.info_outline),
                     title: 'About FicShelf',
                     onTap: () => GoRouter.of(context).push('/about'),
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
-                    index: 1,
-                    total: 3,
                     leading: Icon(switch (brightness.value) {
                       .light => Icons.wb_sunny,
                       .dark => Icons.nightlight_round,
@@ -413,8 +410,7 @@ class SettingsScreen extends HookWidget {
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
-                    index: 2,
-                    total: 3,
+                    last: true,
                     leading: const Icon(Icons.fingerprint),
                     title: 'Fingerprint Lock',
                     subtitle: 'Lock the app on startup',
@@ -438,16 +434,13 @@ class SettingsScreen extends HookWidget {
               child: Column(
                 children: [
                   SettingsTile(
-                    index: 0,
-                    total: 3,
+                    first: true,
                     leading: const Icon(Icons.email),
                     title: 'Email',
                     subtitle: user?.email ?? 'N/A',
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
-                    index: 1,
-                    total: 3,
                     leading: const Icon(Icons.calendar_today),
                     title: 'Registered On',
                     subtitle: user?.createdAt != null
@@ -456,8 +449,7 @@ class SettingsScreen extends HookWidget {
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
-                    index: 2,
-                    total: 3,
+                    last: true,
                     leading: const Icon(Icons.numbers),
                     title: 'Total Fic Count',
                     subtitle: ficCount.hasData ? ficCount.data.toString() : "...",
@@ -474,8 +466,7 @@ class SettingsScreen extends HookWidget {
               child: Column(
                 children: [
                   SettingsTile(
-                    index: 0,
-                    total: 5,
+                    first: true,
                     leading: const Icon(Icons.upload),
                     title: 'Import Data',
                     subtitle: 'Import data from a JSON file',
@@ -487,8 +478,6 @@ class SettingsScreen extends HookWidget {
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
-                    index: 1,
-                    total: 5,
                     leading: const Icon(Icons.download),
                     title: 'Export Data',
                     subtitle: 'Export data to a JSON file',
@@ -496,8 +485,6 @@ class SettingsScreen extends HookWidget {
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
-                    index: 3,
-                    total: 5,
                     leading: const Icon(Icons.restore_from_trash_outlined),
                     title: 'Deleted Fics',
                     subtitle: 'View and permanently clear deleted fics',
@@ -507,8 +494,6 @@ class SettingsScreen extends HookWidget {
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
-                    index: 2,
-                    total: 5,
                     leading: const Icon(Icons.lock_outline),
                     title: 'Change Password',
                     onTap: () async {
@@ -517,8 +502,7 @@ class SettingsScreen extends HookWidget {
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
-                    index: 4,
-                    total: 5,
+                    last: true,
                     leading: Icon(Icons.delete_forever, color: context.error),
                     title: 'Delete Account',
                     onTap: () async {

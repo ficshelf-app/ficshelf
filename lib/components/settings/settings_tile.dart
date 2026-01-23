@@ -2,30 +2,30 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 
 class SettingsTile extends StatelessWidget {
-  final int index;
-  final int total;
   final Widget leading;
   final String title;
   final String? subtitle;
   final Widget? trailing;
+  final bool first;
+  final bool last;
   final VoidCallback? onTap;
 
   const SettingsTile({
     super.key,
-    required this.index,
-    required this.total,
     required this.leading,
     required this.title,
     this.subtitle,
     this.trailing,
     this.onTap,
+    this.first = false,
+    this.last = false,
   });
 
   @override
   Widget build(BuildContext context) {
     BorderRadius getRadius() {
-      if (total <= 1) return .circular(16);
-      if (index == 0) {
+      if (first && last) return .circular(16);
+      if (first) {
         return const .only(
           topLeft: .circular(16),
           topRight: .circular(16),
@@ -33,7 +33,7 @@ class SettingsTile extends StatelessWidget {
           bottomRight: .circular(3),
         );
       }
-      if (index == total - 1) {
+      if (last) {
         return const .only(
           topLeft: .circular(3),
           topRight: .circular(3),
