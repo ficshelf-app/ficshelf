@@ -1,5 +1,5 @@
+import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:ficshelf/models/fic.dart';
 import 'package:ficshelf/screens/about_screen.dart';
 import 'package:ficshelf/screens/auth/login_screen.dart';
 import 'package:ficshelf/screens/auth/register_screen.dart';
@@ -64,7 +64,7 @@ final router = GoRouter(
       path: '/fic/:ficId',
       builder: (context, state) {
         final ficId = state.pathParameters['ficId']!;
-        return FicDetailsScreen(ficId: .parse(ficId));
+        return FicDetailsScreen(ficId: ficId);
       },
     ),
     GoRoute(
@@ -76,7 +76,7 @@ final router = GoRouter(
       builder: (context, state) {
         final args = state.extra as Map<String, dynamic>;
         final ficToEdit = args['ficToEdit'] as Fic;
-        final ficIdToEdit = args['ficIdToEdit'] as int;
+        final ficIdToEdit = args['ficIdToEdit'] as String;
         return FicEditScreen(ficToEdit: ficToEdit, ficIdToEdit: ficIdToEdit);
       },
     ),

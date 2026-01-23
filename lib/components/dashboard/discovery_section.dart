@@ -20,19 +20,16 @@ class DiscoverySection extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final repository = useFicRepository();
-    final user = useCurrentUser();
+    final db = useDb();
     final errorReporter = useErrorReporter();
 
     final category = this.category;
 
     final recentlyFinishedFicsFuture = useFuture(
-      useMemoized(() => repository.getRecentlyFinishedFics(user!.id, 5), [refreshTrigger]),
+      useMemoized(() => db.getRecentlyFinished(5), [refreshTrigger]),
     );
 
-    final latestFicsFuture = useFuture(
-      useMemoized(() => repository.getLatestUnreadFics(user!.id, 5), [refreshTrigger]),
-    );
+    final latestFicsFuture = useFuture(useMemoized(() => db.getLatestUnread(5), [refreshTrigger]));
 
     final bool isLoading =
         (recentlyFinishedFicsFuture.isLoading && !recentlyFinishedFicsFuture.hasData) ||

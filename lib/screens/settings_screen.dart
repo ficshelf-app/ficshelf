@@ -10,6 +10,7 @@ import 'package:ficshelf/hooks/biometric_setting_hook.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/hooks/theme_mode_hook.dart';
+import 'package:ficshelf/utils/error_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/material.dart';
@@ -24,21 +25,21 @@ class SettingsScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final repository = useFicRepository();
+    final db = useDb();
     final auth = useAuth();
     final user = useCurrentUser();
     final refreshTrigger = useRefreshTrigger();
     final brightness = useThemeMode();
     final biometricSetting = useBiometricSetting();
 
-    final ficCount = useFuture(repository.getFicCount(user!.id));
+    final ficCount = useFuture(db.getFicCount());
 
     Future<void> exportData() async {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Exporting data...')));
       try {
-        final data = await repository.exportUserData(user.id);
+        final data = await db.exportFics();
         final String jsonString = jsonEncode(data);
 
         final String fileName = legalizeFilename(
@@ -63,11 +64,14 @@ class SettingsScreen extends HookWidget {
             ).showSnackBar(const SnackBar(content: Text('Export cancelled.')));
           }
         }
-      } catch (e) {
+      } catch (e, stackTrace) {
         if (context.mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Error exporting data: $e')));
+          errorReporter.handle(
+            e,
+            stackTrace,
+            context: context,
+            message: 'Error exporting data: $e',
+          );
         }
       }
     }
@@ -87,27 +91,11 @@ class SettingsScreen extends HookWidget {
           }
 
           final String jsonString = utf8.decode(result.files.single.bytes!);
-          final List<dynamic> jsonList = jsonDecode(jsonString);
+          final List<Map<String, dynamic>> jsonList = jsonDecode(
+            jsonString,
+          ).cast<Map<String, dynamic>>();
 
-          await repository.importUserData([
-            for (final item in jsonList)
-              {
-                'user': user.id,
-                'title': item['title'],
-                'author': item['author'],
-                'words': item['words'],
-                'source': item['source'].startsWith("NOLINK") ? null : item['source'],
-                'description': item['description'],
-                'chapters': item['chapters'],
-                'status': item['status'] ?? "complete",
-                'read_status': item['read_status'] ?? "unread",
-                'created_at': item['created_at']?.convert(DateTime.parse)?.toIso8601String(),
-                'updated_at': item['updated_at']?.convert(DateTime.parse)?.toIso8601String(),
-                'added_at': DateTime.parse(item['added_at']).toIso8601String(),
-                'finished_at': item['finished_at']?.convert(DateTime.parse)?.toIso8601String(),
-                'tags': item['tags'],
-              },
-          ]);
+          await db.importFics(jsonList);
 
           if (context.mounted) {
             ScaffoldMessenger.of(
@@ -117,11 +105,14 @@ class SettingsScreen extends HookWidget {
             return true;
           }
         }
-      } catch (e) {
+      } catch (e, stackTrace) {
         if (context.mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Error importing data: $e')));
+          errorReporter.handle(
+            e,
+            stackTrace,
+            context: context,
+            message: 'Error importing data: $e',
+          );
         }
       }
 
@@ -256,6 +247,131 @@ class SettingsScreen extends HookWidget {
       }
     }
 
+    Future<void> showDeletedFics() async {
+      final deletedFics = await db.getDeleted(100);
+
+      if (!context.mounted) return;
+
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          insetPadding: const .symmetric(horizontal: 16),
+          title: Text('Deleted Fics (${deletedFics.length})'),
+          content: SizedBox(
+            width: min(context.width - 32, 500),
+            height: min(400, context.height * 0.6),
+            child: deletedFics.isEmpty
+                ? const Center(child: Text('No deleted fics found.'))
+                : ListView.builder(
+                    padding: EdgeInsets.zero,
+                    itemCount: deletedFics.length,
+                    itemBuilder: (context, index) {
+                      final fic = deletedFics[index];
+                      return ListTile(
+                        title: Text(fic.title, maxLines: 1, overflow: .ellipsis),
+                        subtitle: Text('by ${fic.author}', maxLines: 1, overflow: .ellipsis),
+                        contentPadding: const .symmetric(vertical: 2),
+                        trailing: Row(
+                          mainAxisSize: .min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.restore),
+                              onPressed: () async {
+                                await db.restoreFic(fic.id);
+                                refreshTrigger.value++;
+                                Navigator.pop(context);
+                                showDeletedFics();
+                              },
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete_forever),
+                              onPressed: () async {
+                                await db.permanentlyDeleteFic(fic.id);
+                                refreshTrigger.value++;
+                                Navigator.pop(context);
+                                showDeletedFics();
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
+          actions: [
+            if (deletedFics.isNotEmpty)
+              Row(
+                mainAxisSize: .min,
+                crossAxisAlignment: .center,
+                spacing: 4,
+                children: [
+                  TextButton.icon(
+                    icon: const Icon(Icons.restore),
+                    label: const Text('Restore All'),
+                    onPressed: () async {
+                      await db.restoreAllDeleted();
+                      refreshTrigger.value++;
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(const SnackBar(content: Text('All deleted fics restored')));
+                      }
+                    },
+                  ),
+                  FilledButton.icon(
+                    icon: const Icon(Icons.delete_forever),
+                    onPressed: () async {
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: const Text('Clear All Deleted Fics?'),
+                          content: Text(
+                            'This will permanently delete ${deletedFics.length} fics. This action cannot be undone.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text('Cancel'),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.pop(context, true),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: context.error,
+                                foregroundColor: context.onError,
+                              ),
+                              child: const Text('Clear All'),
+                            ),
+                          ],
+                        ),
+                      );
+
+                      if (confirmed == true && context.mounted) {
+                        await db.permanentlyDeleteAllDeleted();
+                        refreshTrigger.value++;
+                        if (context.mounted) {
+                          Navigator.pop(context);
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(const SnackBar(content: Text('All deleted fics cleared')));
+                        }
+                      }
+                    },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: context.error,
+                      foregroundColor: context.onError,
+                    ),
+                    label: const Text('Clear All'),
+                  ),
+                ],
+              ),
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+          ],
+          actionsAlignment: deletedFics.isNotEmpty ? .spaceBetween : .end,
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Settings')),
       body: SingleChildScrollView(
@@ -326,7 +442,7 @@ class SettingsScreen extends HookWidget {
                     total: 3,
                     leading: const Icon(Icons.email),
                     title: 'Email',
-                    subtitle: user.email ?? 'N/A',
+                    subtitle: user?.email ?? 'N/A',
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
@@ -334,7 +450,9 @@ class SettingsScreen extends HookWidget {
                     total: 3,
                     leading: const Icon(Icons.calendar_today),
                     title: 'Registered On',
-                    subtitle: DateFormat.yMMMd().format(.parse(user.createdAt)),
+                    subtitle: user?.createdAt != null
+                        ? DateFormat.yMMMd().format(.parse(user!.createdAt))
+                        : 'N/A',
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
@@ -357,7 +475,7 @@ class SettingsScreen extends HookWidget {
                 children: [
                   SettingsTile(
                     index: 0,
-                    total: 4,
+                    total: 5,
                     leading: const Icon(Icons.upload),
                     title: 'Import Data',
                     subtitle: 'Import data from a JSON file',
@@ -370,7 +488,7 @@ class SettingsScreen extends HookWidget {
                   const SizedBox(height: 2),
                   SettingsTile(
                     index: 1,
-                    total: 4,
+                    total: 5,
                     leading: const Icon(Icons.download),
                     title: 'Export Data',
                     subtitle: 'Export data to a JSON file',
@@ -378,8 +496,19 @@ class SettingsScreen extends HookWidget {
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
+                    index: 3,
+                    total: 5,
+                    leading: const Icon(Icons.restore_from_trash_outlined),
+                    title: 'Deleted Fics',
+                    subtitle: 'View and permanently clear deleted fics',
+                    onTap: () async {
+                      showDeletedFics();
+                    },
+                  ),
+                  const SizedBox(height: 2),
+                  SettingsTile(
                     index: 2,
-                    total: 4,
+                    total: 5,
                     leading: const Icon(Icons.lock_outline),
                     title: 'Change Password',
                     onTap: () async {
@@ -388,8 +517,8 @@ class SettingsScreen extends HookWidget {
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
-                    index: 3,
-                    total: 4,
+                    index: 4,
+                    total: 5,
                     leading: Icon(Icons.delete_forever, color: context.error),
                     title: 'Delete Account',
                     onTap: () async {

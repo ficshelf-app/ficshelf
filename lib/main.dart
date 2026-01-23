@@ -2,7 +2,6 @@ import 'dart:io' show Platform;
 
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/hooks/theme_mode_hook.dart';
-import 'package:ficshelf/repositories/fic_repository.dart';
 import 'package:ficshelf/router.dart';
 import 'package:ficshelf/screens/auth/biometric_gate.dart';
 import 'package:ficshelf/themes.dart';
@@ -12,14 +11,15 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:global_state_hook/global_state_hook.dart';
 import 'package:share_handler/share_handler.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:system_theme/system_theme.dart';
 
 void main() async {
   await dotenv.load(fileName: ".env");
   WidgetsFlutterBinding.ensureInitialized();
-  await FicRepository.initialize(
-    url: dotenv.env["SUPABASE_URL"]!,
-    anonKey: dotenv.env["SUPABASE_ANON_KEY"]!,
+  await Supabase.initialize(
+    url: dotenv.env['SUPABASE_URL']!,
+    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
   );
   await GlobalStateHook.init();
   await SystemTheme.accentColor.load();
@@ -32,7 +32,7 @@ class FicShelfApp extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final themeMode = useThemeMode();
-    final repository = useFicRepository();
+    final db = useDb();
 
     useEffect(() {
       if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return null;
@@ -40,7 +40,7 @@ class FicShelfApp extends HookWidget {
       final sub = ShareHandlerPlatform.instance.sharedMediaStream.listen((SharedMedia media) async {
         final url = media.content;
         if (url != null) {
-          final fic = await repository.getFicForSource(url);
+          final fic = await db.getFicForSource(url);
           if (fic != null) {
             router.push('/fics/edit', extra: {'ficToEdit': fic, 'ficIdToEdit': fic.id});
           } else {
@@ -53,7 +53,7 @@ class FicShelfApp extends HookWidget {
         if (initialMedia != null) {
           final url = initialMedia.content;
           if (url != null) {
-            final fic = await repository.getFicForSource(url);
+            final fic = await db.getFicForSource(url);
             if (fic != null) {
               router.push('/fics/edit', extra: {'ficToEdit': fic, 'ficIdToEdit': fic.id});
             } else {

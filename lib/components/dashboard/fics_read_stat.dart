@@ -23,21 +23,16 @@ class FicsReadStat extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    var repository = useFicRepository();
-    var user = useCurrentUser();
+    var db = useDb();
 
     final totalFicsFuture = useMemoized(
-      () => repository.getFicsReadCount(user!.id, startDate: startDate, endDate: endDate),
+      () => db.getReadCount(startDate: startDate, endDate: endDate),
       [startDate, endDate, refreshTrigger],
     );
 
     final previousTotalFicsFuture = useMemoized(() {
       if (previousStartDate == null || previousEndDate == null) return Future.value(null);
-      return repository.getFicsReadCount(
-        user!.id,
-        startDate: previousStartDate,
-        endDate: previousEndDate,
-      );
+      return db.getReadCount(startDate: previousStartDate, endDate: previousEndDate);
     }, [previousStartDate, previousEndDate, refreshTrigger]);
 
     return DashboardStatCard(

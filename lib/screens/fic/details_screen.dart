@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/api.dart';
 import 'package:ficshelf/components/dashboard/dashboard_section.dart';
@@ -17,18 +19,18 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class FicDetailsScreen extends HookWidget {
-  final int ficId;
+  final String ficId;
 
   const FicDetailsScreen({super.key, required this.ficId});
 
   @override
   Widget build(BuildContext context) {
-    final repository = useFicRepository();
+    final db = useDb();
     var refreshTrigger = useRefreshTrigger();
     final errorReporter = useErrorReporter();
 
     final ficSnapshot = useFuture(
-      useMemoized(() async => await repository.getFic(ficId), [ficId, refreshTrigger.value]),
+      useMemoized(() async => await db.getFic(ficId), [ficId, refreshTrigger.value]),
     );
 
     final isLoading = ficSnapshot.isLoading && !ficSnapshot.hasData;
@@ -235,7 +237,7 @@ class FicDetailsScreen extends HookWidget {
                             value: ficSnapshot.data?.rating ?? 0,
                             onChanged: (v) async {
                               try {
-                                await repository.updateFicRating(ficId, v == 0 ? null : v);
+                                await db.updateRating(ficId, v == 0 ? null : v);
                                 refreshTrigger.value++;
                               } catch (e, stackTrace) {
                                 if (context.mounted) {
@@ -299,7 +301,7 @@ class FicDetailsScreen extends HookWidget {
                                   spacing: 4.0,
                                   runSpacing: 4.0,
                                   children: [
-                                    for (final tag in ficSnapshot.data!.tags)
+                                    for (final tag in jsonDecode(ficSnapshot.data!.tags))
                                       ActionChip(
                                         label: Text(tag, style: const TextStyle(fontSize: 11)),
                                         labelStyle: context.bodySmall?.copyWith(
@@ -479,7 +481,7 @@ class FicDetailsScreen extends HookWidget {
 
                             if (confirmDelete) {
                               try {
-                                await repository.deleteFic(ficId);
+                                await db.deleteFic(ficId);
                                 if (!context.mounted) return;
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(content: Text('Fic deleted successfully!')),

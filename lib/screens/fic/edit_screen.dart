@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:drift/drift.dart' hide Column;
 import 'package:ficshelf/api.dart';
 import 'package:ficshelf/components/forms/clearable_text_form_field.dart';
 import 'package:ficshelf/components/forms/date_form_field.dart';
@@ -6,11 +9,11 @@ import 'package:ficshelf/components/forms/read_chapter_input.dart';
 import 'package:ficshelf/components/forms/single_select_button.dart';
 import 'package:ficshelf/components/forms/star_rating_input.dart';
 import 'package:ficshelf/components/forms/tag_list_form_field.dart';
+import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/models/enums.dart';
-import 'package:ficshelf/models/fic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -19,7 +22,7 @@ import 'package:go_router/go_router.dart';
 class FicEditScreen extends HookWidget {
   final String? url;
   final Fic? ficToEdit;
-  final int? ficIdToEdit;
+  final String? ficIdToEdit;
 
   const FicEditScreen({super.key, this.url, this.ficToEdit, this.ficIdToEdit});
 
@@ -48,8 +51,7 @@ class FicEditScreen extends HookWidget {
 
     final isLoading = useState(false);
 
-    final repository = useFicRepository();
-    final user = useCurrentUser();
+    final db = useDb();
     final errorReporter = useErrorReporter();
 
     String? nullIfEmpty(String? value) => value == null || value.isEmpty ? null : value;
@@ -59,36 +61,37 @@ class FicEditScreen extends HookWidget {
         isLoading.value = true;
 
         try {
-          final ficData = {
-            'user': user!.id,
-            'title': titleController.text,
-            'author': authorController.text,
-            'words': int.tryParse(wordsController.text),
-            'source': nullIfEmpty(sourceController.text),
-            'description': nullIfEmpty(descriptionController.text),
-            'chapters': int.tryParse(chaptersController.text),
-            'status': status.value.value,
-            'read_status': selectedReadState.value.value,
-            'rating': rating.value > 0 ? rating.value : null,
-            'review': nullIfEmpty(reviewController.text),
-            'created_at': createdDate.value?.toIso8601String(),
-            'updated_at': updatedDate.value?.toIso8601String(),
-            'finished_at': selectedReadState.value == .finished && finishedDate.value != null
-                ? finishedDate.value!.toIso8601String()
-                : null,
-            'read_chapter': selectedReadState.value == .reading ? readChapter.value : null,
-            'tags': tags.value,
-          };
+          final ficData = FicsCompanion(
+            title: Value(titleController.text),
+            author: Value(authorController.text),
+            words: Value(int.tryParse(wordsController.text)!),
+            source: Value(nullIfEmpty(sourceController.text)),
+            description: Value(nullIfEmpty(descriptionController.text)),
+            chapters: Value(int.tryParse(chaptersController.text)!),
+            status: Value(FicStatus.fromValue(status.value.value)),
+            readStatus: Value(ReadStatus.fromValue(selectedReadState.value.value)),
+            rating: Value(rating.value > 0 ? rating.value : null),
+            review: Value(nullIfEmpty(reviewController.text)),
+            createdAt: Value(createdDate.value),
+            updatedAt: Value(updatedDate.value),
+            finishedAt: Value(
+              selectedReadState.value == .finished && finishedDate.value != null
+                  ? finishedDate.value!
+                  : null,
+            ),
+            readChapter: Value(selectedReadState.value == .reading ? readChapter.value : null),
+            tags: Value(jsonEncode(tags.value)),
+          );
 
           if (ficIdToEdit != null) {
-            await repository.updateFic(ficIdToEdit!, ficData);
+            await db.updateFic(ficData.copyWith(id: Value(ficIdToEdit!)));
 
             if (!context.mounted) return;
             ScaffoldMessenger.of(
               context,
             ).showSnackBar(const SnackBar(content: Text('Fic updated successfully!')));
           } else {
-            await repository.createFic(ficData);
+            await db.createFic(ficData);
 
             if (!context.mounted) return;
             ScaffoldMessenger.of(
@@ -169,7 +172,7 @@ class FicEditScreen extends HookWidget {
         updatedDate.value = ficToEdit!.updatedAt;
         updatedController.text = ficToEdit!.updatedAt?.toIso8601String().substring(0, 10) ?? "";
 
-        tags.value = ficToEdit!.tags;
+        tags.value = jsonDecode(ficToEdit!.tags) as List<String>;
 
         wordsController.text = ficToEdit!.words.toString();
         selectedReadState.value = ficToEdit!.readStatus;

@@ -32,8 +32,7 @@ class DashboardScreen extends HookWidget {
 
     final refreshTrigger = useRefreshTrigger();
 
-    final repository = useFicRepository();
-    final user = useCurrentUser();
+    final db = useDb();
 
     Future<void> refreshData() async {
       refreshTrigger.value++;
@@ -130,7 +129,7 @@ class DashboardScreen extends HookWidget {
     }, [filters.value, refreshTrigger]);
 
     final ficsReadingFuture = useFuture(
-      useMemoized(() => repository.getReadingFics(user!.id, 5), [refreshTrigger.value]),
+      useMemoized(() => db.getCurrentlyReading(5), [refreshTrigger.value]),
     );
 
     return Scaffold(

@@ -7,12 +7,12 @@ import 'package:ficshelf/components/filter_sheets/date_filter_sheet.dart';
 import 'package:ficshelf/components/filter_sheets/rating_filter_sheet.dart';
 import 'package:ficshelf/components/filter_sheets/sort_filter_sheet.dart';
 import 'package:ficshelf/components/filter_sheets/status_filter_sheet.dart';
+import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:ficshelf/hooks/query_param_hook.dart';
 import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/models/enums.dart';
-import 'package:ficshelf/models/fic.dart';
 import 'package:ficshelf/models/fic_list_filters.dart';
 import 'package:ficshelf/utils/search_query_parser.dart';
 import 'package:flutter/material.dart';
@@ -37,7 +37,7 @@ class FicListScreen extends HookWidget {
 
     final refreshTrigger = useRefreshTrigger();
 
-    final repository = useFicRepository();
+    final db = useDb();
     final user = useCurrentUser();
     final errorReporter = useErrorReporter();
 
@@ -75,18 +75,14 @@ class FicListScreen extends HookWidget {
         final queryText = queryParts.join(' ');
         final searchCriteria = SearchQueryParser.parse(queryText);
 
-        final filtersMap = <String, dynamic>{
-          ...searchCriteria.toRpcParams(),
-          'sort_field': filters.value.sortField.value,
-          'sort_direction': filters.value.sortAscending ? 'asc' : 'desc',
-        };
-
-        final newFics = await repository.getFics(
-          userId: user.id,
-          filters: filtersMap,
+        final newFics = await db.searchFics(
+          criteria: searchCriteria,
+          sortField: filters.value.sortField,
+          sortDirection: filters.value.sortAscending ? 'asc' : 'desc',
           pageKey: pageKey,
           pageSize: 20,
         );
+
         final isLastPage = newFics.length < 20;
 
         final previousItems = pageKey == 0 ? <Fic>[] : (pagingController.itemList ?? []);
@@ -100,7 +96,7 @@ class FicListScreen extends HookWidget {
         errorReporter.log(e, stackTrace);
         pagingController.error = e;
       }
-    }, [filters.value, user, repository, pagingController]);
+    }, [filters.value, user, db, pagingController]);
 
     useEffect(() {
       pagingController.addPageRequestListener(fetchFics);
@@ -220,7 +216,7 @@ class FicListScreen extends HookWidget {
         final wasFocused = searchController.selection.isValid;
         searchController.text = filters.value.searchQuery;
         if (wasFocused && cursorPosition <= searchController.text.length) {
-          searchController.selection = TextSelection.fromPosition(
+          searchController.selection = .fromPosition(
             TextPosition(offset: cursorPosition),
           );
         }

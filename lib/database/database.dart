@@ -1,0 +1,28 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+import 'package:ficshelf/database/fics_dao.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:ficshelf/database/fics_table.dart';
+import 'package:ficshelf/models/enums.dart';
+import 'package:uuid/uuid.dart';
+
+part 'database.g.dart';
+
+@DriftDatabase(tables: [Fics], daos: [FicsDao])
+class Database extends _$Database {
+  Database([QueryExecutor? e]) : super(e ?? _openConnection());
+
+  @override
+  int get schemaVersion => 1;
+
+  static QueryExecutor _openConnection() {
+    return driftDatabase(
+      name: 'ficshelf.db',
+      native: const DriftNativeOptions(databaseDirectory: getApplicationSupportDirectory),
+      web: DriftWebOptions(
+        sqlite3Wasm: .parse('sqlite3.wasm'),
+        driftWorker: .parse('drift_worker.dart.js'),
+      ),
+    );
+  }
+}

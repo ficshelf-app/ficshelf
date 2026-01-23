@@ -23,18 +23,16 @@ class AuthorsReadStat extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    var repository = useFicRepository();
-    var user = useCurrentUser();
+    var repository = useDb();
 
     final distinctAuthorsFuture = useMemoized(
-      () => repository.getAuthorsReadCount(user!.id, startDate: startDate, endDate: endDate),
+      () => repository.getUniqueAuthorCount(startDate: startDate, endDate: endDate),
       [startDate, endDate, refreshTrigger],
     );
 
     final previousDistinctAuthorsFuture = useMemoized(() {
       if (previousStartDate == null || previousEndDate == null) return Future.value(null);
-      return repository.getAuthorsReadCount(
-        user!.id,
+      return repository.getUniqueAuthorCount(
         startDate: previousStartDate,
         endDate: previousEndDate,
       );
