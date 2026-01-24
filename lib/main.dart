@@ -1,15 +1,14 @@
 import 'dart:io' show Platform;
-
 import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:ficshelf/hooks/theme_mode_hook.dart';
 import 'package:ficshelf/router.dart';
 import 'package:ficshelf/screens/auth/biometric_gate.dart';
 import 'package:ficshelf/themes.dart';
+import 'package:ficshelf/hooks/state_hooks.dart';
+import 'package:ficshelf/services/connection_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:global_state_hook/global_state_hook.dart';
 import 'package:share_handler/share_handler.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:system_theme/system_theme.dart';
@@ -21,8 +20,9 @@ void main() async {
     url: dotenv.env['SUPABASE_URL']!,
     anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
   );
-  await GlobalStateHook.init();
   await SystemTheme.accentColor.load();
+  await initializeSettingsPrefs();
+  ConnectionService().initialize();
   runApp(const FicShelfApp());
 }
 
@@ -31,7 +31,6 @@ class FicShelfApp extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = useThemeMode();
     final db = useDb();
 
     useEffect(() {
@@ -70,7 +69,6 @@ class FicShelfApp extends HookWidget {
       title: 'FicShelf',
       theme: Themes.lightTheme,
       darkTheme: Themes.darkTheme,
-      themeMode: themeMode.value,
       routerConfig: router,
       builder: (context, child) => BiometricGate(child: child!),
     );

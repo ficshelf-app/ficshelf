@@ -1,5 +1,5 @@
+import 'package:ficshelf/hooks/state_hooks.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:global_state_hook/global_state_hook.dart';
 import 'package:local_auth/local_auth.dart';
 
 class BiometricSetting {
@@ -11,7 +11,7 @@ class BiometricSetting {
 }
 
 BiometricSetting useBiometricSetting() {
-  final enabledResult = useGlobalState('biometric-enabled', false, persisted: true);
+  final enabledResult = useBiometricsEnabled();
   final isAvailable = useState(false);
   final localAuth = useMemoized(() => LocalAuthentication());
 
