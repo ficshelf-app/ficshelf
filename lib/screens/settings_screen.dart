@@ -7,12 +7,13 @@ import 'package:ficshelf/components/dashboard/dashboard_section_header.dart';
 import 'package:ficshelf/components/forms/password_form_field.dart';
 import 'package:ficshelf/components/settings/settings_tile.dart';
 import 'package:ficshelf/hooks/biometric_setting_hook.dart';
-import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
+import 'package:ficshelf/hooks/connection_hook.dart';
+import 'package:ficshelf/hooks/state_hooks.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:ficshelf/hooks/theme_mode_hook.dart';
 import 'package:ficshelf/utils/error_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -29,8 +30,9 @@ class SettingsScreen extends HookWidget {
     final auth = useAuth();
     final user = useCurrentUser();
     final refreshTrigger = useRefreshTrigger();
-    final brightness = useThemeMode();
     final biometricSetting = useBiometricSetting();
+    final syncService = useSyncService();
+    final connected = useConnected();
 
     final ficCount = useFuture(db.getFicCount());
 
@@ -46,12 +48,13 @@ class SettingsScreen extends HookWidget {
           'ficshelf_export_${DateTime.now().toIso8601String().split('.').first}',
         );
 
-        final String? path = await FileSaver.instance.saveAs(
-          name: fileName,
-          bytes: utf8.encode(jsonString),
-          fileExtension: 'json',
-          mimeType: .json,
-        );
+        final String? path =
+            await (kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs)(
+              name: fileName,
+              bytes: utf8.encode(jsonString),
+              fileExtension: 'json',
+              mimeType: .json,
+            );
 
         if (context.mounted) {
           if (path != null && path.isNotEmpty) {
@@ -393,24 +396,6 @@ class SettingsScreen extends HookWidget {
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
-                    leading: Icon(switch (brightness.value) {
-                      .light => Icons.wb_sunny,
-                      .dark => Icons.nightlight_round,
-                      .system => Icons.brightness_auto,
-                    }),
-                    title: 'App Theme',
-                    subtitle: 'Light, Dark, or System Default',
-                    onTap: () {
-                      brightness.value = switch (brightness.value) {
-                        .light => .dark,
-                        .dark => .light,
-                        .system => .system,
-                      };
-                    },
-                  ),
-                  const SizedBox(height: 2),
-                  SettingsTile(
-                    last: true,
                     leading: const Icon(Icons.fingerprint),
                     title: 'Fingerprint Lock',
                     subtitle: 'Lock the app on startup',
@@ -421,6 +406,34 @@ class SettingsScreen extends HookWidget {
                     onTap: biometricSetting.isAvailable
                         ? () => biometricSetting.setEnabled(!biometricSetting.isEnabled)
                         : null,
+                  ),
+                  const SizedBox(height: 2),
+                  SettingsTile(
+                    leading: const Icon(Icons.upload),
+                    title: 'Import Data',
+                    subtitle: 'Import data from a JSON file',
+                    onTap: () async {
+                      if (await importData()) {
+                        refreshTrigger.value++;
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 2),
+                  SettingsTile(
+                    leading: const Icon(Icons.download),
+                    title: 'Export Data',
+                    subtitle: 'Export data to a JSON file',
+                    onTap: () => exportData(),
+                  ),
+                  const SizedBox(height: 2),
+                  SettingsTile(
+                    last: true,
+                    leading: const Icon(Icons.restore_from_trash_outlined),
+                    title: 'Deleted Fics',
+                    subtitle: 'View and permanently clear deleted fics',
+                    onTap: () async {
+                      showDeletedFics();
+                    },
                   ),
                 ],
               ),
@@ -449,53 +462,57 @@ class SettingsScreen extends HookWidget {
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
-                    last: true,
                     leading: const Icon(Icons.numbers),
                     title: 'Total Fic Count',
                     subtitle: ficCount.hasData ? ficCount.data.toString() : "...",
                   ),
-                ],
-              ),
-            ),
+                  const SizedBox(height: 2),
+                  SettingsTile(
+                    leading: const Icon(Icons.cloud_sync),
+                    title: 'Sync with Cloud',
+                    subtitle: syncService.lastSyncAt.value != null
+                        ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(syncService.lastSyncAt.value!)}'
+                        : 'Never synced',
+                    trailing: syncService.isSyncing.value
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : null,
+                    disabled: !connected.value,
+                    onTap: () async {
+                      if (syncService.isSyncing.value) return;
 
-            DashboardSection(
-              header: const DashboardSectionHeader(
-                title: "Security & Data",
-                subtitle: "Manage your credentials and account data",
-              ),
-              child: Column(
-                children: [
-                  SettingsTile(
-                    first: true,
-                    leading: const Icon(Icons.upload),
-                    title: 'Import Data',
-                    subtitle: 'Import data from a JSON file',
-                    onTap: () async {
-                      if (await importData()) {
-                        refreshTrigger.value++;
+                      try {
+                        final result = await syncService.sync();
+
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: result > 0
+                                  ? Text('Successfully synced $result items')
+                                  : const Text('Nothing to sync'),
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Sync error: $e'),
+                              backgroundColor: context.error,
+                            ),
+                          );
+                        }
                       }
-                    },
-                  ),
-                  const SizedBox(height: 2),
-                  SettingsTile(
-                    leading: const Icon(Icons.download),
-                    title: 'Export Data',
-                    subtitle: 'Export data to a JSON file',
-                    onTap: () => exportData(),
-                  ),
-                  const SizedBox(height: 2),
-                  SettingsTile(
-                    leading: const Icon(Icons.restore_from_trash_outlined),
-                    title: 'Deleted Fics',
-                    subtitle: 'View and permanently clear deleted fics',
-                    onTap: () async {
-                      showDeletedFics();
                     },
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
                     leading: const Icon(Icons.lock_outline),
                     title: 'Change Password',
+                    disabled: !connected.value,
                     onTap: () async {
                       updatePassword();
                     },
@@ -505,6 +522,7 @@ class SettingsScreen extends HookWidget {
                     last: true,
                     leading: Icon(Icons.delete_forever, color: context.error),
                     title: 'Delete Account',
+                    disabled: !connected.value,
                     onTap: () async {
                       deleteAccount();
                     },

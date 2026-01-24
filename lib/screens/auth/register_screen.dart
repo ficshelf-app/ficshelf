@@ -3,6 +3,7 @@ import 'package:ficshelf/components/auth/branding_header.dart';
 import 'package:ficshelf/components/forms/password_form_field.dart';
 import 'package:ficshelf/hooks/auth_action_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/utils/error_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -25,6 +26,7 @@ class RegisterScreen extends HookWidget {
     final formKey = useMemoized(() => GlobalKey<FormState>());
 
     final auth = useAuth();
+    final syncService = useSyncService();
 
     final authAction = useAuthAction(
       () => auth.signUp(
@@ -32,11 +34,17 @@ class RegisterScreen extends HookWidget {
         password: passwordController.text,
         data: {'name': nameController.text.trim()},
       ),
-      onSuccess: () {
+      onSuccess: () async {
         if (!context.mounted) return;
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('Registration successful!')));
+
+        try {
+          await syncService.sync();
+        } catch (e, stackTrace) {
+          errorReporter.log(e, stackTrace);
+        }
 
         if (!context.mounted) return;
         context.replace('/');

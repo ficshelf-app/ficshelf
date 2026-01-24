@@ -11,8 +11,8 @@ import 'package:ficshelf/components/forms/star_rating_input.dart';
 import 'package:ficshelf/components/forms/tag_list_form_field.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/hooks/error_hooks.dart';
-import 'package:ficshelf/hooks/refresh_trigger_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/hooks/state_hooks.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -172,7 +172,7 @@ class FicEditScreen extends HookWidget {
         updatedDate.value = ficToEdit!.updatedAt;
         updatedController.text = ficToEdit!.updatedAt?.toIso8601String().substring(0, 10) ?? "";
 
-        tags.value = jsonDecode(ficToEdit!.tags) as List<String>;
+        tags.value = (jsonDecode(ficToEdit!.tags) as List<dynamic>).cast<String>();
 
         wordsController.text = ficToEdit!.words.toString();
         selectedReadState.value = ficToEdit!.readStatus;

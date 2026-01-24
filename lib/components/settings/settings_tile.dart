@@ -9,6 +9,7 @@ class SettingsTile extends StatelessWidget {
   final bool first;
   final bool last;
   final VoidCallback? onTap;
+  final bool disabled;
 
   const SettingsTile({
     super.key,
@@ -19,6 +20,7 @@ class SettingsTile extends StatelessWidget {
     this.onTap,
     this.first = false,
     this.last = false,
+    this.disabled = false,
   });
 
   @override
@@ -46,25 +48,42 @@ class SettingsTile extends StatelessWidget {
 
     return Padding(
       padding: const .symmetric(horizontal: 8),
-      child: Material(
-        color: context.surfaceContainerLow,
-        borderRadius: getRadius(),
-        clipBehavior: .antiAlias,
-        child: ListTile(
-          dense: true,
-          leading: IconTheme(
-            data: IconThemeData(size: 20, color: context.onSurfaceVariant),
-            child: leading,
+      child: Opacity(
+        opacity: disabled ? 0.5 : 1.0,
+        child: Material(
+          color: context.surfaceContainerLow,
+          borderRadius: getRadius(),
+          clipBehavior: .antiAlias,
+          child: ListTile(
+            dense: true,
+            leading: IconTheme(
+              data: IconThemeData(
+                size: 20,
+                color: disabled
+                    ? context.onSurfaceVariant.withValues(alpha: 0.38)
+                    : context.onSurfaceVariant,
+              ),
+              child: leading,
+            ),
+            title: Text(
+              title,
+              style: context.bodyLarge?.copyWith(
+                color: disabled ? context.onSurface.withValues(alpha: 0.38) : context.onSurface,
+              ),
+            ),
+            subtitle: subtitle != null
+                ? Text(
+                    subtitle!,
+                    style: context.bodyMedium?.copyWith(
+                      color: disabled
+                          ? context.onSurfaceVariant.withValues(alpha: 0.38)
+                          : context.onSurfaceVariant,
+                    ),
+                  )
+                : null,
+            trailing: trailing,
+            onTap: disabled ? null : onTap,
           ),
-          title: Text(title, style: context.bodyLarge),
-          subtitle: subtitle != null
-              ? Text(
-                  subtitle!,
-                  style: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
-                )
-              : null,
-          trailing: trailing,
-          onTap: onTap,
         ),
       ),
     );

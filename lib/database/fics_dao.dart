@@ -205,13 +205,13 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
 
   Future<void> updateFic(FicsCompanion fic) {
     return (update(fics)..where((fics) => fics.id.equals(fic.id.value)))
-        .writeReturning(fic)
+        .writeReturning(fic.copyWith(modifiedAt: Value(DateTime.now())))
         .then((updated) => updated.first);
   }
 
   Future<Fic> updateRating(String id, int? rating) async {
     return (update(fics)..where((fics) => fics.id.equals(id)))
-        .writeReturning(FicsCompanion(rating: Value(rating)))
+        .writeReturning(FicsCompanion(rating: Value(rating), modifiedAt: Value(DateTime.now())))
         .then((updated) => updated.first);
   }
 
@@ -227,6 +227,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
             readStatus: Value(status),
             finishedAt: Value(finishedAt),
             readChapter: Value(readChapter),
+            modifiedAt: Value(DateTime.now()),
           ),
         )
         .then((updated) => updated.first);
@@ -234,19 +235,25 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
 
   Future<Fic> updateReadChapter(String id, int readChapter) async {
     return (update(fics)..where((fics) => fics.id.equals(id)))
-        .writeReturning(FicsCompanion(readChapter: Value(readChapter)))
+        .writeReturning(
+          FicsCompanion(readChapter: Value(readChapter), modifiedAt: Value(DateTime.now())),
+        )
         .then((updated) => updated.first);
   }
 
   Future<Fic> updateFinishedAt(String id, DateTime? finishedAt) async {
     return (update(fics)..where((fics) => fics.id.equals(id)))
-        .writeReturning(FicsCompanion(finishedAt: Value(finishedAt)))
+        .writeReturning(
+          FicsCompanion(finishedAt: Value(finishedAt), modifiedAt: Value(DateTime.now())),
+        )
         .then((updated) => updated.first);
   }
 
   Future<Fic> deleteFic(String id) async {
     return (update(fics)..where((fics) => fics.id.equals(id)))
-        .writeReturning(const FicsCompanion(isDeleted: Value(true)))
+        .writeReturning(
+          FicsCompanion(isDeleted: const Value(true), modifiedAt: Value(DateTime.now())),
+        )
         .then((updated) => updated.first);
   }
 
@@ -262,13 +269,15 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
 
   Future<Fic> restoreFic(String id) async {
     return (update(fics)..where((fics) => fics.id.equals(id)))
-        .writeReturning(const FicsCompanion(isDeleted: Value(false)))
+        .writeReturning(
+          FicsCompanion(isDeleted: const Value(false), modifiedAt: Value(DateTime.now())),
+        )
         .then((updated) => updated.first);
   }
 
   Future<List<Fic>> restoreAllDeleted() {
     return (update(fics)..where((fics) => fics.isDeleted.equals(true))).writeReturning(
-      const FicsCompanion(isDeleted: Value(false)),
+      FicsCompanion(isDeleted: const Value(false), modifiedAt: Value(DateTime.now())),
     );
   }
 
@@ -291,7 +300,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
             "is_deleted": switch (map['is_deleted']) {
               0 => false,
               1 => true,
-              _ => map['is_deleted'],
+              _ => false,
             },
           }),
         ),

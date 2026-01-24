@@ -4,6 +4,7 @@ import 'package:ficshelf/components/forms/password_form_field.dart';
 import 'package:ficshelf/hooks/auth_action_hook.dart';
 import 'package:ficshelf/hooks/biometric_setting_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/utils/error_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -20,17 +21,26 @@ class LoginScreen extends HookWidget {
     final formKey = useMemoized(() => GlobalKey<FormState>());
     final auth = useAuth();
     final biometricSetting = useBiometricSetting();
+    final syncService = useSyncService();
 
     final authAction = useAuthAction(
       () => auth.signInWithPassword(
         email: emailController.text.trim(),
         password: passwordController.text,
       ),
-      onSuccess: () {
+      onSuccess: () async {
         if (!context.mounted) return;
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('Login successful!')));
+
+        try {
+          await syncService.sync();
+        } catch (e, stackTrace) {
+          errorReporter.log(e, stackTrace);
+        }
+
+        if (!context.mounted) return;
         context.replace('/');
       },
     );
