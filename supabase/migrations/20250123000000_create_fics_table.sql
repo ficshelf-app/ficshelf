@@ -5,7 +5,7 @@ create table public.fics (
   title text not null,
   author text not null,
   words integer not null,
-  source text unique,
+  source text,
   description text,
   chapters integer,
   status text not null,

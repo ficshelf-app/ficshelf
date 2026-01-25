@@ -84,6 +84,7 @@ class SettingsScreen extends HookWidget {
         FilePickerResult? result = await FilePicker.platform.pickFiles(
           type: .custom,
           allowedExtensions: ['json'],
+          withData: true,
         );
 
         if (result != null && result.files.single.bytes != null) {
@@ -99,6 +100,7 @@ class SettingsScreen extends HookWidget {
           ).cast<Map<String, dynamic>>();
 
           await db.importFics(jsonList);
+          await syncService.sync();
 
           if (context.mounted) {
             ScaffoldMessenger.of(
