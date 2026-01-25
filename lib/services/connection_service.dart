@@ -28,7 +28,11 @@ class ConnectionService {
         ).onStatusChange.listen((InternetStatus status) {
           connected.value = status == .connected;
 
-          if (connected.value && _userService.currentUser.value?.isOnline == true) {
+          if (_userService.currentUser.value?.isOnline != true) return;
+
+          debugPrint('ConnectionService: ${connected.value}');
+
+          if (connected.value) {
             _autoSyncService.start();
           } else {
             _autoSyncService.stop();

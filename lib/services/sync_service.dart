@@ -1,4 +1,5 @@
 import 'package:ficshelf/hooks/state_hooks.dart';
+import 'package:ficshelf/utils/error_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ficshelf/database/fics_dao.dart';
@@ -39,6 +40,7 @@ class SyncService {
   }
 
   Future<int> sync() async {
+    debugPrint('SyncService: sync');
     isSyncing.value = true;
 
     try {
@@ -93,10 +95,13 @@ class SyncService {
 
       await _setLastSyncAt(now);
       lastSyncAt.value = now;
+      isSyncing.value = false;
 
       return syncedCount;
-    } finally {
+    } catch (e, stackTrace) {
+      errorReporter.log(e, stackTrace);
       isSyncing.value = false;
+      return 0;
     }
   }
 

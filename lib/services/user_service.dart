@@ -1,5 +1,4 @@
 import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -22,7 +21,6 @@ class UserService {
 
   static final _db = useDb();
   static final _syncService = useSyncService();
-  static final _autoSyncService = AutoSyncService();
 
   Future<void> initialize() async {
     _prefs = await SharedPreferences.getInstance();
@@ -67,7 +65,6 @@ class UserService {
     final AppUser user = .fromSupabaseUser(supabaseUser);
     await _persistUser(user);
     currentUser.value = user;
-    await _autoSyncService.start();
   }
 
   Future<void> loginAsOfflineUser() async {
@@ -82,7 +79,6 @@ class UserService {
     }
 
     await _clearPersistedUser();
-    _autoSyncService.stop();
     await _db.deleteAllFics();
     await _syncService.clearSyncState();
     currentUser.value = null;

@@ -2,7 +2,6 @@ import 'dart:io' show Platform;
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/router.dart';
 import 'package:ficshelf/screens/auth/biometric_gate.dart';
-import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/themes.dart';
 import 'package:ficshelf/hooks/state_hooks.dart';
 import 'package:ficshelf/services/connection_service.dart';
@@ -26,9 +25,6 @@ void main() async {
   await initializeSettingsPrefs();
   await UserService().initialize();
   await ConnectionService().initialize();
-  if (UserService().currentUser.value?.isOnline == true) {
-    await AutoSyncService().start();
-  }
   runApp(const FicShelfApp());
 }
 

@@ -20,21 +20,25 @@ class AutoSyncService {
   StreamSubscription<Set<TableUpdate>>? _updateListener;
 
   Future<void> start() async {
+    debugPrint('AutoSyncService: start');
+
     if (isRunning.value) return;
     isRunning.value = true;
 
-    await _performSyncAndTriggerRefresh();
+    await _performSync();
 
     _updateListener = db.tableUpdates(.onTable(db.fics)).listen((event) {
-      _performSyncAndTriggerRefresh();
+      _performSync();
     });
 
     _syncTimer = Timer.periodic(const Duration(minutes: 3), (_) {
-      _performSyncAndTriggerRefresh();
+      _performSync();
     });
   }
 
   void stop() {
+    debugPrint('AutoSyncService: stop');
+    
     _updateListener?.cancel();
     _syncTimer?.cancel();
     _updateListener = null;
@@ -42,8 +46,10 @@ class AutoSyncService {
     isRunning.value = false;
   }
 
-  Future<void> _performSyncAndTriggerRefresh() async {
+  Future<void> _performSync() async {
     final user = _userService.currentUser.value;
+    debugPrint('AutoSyncService: ${user?.isOnline}');
+
     if (user?.isOnline != true) {
       return;
     }
