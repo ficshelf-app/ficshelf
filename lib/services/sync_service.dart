@@ -87,15 +87,34 @@ class SyncService {
             mode: .insertOrReplace,
           );
         });
+        
+        triggerRefresh();
       }
 
       await _setLastSyncAt(now);
       lastSyncAt.value = now;
-      refreshTrigger.value++;
 
       return syncedCount;
     } finally {
       isSyncing.value = false;
     }
+  }
+
+  Future<void> permanentlyDeleteFic(String ficId) async {
+    await _ficsDao.deleteFic(ficId);
+    await _supabase.from('fics').delete().eq('id', ficId);
+    triggerRefresh();
+  }
+
+  Future<void> permanentlyDeleteAllDeleted() async {
+    await _ficsDao.permanentlyDeleteAllDeleted();
+    await _supabase.from('fics').delete().eq('is_deleted', true);
+    triggerRefresh();
+  }
+
+  Future<void> clearSyncState() async {
+    await _setLastSyncAt(.fromMillisecondsSinceEpoch(0));
+    lastSyncAt.value = null;
+    triggerRefresh();
   }
 }

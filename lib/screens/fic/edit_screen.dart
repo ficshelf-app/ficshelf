@@ -190,8 +190,6 @@ class FicEditScreen extends HookWidget {
       return null;
     }, [url, ficToEdit]);
 
-    var refreshTrigger = useRefreshTrigger();
-
     return Scaffold(
       appBar: AppBar(
         title: Text(ficIdToEdit != null ? "Edit Fic" : "Add Fic"),
@@ -410,7 +408,7 @@ class FicEditScreen extends HookWidget {
                   onPressed: isLoading.value
                       ? null
                       : () => saveFic(() {
-                          refreshTrigger.value++;
+                          triggerRefresh();
                           GoRouter.of(context).pop();
                         }),
                   icon: const Icon(Icons.save),

@@ -12,6 +12,7 @@ import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:ficshelf/hooks/query_param_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/hooks/state_hooks.dart';
+import 'package:ficshelf/hooks/user_hook.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/fic_list_filters.dart';
 import 'package:ficshelf/utils/search_query_parser.dart';

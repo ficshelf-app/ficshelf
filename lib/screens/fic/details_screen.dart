@@ -79,7 +79,7 @@ class FicDetailsScreen extends HookWidget {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () async => refreshTrigger.value++,
+        onRefresh: () async => triggerRefresh(),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
@@ -135,7 +135,7 @@ class FicDetailsScreen extends HookWidget {
                         ? const CustomShimmer(height: 100, width: .infinity)
                         : ReadProgressControl(
                             fic: ficSnapshot.data!,
-                            onUpdate: () => refreshTrigger.value++,
+                            onUpdate: () => triggerRefresh(),
                           ),
                   ),
                 ),
@@ -238,7 +238,7 @@ class FicDetailsScreen extends HookWidget {
                             onChanged: (v) async {
                               try {
                                 await db.updateRating(ficId, v == 0 ? null : v);
-                                refreshTrigger.value++;
+                                triggerRefresh();
                               } catch (e, stackTrace) {
                                 if (context.mounted) {
                                   errorReporter.handle(
@@ -457,7 +457,7 @@ class FicDetailsScreen extends HookWidget {
                                       content: SizedBox(
                                         width: 400,
                                         child: Text(
-                                          'Are you sure you want to delete "${ficSnapshot.data!.title}"?\n\nThis action cannot be undone.',
+                                          'Are you sure you want to delete "${ficSnapshot.data!.title}"?\n\nYou can restore it later from Settings > Manage Deleted Fics.',
                                         ),
                                       ),
                                       actions: <Widget>[
@@ -486,7 +486,7 @@ class FicDetailsScreen extends HookWidget {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(content: Text('Fic deleted successfully!')),
                                 );
-                                refreshTrigger.value++;
+                                triggerRefresh();
                                 GoRouter.of(context).pop();
                               } catch (e, stackTrace) {
                                 if (context.mounted) {

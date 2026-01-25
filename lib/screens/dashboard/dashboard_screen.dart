@@ -35,7 +35,7 @@ class DashboardScreen extends HookWidget {
     final db = useDb();
 
     Future<void> refreshData() async {
-      refreshTrigger.value++;
+      triggerRefresh();
     }
 
     final previousPeriod = useMemoized(() {
@@ -124,9 +124,9 @@ class DashboardScreen extends HookWidget {
           clearDates: (result['preset'] ?? DateFilterPreset.all) == DateFilterPreset.all,
         );
 
-        refreshTrigger.value++;
+        triggerRefresh();
       }
-    }, [filters.value, refreshTrigger]);
+    }, [filters.value]);
 
     final ficsReadingFuture = useFuture(
       useMemoized(() => db.getCurrentlyReading(5), [refreshTrigger.value]),

@@ -5,6 +5,7 @@ import 'package:ficshelf/screens/auth/biometric_gate.dart';
 import 'package:ficshelf/themes.dart';
 import 'package:ficshelf/hooks/state_hooks.dart';
 import 'package:ficshelf/services/connection_service.dart';
+import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -22,7 +23,8 @@ void main() async {
   );
   await SystemTheme.accentColor.load();
   await initializeSettingsPrefs();
-  ConnectionService().initialize();
+  await UserService().initialize();
+  await ConnectionService().initialize();
   runApp(const FicShelfApp());
 }
 

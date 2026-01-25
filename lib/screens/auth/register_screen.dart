@@ -3,6 +3,7 @@ import 'package:ficshelf/components/auth/branding_header.dart';
 import 'package:ficshelf/components/forms/password_form_field.dart';
 import 'package:ficshelf/hooks/auth_action_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -26,7 +27,8 @@ class RegisterScreen extends HookWidget {
     final formKey = useMemoized(() => GlobalKey<FormState>());
 
     final auth = useAuth();
-    final syncService = useSyncService();
+    final userService = UserService();
+    final isLoading = useState(false);
 
     final authAction = useAuthAction(
       () => auth.signUp(
@@ -41,7 +43,7 @@ class RegisterScreen extends HookWidget {
         ).showSnackBar(const SnackBar(content: Text('Registration successful!')));
 
         try {
-          await syncService.sync();
+          await userService.loginWithSupabaseUser();
         } catch (e, stackTrace) {
           errorReporter.log(e, stackTrace);
         }
@@ -50,6 +52,20 @@ class RegisterScreen extends HookWidget {
         context.replace('/');
       },
     );
+
+    Future<void> loginAsOffline() async {
+      isLoading.value = true;
+      try {
+        await userService.loginAsOfflineUser();
+        if (!context.mounted) return;
+        context.replace('/');
+      } catch (e, stackTrace) {
+        if (!context.mounted) return;
+        errorReporter.handle(e, stackTrace);
+      } finally {
+        isLoading.value = false;
+      }
+    }
 
     void submit() {
       if (formKey.currentState!.validate()) {
@@ -159,10 +175,10 @@ class RegisterScreen extends HookWidget {
 
                 ValueListenableBuilder(
                   valueListenable: authAction.isLoading,
-                  builder: (context, isLoading, child) => FilledButton(
+                  builder: (context, authIsLoading, child) => FilledButton(
                     style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
-                    onPressed: isLoading ? null : submit,
-                    child: isLoading
+                    onPressed: (authIsLoading || isLoading.value) ? null : submit,
+                    child: authIsLoading
                         ? const SizedBox(
                             height: 20,
                             width: 20,
@@ -170,6 +186,13 @@ class RegisterScreen extends HookWidget {
                           )
                         : const Text('Sign Up', style: TextStyle(fontSize: 16)),
                   ),
+                ),
+                const SizedBox(height: 16),
+
+                TextButton.icon(
+                  icon: const Icon(Icons.wifi_off),
+                  label: const Text('Use Offline Account', style: TextStyle(fontSize: 16)),
+                  onPressed: isLoading.value ? null : loginAsOffline,
                 ),
 
                 const SizedBox(height: 24),

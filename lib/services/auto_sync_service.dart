@@ -4,8 +4,8 @@ import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/hooks/connection_hook.dart';
 import 'package:ficshelf/hooks/state_hooks.dart';
 import 'package:ficshelf/services/sync_service.dart';
+import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_service.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AutoSyncService {
   static final AutoSyncService _instance = ._internal();
@@ -14,6 +14,7 @@ class AutoSyncService {
 
   static final db = useDb();
   static final SyncService _syncService = useSyncService();
+  static final _userService = UserService();
 
   Timer? _syncTimer;
   bool _isRunning = false;
@@ -24,6 +25,7 @@ class AutoSyncService {
       if (!connected.value) {
         connected.removeListener(_startConnectionListener);
         stop();
+        connected.addListener(_stopConnectionListener);
       }
     });
   }
@@ -37,13 +39,13 @@ class AutoSyncService {
     });
   }
 
-  void start() async {
+  Future<void> start() async {
     if (_isRunning || !connected.value) return;
     _isRunning = true;
 
-    _performSyncAndTriggerRefresh();
+    await _performSyncAndTriggerRefresh();
 
-    _updateListener = db.tableUpdates().listen((event) {
+    _updateListener = db.tableUpdates(.onTable(db.fics)).listen((event) {
       _performSyncAndTriggerRefresh();
     });
 
@@ -59,21 +61,17 @@ class AutoSyncService {
     _syncTimer?.cancel();
     _updateListener = null;
     _syncTimer = null;
-
-    connected.addListener(_stopConnectionListener);
-
     _isRunning = false;
   }
 
   Future<void> _performSyncAndTriggerRefresh() async {
-    final auth = Supabase.instance.client.auth;
-    if (auth.currentUser == null) {
+    final user = _userService.currentUser.value;
+    if (user?.isOnline != true) {
       return;
     }
 
     try {
       await _syncService.sync();
-      refreshTrigger.value++;
     } catch (e, stackTrace) {
       errorReporter.log(e, stackTrace);
     }

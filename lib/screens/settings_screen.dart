@@ -10,6 +10,7 @@ import 'package:ficshelf/hooks/biometric_setting_hook.dart';
 import 'package:ficshelf/hooks/connection_hook.dart';
 import 'package:ficshelf/hooks/state_hooks.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/hooks/user_hook.dart';
 import 'package:ficshelf/utils/error_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
@@ -29,7 +30,6 @@ class SettingsScreen extends HookWidget {
     final db = useDb();
     final auth = useAuth();
     final user = useCurrentUser();
-    final refreshTrigger = useRefreshTrigger();
     final biometricSetting = useBiometricSetting();
     final syncService = useSyncService();
     final connected = useConnected();
@@ -281,7 +281,7 @@ class SettingsScreen extends HookWidget {
                               icon: const Icon(Icons.restore),
                               onPressed: () async {
                                 await db.restoreFic(fic.id);
-                                refreshTrigger.value++;
+                                triggerRefresh();
                                 Navigator.pop(context);
                                 showDeletedFics();
                               },
@@ -289,10 +289,40 @@ class SettingsScreen extends HookWidget {
                             IconButton(
                               icon: const Icon(Icons.delete_forever),
                               onPressed: () async {
-                                await db.permanentlyDeleteFic(fic.id);
-                                refreshTrigger.value++;
-                                Navigator.pop(context);
-                                showDeletedFics();
+                                final confirmed = await showDialog<bool>(
+                                  context: context,
+                                  builder: (context) => AlertDialog(
+                                    title: const Text('Permanently Delete Fic?'),
+                                    content: Text(
+                                      'This will permanently delete "${fic.title}" by ${fic.author}. This action cannot be undone.',
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(context),
+                                        child: const Text('Cancel'),
+                                      ),
+                                      FilledButton(
+                                        onPressed: () => Navigator.pop(context, true),
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: context.error,
+                                          foregroundColor: context.onError,
+                                        ),
+                                        child: const Text('Delete'),
+                                      ),
+                                    ],
+                                  ),
+                                );
+
+                                if (confirmed == true) {
+                                  if (user?.isOnline == true) {
+                                    await syncService.permanentlyDeleteFic(fic.id);
+                                  } else {
+                                    await db.permanentlyDeleteFic(fic.id);
+                                  }
+                                  triggerRefresh();
+                                  Navigator.pop(context);
+                                  showDeletedFics();
+                                }
                               },
                             ),
                           ],
@@ -313,7 +343,7 @@ class SettingsScreen extends HookWidget {
                     label: const Text('Restore All'),
                     onPressed: () async {
                       await db.restoreAllDeleted();
-                      refreshTrigger.value++;
+                      triggerRefresh();
                       if (context.mounted) {
                         Navigator.pop(context);
                         ScaffoldMessenger.of(
@@ -350,8 +380,12 @@ class SettingsScreen extends HookWidget {
                       );
 
                       if (confirmed == true && context.mounted) {
-                        await db.permanentlyDeleteAllDeleted();
-                        refreshTrigger.value++;
+                        if (user?.isOnline == true) {
+                          await syncService.permanentlyDeleteAllDeleted();
+                        } else {
+                          await db.permanentlyDeleteAllDeleted();
+                        }
+                        triggerRefresh();
                         if (context.mounted) {
                           Navigator.pop(context);
                           ScaffoldMessenger.of(
@@ -414,7 +448,7 @@ class SettingsScreen extends HookWidget {
                     subtitle: 'Import data from a JSON file',
                     onTap: () async {
                       if (await importData()) {
-                        refreshTrigger.value++;
+                        triggerRefresh();
                       }
                     },
                   ),
@@ -439,97 +473,93 @@ class SettingsScreen extends HookWidget {
               ),
             ),
 
-            DashboardSection(
-              header: const DashboardSectionHeader(
-                title: "Account",
-                subtitle: "Profile details and data management",
-              ),
-              child: Column(
-                children: [
-                  SettingsTile(
-                    first: true,
-                    leading: const Icon(Icons.email),
-                    title: 'Email',
-                    subtitle: user?.email ?? 'N/A',
-                  ),
-                  const SizedBox(height: 2),
-                  SettingsTile(
-                    leading: const Icon(Icons.calendar_today),
-                    title: 'Registered On',
-                    subtitle: user?.createdAt != null
-                        ? DateFormat.yMMMd().format(.parse(user!.createdAt))
-                        : 'N/A',
-                  ),
-                  const SizedBox(height: 2),
-                  SettingsTile(
-                    leading: const Icon(Icons.numbers),
-                    title: 'Total Fic Count',
-                    subtitle: ficCount.hasData ? ficCount.data.toString() : "...",
-                  ),
-                  const SizedBox(height: 2),
-                  SettingsTile(
-                    leading: const Icon(Icons.cloud_sync),
-                    title: 'Sync with Cloud',
-                    subtitle: syncService.lastSyncAt.value != null
-                        ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(syncService.lastSyncAt.value!)}'
-                        : 'Never synced',
-                    trailing: syncService.isSyncing.value
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : null,
-                    disabled: !connected.value,
-                    onTap: () async {
-                      if (syncService.isSyncing.value) return;
+            if (user?.isOnline == true)
+              DashboardSection(
+                header: const DashboardSectionHeader(
+                  title: "Account",
+                  subtitle: "Profile details and data management",
+                ),
+                child: Column(
+                  children: [
+                    SettingsTile(
+                      first: true,
+                      leading: const Icon(Icons.email),
+                      title: 'Email',
+                      subtitle: user?.email ?? 'N/A',
+                    ),
+                    const SizedBox(height: 2),
+                    SettingsTile(
+                      leading: const Icon(Icons.calendar_today),
+                      title: 'Registered On',
+                      subtitle: user?.createdAt != null
+                          ? DateFormat.yMMMd().format(user!.createdAt)
+                          : 'N/A',
+                    ),
+                    const SizedBox(height: 2),
+                    SettingsTile(
+                      leading: const Icon(Icons.numbers),
+                      title: 'Total Fic Count',
+                      subtitle: ficCount.hasData ? ficCount.data.toString() : "...",
+                    ),
+                    const SizedBox(height: 2),
+                    SettingsTile(
+                      leading: const Icon(Icons.cloud_sync),
+                      title: 'Sync with Cloud',
+                      subtitle: syncService.lastSyncAt.value != null
+                          ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(syncService.lastSyncAt.value!)}'
+                          : 'Never synced',
+                      trailing: syncService.isSyncing.value
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : null,
+                      disabled: !connected.value,
+                      onTap: () async {
+                        if (syncService.isSyncing.value) return;
 
-                      try {
-                        final result = await syncService.sync();
+                        try {
+                          final result = await syncService.sync();
 
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: result > 0
-                                  ? Text('Successfully synced $result items')
-                                  : const Text('Nothing to sync'),
-                            ),
-                          );
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: result > 0
+                                    ? Text('Successfully synced $result items')
+                                    : const Text('Nothing to sync'),
+                              ),
+                            );
+                          }
+                        } catch (e, stackTrace) {
+                          if (context.mounted) {
+                            errorReporter.handle(e, stackTrace);
+                          }
                         }
-                      } catch (e) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Sync error: $e'),
-                              backgroundColor: context.error,
-                            ),
-                          );
-                        }
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 2),
-                  SettingsTile(
-                    leading: const Icon(Icons.lock_outline),
-                    title: 'Change Password',
-                    disabled: !connected.value,
-                    onTap: () async {
-                      updatePassword();
-                    },
-                  ),
-                  const SizedBox(height: 2),
-                  SettingsTile(
-                    last: true,
-                    leading: Icon(Icons.delete_forever, color: context.error),
-                    title: 'Delete Account',
-                    disabled: !connected.value,
-                    onTap: () async {
-                      deleteAccount();
-                    },
-                  ),
-                ],
+                      },
+                    ),
+                    const SizedBox(height: 2),
+                    SettingsTile(
+                      leading: const Icon(Icons.lock_outline),
+                      title: 'Change Password',
+                      disabled: !connected.value,
+                      onTap: () async {
+                        updatePassword();
+                      },
+                    ),
+                    const SizedBox(height: 2),
+                    SettingsTile(
+                      last: true,
+                      leading: Icon(Icons.delete_forever, color: context.error),
+                      title: 'Delete Account',
+                      disabled: !connected.value,
+                      onTap: () async {
+                        deleteAccount();
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ),
 
             ElevatedButton(
               onPressed: () async {
