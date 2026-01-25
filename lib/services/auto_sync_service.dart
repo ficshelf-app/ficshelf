@@ -5,6 +5,7 @@ import 'package:ficshelf/hooks/connection_hook.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_service.dart';
+import 'package:flutter/foundation.dart';
 
 class AutoSyncService {
   static final AutoSyncService _instance = ._internal();
@@ -16,31 +17,20 @@ class AutoSyncService {
   static final _userService = UserService();
 
   Timer? _syncTimer;
-  bool _isRunning = false;
+  ValueNotifier<bool> isRunning = ValueNotifier(false);
   StreamSubscription<Set<TableUpdate>>? _updateListener;
 
-  void _startConnectionListener() {
-    connected.addListener(() {
-      if (!connected.value) {
-        connected.removeListener(_startConnectionListener);
-        stop();
-        connected.addListener(_stopConnectionListener);
-      }
-    });
-  }
-
-  void _stopConnectionListener() {
-    connected.addListener(() {
-      if (connected.value) {
-        connected.removeListener(_stopConnectionListener);
-        start();
-      }
-    });
+  void _connectionListener() {
+    if (!connected.value) {
+      stop();
+    } else {
+      start();
+    }
   }
 
   Future<void> start() async {
-    if (_isRunning || !connected.value) return;
-    _isRunning = true;
+    if (isRunning.value || !connected.value) return;
+    isRunning.value = true;
 
     await _performSyncAndTriggerRefresh();
 
@@ -52,7 +42,7 @@ class AutoSyncService {
       _performSyncAndTriggerRefresh();
     });
 
-    connected.addListener(_startConnectionListener);
+    connected.addListener(_connectionListener);
   }
 
   void stop() {
@@ -60,7 +50,7 @@ class AutoSyncService {
     _syncTimer?.cancel();
     _updateListener = null;
     _syncTimer = null;
-    _isRunning = false;
+    isRunning.value = false;
   }
 
   Future<void> _performSyncAndTriggerRefresh() async {
@@ -76,12 +66,8 @@ class AutoSyncService {
     }
   }
 
-  void restart() {
-    stop();
-    start();
-  }
-
   void dispose() {
+    connected.removeListener(_connectionListener);
     stop();
   }
 }

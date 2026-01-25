@@ -11,6 +11,7 @@ import 'package:ficshelf/hooks/connection_hook.dart';
 import 'package:ficshelf/hooks/state_hooks.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/hooks/user_hook.dart';
+import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/utils/error_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
@@ -347,7 +348,9 @@ class SettingsScreen extends HookWidget {
                     const SizedBox(height: 2),
                     SettingsTile(
                       leading: const Icon(Icons.cloud_sync),
-                      title: 'Sync with Cloud',
+                      title: AutoSyncService().isRunning.value
+                          ? 'Sync Manually'
+                          : 'Sync with Cloud',
                       subtitle: syncService.lastSyncAt.value != null
                           ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(syncService.lastSyncAt.value!)}'
                           : 'Never synced',
