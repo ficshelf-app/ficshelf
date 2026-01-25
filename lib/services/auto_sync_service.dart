@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:ficshelf/hooks/connection_hook.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_service.dart';
@@ -20,16 +19,8 @@ class AutoSyncService {
   ValueNotifier<bool> isRunning = ValueNotifier(false);
   StreamSubscription<Set<TableUpdate>>? _updateListener;
 
-  void _connectionListener() {
-    if (!connected.value) {
-      stop();
-    } else {
-      start();
-    }
-  }
-
   Future<void> start() async {
-    if (isRunning.value || !connected.value) return;
+    if (isRunning.value) return;
     isRunning.value = true;
 
     await _performSyncAndTriggerRefresh();
@@ -41,8 +32,6 @@ class AutoSyncService {
     _syncTimer = Timer.periodic(const Duration(minutes: 3), (_) {
       _performSyncAndTriggerRefresh();
     });
-
-    connected.addListener(_connectionListener);
   }
 
   void stop() {
@@ -67,7 +56,6 @@ class AutoSyncService {
   }
 
   void dispose() {
-    connected.removeListener(_connectionListener);
     stop();
   }
 }
