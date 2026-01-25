@@ -2,7 +2,6 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import 'package:ficshelf/models/enums.dart';
 
-
 class Fics extends Table {
   TextColumn get id => text().clientDefault(() => const Uuid().v4())();
   TextColumn get title => text()();

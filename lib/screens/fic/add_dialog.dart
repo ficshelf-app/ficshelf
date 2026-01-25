@@ -49,7 +49,10 @@ class FicAddDialog extends HookWidget {
                 decoration: InputDecoration(
                   labelText: 'URL',
                   helperText: 'Enter fanfiction URL',
-                  suffixIcon: IconButton(icon: const Icon(Icons.paste_outlined), onPressed: onPaste),
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.paste_outlined),
+                    onPressed: onPaste,
+                  ),
                 ),
                 keyboardType: .url,
                 autofocus: true,

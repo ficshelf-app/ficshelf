@@ -217,9 +217,7 @@ class FicListScreen extends HookWidget {
         final wasFocused = searchController.selection.isValid;
         searchController.text = filters.value.searchQuery;
         if (wasFocused && cursorPosition <= searchController.text.length) {
-          searchController.selection = .fromPosition(
-            TextPosition(offset: cursorPosition),
-          );
+          searchController.selection = .fromPosition(TextPosition(offset: cursorPosition));
         }
       }
       return null;

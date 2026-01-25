@@ -234,7 +234,10 @@ void main() {
 
       expect(updated.readStatus, ReadStatus.finished);
       expect(updated.finishedAt, isNotNull);
-      expect(updated.finishedAt!.isAtSameMomentAs(finishedAt.copyWith(millisecond: 0, microsecond: 0)), true);
+      expect(
+        updated.finishedAt!.isAtSameMomentAs(finishedAt.copyWith(millisecond: 0, microsecond: 0)),
+        true,
+      );
     });
 
     test('updateReadStatus - updates read chapter', () async {
@@ -375,7 +378,7 @@ void main() {
     test('getDeleted - returns deleted fics', () async {
       final readingFics = await database.ficsDao.getCurrentlyReading(2);
       await database.ficsDao.deleteFic(readingFics.first.id);
-      final deleted = await database.ficsDao.getDeleted(10);
+      final deleted = await database.ficsDao.getDeleted();
 
       expect(deleted.length, 1);
       expect(deleted.first.isDeleted, true);

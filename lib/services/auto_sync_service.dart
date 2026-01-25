@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/hooks/connection_hook.dart';
-import 'package:ficshelf/hooks/state_hooks.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_service.dart';

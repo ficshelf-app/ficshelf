@@ -55,9 +55,7 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
-  static const VerificationMeta _descriptionMeta = const VerificationMeta(
-    'description',
-  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta('description');
   @override
   late final GeneratedColumn<String> description = GeneratedColumn<String>(
     'description',
@@ -66,9 +64,7 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _chaptersMeta = const VerificationMeta(
-    'chapters',
-  );
+  static const VerificationMeta _chaptersMeta = const VerificationMeta('chapters');
   @override
   late final GeneratedColumn<int> chapters = GeneratedColumn<int>(
     'chapters',
@@ -78,14 +74,13 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
     requiredDuringInsert: false,
   );
   @override
-  late final GeneratedColumnWithTypeConverter<FicStatus, String> status =
-      GeneratedColumn<String>(
-        'status',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      ).withConverter<FicStatus>($FicsTable.$converterstatus);
+  late final GeneratedColumnWithTypeConverter<FicStatus, String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<FicStatus>($FicsTable.$converterstatus);
   @override
   late final GeneratedColumnWithTypeConverter<ReadStatus, String> readStatus =
       GeneratedColumn<String>(
@@ -95,9 +90,7 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<ReadStatus>($FicsTable.$converterreadStatus);
-  static const VerificationMeta _readChapterMeta = const VerificationMeta(
-    'readChapter',
-  );
+  static const VerificationMeta _readChapterMeta = const VerificationMeta('readChapter');
   @override
   late final GeneratedColumn<int> readChapter = GeneratedColumn<int>(
     'read_chapter',
@@ -134,9 +127,7 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
     requiredDuringInsert: false,
     defaultValue: const Constant('[]'),
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -145,9 +136,7 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -156,9 +145,7 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _addedAtMeta = const VerificationMeta(
-    'addedAt',
-  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta('addedAt');
   @override
   late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
     'added_at',
@@ -168,9 +155,7 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now(),
   );
-  static const VerificationMeta _finishedAtMeta = const VerificationMeta(
-    'finishedAt',
-  );
+  static const VerificationMeta _finishedAtMeta = const VerificationMeta('finishedAt');
   @override
   late final GeneratedColumn<DateTime> finishedAt = GeneratedColumn<DateTime>(
     'finished_at',
@@ -179,9 +164,7 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _modifiedAtMeta = const VerificationMeta(
-    'modifiedAt',
-  );
+  static const VerificationMeta _modifiedAtMeta = const VerificationMeta('modifiedAt');
   @override
   late final GeneratedColumn<DateTime> modifiedAt = GeneratedColumn<DateTime>(
     'modified_at',
@@ -191,9 +174,7 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
     requiredDuringInsert: false,
     clientDefault: () => DateTime.now(),
   );
-  static const VerificationMeta _isDeletedMeta = const VerificationMeta(
-    'isDeleted',
-  );
+  static const VerificationMeta _isDeletedMeta = const VerificationMeta('isDeleted');
   @override
   late final GeneratedColumn<bool> isDeleted = GeneratedColumn<bool>(
     'is_deleted',
@@ -201,9 +182,7 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_deleted" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_deleted" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   @override
@@ -234,52 +213,34 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
   String get actualTableName => $name;
   static const String $name = 'fics';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Fic> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Fic> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('title')) {
-      context.handle(
-        _titleMeta,
-        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
-      );
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
     if (data.containsKey('author')) {
-      context.handle(
-        _authorMeta,
-        author.isAcceptableOrUnknown(data['author']!, _authorMeta),
-      );
+      context.handle(_authorMeta, author.isAcceptableOrUnknown(data['author']!, _authorMeta));
     } else if (isInserting) {
       context.missing(_authorMeta);
     }
     if (data.containsKey('words')) {
-      context.handle(
-        _wordsMeta,
-        words.isAcceptableOrUnknown(data['words']!, _wordsMeta),
-      );
+      context.handle(_wordsMeta, words.isAcceptableOrUnknown(data['words']!, _wordsMeta));
     } else if (isInserting) {
       context.missing(_wordsMeta);
     }
     if (data.containsKey('source')) {
-      context.handle(
-        _sourceMeta,
-        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
-      );
+      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
     }
     if (data.containsKey('description')) {
       context.handle(
         _descriptionMeta,
-        description.isAcceptableOrUnknown(
-          data['description']!,
-          _descriptionMeta,
-        ),
+        description.isAcceptableOrUnknown(data['description']!, _descriptionMeta),
       );
     }
     if (data.containsKey('chapters')) {
@@ -291,29 +252,17 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
     if (data.containsKey('read_chapter')) {
       context.handle(
         _readChapterMeta,
-        readChapter.isAcceptableOrUnknown(
-          data['read_chapter']!,
-          _readChapterMeta,
-        ),
+        readChapter.isAcceptableOrUnknown(data['read_chapter']!, _readChapterMeta),
       );
     }
     if (data.containsKey('rating')) {
-      context.handle(
-        _ratingMeta,
-        rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta),
-      );
+      context.handle(_ratingMeta, rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta));
     }
     if (data.containsKey('review')) {
-      context.handle(
-        _reviewMeta,
-        review.isAcceptableOrUnknown(data['review']!, _reviewMeta),
-      );
+      context.handle(_reviewMeta, review.isAcceptableOrUnknown(data['review']!, _reviewMeta));
     }
     if (data.containsKey('tags')) {
-      context.handle(
-        _tagsMeta,
-        tags.isAcceptableOrUnknown(data['tags']!, _tagsMeta),
-      );
+      context.handle(_tagsMeta, tags.isAcceptableOrUnknown(data['tags']!, _tagsMeta));
     }
     if (data.containsKey('created_at')) {
       context.handle(
@@ -328,10 +277,7 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
       );
     }
     if (data.containsKey('added_at')) {
-      context.handle(
-        _addedAtMeta,
-        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
-      );
+      context.handle(_addedAtMeta, addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta));
     }
     if (data.containsKey('finished_at')) {
       context.handle(
@@ -360,10 +306,7 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
   Fic map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Fic(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       title: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}title'],
@@ -372,10 +315,7 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
         DriftSqlType.string,
         data['${effectivePrefix}author'],
       )!,
-      words: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}words'],
-      )!,
+      words: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}words'])!,
       source: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}source'],
@@ -389,10 +329,7 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
         data['${effectivePrefix}chapters'],
       ),
       status: $FicsTable.$converterstatus.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}status'],
-        )!,
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
       ),
       readStatus: $FicsTable.$converterreadStatus.fromSql(
         attachedDatabase.typeMapping.read(
@@ -404,18 +341,12 @@ class $FicsTable extends Fics with TableInfo<$FicsTable, Fic> {
         DriftSqlType.int,
         data['${effectivePrefix}read_chapter'],
       ),
-      rating: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rating'],
-      ),
+      rating: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rating']),
       review: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}review'],
       ),
-      tags: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}tags'],
-      )!,
+      tags: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}tags'])!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -512,14 +443,10 @@ class Fic extends DataClass implements Insertable<Fic> {
       map['chapters'] = Variable<int>(chapters);
     }
     {
-      map['status'] = Variable<String>(
-        $FicsTable.$converterstatus.toSql(status),
-      );
+      map['status'] = Variable<String>($FicsTable.$converterstatus.toSql(status));
     }
     {
-      map['read_status'] = Variable<String>(
-        $FicsTable.$converterreadStatus.toSql(readStatus),
-      );
+      map['read_status'] = Variable<String>($FicsTable.$converterreadStatus.toSql(readStatus));
     }
     if (!nullToAbsent || readChapter != null) {
       map['read_chapter'] = Variable<int>(readChapter);
@@ -552,46 +479,25 @@ class Fic extends DataClass implements Insertable<Fic> {
       title: Value(title),
       author: Value(author),
       words: Value(words),
-      source: source == null && nullToAbsent
-          ? const Value.absent()
-          : Value(source),
-      description: description == null && nullToAbsent
-          ? const Value.absent()
-          : Value(description),
-      chapters: chapters == null && nullToAbsent
-          ? const Value.absent()
-          : Value(chapters),
+      source: source == null && nullToAbsent ? const Value.absent() : Value(source),
+      description: description == null && nullToAbsent ? const Value.absent() : Value(description),
+      chapters: chapters == null && nullToAbsent ? const Value.absent() : Value(chapters),
       status: Value(status),
       readStatus: Value(readStatus),
-      readChapter: readChapter == null && nullToAbsent
-          ? const Value.absent()
-          : Value(readChapter),
-      rating: rating == null && nullToAbsent
-          ? const Value.absent()
-          : Value(rating),
-      review: review == null && nullToAbsent
-          ? const Value.absent()
-          : Value(review),
+      readChapter: readChapter == null && nullToAbsent ? const Value.absent() : Value(readChapter),
+      rating: rating == null && nullToAbsent ? const Value.absent() : Value(rating),
+      review: review == null && nullToAbsent ? const Value.absent() : Value(review),
       tags: Value(tags),
-      createdAt: createdAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(createdAt),
-      updatedAt: updatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(updatedAt),
+      createdAt: createdAt == null && nullToAbsent ? const Value.absent() : Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent ? const Value.absent() : Value(updatedAt),
       addedAt: Value(addedAt),
-      finishedAt: finishedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(finishedAt),
+      finishedAt: finishedAt == null && nullToAbsent ? const Value.absent() : Value(finishedAt),
       modifiedAt: Value(modifiedAt),
       isDeleted: Value(isDeleted),
     );
   }
 
-  factory Fic.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Fic.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Fic(
       id: serializer.fromJson<String>(json['id']),
@@ -601,9 +507,7 @@ class Fic extends DataClass implements Insertable<Fic> {
       source: serializer.fromJson<String?>(json['source']),
       description: serializer.fromJson<String?>(json['description']),
       chapters: serializer.fromJson<int?>(json['chapters']),
-      status: $FicsTable.$converterstatus.fromJson(
-        serializer.fromJson<String>(json['status']),
-      ),
+      status: $FicsTable.$converterstatus.fromJson(serializer.fromJson<String>(json['status'])),
       readStatus: $FicsTable.$converterreadStatus.fromJson(
         serializer.fromJson<String>(json['read_status']),
       ),
@@ -630,12 +534,8 @@ class Fic extends DataClass implements Insertable<Fic> {
       'source': serializer.toJson<String?>(source),
       'description': serializer.toJson<String?>(description),
       'chapters': serializer.toJson<int?>(chapters),
-      'status': serializer.toJson<String>(
-        $FicsTable.$converterstatus.toJson(status),
-      ),
-      'read_status': serializer.toJson<String>(
-        $FicsTable.$converterreadStatus.toJson(readStatus),
-      ),
+      'status': serializer.toJson<String>($FicsTable.$converterstatus.toJson(status)),
+      'read_status': serializer.toJson<String>($FicsTable.$converterreadStatus.toJson(readStatus)),
       'read_chapter': serializer.toJson<int?>(readChapter),
       'rating': serializer.toJson<int?>(rating),
       'review': serializer.toJson<String?>(review),
@@ -697,29 +597,19 @@ class Fic extends DataClass implements Insertable<Fic> {
       author: data.author.present ? data.author.value : this.author,
       words: data.words.present ? data.words.value : this.words,
       source: data.source.present ? data.source.value : this.source,
-      description: data.description.present
-          ? data.description.value
-          : this.description,
+      description: data.description.present ? data.description.value : this.description,
       chapters: data.chapters.present ? data.chapters.value : this.chapters,
       status: data.status.present ? data.status.value : this.status,
-      readStatus: data.readStatus.present
-          ? data.readStatus.value
-          : this.readStatus,
-      readChapter: data.readChapter.present
-          ? data.readChapter.value
-          : this.readChapter,
+      readStatus: data.readStatus.present ? data.readStatus.value : this.readStatus,
+      readChapter: data.readChapter.present ? data.readChapter.value : this.readChapter,
       rating: data.rating.present ? data.rating.value : this.rating,
       review: data.review.present ? data.review.value : this.review,
       tags: data.tags.present ? data.tags.value : this.tags,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
-      finishedAt: data.finishedAt.present
-          ? data.finishedAt.value
-          : this.finishedAt,
-      modifiedAt: data.modifiedAt.present
-          ? data.modifiedAt.value
-          : this.modifiedAt,
+      finishedAt: data.finishedAt.present ? data.finishedAt.value : this.finishedAt,
+      modifiedAt: data.modifiedAt.present ? data.modifiedAt.value : this.modifiedAt,
       isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
     );
   }
@@ -983,9 +873,7 @@ class FicsCompanion extends UpdateCompanion<Fic> {
       map['chapters'] = Variable<int>(chapters.value);
     }
     if (status.present) {
-      map['status'] = Variable<String>(
-        $FicsTable.$converterstatus.toSql(status.value),
-      );
+      map['status'] = Variable<String>($FicsTable.$converterstatus.toSql(status.value));
     }
     if (readStatus.present) {
       map['read_status'] = Variable<String>(
@@ -1123,102 +1011,67 @@ class $$FicsTableFilterComposer extends Composer<_$Database, $FicsTable> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get author => $composableBuilder(
-    column: $table.author,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get author =>
+      $composableBuilder(column: $table.author, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get words => $composableBuilder(
-    column: $table.words,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get words =>
+      $composableBuilder(column: $table.words, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get source => $composableBuilder(
-    column: $table.source,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get description =>
+      $composableBuilder(column: $table.description, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get chapters => $composableBuilder(
-    column: $table.chapters,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get chapters =>
+      $composableBuilder(column: $table.chapters, builder: (column) => ColumnFilters(column));
 
-  ColumnWithTypeConverterFilters<FicStatus, FicStatus, String> get status =>
-      $composableBuilder(
-        column: $table.status,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
-
-  ColumnWithTypeConverterFilters<ReadStatus, ReadStatus, String>
-  get readStatus => $composableBuilder(
-    column: $table.readStatus,
+  ColumnWithTypeConverterFilters<FicStatus, FicStatus, String> get status => $composableBuilder(
+    column: $table.status,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
-  ColumnFilters<int> get readChapter => $composableBuilder(
-    column: $table.readChapter,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<ReadStatus, ReadStatus, String> get readStatus =>
+      $composableBuilder(
+        column: $table.readStatus,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
-  ColumnFilters<int> get rating => $composableBuilder(
-    column: $table.rating,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get readChapter =>
+      $composableBuilder(column: $table.readChapter, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get review => $composableBuilder(
-    column: $table.review,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get rating =>
+      $composableBuilder(column: $table.rating, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get tags => $composableBuilder(
-    column: $table.tags,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get review =>
+      $composableBuilder(column: $table.review, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get tags =>
+      $composableBuilder(column: $table.tags, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get addedAt => $composableBuilder(
-    column: $table.addedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get finishedAt => $composableBuilder(
-    column: $table.finishedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get modifiedAt => $composableBuilder(
-    column: $table.modifiedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get finishedAt =>
+      $composableBuilder(column: $table.finishedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get isDeleted => $composableBuilder(
-    column: $table.isDeleted,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get modifiedAt =>
+      $composableBuilder(column: $table.modifiedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isDeleted =>
+      $composableBuilder(column: $table.isDeleted, builder: (column) => ColumnFilters(column));
 }
 
 class $$FicsTableOrderingComposer extends Composer<_$Database, $FicsTable> {
@@ -1229,100 +1082,62 @@ class $$FicsTableOrderingComposer extends Composer<_$Database, $FicsTable> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get author => $composableBuilder(
-    column: $table.author,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get author =>
+      $composableBuilder(column: $table.author, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get words => $composableBuilder(
-    column: $table.words,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get words =>
+      $composableBuilder(column: $table.words, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get source => $composableBuilder(
-    column: $table.source,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get description =>
+      $composableBuilder(column: $table.description, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get chapters => $composableBuilder(
-    column: $table.chapters,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get chapters =>
+      $composableBuilder(column: $table.chapters, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get readStatus => $composableBuilder(
-    column: $table.readStatus,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get readStatus =>
+      $composableBuilder(column: $table.readStatus, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get readChapter => $composableBuilder(
-    column: $table.readChapter,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get readChapter =>
+      $composableBuilder(column: $table.readChapter, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get rating => $composableBuilder(
-    column: $table.rating,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get rating =>
+      $composableBuilder(column: $table.rating, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get review => $composableBuilder(
-    column: $table.review,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get review =>
+      $composableBuilder(column: $table.review, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get tags => $composableBuilder(
-    column: $table.tags,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get tags =>
+      $composableBuilder(column: $table.tags, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
-    column: $table.addedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get finishedAt => $composableBuilder(
-    column: $table.finishedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get finishedAt =>
+      $composableBuilder(column: $table.finishedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get modifiedAt => $composableBuilder(
-    column: $table.modifiedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get modifiedAt =>
+      $composableBuilder(column: $table.modifiedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get isDeleted => $composableBuilder(
-    column: $table.isDeleted,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get isDeleted =>
+      $composableBuilder(column: $table.isDeleted, builder: (column) => ColumnOrderings(column));
 }
 
 class $$FicsTableAnnotationComposer extends Composer<_$Database, $FicsTable> {
@@ -1348,10 +1163,8 @@ class $$FicsTableAnnotationComposer extends Composer<_$Database, $FicsTable> {
   GeneratedColumn<String> get source =>
       $composableBuilder(column: $table.source, builder: (column) => column);
 
-  GeneratedColumn<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get description =>
+      $composableBuilder(column: $table.description, builder: (column) => column);
 
   GeneratedColumn<int> get chapters =>
       $composableBuilder(column: $table.chapters, builder: (column) => column);
@@ -1360,15 +1173,10 @@ class $$FicsTableAnnotationComposer extends Composer<_$Database, $FicsTable> {
       $composableBuilder(column: $table.status, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<ReadStatus, String> get readStatus =>
-      $composableBuilder(
-        column: $table.readStatus,
-        builder: (column) => column,
-      );
+      $composableBuilder(column: $table.readStatus, builder: (column) => column);
 
-  GeneratedColumn<int> get readChapter => $composableBuilder(
-    column: $table.readChapter,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get readChapter =>
+      $composableBuilder(column: $table.readChapter, builder: (column) => column);
 
   GeneratedColumn<int> get rating =>
       $composableBuilder(column: $table.rating, builder: (column) => column);
@@ -1388,15 +1196,11 @@ class $$FicsTableAnnotationComposer extends Composer<_$Database, $FicsTable> {
   GeneratedColumn<DateTime> get addedAt =>
       $composableBuilder(column: $table.addedAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get finishedAt => $composableBuilder(
-    column: $table.finishedAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<DateTime> get finishedAt =>
+      $composableBuilder(column: $table.finishedAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get modifiedAt => $composableBuilder(
-    column: $table.modifiedAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<DateTime> get modifiedAt =>
+      $composableBuilder(column: $table.modifiedAt, builder: (column) => column);
 
   GeneratedColumn<bool> get isDeleted =>
       $composableBuilder(column: $table.isDeleted, builder: (column) => column);
@@ -1422,12 +1226,9 @@ class $$FicsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$FicsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$FicsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$FicsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$FicsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$FicsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$FicsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -1516,9 +1317,8 @@ class $$FicsTableTableManager
                 isDeleted: isDeleted,
                 rowid: rowid,
               ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
+          withReferenceMapper: (p0) =>
+              p0.map((e) => (e.readTable(table), BaseReferences(db, table, e))).toList(),
           prefetchHooksCallback: null,
         ),
       );

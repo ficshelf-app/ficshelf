@@ -1,7 +1,4 @@
-enum UserType {
-  online,
-  offline,
-}
+enum UserType { online, offline }
 
 class AppUser {
   final String id;
@@ -18,13 +15,7 @@ class AppUser {
     required this.type,
   });
 
-  AppUser copyWith({
-    String? id,
-    String? email,
-    String? name,
-    DateTime? createdAt,
-    UserType? type,
-  }) {
+  AppUser copyWith({String? id, String? email, String? name, DateTime? createdAt, UserType? type}) {
     return AppUser(
       id: id ?? this.id,
       email: email ?? this.email,

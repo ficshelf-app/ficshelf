@@ -15,7 +15,7 @@ class ConnectionService {
 
   Future<void> initialize() async {
     if (_isInitialized) return;
-    
+
     _subscription =
         InternetConnection.createInstance(
           checkInterval: const Duration(seconds: 15),
@@ -26,7 +26,7 @@ class ConnectionService {
         });
 
     connected.value = await InternetConnection().internetStatus == .connected;
-    
+
     _isInitialized = true;
   }
 

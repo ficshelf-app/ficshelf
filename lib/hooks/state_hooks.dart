@@ -10,7 +10,7 @@ final _debouncer = Debouncer();
 void triggerRefresh() => _debouncer.debounce(
   duration: const Duration(milliseconds: 500),
   onDebounce: () => refreshTrigger.value++,
-  type: .leadingEdge
+  type: .leadingEdge,
 );
 
 final biometricsEnabled = signal(false);

@@ -5,6 +5,7 @@ import 'package:ficshelf/screens/auth/login_screen.dart';
 import 'package:ficshelf/screens/auth/logout_screen.dart';
 import 'package:ficshelf/screens/auth/register_screen.dart';
 import 'package:ficshelf/screens/dashboard/dashboard_screen.dart';
+import 'package:ficshelf/screens/deleted_fics_screen.dart';
 import 'package:ficshelf/screens/fic/details_screen.dart';
 import 'package:ficshelf/screens/fic/edit_screen.dart';
 import 'package:ficshelf/screens/fic/list_screen.dart';
@@ -71,5 +72,6 @@ final router = GoRouter(
         return FicEditScreen(ficToEdit: ficToEdit, ficIdToEdit: ficIdToEdit);
       },
     ),
+    GoRoute(path: '/fics/deleted', builder: (context, state) => const DeletedFicsScreen()),
   ],
 );

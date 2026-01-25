@@ -125,7 +125,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         .get();
   }
 
-  Future<List<Fic>> getDeleted(int limit) {
+  Future<List<Fic>> getDeleted() {
     return (select(fics)..where((fics) => fics.isDeleted.equals(true))).get();
   }
 

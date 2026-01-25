@@ -87,7 +87,7 @@ class SyncService {
             mode: .insertOrReplace,
           );
         });
-        
+
         triggerRefresh();
       }
 

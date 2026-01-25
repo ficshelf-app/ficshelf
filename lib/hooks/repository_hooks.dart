@@ -13,10 +13,7 @@ GoTrueClient useAuth() {
   return Supabase.instance.client.auth;
 }
 
-SyncService _syncService = SyncService(
-  ficsDao: _db.ficsDao,
-  supabase: Supabase.instance.client,
-);
+SyncService _syncService = SyncService(ficsDao: _db.ficsDao, supabase: Supabase.instance.client);
 
 SyncService useSyncService() {
   return _syncService;

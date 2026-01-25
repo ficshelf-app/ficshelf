@@ -457,7 +457,7 @@ class FicDetailsScreen extends HookWidget {
                                       content: SizedBox(
                                         width: 400,
                                         child: Text(
-                                          'Are you sure you want to delete "${ficSnapshot.data!.title}"?\n\nYou can restore it later from Settings > Manage Deleted Fics.',
+                                          'Are you sure you want to delete "${ficSnapshot.data!.title}"?\n\nYou can restore it later from Settings > Deleted Fics.',
                                         ),
                                       ),
                                       actions: <Widget>[
