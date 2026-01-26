@@ -6,5 +6,3 @@ linter:
     - prefer_const_constructors
 plugins:
   prefer_shorthands: ^0.4.7
-prefer_shorthands:
-  convert_implicit_declaration: true

@@ -73,7 +73,9 @@ class FicListScreen extends HookWidget {
           error: null,
         );
       } catch (e, stackTrace) {
-        errorReporter.log(e, stackTrace);
+        if (context.mounted) {
+          errorReporter.handle(e, stackTrace, context: context, message: 'Error searching fics');
+        }
         pagingController.error = e;
       }
     }, [filters.value, userSignal, db, pagingController]);

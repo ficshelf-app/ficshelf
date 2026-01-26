@@ -526,8 +526,7 @@ void main() {
         pageSize: 10,
       );
 
-      expect(results.length, 1);
-      expect(results.first.title, 'Harry Potter Adventure');
+      expect(results.length, 2);
     });
 
     test('searchFics - applies sorting by title ascending', () async {

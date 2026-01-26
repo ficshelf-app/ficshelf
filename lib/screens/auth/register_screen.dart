@@ -61,7 +61,7 @@ class RegisterScreen extends HookWidget {
         context.replace('/');
       } catch (e, stackTrace) {
         if (!context.mounted) return;
-        errorReporter.handle(e, stackTrace);
+        errorReporter.handle(e, stackTrace, context: context, message: 'Error logging in offline');
       } finally {
         isLoading.value = false;
       }

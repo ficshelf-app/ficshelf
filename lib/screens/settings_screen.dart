@@ -105,7 +105,7 @@ class SettingsScreen extends HookWidget {
           ).cast<Map<String, dynamic>>();
 
           await db.importFics(jsonList);
-          await syncService.sync();
+          await syncService.sync(currentUser.value!.id);
 
           if (context.mounted) {
             ScaffoldMessenger.of(
@@ -370,7 +370,7 @@ class SettingsScreen extends HookWidget {
                         if (syncing.value) return;
 
                         try {
-                          final result = await syncService.sync();
+                          final result = await syncService.sync(currentUser.value!.id);
 
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -383,7 +383,12 @@ class SettingsScreen extends HookWidget {
                           }
                         } catch (e, stackTrace) {
                           if (context.mounted) {
-                            errorReporter.handle(e, stackTrace);
+                            errorReporter.handle(
+                              e,
+                              stackTrace,
+                              context: context,
+                              message: 'Error syncing data',
+                            );
                           }
                         }
                       },

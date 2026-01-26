@@ -47,17 +47,12 @@ class SyncService {
     await prefs.setString(_lastSyncAtKey, time.toIso8601String());
   }
 
-  Future<int> sync() async {
+  Future<int> sync(String userId) async {
     isSyncing.value = true;
 
     var syncedCount = 0;
 
     try {
-      final userId = _supabase.auth.currentUser?.id;
-      if (userId == null) {
-        throw Exception('User not authenticated');
-      }
-
       final lastSyncTime = await _getLastSyncAt();
       final DateTime now = .now();
 
@@ -114,7 +109,7 @@ class SyncService {
   }
 
   Future<void> permanentlyDeleteFic(String ficId) async {
-    await _ficsDao.deleteFic(ficId);
+    await _ficsDao.permanentlyDeleteFic(ficId);
     await _supabase.from('fics').delete().eq('id', ficId);
     triggerRefresh();
   }

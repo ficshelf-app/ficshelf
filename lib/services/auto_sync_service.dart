@@ -54,7 +54,7 @@ class AutoSyncService {
     }
 
     try {
-      await _syncService.sync();
+      await _syncService.sync(user!.id);
     } catch (e, stackTrace) {
       errorReporter.log(e, stackTrace);
     }

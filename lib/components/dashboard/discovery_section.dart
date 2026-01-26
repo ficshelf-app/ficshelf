@@ -39,11 +39,21 @@ class DiscoverySection extends HookWidget {
     final latestFics = latestFicsFuture.data ?? [];
 
     if (recentlyFinishedFicsFuture.hasError) {
-      errorReporter.handle(recentlyFinishedFicsFuture.error, recentlyFinishedFicsFuture.stackTrace);
+      errorReporter.handle(
+        recentlyFinishedFicsFuture.error,
+        recentlyFinishedFicsFuture.stackTrace,
+        context: context,
+        message: 'Error loading recently finished fics',
+      );
     }
 
     if (latestFicsFuture.hasError) {
-      errorReporter.handle(latestFicsFuture.error, latestFicsFuture.stackTrace);
+      errorReporter.handle(
+        latestFicsFuture.error,
+        latestFicsFuture.stackTrace,
+        context: context,
+        message: 'Error loading latest fics',
+      );
     }
 
     final fics = switch (category) {

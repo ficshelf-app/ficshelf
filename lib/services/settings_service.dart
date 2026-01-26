@@ -8,7 +8,6 @@ LocalAuthentication? localAuth;
 
 // Biometric setting signal
 final biometricsEnabled = signal(false);
-
 FlutterSignal<bool> useBiometricsEnabled() => useExistingSignal(biometricsEnabled);
 
 final biometricsAvailable = signal(false);
