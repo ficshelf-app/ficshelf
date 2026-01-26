@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/utils/is_desktop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -81,27 +82,24 @@ class TagListFormField extends HookWidget {
             ],
           ),
           if (tags.value.isNotEmpty)
-            Padding(
-              padding: const .only(bottom: 8.0),
-              child: Wrap(
-                spacing: 2.0,
-                runSpacing: 2.0,
-                children: tags.value.map((tag) {
-                  return Chip(
-                    backgroundColor: context.primaryContainer,
-                    label: Text(
-                      tag,
-                      style: context.bodySmall?.copyWith(color: context.onPrimaryContainer),
-                    ),
-                    visualDensity: .compact,
-                    labelPadding: .zero,
-                    padding: const .only(left: 4),
-                    deleteIcon: const Icon(Icons.close, size: 16),
-                    onDeleted: () => removeTag(tag),
-                  );
-                }).toList(),
-              ),
-            ),
+            Wrap(
+              spacing: 2.0,
+              runSpacing: kIsDesktop ? 4 : -4.0,
+              children: tags.value.map((tag) {
+                return Chip(
+                  backgroundColor: context.primaryContainer,
+                  label: Text(
+                    tag,
+                    style: context.bodySmall?.copyWith(color: context.onPrimaryContainer),
+                  ),
+                  visualDensity: .compact,
+                  labelPadding: .zero,
+                  padding: const .only(left: 4),
+                  deleteIcon: const Icon(Icons.close, size: 16),
+                  onDeleted: () => removeTag(tag),
+                );
+              }).toList(),
+            ).paddingOnly(bottom: 8),
         ],
       ),
     );

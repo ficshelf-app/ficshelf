@@ -30,8 +30,6 @@ class ConnectionService {
 
           if (_userService.currentUser.value?.isOnline != true) return;
 
-          debugPrint('ConnectionService: ${connected.value}');
-
           if (connected.value) {
             _autoSyncService.start();
           } else {

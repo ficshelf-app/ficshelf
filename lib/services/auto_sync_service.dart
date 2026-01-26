@@ -20,8 +20,6 @@ class AutoSyncService {
   StreamSubscription<Set<TableUpdate>>? _updateListener;
 
   Future<void> start() async {
-    debugPrint('AutoSyncService: start');
-
     if (isRunning.value) return;
     isRunning.value = true;
 
@@ -46,7 +44,7 @@ class AutoSyncService {
 
   Future<void> _performSync() async {
     final user = _userService.currentUser.value;
-    
+
     if (user?.isOnline != true) {
       return;
     }

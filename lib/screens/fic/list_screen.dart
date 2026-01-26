@@ -46,36 +46,8 @@ class FicListScreen extends HookWidget {
       if (user == null) return;
 
       try {
-        final queryParts = <String>[];
-
-        if (filters.value.readStatus != .all) {
-          queryParts.add('read_status:${filters.value.readStatus.value}');
-        }
-
-        if (filters.value.dateMin != null || filters.value.dateMax != null) {
-          final dateMin = filters.value.dateMin?.toIso8601String().split('T').first;
-          final dateMax = filters.value.dateMax?.toIso8601String().split('T').first;
-
-          if (dateMin != null && dateMax != null) {
-            queryParts.add('added_at:$dateMin..$dateMax');
-          } else if (dateMin != null) {
-            queryParts.add('added_at:>=$dateMin');
-          } else if (dateMax != null) {
-            queryParts.add('added_at:<=$dateMax');
-          }
-        }
-
-        if (filters.value.ratingMin > 0) {
-          queryParts.add('rating:${filters.value.ratingMin}+');
-        }
-
-        if (filters.value.searchQuery.isNotEmpty) {
-          queryParts.add(filters.value.searchQuery);
-        }
-
-        final queryText = queryParts.join(' ');
         final searchCriteria = SearchCriteria(
-          query: queryText,
+          query: filters.value.searchQuery,
           readStatus: filters.value.readStatus.value,
           ratingMin: filters.value.ratingMin,
           addedAtFrom: filters.value.dateMin,

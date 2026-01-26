@@ -40,7 +40,6 @@ class SyncService {
   }
 
   Future<int> sync() async {
-    debugPrint('SyncService: sync');
     isSyncing.value = true;
 
     var syncedCount = 0;

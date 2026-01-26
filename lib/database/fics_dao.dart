@@ -50,11 +50,11 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       );
     }
 
-    if (criteria.readStatus != null) {
+    if (criteria.readStatus != null && criteria.readStatus != ReadStatus.all.value) {
       dbQuery.where((fics) => fics.readStatus.equals(criteria.readStatus!));
     }
 
-    if (criteria.ratingMin != null) {
+    if (criteria.ratingMin != null && criteria.ratingMin! > 0) {
       dbQuery.where((fics) => fics.rating.isBiggerThanValue(criteria.ratingMin!));
     }
 
