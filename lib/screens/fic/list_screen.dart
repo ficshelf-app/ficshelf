@@ -11,8 +11,8 @@ import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:ficshelf/hooks/query_param_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:ficshelf/hooks/state_hooks.dart';
-import 'package:ficshelf/hooks/user_hook.dart';
+import 'package:ficshelf/services/sync_service.dart';
+import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/fic_list_filters.dart';
 import 'package:ficshelf/models/search_criteria.dart';
@@ -39,10 +39,11 @@ class FicListScreen extends HookWidget {
     final refreshTrigger = useRefreshTrigger();
 
     final db = useDb();
-    final user = useCurrentUser();
+    final userSignal = useCurrentUser();
     final errorReporter = useErrorReporter();
 
     final fetchFics = useCallback((int pageKey) async {
+      final user = userSignal.value;
       if (user == null) return;
 
       try {
@@ -75,7 +76,7 @@ class FicListScreen extends HookWidget {
         errorReporter.log(e, stackTrace);
         pagingController.error = e;
       }
-    }, [filters.value, user, db, pagingController]);
+    }, [filters.value, userSignal, db, pagingController]);
 
     useEffect(() {
       pagingController.addPageRequestListener(fetchFics);

@@ -1,19 +1,24 @@
-import 'package:ficshelf/hooks/state_hooks.dart';
-import 'package:ficshelf/utils/error_service.dart';
-import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/models/supabase_fic.dart';
+import 'package:ficshelf/utils/error_service.dart';
+import 'package:flutter_debouncer/flutter_debouncer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:signals_hooks/signals_hooks.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+// Sync state signals
+final isSyncing = signal(false);
+final lastSyncAt = signal<DateTime?>(null);
+
+// Hooks to access the sync signals (returns the signals themselves for reactive updates)
+FlutterSignal<bool> useIsSyncing() => useExistingSignal(isSyncing);
+FlutterSignal<DateTime?> useLastSyncAt() => useExistingSignal(lastSyncAt);
 
 class SyncService {
   final FicsDao _ficsDao;
   final SupabaseClient _supabase;
 
   static const String _lastSyncAtKey = 'last_sync_at';
-
-  final ValueNotifier<bool> isSyncing = ValueNotifier(false);
-  final ValueNotifier<DateTime?> lastSyncAt = ValueNotifier(null);
 
   SyncService({required FicsDao ficsDao, required SupabaseClient supabase})
     : _ficsDao = ficsDao,
@@ -22,7 +27,10 @@ class SyncService {
   }
 
   Future<void> _init() async {
-    lastSyncAt.value = await _getLastSyncAt();
+    final savedTime = await _getLastSyncAt();
+    if (savedTime != null) {
+      lastSyncAt.value = savedTime;
+    }
   }
 
   Future<DateTime?> _getLastSyncAt() async {
@@ -123,3 +131,13 @@ class SyncService {
     triggerRefresh();
   }
 }
+
+// Shared refresh trigger
+final _refreshDebouncer = Debouncer();
+final refreshTrigger = signal(0);
+
+FlutterSignal<int> useRefreshTrigger() => useExistingSignal(refreshTrigger);
+void triggerRefresh() => _refreshDebouncer.debounce(
+  duration: const Duration(milliseconds: 500),
+  onDebounce: () => refreshTrigger.value++,
+);

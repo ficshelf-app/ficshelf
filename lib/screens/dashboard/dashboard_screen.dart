@@ -10,7 +10,7 @@ import 'package:ficshelf/components/dashboard/words_read_stat.dart';
 import 'package:ficshelf/components/filter_sheets/date_filter_sheet.dart';
 import 'package:ficshelf/hooks/query_param_hook.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:ficshelf/hooks/state_hooks.dart';
+import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/models/dashboard_filters.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:flutter/material.dart';

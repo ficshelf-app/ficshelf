@@ -6,12 +6,12 @@ import 'package:ficshelf/components/dashboard/dashboard_section.dart';
 import 'package:ficshelf/components/dashboard/dashboard_section_header.dart';
 import 'package:ficshelf/components/forms/password_form_field.dart';
 import 'package:ficshelf/components/settings/settings_tile.dart';
-import 'package:ficshelf/hooks/biometric_setting_hook.dart';
-import 'package:ficshelf/hooks/connection_hook.dart';
-import 'package:ficshelf/hooks/state_hooks.dart';
-import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:ficshelf/hooks/user_hook.dart';
+import 'package:ficshelf/services/settings_service.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
+import 'package:ficshelf/services/connection_service.dart';
+import 'package:ficshelf/services/sync_service.dart';
+import 'package:ficshelf/services/user_service.dart';
+import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/utils/error_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
@@ -31,9 +31,13 @@ class SettingsScreen extends HookWidget {
     final db = useDb();
     final auth = useAuth();
     final user = useCurrentUser();
-    final biometricSetting = useBiometricSetting();
+    final biometricEnabled = useBiometricsEnabled();
+    final biometricAvailable = useBiometricAvailable();
     final syncService = useSyncService();
-    final connected = useConnected();
+    final syncing = useIsSyncing();
+    final lastSync = useLastSyncAt();
+    final autoSyncRunning = useIsAutoSyncRunning();
+    final connectedSignal = useIsConnected();
 
     final ficCount = useFuture(db.getFicCount());
 
@@ -278,11 +282,13 @@ class SettingsScreen extends HookWidget {
                     title: 'Fingerprint Lock',
                     subtitle: 'Lock the app on startup',
                     trailing: Switch(
-                      value: biometricSetting.isEnabled,
-                      onChanged: biometricSetting.isAvailable ? biometricSetting.setEnabled : null,
+                      value: biometricEnabled.value,
+                      onChanged: biometricAvailable.value
+                          ? (bool value) => biometricEnabled.value = value
+                          : null,
                     ),
-                    onTap: biometricSetting.isAvailable
-                        ? () => biometricSetting.setEnabled(!biometricSetting.isEnabled)
+                    onTap: biometricAvailable.value
+                        ? () => biometricEnabled.value = !biometricEnabled.value
                         : null,
                   ),
                   const SizedBox(height: 2),
@@ -317,7 +323,7 @@ class SettingsScreen extends HookWidget {
               ),
             ),
 
-            if (user?.isOnline == true)
+            if (user.value?.isOnline == true)
               DashboardSection(
                 header: const DashboardSectionHeader(
                   title: "Account",
@@ -329,14 +335,14 @@ class SettingsScreen extends HookWidget {
                       first: true,
                       leading: const Icon(Icons.email),
                       title: 'Email',
-                      subtitle: user?.email ?? 'N/A',
+                      subtitle: user.value?.email ?? 'N/A',
                     ),
                     const SizedBox(height: 2),
                     SettingsTile(
                       leading: const Icon(Icons.calendar_today),
                       title: 'Registered On',
-                      subtitle: user?.createdAt != null
-                          ? DateFormat.yMMMd().format(user!.createdAt)
+                      subtitle: user.value?.createdAt != null
+                          ? DateFormat.yMMMd().format(user.value!.createdAt)
                           : 'N/A',
                     ),
                     const SizedBox(height: 2),
@@ -348,22 +354,20 @@ class SettingsScreen extends HookWidget {
                     const SizedBox(height: 2),
                     SettingsTile(
                       leading: const Icon(Icons.cloud_sync),
-                      title: AutoSyncService().isRunning.value
-                          ? 'Sync Manually'
-                          : 'Sync with Cloud',
-                      subtitle: syncService.lastSyncAt.value != null
-                          ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(syncService.lastSyncAt.value!)}'
+                      title: autoSyncRunning.value ? 'Sync Manually' : 'Sync with Cloud',
+                      subtitle: lastSync.value != null
+                          ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(lastSync.value!)}'
                           : 'Never synced',
-                      trailing: syncService.isSyncing.value
+                      trailing: syncing.value
                           ? const SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : null,
-                      disabled: !connected.value,
+                      disabled: !connectedSignal.value,
                       onTap: () async {
-                        if (syncService.isSyncing.value) return;
+                        if (syncing.value) return;
 
                         try {
                           final result = await syncService.sync();
@@ -388,7 +392,7 @@ class SettingsScreen extends HookWidget {
                     SettingsTile(
                       leading: const Icon(Icons.lock_outline),
                       title: 'Change Password',
-                      disabled: !connected.value,
+                      disabled: !connectedSignal.value,
                       onTap: () async {
                         updatePassword();
                       },
@@ -398,7 +402,7 @@ class SettingsScreen extends HookWidget {
                       last: true,
                       leading: Icon(Icons.delete_forever, color: context.error),
                       title: 'Delete Account',
-                      disabled: !connected.value,
+                      disabled: !connectedSignal.value,
                       onTap: () async {
                         deleteAccount();
                       },

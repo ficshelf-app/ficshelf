@@ -12,7 +12,7 @@ import 'package:ficshelf/components/forms/tag_list_form_field.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/hooks/error_hooks.dart';
 import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:ficshelf/hooks/state_hooks.dart';
+import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

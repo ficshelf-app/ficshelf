@@ -1,8 +1,14 @@
 import 'dart:async';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:flutter/foundation.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
+import 'package:signals_hooks/signals_hooks.dart';
+
+// Connection state signal
+final isConnected = signal(false);
+
+// Hook to access the connection signal (returns the signal itself for reactive updates)
+FlutterSignal<bool> useIsConnected() => useExistingSignal(isConnected);
 
 class ConnectionService {
   ConnectionService._();
@@ -12,8 +18,6 @@ class ConnectionService {
   factory ConnectionService() => _instance;
 
   static final AutoSyncService _autoSyncService = AutoSyncService();
-  static final UserService _userService = UserService();
-  final ValueNotifier<bool> connected = ValueNotifier(false);
   StreamSubscription? _subscription;
   bool _isInitialized = false;
 
@@ -26,18 +30,19 @@ class ConnectionService {
           useDefaultOptions: false,
           customCheckOptions: [InternetCheckOption(uri: .parse('https://one.one.one.one'))],
         ).onStatusChange.listen((InternetStatus status) {
-          connected.value = status == .connected;
+          isConnected.value = status == .connected;
 
-          if (_userService.currentUser.value?.isOnline != true) return;
-
-          if (connected.value) {
-            _autoSyncService.start();
-          } else {
-            _autoSyncService.stop();
+          // Only start/stop auto-sync for online users
+          if (currentUser.value?.isOnline == true) {
+            if (isConnected.value) {
+              _autoSyncService.start();
+            } else {
+              _autoSyncService.stop();
+            }
           }
         });
 
-    connected.value = await InternetConnection().internetStatus == .connected;
+    isConnected.value = await InternetConnection().internetStatus == .connected;
 
     _isInitialized = true;
   }

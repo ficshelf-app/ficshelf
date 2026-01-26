@@ -24,7 +24,7 @@ class LogoutScreen extends HookWidget {
   Future<void> _handleLogout(BuildContext context) async {
     final userService = UserService();
 
-    if (userService.currentUser.value?.isOffline == true) {
+    if (currentUser.value?.isOffline == true) {
       final confirmed = await showDialog<bool>(
         context: context,
         barrierDismissible: false,

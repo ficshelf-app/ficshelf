@@ -3,7 +3,7 @@ import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/router.dart';
 import 'package:ficshelf/screens/auth/biometric_gate.dart';
 import 'package:ficshelf/themes.dart';
-import 'package:ficshelf/hooks/state_hooks.dart';
+import 'package:ficshelf/services/settings_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/foundation.dart';

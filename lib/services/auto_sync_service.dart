@@ -4,7 +4,13 @@ import 'package:ficshelf/hooks/repository_hooks.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_service.dart';
-import 'package:flutter/foundation.dart';
+import 'package:signals_hooks/signals_hooks.dart';
+
+// Auto-sync state signal
+final isAutoSyncRunning = signal(false);
+
+// Hook to access the auto-sync signal (returns the signal itself for reactive updates)
+FlutterSignal<bool> useIsAutoSyncRunning() => useExistingSignal(isAutoSyncRunning);
 
 class AutoSyncService {
   static final AutoSyncService _instance = ._internal();
@@ -13,15 +19,13 @@ class AutoSyncService {
 
   static final db = useDb();
   static final SyncService _syncService = useSyncService();
-  static final _userService = UserService();
 
   Timer? _syncTimer;
-  ValueNotifier<bool> isRunning = ValueNotifier(false);
   StreamSubscription<Set<TableUpdate>>? _updateListener;
 
   Future<void> start() async {
-    if (isRunning.value) return;
-    isRunning.value = true;
+    if (isAutoSyncRunning.value) return;
+    isAutoSyncRunning.value = true;
 
     await _performSync();
 
@@ -34,16 +38,16 @@ class AutoSyncService {
     });
   }
 
-  void stop() {    
+  void stop() {
     _updateListener?.cancel();
     _syncTimer?.cancel();
     _updateListener = null;
     _syncTimer = null;
-    isRunning.value = false;
+    isAutoSyncRunning.value = false;
   }
 
   Future<void> _performSync() async {
-    final user = _userService.currentUser.value;
+    final user = currentUser.value;
 
     if (user?.isOnline != true) {
       return;

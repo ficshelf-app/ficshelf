@@ -1,8 +1,17 @@
 import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ficshelf/models/app_user.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:signals_hooks/signals_hooks.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+// User state signal
+final currentUser = signal<AppUser?>(null);
+
+// Hook to access the user signal (returns the signal itself for reactive updates)
+FlutterSignal<AppUser?> useCurrentUser() => useExistingSignal(currentUser);
+
+// Convenience getter for backward compatibility
+bool get isLoggedIn => currentUser.value != null;
 
 class UserService {
   UserService._();
@@ -10,8 +19,6 @@ class UserService {
   static final UserService _instance = ._();
 
   factory UserService() => _instance;
-
-  final ValueNotifier<AppUser?> currentUser = ValueNotifier(null);
   SharedPreferences? _prefs;
   static const String _userTypeKey = 'user_type';
   static const String _userIdKey = 'user_id';
@@ -101,6 +108,4 @@ class UserService {
     await _prefs?.remove(_userNameKey);
     await _prefs?.remove(_userCreatedAtKey);
   }
-
-  bool get isLoggedIn => currentUser.value != null;
 }

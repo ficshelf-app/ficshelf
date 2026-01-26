@@ -1,6 +1,6 @@
 import 'package:ficshelf/components/auth/branding_header.dart';
-import 'package:ficshelf/hooks/biometric_setting_hook.dart';
 import 'package:ficshelf/hooks/error_hooks.dart';
+import 'package:ficshelf/services/settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -13,7 +13,7 @@ class BiometricGate extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final biometricSetting = useBiometricSetting();
+    final biometricEnabled = useBiometricsEnabled();
     final isAuthenticated = useState(false);
     final localAuth = useMemoized(() => LocalAuthentication());
     final errorReporter = useErrorReporter();
@@ -40,16 +40,16 @@ class BiometricGate extends HookWidget {
     }
 
     useEffect(() {
-      if (biometricSetting.isEnabled && !isAuthenticated.value) {
+      if (biometricEnabled.value && !isAuthenticated.value) {
         authenticate();
       }
       return null;
-    }, [biometricSetting.isEnabled]);
+    }, [biometricEnabled.value]);
 
     return Stack(
       children: [
         child,
-        if (biometricSetting.isEnabled && !isAuthenticated.value)
+        if (biometricEnabled.value && !isAuthenticated.value)
           Positioned.fill(
             child: Scaffold(
               body: Center(
