@@ -36,9 +36,7 @@ class AutoSyncService {
     });
   }
 
-  void stop() {
-    debugPrint('AutoSyncService: stop');
-    
+  void stop() {    
     _updateListener?.cancel();
     _syncTimer?.cancel();
     _updateListener = null;
@@ -48,8 +46,7 @@ class AutoSyncService {
 
   Future<void> _performSync() async {
     final user = _userService.currentUser.value;
-    debugPrint('AutoSyncService: ${user?.isOnline}');
-
+    
     if (user?.isOnline != true) {
       return;
     }

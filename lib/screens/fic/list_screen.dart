@@ -15,7 +15,7 @@ import 'package:ficshelf/hooks/state_hooks.dart';
 import 'package:ficshelf/hooks/user_hook.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/fic_list_filters.dart';
-import 'package:ficshelf/utils/search_query_parser.dart';
+import 'package:ficshelf/models/search_criteria.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -74,7 +74,13 @@ class FicListScreen extends HookWidget {
         }
 
         final queryText = queryParts.join(' ');
-        final searchCriteria = SearchQueryParser.parse(queryText);
+        final searchCriteria = SearchCriteria(
+          query: queryText,
+          readStatus: filters.value.readStatus.value,
+          ratingMin: filters.value.ratingMin,
+          addedAtFrom: filters.value.dateMin,
+          addedAtTo: filters.value.dateMax,
+        );
 
         final newFics = await db.searchFics(
           criteria: searchCriteria,

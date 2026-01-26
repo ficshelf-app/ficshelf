@@ -489,7 +489,7 @@ void main() {
     });
 
     test('searchFics - filters by title query', () async {
-      final criteria = const SearchCriteria(titleQueries: ['Harry']);
+      final criteria = const SearchCriteria(query: "Harry");
       final results = await database.ficsDao.searchFics(
         criteria: criteria,
         sortField: .addedAt,
@@ -503,7 +503,7 @@ void main() {
     });
 
     test('searchFics - filters by author query', () async {
-      final criteria = const SearchCriteria(authorQueries: ['JK Rowling']);
+      final criteria = const SearchCriteria(query: 'JK Rowling');
       final results = await database.ficsDao.searchFics(
         criteria: criteria,
         sortField: .addedAt,
@@ -517,7 +517,7 @@ void main() {
     });
 
     test('searchFics - filters by tag', () async {
-      final criteria = const SearchCriteria(tagQueries: ['magic']);
+      final criteria = const SearchCriteria(query: 'magic');
       final results = await database.ficsDao.searchFics(
         criteria: criteria,
         sortField: .addedAt,
@@ -528,19 +528,6 @@ void main() {
 
       expect(results.length, 1);
       expect(results.first.title, 'Harry Potter Adventure');
-    });
-
-    test('searchFics - handles multiple title queries', () async {
-      final criteria = const SearchCriteria(titleQueries: ['Harry', 'Hermione']);
-      final results = await database.ficsDao.searchFics(
-        criteria: criteria,
-        sortField: .addedAt,
-        sortDirection: 'desc',
-        pageKey: 0,
-        pageSize: 10,
-      );
-
-      expect(results.length, 2);
     });
 
     test('searchFics - applies sorting by title ascending', () async {

@@ -26,73 +26,47 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     required int pageKey,
     required int pageSize,
   }) {
-    final query = select(fics)
+    final dbQuery = select(fics)
       ..where((fics) => fics.isDeleted.equals(false))
-      ..limit(pageSize, offset: pageKey);
+      ..limit(pageSize, offset: pageKey)
+      ..orderBy([
+        (t) => OrderingTerm(
+          expression: fics.columnsByName[sortField.value]!,
+          mode: sortDirection == 'desc' ? OrderingMode.desc : OrderingMode.asc,
+        ),
+      ]);
 
-    if (criteria.readStatus != null && criteria.readStatus != ReadStatus.all.value) {
-      query.where((fics) => fics.readStatus.equals(criteria.readStatus!));
+    if (criteria.query != null && criteria.query!.isNotEmpty) {
+      dbQuery.where(
+        (fics) => Expression.or([
+          fics.title.contains(criteria.query!),
+          fics.author.contains(criteria.query!),
+          fics.description.contains(criteria.query!),
+          existsQuery(
+            select(fics.tags.jsonEach(this))
+              ..where((tags) => tags.value.cast<String>().contains(criteria.query!)),
+          ),
+        ]),
+      );
+    }
+
+    if (criteria.readStatus != null) {
+      dbQuery.where((fics) => fics.readStatus.equals(criteria.readStatus!));
     }
 
     if (criteria.ratingMin != null) {
-      query.where((fics) => fics.rating.isBiggerOrEqualValue(criteria.ratingMin!));
+      dbQuery.where((fics) => fics.rating.isBiggerThanValue(criteria.ratingMin!));
     }
 
     if (criteria.addedAtFrom != null) {
-      query.where((fics) => fics.addedAt.isBiggerOrEqualValue(criteria.addedAtFrom!));
+      dbQuery.where((fics) => fics.addedAt.isBiggerThanValue(criteria.addedAtFrom!));
     }
 
     if (criteria.addedAtTo != null) {
-      query.where((fics) => fics.addedAt.isSmallerOrEqualValue(criteria.addedAtTo!));
+      dbQuery.where((fics) => fics.addedAt.isSmallerThanValue(criteria.addedAtTo!));
     }
 
-    if (criteria.titleQueries.isNotEmpty) {
-      query.where(
-        (fics) => Expression.or([
-          for (final titleQuery in criteria.titleQueries) fics.title.contains(titleQuery),
-        ]),
-      );
-    }
-
-    if (criteria.authorQueries.isNotEmpty) {
-      final authorQueries = criteria.authorQueries;
-      query.where(
-        (fics) => Expression.or([
-          for (final authorQuery in authorQueries) fics.author.contains(authorQuery),
-        ]),
-      );
-    }
-
-    if (criteria.descriptionQueries.isNotEmpty) {
-      final descriptionQueries = criteria.descriptionQueries;
-      query.where(
-        (fics) => Expression.or([
-          for (final descriptionQuery in descriptionQueries)
-            fics.description.contains(descriptionQuery),
-        ]),
-      );
-    }
-
-    if (criteria.tagQueries.isNotEmpty) {
-      query.where(
-        (fics) => Expression.or([
-          for (final tagQuery in criteria.tagQueries)
-            existsQuery(
-              select(fics.tags.jsonEach(this))
-                ..where((tags) => tags.value.cast<String>().contains(tagQuery)),
-            ),
-        ]),
-      );
-    }
-
-    query.orderBy([
-      (t) => OrderingTerm(
-        expression: fics.columnsByName[sortField.value]!,
-        mode: sortDirection == 'desc' ? OrderingMode.desc : OrderingMode.asc,
-      ),
-    ]);
-
-    return query.get();
+    return dbQuery.get();
   }
 
   Future<Fic> getFic(String id) {

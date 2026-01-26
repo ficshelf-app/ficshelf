@@ -43,6 +43,8 @@ class SyncService {
     debugPrint('SyncService: sync');
     isSyncing.value = true;
 
+    var syncedCount = 0;
+
     try {
       final userId = _supabase.auth.currentUser?.id;
       if (userId == null) {
@@ -67,7 +69,7 @@ class SyncService {
       final remoteData = await remoteQuery;
       final remoteFics = remoteData.map((data) => SupabaseFic.fromJson(data)).toList();
 
-      int syncedCount = localFicsToSync
+      syncedCount = localFicsToSync
           .map((fic) => fic.id)
           .toSet()
           .union(remoteFics.map((fic) => fic.id).toSet())
@@ -95,14 +97,13 @@ class SyncService {
 
       await _setLastSyncAt(now);
       lastSyncAt.value = now;
-      isSyncing.value = false;
-
-      return syncedCount;
     } catch (e, stackTrace) {
       errorReporter.log(e, stackTrace);
+    } finally {
       isSyncing.value = false;
-      return 0;
     }
+
+    return syncedCount;
   }
 
   Future<void> permanentlyDeleteFic(String ficId) async {
