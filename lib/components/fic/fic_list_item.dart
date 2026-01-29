@@ -34,7 +34,7 @@ class FicListItem extends StatelessWidget {
       clipBehavior: .antiAlias,
       child: InkWell(
         onTap: () {
-          GoRouterHelper(context).push('/fic/details/${fic.id}', extra: fic);
+          GoRouterHelper(context).push('/fics/details/${fic.id}', extra: fic);
         },
         child: Row(
           crossAxisAlignment: .start,
