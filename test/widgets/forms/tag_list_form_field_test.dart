@@ -130,7 +130,7 @@ void main() {
 
         // Enter text
         await tester.enterText(find.byType(TextField), 'fantasy');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         // Verify tag was added
@@ -192,7 +192,7 @@ void main() {
 
         // Enter text with whitespace
         await tester.enterText(find.byType(TextField), '  adventure  ');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         // Verify tag was trimmed
@@ -225,12 +225,12 @@ void main() {
 
         // Try to add empty string
         await tester.enterText(find.byType(TextField), '');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         // Try to add only whitespace
         await tester.enterText(find.byType(TextField), '   ');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         // Verify onChanged was not called
@@ -259,7 +259,7 @@ void main() {
 
         // Try to add duplicate tag
         await tester.enterText(find.byType(TextField), 'action');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         // Verify tag was not added again
@@ -287,14 +287,14 @@ void main() {
 
         // Add first tag
         await tester.enterText(find.byType(TextField), 'first');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         expect(capturedTags, ['first']);
 
         // Add second tag
         await tester.enterText(find.byType(TextField), 'second');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         expect(capturedTags, ['first', 'second']);
@@ -318,7 +318,7 @@ void main() {
 
         // Enter text
         await tester.enterText(find.byType(TextField), 'test tag');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         // Verify input was cleared
@@ -522,7 +522,7 @@ void main() {
 
         // Add tag with special characters
         await tester.enterText(find.byType(TextField), 'sci-fi/fantasy');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         expect(capturedTags, ['sci-fi/fantasy']);
@@ -662,7 +662,7 @@ void main() {
         // Rapidly add multiple tags
         for (int i = 1; i <= 5; i++) {
           await tester.enterText(find.byType(TextField), 'tag$i');
-          await tester.testTextInput.receiveAction(TextInputAction.done);
+          await tester.testTextInput.receiveAction(.done);
           await tester.pump();
         }
 
@@ -695,7 +695,7 @@ void main() {
 
         // Add a tag
         await tester.enterText(find.byType(TextField), 'new-tag');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         expect(capturedTags, ['initial', 'new-tag']);
@@ -713,7 +713,7 @@ void main() {
 
         // Add another tag
         await tester.enterText(find.byType(TextField), 'another-tag');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         expect(capturedTags, ['new-tag', 'another-tag']);
@@ -739,15 +739,15 @@ void main() {
 
         // Add three tags
         await tester.enterText(find.byType(TextField), 'tag1');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pump();
 
         await tester.enterText(find.byType(TextField), 'tag2');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pump();
 
         await tester.enterText(find.byType(TextField), 'tag3');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         expect(capturedTags, ['tag1', 'tag2', 'tag3']);
@@ -765,7 +765,7 @@ void main() {
 
         // Try to add duplicate
         await tester.enterText(find.byType(TextField), 'tag1');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         // Should still have tag1 and tag3

@@ -82,7 +82,7 @@ void main() {
         );
 
         final iconWidget = tester.widget<Icon>(find.byType(Icon).first);
-        expect((iconWidget.color as MaterialColor).value, Colors.amber.value);
+        expect(iconWidget.color, equals(Colors.amber));
       });
 
       testWidgets('should use custom color if provided', (tester) async {
@@ -100,7 +100,7 @@ void main() {
         );
 
         final iconWidget = tester.widget<Icon>(find.byType(Icon).first);
-        expect((iconWidget.color as MaterialColor).value, customColor.value);
+        expect(iconWidget.color, equals(customColor));
       });
 
       testWidgets('should use custom size if provided', (tester) async {
@@ -131,7 +131,7 @@ void main() {
         );
 
         final iconWidget = tester.widget<Icon>(find.byType(Icon).first);
-        expect((iconWidget.color as MaterialColor).value, Colors.grey.value);
+        expect(iconWidget.color, equals(Colors.grey));
       });
     });
 
@@ -265,7 +265,7 @@ void main() {
         // Tap the same star multiple times rapidly
         for (int i = 0; i < 10; i++) {
           await tester.tap(find.byType(GestureDetector).at(2));
-          await tester.pump(Duration(milliseconds: 10));
+          await tester.pump(const Duration(milliseconds: 10));
         }
 
         await tester.pumpAndSettle();

@@ -41,7 +41,7 @@ class WidgetTestHelpers {
     WidgetTester tester,
     Finder finder,
     String text, {
-    TextInputAction action = TextInputAction.done,
+    TextInputAction action = .done,
   }) async {
     await tester.enterText(finder, text);
     await tester.testTextInput.receiveAction(action);

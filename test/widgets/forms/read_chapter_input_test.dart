@@ -128,11 +128,7 @@ void main() {
         expect(removeButton, findsOneWidget);
 
         // Try to tap it - it should not trigger onChanged
-        await tester.tap(removeButton);
-        await tester.pump(const Duration(milliseconds: 350));
-
-        // Should not have called onChanged since button is hidden
-        expect(callCount, 0);
+        expect(removeButton.hitTestable(), findsNothing);
       });
 
       testWidgets('should hide plus button when value equals maxValue', (tester) async {
@@ -164,11 +160,7 @@ void main() {
         expect(addButton, findsOneWidget);
 
         // Try to tap it - it should not trigger onChanged
-        await tester.tap(addButton);
-        await tester.pump(const Duration(milliseconds: 350));
-
-        // Should not have called onChanged since button is hidden
-        expect(callCount, 0);
+        expect(addButton.hitTestable(), findsNothing);
       });
     });
 
@@ -243,9 +235,8 @@ void main() {
         // Tap minus button twice
         await tester.tap(find.byIcon(Icons.remove));
         await tester.pump(const Duration(milliseconds: 350));
-
-        await tester.tap(find.byIcon(Icons.remove));
-        await tester.pump(const Duration(milliseconds: 350));
+        
+        expect(find.byIcon(Icons.remove).hitTestable(), findsNothing);
 
         // Should only call once (for the first tap from 2 to 1)
         expect(callCount, 1);
@@ -276,9 +267,8 @@ void main() {
         // Tap plus button twice
         await tester.tap(find.byIcon(Icons.add));
         await tester.pump(const Duration(milliseconds: 350));
-
-        await tester.tap(find.byIcon(Icons.add));
-        await tester.pump(const Duration(milliseconds: 350));
+        
+        expect(find.byIcon(Icons.add).hitTestable(), findsNothing);
 
         // Should only call once (for the first tap from 9 to 10)
         expect(callCount, 1);
@@ -297,7 +287,7 @@ void main() {
                 maxValue: 10,
                 onChanged: (value) {
                   capturedValue = value;
-                  callTimestamps.add(DateTime.now());
+                  callTimestamps.add(.now());
                 },
               ),
             ),
@@ -346,7 +336,7 @@ void main() {
 
         // Enter new value
         await tester.enterText(find.byType(TextField), '7');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         expect(capturedValue, 7);
@@ -376,7 +366,7 @@ void main() {
 
         // Enter value above max
         await tester.enterText(find.byType(TextField), '15');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         // Note: Manual input doesn't validate range in current implementation
@@ -406,7 +396,7 @@ void main() {
         await tester.tap(find.byType(TextField));
         await tester.pump();
         await tester.enterText(find.byType(TextField), '8');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         expect(capturedValue, 8);
@@ -436,7 +426,7 @@ void main() {
         await tester.tap(find.byType(TextField));
         await tester.pump();
         await tester.enterText(find.byType(TextField), 'abc');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         // Should remain unchanged (invalid input is rejected)
@@ -465,7 +455,7 @@ void main() {
 
         // Enter invalid value
         await tester.enterText(find.byType(TextField), 'abc');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         // Should revert to original value display
@@ -496,7 +486,7 @@ void main() {
         await tester.tap(find.byType(TextField));
         await tester.pump();
         await tester.enterText(find.byType(TextField), '100');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         // Should accept the value
@@ -675,7 +665,7 @@ void main() {
               body: ReadChapterInput(
                 value: 5,
                 maxValue: 10,
-                onChanged: (value) => callTimes.add(DateTime.now()),
+                onChanged: (value) => callTimes.add(.now()),
               ),
             ),
           ),
@@ -756,7 +746,7 @@ void main() {
         await tester.tap(find.byType(TextField));
         await tester.pump();
         await tester.enterText(find.byType(TextField), '7');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pump();
 
         // Should call immediately (not debounced)
@@ -790,7 +780,7 @@ void main() {
         await tester.tap(find.byType(TextField));
         await tester.pump();
         await tester.enterText(find.byType(TextField), '3');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         // Should have captured both changes
@@ -832,7 +822,7 @@ void main() {
         await tester.tap(find.byType(TextField));
         await tester.pump();
         await tester.enterText(find.byType(TextField), '8');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(.done);
         await tester.pumpAndSettle();
 
         expect(find.text('Chapter 8'), findsOneWidget);

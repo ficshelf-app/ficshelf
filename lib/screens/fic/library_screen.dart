@@ -72,7 +72,6 @@ class FicLibraryScreen extends HookWidget {
 
     useEffect(() => pagingController.dispose, [pagingController]);
     useEffect(() {
-      debugPrint("${filters.value.toMap()}");
       pagingController.refresh();
       return null;
     }, [filters.value]);
@@ -160,7 +159,6 @@ class FicLibraryScreen extends HookWidget {
         datePreset: (result?['preset'] ?? DateFilterPreset.all),
         clearDates: result?['startDate'] == null && result?['endDate'] == null,
       );
-
     }, [filters.value.dateMin, filters.value.dateMax, filters.value.datePreset]);
 
     final openRatingFilter = useCallback(() async {
