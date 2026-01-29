@@ -24,7 +24,7 @@ class AboutScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  const ListTile(title: Text('Version'), trailing: Text('0.1.1')),
+                  const ListTile(title: Text('Version'), trailing: Text('0.6.5')),
                   ListTile(
                     title: const Text('Source Code'),
                     subtitle: const Text('github.com/ficshelf-app/ficshelf'),
