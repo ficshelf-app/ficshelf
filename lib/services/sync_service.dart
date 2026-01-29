@@ -1,22 +1,18 @@
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/models/supabase_fic.dart';
-import 'package:ficshelf/utils/error_service.dart';
-import 'package:flutter_debouncer/flutter_debouncer.dart';
+import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:flutter/foundation.dart';
+import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:signals_hooks/signals_hooks.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-// Sync state signals
-final isSyncing = signal(false);
-final lastSyncAt = signal<DateTime?>(null);
-
-// Hooks to access the sync signals (returns the signals themselves for reactive updates)
-FlutterSignal<bool> useIsSyncing() => useExistingSignal(isSyncing);
-FlutterSignal<DateTime?> useLastSyncAt() => useExistingSignal(lastSyncAt);
-
+@singleton
 class SyncService {
   final FicsDao _ficsDao;
   final SupabaseClient _supabase;
+
+  final isSyncing = ValueNotifier(false);
+  final lastSyncAt = ValueNotifier<DateTime?>(null);
 
   static const String _lastSyncAtKey = 'last_sync_at';
 
@@ -93,8 +89,6 @@ class SyncService {
             mode: .insertOrReplace,
           );
         });
-
-        triggerRefresh();
       }
 
       await _setLastSyncAt(now);
@@ -111,28 +105,15 @@ class SyncService {
   Future<void> permanentlyDeleteFic(String ficId) async {
     await _ficsDao.permanentlyDeleteFic(ficId);
     await _supabase.from('fics').delete().eq('id', ficId);
-    triggerRefresh();
   }
 
   Future<void> permanentlyDeleteAllDeleted() async {
     await _ficsDao.permanentlyDeleteAllDeleted();
     await _supabase.from('fics').delete().eq('is_deleted', true);
-    triggerRefresh();
   }
 
   Future<void> clearSyncState() async {
     await _setLastSyncAt(.fromMillisecondsSinceEpoch(0));
     lastSyncAt.value = null;
-    triggerRefresh();
   }
 }
-
-// Shared refresh trigger
-final _refreshDebouncer = Debouncer();
-final refreshTrigger = signal(0);
-
-FlutterSignal<int> useRefreshTrigger() => useExistingSignal(refreshTrigger);
-void triggerRefresh() => _refreshDebouncer.debounce(
-  duration: const Duration(milliseconds: 500),
-  onDebounce: () => refreshTrigger.value++,
-);

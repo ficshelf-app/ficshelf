@@ -1,5 +1,6 @@
 import 'package:ficshelf/components/dashboard/dashboard_stat_card.dart';
-import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -9,7 +10,6 @@ class WordsReadStat extends HookWidget {
   final DateTime? previousStartDate;
   final DateTime? previousEndDate;
   final String? periodDescription;
-  final int refreshTrigger;
 
   const WordsReadStat({
     super.key,
@@ -18,28 +18,33 @@ class WordsReadStat extends HookWidget {
     this.previousStartDate,
     this.previousEndDate,
     this.periodDescription,
-    required this.refreshTrigger,
   });
 
   @override
   Widget build(BuildContext context) {
-    var db = useDb();
+    final db = getIt<FicsDao>();
 
-    final totalWordsFuture = useMemoized(
-      () => db.getWordsRead(startDate: startDate, endDate: endDate),
-      [startDate, endDate, refreshTrigger],
+    final totalWordsSnapshot = useStream(
+      useMemoized(
+        () => db.getWordsRead(startDate: startDate, endDate: endDate).watchSingleOrNull(),
+        [startDate, endDate],
+      ),
     );
 
-    final previousTotalWordsFuture = useMemoized(() {
-      if (previousStartDate == null || previousEndDate == null) return Future.value(null);
-      return db.getWordsRead(startDate: previousStartDate, endDate: previousEndDate);
-    }, [previousStartDate, previousEndDate, refreshTrigger]);
+    final previousTotalWordsSnapshot = useStream(
+      useMemoized(
+        () => db
+            .getWordsRead(startDate: previousStartDate, endDate: previousEndDate)
+            .watchSingleOrNull(),
+        [previousStartDate, previousEndDate],
+      ),
+    );
 
     return DashboardStatCard(
       title: 'Words Read',
       icon: Icons.font_download,
-      valueFuture: totalWordsFuture,
-      previousValueFuture: previousTotalWordsFuture,
+      snapshot: totalWordsSnapshot,
+      previousSnapshot: previousTotalWordsSnapshot,
       periodDescription: periodDescription,
     );
   }

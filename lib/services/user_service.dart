@@ -1,24 +1,14 @@
-import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/models/app_user.dart';
+import 'package:ficshelf/services/sync_service.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_it/flutter_it.dart';
+import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:signals_hooks/signals_hooks.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-// User state signal
-final currentUser = signal<AppUser?>(null);
-
-// Hook to access the user signal (returns the signal itself for reactive updates)
-FlutterSignal<AppUser?> useCurrentUser() => useExistingSignal(currentUser);
-
-// Convenience getter for backward compatibility
-bool get isLoggedIn => currentUser.value != null;
-
+@singleton
 class UserService {
-  UserService._();
-
-  static final UserService _instance = ._();
-
-  factory UserService() => _instance;
   SharedPreferences? _prefs;
   static const String _userTypeKey = 'user_type';
   static const String _userIdKey = 'user_id';
@@ -26,8 +16,21 @@ class UserService {
   static const String _userNameKey = 'user_name';
   static const String _userCreatedAtKey = 'user_created_at';
 
-  static final _db = useDb();
-  static final _syncService = useSyncService();
+  final FicsDao _db;
+  final SyncService _syncService;
+
+  final currentUser = ValueNotifier<AppUser?>(null);
+  late final isLoggedIn = currentUser.map((user) => user != null);
+  late final isOnline = currentUser.map((user) => user?.isOnline == true);
+
+  UserService(this._db, this._syncService);
+
+  @factoryMethod
+  static Future<UserService> create(FicsDao db, SyncService syncService) async {
+    final instance = UserService(db, syncService);
+    await instance.initialize();
+    return instance;
+  }
 
   Future<void> initialize() async {
     _prefs = await SharedPreferences.getInstance();

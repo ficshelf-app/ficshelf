@@ -10,10 +10,10 @@ import 'package:ficshelf/components/forms/single_select_button.dart';
 import 'package:ficshelf/components/forms/star_rating_input.dart';
 import 'package:ficshelf/components/forms/tag_list_form_field.dart';
 import 'package:ficshelf/database/database.dart';
-import 'package:ficshelf/hooks/error_hooks.dart';
-import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:ficshelf/services/sync_service.dart';
+import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/enums.dart';
+import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -51,12 +51,12 @@ class FicEditScreen extends HookWidget {
 
     final isLoading = useState(false);
 
-    final db = useDb();
-    final errorReporter = useErrorReporter();
+    final db = getIt<FicsDao>();
+    final errorReporter = getIt<ErrorReporter>();
 
     String? nullIfEmpty(String? value) => value == null || value.isEmpty ? null : value;
 
-    Future<void> saveFic(void Function() onSuccess) async {
+    Future<void> saveFic() async {
       if (formKey.currentState!.validate()) {
         isLoading.value = true;
 
@@ -99,7 +99,7 @@ class FicEditScreen extends HookWidget {
             ).showSnackBar(const SnackBar(content: Text('Fic added successfully!')));
           }
 
-          onSuccess();
+          GoRouter.of(context).pop();
         } catch (e, stackTrace) {
           if (context.mounted) {
             errorReporter.handle(e, stackTrace, context: context, message: 'Error saving fic');
@@ -405,12 +405,7 @@ class FicEditScreen extends HookWidget {
               Padding(
                 padding: const .all(16.0),
                 child: FilledButton.icon(
-                  onPressed: isLoading.value
-                      ? null
-                      : () => saveFic(() {
-                          triggerRefresh();
-                          GoRouter.of(context).pop();
-                        }),
+                  onPressed: isLoading.value ? null : saveFic,
                   icon: const Icon(Icons.save),
                   label: const Text('Save Fic'),
                   style: FilledButton.styleFrom(minimumSize: const .fromHeight(50)),

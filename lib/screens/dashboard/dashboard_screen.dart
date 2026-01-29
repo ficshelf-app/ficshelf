@@ -8,9 +8,9 @@ import 'package:ficshelf/components/dashboard/fic_quick_update_card.dart';
 import 'package:ficshelf/components/dashboard/fics_read_stat.dart';
 import 'package:ficshelf/components/dashboard/words_read_stat.dart';
 import 'package:ficshelf/components/filter_sheets/date_filter_sheet.dart';
+import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/hooks/query_param_hook.dart';
-import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:ficshelf/services/sync_service.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/dashboard_filters.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:flutter/material.dart';
@@ -25,18 +25,12 @@ class DashboardScreen extends HookWidget {
   Widget build(BuildContext context) {
     useAutomaticKeepAlive();
 
+    final db = getIt<FicsDao>();
+
     final filters = useQueryState<DashboardFilters>(
       fromParams: DashboardFilters.fromMap,
       toParams: (f) => f.toMap(),
     );
-
-    final refreshTrigger = useRefreshTrigger();
-
-    final db = useDb();
-
-    Future<void> refreshData() async {
-      triggerRefresh();
-    }
 
     final previousPeriod = useMemoized(() {
       if (filters.value.startDate == null ||
@@ -123,30 +117,28 @@ class DashboardScreen extends HookWidget {
           datePreset: (result['preset'] ?? DateFilterPreset.all) as DateFilterPreset,
           clearDates: (result['preset'] ?? DateFilterPreset.all) == DateFilterPreset.all,
         );
-
-        triggerRefresh();
       }
     }, [filters.value]);
 
-    final ficsReadingFuture = useFuture(
-      useMemoized(() => db.getCurrentlyReading(5), [refreshTrigger.value]),
+    final currentlyReadingSnapshot = useStream(
+      useMemoized(() => db.getCurrentlyReading(5).watch()),
     );
 
     return Scaffold(
       appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Dashboard')),
       body: RefreshIndicator(
-        onRefresh: refreshData,
+        onRefresh: db.triggerRefresh,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
             children: [
               // 1. Quick Update Section
-              if (ficsReadingFuture.hasData && ficsReadingFuture.data!.isNotEmpty)
+              if (currentlyReadingSnapshot.hasData && currentlyReadingSnapshot.data!.isNotEmpty)
                 DashboardSection(
                   header: DashboardSectionHeader(
                     title: "Quick Update",
                     subtitle: "Continue where you left off",
-                    action: ficsReadingFuture.data!.length <= 5
+                    action: currentlyReadingSnapshot.data!.length <= 5
                         ? null
                         : ActionChip(
                             padding: const .symmetric(horizontal: 8, vertical: 4),
@@ -165,10 +157,10 @@ class DashboardScreen extends HookWidget {
                     height: 156,
                     child: LayoutBuilder(
                       builder: (context, constraints) => CarouselView(
-                        itemExtent: ficsReadingFuture.data!.length > 1
+                        itemExtent: currentlyReadingSnapshot.data!.length > 1
                             ? constraints.maxWidth - 20
                             : constraints.maxWidth - 8,
-                        shrinkExtent: ficsReadingFuture.data!.length > 1
+                        shrinkExtent: currentlyReadingSnapshot.data!.length > 1
                             ? constraints.maxWidth - 20
                             : constraints.maxWidth - 8,
                         itemSnapping: true,
@@ -178,10 +170,9 @@ class DashboardScreen extends HookWidget {
                         shape: RoundedRectangleBorder(borderRadius: .circular(16)),
                         padding: const .all(0),
                         children: [
-                          for (final fic in ficsReadingFuture.data!)
+                          for (final fic in currentlyReadingSnapshot.data!)
                             FicQuickUpdateCard(
                               fic: fic,
-                              onUpdate: refreshData,
                               compact: true,
                               flat: true,
                             ).paddingVertical(4),
@@ -225,7 +216,6 @@ class DashboardScreen extends HookWidget {
                             previousStartDate: previousPeriod?['startDate'] as DateTime?,
                             previousEndDate: previousPeriod?['endDate'] as DateTime?,
                             periodDescription: previousPeriod?['description'] as String?,
-                            refreshTrigger: refreshTrigger.value,
                           ),
                         ),
                         SizedBox(
@@ -236,7 +226,6 @@ class DashboardScreen extends HookWidget {
                             previousStartDate: previousPeriod?['startDate'] as DateTime?,
                             previousEndDate: previousPeriod?['endDate'] as DateTime?,
                             periodDescription: previousPeriod?['description'] as String?,
-                            refreshTrigger: refreshTrigger.value,
                           ),
                         ),
                         SizedBox(
@@ -247,7 +236,6 @@ class DashboardScreen extends HookWidget {
                             previousStartDate: previousPeriod?['startDate'] as DateTime?,
                             previousEndDate: previousPeriod?['endDate'] as DateTime?,
                             periodDescription: previousPeriod?['description'] as String?,
-                            refreshTrigger: refreshTrigger.value,
                           ),
                         ),
                       ],
@@ -284,13 +272,12 @@ class DashboardScreen extends HookWidget {
                   ),
                 ),
                 child: DiscoverySection(
-                  refreshTrigger: refreshTrigger.value,
                   category: filters.value.discoveryCategory,
                   onSeeAll: () {
                     final readStatus = filters.value.discoveryCategory == "recentlyFinished"
                         ? "finished"
                         : "unread";
-                    GoRouter.of(context).go('/fics?readStatus=$readStatus');
+                    GoRouter.of(context).go('/fics?status=$readStatus');
                   },
                 ).paddingOnly(top: 8),
               ),

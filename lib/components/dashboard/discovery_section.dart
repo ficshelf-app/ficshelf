@@ -1,64 +1,56 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/display/custom_shimmer.dart';
-import 'package:ficshelf/hooks/error_hooks.dart';
-import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 
 class DiscoverySection extends HookWidget {
-  final int refreshTrigger;
   final String category;
   final VoidCallback? onSeeAll;
 
-  const DiscoverySection({
-    super.key,
-    required this.refreshTrigger,
-    required this.category,
-    this.onSeeAll,
-  });
+  const DiscoverySection({super.key, required this.category, this.onSeeAll});
 
   @override
   Widget build(BuildContext context) {
-    final db = useDb();
-    final errorReporter = useErrorReporter();
+    final db = getIt<FicsDao>();
+    final errorReporter = getIt<ErrorReporter>();
 
-    final category = this.category;
-
-    final recentlyFinishedFicsFuture = useFuture(
-      useMemoized(() => db.getRecentlyFinished(5), [refreshTrigger]),
+    final recentlyFinishedSnapshot = useStream(
+      useMemoized(() => db.getRecentlyFinished(5).watch()),
     );
+    final latestSnapshot = useStream(useMemoized(() => db.getLatestUnread(5).watch()));
 
-    final latestFicsFuture = useFuture(useMemoized(() => db.getLatestUnread(5), [refreshTrigger]));
-
-    final bool isLoading =
-        (recentlyFinishedFicsFuture.isLoading && !recentlyFinishedFicsFuture.hasData) ||
-        (latestFicsFuture.isLoading && !latestFicsFuture.hasData);
-
-    final recentlyFinishedFics = recentlyFinishedFicsFuture.data ?? [];
-    final latestFics = latestFicsFuture.data ?? [];
-
-    if (recentlyFinishedFicsFuture.hasError) {
+    if (recentlyFinishedSnapshot.hasError) {
       errorReporter.handle(
-        recentlyFinishedFicsFuture.error,
-        recentlyFinishedFicsFuture.stackTrace,
+        recentlyFinishedSnapshot.error,
+        recentlyFinishedSnapshot.stackTrace,
         context: context,
         message: 'Error loading recently finished fics',
       );
     }
 
-    if (latestFicsFuture.hasError) {
+    if (latestSnapshot.hasError) {
       errorReporter.handle(
-        latestFicsFuture.error,
-        latestFicsFuture.stackTrace,
+        latestSnapshot.error,
+        latestSnapshot.stackTrace,
         context: context,
         message: 'Error loading latest fics',
       );
     }
 
+    final bool isLoading =
+        (recentlyFinishedSnapshot.isLoading && !recentlyFinishedSnapshot.hasData) ||
+        (latestSnapshot.isLoading && !latestSnapshot.hasData);
+
+    final recentlyFinished = recentlyFinishedSnapshot.data ?? [];
+    final latest = latestSnapshot.data ?? [];
+
     final fics = switch (category) {
-      "recentlyFinished" => recentlyFinishedFics,
-      _ => latestFics,
+      "recentlyFinished" => recentlyFinished,
+      _ => latest,
     };
 
     final totalItems = isLoading ? 3 : fics.length + (onSeeAll != null && fics.isNotEmpty ? 1 : 0);

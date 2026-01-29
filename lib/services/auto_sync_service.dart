@@ -1,35 +1,32 @@
 import 'dart:async';
 import 'package:drift/drift.dart';
-import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:ficshelf/utils/error_service.dart';
-import 'package:signals_hooks/signals_hooks.dart';
+import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:flutter/foundation.dart';
+import 'package:injectable/injectable.dart';
 
-// Auto-sync state signal
-final isAutoSyncRunning = signal(false);
-
-// Hook to access the auto-sync signal (returns the signal itself for reactive updates)
-FlutterSignal<bool> useIsAutoSyncRunning() => useExistingSignal(isAutoSyncRunning);
-
+@singleton
 class AutoSyncService {
-  static final AutoSyncService _instance = ._internal();
-  factory AutoSyncService() => _instance;
-  AutoSyncService._internal();
+  final FicsDao _db;
+  final SyncService _syncService;
+  final UserService _userService;
 
-  static final db = useDb();
-  static final SyncService _syncService = useSyncService();
+  AutoSyncService(this._db, this._syncService, this._userService);
 
   Timer? _syncTimer;
   StreamSubscription<Set<TableUpdate>>? _updateListener;
 
+  final isRunning = ValueNotifier(false);
+
   Future<void> start() async {
-    if (isAutoSyncRunning.value) return;
-    isAutoSyncRunning.value = true;
+    if (isRunning.value) return;
+    isRunning.value = true;
 
     await _performSync();
 
-    _updateListener = db.tableUpdates(.onTable(db.fics)).listen((event) {
+    _updateListener = _db.tableUpdates(.onTable(_db.fics)).listen((event) {
       _performSync();
     });
 
@@ -43,11 +40,11 @@ class AutoSyncService {
     _syncTimer?.cancel();
     _updateListener = null;
     _syncTimer = null;
-    isAutoSyncRunning.value = false;
+    isRunning.value = false;
   }
 
   Future<void> _performSync() async {
-    final user = currentUser.value;
+    final user = _userService.currentUser.value;
 
     if (user?.isOnline != true) {
       return;

@@ -2,9 +2,9 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/auth/branding_header.dart';
 import 'package:ficshelf/components/forms/password_form_field.dart';
 import 'package:ficshelf/hooks/auth_action_hook.dart';
-import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:ficshelf/utils/error_service.dart';
+import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +18,9 @@ class RegisterScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final auth = getIt<Auth>();
+    final userService = getIt<UserService>();
+
     final nameController = useTextEditingController();
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
@@ -25,9 +28,6 @@ class RegisterScreen extends HookWidget {
 
     final isConfirmPasswordVisible = useState(false);
     final formKey = useMemoized(() => GlobalKey<FormState>());
-
-    final auth = useAuth();
-    final userService = UserService();
     final isLoading = useState(false);
 
     final authAction = useAuthAction(

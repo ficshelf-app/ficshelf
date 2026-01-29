@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/database/database.dart';
-import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:flutter/material.dart';
@@ -11,16 +12,15 @@ class DeletedFicsScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final db = useDb();
-    final user = useCurrentUser();
-    final syncService = useSyncService();
-    final refreshTrigger = useRefreshTrigger();
+    final db = getIt<FicsDao>();
+    final syncService = getIt<SyncService>();
+    final userService = getIt<UserService>();
+    final user = useValueListenable(userService.currentUser);
 
-    final deletedFics = useFuture(useMemoized(() => db.getDeleted(), [refreshTrigger.value]));
+    final deletedFics = useStream(useMemoized(() => db.getDeleted().watch()));
 
     Future<void> restoreFic(Fic fic) async {
       await db.restoreFic(fic.id);
-      triggerRefresh();
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
@@ -51,12 +51,12 @@ class DeletedFicsScreen extends HookWidget {
       );
 
       if (confirmed == true && context.mounted) {
-        if (user.value?.isOnline == true) {
+        if (user?.isOnline == true) {
           await syncService.permanentlyDeleteFic(fic.id);
         } else {
           await db.permanentlyDeleteFic(fic.id);
         }
-        triggerRefresh();
+
         if (context.mounted) {
           ScaffoldMessenger.of(
             context,
@@ -85,7 +85,7 @@ class DeletedFicsScreen extends HookWidget {
 
       if (confirmed == true) {
         await db.restoreAllDeleted();
-        triggerRefresh();
+
         if (context.mounted) {
           ScaffoldMessenger.of(
             context,
@@ -117,12 +117,12 @@ class DeletedFicsScreen extends HookWidget {
       );
 
       if (confirmed == true && context.mounted) {
-        if (user.value?.isOnline == true) {
+        if (user?.isOnline == true) {
           await syncService.permanentlyDeleteAllDeleted();
         } else {
           await db.permanentlyDeleteAllDeleted();
         }
-        triggerRefresh();
+
         if (context.mounted) {
           ScaffoldMessenger.of(
             context,

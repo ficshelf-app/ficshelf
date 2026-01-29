@@ -6,13 +6,14 @@ import 'package:ficshelf/components/dashboard/dashboard_section.dart';
 import 'package:ficshelf/components/dashboard/dashboard_section_header.dart';
 import 'package:ficshelf/components/forms/password_form_field.dart';
 import 'package:ficshelf/components/settings/settings_tile.dart';
-import 'package:ficshelf/services/settings_service.dart';
+import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/utils/settings.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:ficshelf/utils/error_service.dart';
+import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart';
@@ -28,18 +29,27 @@ class SettingsScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final db = useDb();
-    final auth = useAuth();
-    final user = useCurrentUser();
-    final biometricEnabled = useBiometricsEnabled();
-    final biometricAvailable = useBiometricAvailable();
-    final syncService = useSyncService();
-    final syncing = useIsSyncing();
-    final lastSync = useLastSyncAt();
-    final autoSyncRunning = useIsAutoSyncRunning();
-    final connectedSignal = useIsConnected();
+    final db = getIt<FicsDao>();
+    final auth = getIt<Auth>();
 
-    final ficCount = useFuture(db.getFicCount());
+    final userService = getIt<UserService>();
+    final user = useValueListenable(userService.currentUser);
+
+    final settings = getIt<Settings>();
+    final biometricsEnabled = useValueListenable(settings.biometricsEnabled);
+    final biometricAvailable = useValueListenable(settings.biometricsAvailable);
+
+    final syncService = getIt<SyncService>();
+    final isSyncing = useValueListenable(syncService.isSyncing);
+    final lastSyncAt = useValueListenable(syncService.lastSyncAt);
+
+    final autoSyncService = getIt<AutoSyncService>();
+    final autoSyncRunning = useValueListenable(autoSyncService.isRunning);
+
+    final connectionService = getIt<ConnectionService>();
+    final isConnected = useValueListenable(connectionService.isConnected);
+
+    final ficCount = useStream(useMemoized(() => db.getFicCount().watchSingleOrNull()));
 
     Future<void> exportData() async {
       ScaffoldMessenger.of(
@@ -105,7 +115,7 @@ class SettingsScreen extends HookWidget {
           ).cast<Map<String, dynamic>>();
 
           await db.importFics(jsonList);
-          await syncService.sync(currentUser.value!.id);
+          await syncService.sync(user!.id);
 
           if (context.mounted) {
             ScaffoldMessenger.of(
@@ -282,13 +292,13 @@ class SettingsScreen extends HookWidget {
                     title: 'Fingerprint Lock',
                     subtitle: 'Lock the app on startup',
                     trailing: Switch(
-                      value: biometricEnabled.value,
-                      onChanged: biometricAvailable.value
-                          ? (bool value) => biometricEnabled.value = value
+                      value: biometricsEnabled,
+                      onChanged: biometricAvailable
+                          ? (bool value) => settings.biometricsEnabled.value = value
                           : null,
                     ),
-                    onTap: biometricAvailable.value
-                        ? () => biometricEnabled.value = !biometricEnabled.value
+                    onTap: biometricAvailable
+                        ? () => settings.biometricsEnabled.value = !settings.biometricsEnabled.value
                         : null,
                   ),
                   const SizedBox(height: 2),
@@ -296,18 +306,14 @@ class SettingsScreen extends HookWidget {
                     leading: const Icon(Icons.upload),
                     title: 'Import Data',
                     subtitle: 'Import data from a JSON file',
-                    onTap: () async {
-                      if (await importData()) {
-                        triggerRefresh();
-                      }
-                    },
+                    onTap: importData,
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
                     leading: const Icon(Icons.download),
                     title: 'Export Data',
                     subtitle: 'Export data to a JSON file',
-                    onTap: () => exportData(),
+                    onTap: exportData,
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
@@ -323,7 +329,7 @@ class SettingsScreen extends HookWidget {
               ),
             ),
 
-            if (user.value?.isOnline == true)
+            if (user?.isOnline == true)
               DashboardSection(
                 header: const DashboardSectionHeader(
                   title: "Account",
@@ -335,14 +341,14 @@ class SettingsScreen extends HookWidget {
                       first: true,
                       leading: const Icon(Icons.email),
                       title: 'Email',
-                      subtitle: user.value?.email ?? 'N/A',
+                      subtitle: user?.email ?? 'N/A',
                     ),
                     const SizedBox(height: 2),
                     SettingsTile(
                       leading: const Icon(Icons.calendar_today),
                       title: 'Registered On',
-                      subtitle: user.value?.createdAt != null
-                          ? DateFormat.yMMMd().format(user.value!.createdAt)
+                      subtitle: user?.createdAt != null
+                          ? DateFormat.yMMMd().format(user!.createdAt)
                           : 'N/A',
                     ),
                     const SizedBox(height: 2),
@@ -354,23 +360,23 @@ class SettingsScreen extends HookWidget {
                     const SizedBox(height: 2),
                     SettingsTile(
                       leading: const Icon(Icons.cloud_sync),
-                      title: autoSyncRunning.value ? 'Sync Manually' : 'Sync with Cloud',
-                      subtitle: lastSync.value != null
-                          ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(lastSync.value!)}'
+                      title: autoSyncRunning ? 'Sync Manually' : 'Sync with Cloud',
+                      subtitle: lastSyncAt != null
+                          ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(lastSyncAt)}'
                           : 'Never synced',
-                      trailing: syncing.value
+                      trailing: isSyncing
                           ? const SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : null,
-                      disabled: !connectedSignal.value,
+                      disabled: !isConnected,
                       onTap: () async {
-                        if (syncing.value) return;
+                        if (isSyncing) return;
 
                         try {
-                          final result = await syncService.sync(currentUser.value!.id);
+                          final result = await syncService.sync(user!.id);
 
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -397,7 +403,7 @@ class SettingsScreen extends HookWidget {
                     SettingsTile(
                       leading: const Icon(Icons.lock_outline),
                       title: 'Change Password',
-                      disabled: !connectedSignal.value,
+                      disabled: !isConnected,
                       onTap: () async {
                         updatePassword();
                       },
@@ -407,7 +413,7 @@ class SettingsScreen extends HookWidget {
                       last: true,
                       leading: Icon(Icons.delete_forever, color: context.error),
                       title: 'Delete Account',
-                      disabled: !connectedSignal.value,
+                      disabled: !isConnected,
                       onTap: () async {
                         deleteAccount();
                       },

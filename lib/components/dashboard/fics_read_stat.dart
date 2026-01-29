@@ -1,5 +1,6 @@
 import 'package:ficshelf/components/dashboard/dashboard_stat_card.dart';
-import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -9,7 +10,6 @@ class FicsReadStat extends HookWidget {
   final DateTime? previousStartDate;
   final DateTime? previousEndDate;
   final String? periodDescription;
-  final int refreshTrigger;
 
   const FicsReadStat({
     super.key,
@@ -18,28 +18,31 @@ class FicsReadStat extends HookWidget {
     this.previousStartDate,
     this.previousEndDate,
     this.periodDescription,
-    required this.refreshTrigger,
   });
 
   @override
   Widget build(BuildContext context) {
-    var db = useDb();
+    final db = getIt<FicsDao>();
 
-    final totalFicsFuture = useMemoized(
-      () => db.getReadCount(startDate: startDate, endDate: endDate),
-      [startDate, endDate, refreshTrigger],
+    final totalSnapshot = useStream(
+      useMemoized(
+        () => db.getReadCount(startDate: startDate, endDate: endDate).watchSingleOrNull(),
+      ),
     );
 
-    final previousTotalFicsFuture = useMemoized(() {
-      if (previousStartDate == null || previousEndDate == null) return Future.value(null);
-      return db.getReadCount(startDate: previousStartDate, endDate: previousEndDate);
-    }, [previousStartDate, previousEndDate, refreshTrigger]);
+    final previousTotalSnapshot = useStream(
+      useMemoized(
+        () => db
+            .getReadCount(startDate: previousStartDate, endDate: previousEndDate)
+            .watchSingleOrNull(),
+      ),
+    );
 
     return DashboardStatCard(
       title: 'Fics Read',
       icon: Icons.menu_book,
-      valueFuture: totalFicsFuture,
-      previousValueFuture: previousTotalFicsFuture,
+      snapshot: totalSnapshot,
+      previousSnapshot: previousTotalSnapshot,
       periodDescription: periodDescription,
     );
   }

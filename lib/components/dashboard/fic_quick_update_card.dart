@@ -9,12 +9,10 @@ class FicQuickUpdateCard extends StatelessWidget {
   final Fic fic;
   final bool compact;
   final bool flat;
-  final VoidCallback? onUpdate;
 
   const FicQuickUpdateCard({
     super.key,
     required this.fic,
-    this.onUpdate,
     this.compact = false,
     this.flat = false,
   });
@@ -62,7 +60,7 @@ class FicQuickUpdateCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  ReadProgressControl(fic: fic, onUpdate: onUpdate, compact: compact),
+                  ReadProgressControl(fic: fic, compact: compact),
                 ],
               ),
             ),

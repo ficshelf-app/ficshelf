@@ -36,4 +36,9 @@ class SearchCriteria {
       addedAtTo: addedAtTo ?? this.addedAtTo,
     );
   }
+
+  @override
+  String toString() {
+    return 'SearchCriteria(query: $query, readStatus: $readStatus, ratingMin: $ratingMin, addedAtFrom: $addedAtFrom, addedAtTo: $addedAtTo)';
+  }
 }

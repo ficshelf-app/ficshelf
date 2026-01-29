@@ -217,6 +217,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.19.1"
+  command_it:
+    dependency: transitive
+    description:
+      name: command_it
+      sha256: abed370e80744bca13aacfcdeaa9051b399fc7e6020133cea4840cc516b67613
+      url: "https://pub.dev"
+    source: hosted
+    version: "9.5.0"
   connectivity_plus:
     dependency: transitive
     description:
@@ -438,6 +446,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.21.3+1"
+  flutter_it:
+    dependency: "direct main"
+    description:
+      name: flutter_it
+      sha256: b425c790294f31941adeeb6fd9184ea37f0a9cd384ce644d1f726db39f7bf442
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.1.1"
   flutter_lints:
     dependency: "direct dev"
     description:
@@ -488,6 +504,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.5.0"
+  get_it:
+    dependency: transitive
+    description:
+      name: get_it
+      sha256: "1d648d2dd2047d7f7450d5727ca24ee435f240385753d90b49650e3cdff32e56"
+      url: "https://pub.dev"
+    source: hosted
+    version: "9.2.0"
   glob:
     dependency: transitive
     description:
@@ -572,10 +596,26 @@ packages:
     dependency: "direct main"
     description:
       name: infinite_scroll_pagination
-      sha256: "4047eb8191e8b33573690922a9e995af64c3949dc87efc844f936b039ea279df"
+      sha256: b0d28e37cd8f62490ff6aef63f9db93d4c78b7f11b7c6b26f33c69d8476fda78
       url: "https://pub.dev"
     source: hosted
-    version: "4.1.0"
+    version: "5.1.1"
+  injectable:
+    dependency: "direct main"
+    description:
+      name: injectable
+      sha256: "32b36a9d87f18662bee0b1951b81f47a01f2bf28cd6ea94f60bc5453c7bf598c"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.7.1+4"
+  injectable_generator:
+    dependency: "direct dev"
+    description:
+      name: injectable_generator
+      sha256: "4a3f3010217012b44d55b73fd7a910017f2dfe5157d6b8561a929c2409e08c4e"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.11.1"
   internet_connection_checker_plus:
     dependency: "direct main"
     description:
@@ -656,6 +696,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.0.0"
+  listen_it:
+    dependency: transitive
+    description:
+      name: listen_it
+      sha256: "461f46cc86e9c3be0d679f1ee4d94c8893c0a9ce42d0aad4474fe7e154e62c4a"
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.3.4"
   local_auth:
     dependency: "direct main"
     description:
@@ -880,14 +928,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.6.0"
-  preact_signals:
-    dependency: transitive
-    description:
-      name: preact_signals
-      sha256: ad45313c86b2228536a16d3dfc86da8263705d4acb4136c42907378de6910d8c
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.9.4"
   pub_semver:
     dependency: transitive
     description:
@@ -904,6 +944,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.5.0"
+  quiver:
+    dependency: transitive
+    description:
+      name: quiver
+      sha256: ea0b925899e64ecdfbf9c7becb60d5b50e706ade44a85b2363be2a22d88117d2
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.2.2"
   realtime_client:
     dependency: transitive
     description:
@@ -1040,38 +1088,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.0"
-  signals:
-    dependency: transitive
-    description:
-      name: signals
-      sha256: "0d644f4ec8ce4862c61e3d3d1168d08a7b9b6ecbe067d4f96e26dd35287f5dcd"
-      url: "https://pub.dev"
-    source: hosted
-    version: "6.3.0"
-  signals_core:
-    dependency: transitive
-    description:
-      name: signals_core
-      sha256: ea427bd53619e69e6f6cf244177e3b72870e433065c807600fb496fd80611c9f
-      url: "https://pub.dev"
-    source: hosted
-    version: "6.2.1"
-  signals_flutter:
-    dependency: transitive
-    description:
-      name: signals_flutter
-      sha256: "7c83418f47e3538685217e583f0fbd17a29716fa1a9ce2247e2455786e8ea81a"
-      url: "https://pub.dev"
-    source: hosted
-    version: "6.3.0"
-  signals_hooks:
-    dependency: "direct main"
-    description:
-      name: signals_hooks
-      sha256: "31f561507886ae27ee9bb0ea19454417e3cf2f007c87dc11dcec12acbe95e02a"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.4.0"
   sky_engine:
     dependency: transitive
     description: flutter
@@ -1325,6 +1341,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "15.0.2"
+  watch_it:
+    dependency: transitive
+    description:
+      name: watch_it
+      sha256: f5dee042b876212f6201a4e92604ba5826ff11062e72ec70799abec163bea336
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.4.1"
   watcher:
     dependency: transitive
     description:

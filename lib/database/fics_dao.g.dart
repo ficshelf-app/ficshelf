@@ -11,5 +11,6 @@ mixin _$FicsDaoMixin on DatabaseAccessor<Database> {
 class FicsDaoManager {
   final _$FicsDaoMixin _db;
   FicsDaoManager(this._db);
-  $$FicsTableTableManager get fics => $$FicsTableTableManager(_db.attachedDatabase, _db.fics);
+  $$FicsTableTableManager get fics =>
+      $$FicsTableTableManager(_db.attachedDatabase, _db.fics);
 }

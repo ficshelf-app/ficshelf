@@ -6,11 +6,13 @@ import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_table.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/search_criteria.dart';
+import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 import 'package:ficshelf/utils/convert_extension.dart';
 
 part 'fics_dao.g.dart';
 
+@singleton
 @DriftAccessor(tables: [Fics])
 class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   FicsDao(super.attachedDatabase);
@@ -19,7 +21,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     return into(fics).insertReturning(fic);
   }
 
-  Future<List<Fic>> searchFics({
+  Selectable<Fic> searchFics({
     required SearchCriteria criteria,
     required SortField sortField,
     required String sortDirection,
@@ -28,7 +30,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   }) {
     final dbQuery = select(fics)
       ..where((fics) => fics.isDeleted.equals(false))
-      ..limit(pageSize, offset: pageKey)
+      ..limit(pageSize, offset: (pageKey - 1) * pageSize)
       ..orderBy([
         (t) => OrderingTerm(
           expression: fics.columnsByName[sortField.value]!,
@@ -66,44 +68,43 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       dbQuery.where((fics) => fics.addedAt.isSmallerOrEqualValue(criteria.addedAtTo!));
     }
 
-    return dbQuery.get();
+    return dbQuery;
   }
 
-  Future<Fic> getFic(String id) {
-    return (select(fics)..where((fics) => fics.id.equals(id))).getSingle();
-  }
-
-  Future<List<Fic>> getCurrentlyReading(int limit) {
+  Selectable<Fic> getFic(String id) {
     return (select(fics)
-          ..where((fics) => fics.isDeleted.equals(false))
-          ..where((fics) => fics.readStatus.equals(ReadStatus.reading.value))
-          ..limit(limit))
-        .get();
+      ..where((fics) => fics.id.equals(id))
+      ..limit(1));
   }
 
-  Future<List<Fic>> getRecentlyFinished(int limit) {
+  Selectable<Fic> getCurrentlyReading(int limit) {
     return (select(fics)
-          ..where((fics) => fics.isDeleted.equals(false))
-          ..where((fics) => fics.readStatus.equals(ReadStatus.finished.value))
-          ..orderBy([(fics) => OrderingTerm.desc(fics.finishedAt)])
-          ..limit(limit))
-        .get();
+      ..where((fics) => fics.isDeleted.equals(false))
+      ..where((fics) => fics.readStatus.equals(ReadStatus.reading.value))
+      ..limit(limit));
   }
 
-  Future<List<Fic>> getLatestUnread(int limit) {
+  Selectable<Fic> getRecentlyFinished(int limit) {
     return (select(fics)
-          ..where((fics) => fics.isDeleted.equals(false))
-          ..where((fics) => fics.readStatus.equals(ReadStatus.unread.value))
-          ..orderBy([(fics) => OrderingTerm.desc(fics.addedAt)])
-          ..limit(limit))
-        .get();
+      ..where((fics) => fics.isDeleted.equals(false))
+      ..where((fics) => fics.readStatus.equals(ReadStatus.finished.value))
+      ..orderBy([(fics) => OrderingTerm.desc(fics.finishedAt)])
+      ..limit(limit));
   }
 
-  Future<List<Fic>> getDeleted() {
-    return (select(fics)..where((fics) => fics.isDeleted.equals(true))).get();
+  Selectable<Fic> getLatestUnread(int limit) {
+    return (select(fics)
+      ..where((fics) => fics.isDeleted.equals(false))
+      ..where((fics) => fics.readStatus.equals(ReadStatus.unread.value))
+      ..orderBy([(fics) => OrderingTerm.desc(fics.addedAt)])
+      ..limit(limit));
   }
 
-  Future<int> getUniqueAuthorCount({DateTime? startDate, DateTime? endDate}) async {
+  Selectable<Fic> getDeleted() {
+    return (select(fics)..where((fics) => fics.isDeleted.equals(true)));
+  }
+
+  Selectable<int> getUniqueAuthorCount({DateTime? startDate, DateTime? endDate}) {
     final distinctAuthorCount = fics.author.count(distinct: true);
 
     final query = selectOnly(fics)
@@ -119,10 +120,10 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       query.where(fics.finishedAt.isSmallerOrEqualValue(endDate));
     }
 
-    return await query.map((row) => row.read(distinctAuthorCount)).getSingle() ?? 0;
+    return query.map((row) => row.read(distinctAuthorCount) ?? 0);
   }
 
-  Future<int> getReadCount({DateTime? startDate, DateTime? endDate}) async {
+  Selectable<int> getReadCount({DateTime? startDate, DateTime? endDate}) {
     final readCount = fics.id.count();
 
     final query = selectOnly(fics)
@@ -138,10 +139,10 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       query.where(fics.finishedAt.isSmallerOrEqualValue(endDate));
     }
 
-    return await query.map((row) => row.read(readCount)).getSingle() ?? 0;
+    return query.map((row) => row.read(readCount) ?? 0);
   }
 
-  Future<int> getWordsRead({DateTime? startDate, DateTime? endDate}) async {
+  Selectable<int> getWordsRead({DateTime? startDate, DateTime? endDate}) {
     final wordsRead = fics.words.sum();
 
     final query = selectOnly(fics)
@@ -157,24 +158,23 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       query.where(fics.finishedAt.isSmallerOrEqualValue(endDate));
     }
 
-    return await query.map((row) => row.read(wordsRead)).getSingle() ?? 0;
+    return query.map((row) => row.read(wordsRead) ?? 0);
   }
 
-  Future<int> getFicCount() async {
+  Selectable<int> getFicCount() {
     final ficCount = fics.id.count();
 
     final query = selectOnly(fics)
       ..addColumns([ficCount])
       ..where(fics.isDeleted.equals(false));
 
-    return await query.map((row) => row.read(ficCount)).getSingle() ?? 0;
+    return query.map((row) => row.read(ficCount) ?? 0);
   }
 
-  Future<Fic?> getFicForSource(String source) async {
+  Selectable<Fic?> getFicForSource(String source) {
     return (select(fics)
-          ..where((fics) => fics.isDeleted.equals(false))
-          ..where((fics) => fics.source.equals(source)))
-        .getSingleOrNull();
+      ..where((fics) => fics.isDeleted.equals(false))
+      ..where((fics) => fics.source.equals(source)));
   }
 
   Future<void> updateFic(FicsCompanion fic) {
@@ -289,5 +289,9 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
 
   Future<void> deleteAllFics() async {
     await delete(fics).go();
+  }
+
+  Future<void> triggerRefresh() async {
+    db.notifyUpdates({.onTable(fics, kind: .update)});
   }
 }

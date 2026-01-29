@@ -1,10 +1,10 @@
 import 'package:ficshelf/components/auth/branding_header.dart';
-import 'package:ficshelf/hooks/error_hooks.dart';
-import 'package:ficshelf/services/settings_service.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/utils/settings.dart';
+import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:local_auth/local_auth.dart';
 
 class BiometricGate extends HookWidget {
   final Widget child;
@@ -13,17 +13,18 @@ class BiometricGate extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final biometricEnabled = useBiometricsEnabled();
+    final settings = getIt<Settings>();
+    final biometricsEnabled = useValueListenable(settings.biometricsEnabled);
+    final errorReporter = getIt<ErrorReporter>();
+
     final isAuthenticated = useState(false);
-    final localAuth = useMemoized(() => LocalAuthentication());
-    final errorReporter = useErrorReporter();
     final isAuthenticating = useState(false);
 
     Future<void> authenticate() async {
       if (isAuthenticating.value) return;
       isAuthenticating.value = true;
       try {
-        final didAuthenticate = await localAuth.authenticate(
+        final didAuthenticate = await settings.localAuth.authenticate(
           localizedReason: 'Please authenticate to open FicShelf',
           biometricOnly: true,
         );
@@ -40,16 +41,16 @@ class BiometricGate extends HookWidget {
     }
 
     useEffect(() {
-      if (biometricEnabled.value && !isAuthenticated.value) {
+      if (biometricsEnabled && !isAuthenticated.value) {
         authenticate();
       }
       return null;
-    }, [biometricEnabled.value]);
+    }, [biometricsEnabled]);
 
     return Stack(
       children: [
         child,
-        if (biometricEnabled.value && !isAuthenticated.value)
+        if (biometricsEnabled && !isAuthenticated.value)
           Positioned.fill(
             child: Scaffold(
               body: Center(

@@ -8,38 +8,26 @@ import 'package:intl/intl.dart';
 class DashboardStatCard extends HookWidget {
   final String title;
   final IconData icon;
-  final Future<int?> valueFuture;
-  final Future<int?>? previousValueFuture;
+  final AsyncSnapshot<int?> snapshot;
+  final AsyncSnapshot<int?>? previousSnapshot;
   final String? periodDescription;
 
   const DashboardStatCard({
     super.key,
     required this.title,
     required this.icon,
-    required this.valueFuture,
-    this.previousValueFuture,
+    required this.snapshot,
+    this.previousSnapshot,
     this.periodDescription,
   });
 
   @override
   Widget build(BuildContext context) {
-    final future = useFuture(
-      useMemoized(() {
-        if (previousValueFuture != null) {
-          return Future.wait([valueFuture, previousValueFuture!]);
-        }
-        return Future.wait([valueFuture]);
-      }, [valueFuture, previousValueFuture]),
-    );
-
-    if (future.isLoading) {
+    if (snapshot.isLoading) {
       return LoadingCard(title: title, icon: icon);
-    } else if (future.hasData) {
-      final currentValue = future.data![0] ?? 0;
-      int? previousValue;
-      if (future.data!.length > 1) {
-        previousValue = future.data![1] ?? 0;
-      }
+    } else if (snapshot.hasData) {
+      final currentValue = snapshot.data ?? 0;
+      int? previousValue = previousSnapshot?.data;
 
       Widget? subtitleWidget;
       if (previousValue != null && periodDescription != null) {

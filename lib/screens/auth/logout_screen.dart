@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -22,9 +23,9 @@ class LogoutScreen extends HookWidget {
   }
 
   Future<void> _handleLogout(BuildContext context) async {
-    final userService = UserService();
+    final userService = getIt<UserService>();
 
-    if (currentUser.value?.isOffline == true) {
+    if (userService.currentUser.value?.isOffline == true) {
       final confirmed = await showDialog<bool>(
         context: context,
         barrierDismissible: false,

@@ -1,11 +1,9 @@
 import 'dart:io' show Platform;
-import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.dart';
 import 'package:ficshelf/screens/auth/biometric_gate.dart';
 import 'package:ficshelf/themes.dart';
-import 'package:ficshelf/services/settings_service.dart';
-import 'package:ficshelf/services/connection_service.dart';
-import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -22,9 +20,7 @@ void main() async {
     anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
   );
   await SystemTheme.accentColor.load();
-  await initializeSettingsPrefs();
-  await UserService().initialize();
-  await ConnectionService().initialize();
+  await configureDependencies();
   runApp(const FicShelfApp());
 }
 
@@ -33,7 +29,7 @@ class FicShelfApp extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final db = useDb();
+    final db = getIt<FicsDao>();
 
     useEffect(() {
       if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return null;
@@ -41,7 +37,7 @@ class FicShelfApp extends HookWidget {
       final sub = ShareHandlerPlatform.instance.sharedMediaStream.listen((SharedMedia media) async {
         final url = media.content;
         if (url != null) {
-          final fic = await db.getFicForSource(url);
+          final fic = await db.getFicForSource(url).getSingleOrNull();
           if (fic != null) {
             router.push('/fics/edit', extra: {'ficToEdit': fic, 'ficIdToEdit': fic.id});
           } else {
@@ -54,7 +50,7 @@ class FicShelfApp extends HookWidget {
         if (initialMedia != null) {
           final url = initialMedia.content;
           if (url != null) {
-            final fic = await db.getFicForSource(url);
+            final fic = await db.getFicForSource(url).getSingleOrNull();
             if (fic != null) {
               router.push('/fics/edit', extra: {'ficToEdit': fic, 'ficIdToEdit': fic.id});
             } else {

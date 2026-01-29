@@ -1,5 +1,6 @@
 import 'package:ficshelf/components/dashboard/dashboard_stat_card.dart';
-import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -9,7 +10,6 @@ class AuthorsReadStat extends HookWidget {
   final DateTime? previousStartDate;
   final DateTime? previousEndDate;
   final String? periodDescription;
-  final int refreshTrigger;
 
   const AuthorsReadStat({
     super.key,
@@ -18,31 +18,33 @@ class AuthorsReadStat extends HookWidget {
     this.previousStartDate,
     this.previousEndDate,
     this.periodDescription,
-    required this.refreshTrigger,
   });
 
   @override
   Widget build(BuildContext context) {
-    var repository = useDb();
+    final db = getIt<FicsDao>();
 
-    final distinctAuthorsFuture = useMemoized(
-      () => repository.getUniqueAuthorCount(startDate: startDate, endDate: endDate),
-      [startDate, endDate, refreshTrigger],
+    final distinctAuthors = useStream(
+      useMemoized(
+        () => db.getUniqueAuthorCount(startDate: startDate, endDate: endDate).watchSingleOrNull(),
+        [startDate, endDate],
+      ),
     );
 
-    final previousDistinctAuthorsFuture = useMemoized(() {
-      if (previousStartDate == null || previousEndDate == null) return Future.value(null);
-      return repository.getUniqueAuthorCount(
-        startDate: previousStartDate,
-        endDate: previousEndDate,
-      );
-    }, [previousStartDate, previousEndDate, refreshTrigger]);
+    final previousDistinctAuthors = useStream(
+      useMemoized(
+        () => db
+            .getUniqueAuthorCount(startDate: previousStartDate, endDate: previousEndDate)
+            .watchSingleOrNull(),
+        [previousStartDate, previousEndDate],
+      ),
+    );
 
     return DashboardStatCard(
       title: 'Authors Read',
       icon: Icons.people,
-      valueFuture: distinctAuthorsFuture,
-      previousValueFuture: previousDistinctAuthorsFuture,
+      snapshot: distinctAuthors,
+      previousSnapshot: previousDistinctAuthors,
       periodDescription: periodDescription,
     );
   }

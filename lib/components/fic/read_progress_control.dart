@@ -2,23 +2,23 @@ import 'package:ficshelf/components/forms/date_form_field.dart';
 import 'package:ficshelf/components/forms/read_chapter_input.dart';
 import 'package:ficshelf/components/forms/single_select_button.dart';
 import 'package:ficshelf/database/database.dart';
-import 'package:ficshelf/hooks/error_hooks.dart';
-import 'package:ficshelf/hooks/repository_hooks.dart';
+import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/enums.dart';
+import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 class ReadProgressControl extends HookWidget {
   final Fic fic;
-  final VoidCallback? onUpdate;
   final bool compact;
 
-  const ReadProgressControl({super.key, required this.fic, this.onUpdate, this.compact = false});
+  const ReadProgressControl({super.key, required this.fic, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
-    final db = useDb();
-    final errorReporter = useErrorReporter();
+    final db = getIt<FicsDao>();
+    final errorReporter = getIt<ErrorReporter>();
 
     return Column(
       mainAxisSize: .min,
@@ -42,8 +42,6 @@ class ReadProgressControl extends HookWidget {
                 finishedAt: newStatus == 'finished' ? DateTime.now() : null,
                 readChapter: newStatus == 'finished' ? fic.chapters : fic.readChapter,
               );
-
-              onUpdate?.call();
             } catch (e, stackTrace) {
               if (context.mounted) {
                 errorReporter.handle(
@@ -64,7 +62,6 @@ class ReadProgressControl extends HookWidget {
             onChanged: (newValue) async {
               try {
                 await db.updateReadChapter(fic.id, newValue);
-                onUpdate?.call();
               } catch (e, stackTrace) {
                 if (context.mounted) {
                   errorReporter.handle(
@@ -87,8 +84,6 @@ class ReadProgressControl extends HookWidget {
             onDateSelected: (updated) async {
               try {
                 await db.updateFinishedAt(fic.id, updated);
-
-                onUpdate?.call();
               } catch (e, stackTrace) {
                 if (context.mounted) {
                   errorReporter.handle(

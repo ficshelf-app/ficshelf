@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:injectable/injectable.dart';
 
-class ErrorReportingService {
+@singleton
+class ErrorReporter {
   void handle(dynamic error, StackTrace? stackTrace, {BuildContext? context, String? message}) {
     log(error, stackTrace);
 
@@ -23,4 +25,4 @@ class ErrorReportingService {
   }
 }
 
-final errorReporter = ErrorReportingService();
+final errorReporter = ErrorReporter();

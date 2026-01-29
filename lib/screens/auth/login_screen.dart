@@ -2,10 +2,10 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/auth/branding_header.dart';
 import 'package:ficshelf/components/forms/password_form_field.dart';
 import 'package:ficshelf/hooks/auth_action_hook.dart';
-import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:ficshelf/services/settings_service.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/utils/settings.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:ficshelf/utils/error_service.dart';
+import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -17,13 +17,14 @@ class LoginScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final userService = getIt<UserService>();
+    final settings = getIt<Settings>();
+    final auth = getIt<Auth>();
+    final biometricsAvailable = useValueListenable(settings.biometricsAvailable);
+
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
     final formKey = useMemoized(() => GlobalKey<FormState>());
-    final auth = useAuth();
-    final biometricEnabled = useBiometricsEnabled();
-    final biometricAvailable = useBiometricAvailable();
-    final userService = UserService();
     final isLoading = useState(false);
 
     final authAction = useAuthAction(
@@ -110,12 +111,12 @@ class LoginScreen extends HookWidget {
 
                 const SizedBox(height: 16),
 
-                if (biometricAvailable.value)
+                if (biometricsAvailable)
                   SwitchListTile(
                     title: const Text('Enable Biometric Lock'),
                     subtitle: const Text('Use fingerprint/face to unlock app'),
-                    value: biometricEnabled.value,
-                    onChanged: (bool value) => biometricEnabled.value = value,
+                    value: settings.biometricsEnabled.value,
+                    onChanged: (bool value) => settings.biometricsEnabled.value = value,
                     contentPadding: EdgeInsets.zero,
                     secondary: const Icon(Icons.fingerprint),
                   ),

@@ -8,22 +8,21 @@ import 'package:ficshelf/components/filter_sheets/rating_filter_sheet.dart';
 import 'package:ficshelf/components/filter_sheets/sort_filter_sheet.dart';
 import 'package:ficshelf/components/filter_sheets/status_filter_sheet.dart';
 import 'package:ficshelf/database/database.dart';
-import 'package:ficshelf/hooks/error_hooks.dart';
+import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/hooks/query_param_hook.dart';
-import 'package:ficshelf/hooks/repository_hooks.dart';
-import 'package:ficshelf/services/sync_service.dart';
-import 'package:ficshelf/services/user_service.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/fic_list_filters.dart';
 import 'package:ficshelf/models/search_criteria.dart';
+import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:intl/intl.dart';
 
-class FicListScreen extends HookWidget {
-  const FicListScreen({super.key});
+class FicLibraryScreen extends HookWidget {
+  const FicLibraryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -32,58 +31,59 @@ class FicListScreen extends HookWidget {
       toParams: (f) => f.toMap(),
     );
 
-    final pagingController = useMemoized(() => PagingController<int, Fic>(firstPageKey: 0), []);
+    final db = getIt<FicsDao>();
+    final errorReporter = getIt<ErrorReporter>();
+
+    final pagingController = useMemoized(
+      () => PagingController<int, Fic>(
+        getNextPageKey: (state) => state.lastPageIsEmpty ? null : state.nextIntPageKey,
+        fetchPage: (int pageKey) {
+          try {
+            return db
+                .searchFics(
+                  criteria: SearchCriteria(
+                    query: filters.value.searchQuery,
+                    readStatus: filters.value.readStatus.value,
+                    ratingMin: filters.value.ratingMin,
+                    addedAtFrom: filters.value.dateMin,
+                    addedAtTo: filters.value.dateMax,
+                  ),
+                  sortField: filters.value.sortField,
+                  sortDirection: filters.value.sortAscending ? 'asc' : 'desc',
+                  pageKey: pageKey,
+                  pageSize: 20,
+                )
+                .get();
+          } catch (e, stackTrace) {
+            if (context.mounted) {
+              errorReporter.handle(
+                e,
+                stackTrace,
+                context: context,
+                message: 'Error searching fics',
+              );
+            }
+
+            rethrow;
+          }
+        },
+      ),
+    );
 
     useEffect(() => pagingController.dispose, [pagingController]);
-
-    final refreshTrigger = useRefreshTrigger();
-
-    final db = useDb();
-    final userSignal = useCurrentUser();
-    final errorReporter = useErrorReporter();
-
-    final fetchFics = useCallback((int pageKey) async {
-      final user = userSignal.value;
-      if (user == null) return;
-
-      try {
-        final searchCriteria = SearchCriteria(
-          query: filters.value.searchQuery,
-          readStatus: filters.value.readStatus.value,
-          ratingMin: filters.value.ratingMin,
-          addedAtFrom: filters.value.dateMin,
-          addedAtTo: filters.value.dateMax,
-        );
-
-        final newFics = await db.searchFics(
-          criteria: searchCriteria,
-          sortField: filters.value.sortField,
-          sortDirection: filters.value.sortAscending ? 'asc' : 'desc',
-          pageKey: pageKey,
-          pageSize: 20,
-        );
-
-        final isLastPage = newFics.length < 20;
-
-        final previousItems = pageKey == 0 ? <Fic>[] : (pagingController.itemList ?? []);
-
-        pagingController.value = PagingState<int, Fic>(
-          itemList: [...previousItems, ...newFics],
-          nextPageKey: isLastPage ? null : pageKey + newFics.length,
-          error: null,
-        );
-      } catch (e, stackTrace) {
-        if (context.mounted) {
-          errorReporter.handle(e, stackTrace, context: context, message: 'Error searching fics');
-        }
-        pagingController.error = e;
-      }
-    }, [filters.value, userSignal, db, pagingController]);
+    useEffect(() {
+      debugPrint("${filters.value.toMap()}");
+      pagingController.refresh();
+      return null;
+    }, [filters.value]);
 
     useEffect(() {
-      pagingController.addPageRequestListener(fetchFics);
-      return () => pagingController.removePageRequestListener(fetchFics);
-    }, [pagingController, fetchFics]);
+      final sub = db.tableUpdates(.onTable(db.fics)).listen((event) {
+        pagingController.refresh();
+      });
+
+      return sub.cancel;
+    }, []);
 
     const readStatusOptions = {
       "all": "All",
@@ -106,10 +106,10 @@ class FicListScreen extends HookWidget {
         },
       );
 
-      if (result != null && context.mounted) {
+      if (result != null) {
         filters.value = filters.value.copyWith(readStatus: result);
       }
-    }, [filters.value.readStatus]);
+    });
 
     final openSortOptions = useCallback(() async {
       final result = await showModalBottomSheet<Map<String, dynamic>>(
@@ -154,13 +154,13 @@ class FicListScreen extends HookWidget {
         ),
       );
 
-      if (result != null) {
-        filters.value = filters.value.copyWith(
-          dateMin: result['startDate'],
-          dateMax: result['endDate'],
-          datePreset: result['preset'] as DateFilterPreset,
-        );
-      }
+      filters.value = filters.value.copyWith(
+        dateMin: result?['startDate'],
+        dateMax: result?['endDate'],
+        datePreset: (result?['preset'] ?? DateFilterPreset.all),
+        clearDates: result?['startDate'] == null && result?['endDate'] == null,
+      );
+
     }, [filters.value.dateMin, filters.value.dateMax, filters.value.datePreset]);
 
     final openRatingFilter = useCallback(() async {
@@ -192,28 +192,11 @@ class FicListScreen extends HookWidget {
 
     final searchController = useTextEditingController(text: filters.value.searchQuery);
 
-    useEffect(() {
-      if (searchController.text != filters.value.searchQuery) {
-        final cursorPosition = searchController.selection.baseOffset;
-        final wasFocused = searchController.selection.isValid;
-        searchController.text = filters.value.searchQuery;
-        if (wasFocused && cursorPosition <= searchController.text.length) {
-          searchController.selection = .fromPosition(TextPosition(offset: cursorPosition));
-        }
-      }
-      return null;
-    }, [filters.value.searchQuery]);
-
     final resetAllFilters = useCallback(() {
       filters.value = const FicListFilters();
       searchController.clear();
       pagingController.refresh();
     }, [searchController, pagingController]);
-
-    useEffect(() {
-      pagingController.refresh();
-      return null;
-    }, [filters.value, refreshTrigger.value]);
 
     final debouncer = useMemoized(() => Debouncer(), []);
     final scrollController = useScrollController();
@@ -245,7 +228,7 @@ class FicListScreen extends HookWidget {
               automaticallyImplyLeading: false,
               pinned: true,
               floating: true,
-              title: const Text("Fic List"),
+              title: const Text("Library"),
               expandedHeight: kToolbarHeight * 2.8 - 4,
               bottom: PreferredSize(
                 preferredSize: const .fromHeight(kToolbarHeight * 2 - 4),
@@ -360,28 +343,33 @@ class FicListScreen extends HookWidget {
                 ),
               ),
             ),
-            PagedSliverList<int, Fic>(
-              pagingController: pagingController,
-              builderDelegate: PagedChildBuilderDelegate<Fic>(
-                itemBuilder: (context, item, index) => FicListItem(
-                  fic: item,
-                  first: index == 0,
-                  last: index == pagingController.itemList!.length - 1,
+            PagingListener(
+              controller: pagingController,
+              builder: (context, state, fetchNextPage) => PagedSliverList<int, Fic>(
+                state: state,
+                fetchNextPage: fetchNextPage,
+                builderDelegate: PagedChildBuilderDelegate<Fic>(
+                  itemBuilder: (context, item, index) => FicListItem(
+                    fic: item,
+                    first: index == 0,
+                    last: index == pagingController.items!.length - 1,
+                  ),
+                  firstPageErrorIndicatorBuilder: (context) => FicListErrorIndicator(
+                    error: pagingController.error.toString(),
+                    onRetry: resetAllFilters,
+                  ),
+                  noItemsFoundIndicatorBuilder: (context) {
+                    if (!filters.value.isDefault) {
+                      return FicListNoResultsIndicator(onClearFilters: resetAllFilters);
+                    }
+                    return const FicListEmptyLibraryIndicator();
+                  },
+                  firstPageProgressIndicatorBuilder: (context) => Column(
+                    children: [for (var i = 0; i < 5; i++) FicListItemShimmer(first: i == 0)],
+                  ),
+                  newPageProgressIndicatorBuilder: (context) =>
+                      const FicListItemShimmer(last: true),
                 ),
-                firstPageErrorIndicatorBuilder: (context) => FicListErrorIndicator(
-                  error: pagingController.error.toString(),
-                  onRetry: resetAllFilters,
-                ),
-                noItemsFoundIndicatorBuilder: (context) {
-                  if (!filters.value.isDefault) {
-                    return FicListNoResultsIndicator(onClearFilters: resetAllFilters);
-                  }
-                  return const FicListEmptyLibraryIndicator();
-                },
-                firstPageProgressIndicatorBuilder: (context) => Column(
-                  children: [for (var i = 0; i < 5; i++) FicListItemShimmer(first: i == 0)],
-                ),
-                newPageProgressIndicatorBuilder: (context) => const FicListItemShimmer(last: true),
               ),
             ),
             const SliverPadding(padding: .only(bottom: 80)),
