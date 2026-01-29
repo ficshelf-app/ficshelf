@@ -10,19 +10,27 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class SyncService {
   final FicsDao _ficsDao;
   final SupabaseClient _supabase;
+  final ErrorReporter _errorReporter;
 
   final isSyncing = ValueNotifier(false);
   final lastSyncAt = ValueNotifier<DateTime?>(null);
 
   static const String _lastSyncAtKey = 'last_sync_at';
 
-  SyncService({required FicsDao ficsDao, required SupabaseClient supabase})
-    : _ficsDao = ficsDao,
-      _supabase = supabase {
-    _init();
+  SyncService(this._ficsDao, this._supabase, this._errorReporter);
+
+  @factoryMethod
+  static Future<SyncService> create(
+    FicsDao ficsDao,
+    SupabaseClient supabase,
+    ErrorReporter errorReporter,
+  ) async {
+    final instance = SyncService(ficsDao, supabase, errorReporter);
+    await instance.initialize();
+    return instance;
   }
 
-  Future<void> _init() async {
+  Future<void> initialize() async {
     final savedTime = await _getLastSyncAt();
     if (savedTime != null) {
       lastSyncAt.value = savedTime;
@@ -94,7 +102,7 @@ class SyncService {
       await _setLastSyncAt(now);
       lastSyncAt.value = now;
     } catch (e, stackTrace) {
-      errorReporter.log(e, stackTrace);
+      _errorReporter.log(e, stackTrace);
     } finally {
       isSyncing.value = false;
     }

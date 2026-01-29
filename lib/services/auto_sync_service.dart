@@ -12,8 +12,9 @@ class AutoSyncService {
   final FicsDao _db;
   final SyncService _syncService;
   final UserService _userService;
+  final ErrorReporter _errorReporter;
 
-  AutoSyncService(this._db, this._syncService, this._userService);
+  AutoSyncService(this._db, this._syncService, this._userService, this._errorReporter);
 
   Timer? _syncTimer;
   StreamSubscription<Set<TableUpdate>>? _updateListener;
@@ -53,7 +54,7 @@ class AutoSyncService {
     try {
       await _syncService.sync(user!.id);
     } catch (e, stackTrace) {
-      errorReporter.log(e, stackTrace);
+      _errorReporter.log(e, stackTrace);
     }
   }
 

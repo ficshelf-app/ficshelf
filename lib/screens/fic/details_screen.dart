@@ -254,7 +254,7 @@ class FicDetailsScreen extends HookWidget {
                           style: context.bodyMedium?.copyWith(
                             fontStyle: ficSnapshot.data?.review?.isNotEmpty == true
                                 ? null
-                                : FontStyle.italic,
+                                : .italic,
                             color: context.onSurfaceVariant,
                           ),
                         ),

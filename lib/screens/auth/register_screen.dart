@@ -20,6 +20,7 @@ class RegisterScreen extends HookWidget {
   Widget build(BuildContext context) {
     final auth = getIt<Auth>();
     final userService = getIt<UserService>();
+    final errorReporter = getIt<ErrorReporter>();
 
     final nameController = useTextEditingController();
     final emailController = useTextEditingController();

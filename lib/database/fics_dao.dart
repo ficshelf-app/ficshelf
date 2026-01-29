@@ -165,8 +165,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     final ficCount = fics.id.count();
 
     final query = selectOnly(fics)
-      ..addColumns([ficCount])
-      ..where(fics.isDeleted.equals(false));
+      ..addColumns([ficCount]);
 
     return query.map((row) => row.read(ficCount) ?? 0);
   }
@@ -177,19 +176,19 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       ..where((fics) => fics.source.equals(source)));
   }
 
-  Future<void> updateFic(FicsCompanion fic) {
+  Future<Fic?> updateFic(FicsCompanion fic) {
     return (update(fics)..where((fics) => fics.id.equals(fic.id.value)))
         .writeReturning(fic.copyWith(modifiedAt: Value(DateTime.now())))
-        .then((updated) => updated.first);
+        .then((updated) => updated.firstOrNull);
   }
 
-  Future<Fic> updateRating(String id, int? rating) async {
+  Future<Fic?> updateRating(String id, int? rating) async {
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(FicsCompanion(rating: Value(rating), modifiedAt: Value(DateTime.now())))
-        .then((updated) => updated.first);
+        .then((updated) => updated.firstOrNull);
   }
 
-  Future<Fic> updateReadStatus(
+  Future<Fic?> updateReadStatus(
     String id,
     ReadStatus status, {
     DateTime? finishedAt,
@@ -204,49 +203,49 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
             modifiedAt: Value(DateTime.now()),
           ),
         )
-        .then((updated) => updated.first);
+        .then((updated) => updated.firstOrNull);
   }
 
-  Future<Fic> updateReadChapter(String id, int readChapter) async {
+  Future<Fic?> updateReadChapter(String id, int readChapter) async {
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
           FicsCompanion(readChapter: Value(readChapter), modifiedAt: Value(DateTime.now())),
         )
-        .then((updated) => updated.first);
+        .then((updated) => updated.firstOrNull);
   }
 
-  Future<Fic> updateFinishedAt(String id, DateTime? finishedAt) async {
+  Future<Fic?> updateFinishedAt(String id, DateTime? finishedAt) async {
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
           FicsCompanion(finishedAt: Value(finishedAt), modifiedAt: Value(DateTime.now())),
         )
-        .then((updated) => updated.first);
+        .then((updated) => updated.firstOrNull);
   }
 
-  Future<Fic> deleteFic(String id) async {
+  Future<Fic?> deleteFic(String id) async {
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
           FicsCompanion(isDeleted: const Value(true), modifiedAt: Value(DateTime.now())),
         )
-        .then((updated) => updated.first);
+        .then((updated) => updated.firstOrNull);
   }
 
-  Future<Fic> permanentlyDeleteFic(String id) {
+  Future<Fic?> permanentlyDeleteFic(String id) {
     return (delete(
       fics,
-    )..where((fics) => fics.id.equals(id))).goAndReturn().then((deleted) => deleted.first);
+    )..where((fics) => fics.id.equals(id))).goAndReturn().then((deleted) => deleted.firstOrNull);
   }
 
   Future<List<Fic>> permanentlyDeleteAllDeleted() {
     return (delete(fics)..where((fics) => fics.isDeleted.equals(true))).goAndReturn();
   }
 
-  Future<Fic> restoreFic(String id) async {
+  Future<Fic?> restoreFic(String id) async {
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
           FicsCompanion(isDeleted: const Value(false), modifiedAt: Value(DateTime.now())),
         )
-        .then((updated) => updated.first);
+        .then((updated) => updated.firstOrNull);
   }
 
   Future<List<Fic>> restoreAllDeleted() {
@@ -263,7 +262,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         json.map(
           (map) => Fic.fromJson({
             ...map,
-            "id": const Uuid().v4(),
+            "id": map["id"] is String && Uuid.isValidUUID(fromString: map["id"]) ? map["id"] : const Uuid().v4(),
             "tags":
                 (map["tags"] as List<dynamic>?)?.convert(
                   (tags) => jsonEncode(tags.cast<String>()),
@@ -274,6 +273,8 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
             "is_deleted": switch (map['is_deleted']) {
               0 => false,
               1 => true,
+              true => true,
+              false => false,
               _ => false,
             },
           }),

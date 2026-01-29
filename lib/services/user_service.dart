@@ -18,16 +18,17 @@ class UserService {
 
   final FicsDao _db;
   final SyncService _syncService;
+  final SupabaseClient _supabase;
 
   final currentUser = ValueNotifier<AppUser?>(null);
   late final isLoggedIn = currentUser.map((user) => user != null);
   late final isOnline = currentUser.map((user) => user?.isOnline == true);
 
-  UserService(this._db, this._syncService);
+  UserService(this._db, this._syncService, this._supabase);
 
   @factoryMethod
-  static Future<UserService> create(FicsDao db, SyncService syncService) async {
-    final instance = UserService(db, syncService);
+  static Future<UserService> create(FicsDao db, SyncService syncService, SupabaseClient supabase) async {
+    final instance = UserService(db, syncService, supabase);
     await instance.initialize();
     return instance;
   }
@@ -67,7 +68,7 @@ class UserService {
   }
 
   Future<void> loginWithSupabaseUser() async {
-    final supabaseUser = Supabase.instance.client.auth.currentUser;
+    final supabaseUser = _supabase.auth.currentUser;
     if (supabaseUser == null) {
       throw Exception('No Supabase user found');
     }
@@ -85,12 +86,12 @@ class UserService {
 
   Future<void> logout() async {
     if (currentUser.value?.isOnline == true) {
-      await Supabase.instance.client.auth.signOut();
+      await _supabase.auth.signOut();
     }
 
-    await _clearPersistedUser();
-    await _db.deleteAllFics();
     await _syncService.clearSyncState();
+    await _db.deleteAllFics();
+    await _clearPersistedUser();
     currentUser.value = null;
   }
 

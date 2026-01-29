@@ -67,7 +67,7 @@ class FicEditScreen extends HookWidget {
             words: Value(int.tryParse(wordsController.text)!),
             source: Value(nullIfEmpty(sourceController.text)),
             description: Value(nullIfEmpty(descriptionController.text)),
-            chapters: Value(int.tryParse(chaptersController.text)!),
+            chapters: Value(int.tryParse(chaptersController.text) ?? 1),
             status: Value(FicStatus.fromValue(status.value.value)),
             readStatus: Value(ReadStatus.fromValue(selectedReadState.value.value)),
             rating: Value(rating.value > 0 ? rating.value : null),
@@ -116,7 +116,7 @@ class FicEditScreen extends HookWidget {
         final meta = await FicHub.fetchFicMetadata(.parse(url));
         titleController.text = meta.title;
         authorController.text = meta.author;
-        chaptersController.text = meta.chapters?.toString() ?? "";
+        chaptersController.text = meta.chapters?.toString() ?? "1";
 
         createdDate.value = meta.created;
         createdController.text = meta.created?.toIso8601String().substring(0, 10) ?? "";
@@ -159,7 +159,7 @@ class FicEditScreen extends HookWidget {
       if (ficToEdit != null) {
         titleController.text = ficToEdit!.title;
         authorController.text = ficToEdit!.author;
-        chaptersController.text = ficToEdit!.chapters?.toString() ?? "";
+        chaptersController.text = ficToEdit!.chapters?.toString() ?? "1";
 
         createdDate.value = ficToEdit!.createdAt;
         createdController.text = ficToEdit!.createdAt?.toIso8601String().substring(0, 10) ?? "";

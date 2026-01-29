@@ -49,6 +49,8 @@ class SettingsScreen extends HookWidget {
     final connectionService = getIt<ConnectionService>();
     final isConnected = useValueListenable(connectionService.isConnected);
 
+    final errorReporter = getIt<ErrorReporter>();
+
     final ficCount = useStream(useMemoized(() => db.getFicCount().watchSingleOrNull()));
 
     Future<void> exportData() async {

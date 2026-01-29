@@ -45,8 +45,12 @@ dev_dependencies:
   build_runner: ^2.10.5
   mockito: ^5.4.4
   coverage: ^1.15.0
-  mock_supabase_http_client: ^0.0.3
+  mock_supabase_http_client:
+    git:
+      url: https://github.com/jwelmac/mock_supabase_http_client
+      ref: bugfix/selecting-with-filter-on-empty-table
   injectable_generator: ^2.11.1
+  dot_shorthand_converter: ^0.0.4
 
 flutter:
   uses-material-design: true

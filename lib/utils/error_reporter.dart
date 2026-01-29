@@ -24,5 +24,3 @@ class ErrorReporter {
     }
   }
 }
-
-final errorReporter = ErrorReporter();

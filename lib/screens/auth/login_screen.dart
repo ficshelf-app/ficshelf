@@ -21,6 +21,7 @@ class LoginScreen extends HookWidget {
     final settings = getIt<Settings>();
     final auth = getIt<Auth>();
     final biometricsAvailable = useValueListenable(settings.biometricsAvailable);
+    final errorReporter = getIt<ErrorReporter>();
 
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();

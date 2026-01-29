@@ -3,151 +3,194 @@ import 'package:drift/native.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/models/app_user.dart';
 import 'package:ficshelf/models/enums.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:ficshelf/models/supabase_fic.dart';
+import 'package:mockito/mockito.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 
-/// Test helper utilities for FicShelf tests
-
-/// Creates an in-memory database for testing
-/// This ensures each test gets a fresh, isolated database
-Database createTestDatabase() {
+/// Creates an in-memory Drift database for testing
+Database createInMemoryDatabase() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   return Database(NativeDatabase.memory());
 }
 
-/// Fake data generators
-
-/// Generates a test Fic with default values
-FicsCompanion createTestFic({
+/// Creates a test Fic object with optional field overrides
+Fic createTestFic({
+  String? id,
   String? title,
   String? author,
   int? words,
+  String? source,
+  String? description,
+  int? chapters,
   FicStatus? status,
   ReadStatus? readStatus,
-  int? chapters,
-  String? description,
+  int? readChapter,
   int? rating,
   String? review,
+  String? tags,
+  DateTime? createdAt,
+  DateTime? updatedAt,
+  DateTime? addedAt,
   DateTime? finishedAt,
-  List<String>? tags,
+  DateTime? modifiedAt,
+  bool? isDeleted,
 }) {
-  return .insert(
-    title: title ?? 'Test Fic',
+  final now = DateTime.now();
+  return Fic(
+    id: id ?? const Uuid().v4(),
+    title: title ?? 'Test Fic Title',
     author: author ?? 'Test Author',
     words: words ?? 10000,
-    status: status ?? FicStatus.ongoing,
+    source: source,
+    description: description ?? 'A test fanfiction description',
+    chapters: chapters ?? 10,
+    status: status ?? FicStatus.complete,
     readStatus: readStatus ?? ReadStatus.unread,
-    chapters: chapters != null ? Value(chapters) : const Value.absent(),
-    description: description != null ? Value(description) : const Value.absent(),
-    rating: rating != null ? Value(rating) : const Value.absent(),
-    review: review != null ? Value(review) : const Value.absent(),
-    tags: tags != null ? Value(_encodeTags(tags)) : const Value.absent(),
-    finishedAt: finishedAt != null ? Value(finishedAt) : const Value.absent(),
+    readChapter: readChapter ?? 0,
+    rating: rating,
+    review: review,
+    tags: tags ?? '[]',
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    addedAt: addedAt ?? now,
+    finishedAt: finishedAt,
+    modifiedAt: modifiedAt ?? now,
+    isDeleted: isDeleted ?? false,
   );
 }
 
-/// Generates a test AppUser with default values
+/// Creates a test FicsCompanion for database inserts with optional field overrides
+FicsCompanion createTestFicsCompanion({
+  String? id,
+  String? title,
+  String? author,
+  int? words,
+  Value<String?>? source,
+  Value<String?>? description,
+  Value<int?>? chapters,
+  FicStatus? status,
+  ReadStatus? readStatus,
+  Value<int?>? readChapter,
+  Value<int?>? rating,
+  Value<String?>? review,
+  String? tags,
+  DateTime? addedAt,
+  Value<DateTime?>? finishedAt,
+  DateTime? modifiedAt,
+  bool? isDeleted,
+}) {
+  final now = DateTime.now();
+  return FicsCompanion(
+    id: id != null ? Value(id) : const Value.absent(),
+    title: Value(title ?? 'Test Fic Title'),
+    author: Value(author ?? 'Test Author'),
+    words: Value(words ?? 10000),
+    source: source ?? const Value.absent(),
+    description: description ?? const Value('A test fanfiction description'),
+    chapters: chapters != null ? Value(chapters.value) : const Value(10),
+    status: Value(status ?? .complete),
+    readStatus: Value(readStatus ?? .unread),
+    readChapter: readChapter ?? const Value(0),
+    rating: rating ?? const Value.absent(),
+    review: review ?? const Value.absent(),
+    tags: Value(tags ?? '[]'),
+    createdAt: const .absent(),
+    updatedAt: const .absent(),
+    addedAt: addedAt != null ? Value(addedAt) : Value(now),
+    finishedAt: finishedAt ?? const Value.absent(),
+    modifiedAt: modifiedAt != null ? Value(modifiedAt) : Value(now),
+    isDeleted: isDeleted != null ? Value(isDeleted) : const Value(false),
+  );
+}
+
+/// Creates a test SupabaseFic object with optional field overrides
+SupabaseFic createTestSupabaseFic({
+  String? id,
+  String? userId,
+  String? title,
+  String? author,
+  int? words,
+  String? source,
+  String? description,
+  int? chapters,
+  String? status,
+  String? readStatus,
+  int? readChapter,
+  int? rating,
+  String? review,
+  String? tags,
+  DateTime? createdAt,
+  DateTime? updatedAt,
+  DateTime? addedAt,
+  DateTime? finishedAt,
+  DateTime? modifiedAt,
+  bool? isDeleted,
+}) {
+  final now = DateTime.now();
+  return SupabaseFic(
+    id: id ?? const Uuid().v4(),
+    userId: userId ?? 'test-user-id',
+    title: title ?? 'Test Fic Title',
+    author: author ?? 'Test Author',
+    words: words ?? 10000,
+    source: source,
+    description: description ?? 'A test fanfiction description',
+    chapters: chapters ?? 10,
+    status: status ?? FicStatus.complete.value,
+    readStatus: readStatus ?? ReadStatus.unread.value,
+    readChapter: readChapter ?? 0,
+    rating: rating,
+    review: review,
+    tags: tags ?? '[]',
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    addedAt: addedAt ?? now,
+    finishedAt: finishedAt,
+    modifiedAt: modifiedAt ?? now,
+    isDeleted: isDeleted ?? false,
+  );
+}
+
+/// Creates a test AppUser with optional field overrides
 AppUser createTestAppUser({
   String? id,
   String? email,
   String? name,
-  UserType? type,
   DateTime? createdAt,
+  UserType? type,
 }) {
+  final now = DateTime.now();
   return AppUser(
     id: id ?? 'test-user-id',
     email: email ?? 'test@example.com',
     name: name ?? 'Test User',
-    createdAt: createdAt ?? DateTime(2024, 1, 1),
-    type: type ?? UserType.offline,
+    createdAt: createdAt ?? now,
+    type: type ?? UserType.online,
   );
 }
 
-/// Generates multiple test fics for batch operations
-List<FicsCompanion> createTestFicsList(int count, {FicStatus? status}) {
-  return .generate(
-    count,
-    (i) => createTestFic(
-      title: 'Test Fic $i',
-      author: 'Test Author $i',
-      words: 10000 + (i * 1000),
-      status: status ?? FicStatus.ongoing,
-    ),
-  );
+/// Creates a mock SharedPreferences with predefined values
+MockSharedPreferences createMockSharedPreferences({
+  String? userType,
+  String? userId,
+  String? userEmail,
+  String? userName,
+  String? userCreatedAt,
+  String? lastSyncAt,
+}) {
+  final mockPrefs = MockSharedPreferences();
+
+  // Setup mock returns
+  when(mockPrefs.getString('user_type')).thenReturn(userType);
+  when(mockPrefs.getString('user_id')).thenReturn(userId);
+  when(mockPrefs.getString('user_email')).thenReturn(userEmail);
+  when(mockPrefs.getString('user_name')).thenReturn(userName);
+  when(mockPrefs.getString('user_created_at')).thenReturn(userCreatedAt);
+  when(mockPrefs.getString('last_sync_at')).thenReturn(lastSyncAt);
+
+  return mockPrefs;
 }
 
-/// DateTime helpers
-
-/// Creates a fixed DateTime for testing (prevents time-related flakiness)
-DateTime testDateTime({int year = 2024, int month = 1, int day = 1}) {
-  return DateTime(year, month, day);
-}
-
-/// Creates a list of DateTimes for date range testing
-List<DateTime> createTestDateRange({int days = 7}) {
-  final now = DateTime(2024, 6, 15);
-  return .generate(days, (i) => now.subtract(Duration(days: i)));
-}
-
-/// Custom matchers
-
-/// Matcher that checks if a DateTime is the same date (ignores time)
-Matcher isSameDateAs(DateTime expected) {
-  return _IsSameDateAs(expected);
-}
-
-/// Matcher that checks if a fic has a specific status
-Matcher isFicWithStatus(FicStatus status) {
-  return _IsFicWithStatus(status);
-}
-
-/// Private matcher implementations
-
-class _IsSameDateAs extends Matcher {
-  final DateTime expected;
-
-  _IsSameDateAs(this.expected);
-
-  @override
-  bool matches(covariant DateTime item, Map matchState) {
-    return item.year == expected.year && item.month == expected.month && item.day == expected.day;
-  }
-
-  @override
-  Description describe(Description description) {
-    return description.add('same date as $expected');
-  }
-}
-
-class _IsFicWithStatus extends Matcher {
-  final FicStatus expectedStatus;
-
-  _IsFicWithStatus(this.expectedStatus);
-
-  @override
-  bool matches(covariant Fic item, Map matchState) {
-    return item.status == expectedStatus;
-  }
-
-  @override
-  Description describe(Description description) {
-    return description.add('fic with status $expectedStatus');
-  }
-}
-
-/// Helper functions
-
-/// Encodes tags list to JSON string for database storage
-String _encodeTags(List<String> tags) {
-  return '[${tags.map((t) => '"$t"').join(',')}]';
-}
-
-/// Cleans up database after tests
-/// Call this in tearDown() to ensure proper cleanup
-Future<void> cleanupTestDatabase(Database db) async {
-  await db.close();
-}
-
-/// Pauses execution for async operations to complete
-/// Use this when testing effects or delayed operations
-Future<void> pumpAndSettle({Duration duration = const Duration(milliseconds: 100)}) {
-  return Future.delayed(duration);
-}
+/// Mock class for SharedPreferences
+class MockSharedPreferences extends Mock implements SharedPreferences {}

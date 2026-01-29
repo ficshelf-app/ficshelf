@@ -10,8 +10,23 @@ class CustomShimmer extends HookWidget {
   final double width;
   final double? radius;
 
+  // Flag to disable shimmer in tests
+  static bool disableShimmer = false;
+
   @override
   Widget build(BuildContext context) {
+    // In tests, use a simple Container to avoid timer issues
+    if (disableShimmer) {
+      return Container(
+        height: height,
+        width: width,
+        decoration: BoxDecoration(
+          color: context.colorScheme.surfaceContainerHighest,
+          borderRadius: .circular(radius ?? 8),
+        ),
+      );
+    }
+
     return FadeShimmer(
       height: height,
       width: width,

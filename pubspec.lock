@@ -329,6 +329,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.1"
+  dot_shorthand_converter:
+    dependency: "direct dev"
+    description:
+      name: dot_shorthand_converter
+      sha256: eede8c03f0f39e163ac11a079433f636c10adb616776880c473904fde08a2a9b
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.0.4"
   drift:
     dependency: "direct main"
     description:
@@ -787,10 +795,11 @@ packages:
   mock_supabase_http_client:
     dependency: "direct dev"
     description:
-      name: mock_supabase_http_client
-      sha256: "43b9681e43aa5bec7c801722f1b5e58b1a4b1448d346f29a47af0eb05abf4599"
-      url: "https://pub.dev"
-    source: hosted
+      path: "."
+      ref: "bugfix/selecting-with-filter-on-empty-table"
+      resolved-ref: f8502137441c9564f0051c0b4b94458a422d3958
+      url: "https://github.com/jwelmac/mock_supabase_http_client"
+    source: git
     version: "0.0.3+2"
   mockito:
     dependency: "direct dev"
