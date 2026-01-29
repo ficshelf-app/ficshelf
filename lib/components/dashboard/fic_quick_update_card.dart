@@ -29,7 +29,7 @@ class FicQuickUpdateCard extends StatelessWidget {
           : null,
       child: InkWell(
         onTap: () {
-          GoRouter.of(context).push('/fic/${fic.id}', extra: fic);
+          GoRouter.of(context).push('/fics/details/${fic.id}', extra: fic);
         },
         child: Row(
           crossAxisAlignment: .start,

@@ -52,7 +52,7 @@ final router = GoRouter(
     GoRoute(path: '/register', builder: (context, state) => const RegisterScreen()),
     GoRoute(path: '/logout', builder: (context, state) => const LogoutScreen()),
     GoRoute(
-      path: '/fic/:ficId',
+      path: '/fics/details/:ficId',
       builder: (context, state) {
         final ficId = state.pathParameters['ficId']!;
         return FicDetailsScreen(ficId: ficId);
