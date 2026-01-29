@@ -359,7 +359,7 @@ void main() {
       // Navigate to fic details using GoRouter
       final router = tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig;
       if (router is GoRouter) {
-        router.go('/fics/${fic.id}');
+        router.go('/fics/details/${fic.id}');
       }
 
       // Wait for details screen to load
