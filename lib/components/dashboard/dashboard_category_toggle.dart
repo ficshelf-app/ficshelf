@@ -28,7 +28,7 @@ class DashboardCategoryToggle extends StatelessWidget {
           label,
           style: context.bodySmall?.copyWith(
             color: selected ? context.onSecondaryContainer : context.primary,
-            fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+            fontWeight: selected ? .bold : .normal,
             fontSize: 11,
           ),
         ),

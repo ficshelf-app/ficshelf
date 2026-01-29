@@ -12,7 +12,7 @@ class BrandingHeader extends StatelessWidget {
     this.title,
     this.subtitle,
     this.iconSize = 64,
-    this.crossAxisAlignment = CrossAxisAlignment.center,
+    this.crossAxisAlignment = .center,
   });
 
   @override
@@ -45,7 +45,7 @@ class BrandingHeader extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             subtitle!,
-            textAlign: crossAxisAlignment == .center ? TextAlign.center : TextAlign.start,
+            textAlign: crossAxisAlignment == .center ? .center : .start,
             style: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
           ),
         ],
