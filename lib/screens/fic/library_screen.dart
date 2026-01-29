@@ -15,6 +15,7 @@ import 'package:ficshelf/models/enums.dart';
 import 'package:ficshelf/models/fic_list_filters.dart';
 import 'package:ficshelf/models/search_criteria.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/utils/is_desktop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -392,7 +393,7 @@ class FicLibraryScreen extends HookWidget {
               );
             },
             child: const Icon(Icons.keyboard_arrow_up),
-          ).paddingOnly(bottom: 60, right: 8),
+          ).paddingOnly(bottom: kIsDesktop ? 60 : 56, right: kIsDesktop ? 8 : 0),
         ),
       ),
     );
