@@ -46,8 +46,13 @@ class SyncService {
     return null;
   }
 
-  Future<void> _setLastSyncAt(DateTime time) async {
+  Future<void> _setLastSyncAt(DateTime? time) async {
     final prefs = await SharedPreferences.getInstance();
+    if (time == null) {
+      await prefs.remove(_lastSyncAtKey);
+      return;
+    }
+
     await prefs.setString(_lastSyncAtKey, time.toIso8601String());
   }
 
@@ -59,6 +64,7 @@ class SyncService {
     try {
       final lastSyncTime = await _getLastSyncAt();
       final DateTime now = .now();
+
 
       final allLocalFics = await _ficsDao.select(_ficsDao.fics).get();
 
@@ -121,7 +127,7 @@ class SyncService {
   }
 
   Future<void> clearSyncState() async {
-    await _setLastSyncAt(.fromMillisecondsSinceEpoch(0));
+    await _setLastSyncAt(null);
     lastSyncAt.value = null;
   }
 }

@@ -2,7 +2,6 @@ import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/models/app_user.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_it/flutter_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -21,8 +20,6 @@ class UserService {
   final SupabaseClient _supabase;
 
   final currentUser = ValueNotifier<AppUser?>(null);
-  late final isLoggedIn = currentUser.map((user) => user != null);
-  late final isOnline = currentUser.map((user) => user?.isOnline == true);
 
   UserService(this._db, this._syncService, this._supabase);
 
@@ -93,10 +90,10 @@ class UserService {
       await _supabase.auth.signOut();
     }
 
-    await _syncService.clearSyncState();
-    await _db.deleteAllFics();
-    await _clearPersistedUser();
     currentUser.value = null;
+    await _clearPersistedUser();
+    await _db.deleteAllFics();
+    await _syncService.clearSyncState();
   }
 
   Future<void> _persistUser(AppUser user) async {

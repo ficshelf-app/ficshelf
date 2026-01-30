@@ -9,7 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../helpers/test_helpers.dart';
-
 @GenerateMocks([ErrorReporter])
 import 'auto_sync_service_test.mocks.dart';
 
@@ -273,10 +272,7 @@ void main() {
       await service.clearSyncState();
 
       final savedTime = prefs.getString('last_sync_at');
-      expect(savedTime, isNotNull);
-      final parsed = DateTime.parse(savedTime!);
-      // Should be close to epoch
-      expect(parsed.isBefore(DateTime(1970)), true);
+      expect(savedTime, isNull);
     });
 
     test('sets lastSyncAt ValueNotifier to null', () async {

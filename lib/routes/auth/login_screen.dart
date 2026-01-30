@@ -3,9 +3,9 @@ import 'package:ficshelf/components/branding_header.dart';
 import 'package:ficshelf/components/fields/password_form_field.dart';
 import 'package:ficshelf/hooks/auth_action_hook.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/utils/settings.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/utils/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +21,7 @@ class LoginScreen extends HookWidget {
     final settings = getIt<Settings>();
     final auth = getIt<Auth>();
     final biometricsAvailable = useValueListenable(settings.biometricsAvailable);
+    final biometricsEnabled = useValueListenable(settings.biometricsEnabled);
     final errorReporter = getIt<ErrorReporter>();
 
     final emailController = useTextEditingController();
@@ -116,7 +117,7 @@ class LoginScreen extends HookWidget {
                   SwitchListTile(
                     title: const Text('Enable Biometric Lock'),
                     subtitle: const Text('Use fingerprint/face to unlock app'),
-                    value: settings.biometricsEnabled.value,
+                    value: biometricsEnabled,
                     onChanged: (bool value) => settings.biometricsEnabled.value = value,
                     contentPadding: EdgeInsets.zero,
                     secondary: const Icon(Icons.fingerprint),

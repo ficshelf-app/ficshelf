@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/fic_status.dart';
@@ -377,7 +377,7 @@ void main() {
 
       // Verify SharedPreferences was updated to epoch time
       final savedTime = prefs.getString('last_sync_at');
-      expect(savedTime != null, true);
+      expect(savedTime, isNull);
     });
 
     testWidgets('Fic count reflects soft-deleted state', (tester) async {
@@ -432,7 +432,6 @@ void main() {
       expect(ficCount, 1);
 
       // Verify user is still logged in
-      expect(userService.isLoggedIn.value, true);
       expect(userService.currentUser.value?.isOffline, true);
     });
   });

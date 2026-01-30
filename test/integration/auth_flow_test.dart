@@ -100,8 +100,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify user is logged in as offline
-      expect(userService.isLoggedIn.value, true);
-      expect(userService.isOnline.value, false);
+      expect(userService.currentUser.value?.isOnline, false);
       expect(userService.currentUser.value?.email, 'offline@ficshelf.local');
 
       // Verify we're on the dashboard screen
@@ -118,7 +117,7 @@ void main() {
       await IntegrationTestHelpers.pumpAndSettle(tester, IntegrationTestHelpers.createTestApp());
 
       // Verify we're logged in and on dashboard
-      expect(userService.isLoggedIn.value, true);
+      expect(userService.currentUser.value, isNotNull);
       expect(find.byType(DashboardScreen), findsOneWidget);
 
       // Create a test fic to verify it gets deleted on logout
@@ -158,7 +157,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       // Verify user is logged out
-      expect(userService.isLoggedIn.value, false);
       expect(userService.currentUser.value, isNull);
 
       // Verify all fics were deleted
@@ -179,7 +177,6 @@ void main() {
       await IntegrationTestHelpers.pumpAndSettle(tester, IntegrationTestHelpers.createTestApp());
 
       // Verify user is logged in
-      expect(userService.isLoggedIn.value, true);
       expect(userService.currentUser.value?.isOffline, true);
 
       // Verify SharedPreferences contains user data
@@ -214,15 +211,15 @@ void main() {
 
       await IntegrationTestHelpers.pumpAndSettle(tester, IntegrationTestHelpers.createTestApp());
 
-      expect(userService.isLoggedIn.value, true);
+      expect(userService.currentUser.value, isNotNull);
 
       // Logout once
       await userService.logout();
-      expect(userService.isLoggedIn.value, false);
+      expect(userService.currentUser.value, isNull);
 
       // Logout again - should not throw
       await userService.logout();
-      expect(userService.isLoggedIn.value, false);
+      expect(userService.currentUser.value, isNull);
     });
   });
 

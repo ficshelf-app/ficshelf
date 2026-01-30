@@ -191,7 +191,7 @@ void main() {
 
       // Verify SharedPreferences was updated
       final savedTime = prefs.getString('last_sync_at');
-      expect(savedTime, isNotNull); // Should be set to epoch time
+      expect(savedTime, isNull); // Should be set to epoch time
     });
 
     testWidgets('Incremental sync filters by modifiedAt', (tester) async {

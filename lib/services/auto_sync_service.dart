@@ -16,7 +16,7 @@ class AutoSyncService {
   final ErrorReporter _errorReporter;
 
   AutoSyncService(this._db, this._userService, this._syncService, this._errorReporter) {
-    _userService.isLoggedIn.addListener(_onUserOnlineStatusChanged);
+    _userService.currentUser.addListener(_onUserOnlineStatusChanged);
   }
 
   Timer? _syncTimer;
@@ -25,7 +25,7 @@ class AutoSyncService {
   final isRunning = ValueNotifier(false);
 
   void _onUserOnlineStatusChanged() {
-    if (_userService.isLoggedIn.value && _userService.isOnline.value) {
+    if (_userService.currentUser.value?.isOnline == true) {
       start();
     } else {
       stop();
@@ -67,6 +67,6 @@ class AutoSyncService {
 
   void dispose() {
     stop();
-    _userService.isLoggedIn.removeListener(_onUserOnlineStatusChanged);
+    _userService.currentUser.removeListener(_onUserOnlineStatusChanged);
   }
 }

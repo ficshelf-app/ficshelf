@@ -40,8 +40,6 @@ void main() {
     isOnlineNotifier = ValueNotifier<bool>(false);
 
     when(mockUserService.currentUser).thenReturn(currentUserNotifier);
-    when(mockUserService.isLoggedIn).thenReturn(isLoggedInNotifier);
-    when(mockUserService.isOnline).thenReturn(isOnlineNotifier);
     when(mockErrorReporter.log(any, any)).thenReturn(null);
 
     service = AutoSyncService(dao, mockUserService, mockSyncService, mockErrorReporter);

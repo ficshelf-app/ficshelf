@@ -17,7 +17,7 @@ import 'package:go_router/go_router.dart';
 
 final router = GoRouter(
   redirect: (BuildContext context, GoRouterState state) {
-    final bool loggedIn = getIt<UserService>().isLoggedIn.value;
+    final bool loggedIn = getIt<UserService>().currentUser.value != null;
     final bool loggingIn =
         state.matchedLocation == '/login' || state.matchedLocation == "/register";
 

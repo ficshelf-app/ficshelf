@@ -11,7 +11,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../helpers/test_helpers.dart';
-
 @GenerateMocks([FicsDao, SyncService])
 import 'user_service_test.mocks.dart';
 
@@ -343,48 +342,54 @@ void main() {
     test('returns true when currentUser is not null', () async {
       await service.loginAsOfflineUser();
 
-      expect(service.isLoggedIn.value, true);
+      expect(service.currentUser.value, isNotNull);
     });
 
     test('returns false when currentUser is null', () async {
-      expect(service.isLoggedIn.value, false);
+      expect(service.currentUser.value, isNull);
     });
 
     test('updates when currentUser changes', () async {
-      expect(service.isLoggedIn.value, false);
+      expect(service.currentUser.value, isNull);
 
       await service.loginAsOfflineUser();
-      expect(service.isLoggedIn.value, true);
+      expect(service.currentUser.value, isNotNull);
 
       await service.logout();
-      expect(service.isLoggedIn.value, false);
+      expect(service.currentUser.value, isNull);
     });
   });
 
   group('UserService - isOnline (derived ValueNotifier)', () {
     test('returns true when currentUser is online', () async {
-      // Would need to set up an online user
-      expect(service.isOnline.value, false);
+      await prefs.setString('user_type', 'online');
+      await prefs.setString('user_id', 'test-user-id');
+      await prefs.setString('user_email', 'test@example.com');
+      await prefs.setString('user_name', 'Test User');
+      await prefs.setString('user_created_at', DateTime(2024, 1, 1).toIso8601String());
+      await service.initialize();
+
+      expect(service.currentUser.value?.isOnline, true);
     });
 
     test('returns false when currentUser is offline', () async {
       await service.loginAsOfflineUser();
 
-      expect(service.isOnline.value, false);
+      expect(service.currentUser.value?.isOnline, false);
     });
 
-    test('returns false when currentUser is null', () async {
-      expect(service.isOnline.value, false);
+    test('returns null when currentUser is null', () async {
+      expect(service.currentUser.value?.isOnline, isNull);
     });
 
     test('updates when currentUser type changes', () async {
-      expect(service.isOnline.value, false);
+      expect(service.currentUser.value?.isOnline, isNull);
 
       await service.loginAsOfflineUser();
-      expect(service.isOnline.value, false);
+      expect(service.currentUser.value?.isOnline, false);
 
       await service.logout();
-      expect(service.isOnline.value, false);
+      expect(service.currentUser.value?.isOnline, isNull);
     });
   });
 }
