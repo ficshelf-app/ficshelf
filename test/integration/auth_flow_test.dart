@@ -1,25 +1,24 @@
 import 'package:ficshelf/components/custom_shimmer.dart';
-import 'package:ficshelf/services/auto_sync_service.dart';
-import 'package:ficshelf/services/connection_service.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/app_user.dart';
 import 'package:ficshelf/routes/dashboard/dashboard_screen.dart';
 import 'package:ficshelf/routes/settings/settings_screen.dart';
+import 'package:ficshelf/services/auto_sync_service.dart';
+import 'package:ficshelf/services/connection_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'integration_test_helpers.dart';
-
 @GenerateMocks([AutoSyncService, ConnectionService])
 import 'auth_flow_test.mocks.dart';
+import 'integration_test_helpers.dart';
 
 /// Integration tests for Authentication & Onboarding flows
 ///
@@ -56,12 +55,10 @@ void main() {
       // Create sync service with ErrorReporter
       final supabase = SupabaseClient('https://test.supabase.co', 'test-anon-key');
       final errorReporter = ErrorReporter();
-      syncService = SyncService(db.ficsDao, supabase, errorReporter);
-      await syncService.initialize();
+      syncService = await SyncService.create(db.ficsDao, supabase, errorReporter);
 
       // Create user service with required dependencies
-      userService = UserService(db.ficsDao, syncService, supabase);
-      await userService.initialize();
+      userService = await UserService.create(db.ficsDao, syncService, supabase);
 
       autoSyncService = MockAutoSyncService();
       when(autoSyncService.isRunning).thenReturn(ValueNotifier(true));

@@ -5,6 +5,7 @@ import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/routes/dashboard/dashboard_screen.dart';
 import 'package:ficshelf/routes/fics/details/details_screen.dart';
 import 'package:ficshelf/routes/fics/library/library_screen.dart';
+import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/fichub_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
@@ -15,7 +16,7 @@ import 'package:mockito/annotations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-@GenerateMocks([FicHubService])
+@GenerateMocks([FicHubService, AutoSyncService])
 import 'fic_management_test.mocks.dart';
 import 'integration_test_helpers.dart';
 
@@ -52,12 +53,10 @@ void main() {
       // Create sync service with ErrorReporter
       final supabase = SupabaseClient('https://test.supabase.co', 'test-anon-key');
       final errorReporter = ErrorReporter();
-      syncService = SyncService(db.ficsDao, supabase, errorReporter);
-      await syncService.initialize();
+      syncService = await SyncService.create(db.ficsDao, supabase, errorReporter);
 
       // Create user service with required dependencies
-      userService = UserService(db.ficsDao, syncService, supabase);
-      await userService.initialize();
+      userService = await UserService.create(db.ficsDao, syncService, supabase);
 
       mockFicHubService = MockFicHubService();
 

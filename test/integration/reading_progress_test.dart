@@ -46,12 +46,11 @@ void main() {
     syncService = SyncService(db.ficsDao, supabase, errorReporter);
     await syncService.initialize();
 
-    // Create user service with required dependencies
-    userService = UserService(db.ficsDao, syncService, supabase);
-    await userService.initialize();
-
     autoSyncService = MockAutoSyncService();
     when(autoSyncService.isRunning).thenReturn(ValueNotifier(true));
+
+    // Create user service with required dependencies
+    userService = await UserService.create(db.ficsDao, syncService, supabase);
 
     connectionService = MockConnectionService();
     when(connectionService.isConnected).thenReturn(ValueNotifier(true));

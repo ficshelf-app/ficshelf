@@ -55,14 +55,12 @@ void main() {
       httpClient: mockSupabaseHttpClient,
     );
     errorReporter = ErrorReporter();
-    syncService = SyncService(db.ficsDao, supabase, errorReporter);
-    await syncService.initialize();
-
-    userService = UserService(db.ficsDao, syncService, supabase);
-    await userService.initialize();
+    syncService = await SyncService.create(db.ficsDao, supabase, errorReporter);
 
     autoSyncService = MockAutoSyncService();
     when(autoSyncService.isRunning).thenReturn(ValueNotifier(false));
+
+    userService = await UserService.create(db.ficsDao, syncService, supabase);
 
     connectionService = MockConnectionService();
     when(connectionService.isConnected).thenReturn(ValueNotifier(true));
@@ -293,7 +291,7 @@ void main() {
       await userService.initialize();
 
       // Create AutoSyncService
-      final autoSync = AutoSyncService(db.ficsDao, syncService, userService, errorReporter);
+      final autoSync = AutoSyncService(db.ficsDao, userService, syncService, errorReporter);
 
       // Verify isRunning is false initially
       expect(autoSync.isRunning.value, false);
@@ -319,7 +317,7 @@ void main() {
       await userService.initialize();
 
       // Create AutoSyncService
-      final autoSync = AutoSyncService(db.ficsDao, syncService, userService, errorReporter);
+      final autoSync = AutoSyncService(db.ficsDao, userService, syncService, errorReporter);
 
       // Start auto sync
       await autoSync.start();

@@ -11,7 +11,6 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 
 import '../helpers/test_helpers.dart';
-
 @GenerateMocks([SyncService, UserService, ErrorReporter])
 import 'auto_sync_service_test.mocks.dart';
 
@@ -23,6 +22,8 @@ void main() {
   late MockUserService mockUserService;
   late MockErrorReporter mockErrorReporter;
   late ValueNotifier<AppUser?> currentUserNotifier;
+  late ValueNotifier<bool> isLoggedInNotifier;
+  late ValueNotifier<bool> isOnlineNotifier;
 
   setUp(() {
     // Create in-memory database
@@ -35,18 +36,25 @@ void main() {
 
     // Stub the currentUser getter to return a real ValueNotifier
     currentUserNotifier = ValueNotifier<AppUser?>(null);
+    isLoggedInNotifier = ValueNotifier<bool>(false);
+    isOnlineNotifier = ValueNotifier<bool>(false);
+
     when(mockUserService.currentUser).thenReturn(currentUserNotifier);
+    when(mockUserService.isLoggedIn).thenReturn(isLoggedInNotifier);
+    when(mockUserService.isOnline).thenReturn(isOnlineNotifier);
     when(mockErrorReporter.log(any, any)).thenReturn(null);
 
-    service = AutoSyncService(dao, mockSyncService, mockUserService, mockErrorReporter);
+    service = AutoSyncService(dao, mockUserService, mockSyncService, mockErrorReporter);
   });
 
   tearDown(() {
+    reset(mockSyncService);
     service.dispose();
   });
 
   group('AutoSyncService - start', () {
     test('sets isRunning to true', () async {
+      isLoggedInNotifier.value = true;
       currentUserNotifier.value = createTestAppUser(type: .online);
       when(mockSyncService.sync(any)).thenAnswer((_) async => 0);
 
@@ -56,6 +64,9 @@ void main() {
     });
 
     test('performs immediate sync on start', () async {
+      isLoggedInNotifier.value = true;
+      isOnlineNotifier.value = true;
+
       final user = createTestAppUser(type: .online, id: 'test-user-id');
       when(mockSyncService.sync(any)).thenAnswer((_) async => 0);
       currentUserNotifier.value = user;
@@ -66,6 +77,9 @@ void main() {
     });
 
     test('does not start if already running (idempotent)', () async {
+      isLoggedInNotifier.value = true;
+      isOnlineNotifier.value = true;
+
       currentUserNotifier.value = createTestAppUser(type: .online);
       when(mockSyncService.sync(any)).thenAnswer((_) async => 0);
 
@@ -76,6 +90,9 @@ void main() {
     });
 
     test('does not sync when user is offline', () async {
+      isLoggedInNotifier.value = true;
+      isOnlineNotifier.value = false;
+
       currentUserNotifier.value = createTestAppUser(type: .offline);
 
       await service.start();
@@ -84,6 +101,9 @@ void main() {
     });
 
     test('logs errors when sync throws', () async {
+      isLoggedInNotifier.value = true;
+      isOnlineNotifier.value = true;
+
       currentUserNotifier.value = createTestAppUser(type: .online);
       when(mockSyncService.sync(any)).thenThrow(Exception('Sync failed'));
 
@@ -96,6 +116,9 @@ void main() {
 
   group('AutoSyncService - stop', () {
     test('sets isRunning to false', () async {
+      isLoggedInNotifier.value = true;
+      isOnlineNotifier.value = true;
+
       currentUserNotifier.value = createTestAppUser(type: .online);
 
       await service.start();
@@ -106,6 +129,9 @@ void main() {
     });
 
     test('cancels table update listener', () async {
+      isLoggedInNotifier.value = true;
+      isOnlineNotifier.value = true;
+
       currentUserNotifier.value = createTestAppUser(type: .online);
 
       await service.start();
@@ -120,6 +146,9 @@ void main() {
     });
 
     test('cancels periodic timer', () async {
+      isLoggedInNotifier.value = true;
+      isOnlineNotifier.value = true;
+
       currentUserNotifier.value = createTestAppUser(type: .online);
 
       await service.start();
@@ -140,6 +169,9 @@ void main() {
     });
 
     test('does not sync when user is offline', () async {
+      isLoggedInNotifier.value = true;
+      isOnlineNotifier.value = false;
+
       currentUserNotifier.value = createTestAppUser(type: .offline);
 
       await service.start();
@@ -148,6 +180,9 @@ void main() {
     });
 
     test('syncs when user is online', () async {
+      isLoggedInNotifier.value = true;
+      isOnlineNotifier.value = true;
+
       final user = createTestAppUser(type: .online, id: 'test-user-id');
       currentUserNotifier.value = user;
 
@@ -157,6 +192,9 @@ void main() {
     });
 
     test('logs errors without throwing', () async {
+      isLoggedInNotifier.value = true;
+      isOnlineNotifier.value = true;
+
       currentUserNotifier.value = createTestAppUser(type: .online);
       when(mockSyncService.sync(any)).thenThrow(Exception('Sync failed'));
 
@@ -169,6 +207,9 @@ void main() {
 
   group('AutoSyncService - dispose', () {
     test('calls stop', () async {
+      isLoggedInNotifier.value = true;
+      isOnlineNotifier.value = true;
+
       currentUserNotifier.value = createTestAppUser(type: .online);
 
       await service.start();
@@ -178,6 +219,9 @@ void main() {
     });
 
     test('can be called multiple times safely', () async {
+      isLoggedInNotifier.value = true;
+      isOnlineNotifier.value = true;
+
       currentUserNotifier.value = createTestAppUser(type: .online);
 
       await service.start();

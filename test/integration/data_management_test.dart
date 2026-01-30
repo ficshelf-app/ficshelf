@@ -16,10 +16,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
-import 'integration_test_helpers.dart';
-
 @GenerateMocks([AutoSyncService, ConnectionService])
 import 'data_management_test.mocks.dart';
+import 'integration_test_helpers.dart';
 
 /// Integration tests for Data Management functionality
 ///
@@ -50,14 +49,12 @@ void main() {
     // Create test services
     supabase = SupabaseClient('https://test.supabase.co', 'test-anon-key');
     errorReporter = ErrorReporter();
-    syncService = SyncService(db.ficsDao, supabase, errorReporter);
-    await syncService.initialize();
-
-    userService = UserService(db.ficsDao, syncService, supabase);
-    await userService.initialize();
+    syncService = await SyncService.create(db.ficsDao, supabase, errorReporter);
 
     autoSyncService = MockAutoSyncService();
     when(autoSyncService.isRunning).thenReturn(ValueNotifier(false));
+
+    userService = await UserService.create(db.ficsDao, syncService, supabase);
 
     connectionService = MockConnectionService();
     when(connectionService.isConnected).thenReturn(ValueNotifier(true));
