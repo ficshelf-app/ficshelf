@@ -1,18 +1,22 @@
 import 'package:ficshelf/components/fic_cover.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/read_status.dart';
+import 'package:ficshelf/routes/dashboard/dashboard_screen.dart';
 import 'package:ficshelf/routes/fics/details/details_screen.dart';
 import 'package:ficshelf/routes/fics/library/library_screen.dart';
-import 'package:ficshelf/routes/dashboard/dashboard_screen.dart';
+import 'package:ficshelf/services/fichub_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mockito/annotations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+@GenerateMocks([FicHubService])
+import 'fic_management_test.mocks.dart';
 import 'integration_test_helpers.dart';
 
 /// Integration tests for Fic Management flows
@@ -38,6 +42,7 @@ void main() {
   late Database db;
   late UserService userService;
   late SyncService syncService;
+  late MockFicHubService mockFicHubService;
 
   group('Fic Management Tests', () {
     setUp(() async {
@@ -54,10 +59,13 @@ void main() {
       userService = UserService(db.ficsDao, syncService, supabase);
       await userService.initialize();
 
+      mockFicHubService = MockFicHubService();
+
       await IntegrationTestHelpers.setupTestDependencies(
         db: db,
         userService: userService,
         syncService: syncService,
+        ficHubService: mockFicHubService,
       );
     });
 

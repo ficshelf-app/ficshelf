@@ -7,6 +7,7 @@ import 'package:ficshelf/routes/dashboard/dashboard_screen.dart';
 import 'package:ficshelf/routes/fics/details/details_screen.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
+import 'package:ficshelf/services/fichub_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
@@ -17,9 +18,9 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../integration/integration_test_helpers.dart';
 
-@GenerateMocks([AutoSyncService, ConnectionService])
+import '../integration/integration_test_helpers.dart';
+@GenerateMocks([AutoSyncService, ConnectionService, FicHubService])
 import 'reading_progress_test.mocks.dart';
 
 void main() {
@@ -28,6 +29,7 @@ void main() {
   late SyncService syncService;
   late MockAutoSyncService autoSyncService;
   late MockConnectionService connectionService;
+  late MockFicHubService ficHubService;
 
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
@@ -54,6 +56,8 @@ void main() {
     connectionService = MockConnectionService();
     when(connectionService.isConnected).thenReturn(ValueNotifier(true));
 
+    ficHubService = MockFicHubService();
+
     // Initialize dependencies
     await IntegrationTestHelpers.setupTestDependencies(
       db: db,
@@ -61,6 +65,7 @@ void main() {
       syncService: syncService,
       autoSyncService: autoSyncService,
       connectionService: connectionService,
+      ficHubService: ficHubService,
     );
   });
 

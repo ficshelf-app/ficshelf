@@ -10,8 +10,9 @@ import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/router.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
-import 'package:ficshelf/services/user_service.dart';
+import 'package:ficshelf/services/fichub_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
+import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:ficshelf/utils/settings.dart';
 import 'package:flutter/material.dart';
@@ -45,6 +46,7 @@ class IntegrationTestHelpers {
     SyncService? syncService,
     AutoSyncService? autoSyncService,
     ConnectionService? connectionService,
+    FicHubService? ficHubService,
   }) async {
     // Always reset getIt at the start to ensure clean state between tests
     // This is safe even if getIt has never been initialized
@@ -95,6 +97,9 @@ class IntegrationTestHelpers {
     }
     if (connectionService != null) {
       getIt.registerSingleton<ConnectionService>(connectionService);
+    }
+    if (ficHubService != null) {
+      getIt.registerSingleton<FicHubService>(ficHubService);
     }
   }
 
