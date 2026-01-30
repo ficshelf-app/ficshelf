@@ -4,7 +4,8 @@ import 'package:ficshelf/database/fics_dao.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:ficshelf/database/fics_table.dart';
-import 'package:ficshelf/models/enums.dart';
+import 'package:ficshelf/models/fic_status.dart';
+import 'package:ficshelf/models/read_status.dart';
 import 'package:uuid/uuid.dart';
 
 part 'database.g.dart';

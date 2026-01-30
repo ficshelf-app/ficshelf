@@ -27,7 +27,11 @@ class UserService {
   UserService(this._db, this._syncService, this._supabase);
 
   @factoryMethod
-  static Future<UserService> create(FicsDao db, SyncService syncService, SupabaseClient supabase) async {
+  static Future<UserService> create(
+    FicsDao db,
+    SyncService syncService,
+    SupabaseClient supabase,
+  ) async {
     final instance = UserService(db, syncService, supabase);
     await instance.initialize();
     return instance;

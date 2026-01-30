@@ -1,4 +1,4 @@
-import 'package:ficshelf/components/forms/read_chapter_input.dart';
+import 'package:ficshelf/components/fields/read_chapter_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,11 +9,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
-                value: 5,
-                maxValue: 10,
-                onChanged: (value) {},
-              ),
+              body: ReadChapterFormField(value: 5, maxValue: 10, onChanged: (value) {}),
             ),
           ),
         );
@@ -27,11 +23,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
-                value: 3,
-                maxValue: 10,
-                onChanged: (value) {},
-              ),
+              body: ReadChapterFormField(value: 3, maxValue: 10, onChanged: (value) {}),
             ),
           ),
         );
@@ -45,11 +37,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
-                value: 7,
-                maxValue: 10,
-                onChanged: (value) {},
-              ),
+              body: ReadChapterFormField(value: 7, maxValue: 10, onChanged: (value) {}),
             ),
           ),
         );
@@ -67,11 +55,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
-                value: 5,
-                maxValue: 10,
-                onChanged: (value) {},
-              ),
+              body: ReadChapterFormField(value: 5, maxValue: 10, onChanged: (value) {}),
             ),
           ),
         );
@@ -85,11 +69,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
-                value: 5,
-                maxValue: 10,
-                onChanged: (value) {},
-              ),
+              body: ReadChapterFormField(value: 5, maxValue: 10, onChanged: (value) {}),
             ),
           ),
         );
@@ -105,11 +85,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
-                value: 1,
-                maxValue: 10,
-                onChanged: (value) => callCount++,
-              ),
+              body: ReadChapterFormField(value: 1, maxValue: 10, onChanged: (value) => callCount++),
             ),
           ),
         );
@@ -137,7 +113,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 10,
                 maxValue: 10,
                 onChanged: (value) => callCount++,
@@ -171,7 +147,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 5,
                 maxValue: 10,
                 onChanged: (value) => capturedValue = value,
@@ -194,7 +170,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 5,
                 maxValue: 10,
                 onChanged: (value) => capturedValue = value,
@@ -218,7 +194,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 2,
                 maxValue: 10,
                 onChanged: (value) {
@@ -235,7 +211,7 @@ void main() {
         // Tap minus button twice
         await tester.tap(find.byIcon(Icons.remove));
         await tester.pump(const Duration(milliseconds: 350));
-        
+
         expect(find.byIcon(Icons.remove).hitTestable(), findsNothing);
 
         // Should only call once (for the first tap from 2 to 1)
@@ -250,7 +226,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 9,
                 maxValue: 10,
                 onChanged: (value) {
@@ -267,7 +243,7 @@ void main() {
         // Tap plus button twice
         await tester.tap(find.byIcon(Icons.add));
         await tester.pump(const Duration(milliseconds: 350));
-        
+
         expect(find.byIcon(Icons.add).hitTestable(), findsNothing);
 
         // Should only call once (for the first tap from 9 to 10)
@@ -282,7 +258,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 5,
                 maxValue: 10,
                 onChanged: (value) {
@@ -319,7 +295,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 5,
                 maxValue: 10,
                 onChanged: (value) => capturedValue = value,
@@ -349,7 +325,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 5,
                 maxValue: 10,
                 onChanged: (value) => capturedValue = value,
@@ -381,7 +357,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 5,
                 maxValue: 10,
                 onChanged: (value) => capturedValue = value,
@@ -408,7 +384,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 5,
                 maxValue: 10,
                 onChanged: (value) => capturedValue = value,
@@ -438,11 +414,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
-                value: 5,
-                maxValue: 10,
-                onChanged: (value) {},
-              ),
+              body: ReadChapterFormField(value: 5, maxValue: 10, onChanged: (value) {}),
             ),
           ),
         );
@@ -470,7 +442,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 1,
                 maxValue: -1, // Unlimited
                 onChanged: (value) => capturedValue = value,
@@ -497,11 +469,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
-                value: 1,
-                maxValue: 999999,
-                onChanged: (value) {},
-              ),
+              body: ReadChapterFormField(value: 1, maxValue: 999999, onChanged: (value) {}),
             ),
           ),
         );
@@ -524,7 +492,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 5,
                 maxValue: 10,
                 onChanged: (value) => capturedValues.add(value),
@@ -553,11 +521,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
-                value: 5,
-                maxValue: 10,
-                onChanged: (value) {},
-              ),
+              body: ReadChapterFormField(value: 5, maxValue: 10, onChanged: (value) {}),
             ),
           ),
         );
@@ -570,11 +534,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
-                value: 7,
-                maxValue: 10,
-                onChanged: (value) {},
-              ),
+              body: ReadChapterFormField(value: 7, maxValue: 10, onChanged: (value) {}),
             ),
           ),
         );
@@ -588,11 +548,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
-                value: 5,
-                maxValue: 10,
-                onChanged: (value) {},
-              ),
+              body: ReadChapterFormField(value: 5, maxValue: 10, onChanged: (value) {}),
             ),
           ),
         );
@@ -620,11 +576,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
-                value: 1,
-                maxValue: 10,
-                onChanged: (value) {},
-              ),
+              body: ReadChapterFormField(value: 1, maxValue: 10, onChanged: (value) {}),
             ),
           ),
         );
@@ -639,11 +591,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
-                value: 10,
-                maxValue: 10,
-                onChanged: (value) {},
-              ),
+              body: ReadChapterFormField(value: 10, maxValue: 10, onChanged: (value) {}),
             ),
           ),
         );
@@ -662,7 +610,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 5,
                 maxValue: 10,
                 onChanged: (value) => callTimes.add(.now()),
@@ -695,7 +643,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 5,
                 maxValue: 10,
                 onChanged: (value) => capturedValues.add(value),
@@ -728,7 +676,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 5,
                 maxValue: 10,
                 onChanged: (value) {
@@ -761,7 +709,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
+              body: ReadChapterFormField(
                 value: 5,
                 maxValue: 10,
                 onChanged: (value) => capturedValues.add(value),
@@ -793,11 +741,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ReadChapterInput(
-                value: 5,
-                maxValue: 10,
-                onChanged: (value) {},
-              ),
+              body: ReadChapterFormField(value: 5, maxValue: 10, onChanged: (value) {}),
             ),
           ),
         );

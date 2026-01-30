@@ -1,12 +1,12 @@
-import 'package:ficshelf/components/fic/fic_cover_image.dart';
+import 'package:ficshelf/components/fic_cover.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/models/enums.dart';
-import 'package:ficshelf/screens/fic/details_screen.dart';
-import 'package:ficshelf/screens/fic/library_screen.dart';
-import 'package:ficshelf/screens/dashboard/dashboard_screen.dart';
+import 'package:ficshelf/models/read_status.dart';
+import 'package:ficshelf/routes/fics/details/details_screen.dart';
+import 'package:ficshelf/routes/fics/library/library_screen.dart';
+import 'package:ficshelf/routes/dashboard/dashboard_screen.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
@@ -98,8 +98,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify the fic appears in the list
-      expect(find.widgetWithText(FicCoverImage, 'Test Fic'), findsOneWidget);
-      expect(find.widgetWithText(FicCoverImage, 'by Test Author'), findsOneWidget);
+      expect(find.widgetWithText(FicCover, 'Test Fic'), findsOneWidget);
+      expect(find.widgetWithText(FicCover, 'by Test Author'), findsOneWidget);
 
       // Verify the fic was added to database
       final ficCount = await db.ficsDao.getFicCount().getSingleOrNull();
@@ -136,11 +136,11 @@ void main() {
       await IntegrationTestHelpers.tap(tester, find.text('All Fics'));
 
       // Verify the fic appears in the list
-      expect(find.widgetWithText(FicCoverImage, 'Test Fic'), findsOneWidget);
-      expect(find.widgetWithText(FicCoverImage, 'by Test Author'), findsOneWidget);
+      expect(find.widgetWithText(FicCover, 'Test Fic'), findsOneWidget);
+      expect(find.widgetWithText(FicCover, 'by Test Author'), findsOneWidget);
 
       // Tap on the fic to view details
-      await IntegrationTestHelpers.tap(tester, find.widgetWithText(FicCoverImage, 'Test Fic'));
+      await IntegrationTestHelpers.tap(tester, find.widgetWithText(FicCover, 'Test Fic'));
 
       // Wait for navigation
       await tester.pumpAndSettle();
@@ -149,8 +149,8 @@ void main() {
       expect(find.byType(FicDetailsScreen), findsOneWidget);
 
       // Verify title and author are displayed
-      expect(find.widgetWithText(FicCoverImage, 'Test Fic'), findsOneWidget);
-      expect(find.widgetWithText(FicCoverImage, 'by Test Author'), findsOneWidget);
+      expect(find.widgetWithText(FicCover, 'Test Fic'), findsOneWidget);
+      expect(find.widgetWithText(FicCover, 'by Test Author'), findsOneWidget);
 
       // Verify sections are displayed
       expect(find.text('Reading Progress'), findsOneWidget);
@@ -183,7 +183,7 @@ void main() {
       await IntegrationTestHelpers.tap(tester, find.text('All Fics'));
       await tester.pumpAndSettle();
 
-      await IntegrationTestHelpers.tap(tester, find.widgetWithText(FicCoverImage, 'Test Fic'));
+      await IntegrationTestHelpers.tap(tester, find.widgetWithText(FicCover, 'Test Fic'));
 
       await tester.pumpAndSettle();
 
@@ -229,10 +229,7 @@ void main() {
       await IntegrationTestHelpers.tap(tester, find.text('All Fics'));
       await tester.pumpAndSettle();
 
-      await IntegrationTestHelpers.tap(
-        tester,
-        find.widgetWithText(FicCoverImage, 'Original Title'),
-      );
+      await IntegrationTestHelpers.tap(tester, find.widgetWithText(FicCover, 'Original Title'));
       await tester.pumpAndSettle();
 
       // Tap edit button
@@ -260,7 +257,7 @@ void main() {
 
       // Verify we're back on details screen
       expect(find.byType(FicDetailsScreen), findsOneWidget);
-      expect(find.widgetWithText(FicCoverImage, 'Updated Title'), findsOneWidget);
+      expect(find.widgetWithText(FicCover, 'Updated Title'), findsOneWidget);
 
       // Verify changes in database
       final updatedFic = await db.ficsDao.getFic(fic.id).getSingleOrNull();
@@ -287,7 +284,7 @@ void main() {
       await IntegrationTestHelpers.tap(tester, find.text('All Fics'));
       await tester.pumpAndSettle();
 
-      await IntegrationTestHelpers.tap(tester, find.widgetWithText(FicCoverImage, 'Fic to Delete'));
+      await IntegrationTestHelpers.tap(tester, find.widgetWithText(FicCover, 'Fic to Delete'));
       await tester.pumpAndSettle();
 
       // Scroll to find delete button
@@ -340,7 +337,7 @@ void main() {
       await IntegrationTestHelpers.tap(tester, find.text('All Fics'));
       await tester.pumpAndSettle();
 
-      await IntegrationTestHelpers.tap(tester, find.widgetWithText(FicCoverImage, 'Rateable Fic'));
+      await IntegrationTestHelpers.tap(tester, find.widgetWithText(FicCover, 'Rateable Fic'));
       await tester.pumpAndSettle();
 
       // Find star rating widget
@@ -412,7 +409,7 @@ void main() {
       await IntegrationTestHelpers.tap(tester, find.text('All Fics'));
       await tester.pumpAndSettle();
 
-      await IntegrationTestHelpers.tap(tester, find.widgetWithText(FicCoverImage, 'Fic to Keep'));
+      await IntegrationTestHelpers.tap(tester, find.widgetWithText(FicCover, 'Fic to Keep'));
       await tester.pumpAndSettle();
 
       // Scroll to delete button
@@ -429,7 +426,7 @@ void main() {
 
       // Verify we're still on details screen (fic not deleted)
       expect(find.byType(FicDetailsScreen), findsOneWidget);
-      expect(find.widgetWithText(FicCoverImage, 'Fic to Keep'), findsOneWidget);
+      expect(find.widgetWithText(FicCover, 'Fic to Keep'), findsOneWidget);
 
       // Verify fic still exists in database
       final existingFic = await db.ficsDao.getFic(fic.id).getSingleOrNull();

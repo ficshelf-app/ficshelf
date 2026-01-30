@@ -1,7 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/models/enums.dart';
+import 'package:ficshelf/models/fic_status.dart';
+import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
@@ -24,8 +25,8 @@ import 'data_management_test.mocks.dart';
 ///
 /// These tests verify end-to-end data management scenarios including:
 /// - Export data flow
-/// - Import data flow (empty database)
-/// - Import data flow (merge with existing data)
+/// - import data flow (empty database)
+/// - import data flow (merge with existing data)
 /// - Permanently delete soft-deleted fics
 /// - Clear sync state
 void main() {
@@ -125,8 +126,8 @@ void main() {
       expect(exportedData[1].containsKey('id'), false);
     });
 
-    testWidgets('Import creates new fics in empty database', (tester) async {
-      // Test: Importing into an empty database should create all fics
+    testWidgets('import creates new fics in empty database', (tester) async {
+      // Test: importing into an empty database should create all fics
 
       // Log in as offline user
       await IntegrationTestHelpers.loginAsOfflineUser();
@@ -139,8 +140,8 @@ void main() {
       // Create test data to import (simulating an export file)
       final importData = [
         {
-          'title': 'Imported Fic 1',
-          'author': 'Import Author 1',
+          'title': 'imported Fic 1',
+          'author': 'import Author 1',
           'chapters': 10,
           'words': 50000,
           'status': FicStatus.complete.value,
@@ -151,8 +152,8 @@ void main() {
           'is_deleted': 0,
         },
         {
-          'title': 'Imported Fic 2',
-          'author': 'Import Author 2',
+          'title': 'imported Fic 2',
+          'author': 'import Author 2',
           'chapters': 15,
           'words': 75000,
           'status': FicStatus.complete.value,
@@ -164,7 +165,7 @@ void main() {
         },
       ];
 
-      // Import fics
+      // import fics
       await db.ficsDao.importFics(importData);
 
       // Verify fics were created
@@ -173,16 +174,16 @@ void main() {
 
       // Verify fic data
       final allFics = await db.ficsDao.select(db.ficsDao.fics).get();
-      expect(allFics[0].title, 'Imported Fic 1');
-      expect(allFics[0].author, 'Import Author 1');
+      expect(allFics[0].title, 'imported Fic 1');
+      expect(allFics[0].author, 'import Author 1');
       expect(allFics[0].readStatus, ReadStatus.reading);
-      expect(allFics[1].title, 'Imported Fic 2');
-      expect(allFics[1].author, 'Import Author 2');
+      expect(allFics[1].title, 'imported Fic 2');
+      expect(allFics[1].author, 'import Author 2');
       expect(allFics[1].readStatus, ReadStatus.finished);
     });
 
-    testWidgets('Import merges with existing data', (tester) async {
-      // Test: Importing should merge with existing fics (by source URL using insertOrReplace)
+    testWidgets('import merges with existing data', (tester) async {
+      // Test: importing should merge with existing fics (by source URL using insertOrReplace)
 
       // Log in as offline user
       await IntegrationTestHelpers.loginAsOfflineUser();
@@ -207,7 +208,7 @@ void main() {
       var ficCount = await db.ficsDao.getFicCount().getSingleOrNull();
       expect(ficCount, 1);
 
-      // Import data that includes a fic with the same id (will be replaced due to insertOrReplace mode)
+      // import data that includes a fic with the same id (will be replaced due to insertOrReplace mode)
       final importData = [
         {
           'id': existingId, // Same ID - should replace existing fic
@@ -237,7 +238,7 @@ void main() {
         },
       ];
 
-      // Import fics
+      // import fics
       await db.ficsDao.importFics(importData);
 
       // Verify we now have 2 fics (the existing fic was updated, not duplicated)

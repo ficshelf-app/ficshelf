@@ -1,11 +1,12 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
-import 'package:ficshelf/components/display/custom_shimmer.dart';
+import 'package:ficshelf/components/custom_shimmer.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/main.dart';
-import 'package:ficshelf/models/enums.dart';
+import 'package:ficshelf/models/fic_status.dart';
+import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/router.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
@@ -178,7 +179,11 @@ class IntegrationTestHelpers {
   ///
   /// Uses a limited number of pumps instead of pumpAndSettle to avoid timeouts
   /// when there are continuous rebuilds from database streams (e.g., during deleteAllFics).
-  static Future<void> tap(WidgetTester tester, Finder finder, {Duration duration = const Duration(milliseconds: 500)}) async {
+  static Future<void> tap(
+    WidgetTester tester,
+    Finder finder, {
+    Duration duration = const Duration(milliseconds: 500),
+  }) async {
     await tester.tap(finder);
 
     // Pump a limited number of times to allow animations to complete
@@ -214,12 +219,6 @@ class IntegrationTestHelpers {
     if (finder.evaluate().isEmpty) {
       throw TestFailure('Timeout waiting for finder: $finder');
     }
-  }
-
-  /// Expects the current route to be the specified path
-  static void expectCurrentRoute(String expectedPath) {
-    // This would need to be implemented with the router
-    // For now, it's a placeholder
   }
 
   /// Creates test fic data in the database

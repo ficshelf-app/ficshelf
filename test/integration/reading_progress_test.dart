@@ -1,10 +1,10 @@
-import 'package:ficshelf/components/fic/fic_cover_image.dart';
-import 'package:ficshelf/components/forms/read_chapter_input.dart';
+import 'package:ficshelf/components/fic_cover.dart';
+import 'package:ficshelf/components/fields/read_chapter_form_field.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/models/enums.dart';
-import 'package:ficshelf/screens/dashboard/dashboard_screen.dart';
-import 'package:ficshelf/screens/fic/details_screen.dart';
+import 'package:ficshelf/models/read_status.dart';
+import 'package:ficshelf/routes/dashboard/dashboard_screen.dart';
+import 'package:ficshelf/routes/fics/details/details_screen.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
@@ -107,8 +107,8 @@ void main() {
       expect(find.text('Quick Update'), findsOneWidget);
 
       // Verify currently reading fics are shown
-      expect(find.widgetWithText(FicCoverImage, 'Reading Fic 1'), findsOneWidget);
-      expect(find.widgetWithText(FicCoverImage, 'Reading Fic 2'), findsOneWidget);
+      expect(find.widgetWithText(FicCover, 'Reading Fic 1'), findsOneWidget);
+      expect(find.widgetWithText(FicCover, 'Reading Fic 2'), findsOneWidget);
 
       // Verify finished fic is not in the quick update section
       // (it might be elsewhere on the dashboard, just not in the quick update section)
@@ -148,7 +148,7 @@ void main() {
 
       // Verify we're on fic details screen
       expect(find.byType(FicDetailsScreen), findsOneWidget);
-      expect(find.widgetWithText(FicCoverImage, 'Test Fic'), findsOneWidget);
+      expect(find.widgetWithText(FicCover, 'Test Fic'), findsOneWidget);
 
       // Verify current status is "Unread"
       expect(find.text('Unread'), findsOneWidget);
@@ -219,7 +219,7 @@ void main() {
       final detailsScreen = find.byType(FicDetailsScreen);
       final chapterInput = find.descendant(
         of: detailsScreen,
-        matching: find.byType(ReadChapterInput),
+        matching: find.byType(ReadChapterFormField),
       );
 
       // Verify current chapter is displayed
@@ -288,7 +288,7 @@ void main() {
 
       // Verify we're on fic details screen
       expect(find.byType(FicDetailsScreen), findsOneWidget);
-      expect(find.widgetWithText(FicCoverImage, 'Finish Test'), findsWidgets);
+      expect(find.widgetWithText(FicCover, 'Finish Test'), findsWidgets);
 
       // Verify current status is "Reading"
       // Note: SingleSelectButton may show "Reading" multiple times (current value + dropdown)

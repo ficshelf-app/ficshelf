@@ -1,4 +1,4 @@
-import 'package:ficshelf/components/display/custom_shimmer.dart';
+import 'package:ficshelf/components/custom_shimmer.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
 import 'package:flutter/foundation.dart';
@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/app_user.dart';
-import 'package:ficshelf/screens/dashboard/dashboard_screen.dart';
-import 'package:ficshelf/screens/settings_screen.dart';
+import 'package:ficshelf/routes/dashboard/dashboard_screen.dart';
+import 'package:ficshelf/routes/settings/settings_screen.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';

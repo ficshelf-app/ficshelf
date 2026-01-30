@@ -14,9 +14,7 @@ class WidgetTestHelpers {
       MaterialApp(
         theme: theme,
         locale: locale,
-        home: Scaffold(
-          body: widget,
-        ),
+        home: Scaffold(body: widget),
       ),
     );
   }
@@ -29,10 +27,7 @@ class WidgetTestHelpers {
   /// Finds widget by text containing substring
   static Finder findTextContaining(String substring) {
     return find.byWidgetPredicate(
-      (widget) =>
-          widget is Text &&
-          widget.data != null &&
-          widget.data!.contains(substring),
+      (widget) => widget is Text && widget.data != null && widget.data!.contains(substring),
     );
   }
 

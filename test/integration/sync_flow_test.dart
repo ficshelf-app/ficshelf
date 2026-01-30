@@ -1,6 +1,7 @@
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/models/enums.dart';
+import 'package:ficshelf/models/fic_status.dart';
+import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/models/supabase_fic.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
@@ -17,7 +18,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import 'integration_test_helpers.dart';
-
 @GenerateMocks([AutoSyncService, ConnectionService])
 import 'sync_flow_test.mocks.dart';
 
@@ -124,7 +124,11 @@ void main() {
       // Verify sync completed successfully
       expect(syncedCount, 2, reason: 'Should sync 1 local + 1 remote fic');
       expect(syncService.isSyncing.value, false, reason: 'isSyncing should be false after sync');
-      expect(syncService.lastSyncAt.value, isNotNull, reason: 'lastSyncAt should be set after sync');
+      expect(
+        syncService.lastSyncAt.value,
+        isNotNull,
+        reason: 'lastSyncAt should be set after sync',
+      );
 
       // Verify both fics are in the local database
       final allFics = await db.ficsDao.select(db.ficsDao.fics).get();

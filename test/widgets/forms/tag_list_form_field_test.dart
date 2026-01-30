@@ -1,4 +1,4 @@
-import 'package:ficshelf/components/forms/tag_list_form_field.dart';
+import 'package:ficshelf/routes/fics/edit/components/tag_list_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -351,10 +351,7 @@ void main() {
 
         // Find the delete icon on the middle chip and tap it
         final middleChip = find.widgetWithText(Chip, 'middle');
-        final deleteIcon = find.descendant(
-          of: middleChip,
-          matching: find.byIcon(Icons.close),
-        );
+        final deleteIcon = find.descendant(of: middleChip, matching: find.byIcon(Icons.close));
         await tester.tap(deleteIcon);
         await tester.pumpAndSettle();
 
@@ -387,10 +384,7 @@ void main() {
 
         // Tap delete button on first chip
         final firstChip = find.byType(Chip).first;
-        final deleteIcon = find.descendant(
-          of: firstChip,
-          matching: find.byIcon(Icons.close),
-        );
+        final deleteIcon = find.descendant(of: firstChip, matching: find.byIcon(Icons.close));
         await tester.tap(deleteIcon);
         await tester.pumpAndSettle();
 
@@ -422,10 +416,7 @@ void main() {
 
         // Remove the only tag
         final chip = find.byType(Chip).first;
-        final deleteIcon = find.descendant(
-          of: chip,
-          matching: find.byIcon(Icons.close),
-        );
+        final deleteIcon = find.descendant(of: chip, matching: find.byIcon(Icons.close));
         await tester.tap(deleteIcon);
         await tester.pumpAndSettle();
 
@@ -454,10 +445,7 @@ void main() {
 
         // Remove middle tag
         final middleChip = find.widgetWithText(Chip, 'middle');
-        final deleteIcon = find.descendant(
-          of: middleChip,
-          matching: find.byIcon(Icons.close),
-        );
+        final deleteIcon = find.descendant(of: middleChip, matching: find.byIcon(Icons.close));
         await tester.tap(deleteIcon);
         await tester.pumpAndSettle();
 
@@ -487,10 +475,7 @@ void main() {
 
         // Remove first tag
         final firstChip = find.widgetWithText(Chip, 'first');
-        final deleteIcon = find.descendant(
-          of: firstChip,
-          matching: find.byIcon(Icons.close),
-        );
+        final deleteIcon = find.descendant(of: firstChip, matching: find.byIcon(Icons.close));
         await tester.tap(deleteIcon);
         await tester.pumpAndSettle();
 
@@ -615,7 +600,9 @@ void main() {
         expect(find.widgetWithText(Chip, 'tag3'), findsOneWidget);
       });
 
-      testWidgets('should not call onChanged when add button tapped with empty input', (tester) async {
+      testWidgets('should not call onChanged when add button tapped with empty input', (
+        tester,
+      ) async {
         int callCount = 0;
 
         await tester.pumpWidget(
@@ -702,10 +689,7 @@ void main() {
 
         // Remove the initial tag
         final initialChip = find.widgetWithText(Chip, 'initial');
-        final deleteIcon = find.descendant(
-          of: initialChip,
-          matching: find.byIcon(Icons.close),
-        );
+        final deleteIcon = find.descendant(of: initialChip, matching: find.byIcon(Icons.close));
         await tester.tap(deleteIcon);
         await tester.pumpAndSettle();
 
@@ -754,10 +738,7 @@ void main() {
 
         // Remove middle tag
         final tag2Chip = find.widgetWithText(Chip, 'tag2');
-        final tag2DeleteIcon = find.descendant(
-          of: tag2Chip,
-          matching: find.byIcon(Icons.close),
-        );
+        final tag2DeleteIcon = find.descendant(of: tag2Chip, matching: find.byIcon(Icons.close));
         await tester.tap(tag2DeleteIcon);
         await tester.pumpAndSettle();
 

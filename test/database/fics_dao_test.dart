@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
-import 'package:ficshelf/models/enums.dart';
-import 'package:ficshelf/models/search_criteria.dart';
+import 'package:ficshelf/models/read_status.dart';
+import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/test_helpers.dart';
@@ -687,11 +687,7 @@ void main() {
       );
       final finishedAt = DateTime(2024, 3, 15);
 
-      final updated = await dao.updateReadStatus(
-        fic.id,
-        .finished,
-        finishedAt: finishedAt,
-      );
+      final updated = await dao.updateReadStatus(fic.id, .finished, finishedAt: finishedAt);
 
       expect(updated!.readStatus, ReadStatus.finished);
       expect(updated.finishedAt, finishedAt);
@@ -861,7 +857,7 @@ void main() {
     test('imports single fic', () async {
       final json = [
         {
-          'title': 'Imported Fic',
+          'title': 'imported Fic',
           'author': 'Author',
           'words': 1000,
           'status': 'complete',
@@ -874,7 +870,7 @@ void main() {
 
       final fics = await dao.select(dao.fics).get();
       expect(fics.length, 1);
-      expect(fics.first.title, 'Imported Fic');
+      expect(fics.first.title, 'imported Fic');
     });
 
     test('imports multiple fics', () async {
@@ -1066,9 +1062,8 @@ void main() {
       final subscription = dao.db
           .tableUpdates()
           .where(
-            (updates) => updates.any(
-              (update) => update == TableUpdate.onTable(dao.fics, kind: .update),
-            ),
+            (updates) =>
+                updates.any((update) => update == TableUpdate.onTable(dao.fics, kind: .update)),
           )
           .listen((_) {
             notified = true;

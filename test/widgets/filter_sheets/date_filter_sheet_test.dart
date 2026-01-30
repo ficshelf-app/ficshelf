@@ -1,6 +1,5 @@
-import 'package:ficshelf/components/filter_sheets/date_filter_sheet.dart';
-import 'package:ficshelf/components/forms/clearable_text_form_field.dart';
-import 'package:ficshelf/models/enums.dart';
+import 'package:ficshelf/components/date_filter_sheet.dart';
+import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,11 +9,7 @@ void main() {
       testWidgets('should display all preset options', (tester) async {
         await tester.pumpWidget(
           const MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(),
-              ),
-            ),
+            home: Scaffold(body: SingleChildScrollView(child: DateFilterSheet())),
           ),
         );
 
@@ -31,11 +26,7 @@ void main() {
       testWidgets('should show drag handle', (tester) async {
         await tester.pumpWidget(
           const MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(),
-              ),
-            ),
+            home: Scaffold(body: SingleChildScrollView(child: DateFilterSheet())),
           ),
         );
 
@@ -58,11 +49,7 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .custom,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .custom)),
             ),
           ),
         );
@@ -74,15 +61,13 @@ void main() {
         expect(find.text('Select date range'), findsOneWidget);
       });
 
-      testWidgets('should not show custom date field when non-custom preset selected', (tester) async {
+      testWidgets('should not show custom date field when non-custom preset selected', (
+        tester,
+      ) async {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .all,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .all)),
             ),
           ),
         );
@@ -97,11 +82,7 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .month,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .month)),
             ),
           ),
         );
@@ -118,11 +99,7 @@ void main() {
       testWidgets('should return null dates when All Time selected', (tester) async {
         await tester.pumpWidget(
           const MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(),
-              ),
-            ),
+            home: Scaffold(body: SingleChildScrollView(child: DateFilterSheet())),
           ),
         );
 
@@ -139,11 +116,7 @@ void main() {
       testWidgets('should navigate with result when preset tapped', (tester) async {
         await tester.pumpWidget(
           const MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(),
-              ),
-            ),
+            home: Scaffold(body: SingleChildScrollView(child: DateFilterSheet())),
           ),
         );
 
@@ -161,11 +134,7 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .month,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .month)),
             ),
           ),
         );
@@ -187,11 +156,7 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .month,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .month)),
             ),
           ),
         );
@@ -207,11 +172,7 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .year,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .year)),
             ),
           ),
         );
@@ -226,11 +187,7 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .lastMonth,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .lastMonth)),
             ),
           ),
         );
@@ -245,11 +202,7 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .lastYear,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .lastYear)),
             ),
           ),
         );
@@ -266,11 +219,7 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .custom,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .custom)),
             ),
           ),
         );
@@ -310,11 +259,7 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .all,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .all)),
             ),
           ),
         );
@@ -330,11 +275,7 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .custom,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .custom)),
             ),
           ),
         );
@@ -351,11 +292,7 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .custom,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .custom)),
             ),
           ),
         );
@@ -375,11 +312,7 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .custom,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .custom)),
             ),
           ),
         );
@@ -516,11 +449,7 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .month,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .month)),
             ),
           ),
         );
@@ -544,11 +473,7 @@ void main() {
       testWidgets('should handle rapid preset changes', (tester) async {
         await tester.pumpWidget(
           const MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(),
-              ),
-            ),
+            home: Scaffold(body: SingleChildScrollView(child: DateFilterSheet())),
           ),
         );
 
@@ -570,11 +495,7 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .custom,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .custom)),
             ),
           ),
         );
@@ -587,11 +508,7 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(
-                  initialPreset: .custom,
-                ),
-              ),
+              body: SingleChildScrollView(child: DateFilterSheet(initialPreset: .custom)),
             ),
           ),
         );
@@ -630,11 +547,7 @@ void main() {
       testWidgets('should display radio buttons correctly', (tester) async {
         await tester.pumpWidget(
           const MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(),
-              ),
-            ),
+            home: Scaffold(body: SingleChildScrollView(child: DateFilterSheet())),
           ),
         );
 
@@ -650,11 +563,7 @@ void main() {
       testWidgets('should not crash when no initial values provided', (tester) async {
         await tester.pumpWidget(
           const MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: DateFilterSheet(),
-              ),
-            ),
+            home: Scaffold(body: SingleChildScrollView(child: DateFilterSheet())),
           ),
         );
 

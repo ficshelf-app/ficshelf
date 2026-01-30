@@ -1,0 +1,444 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/routes/dashboard/components/dashboard_section.dart';
+import 'package:ficshelf/routes/dashboard/components/dashboard_section_header.dart';
+import 'package:ficshelf/components/fields/password_form_field.dart';
+import 'package:ficshelf/routes/settings/components/settings_tile.dart';
+import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/utils/settings.dart';
+import 'package:ficshelf/services/auto_sync_service.dart';
+import 'package:ficshelf/services/connection_service.dart';
+import 'package:ficshelf/services/sync_service.dart';
+import 'package:ficshelf/services/user_service.dart';
+import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:file_saver/file_saver.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:legalize/legalize.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class SettingsScreen extends HookWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final db = getIt<FicsDao>();
+    final auth = getIt<Auth>();
+
+    final userService = getIt<UserService>();
+    final user = useValueListenable(userService.currentUser);
+
+    final settings = getIt<Settings>();
+    final biometricsEnabled = useValueListenable(settings.biometricsEnabled);
+    final biometricAvailable = useValueListenable(settings.biometricsAvailable);
+
+    final syncService = getIt<SyncService>();
+    final isSyncing = useValueListenable(syncService.isSyncing);
+    final lastSyncAt = useValueListenable(syncService.lastSyncAt);
+
+    final autoSyncService = getIt<AutoSyncService>();
+    final autoSyncRunning = useValueListenable(autoSyncService.isRunning);
+
+    final connectionService = getIt<ConnectionService>();
+    final isConnected = useValueListenable(connectionService.isConnected);
+
+    final errorReporter = getIt<ErrorReporter>();
+
+    final ficCount = useStream(useMemoized(() => db.getFicCount().watchSingleOrNull()));
+
+    Future<void> exportData() async {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Exporting data...')));
+      try {
+        final data = await db.exportFics();
+        final String jsonString = jsonEncode(data);
+
+        final String fileName = legalizeFilename(
+          'ficshelf_export_${DateTime.now().toIso8601String().split('.').first}',
+        );
+
+        final String? path =
+            await (kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs)(
+              name: fileName,
+              bytes: utf8.encode(jsonString),
+              fileExtension: 'json',
+              mimeType: .json,
+            );
+
+        if (context.mounted) {
+          if (path != null && path.isNotEmpty) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text('Data exported to $path')));
+          } else {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('Export cancelled.')));
+          }
+        }
+      } catch (e, stackTrace) {
+        if (context.mounted) {
+          errorReporter.handle(
+            e,
+            stackTrace,
+            context: context,
+            message: 'Error exporting data: $e',
+          );
+        }
+      }
+    }
+
+    Future<bool> importData() async {
+      try {
+        FilePickerResult? result = await FilePicker.platform.pickFiles(
+          type: .custom,
+          allowedExtensions: ['json'],
+          withData: true,
+        );
+
+        if (result != null && result.files.single.bytes != null) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('importing data...')));
+          }
+
+          final String jsonString = utf8.decode(result.files.single.bytes!);
+          final List<Map<String, dynamic>> jsonList = jsonDecode(
+            jsonString,
+          ).cast<Map<String, dynamic>>();
+
+          await db.importFics(jsonList);
+          await syncService.sync(user!.id);
+
+          if (context.mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('Data imported successfully!')));
+
+            return true;
+          }
+        }
+      } catch (e, stackTrace) {
+        if (context.mounted) {
+          errorReporter.handle(
+            e,
+            stackTrace,
+            context: context,
+            message: 'Error importing data: $e',
+          );
+        }
+      }
+
+      return false;
+    }
+
+    Future<void> updatePassword() async {
+      final controller = TextEditingController();
+      final confirmController = TextEditingController();
+      final formKey = GlobalKey<FormState>();
+
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => HookBuilder(
+          builder: (context) {
+            final isConfirmVisible = useState(false);
+
+            return AlertDialog(
+              insetPadding: const .symmetric(horizontal: 16),
+              title: const Text('Update Password'),
+              content: SizedBox(
+                width: min(context.width - 32, 400),
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: .min,
+                    children: [
+                      PasswordFormField(
+                        controller: controller,
+                        labelText: 'New Password',
+                        validator: (val) => (val?.length ?? 0) < 6 ? 'Minimum 6 characters' : null,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: confirmController,
+                        obscureText: !isConfirmVisible.value,
+                        decoration: InputDecoration(
+                          labelText: 'Confirm Password',
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              isConfirmVisible.value
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                            ),
+                            onPressed: () => isConfirmVisible.value = !isConfirmVisible.value,
+                          ),
+                        ),
+                        validator: (val) {
+                          if (val != controller.text) return 'Passwords do not match';
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+                FilledButton(
+                  onPressed: () {
+                    if (formKey.currentState!.validate()) {
+                      Navigator.pop(context, true);
+                    }
+                  },
+                  child: const Text('Update'),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+
+      if (confirmed == true && context.mounted) {
+        try {
+          await auth.updateUser(UserAttributes(password: controller.text));
+          if (context.mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('Password updated successfully!')));
+          }
+        } catch (e) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text('Error updating password: $e')));
+          }
+        }
+      }
+    }
+
+    Future<void> deleteAccount() async {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          insetPadding: const .symmetric(horizontal: 16),
+          title: const Text('Delete Account?'),
+          content: SizedBox(
+            width: min(context.width - 32, 400),
+            child: const Text(
+              'This action is irreversible and will delete all your fic data. Are you absolutely sure?',
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              style: FilledButton.styleFrom(
+                backgroundColor: context.error,
+                foregroundColor: context.onError,
+              ),
+              child: const Text('Delete Everything'),
+            ),
+          ],
+        ),
+      );
+
+      if (confirmed == true && context.mounted) {
+        try {
+          await Supabase.instance.client.rpc('delete_user');
+          await auth.signOut();
+          if (context.mounted) {
+            context.go('/login');
+          }
+        } catch (e) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text('Error deleting account: $e')));
+          }
+        }
+      }
+    }
+
+    return Scaffold(
+      appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Settings')),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            DashboardSection(
+              header: const DashboardSectionHeader(
+                title: "General",
+                subtitle: "App appearance and information",
+              ),
+              child: Column(
+                children: [
+                  SettingsTile(
+                    first: true,
+                    leading: const Icon(Icons.info_outline),
+                    title: 'About FicShelf',
+                    onTap: () => GoRouter.of(context).push('/about'),
+                  ),
+                  const SizedBox(height: 2),
+                  SettingsTile(
+                    leading: const Icon(Icons.fingerprint),
+                    title: 'Fingerprint Lock',
+                    subtitle: 'Lock the app on startup',
+                    trailing: Switch(
+                      value: biometricsEnabled,
+                      onChanged: biometricAvailable
+                          ? (bool value) => settings.biometricsEnabled.value = value
+                          : null,
+                    ),
+                    onTap: biometricAvailable
+                        ? () => settings.biometricsEnabled.value = !settings.biometricsEnabled.value
+                        : null,
+                  ),
+                  const SizedBox(height: 2),
+                  SettingsTile(
+                    leading: const Icon(Icons.upload),
+                    title: 'import Data',
+                    subtitle: 'import data from a JSON file',
+                    onTap: importData,
+                  ),
+                  const SizedBox(height: 2),
+                  SettingsTile(
+                    leading: const Icon(Icons.download),
+                    title: 'Export Data',
+                    subtitle: 'Export data to a JSON file',
+                    onTap: exportData,
+                  ),
+                  const SizedBox(height: 2),
+                  SettingsTile(
+                    last: true,
+                    leading: const Icon(Icons.restore_from_trash_outlined),
+                    title: 'Deleted Fics',
+                    subtitle: 'View and permanently clear deleted fics',
+                    onTap: () async {
+                      GoRouter.of(context).push('/fics/deleted');
+                    },
+                  ),
+                ],
+              ),
+            ),
+
+            if (user?.isOnline == true)
+              DashboardSection(
+                header: const DashboardSectionHeader(
+                  title: "Account",
+                  subtitle: "Profile details and data management",
+                ),
+                child: Column(
+                  children: [
+                    SettingsTile(
+                      first: true,
+                      leading: const Icon(Icons.email),
+                      title: 'Email',
+                      subtitle: user?.email ?? 'N/A',
+                    ),
+                    const SizedBox(height: 2),
+                    SettingsTile(
+                      leading: const Icon(Icons.calendar_today),
+                      title: 'Registered On',
+                      subtitle: user?.createdAt != null
+                          ? DateFormat.yMMMd().format(user!.createdAt)
+                          : 'N/A',
+                    ),
+                    const SizedBox(height: 2),
+                    SettingsTile(
+                      leading: const Icon(Icons.numbers),
+                      title: 'Total Fic Count',
+                      subtitle: ficCount.hasData ? ficCount.data.toString() : "...",
+                    ),
+                    const SizedBox(height: 2),
+                    SettingsTile(
+                      leading: const Icon(Icons.cloud_sync),
+                      title: autoSyncRunning ? 'Sync Manually' : 'Sync with Cloud',
+                      subtitle: lastSyncAt != null
+                          ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(lastSyncAt)}'
+                          : 'Never synced',
+                      trailing: isSyncing
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : null,
+                      disabled: !isConnected,
+                      onTap: () async {
+                        if (isSyncing) return;
+
+                        try {
+                          final result = await syncService.sync(user!.id);
+
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: result > 0
+                                    ? Text('Successfully synced $result items')
+                                    : const Text('Nothing to sync'),
+                              ),
+                            );
+                          }
+                        } catch (e, stackTrace) {
+                          if (context.mounted) {
+                            errorReporter.handle(
+                              e,
+                              stackTrace,
+                              context: context,
+                              message: 'Error syncing data',
+                            );
+                          }
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 2),
+                    SettingsTile(
+                      leading: const Icon(Icons.lock_outline),
+                      title: 'Change Password',
+                      disabled: !isConnected,
+                      onTap: () async {
+                        updatePassword();
+                      },
+                    ),
+                    const SizedBox(height: 2),
+                    SettingsTile(
+                      last: true,
+                      leading: Icon(Icons.delete_forever, color: context.error),
+                      title: 'Delete Account',
+                      disabled: !isConnected,
+                      onTap: () async {
+                        deleteAccount();
+                      },
+                    ),
+                  ],
+                ),
+              ),
+
+            ElevatedButton(
+              onPressed: () async {
+                context.go('/logout');
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: context.error,
+                foregroundColor: context.onError,
+                padding: const .symmetric(vertical: 15.0),
+                shape: RoundedRectangleBorder(borderRadius: .circular(12.0)),
+              ),
+              child: Text('Log Out', style: context.titleMedium?.copyWith(color: context.onError)),
+            ).paddingSymmetric(horizontal: 8, vertical: 12),
+          ],
+        ),
+      ),
+    );
+  }
+}

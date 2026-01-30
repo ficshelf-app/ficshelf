@@ -4,11 +4,12 @@ import 'package:drift/drift.dart';
 import 'package:drift/extensions/json1.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_table.dart';
-import 'package:ficshelf/models/enums.dart';
-import 'package:ficshelf/models/search_criteria.dart';
+import 'package:ficshelf/models/read_status.dart';
+import 'package:ficshelf/models/sort_field.dart';
+import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
+import 'package:ficshelf/utils/convert_extension.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
-import 'package:ficshelf/utils/convert_extension.dart';
 
 part 'fics_dao.g.dart';
 
@@ -164,8 +165,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   Selectable<int> getFicCount() {
     final ficCount = fics.id.count();
 
-    final query = selectOnly(fics)
-      ..addColumns([ficCount]);
+    final query = selectOnly(fics)..addColumns([ficCount]);
 
     return query.map((row) => row.read(ficCount) ?? 0);
   }
@@ -254,7 +254,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     );
   }
 
-  /* Import/Export */
+  /* import/Export */
   Future<void> importFics(List<Map<String, dynamic>> json) async {
     await batch((batch) {
       batch.insertAll(
@@ -262,7 +262,9 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         json.map(
           (map) => Fic.fromJson({
             ...map,
-            "id": map["id"] is String && Uuid.isValidUUID(fromString: map["id"]) ? map["id"] : const Uuid().v4(),
+            "id": map["id"] is String && Uuid.isValidUUID(fromString: map["id"])
+                ? map["id"]
+                : const Uuid().v4(),
             "tags":
                 (map["tags"] as List<dynamic>?)?.convert(
                   (tags) => jsonEncode(tags.cast<String>()),

@@ -2,7 +2,7 @@ import 'dart:io' show Platform;
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.dart';
-import 'package:ficshelf/screens/auth/biometric_gate.dart';
+import 'package:ficshelf/routes/auth/biometric_gate.dart';
 import 'package:ficshelf/themes.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

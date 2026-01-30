@@ -1,17 +1,17 @@
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/routes/auth/login_screen.dart';
+import 'package:ficshelf/routes/auth/logout_screen.dart';
+import 'package:ficshelf/routes/auth/register_screen.dart';
+import 'package:ficshelf/routes/dashboard/dashboard_screen.dart';
+import 'package:ficshelf/routes/fics/deleted/deleted_screen.dart';
+import 'package:ficshelf/routes/fics/details/details_screen.dart';
+import 'package:ficshelf/routes/fics/edit/edit_screen.dart';
+import 'package:ficshelf/routes/fics/library/library_screen.dart';
+import 'package:ficshelf/routes/layout.dart';
+import 'package:ficshelf/routes/settings/about_screen.dart';
+import 'package:ficshelf/routes/settings/settings_screen.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:ficshelf/screens/about_screen.dart';
-import 'package:ficshelf/screens/auth/login_screen.dart';
-import 'package:ficshelf/screens/auth/logout_screen.dart';
-import 'package:ficshelf/screens/auth/register_screen.dart';
-import 'package:ficshelf/screens/dashboard/dashboard_screen.dart';
-import 'package:ficshelf/screens/fic/deleted_screen.dart';
-import 'package:ficshelf/screens/fic/details_screen.dart';
-import 'package:ficshelf/screens/fic/edit_screen.dart';
-import 'package:ficshelf/screens/fic/library_screen.dart';
-import 'package:ficshelf/screens/main_layout.dart';
-import 'package:ficshelf/screens/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -33,7 +33,7 @@ final router = GoRouter(
   },
   routes: [
     StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) => MainLayout(navigationShell: navigationShell),
+      builder: (context, state, navigationShell) => Layout(navigationShell: navigationShell),
       branches: [
         StatefulShellBranch(
           routes: [GoRoute(path: '/', builder: (context, state) => const DashboardScreen())],

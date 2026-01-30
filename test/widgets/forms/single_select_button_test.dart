@@ -1,4 +1,4 @@
-import 'package:ficshelf/components/forms/single_select_button.dart';
+import 'package:ficshelf/components/fields/single_select_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,11 +11,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: SingleSelectButton(
-                selected: 'key1',
-                options: options,
-                onChanged: (value) {},
-              ),
+              body: SingleSelectButton(selected: 'key1', options: options, onChanged: (value) {}),
             ),
           ),
         );
@@ -33,11 +29,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: SingleSelectButton(
-                selected: 'key2',
-                options: options,
-                onChanged: (value) {},
-              ),
+              body: SingleSelectButton(selected: 'key2', options: options, onChanged: (value) {}),
             ),
           ),
         );
@@ -469,11 +461,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: SingleSelectButton(
-                selected: null,
-                options: {},
-                onChanged: (value) {},
-              ),
+              body: SingleSelectButton(selected: null, options: {}, onChanged: (value) {}),
             ),
           ),
         );
@@ -625,7 +613,9 @@ void main() {
         expect(selections, ['key2', 'key3', 'key1']);
       });
 
-      testWidgets('should maintain correct state through multiple sheet interactions', (tester) async {
+      testWidgets('should maintain correct state through multiple sheet interactions', (
+        tester,
+      ) async {
         final selections = <String?>[];
 
         await tester.pumpWidget(

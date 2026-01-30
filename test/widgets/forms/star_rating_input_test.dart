@@ -1,4 +1,4 @@
-import 'package:ficshelf/components/forms/star_rating_input.dart';
+import 'package:ficshelf/components/fields/star_rating_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,11 +7,7 @@ void main() {
     group('Rendering', () {
       testWidgets('should display 5 stars', (tester) async {
         await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(
-              body: StarRatingInput(value: 0),
-            ),
-          ),
+          const MaterialApp(home: Scaffold(body: StarRatingFormField(value: 0))),
         );
 
         expect(find.byType(Icon), findsNWidgets(5));
@@ -19,11 +15,7 @@ void main() {
 
       testWidgets('should display empty stars when value is 0', (tester) async {
         await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(
-              body: StarRatingInput(value: 0),
-            ),
-          ),
+          const MaterialApp(home: Scaffold(body: StarRatingFormField(value: 0))),
         );
 
         // All 5 stars should be star_border
@@ -34,11 +26,7 @@ void main() {
 
       testWidgets('should display full stars when value is 10', (tester) async {
         await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(
-              body: StarRatingInput(value: 10),
-            ),
-          ),
+          const MaterialApp(home: Scaffold(body: StarRatingFormField(value: 10))),
         );
 
         // All 5 stars should be filled
@@ -50,22 +38,14 @@ void main() {
       testWidgets('should display half stars appropriately', (tester) async {
         // Test value 1 (half of first star)
         await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(
-              body: StarRatingInput(value: 1),
-            ),
-          ),
+          const MaterialApp(home: Scaffold(body: StarRatingFormField(value: 1))),
         );
         expect(find.byIcon(Icons.star_half), findsOneWidget);
         expect(find.byIcon(Icons.star_border), findsNWidgets(4));
 
         // Test value 5 (two full stars + one half)
         await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(
-              body: StarRatingInput(value: 5),
-            ),
-          ),
+          const MaterialApp(home: Scaffold(body: StarRatingFormField(value: 5))),
         );
         expect(find.byIcon(Icons.star), findsNWidgets(2));
         expect(find.byIcon(Icons.star_half), findsOneWidget);
@@ -74,11 +54,7 @@ void main() {
 
       testWidgets('should use default amber color when no color provided', (tester) async {
         await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(
-              body: StarRatingInput(value: 5),
-            ),
-          ),
+          const MaterialApp(home: Scaffold(body: StarRatingFormField(value: 5))),
         );
 
         final iconWidget = tester.widget<Icon>(find.byType(Icon).first);
@@ -90,12 +66,7 @@ void main() {
 
         await tester.pumpWidget(
           const MaterialApp(
-            home: Scaffold(
-              body: StarRatingInput(
-                value: 5,
-                color: customColor,
-              ),
-            ),
+            home: Scaffold(body: StarRatingFormField(value: 5, color: customColor)),
           ),
         );
 
@@ -108,12 +79,7 @@ void main() {
 
         await tester.pumpWidget(
           const MaterialApp(
-            home: Scaffold(
-              body: StarRatingInput(
-                value: 5,
-                size: customSize,
-              ),
-            ),
+            home: Scaffold(body: StarRatingFormField(value: 5, size: customSize)),
           ),
         );
 
@@ -123,11 +89,7 @@ void main() {
 
       testWidgets('should show grey stars when value is 0', (tester) async {
         await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(
-              body: StarRatingInput(value: 0),
-            ),
-          ),
+          const MaterialApp(home: Scaffold(body: StarRatingFormField(value: 0))),
         );
 
         final iconWidget = tester.widget<Icon>(find.byType(Icon).first);
@@ -142,10 +104,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: StarRatingInput(
-                value: 0,
-                onChanged: (value) => newValue = value,
-              ),
+              body: StarRatingFormField(value: 0, onChanged: (value) => newValue = value),
             ),
           ),
         );
@@ -164,10 +123,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: StarRatingInput(
-                value: 4,
-                onChanged: (value) => newValue = value,
-              ),
+              body: StarRatingFormField(value: 4, onChanged: (value) => newValue = value),
             ),
           ),
         );
@@ -183,11 +139,7 @@ void main() {
         var callbackCalled = false;
 
         await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(
-              body: StarRatingInput(value: 5),
-            ),
-          ),
+          const MaterialApp(home: Scaffold(body: StarRatingFormField(value: 5))),
         );
 
         await tester.tap(find.byType(Icon).first);
@@ -202,10 +154,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: StarRatingInput(
-                value: 0,
-                onChanged: (value) => newValue = value,
-              ),
+              body: StarRatingFormField(value: 0, onChanged: (value) => newValue = value),
             ),
           ),
         );
@@ -226,26 +175,18 @@ void main() {
     group('Edge Cases', () {
       testWidgets('should handle boundary value 0', (tester) async {
         await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(
-              body: StarRatingInput(value: 0),
-            ),
-          ),
+          const MaterialApp(home: Scaffold(body: StarRatingFormField(value: 0))),
         );
 
-        expect(find.byType(StarRatingInput), findsOneWidget);
+        expect(find.byType(StarRatingFormField), findsOneWidget);
       });
 
       testWidgets('should handle boundary value 10', (tester) async {
         await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(
-              body: StarRatingInput(value: 10),
-            ),
-          ),
+          const MaterialApp(home: Scaffold(body: StarRatingFormField(value: 10))),
         );
 
-        expect(find.byType(StarRatingInput), findsOneWidget);
+        expect(find.byType(StarRatingFormField), findsOneWidget);
       });
 
       testWidgets('should not crash when tapped rapidly', (tester) async {
@@ -254,10 +195,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: StarRatingInput(
-                value: 5,
-                onChanged: (value) => newValue = value,
-              ),
+              body: StarRatingFormField(value: 5, onChanged: (value) => newValue = value),
             ),
           ),
         );
@@ -271,7 +209,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Should not crash
-        expect(find.byType(StarRatingInput), findsOneWidget);
+        expect(find.byType(StarRatingFormField), findsOneWidget);
         expect(newValue, isNotNull);
       });
     });
