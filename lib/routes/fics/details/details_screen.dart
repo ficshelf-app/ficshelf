@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/modern_dialog.dart';
 import 'package:ficshelf/services/fichub_service.dart';
 import 'package:ficshelf/routes/dashboard/components/dashboard_section.dart';
 import 'package:ficshelf/routes/dashboard/components/dashboard_section_header.dart';
@@ -433,34 +434,19 @@ class FicDetailsScreen extends HookWidget {
                       OutlinedButton.icon(
                         onPressed: () async {
                           final bool confirmDelete =
-                              await showDialog(
+                              await showDialog<bool>(
                                 context: context,
-                                builder: (BuildContext dialogContext) {
-                                  return AlertDialog(
-                                    insetPadding: const .symmetric(horizontal: 16),
-                                    title: const Text('Confirm Deletion'),
-                                    content: SizedBox(
-                                      width: 400,
-                                      child: Text(
-                                        'Are you sure you want to delete "${ficSnapshot.data!.title}"?\n\nYou can restore it later from Settings > Deleted Fics.',
-                                      ),
-                                    ),
-                                    actions: <Widget>[
-                                      TextButton(
-                                        onPressed: () => Navigator.of(dialogContext).pop(false),
-                                        child: const Text('Cancel'),
-                                      ),
-                                      FilledButton(
-                                        onPressed: () => Navigator.of(dialogContext).pop(true),
-                                        style: TextButton.styleFrom(
-                                          backgroundColor: context.error,
-                                          foregroundColor: context.onError,
-                                        ),
-                                        child: const Text('Delete'),
-                                      ),
-                                    ],
-                                  );
-                                },
+                                builder: (context) => ModernDialog(
+                                  icon: Icons.delete_outline_rounded,
+                                  title: 'Delete Fic?',
+                                  body:
+                                      'Are you sure you want to delete "${ficSnapshot.data!.title}" by ${ficSnapshot.data!.author}?\n\nYou can restore it later from Settings > Deleted Fics.',
+                                  primaryActionLabel: 'Move to Trash',
+                                  primaryActionIcon: Icons.delete_sweep_outlined,
+                                  onPrimaryAction: () => Navigator.pop(context, true),
+                                  onSecondaryAction: () => Navigator.pop(context, false),
+                                  isDestructive: true,
+                                ),
                               ) ??
                               false;
 

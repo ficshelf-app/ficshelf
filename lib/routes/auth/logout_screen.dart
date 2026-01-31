@@ -1,6 +1,4 @@
-import 'dart:math';
-
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/modern_dialog.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/material.dart';
@@ -29,29 +27,16 @@ class LogoutScreen extends HookWidget {
       final confirmed = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
-        builder: (context) => AlertDialog(
-          insetPadding: const .symmetric(horizontal: 16),
-          title: const Text('WARNING: Data Loss'),
-          content: SizedBox(
-            width: min(context.width - 32, 400),
-            child: const Text(
-              'You are using the app in offline mode. Logging out will permanently delete all your data as there is no cloud backup. This action cannot be undone.',
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.error,
-                foregroundColor: Theme.of(context).colorScheme.onError,
-              ),
-              child: const Text('Delete Everything'),
-            ),
-          ],
+        builder: (context) => ModernDialog(
+          icon: Icons.warning_rounded,
+          title: 'Data Loss Warning',
+          body:
+              'You are using the app in offline mode. Logging out will permanently delete all your data as there is no cloud backup.',
+          primaryActionLabel: 'Delete Everything',
+          primaryActionIcon: Icons.delete_forever_outlined,
+          onPrimaryAction: () => Navigator.of(context).pop(true),
+          onSecondaryAction: () => Navigator.of(context).pop(false),
+          isDestructive: true,
         ),
       );
 

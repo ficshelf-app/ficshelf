@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/modern_dialog.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
@@ -31,22 +32,16 @@ class DeletedFicsScreen extends HookWidget {
     Future<void> permanentlyDeleteFic(Fic fic) async {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Permanently Delete Fic?'),
-          content: Text(
-            'This will permanently delete "${fic.title}" by ${fic.author}. This action cannot be undone.',
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              style: FilledButton.styleFrom(
-                backgroundColor: context.error,
-                foregroundColor: context.onError,
-              ),
-              child: const Text('Delete'),
-            ),
-          ],
+        builder: (context) => ModernDialog(
+          icon: Icons.delete_forever_rounded,
+          title: 'Permanently Delete?',
+          body:
+              'Are you sure you want to permanently delete "${fic.title}" by ${fic.author}?\n\nThis action cannot be undone.',
+          primaryActionLabel: 'Delete Permanently',
+          primaryActionIcon: Icons.delete_forever_outlined,
+          onPrimaryAction: () => Navigator.of(context).pop(true),
+          onSecondaryAction: () => Navigator.of(context).pop(false),
+          isDestructive: true,
         ),
       );
 
@@ -68,18 +63,15 @@ class DeletedFicsScreen extends HookWidget {
     Future<void> restoreAll() async {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Restore All Deleted Fics?'),
-          content: Text(
-            'This will restore all ${deletedFics.data?.length ?? 0} deleted fics to your library.',
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Restore All'),
-            ),
-          ],
+        builder: (context) => ModernDialog(
+          icon: Icons.settings_backup_restore_rounded,
+          title: 'Restore All Fics?',
+          body: 'Are you sure you want to restore all fics from the trash?',
+          primaryActionLabel: 'Restore All',
+          primaryActionIcon: Icons.restore_rounded,
+          onPrimaryAction: () => Navigator.of(context).pop(true),
+          onSecondaryAction: () => Navigator.of(context).pop(false),
+          isDestructive: false,
         ),
       );
 
@@ -97,22 +89,16 @@ class DeletedFicsScreen extends HookWidget {
     Future<void> clearAll() async {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Clear All Deleted Fics?'),
-          content: Text(
-            'This will permanently delete ${deletedFics.data?.length ?? 0} fics. This action cannot be undone.',
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              style: FilledButton.styleFrom(
-                backgroundColor: context.error,
-                foregroundColor: context.onError,
-              ),
-              child: const Text('Clear All'),
-            ),
-          ],
+        builder: (context) => ModernDialog(
+          icon: Icons.delete_sweep_rounded,
+          title: 'Clear All Deleted?',
+          body:
+              'This will permanently delete ${deletedFics.data?.length ?? 0} fics. This action cannot be undone.',
+          primaryActionLabel: 'Clear Everything',
+          primaryActionIcon: Icons.auto_delete_outlined,
+          onPrimaryAction: () => Navigator.of(context).pop(true),
+          onSecondaryAction: () => Navigator.of(context).pop(false),
+          isDestructive: true,
         ),
       );
 

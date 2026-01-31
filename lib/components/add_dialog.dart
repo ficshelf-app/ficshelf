@@ -1,6 +1,4 @@
-import 'dart:math';
-
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/modern_dialog.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
@@ -36,65 +34,50 @@ class FicAddDialog extends HookWidget {
       }
     }
 
-    return AlertDialog(
-      insetPadding: const .symmetric(horizontal: 16),
-      title: const Text('Add Fanfiction'),
-      content: SizedBox(
-        width: min(context.width - 32, 400),
-        child: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: .min,
-            children: [
-              TextFormField(
-                controller: urlController,
-                decoration: InputDecoration(
-                  labelText: 'URL',
-                  helperText: 'Enter fanfiction URL',
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.paste_outlined),
-                    onPressed: onPaste,
-                  ),
-                ),
-                keyboardType: .url,
-                autofocus: true,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter a URL';
-                  }
-                  if (!value.startsWith('http://') && !value.startsWith('https://')) {
-                    return 'URL must start with http:// or https://';
-                  }
-                  final uri = Uri.tryParse(value);
-                  if (uri == null || !uri.hasAbsolutePath) {
-                    return 'Please enter a valid URL';
-                  }
-                  return null;
-                },
-              ),
-            ],
+    return ModernDialog(
+      icon: Icons.add_link_rounded,
+      title: 'Add Fanfiction',
+      body: 'Enter the URL of the fanfiction you want to add to your library.',
+      content: Form(
+        key: formKey,
+        child: TextFormField(
+          controller: urlController,
+          decoration: InputDecoration(
+            labelText: 'URL',
+            hintText: 'https://...',
+            suffixIcon: IconButton(icon: const Icon(Icons.paste_outlined), onPressed: onPaste),
           ),
+          keyboardType: .url,
+          autofocus: true,
+          validator: (value) {
+            if (value == null || value.isEmpty) {
+              return 'Please enter a URL';
+            }
+            if (!value.startsWith('http://') && !value.startsWith('https://')) {
+              return 'URL must start with http:// or https://';
+            }
+            final uri = Uri.tryParse(value);
+            if (uri == null || !uri.hasAbsolutePath) {
+              return 'Please enter a valid URL';
+            }
+            return null;
+          },
         ),
       ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () {
-            GoRouter.of(context).pop();
-            GoRouter.of(context).push('/fics/add');
-          },
-          child: const Text('Enter Manually'),
-        ),
-        FilledButton(
-          onPressed: () {
-            final url = urlController.text;
-            if (url.isNotEmpty) {
-              GoRouter.of(context).pop();
-              GoRouter.of(context).push('/fics/add?url=$url');
-            }
-          },
-          child: const Text('Add'), // Changed text
-        ),
-      ],
+      primaryActionLabel: 'Add to Library',
+      primaryActionIcon: Icons.add_rounded,
+      onPrimaryAction: () {
+        if (formKey.currentState!.validate()) {
+          final url = urlController.text;
+          GoRouter.of(context).pop();
+          GoRouter.of(context).push('/fics/add?url=$url');
+        }
+      },
+      secondaryActionLabel: 'Enter Manually',
+      onSecondaryAction: () {
+        GoRouter.of(context).pop();
+        GoRouter.of(context).push('/fics/add');
+      },
     );
   }
 }

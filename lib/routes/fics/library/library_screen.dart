@@ -81,7 +81,7 @@ class FicLibraryScreen extends HookWidget {
     useEffect(() {
       Timer? disableTimer;
       void listener() {
-        if (pagingController.value.status == PagingStatus.loadingFirstPage) {
+        if (pagingController.value.status == .loadingFirstPage) {
           disableTimer?.cancel();
           disableTimer = null;
           shouldAnimateItems.value = true;

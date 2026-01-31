@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/modern_dialog.dart';
 import 'package:ficshelf/routes/dashboard/components/dashboard_section.dart';
 import 'package:ficshelf/routes/dashboard/components/dashboard_section_header.dart';
 import 'package:ficshelf/components/fields/password_form_field.dart';
@@ -151,57 +151,52 @@ class SettingsScreen extends HookWidget {
           builder: (context) {
             final isConfirmVisible = useState(false);
 
-            return AlertDialog(
-              insetPadding: const .symmetric(horizontal: 16),
-              title: const Text('Update Password'),
-              content: SizedBox(
-                width: min(context.width - 32, 400),
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: .min,
-                    children: [
-                      PasswordFormField(
-                        controller: controller,
-                        labelText: 'New Password',
-                        validator: (val) => (val?.length ?? 0) < 6 ? 'Minimum 6 characters' : null,
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        controller: confirmController,
-                        obscureText: !isConfirmVisible.value,
-                        decoration: InputDecoration(
-                          labelText: 'Confirm Password',
-                          prefixIcon: const Icon(Icons.lock_outline),
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              isConfirmVisible.value
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
-                            ),
-                            onPressed: () => isConfirmVisible.value = !isConfirmVisible.value,
+            return ModernDialog(
+              icon: Icons.lock_reset_rounded,
+              title: 'Update Password',
+              body: 'Enter your new password below. Make sure it\'s at least 6 characters long.',
+              content: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: .min,
+                  children: [
+                    PasswordFormField(
+                      controller: controller,
+                      labelText: 'New Password',
+                      validator: (val) => (val?.length ?? 0) < 6 ? 'Minimum 6 characters' : null,
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: confirmController,
+                      obscureText: !isConfirmVisible.value,
+                      decoration: InputDecoration(
+                        labelText: 'Confirm Password',
+                        prefixIcon: const Icon(Icons.lock_outline),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            isConfirmVisible.value
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
                           ),
+                          onPressed: () => isConfirmVisible.value = !isConfirmVisible.value,
                         ),
-                        validator: (val) {
-                          if (val != controller.text) return 'Passwords do not match';
-                          return null;
-                        },
                       ),
-                    ],
-                  ),
+                      validator: (val) {
+                        if (val != controller.text) return 'Passwords do not match';
+                        return null;
+                      },
+                    ),
+                  ],
                 ),
               ),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-                FilledButton(
-                  onPressed: () {
-                    if (formKey.currentState!.validate()) {
-                      Navigator.pop(context, true);
-                    }
-                  },
-                  child: const Text('Update'),
-                ),
-              ],
+              primaryActionLabel: 'Update Password',
+              primaryActionIcon: Icons.check_rounded,
+              onPrimaryAction: () {
+                if (formKey.currentState!.validate()) {
+                  Navigator.pop(context, true);
+                }
+              },
+              onSecondaryAction: () => Navigator.pop(context),
             );
           },
         ),
@@ -228,26 +223,16 @@ class SettingsScreen extends HookWidget {
     Future<void> deleteAccount() async {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          insetPadding: const .symmetric(horizontal: 16),
-          title: const Text('Delete Account?'),
-          content: SizedBox(
-            width: min(context.width - 32, 400),
-            child: const Text(
+        builder: (context) => ModernDialog(
+          icon: Icons.person_remove_rounded,
+          title: 'Delete Account?',
+          body:
               'This action is irreversible and will delete all your fic data. Are you absolutely sure?',
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              style: FilledButton.styleFrom(
-                backgroundColor: context.error,
-                foregroundColor: context.onError,
-              ),
-              child: const Text('Delete Everything'),
-            ),
-          ],
+          primaryActionLabel: 'Delete Permanently',
+          primaryActionIcon: Icons.delete_forever_rounded,
+          onPrimaryAction: () => Navigator.pop(context, true),
+          onSecondaryAction: () => Navigator.pop(context, false),
+          isDestructive: true,
         ),
       );
 
