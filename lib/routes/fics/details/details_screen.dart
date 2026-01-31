@@ -421,50 +421,66 @@ class FicDetailsScreen extends HookWidget {
                     child: Column(
                       crossAxisAlignment: .stretch,
                       children: [
-                        OutlinedButton.icon(
-                          onPressed: () async {
-                            final bool confirmDelete =
-                                await showDialog<bool>(
-                                  context: context,
-                                  builder: (context) => ModernDialog(
-                                    icon: Icons.delete_outline_rounded,
-                                    title: 'Delete Fic?',
-                                    body:
-                                        'Are you sure you want to delete "${ficSnapshot.data!.title}" by ${ficSnapshot.data!.author}?\n\nYou can restore it later from Settings > Deleted Fics.',
-                                    primaryActionLabel: 'Move to Trash',
-                                    primaryActionIcon: Icons.delete_sweep_outlined,
-                                    onPrimaryAction: () => Navigator.pop(context, true),
-                                    onSecondaryAction: () => Navigator.pop(context, false),
-                                    isDestructive: true,
-                                  ),
-                                ) ??
-                                false;
-
-                            if (confirmDelete) {
-                              try {
-                                await db.deleteFic(ficId);
-                                if (!context.mounted) return;
-                                AppNotifications.showSuccess(context, 'Fic deleted successfully!');
-
-                                GoRouter.of(context).pop();
-                              } catch (e, stackTrace) {
-                                if (context.mounted) {
-                                  errorReporter.handle(
-                                    e,
-                                    stackTrace,
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: .circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: context.error.withValues(alpha: 0.3),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: FilledButton.icon(
+                            onPressed: () async {
+                              final bool confirmDelete =
+                                  await showDialog<bool>(
                                     context: context,
-                                    message: "Error deleting fic",
+                                    builder: (context) => ModernDialog(
+                                      icon: Icons.delete_outline_rounded,
+                                      title: 'Delete Fic?',
+                                      body:
+                                          'Are you sure you want to delete "${ficSnapshot.data!.title}" by ${ficSnapshot.data!.author}?\n\nYou can restore it later from Settings > Deleted Fics.',
+                                      primaryActionLabel: 'Move to Trash',
+                                      primaryActionIcon: Icons.delete_sweep_outlined,
+                                      onPrimaryAction: () => Navigator.pop(context, true),
+                                      onSecondaryAction: () => Navigator.pop(context, false),
+                                      isDestructive: true,
+                                    ),
+                                  ) ??
+                                  false;
+
+                              if (confirmDelete) {
+                                try {
+                                  await db.deleteFic(ficId);
+                                  if (!context.mounted) return;
+                                  AppNotifications.showSuccess(
+                                    context,
+                                    'Fic deleted successfully!',
                                   );
+
+                                  GoRouter.of(context).pop();
+                                } catch (e, stackTrace) {
+                                  if (context.mounted) {
+                                    errorReporter.handle(
+                                      e,
+                                      stackTrace,
+                                      context: context,
+                                      message: "Error deleting fic",
+                                    );
+                                  }
                                 }
                               }
-                            }
-                          },
-                          icon: Icon(Icons.delete_outline, color: context.error),
-                          label: Text("Delete Fic", style: TextStyle(color: context.error)),
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: context.error.withAlpha(100)),
-                            padding: const .all(16),
-                            shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                            },
+                            icon: const Icon(Icons.delete_outline),
+                            label: const Text("Delete Fic"),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: context.error,
+                              foregroundColor: context.onError,
+                              padding: const .all(16),
+                              shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                            ),
                           ),
                         ),
                       ],

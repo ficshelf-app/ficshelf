@@ -78,13 +78,25 @@ class SortFilterSheet extends HookWidget {
             ),
           ),
           const SizedBox(height: 32),
-          FilledButton(
-            onPressed: apply,
-            style: FilledButton.styleFrom(
-              padding: const .symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: .circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: context.primary.withValues(alpha: 0.3),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-            child: const Text('Apply Sort'),
+            child: FilledButton(
+              onPressed: apply,
+              style: FilledButton.styleFrom(
+                padding: const .symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+              ),
+              child: const Text('Apply Sort'),
+            ),
           ),
         ],
       ),

@@ -8,7 +8,6 @@ import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/models/sort_field.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
 import 'package:ficshelf/utils/convert_extension.dart';
-import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 

@@ -59,7 +59,7 @@ class DateFormField extends HookWidget {
           prefixIconColor: context.outline,
           prefixIconConstraints: const BoxConstraints(maxWidth: 0),
           contentPadding: const .symmetric(vertical: 10),
-          border: UnderlineInputBorder(borderRadius: .circular(100.0), borderSide: .none),
+          border: UnderlineInputBorder(borderRadius: .circular(12.0), borderSide: .none),
           fillColor: context.surfaceContainerHigh,
         ),
         validator: (value) {

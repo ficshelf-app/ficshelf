@@ -38,27 +38,41 @@ class SingleSelectButton extends StatelessWidget {
         if (label != null) Text(label!, style: context.titleMedium),
         Container(
           height: compact ? 32 : 40,
+          padding: const .all(4),
           decoration: BoxDecoration(
-            borderRadius: .circular(20),
+            borderRadius: .circular(12),
             border: .all(color: context.colorScheme.outline),
           ),
-          child: ClipRRect(
-            borderRadius: .circular(20),
-            child: IntrinsicHeight(
-              child: Row(
-                mainAxisSize: .min,
-                crossAxisAlignment: .stretch,
-                children: [
-                  for (var i = 0; i < options.entries.length; i++) ...[
-                    Builder(
-                      builder: (context) {
-                        final e = options.entries.elementAt(i);
-                        final isSelected = effectiveSelected == e.key;
-                        return Expanded(
-                          child: Material(
+          child: IntrinsicHeight(
+            child: Row(
+              mainAxisSize: .min,
+              crossAxisAlignment: .stretch,
+              children: [
+                for (var i = 0; i < options.entries.length; i++) ...[
+                  Builder(
+                    builder: (context) {
+                      final e = options.entries.elementAt(i);
+                      final isSelected = effectiveSelected == e.key;
+                      return Expanded(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          decoration: BoxDecoration(
                             color: isSelected
                                 ? context.colorScheme.secondaryContainer
                                 : Colors.transparent,
+                            borderRadius: .circular(8),
+                            boxShadow: isSelected
+                                ? [
+                                    BoxShadow(
+                                      color: context.primary.withValues(alpha: 0.25),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: Material(
+                            color: Colors.transparent,
                             child: InkWell(
                               onTap: () => onChanged(e.key),
                               child: Center(
@@ -88,20 +102,33 @@ class SingleSelectButton extends StatelessWidget {
                               ),
                             ),
                           ),
-                        );
-                      },
-                    ),
-                    if (i < options.length - 1 || showOverflow)
-                      VerticalDivider(width: 1, thickness: 1, color: context.colorScheme.outline),
-                  ],
-                  if (showOverflow)
-                    Material(
+                        ),
+                      );
+                    },
+                  ),
+                ],
+                if (showOverflow)
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    decoration: BoxDecoration(
                       color: isOverflowSelected
                           ? context.colorScheme.secondaryContainer
                           : Colors.transparent,
+                      borderRadius: .circular(8),
+                      boxShadow: isOverflowSelected
+                          ? [
+                              BoxShadow(
+                                color: context.primary.withValues(alpha: 0.25),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
                       child: InkWell(
                         onTap: () {
-                          // Open Bottom Sheet
                           showModalBottomSheet(
                             context: context,
                             useRootNavigator: true,
@@ -161,8 +188,8 @@ class SingleSelectButton extends StatelessWidget {
                         ),
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         ),

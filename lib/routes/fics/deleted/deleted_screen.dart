@@ -113,24 +113,7 @@ class DeletedFicsScreen extends HookWidget {
     final fics = deletedFics.data ?? [];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Deleted Fics'),
-        centerTitle: false,
-        actions: fics.isNotEmpty
-            ? [
-                IconButton(
-                  icon: const Icon(Icons.restore),
-                  tooltip: 'Restore All',
-                  onPressed: restoreAll,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_forever),
-                  tooltip: 'Clear All',
-                  onPressed: clearAll,
-                ),
-              ]
-            : [const SizedBox.shrink()],
-      ),
+      appBar: AppBar(title: const Text('Deleted Fics'), centerTitle: false),
       body: deletedFics.connectionState == .waiting
           ? const Center(child: CircularProgressIndicator())
           : fics.isEmpty
@@ -150,36 +133,124 @@ class DeletedFicsScreen extends HookWidget {
                 ],
               ),
             )
-          : ListView.builder(
-              padding: const .all(16),
-              itemCount: fics.length,
-              itemBuilder: (context, index) {
-                final fic = fics[index];
-                return Card(
-                  margin: const .only(bottom: 8),
-                  child: ListTile(
-                    title: Text(fic.title, maxLines: 2, overflow: .ellipsis),
-                    subtitle: Text('by ${fic.author}', maxLines: 1, overflow: .ellipsis),
-                    trailing: Row(
-                      mainAxisSize: .min,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.restore),
-                          tooltip: 'Restore',
-                          onPressed: () => restoreFic(fic),
+          : Stack(
+              children: [
+                ListView.builder(
+                  padding: const .fromLTRB(16, 16, 16, 116),
+                  itemCount: fics.length,
+                  itemBuilder: (context, index) {
+                    final fic = fics[index];
+                    return Card(
+                      margin: const .only(bottom: 8),
+                      child: ListTile(
+                        title: Text(fic.title, maxLines: 2, overflow: .ellipsis),
+                        subtitle: Text('by ${fic.author}', maxLines: 1, overflow: .ellipsis),
+                        trailing: Row(
+                          mainAxisSize: .min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.restore),
+                              tooltip: 'Restore',
+                              onPressed: () => restoreFic(fic),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete_forever),
+                              tooltip: 'Permanently Delete',
+                              color: context.error,
+                              onPressed: () => permanentlyDeleteFic(fic),
+                            ),
+                          ],
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_forever),
-                          tooltip: 'Permanently Delete',
-                          color: context.error,
-                          onPressed: () => permanentlyDeleteFic(fic),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+                      ),
+                    );
+                  },
+                ),
+                Align(
+                  alignment: .bottomCenter,
+                  child:
+                      Padding(
+                            padding: const .all(24.0),
+                            child: Container(
+                              padding: const .symmetric(horizontal: 12, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: context.surface,
+                                borderRadius: .circular(24),
+                                border: Border.all(
+                                  color: context.outlineVariant.withValues(alpha: 0.5),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.1),
+                                    blurRadius: 24,
+                                    offset: const Offset(0, 12),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: .min,
+                                spacing: 12,
+                                children: [
+                                  _FloatingAction(
+                                    label: 'Restore All',
+                                    icon: Icons.settings_backup_restore_rounded,
+                                    onPressed: restoreAll,
+                                    color: context.primary,
+                                    glowColor: context.primary.withValues(alpha: 0.4),
+                                  ),
+                                  _FloatingAction(
+                                    label: 'Clear All',
+                                    icon: Icons.delete_sweep_rounded,
+                                    onPressed: clearAll,
+                                    color: context.error,
+                                    glowColor: context.error.withValues(alpha: 0.4),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                          .animate()
+                          .slideY(begin: 1, duration: 600.ms, curve: Curves.easeOutBack)
+                          .fadeIn(),
+                ),
+              ],
             ),
+    );
+  }
+}
+
+class _FloatingAction extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+  final Color color;
+  final Color glowColor;
+
+  const _FloatingAction({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+    required this.color,
+    required this.glowColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: .circular(12),
+        boxShadow: [BoxShadow(color: glowColor, blurRadius: 10, offset: const Offset(0, 4))],
+      ),
+      child: FilledButton.icon(
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: color,
+          foregroundColor: color == context.primary ? context.onPrimary : context.onError,
+          padding: const .symmetric(horizontal: 16, vertical: 12),
+          shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+        ),
+        icon: Icon(icon, size: 18),
+        label: Text(label, style: const TextStyle(fontWeight: .bold)),
+      ),
     );
   }
 }

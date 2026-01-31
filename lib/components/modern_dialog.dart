@@ -87,8 +87,18 @@ class ModernDialog extends StatelessWidget {
             ],
             if (content != null) ...[const SizedBox(height: 24), content!],
             const SizedBox(height: 32),
-            SizedBox(
+            Container(
               width: .infinity,
+              decoration: BoxDecoration(
+                borderRadius: .circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: (isDestructive ? context.error : context.primary).withValues(alpha: 0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
               child: primaryActionIcon != null
                   ? FilledButton.icon(
                       onPressed: onPrimaryAction,

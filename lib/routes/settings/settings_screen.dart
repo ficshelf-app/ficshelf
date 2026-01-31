@@ -424,19 +424,33 @@ class SettingsScreen extends HookWidget {
                   ),
                 ),
 
-              ElevatedButton(
-                onPressed: () async {
-                  context.go('/logout');
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: context.error,
-                  foregroundColor: context.onError,
-                  padding: const .symmetric(vertical: 15.0),
-                  shape: RoundedRectangleBorder(borderRadius: .circular(12.0)),
+              Container(
+                width: .infinity,
+                decoration: BoxDecoration(
+                  borderRadius: .circular(12.0),
+                  boxShadow: [
+                    BoxShadow(
+                      color: context.error.withValues(alpha: 0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-                child: Text(
-                  'Log Out',
-                  style: context.titleMedium?.copyWith(color: context.onError),
+                child: ElevatedButton(
+                  onPressed: () async {
+                    context.go('/logout');
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: context.error,
+                    foregroundColor: context.onError,
+                    padding: const .symmetric(vertical: 15.0),
+                    shape: RoundedRectangleBorder(borderRadius: .circular(12.0)),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    'Log Out',
+                    style: context.titleMedium?.copyWith(color: context.onError),
+                  ),
                 ),
               ).paddingSymmetric(horizontal: 8, vertical: 12),
               const SizedBox(height: 120),

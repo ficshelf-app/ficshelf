@@ -477,11 +477,26 @@ class FicEditScreen extends HookWidget {
               ).expanded(),
               Padding(
                 padding: const .all(16.0),
-                child: FilledButton.icon(
-                  onPressed: isLoading.value ? null : saveFic,
-                  icon: const Icon(Icons.save),
-                  label: const Text('Save Fic'),
-                  style: FilledButton.styleFrom(minimumSize: const .fromHeight(50)),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: .circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: context.primary.withValues(alpha: 0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: FilledButton.icon(
+                    onPressed: isLoading.value ? null : saveFic,
+                    icon: const Icon(Icons.save),
+                    label: const Text('Save Fic'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const .fromHeight(50),
+                      shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                    ),
+                  ),
                 ),
               ),
             ],

@@ -312,46 +312,91 @@ class FicLibraryScreen extends HookWidget {
                                     const SlideEffect(begin: Offset(0.2, 0), curve: Curves.easeOut),
                                   ],
                                   children: [
-                                    ActionChip(
-                                          padding: const .symmetric(horizontal: 8, vertical: 4),
-                                          materialTapTargetSize: .shrinkWrap,
-                                          avatar: const Icon(Icons.check_circle_outline, size: 14),
-                                          label: Text(
-                                            filters.value.readStatus.label,
-                                            style: const TextStyle(fontSize: 12),
+                                    Container(
+                                          decoration: BoxDecoration(
+                                            borderRadius: .circular(8),
+                                            boxShadow: filters.value.readStatus != .all
+                                                ? [
+                                                    BoxShadow(
+                                                      color: context.primary.withValues(alpha: 0.2),
+                                                      blurRadius: 8,
+                                                      offset: const Offset(0, 2),
+                                                    ),
+                                                  ]
+                                                : null,
                                           ),
-                                          onPressed: openReadStatusFilter,
+                                          child: ActionChip(
+                                            padding: const .symmetric(horizontal: 8, vertical: 4),
+                                            materialTapTargetSize: .shrinkWrap,
+                                            avatar: const Icon(
+                                              Icons.check_circle_outline,
+                                              size: 14,
+                                            ),
+                                            label: Text(
+                                              filters.value.readStatus.label,
+                                              style: const TextStyle(fontSize: 12),
+                                            ),
+                                            onPressed: openReadStatusFilter,
+                                          ),
                                         )
                                         .animate(target: filters.value.readStatus != .all ? 1 : 0)
                                         .tint(color: context.primary.withAlpha(50))
                                         .shake(hz: 3, rotation: 0.01),
-                                    ActionChip(
-                                          padding: const .symmetric(horizontal: 8, vertical: 4),
-                                          materialTapTargetSize: .shrinkWrap,
-                                          avatar: const Icon(
-                                            Icons.calendar_today_outlined,
-                                            size: 14,
+                                    Container(
+                                          decoration: BoxDecoration(
+                                            borderRadius: .circular(8),
+                                            boxShadow: filters.value.datePreset != .all
+                                                ? [
+                                                    BoxShadow(
+                                                      color: context.primary.withValues(alpha: 0.2),
+                                                      blurRadius: 8,
+                                                      offset: const Offset(0, 2),
+                                                    ),
+                                                  ]
+                                                : null,
                                           ),
-                                          label: Text(
-                                            dateFilterLabel,
-                                            style: const TextStyle(fontSize: 12),
+                                          child: ActionChip(
+                                            padding: const .symmetric(horizontal: 8, vertical: 4),
+                                            materialTapTargetSize: .shrinkWrap,
+                                            avatar: const Icon(
+                                              Icons.calendar_today_outlined,
+                                              size: 14,
+                                            ),
+                                            label: Text(
+                                              dateFilterLabel,
+                                              style: const TextStyle(fontSize: 12),
+                                            ),
+                                            onPressed: openDateFilter,
                                           ),
-                                          onPressed: openDateFilter,
                                         )
                                         .animate(target: filters.value.datePreset != .all ? 1 : 0)
                                         .tint(color: context.primary.withAlpha(50))
                                         .shake(hz: 3, rotation: 0.01),
-                                    ActionChip(
-                                          padding: const .symmetric(horizontal: 8, vertical: 4),
-                                          materialTapTargetSize: .shrinkWrap,
-                                          avatar: const Icon(Icons.star_outline, size: 14),
-                                          label: Text(
-                                            filters.value.ratingMin > 0
-                                                ? 'Rating: ${filters.value.ratingMin / 2}+'
-                                                : 'Rating',
-                                            style: const TextStyle(fontSize: 12),
+                                    Container(
+                                          decoration: BoxDecoration(
+                                            borderRadius: .circular(8),
+                                            boxShadow: filters.value.ratingMin > 0
+                                                ? [
+                                                    BoxShadow(
+                                                      color: context.primary.withValues(alpha: 0.2),
+                                                      blurRadius: 8,
+                                                      offset: const Offset(0, 2),
+                                                    ),
+                                                  ]
+                                                : null,
                                           ),
-                                          onPressed: openRatingFilter,
+                                          child: ActionChip(
+                                            padding: const .symmetric(horizontal: 8, vertical: 4),
+                                            materialTapTargetSize: .shrinkWrap,
+                                            avatar: const Icon(Icons.star_outline, size: 14),
+                                            label: Text(
+                                              filters.value.ratingMin > 0
+                                                  ? 'Rating: ${filters.value.ratingMin / 2}+'
+                                                  : 'Rating',
+                                              style: const TextStyle(fontSize: 12),
+                                            ),
+                                            onPressed: openRatingFilter,
+                                          ),
                                         )
                                         .animate(target: filters.value.ratingMin > 0 ? 1 : 0)
                                         .tint(color: context.primary.withAlpha(50))

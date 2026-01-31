@@ -16,7 +16,7 @@ class FicCover extends StatelessWidget {
     this.width = 80,
     this.height = 120,
     this.titleFontSize = 10,
-    this.authorFontSize = 10,
+    this.authorFontSize = 8,
   });
 
   @override
@@ -29,33 +29,14 @@ class FicCover extends StatelessWidget {
         width: width,
         height: height,
         decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(color: Colors.black.withAlpha(50), blurRadius: 4, offset: const Offset(2, 2)),
-          ],
           gradient: LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            stops: const [0.0, 0.04, 0.08, 1.0],
+            begin: .topLeft,
+            end: .bottomRight,
             colors: Theme.of(context).brightness == .light
-                ? [
-                    context.primary.darken(20),
-                    context.primary.lighten(10),
-                    context.primary.darken(5),
-                    context.primary.darken(5),
-                  ]
-                : [
-                    context.primary.darken(60),
-                    context.primary.darken(40),
-                    context.primary.darken(55),
-                    context.primary.darken(55),
-                  ],
+                ? [context.primary.darken(10), context.primary.darken(40)]
+                : [context.primary.darken(50), context.primary.darken(70)],
           ),
-          borderRadius: const .only(
-            topRight: .circular(5),
-            bottomRight: .circular(5),
-            topLeft: .circular(2),
-            bottomLeft: .circular(2),
-          ),
+          borderRadius: .circular(5),
         ),
         child: Column(
           mainAxisAlignment: .center,
@@ -73,9 +54,9 @@ class FicCover extends StatelessWidget {
                 'by $author',
                 textAlign: .center,
                 style: TextStyle(
-                  color: Colors.white.withAlpha((0.9 * 255).round()),
+                  color: Colors.white.withAlpha((0.8 * 255).round()),
                   fontSize: authorFontSize,
-                  fontWeight: .normal,
+                  fontStyle: .italic,
                 ),
                 maxLines: 2,
                 overflow: .ellipsis,

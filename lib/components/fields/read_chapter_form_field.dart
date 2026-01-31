@@ -75,7 +75,7 @@ class ReadChapterFormField extends HookWidget {
 
     return Container(
       height: 32,
-      decoration: BoxDecoration(color: context.surfaceContainerHigh, borderRadius: .circular(100)),
+      decoration: BoxDecoration(color: context.surfaceContainerHigh, borderRadius: .circular(12)),
       child: Row(
         children: [
           IconButton(
