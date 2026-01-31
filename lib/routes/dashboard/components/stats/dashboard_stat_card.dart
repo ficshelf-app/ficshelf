@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/error_stat.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/loading_stat.dart';
+import 'package:ficshelf/routes/auth/biometric_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
@@ -57,12 +58,15 @@ class DashboardStatCard extends StatelessWidget {
           subtitleWidget = Text('No change from the $periodDescription', style: context.bodySmall);
         }
 
+        final isUnlocked = BiometricGateScope.of(context);
+
         subtitleWidget = subtitleWidget
-            .animate(key: ValueKey('subtitle_$title'))
+            .animate(key: ValueKey('subtitle_$title'), target: isUnlocked ? 1 : 0)
             .fadeIn(duration: 400.ms)
             .slideY(begin: 0.2, end: 0, curve: Curves.easeOutQuad);
       }
 
+      final isUnlocked = BiometricGateScope.of(context);
       final content = Column(
         crossAxisAlignment: .start,
         mainAxisSize: .min,
@@ -77,6 +81,7 @@ class DashboardStatCard extends StatelessWidget {
           const SizedBox(height: 4),
           Animate(
             key: ValueKey('value_${currentValue}_$title'),
+            target: isUnlocked ? 1 : 0,
             effects: [
               CustomEffect(
                 duration: 600.ms,

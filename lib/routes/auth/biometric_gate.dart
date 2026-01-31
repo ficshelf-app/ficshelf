@@ -6,6 +6,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
+class BiometricGateScope extends InheritedWidget {
+  final bool isUnlocked;
+
+  const BiometricGateScope({super.key, required this.isUnlocked, required super.child});
+
+  static bool of(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<BiometricGateScope>()?.isUnlocked ?? true;
+  }
+
+  @override
+  bool updateShouldNotify(BiometricGateScope oldWidget) {
+    return isUnlocked != oldWidget.isUnlocked;
+  }
+}
+
 class BiometricGate extends HookWidget {
   final Widget child;
 
@@ -47,38 +62,43 @@ class BiometricGate extends HookWidget {
       return null;
     }, [biometricsEnabled]);
 
-    return Stack(
-      children: [
-        child,
-        if (biometricsEnabled && !isAuthenticated.value)
-          Positioned.fill(
-            child: Scaffold(
-              body: Center(
-                child: Column(
-                  mainAxisAlignment: .center,
-                  children: [
-                    const BrandingHeader(
-                      title: 'App Locked',
-                      subtitle: 'Please authenticate to open FicShelf',
-                    ),
-                    const SizedBox(height: 24),
-                    ElevatedButton.icon(
-                      onPressed: isAuthenticating.value ? null : authenticate,
-                      icon: isAuthenticating.value
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.fingerprint),
-                      label: Text(isAuthenticating.value ? 'Authenticating...' : 'Authenticate'),
-                    ),
-                  ],
+    final bool isUnlocked = !biometricsEnabled || isAuthenticated.value;
+
+    return BiometricGateScope(
+      isUnlocked: isUnlocked,
+      child: Stack(
+        children: [
+          child,
+          if (biometricsEnabled && !isAuthenticated.value)
+            Positioned.fill(
+              child: Scaffold(
+                body: Center(
+                  child: Column(
+                    mainAxisAlignment: .center,
+                    children: [
+                      const BrandingHeader(
+                        title: 'App Locked',
+                        subtitle: 'Please authenticate to open FicShelf',
+                      ),
+                      const SizedBox(height: 24),
+                      ElevatedButton.icon(
+                        onPressed: isAuthenticating.value ? null : authenticate,
+                        icon: isAuthenticating.value
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.fingerprint),
+                        label: Text(isAuthenticating.value ? 'Authenticating...' : 'Authenticate'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
