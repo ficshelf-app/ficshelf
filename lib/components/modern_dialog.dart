@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 class ModernDialog extends StatelessWidget {
   final IconData icon;
@@ -69,7 +70,7 @@ class ModernDialog extends StatelessWidget {
               padding: const .all(16),
               decoration: BoxDecoration(color: effectiveIconContainerColor, shape: .circle),
               child: Icon(icon, size: 32, color: effectiveIconColor),
-            ),
+            ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack).fadeIn(),
             const SizedBox(height: 24),
             Text(
               title,

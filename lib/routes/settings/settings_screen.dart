@@ -18,6 +18,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -258,191 +259,202 @@ class SettingsScreen extends HookWidget {
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: .stretch,
-          children: [
-            DashboardSection(
-              header: const DashboardSectionHeader(
-                title: "General",
-                subtitle: "App appearance and information",
-              ),
-              child: Column(
-                children: [
-                  SettingsTile(
-                    isTop: true,
-                    leading: const Icon(Icons.info_outline),
-                    title: 'About FicShelf',
-                    onTap: () => GoRouter.of(context).push('/about'),
-                  ),
-                  const SizedBox(height: 2),
-                  SettingsTile(
-                    leading: const Icon(Icons.fingerprint),
-                    title: 'Fingerprint Lock',
-                    subtitle: 'Lock the app on startup',
-                    trailing: Switch(
-                      value: biometricsEnabled,
-                      onChanged: biometricAvailable
-                          ? (bool value) => settings.biometricsEnabled.value = value
-                          : null,
-                    ),
-                    onTap: biometricAvailable
-                        ? () => settings.biometricsEnabled.value = !settings.biometricsEnabled.value
-                        : null,
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SettingsTile(
-                          isRight: false,
-                          padding: const .only(left: 8, right: 1),
-                          leading: const Icon(Icons.upload),
-                          title: 'Import Data',
-                          subtitle: 'Import user data',
-                          onTap: importData,
-                        ),
-                      ),
-                      Expanded(
-                        child: SettingsTile(
-                          isLeft: false,
-                          padding: const .only(left: 1, right: 8),
-                          leading: const Icon(Icons.download),
-                          title: 'Export Data',
-                          subtitle: 'Export user data',
-                          onTap: exportData,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  SettingsTile(
-                    isBottom: true,
-                    leading: const Icon(Icons.restore_from_trash_outlined),
-                    title: 'Deleted Fics',
-                    subtitle: 'View and permanently clear deleted fics',
-                    onTap: () async {
-                      GoRouter.of(context).push('/fics/deleted');
-                    },
-                  ),
-                ],
-              ),
-            ),
-
-            if (user?.isOnline == true)
+          children: AnimateList(
+            interval: 100.ms,
+            effects: [
+              FadeEffect(duration: 400.ms),
+              SlideEffect(begin: const Offset(0, 0.05), curve: Curves.easeOutQuad),
+            ],
+            children: [
               DashboardSection(
                 header: const DashboardSectionHeader(
-                  title: "Account",
-                  subtitle: "Profile details and data management",
+                  title: "General",
+                  subtitle: "App appearance and information",
                 ),
                 child: Column(
                   children: [
                     SettingsTile(
                       isTop: true,
-                      leading: const Icon(Icons.email),
-                      title: 'Email',
-                      subtitle: user?.email ?? 'N/A',
+                      leading: const Icon(Icons.info_outline),
+                      title: 'About FicShelf',
+                      onTap: () => GoRouter.of(context).push('/about'),
+                    ),
+                    const SizedBox(height: 2),
+                    SettingsTile(
+                      leading: const Icon(Icons.fingerprint),
+                      title: 'Fingerprint Lock',
+                      subtitle: 'Lock the app on startup',
+                      trailing: Switch(
+                        value: biometricsEnabled,
+                        onChanged: biometricAvailable
+                            ? (bool value) => settings.biometricsEnabled.value = value
+                            : null,
+                      ),
+                      onTap: biometricAvailable
+                          ? () =>
+                                settings.biometricsEnabled.value = !settings.biometricsEnabled.value
+                          : null,
                     ),
                     const SizedBox(height: 2),
                     Row(
                       children: [
                         Expanded(
                           child: SettingsTile(
+                            isRight: false,
                             padding: const .only(left: 8, right: 1),
-                            leading: const Icon(Icons.calendar_today),
-                            title: 'Registered On',
-                            subtitle: user?.createdAt != null
-                                ? DateFormat.yMMMd().format(user!.createdAt)
-                                : 'N/A',
-                            isLeft: true,
+                            leading: const Icon(Icons.upload),
+                            title: 'Import Data',
+                            subtitle: 'Import user data',
+                            onTap: importData,
                           ),
                         ),
                         Expanded(
                           child: SettingsTile(
+                            isLeft: false,
                             padding: const .only(left: 1, right: 8),
-                            leading: const Icon(Icons.numbers),
-                            title: 'Total Fic Count',
-                            subtitle: ficCount.hasData ? ficCount.data.toString() : "...",
-                            isRight: true,
+                            leading: const Icon(Icons.download),
+                            title: 'Export Data',
+                            subtitle: 'Export user data',
+                            onTap: exportData,
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 2),
                     SettingsTile(
-                      leading: const Icon(Icons.cloud_sync),
-                      title: autoSyncRunning ? 'Sync Manually' : 'Sync with Cloud',
-                      subtitle: lastSyncAt != null
-                          ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(lastSyncAt)}'
-                          : 'Never synced',
-                      trailing: isSyncing
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : null,
-                      disabled: !isConnected,
-                      onTap: () async {
-                        if (isSyncing) return;
-
-                        try {
-                          final result = await syncService.sync(user!.id);
-
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: result > 0
-                                    ? Text('Successfully synced $result items')
-                                    : const Text('Nothing to sync'),
-                              ),
-                            );
-                          }
-                        } catch (e, stackTrace) {
-                          if (context.mounted) {
-                            errorReporter.handle(
-                              e,
-                              stackTrace,
-                              context: context,
-                              message: 'Error syncing data',
-                            );
-                          }
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 2),
-                    SettingsTile(
-                      leading: const Icon(Icons.lock_outline),
-                      title: 'Change Password',
-                      disabled: !isConnected,
-                      onTap: () async {
-                        updatePassword();
-                      },
-                    ),
-                    const SizedBox(height: 2),
-                    SettingsTile(
                       isBottom: true,
-                      leading: Icon(Icons.delete_forever, color: context.error),
-                      title: 'Delete Account',
-                      disabled: !isConnected,
+                      leading: const Icon(Icons.restore_from_trash_outlined),
+                      title: 'Deleted Fics',
+                      subtitle: 'View and permanently clear deleted fics',
                       onTap: () async {
-                        deleteAccount();
+                        GoRouter.of(context).push('/fics/deleted');
                       },
                     ),
                   ],
                 ),
               ),
 
-            ElevatedButton(
-              onPressed: () async {
-                context.go('/logout');
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.error,
-                foregroundColor: context.onError,
-                padding: const .symmetric(vertical: 15.0),
-                shape: RoundedRectangleBorder(borderRadius: .circular(12.0)),
-              ),
-              child: Text('Log Out', style: context.titleMedium?.copyWith(color: context.onError)),
-            ).paddingSymmetric(horizontal: 8, vertical: 12),
-          ],
+              if (user?.isOnline == true)
+                DashboardSection(
+                  header: const DashboardSectionHeader(
+                    title: "Account",
+                    subtitle: "Profile details and data management",
+                  ),
+                  child: Column(
+                    children: [
+                      SettingsTile(
+                        isTop: true,
+                        leading: const Icon(Icons.email),
+                        title: 'Email',
+                        subtitle: user?.email ?? 'N/A',
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SettingsTile(
+                              padding: const .only(left: 8, right: 1),
+                              leading: const Icon(Icons.calendar_today),
+                              title: 'Registered On',
+                              subtitle: user?.createdAt != null
+                                  ? DateFormat.yMMMd().format(user!.createdAt)
+                                  : 'N/A',
+                              isLeft: true,
+                            ),
+                          ),
+                          Expanded(
+                            child: SettingsTile(
+                              padding: const .only(left: 1, right: 8),
+                              leading: const Icon(Icons.numbers),
+                              title: 'Total Fic Count',
+                              subtitle: ficCount.hasData ? ficCount.data.toString() : "...",
+                              isRight: true,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      SettingsTile(
+                        leading: const Icon(Icons.cloud_sync),
+                        title: autoSyncRunning ? 'Sync Manually' : 'Sync with Cloud',
+                        subtitle: lastSyncAt != null
+                            ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(lastSyncAt)}'
+                            : 'Never synced',
+                        trailing: isSyncing
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : null,
+                        disabled: !isConnected,
+                        onTap: () async {
+                          if (isSyncing) return;
+
+                          try {
+                            final result = await syncService.sync(user!.id);
+
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: result > 0
+                                      ? Text('Successfully synced $result items')
+                                      : const Text('Nothing to sync'),
+                                ),
+                              );
+                            }
+                          } catch (e, stackTrace) {
+                            if (context.mounted) {
+                              errorReporter.handle(
+                                e,
+                                stackTrace,
+                                context: context,
+                                message: 'Error syncing data',
+                              );
+                            }
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 2),
+                      SettingsTile(
+                        leading: const Icon(Icons.lock_outline),
+                        title: 'Change Password',
+                        disabled: !isConnected,
+                        onTap: () async {
+                          updatePassword();
+                        },
+                      ),
+                      const SizedBox(height: 2),
+                      SettingsTile(
+                        isBottom: true,
+                        leading: Icon(Icons.delete_forever, color: context.error),
+                        title: 'Delete Account',
+                        disabled: !isConnected,
+                        onTap: () async {
+                          deleteAccount();
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+
+              ElevatedButton(
+                onPressed: () async {
+                  context.go('/logout');
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: context.error,
+                  foregroundColor: context.onError,
+                  padding: const .symmetric(vertical: 15.0),
+                  shape: RoundedRectangleBorder(borderRadius: .circular(12.0)),
+                ),
+                child: Text(
+                  'Log Out',
+                  style: context.titleMedium?.copyWith(color: context.onError),
+                ),
+              ).paddingSymmetric(horizontal: 8, vertical: 12),
+            ],
+          ),
         ),
       ),
     );

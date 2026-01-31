@@ -314,37 +314,57 @@ class FicLibraryScreen extends HookWidget {
                                   ],
                                   children: [
                                     ActionChip(
-                                      padding: const .symmetric(horizontal: 8, vertical: 4),
-                                      materialTapTargetSize: .shrinkWrap,
-                                      avatar: const Icon(Icons.check_circle_outline, size: 14),
-                                      label: Text(
-                                        filters.value.readStatus.label,
-                                        style: const TextStyle(fontSize: 12),
-                                      ),
-                                      onPressed: openReadStatusFilter,
-                                    ),
+                                          padding: const .symmetric(horizontal: 8, vertical: 4),
+                                          materialTapTargetSize: .shrinkWrap,
+                                          avatar: const Icon(Icons.check_circle_outline, size: 14),
+                                          label: Text(
+                                            filters.value.readStatus.label,
+                                            style: const TextStyle(fontSize: 12),
+                                          ),
+                                          onPressed: openReadStatusFilter,
+                                        )
+                                        .animate(
+                                          target: filters.value.readStatus != ReadStatus.all
+                                              ? 1
+                                              : 0,
+                                        )
+                                        .tint(color: context.primary.withAlpha(50))
+                                        .shake(hz: 3, rotation: 0.01),
                                     ActionChip(
-                                      padding: const .symmetric(horizontal: 8, vertical: 4),
-                                      materialTapTargetSize: .shrinkWrap,
-                                      avatar: const Icon(Icons.calendar_today_outlined, size: 14),
-                                      label: Text(
-                                        dateFilterLabel,
-                                        style: const TextStyle(fontSize: 12),
-                                      ),
-                                      onPressed: openDateFilter,
-                                    ),
+                                          padding: const .symmetric(horizontal: 8, vertical: 4),
+                                          materialTapTargetSize: .shrinkWrap,
+                                          avatar: const Icon(
+                                            Icons.calendar_today_outlined,
+                                            size: 14,
+                                          ),
+                                          label: Text(
+                                            dateFilterLabel,
+                                            style: const TextStyle(fontSize: 12),
+                                          ),
+                                          onPressed: openDateFilter,
+                                        )
+                                        .animate(
+                                          target: filters.value.datePreset != DateFilterPreset.all
+                                              ? 1
+                                              : 0,
+                                        )
+                                        .tint(color: context.primary.withAlpha(50))
+                                        .shake(hz: 3, rotation: 0.01),
                                     ActionChip(
-                                      padding: const .symmetric(horizontal: 8, vertical: 4),
-                                      materialTapTargetSize: .shrinkWrap,
-                                      avatar: const Icon(Icons.star_outline, size: 14),
-                                      label: Text(
-                                        filters.value.ratingMin > 0
-                                            ? 'Rating: ${filters.value.ratingMin / 2}+'
-                                            : 'Rating',
-                                        style: const TextStyle(fontSize: 12),
-                                      ),
-                                      onPressed: openRatingFilter,
-                                    ),
+                                          padding: const .symmetric(horizontal: 8, vertical: 4),
+                                          materialTapTargetSize: .shrinkWrap,
+                                          avatar: const Icon(Icons.star_outline, size: 14),
+                                          label: Text(
+                                            filters.value.ratingMin > 0
+                                                ? 'Rating: ${filters.value.ratingMin / 2}+'
+                                                : 'Rating',
+                                            style: const TextStyle(fontSize: 12),
+                                          ),
+                                          onPressed: openRatingFilter,
+                                        )
+                                        .animate(target: filters.value.ratingMin > 0 ? 1 : 0)
+                                        .tint(color: context.primary.withAlpha(50))
+                                        .shake(hz: 3, rotation: 0.01),
                                   ],
                                 ),
                               ),
@@ -368,7 +388,7 @@ class FicLibraryScreen extends HookWidget {
                               padding: .zero,
                               labelPadding: .zero,
                               onPressed: resetAllFilters,
-                            ),
+                            ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack).fadeIn(),
                           ],
                         ],
                       ),

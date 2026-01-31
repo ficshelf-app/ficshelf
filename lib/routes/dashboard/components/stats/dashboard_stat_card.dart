@@ -2,6 +2,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/error_stat.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/loading_stat.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
 
 class DashboardStatCard extends StatelessWidget {
@@ -55,6 +56,11 @@ class DashboardStatCard extends StatelessWidget {
         } else {
           subtitleWidget = Text('No change from the $periodDescription', style: context.bodySmall);
         }
+
+        subtitleWidget = subtitleWidget
+            .animate(key: ValueKey('subtitle_$title'))
+            .fadeIn(duration: 400.ms)
+            .slideY(begin: 0.2, end: 0, curve: Curves.easeOutQuad);
       }
 
       final content = Column(
@@ -69,9 +75,20 @@ class DashboardStatCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            NumberFormat.decimalPattern().format(currentValue),
-            style: context.headlineSmall?.copyWith(fontWeight: .bold),
+          Animate(
+            key: ValueKey('value_${currentValue}_$title'),
+            effects: [
+              CustomEffect(
+                duration: 600.ms,
+                begin: (previousValue ?? 0).toDouble(),
+                end: currentValue.toDouble(),
+                curve: Curves.easeOutExpo,
+                builder: (context, value, child) => Text(
+                  NumberFormat.decimalPattern().format(value.toInt()),
+                  style: context.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
           ),
           if (subtitleWidget != null) ...[const SizedBox(height: 4), subtitleWidget],
         ],
