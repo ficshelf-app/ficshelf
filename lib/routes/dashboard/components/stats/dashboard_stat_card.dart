@@ -84,7 +84,7 @@ class DashboardStatCard extends StatelessWidget {
             target: isUnlocked ? 1 : 0,
             effects: [
               CustomEffect(
-                duration: 600.ms,
+                duration: 1500.ms,
                 begin: (previousValue ?? 0).toDouble(),
                 end: currentValue.toDouble(),
                 curve: Curves.easeOutExpo,
