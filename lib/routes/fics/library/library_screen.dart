@@ -17,6 +17,7 @@ import 'package:ficshelf/routes/fics/library/components/status_filter_sheet.dart
 import 'package:ficshelf/routes/fics/library/models/library_filters.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/utils/is_desktop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
@@ -217,6 +218,7 @@ class FicLibraryScreen extends HookWidget {
     );
 
     final searchController = useTextEditingController(text: filters.value.searchQuery);
+    final searchFocusNode = useFocusNode();
 
     final resetAllFilters = useCallback(() {
       filters.value = const LibraryFilters();
@@ -241,296 +243,319 @@ class FicLibraryScreen extends HookWidget {
       return () => scrollController.removeListener(listener);
     }, [scrollController]);
 
-    return Scaffold(
-      body: RefreshIndicator(
-        onRefresh: () async {
-          pagingController.refresh();
-        },
-        child: CustomScrollView(
-          controller: scrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverAppBar(
-              automaticallyImplyLeading: false,
-              pinned: true,
-              floating: true,
-              title: const Text("Library"),
-              expandedHeight: kToolbarHeight * 2.8 - 4,
-              bottom: PreferredSize(
-                preferredSize: const .fromHeight(kToolbarHeight * 2 - 4),
-                child: Container(
-                  padding: const .only(left: 8, right: 8, bottom: 8),
-                  child: Column(
-                    mainAxisSize: .min,
-                    crossAxisAlignment: .stretch,
-                    spacing: 8,
-                    children: [
-                      TextField(
-                        controller: searchController,
-                        style: context.bodyMedium,
-                        decoration: InputDecoration(
-                          hintText: 'Search your library...',
-                          hintStyle: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
-                          prefixIcon: const Icon(Icons.search, size: 20),
-                          suffixIcon: filters.value.searchQuery.isNotEmpty
-                              ? IconButton(
-                                  icon: const Icon(Icons.clear, size: 20),
-                                  onPressed: () {
-                                    searchController.clear();
-                                    filters.value = filters.value.copyWith(searchQuery: '');
-                                    FocusScope.of(context).unfocus();
-                                  },
-                                )
-                              : null,
-                          isDense: true,
-                          contentPadding: const .symmetric(horizontal: 16, vertical: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: .circular(12),
-                            borderSide: .none,
+    return PopScope(
+      onPopInvokedWithResult: (didPop, result) {
+        if (searchFocusNode.hasFocus) {
+          searchFocusNode.unfocus();
+        }
+      },
+      child: Scaffold(
+        body: RefreshIndicator(
+          onRefresh: () async {
+            pagingController.refresh();
+          },
+          child: CustomScrollView(
+            controller: scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverAppBar(
+                automaticallyImplyLeading: false,
+                pinned: true,
+                floating: true,
+                title: const Text("Library"),
+                expandedHeight: kToolbarHeight * 2.8 - 4,
+                bottom: PreferredSize(
+                  preferredSize: const .fromHeight(kToolbarHeight * 2 - 4),
+                  child: Container(
+                    padding: const .only(left: 8, right: 8, bottom: 8),
+                    child: Column(
+                      mainAxisSize: .min,
+                      crossAxisAlignment: .stretch,
+                      spacing: 8,
+                      children: [
+                        TextField(
+                          controller: searchController,
+                          focusNode: searchFocusNode,
+                          style: context.bodyMedium,
+                          decoration: InputDecoration(
+                            hintText: 'Search your library...',
+                            hintStyle: context.bodyMedium?.copyWith(
+                              color: context.onSurfaceVariant,
+                            ),
+                            prefixIcon: const Icon(Icons.search, size: 20),
+                            suffixIcon: filters.value.searchQuery.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(Icons.clear, size: 20),
+                                    onPressed: () {
+                                      searchController.clear();
+                                      filters.value = filters.value.copyWith(searchQuery: '');
+                                      searchFocusNode.unfocus();
+                                    },
+                                  )
+                                : null,
+                            isDense: true,
+                            contentPadding: const .symmetric(horizontal: 16, vertical: 12),
+                            border: OutlineInputBorder(
+                              borderRadius: .circular(12),
+                              borderSide: .none,
+                            ),
+                            filled: true,
+                            fillColor: context.surfaceContainerLow,
                           ),
-                          filled: true,
-                          fillColor: context.surfaceContainerLow,
+                          onTapOutside: (_) => searchFocusNode.unfocus(),
+                          onChanged: (value) {
+                            debouncer.debounce(
+                              duration: const Duration(milliseconds: 500),
+                              onDebounce: () =>
+                                  filters.value = filters.value.copyWith(searchQuery: value),
+                            );
+                          },
                         ),
-                        onChanged: (value) {
-                          debouncer.debounce(
-                            duration: const Duration(milliseconds: 500),
-                            onDebounce: () =>
-                                filters.value = filters.value.copyWith(searchQuery: value),
-                          );
-                        },
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: FadingHorizontalScrollView(
-                              child: Row(
-                                spacing: 6,
-                                children: AnimateList(
-                                  interval: 50.ms,
-                                  effects: [
-                                    const FadeEffect(),
-                                    const SlideEffect(begin: Offset(0.2, 0), curve: Curves.easeOut),
-                                  ],
-                                  children: [
-                                    Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius: .circular(8),
-                                            boxShadow: filters.value.readStatus != .all
-                                                ? [
-                                                    BoxShadow(
-                                                      color: context.primary.withValues(alpha: 0.2),
-                                                      blurRadius: 8,
-                                                      offset: const Offset(0, 2),
-                                                    ),
-                                                  ]
-                                                : null,
-                                          ),
-                                          child: ActionChip(
-                                            padding: const .symmetric(horizontal: 8, vertical: 4),
-                                            materialTapTargetSize: .shrinkWrap,
-                                            avatar: const Icon(
-                                              Icons.check_circle_outline,
-                                              size: 14,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: FadingHorizontalScrollView(
+                                child: Row(
+                                  spacing: 6,
+                                  children: AnimateList(
+                                    interval: 50.ms,
+                                    effects: [
+                                      const FadeEffect(),
+                                      const SlideEffect(
+                                        begin: Offset(0.2, 0),
+                                        curve: Curves.easeOut,
+                                      ),
+                                    ],
+                                    children: [
+                                      Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius: .circular(8),
+                                              boxShadow: filters.value.readStatus != .all
+                                                  ? [
+                                                      BoxShadow(
+                                                        color: context.primary.withValues(
+                                                          alpha: 0.2,
+                                                        ),
+                                                        blurRadius: 8,
+                                                        offset: const Offset(0, 2),
+                                                      ),
+                                                    ]
+                                                  : null,
                                             ),
-                                            label: Text(
-                                              filters.value.readStatus.label,
-                                              style: const TextStyle(fontSize: 12),
+                                            child: ActionChip(
+                                              padding: const .symmetric(horizontal: 8, vertical: 4),
+                                              materialTapTargetSize: .shrinkWrap,
+                                              avatar: const Icon(
+                                                Icons.check_circle_outline,
+                                                size: 14,
+                                              ),
+                                              label: Text(
+                                                filters.value.readStatus.label,
+                                                style: const TextStyle(fontSize: 12),
+                                              ),
+                                              onPressed: openReadStatusFilter,
                                             ),
-                                            onPressed: openReadStatusFilter,
-                                          ),
-                                        )
-                                        .animate(target: filters.value.readStatus != .all ? 1 : 0)
-                                        .tint(color: context.primary.withAlpha(50))
-                                        .shake(hz: 3, rotation: 0.01),
-                                    Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius: .circular(8),
-                                            boxShadow: filters.value.datePreset != .all
-                                                ? [
-                                                    BoxShadow(
-                                                      color: context.primary.withValues(alpha: 0.2),
-                                                      blurRadius: 8,
-                                                      offset: const Offset(0, 2),
-                                                    ),
-                                                  ]
-                                                : null,
-                                          ),
-                                          child: ActionChip(
-                                            padding: const .symmetric(horizontal: 8, vertical: 4),
-                                            materialTapTargetSize: .shrinkWrap,
-                                            avatar: const Icon(
-                                              Icons.calendar_today_outlined,
-                                              size: 14,
+                                          )
+                                          .animate(target: filters.value.readStatus != .all ? 1 : 0)
+                                          .tint(color: context.primary.withAlpha(50))
+                                          .shake(hz: 3, rotation: 0.01),
+                                      Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius: .circular(8),
+                                              boxShadow: filters.value.datePreset != .all
+                                                  ? [
+                                                      BoxShadow(
+                                                        color: context.primary.withValues(
+                                                          alpha: 0.2,
+                                                        ),
+                                                        blurRadius: 8,
+                                                        offset: const Offset(0, 2),
+                                                      ),
+                                                    ]
+                                                  : null,
                                             ),
-                                            label: Text(
-                                              dateFilterLabel,
-                                              style: const TextStyle(fontSize: 12),
+                                            child: ActionChip(
+                                              padding: const .symmetric(horizontal: 8, vertical: 4),
+                                              materialTapTargetSize: .shrinkWrap,
+                                              avatar: const Icon(
+                                                Icons.calendar_today_outlined,
+                                                size: 14,
+                                              ),
+                                              label: Text(
+                                                dateFilterLabel,
+                                                style: const TextStyle(fontSize: 12),
+                                              ),
+                                              onPressed: openDateFilter,
                                             ),
-                                            onPressed: openDateFilter,
-                                          ),
-                                        )
-                                        .animate(target: filters.value.datePreset != .all ? 1 : 0)
-                                        .tint(color: context.primary.withAlpha(50))
-                                        .shake(hz: 3, rotation: 0.01),
-                                    Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius: .circular(8),
-                                            boxShadow: filters.value.ratingMin > 0
-                                                ? [
-                                                    BoxShadow(
-                                                      color: context.primary.withValues(alpha: 0.2),
-                                                      blurRadius: 8,
-                                                      offset: const Offset(0, 2),
-                                                    ),
-                                                  ]
-                                                : null,
-                                          ),
-                                          child: ActionChip(
-                                            padding: const .symmetric(horizontal: 8, vertical: 4),
-                                            materialTapTargetSize: .shrinkWrap,
-                                            avatar: const Icon(Icons.star_outline, size: 14),
-                                            label: Text(
-                                              filters.value.ratingMin > 0
-                                                  ? 'Rating: ${filters.value.ratingMin / 2}+'
-                                                  : 'Rating',
-                                              style: const TextStyle(fontSize: 12),
+                                          )
+                                          .animate(target: filters.value.datePreset != .all ? 1 : 0)
+                                          .tint(color: context.primary.withAlpha(50))
+                                          .shake(hz: 3, rotation: 0.01),
+                                      Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius: .circular(8),
+                                              boxShadow: filters.value.ratingMin > 0
+                                                  ? [
+                                                      BoxShadow(
+                                                        color: context.primary.withValues(
+                                                          alpha: 0.2,
+                                                        ),
+                                                        blurRadius: 8,
+                                                        offset: const Offset(0, 2),
+                                                      ),
+                                                    ]
+                                                  : null,
                                             ),
-                                            onPressed: openRatingFilter,
-                                          ),
-                                        )
-                                        .animate(target: filters.value.ratingMin > 0 ? 1 : 0)
-                                        .tint(color: context.primary.withAlpha(50))
-                                        .shake(hz: 3, rotation: 0.01),
-                                  ],
+                                            child: ActionChip(
+                                              padding: const .symmetric(horizontal: 8, vertical: 4),
+                                              materialTapTargetSize: .shrinkWrap,
+                                              avatar: const Icon(Icons.star_outline, size: 14),
+                                              label: Text(
+                                                filters.value.ratingMin > 0
+                                                    ? 'Rating: ${filters.value.ratingMin / 2}+'
+                                                    : 'Rating',
+                                                style: const TextStyle(fontSize: 12),
+                                              ),
+                                              onPressed: openRatingFilter,
+                                            ),
+                                          )
+                                          .animate(target: filters.value.ratingMin > 0 ? 1 : 0)
+                                          .tint(color: context.primary.withAlpha(50))
+                                          .shake(hz: 3, rotation: 0.01),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          ActionChip(
-                            materialTapTargetSize: .shrinkWrap,
-                            avatar: const Icon(Icons.sort, size: 14),
-                            label: const SizedBox.shrink(),
-                            padding: .zero,
-                            labelPadding: .zero,
-                            onPressed: openSortOptions,
-                          ),
-                          if (!filters.value.isDefault) ...[
-                            const SizedBox(width: 4),
+                            const SizedBox(width: 8),
                             ActionChip(
                               materialTapTargetSize: .shrinkWrap,
-                              avatar: const Icon(Icons.filter_alt_off_outlined, size: 14),
+                              avatar: const Icon(Icons.sort, size: 14),
                               label: const SizedBox.shrink(),
                               padding: .zero,
                               labelPadding: .zero,
-                              onPressed: resetAllFilters,
-                            ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack).fadeIn(),
+                              onPressed: openSortOptions,
+                            ),
+                            if (!filters.value.isDefault) ...[
+                              const SizedBox(width: 4),
+                              ActionChip(
+                                    materialTapTargetSize: .shrinkWrap,
+                                    avatar: const Icon(Icons.filter_alt_off_outlined, size: 14),
+                                    label: const SizedBox.shrink(),
+                                    padding: .zero,
+                                    labelPadding: .zero,
+                                    onPressed: resetAllFilters,
+                                  )
+                                  .animate()
+                                  .scale(duration: 400.ms, curve: Curves.easeOutBack)
+                                  .fadeIn(),
+                            ],
                           ],
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            PagingListener(
-              controller: pagingController,
-              builder: (context, state, fetchNextPage) => PagedSliverList<int, Fic>(
-                state: state,
-                fetchNextPage: fetchNextPage,
-                builderDelegate: PagedChildBuilderDelegate<Fic>(
-                  itemBuilder: (context, item, index) {
-                    final child = FicListItem(
-                      fic: item,
-                      first: index == 0,
-                      last: index == pagingController.items!.length - 1,
-                    );
+              PagingListener(
+                controller: pagingController,
+                builder: (context, state, fetchNextPage) => PagedSliverList<int, Fic>(
+                  state: state,
+                  fetchNextPage: fetchNextPage,
+                  builderDelegate: PagedChildBuilderDelegate<Fic>(
+                    itemBuilder: (context, item, index) {
+                      final child = FicListItem(
+                        fic: item,
+                        first: index == 0,
+                        last: index == pagingController.items!.length - 1,
+                      );
 
-                    // Only animate if enabled (initial load) and within the first few items
-                    if (!shouldAnimateItems.value) return child;
+                      // Only animate if enabled (initial load) and within the first few items
+                      if (!shouldAnimateItems.value) return child;
 
-                    return child
-                        .animate(key: ValueKey(item.id))
-                        .fadeIn(duration: 400.ms, delay: (index % 10 * 50).ms)
-                        .slideY(
-                          begin: 0.1,
-                          duration: 400.ms,
-                          delay: (index % 10 * 50).ms,
-                          curve: Curves.easeOut,
-                        );
-                  },
-                  firstPageErrorIndicatorBuilder: (context) => FicListErrorIndicator(
-                    error: pagingController.error.toString(),
-                    onRetry: resetAllFilters,
+                      return child
+                          .animate(key: ValueKey(item.id))
+                          .fadeIn(duration: 400.ms, delay: (index % 10 * 50).ms)
+                          .slideY(
+                            begin: 0.1,
+                            duration: 400.ms,
+                            delay: (index % 10 * 50).ms,
+                            curve: Curves.easeOut,
+                          );
+                    },
+                    firstPageErrorIndicatorBuilder: (context) => FicListErrorIndicator(
+                      error: pagingController.error.toString(),
+                      onRetry: resetAllFilters,
+                    ),
+                    noItemsFoundIndicatorBuilder: (context) {
+                      if (!filters.value.isDefault) {
+                        return FicListNoResultsIndicator(onClearFilters: resetAllFilters);
+                      }
+                      return const FicListEmptyLibraryIndicator();
+                    },
+                    firstPageProgressIndicatorBuilder: (context) => nil,
+                    newPageProgressIndicatorBuilder: (context) =>
+                        const FicListItemShimmer(last: true),
                   ),
-                  noItemsFoundIndicatorBuilder: (context) {
-                    if (!filters.value.isDefault) {
-                      return FicListNoResultsIndicator(onClearFilters: resetAllFilters);
-                    }
-                    return const FicListEmptyLibraryIndicator();
-                  },
-                  firstPageProgressIndicatorBuilder: (context) => nil,
-                  newPageProgressIndicatorBuilder: (context) =>
-                      const FicListItemShimmer(last: true),
                 ),
               ),
-            ),
-            const SliverPadding(padding: .only(bottom: 120)),
-          ],
+              const SliverPadding(padding: .only(bottom: 120)),
+            ],
+          ),
         ),
-      ),
-      floatingActionButton: AnimatedSlide(
-        duration: const Duration(milliseconds: 300),
-        offset: showScrollToTop.value ? Offset.zero : const Offset(0, 0.5),
-        child: AnimatedOpacity(
+        floatingActionButton: AnimatedSlide(
           duration: const Duration(milliseconds: 300),
-          opacity: showScrollToTop.value ? 1 : 0,
-          child: GestureDetector(
-            onTap: () {
-              scrollController.animateTo(
-                0,
-                duration: const Duration(milliseconds: 500),
-                curve: Curves.easeInOut,
-              );
-            },
-            child: Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: context.surface,
-                borderRadius: .circular(24),
-                border: Border.all(color: context.outlineVariant.withValues(alpha: 0.5)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 16,
-                    offset: const Offset(0, 8),
+          offset: showScrollToTop.value ? Offset.zero : const Offset(0, 0.5),
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 300),
+            opacity: showScrollToTop.value ? 1 : 0,
+            child: GestureDetector(
+              onTap: () {
+                scrollController.animateTo(
+                  0,
+                  duration: const Duration(milliseconds: 500),
+                  curve: Curves.easeInOut,
+                );
+              },
+              child: Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: context.surface,
+                  borderRadius: .circular(24),
+                  border: Border.all(color: context.outlineVariant.withValues(alpha: 0.5)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.1),
+                      blurRadius: 16,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: context.primary,
+                      borderRadius: .circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: context.primary.withValues(alpha: 0.4),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Icon(Icons.keyboard_arrow_up_rounded, color: context.onPrimary),
                   ),
-                ],
-              ),
-              child: Center(
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: context.primary,
-                    borderRadius: .circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: context.primary.withValues(alpha: 0.4),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Icon(Icons.keyboard_arrow_up_rounded, color: context.onPrimary),
                 ),
               ),
-            ),
-          ).paddingOnly(bottom: 76, right: 16),
+            ).paddingOnly(bottom: kIsDesktop ? 76 : 102, right: 16),
+          ),
         ),
+        floatingActionButtonLocation: .endFloat,
       ),
-      floatingActionButtonLocation: .endFloat,
     );
   }
 }

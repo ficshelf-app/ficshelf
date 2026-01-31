@@ -35,6 +35,7 @@ class FicListItem extends StatelessWidget {
       clipBehavior: .antiAlias,
       child: InkWell(
         onTap: () {
+          FocusScope.of(context).unfocus();
           GoRouterHelper(context).push('/fics/details/${fic.id}', extra: fic);
         },
         child:
@@ -104,10 +105,15 @@ class FicListItem extends StatelessWidget {
                                       _ => context.onSurface.withAlpha(13),
                                     },
                                     borderRadius: .circular(4),
-                                    boxShadow: fic.readStatus == .reading
+                                    boxShadow:
+                                        fic.readStatus != .unread && fic.readStatus != .abandoned
                                         ? [
                                             BoxShadow(
-                                              color: context.primary.withValues(alpha: 0.3),
+                                              color:
+                                                  (fic.readStatus == .reading
+                                                          ? context.primary
+                                                          : context.inversePrimary)
+                                                      .withValues(alpha: 0.3),
                                               blurRadius: 8,
                                               offset: const Offset(0, 2),
                                             ),

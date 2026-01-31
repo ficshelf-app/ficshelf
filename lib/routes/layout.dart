@@ -12,6 +12,7 @@ class Layout extends StatelessWidget {
   Widget build(BuildContext context) {
     void onItemTapped(int index) {
       if (index != navigationShell.currentIndex) {
+        FocusScope.of(context).unfocus();
         navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex);
       }
     }
