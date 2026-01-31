@@ -1,5 +1,5 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/fields/star_rating_form_field.dart';
+import 'package:ficshelf/components/modern_filter_sheet.dart';
 import 'package:flutter/material.dart';
 
 class RatingFilterSheet extends StatelessWidget {
@@ -9,38 +9,26 @@ class RatingFilterSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: .min,
-      children: [
-        Container(
-          width: 48,
-          height: 4,
-          decoration: BoxDecoration(
-            borderRadius: .circular(2),
-            color: context.colorScheme.outline.withAlpha(128),
-          ),
-        ).toCenter().paddingSymmetric(vertical: 12),
-        Text(
-          "Minimum Rating",
-          style: context.titleMedium?.copyWith(fontWeight: .bold),
-        ).paddingOnly(bottom: 16),
-        StarRatingFormField(
-          value: initialRating,
-          size: 40,
-          onChanged: (v) {
-            Navigator.pop(context, v);
-          },
-        ),
-        const SizedBox(height: 16),
+    return ModernFilterSheet(
+      title: 'Minimum Rating',
+      actions: [
         if (initialRating > 0)
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context, 0);
-            },
-            child: const Text("Clear Filter"),
-          ),
-        const SizedBox(height: 32),
+          TextButton(onPressed: () => Navigator.pop(context, 0), child: const Text('Clear')),
       ],
+      child: Column(
+        mainAxisSize: .min,
+        children: [
+          const SizedBox(height: 16),
+          StarRatingFormField(
+            value: initialRating,
+            size: 44,
+            onChanged: (v) {
+              Navigator.pop(context, v);
+            },
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
     );
   }
 }
