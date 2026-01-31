@@ -33,7 +33,7 @@ class AppUser {
       id: 'offline-user',
       email: 'offline@ficshelf.local',
       name: 'Offline User',
-      createdAt: .now(),
+      createdAt: .now().toUtc(),
       type: .offline,
     );
   }

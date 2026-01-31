@@ -85,9 +85,9 @@ class DashboardStatCard extends StatelessWidget {
             effects: [
               CustomEffect(
                 duration: 1500.ms,
-                begin: (previousValue ?? 0).toDouble(),
+                begin: 0,
                 end: currentValue.toDouble(),
-                curve: Curves.easeOutExpo,
+                curve: Curves.easeOut,
                 builder: (context, value, child) => Text(
                   NumberFormat.decimalPattern().format(value.toInt()),
                   style: context.headlineSmall?.copyWith(fontWeight: .bold),

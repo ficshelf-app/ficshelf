@@ -67,7 +67,7 @@ class FicEditScreen extends HookWidget {
 
     final createdDate = useState<DateTime?>(null);
     final updatedDate = useState<DateTime?>(null);
-    final finishedDate = useState<DateTime?>(DateTime.now());
+    final finishedDate = useState<DateTime?>(DateTime.now().toUtc());
     final status = useState(FicStatus.complete);
     final selectedReadState = useState(ReadStatus.unread);
     final rating = useState<int>(0);
@@ -429,11 +429,12 @@ class FicEditScreen extends HookWidget {
                                       onTap: () async {
                                         DateTime? pickedDate = await showDatePicker(
                                           context: context,
-                                          initialDate: createdDate.value ?? .now(),
+                                          initialDate: createdDate.value ?? DateTime.now().toUtc(),
                                           firstDate: DateTime(1970),
-                                          lastDate: .now(),
+                                          lastDate: DateTime.now().toUtc(),
                                         );
                                         if (pickedDate != null) {
+                                          pickedDate = pickedDate.toUtc();
                                           createdDate.value = pickedDate;
                                           createdController.text = pickedDate
                                               .toIso8601String()
@@ -449,11 +450,12 @@ class FicEditScreen extends HookWidget {
                                       onTap: () async {
                                         DateTime? pickedDate = await showDatePicker(
                                           context: context,
-                                          initialDate: updatedDate.value ?? .now(),
+                                          initialDate: updatedDate.value ?? DateTime.now().toUtc(),
                                           firstDate: DateTime(1970),
-                                          lastDate: .now(),
+                                          lastDate: DateTime.now().toUtc(),
                                         );
                                         if (pickedDate != null) {
+                                          pickedDate = pickedDate.toUtc();
                                           updatedDate.value = pickedDate;
                                           updatedController.text = pickedDate
                                               .toIso8601String()

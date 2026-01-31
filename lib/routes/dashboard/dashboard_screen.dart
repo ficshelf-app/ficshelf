@@ -49,6 +49,7 @@ class DashboardScreen extends HookWidget {
           filters.value.startDate!.month,
           0,
         );
+
         return {
           'startDate': firstDayOfMonth,
           'endDate': lastDayOfMonth,

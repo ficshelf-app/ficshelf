@@ -8,6 +8,7 @@ import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/models/sort_field.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
 import 'package:ficshelf/utils/convert_extension.dart';
+import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 
@@ -62,11 +63,11 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     }
 
     if (criteria.addedAtFrom != null) {
-      dbQuery.where((fics) => fics.addedAt.isBiggerOrEqualValue(criteria.addedAtFrom!));
+      dbQuery.where((fics) => fics.addedAt.isBiggerOrEqualValue(criteria.addedAtFrom!.toUtc()));
     }
 
     if (criteria.addedAtTo != null) {
-      dbQuery.where((fics) => fics.addedAt.isSmallerOrEqualValue(criteria.addedAtTo!));
+      dbQuery.where((fics) => fics.addedAt.isSmallerOrEqualValue(criteria.addedAtTo!.toUtc()));
     }
 
     return dbQuery;
@@ -114,11 +115,11 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       ..where(fics.readStatus.equals(ReadStatus.finished.value));
 
     if (startDate != null) {
-      query.where(fics.finishedAt.isBiggerOrEqualValue(startDate));
+      query.where(fics.finishedAt.isBiggerOrEqualValue(startDate.toUtc()));
     }
 
     if (endDate != null) {
-      query.where(fics.finishedAt.isSmallerOrEqualValue(endDate));
+      query.where(fics.finishedAt.isSmallerOrEqualValue(endDate.toUtc()));
     }
 
     return query.map((row) => row.read(distinctAuthorCount) ?? 0);
@@ -133,11 +134,11 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       ..where(fics.readStatus.equals(ReadStatus.finished.value));
 
     if (startDate != null) {
-      query.where(fics.finishedAt.isBiggerOrEqualValue(startDate));
+      query.where(fics.finishedAt.isBiggerOrEqualValue(startDate.toUtc()));
     }
 
     if (endDate != null) {
-      query.where(fics.finishedAt.isSmallerOrEqualValue(endDate));
+      query.where(fics.finishedAt.isSmallerOrEqualValue(endDate.toUtc()));
     }
 
     return query.map((row) => row.read(readCount) ?? 0);
@@ -152,11 +153,11 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       ..where(fics.readStatus.equals(ReadStatus.finished.value));
 
     if (startDate != null) {
-      query.where(fics.finishedAt.isBiggerOrEqualValue(startDate));
+      query.where(fics.finishedAt.isBiggerOrEqualValue(startDate.toUtc()));
     }
 
     if (endDate != null) {
-      query.where(fics.finishedAt.isSmallerOrEqualValue(endDate));
+      query.where(fics.finishedAt.isSmallerOrEqualValue(endDate.toUtc()));
     }
 
     return query.map((row) => row.read(wordsRead) ?? 0);
@@ -178,13 +179,15 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
 
   Future<Fic?> updateFic(FicsCompanion fic) {
     return (update(fics)..where((fics) => fics.id.equals(fic.id.value)))
-        .writeReturning(fic.copyWith(modifiedAt: Value(DateTime.now())))
+        .writeReturning(fic.copyWith(modifiedAt: Value(DateTime.now().toUtc())))
         .then((updated) => updated.firstOrNull);
   }
 
   Future<Fic?> updateRating(String id, int? rating) async {
     return (update(fics)..where((fics) => fics.id.equals(id)))
-        .writeReturning(FicsCompanion(rating: Value(rating), modifiedAt: Value(DateTime.now())))
+        .writeReturning(
+          FicsCompanion(rating: Value(rating), modifiedAt: Value(DateTime.now().toUtc())),
+        )
         .then((updated) => updated.firstOrNull);
   }
 
@@ -194,13 +197,14 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     DateTime? finishedAt,
     int? readChapter,
   }) async {
+    debugPrint('Updating read status for $id to $status at ${finishedAt?.toUtc()}');
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
           FicsCompanion(
             readStatus: Value(status),
-            finishedAt: Value(finishedAt),
+            finishedAt: Value(finishedAt?.toUtc()),
             readChapter: Value(readChapter),
-            modifiedAt: Value(DateTime.now()),
+            modifiedAt: Value(DateTime.now().toUtc()),
           ),
         )
         .then((updated) => updated.firstOrNull);
@@ -209,7 +213,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   Future<Fic?> updateReadChapter(String id, int readChapter) async {
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
-          FicsCompanion(readChapter: Value(readChapter), modifiedAt: Value(DateTime.now())),
+          FicsCompanion(readChapter: Value(readChapter), modifiedAt: Value(DateTime.now().toUtc())),
         )
         .then((updated) => updated.firstOrNull);
   }
@@ -217,7 +221,10 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   Future<Fic?> updateFinishedAt(String id, DateTime? finishedAt) async {
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
-          FicsCompanion(finishedAt: Value(finishedAt), modifiedAt: Value(DateTime.now())),
+          FicsCompanion(
+            finishedAt: Value(finishedAt?.toUtc()),
+            modifiedAt: Value(DateTime.now().toUtc()),
+          ),
         )
         .then((updated) => updated.firstOrNull);
   }
@@ -225,7 +232,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   Future<Fic?> deleteFic(String id) async {
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
-          FicsCompanion(isDeleted: const Value(true), modifiedAt: Value(DateTime.now())),
+          FicsCompanion(isDeleted: const Value(true), modifiedAt: Value(DateTime.now().toUtc())),
         )
         .then((updated) => updated.firstOrNull);
   }
@@ -243,14 +250,14 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   Future<Fic?> restoreFic(String id) async {
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
-          FicsCompanion(isDeleted: const Value(false), modifiedAt: Value(DateTime.now())),
+          FicsCompanion(isDeleted: const Value(false), modifiedAt: Value(DateTime.now().toUtc())),
         )
         .then((updated) => updated.firstOrNull);
   }
 
   Future<List<Fic>> restoreAllDeleted() {
     return (update(fics)..where((fics) => fics.isDeleted.equals(true))).writeReturning(
-      FicsCompanion(isDeleted: const Value(false), modifiedAt: Value(DateTime.now())),
+      FicsCompanion(isDeleted: const Value(false), modifiedAt: Value(DateTime.now().toUtc())),
     );
   }
 
@@ -270,8 +277,8 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
                   (tags) => jsonEncode(tags.cast<String>()),
                 ) ??
                 '[]',
-            "added_at": map["added_at"] ?? DateTime.now().toIso8601String(),
-            "modified_at": DateTime.now().toIso8601String(),
+            "added_at": map["added_at"] ?? DateTime.now().toUtc().toIso8601String(),
+            "modified_at": DateTime.now().toUtc().toIso8601String(),
             "is_deleted": switch (map['is_deleted']) {
               0 => false,
               1 => true,

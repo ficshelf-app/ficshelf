@@ -38,7 +38,7 @@ class ReadProgressControl extends StatelessWidget {
               await db.updateReadStatus(
                 fic.id,
                 .fromValue(newStatus),
-                finishedAt: newStatus == 'finished' ? DateTime.now() : null,
+                finishedAt: newStatus == 'finished' ? DateTime.now().toUtc() : null,
                 readChapter: newStatus == 'finished' ? fic.chapters : fic.readChapter,
               );
             } catch (e, stackTrace) {

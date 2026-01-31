@@ -19,8 +19,20 @@ class ReadChapterFormField extends HookWidget {
   Widget build(BuildContext context) {
     final controller = useTextEditingController();
     final focusNode = useFocusNode();
+    useListenable(focusNode);
+
     final localValue = useState(value);
     final debouncer = useMemoized(() => Debouncer(), []);
+
+    useEffect(() {
+      if (focusNode.hasFocus) {
+        controller.text = localValue.value.toString();
+        controller.selection = TextSelection(baseOffset: 0, extentOffset: controller.text.length);
+      } else {
+        controller.text = "Chapter ${localValue.value}";
+      }
+      return null;
+    }, [localValue.value, focusNode.hasFocus]);
 
     useEffect(() {
       if (value != localValue.value) {
@@ -29,105 +41,78 @@ class ReadChapterFormField extends HookWidget {
       return null;
     }, [value]);
 
-    useEffect(() {
-      return () => debouncer.cancel();
-    }, []);
-
     void updateChapter(int newValue) {
-      if (newValue < 1 || newValue > maxValue) return;
+      final clampedValue = newValue.clamp(1, maxValue);
+      if (clampedValue == localValue.value) return;
 
-      localValue.value = newValue;
+      localValue.value = clampedValue;
 
       debouncer.debounce(
         duration: const Duration(milliseconds: 300),
         onDebounce: () {
-          onChanged(newValue);
+          if (context.mounted) onChanged(clampedValue);
         },
       );
     }
 
-    useEffect(() {
-      void updateText() {
-        if (focusNode.hasFocus) {
-          if (controller.text != localValue.value.toString()) {
-            controller.text = localValue.value.toString();
-          }
-        } else {
-          controller.text = "Chapter ${localValue.value}";
-        }
+    void submitValue(String? text) {
+      if (text == null) return;
+
+      final newValue = int.tryParse(text);
+      if (newValue != null) {
+        updateChapter(newValue);
+      } else {
+        // Reset text on invalid input
+        controller.text = focusNode.hasFocus
+            ? localValue.value.toString()
+            : "Chapter ${localValue.value}";
       }
 
-      void onFocusChange() {
-        updateText();
+      if (focusNode.hasFocus) {
+        focusNode.unfocus();
       }
-
-      focusNode.addListener(onFocusChange);
-      updateText();
-
-      return () => focusNode.removeListener(onFocusChange);
-    }, [localValue.value, focusNode]);
+    }
 
     return Container(
       height: 32,
       decoration: BoxDecoration(color: context.surfaceContainerHigh, borderRadius: .circular(100)),
       child: Row(
-        mainAxisSize: .max,
-        mainAxisAlignment: .spaceBetween,
         children: [
-          Visibility(
-            visible: localValue.value > 1,
-            maintainSize: true,
-            maintainAnimation: true,
-            maintainState: true,
-            child: IconButton(
-              icon: const Icon(Icons.remove, size: 18),
-              padding: .zero,
-              visualDensity: .compact,
-              onPressed: () => updateChapter(localValue.value - 1),
-            ).paddingStart(8),
-          ),
+          IconButton(
+            icon: const Icon(Icons.remove, size: 18),
+            onPressed: localValue.value > 1 ? () => updateChapter(localValue.value - 1) : null,
+            padding: .zero,
+            visualDensity: .compact,
+          ).paddingStart(4),
           Expanded(
-            child: TextFormField(
-              controller: controller,
-              focusNode: focusNode,
-              textAlign: .center,
-              style: context.bodyMedium,
-              decoration: const InputDecoration(
-                isDense: true,
-                filled: false,
-                border: .none,
-                contentPadding: .zero,
-              ),
-              keyboardType: .number,
-              onFieldSubmitted: (inputValue) {
-                final val = int.tryParse(inputValue);
-                if (val != null) {
-                  localValue.value = val;
-                  debouncer.cancel();
-                  onChanged(val);
-                } else {
-                  if (focusNode.hasFocus) {
-                    controller.text = localValue.value.toString();
-                  } else {
-                    controller.text = "Chapter ${localValue.value}";
-                  }
-                }
-                focusNode.unfocus();
+            child: TapRegion(
+              onTapOutside: (_) {
+                if (focusNode.hasFocus) focusNode.unfocus();
               },
+              child: TextFormField(
+                controller: controller,
+                focusNode: focusNode,
+                textAlign: .center,
+                style: context.bodyMedium,
+                keyboardType: .number,
+                decoration: const InputDecoration(
+                  isDense: true,
+                  border: .none,
+                  contentPadding: .zero,
+                  filled: false,
+                ),
+                onFieldSubmitted: submitValue,
+              ),
             ),
           ),
-          Visibility(
-            visible: localValue.value < maxValue,
-            maintainSize: true,
-            maintainAnimation: true,
-            maintainState: true,
-            child: IconButton(
-              icon: const Icon(Icons.add, size: 18),
-              padding: .zero,
-              visualDensity: .compact,
-              onPressed: () => updateChapter(localValue.value + 1),
-            ).paddingEnd(8),
-          ),
+          IconButton(
+            icon: const Icon(Icons.add, size: 18),
+            onPressed: localValue.value < maxValue
+                ? () => updateChapter(localValue.value + 1)
+                : null,
+            padding: .zero,
+            visualDensity: .compact,
+          ).paddingEnd(4),
         ],
       ),
     );

@@ -24,11 +24,11 @@ class Fics extends Table {
   @JsonKey('updated_at')
   DateTimeColumn get updatedAt => dateTime().nullable()();
   @JsonKey('added_at')
-  DateTimeColumn get addedAt => dateTime().clientDefault(() => DateTime.now())();
+  DateTimeColumn get addedAt => dateTime().clientDefault(() => DateTime.now().toUtc())();
   @JsonKey('finished_at')
   DateTimeColumn get finishedAt => dateTime().nullable()();
   @JsonKey('modified_at')
-  DateTimeColumn get modifiedAt => dateTime().clientDefault(() => DateTime.now())();
+  DateTimeColumn get modifiedAt => dateTime().clientDefault(() => DateTime.now().toUtc())();
   @JsonKey('is_deleted')
   BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
 

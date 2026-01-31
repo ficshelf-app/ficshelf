@@ -2,6 +2,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/components/modern_filter_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
 
@@ -71,28 +72,28 @@ class DateFilterSheet extends HookWidget {
         case .month:
           result = {
             'startDate': DateTime(today.year, today.month, 1),
-            'endDate': today,
+            'endDate': DateTime(today.year, today.month + 1, 1).subtract(1.ms),
             'preset': DateFilterPreset.month,
           };
           break;
         case .year:
           result = {
             'startDate': DateTime(today.year, 1, 1),
-            'endDate': today,
+            'endDate': DateTime(today.year + 1, 1, 1).subtract(1.ms),
             'preset': DateFilterPreset.year,
           };
           break;
         case .lastMonth:
           result = {
             'startDate': DateTime(today.year, today.month - 1, 1),
-            'endDate': DateTime(today.year, today.month, 1).subtract(const Duration(days: 1)),
+            'endDate': DateTime(today.year, today.month, 1).subtract(1.ms),
             'preset': DateFilterPreset.lastMonth,
           };
           break;
         case .lastYear:
           result = {
             'startDate': DateTime(today.year - 1, 1, 1),
-            'endDate': DateTime(today.year, 1, 1).subtract(const Duration(days: 1)),
+            'endDate': DateTime(today.year, 1, 1).subtract(1.ms),
             'preset': DateFilterPreset.lastYear,
           };
           break;

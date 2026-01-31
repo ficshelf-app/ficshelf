@@ -63,8 +63,7 @@ class SyncService {
 
     try {
       final lastSyncTime = await _getLastSyncAt();
-      final DateTime now = .now();
-
+      final DateTime now = DateTime.now().toUtc();
 
       final allLocalFics = await _ficsDao.select(_ficsDao.fics).get();
 
