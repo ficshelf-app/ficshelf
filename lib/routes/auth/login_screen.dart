@@ -8,6 +8,7 @@ import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:ficshelf/utils/settings.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 
@@ -108,39 +109,48 @@ class LoginScreen extends HookWidget {
                 const SizedBox(height: 48),
 
                 TextFormField(
-                  key: const ValueKey(_emailFieldKey),
-                  controller: emailController,
-                  autofillHints: const [AutofillHints.email],
-                  keyboardType: .emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: Icon(Icons.email_outlined),
-                  ),
-                  validator: (value) {
-                    if (value == null || !value.contains('@')) {
-                      return 'Please enter a valid email';
-                    }
-                    return null;
-                  },
-                ),
+                      key: const ValueKey(_emailFieldKey),
+                      controller: emailController,
+                      autofillHints: const [AutofillHints.email],
+                      keyboardType: .emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'Email',
+                        prefixIcon: Icon(Icons.email_outlined),
+                      ),
+                      validator: (value) {
+                        if (value == null || !value.contains('@')) {
+                          return 'Please enter a valid email';
+                        }
+                        return null;
+                      },
+                    )
+                    .animate()
+                    .fadeIn(delay: 400.ms, duration: 600.ms)
+                    .slideY(begin: 0.1, curve: Curves.easeOut),
                 const SizedBox(height: 16),
 
                 PasswordFormField(
-                  key: const ValueKey(_passwordFieldKey),
-                  controller: passwordController,
-                ),
+                      key: const ValueKey(_passwordFieldKey),
+                      controller: passwordController,
+                    )
+                    .animate()
+                    .fadeIn(delay: 500.ms, duration: 600.ms)
+                    .slideY(begin: 0.1, curve: Curves.easeOut),
 
                 const SizedBox(height: 16),
 
                 if (biometricsAvailable)
                   SwitchListTile(
-                    title: const Text('Enable Biometric Lock'),
-                    subtitle: const Text('Use fingerprint/face to unlock app'),
-                    value: biometricsEnabled,
-                    onChanged: (bool value) => settings.biometricsEnabled.value = value,
-                    contentPadding: EdgeInsets.zero,
-                    secondary: const Icon(Icons.fingerprint),
-                  ),
+                        title: const Text('Enable Biometric Lock'),
+                        subtitle: const Text('Use fingerprint/face to unlock app'),
+                        value: biometricsEnabled,
+                        onChanged: (bool value) => settings.biometricsEnabled.value = value,
+                        contentPadding: EdgeInsets.zero,
+                        secondary: const Icon(Icons.fingerprint),
+                      )
+                      .animate()
+                      .fadeIn(delay: 600.ms, duration: 600.ms)
+                      .slideY(begin: 0.1, curve: Curves.easeOut),
 
                 const SizedBox(height: 16),
 
@@ -152,26 +162,29 @@ class LoginScreen extends HookWidget {
                   ).paddingOnly(bottom: 16.0),
 
                 ValueListenableBuilder(
-                  valueListenable: authAction.isLoading,
-                  builder: (context, authIsLoading, child) => FilledButton(
-                    style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
-                    onPressed: (authIsLoading || isLoading.value) ? null : submit,
-                    child: authIsLoading || isLoading.value
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Login', style: TextStyle(fontSize: 16)),
-                  ),
-                ),
+                      valueListenable: authAction.isLoading,
+                      builder: (context, authIsLoading, child) => FilledButton(
+                        style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
+                        onPressed: (authIsLoading || isLoading.value) ? null : submit,
+                        child: authIsLoading || isLoading.value
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Text('Login', style: TextStyle(fontSize: 16)),
+                      ),
+                    )
+                    .animate()
+                    .fadeIn(delay: 700.ms, duration: 600.ms)
+                    .slideY(begin: 0.1, curve: Curves.easeOut),
                 const SizedBox(height: 16),
 
                 TextButton.icon(
                   icon: const Icon(Icons.wifi_off),
                   label: const Text('Use Offline Account', style: TextStyle(fontSize: 16)),
                   onPressed: isLoading.value ? null : loginAsOffline,
-                ),
+                ).animate().fadeIn(delay: 800.ms, duration: 600.ms),
                 const SizedBox(height: 24),
 
                 // Register Link
@@ -186,7 +199,7 @@ class LoginScreen extends HookWidget {
                       child: const Text('Sign up', style: TextStyle(fontWeight: .bold)),
                     ),
                   ],
-                ),
+                ).animate().fadeIn(delay: 1.seconds, duration: 600.ms),
               ],
             ),
           ),

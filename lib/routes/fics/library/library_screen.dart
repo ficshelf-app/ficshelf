@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'dart:async';
 import 'package:ficshelf/components/date_filter_sheet.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
@@ -18,6 +19,7 @@ import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:ficshelf/utils/is_desktop.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
@@ -71,6 +73,28 @@ class FicLibraryScreen extends HookWidget {
         },
       ),
     );
+
+    final shouldAnimateItems = useState(true);
+
+    useEffect(() {
+      Timer? disableTimer;
+      void listener() {
+        if (pagingController.value.status == .loadingFirstPage) {
+          disableTimer?.cancel();
+          shouldAnimateItems.value = true;
+        } else if (pagingController.items?.isNotEmpty == true && shouldAnimateItems.value) {
+          disableTimer ??= Timer(const Duration(seconds: 1), () {
+            if (context.mounted) shouldAnimateItems.value = false;
+          });
+        }
+      }
+
+      pagingController.addListener(listener);
+      return () {
+        pagingController.removeListener(listener);
+        disableTimer?.cancel();
+      };
+    }, [pagingController]);
 
     useEffect(() => pagingController.dispose, [pagingController]);
     useEffect(() {
@@ -279,40 +303,47 @@ class FicLibraryScreen extends HookWidget {
                             child: FadingHorizontalScrollView(
                               child: Row(
                                 spacing: 6,
-                                children: [
-                                  ActionChip(
-                                    padding: const .symmetric(horizontal: 8, vertical: 4),
-                                    materialTapTargetSize: .shrinkWrap,
-                                    avatar: const Icon(Icons.check_circle_outline, size: 14),
-                                    label: Text(
-                                      filters.value.readStatus.label,
-                                      style: const TextStyle(fontSize: 12),
+                                children: AnimateList(
+                                  interval: 50.ms,
+                                  effects: [
+                                    const FadeEffect(),
+                                    const SlideEffect(begin: Offset(0.2, 0), curve: Curves.easeOut),
+                                  ],
+                                  children: [
+                                    ActionChip(
+                                      padding: const .symmetric(horizontal: 8, vertical: 4),
+                                      materialTapTargetSize: .shrinkWrap,
+                                      avatar: const Icon(Icons.check_circle_outline, size: 14),
+                                      label: Text(
+                                        filters.value.readStatus.label,
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                      onPressed: openReadStatusFilter,
                                     ),
-                                    onPressed: openReadStatusFilter,
-                                  ),
-                                  ActionChip(
-                                    padding: const .symmetric(horizontal: 8, vertical: 4),
-                                    materialTapTargetSize: .shrinkWrap,
-                                    avatar: const Icon(Icons.calendar_today_outlined, size: 14),
-                                    label: Text(
-                                      dateFilterLabel,
-                                      style: const TextStyle(fontSize: 12),
+                                    ActionChip(
+                                      padding: const .symmetric(horizontal: 8, vertical: 4),
+                                      materialTapTargetSize: .shrinkWrap,
+                                      avatar: const Icon(Icons.calendar_today_outlined, size: 14),
+                                      label: Text(
+                                        dateFilterLabel,
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                      onPressed: openDateFilter,
                                     ),
-                                    onPressed: openDateFilter,
-                                  ),
-                                  ActionChip(
-                                    padding: const .symmetric(horizontal: 8, vertical: 4),
-                                    materialTapTargetSize: .shrinkWrap,
-                                    avatar: const Icon(Icons.star_outline, size: 14),
-                                    label: Text(
-                                      filters.value.ratingMin > 0
-                                          ? 'Rating: ${filters.value.ratingMin / 2}+'
-                                          : 'Rating',
-                                      style: const TextStyle(fontSize: 12),
+                                    ActionChip(
+                                      padding: const .symmetric(horizontal: 8, vertical: 4),
+                                      materialTapTargetSize: .shrinkWrap,
+                                      avatar: const Icon(Icons.star_outline, size: 14),
+                                      label: Text(
+                                        filters.value.ratingMin > 0
+                                            ? 'Rating: ${filters.value.ratingMin / 2}+'
+                                            : 'Rating',
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                      onPressed: openRatingFilter,
                                     ),
-                                    onPressed: openRatingFilter,
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -349,11 +380,26 @@ class FicLibraryScreen extends HookWidget {
                 state: state,
                 fetchNextPage: fetchNextPage,
                 builderDelegate: PagedChildBuilderDelegate<Fic>(
-                  itemBuilder: (context, item, index) => FicListItem(
-                    fic: item,
-                    first: index == 0,
-                    last: index == pagingController.items!.length - 1,
-                  ),
+                  itemBuilder: (context, item, index) {
+                    final child = FicListItem(
+                      fic: item,
+                      first: index == 0,
+                      last: index == pagingController.items!.length - 1,
+                    );
+
+                    // Only animate if enabled (initial load) and within the first few items
+                    if (!shouldAnimateItems.value) return child;
+
+                    return child
+                        .animate(key: ValueKey(item.id))
+                        .fadeIn(duration: 400.ms, delay: (index % 10 * 50).ms)
+                        .slideY(
+                          begin: 0.1,
+                          duration: 400.ms,
+                          delay: (index % 10 * 50).ms,
+                          curve: Curves.easeOut,
+                        );
+                  },
                   firstPageErrorIndicatorBuilder: (context) => FicListErrorIndicator(
                     error: pagingController.error.toString(),
                     onRetry: resetAllFilters,
@@ -364,9 +410,7 @@ class FicLibraryScreen extends HookWidget {
                     }
                     return const FicListEmptyLibraryIndicator();
                   },
-                  firstPageProgressIndicatorBuilder: (context) => Column(
-                    children: [for (var i = 0; i < 5; i++) FicListItemShimmer(first: i == 0)],
-                  ),
+                  firstPageProgressIndicatorBuilder: (context) => nil,
                   newPageProgressIndicatorBuilder: (context) =>
                       const FicListItemShimmer(last: true),
                 ),

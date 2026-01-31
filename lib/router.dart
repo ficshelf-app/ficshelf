@@ -1,3 +1,4 @@
+import 'package:animations/animations.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/routes/auth/login_screen.dart';
@@ -47,15 +48,61 @@ final router = GoRouter(
       ],
     ),
 
-    GoRoute(path: '/about', builder: (context, state) => const AboutScreen()),
-    GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
-    GoRoute(path: '/register', builder: (context, state) => const RegisterScreen()),
+    GoRoute(
+      path: '/about',
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const AboutScreen(),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+            FadeThroughTransition(
+              animation: animation,
+              secondaryAnimation: secondaryAnimation,
+              child: child,
+            ),
+      ),
+    ),
+    GoRoute(
+      path: '/login',
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const LoginScreen(),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) => SharedAxisTransition(
+          animation: animation,
+          secondaryAnimation: secondaryAnimation,
+          transitionType: .horizontal,
+          child: child,
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/register',
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const RegisterScreen(),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) => SharedAxisTransition(
+          animation: animation,
+          secondaryAnimation: secondaryAnimation,
+          transitionType: .horizontal,
+          child: child,
+        ),
+      ),
+    ),
     GoRoute(path: '/logout', builder: (context, state) => const LogoutScreen()),
     GoRoute(
       path: '/fics/details/:ficId',
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final ficId = state.pathParameters['ficId']!;
-        return FicDetailsScreen(ficId: ficId);
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: FicDetailsScreen(ficId: ficId),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+              SharedAxisTransition(
+                animation: animation,
+                secondaryAnimation: secondaryAnimation,
+                transitionType: .scaled,
+                child: child,
+              ),
+        );
       },
     ),
     GoRoute(

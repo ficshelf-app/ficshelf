@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:drift/drift.dart' hide Column;
+import 'package:ficshelf/components/book_turning_loader.dart';
 import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/components/fields/date_form_field.dart';
 import 'package:ficshelf/components/fields/read_chapter_form_field.dart';
@@ -415,12 +416,25 @@ class FicEditScreen extends HookWidget {
               ),
             ],
           ),
-          if (isLoading.value)
+          if (isLoading.value) ...[
             const Opacity(
-              opacity: 0.54,
+              opacity: 0.66,
               child: ModalBarrier(dismissible: false, color: Colors.black),
             ),
-          if (isLoading.value) const Center(child: CircularProgressIndicator()),
+            const Center(
+              child: Column(
+                mainAxisSize: .min,
+                children: [
+                  BookTurningLoader(width: 160, height: 120),
+                  SizedBox(height: 16),
+                  Text(
+                    'Loading details...',
+                    style: TextStyle(color: Colors.white, fontWeight: .w500),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
