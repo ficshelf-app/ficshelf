@@ -167,7 +167,7 @@ class FicDetailsScreen extends HookWidget {
                                         color: context.colorScheme.outline.withAlpha(128),
                                       ),
                                     ).paddingOnly(bottom: 16).toCenter(),
-                                    Text("Summary", style: context.bodyLarge).bold().toCenter(),
+                                    Text("Summary", style: context.titleMedium).bold().toCenter(),
                                     Text(
                                       ficSnapshot.data!.description!,
                                       style: context.bodyMedium,

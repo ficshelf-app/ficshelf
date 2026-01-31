@@ -74,16 +74,20 @@ class FicLibraryScreen extends HookWidget {
       ),
     );
 
+    useEffect(() => pagingController.dispose, [pagingController]);
+
     final shouldAnimateItems = useState(true);
 
     useEffect(() {
       Timer? disableTimer;
       void listener() {
-        if (pagingController.value.status == .loadingFirstPage) {
+        if (pagingController.value.status == PagingStatus.loadingFirstPage) {
           disableTimer?.cancel();
+          disableTimer = null;
           shouldAnimateItems.value = true;
         } else if (pagingController.items?.isNotEmpty == true && shouldAnimateItems.value) {
           disableTimer ??= Timer(const Duration(seconds: 1), () {
+            disableTimer = null;
             if (context.mounted) shouldAnimateItems.value = false;
           });
         }
@@ -96,7 +100,6 @@ class FicLibraryScreen extends HookWidget {
       };
     }, [pagingController]);
 
-    useEffect(() => pagingController.dispose, [pagingController]);
     useEffect(() {
       pagingController.refresh();
       return null;

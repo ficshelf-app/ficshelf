@@ -56,7 +56,7 @@ class FicListItem extends StatelessWidget {
                   children: [
                     Text(
                       fic.title,
-                      style: context.bodyMedium?.copyWith(fontWeight: .bold),
+                      style: context.titleMedium?.copyWith(fontWeight: .bold),
                       maxLines: 2,
                       overflow: .ellipsis,
                     ),
