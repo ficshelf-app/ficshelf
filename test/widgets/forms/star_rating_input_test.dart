@@ -52,16 +52,13 @@ void main() {
         expect(find.byIcon(Icons.star_border), findsNWidgets(2));
       });
 
-      testWidgets('should use tertiary color from theme when no color provided', (tester) async {
+      testWidgets('should use default amber color when no color provided', (tester) async {
         await tester.pumpWidget(
           const MaterialApp(home: Scaffold(body: StarRatingFormField(value: 5))),
         );
 
-        final BuildContext context = tester.element(find.byType(StarRatingFormField));
-        final expectedColor = Theme.of(context).colorScheme.tertiary;
-
         final iconWidget = tester.widget<Icon>(find.byType(Icon).first);
-        expect(iconWidget.color, equals(expectedColor));
+        expect(iconWidget.color, equals(Colors.amber));
       });
 
       testWidgets('should use custom color if provided', (tester) async {
