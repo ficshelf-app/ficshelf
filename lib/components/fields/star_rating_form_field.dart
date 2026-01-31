@@ -1,3 +1,4 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 
 class StarRatingFormField extends StatelessWidget {
@@ -16,7 +17,7 @@ class StarRatingFormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = color ?? Colors.amber;
+    final effectiveColor = color ?? context.tertiary;
 
     return Row(
       mainAxisSize: .min,

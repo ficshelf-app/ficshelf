@@ -64,7 +64,7 @@ class FicListItem extends StatelessWidget {
                             ),
                             Text(
                               fic.author,
-                              style: context.bodySmall?.copyWith(color: context.primary),
+                              style: context.bodySmall?.copyWith(color: context.secondary),
                               maxLines: 1,
                               overflow: .ellipsis,
                             ),
@@ -99,8 +99,8 @@ class FicListItem extends StatelessWidget {
                                   decoration: BoxDecoration(
                                     color: switch (fic.readStatus) {
                                       .unread => context.onSurface.withAlpha(13),
-                                      .reading => context.primaryContainer,
-                                      .finished => context.inversePrimary.withAlpha(116),
+                                      .reading => context.secondaryContainer,
+                                      .finished => context.tertiaryContainer,
                                       _ => context.onSurface.withAlpha(13),
                                     },
                                     borderRadius: .circular(4),
@@ -111,7 +111,8 @@ class FicListItem extends StatelessWidget {
                                       fontSize: 9,
                                       fontWeight: .bold,
                                       color: switch (fic.readStatus) {
-                                        .reading => context.onPrimaryContainer,
+                                        .reading => context.onSecondaryContainer,
+                                        .finished => context.onTertiaryContainer,
                                         _ => null,
                                       },
                                     ),
@@ -127,7 +128,7 @@ class FicListItem extends StatelessWidget {
                 )
                 .paddingAll(12)
                 .animate(onPlay: (controller) => controller.repeat(reverse: true))
-                .shimmer(duration: 2.seconds, color: context.primary.withAlpha(20)),
+                .shimmer(duration: 2.seconds, color: context.secondary.withAlpha(20)),
       ),
     ).paddingSymmetric(horizontal: 8, vertical: 1.5);
   }

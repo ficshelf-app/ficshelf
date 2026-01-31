@@ -82,7 +82,7 @@ class FicCover extends StatelessWidget {
               ),
             ],
           ],
-        ).paddingAll(8.0),
+        ).paddingAll(8.0).paddingStart(width * 0.04),
       ),
     );
   }

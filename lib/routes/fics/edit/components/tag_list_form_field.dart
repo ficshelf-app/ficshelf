@@ -87,10 +87,10 @@ class TagListFormField extends HookWidget {
               runSpacing: kIsDesktop ? 4 : -4.0,
               children: tags.value.map((tag) {
                 return Chip(
-                  backgroundColor: context.primaryContainer,
+                  backgroundColor: context.secondaryContainer,
                   label: Text(
                     tag,
-                    style: context.bodySmall?.copyWith(color: context.onPrimaryContainer),
+                    style: context.bodySmall?.copyWith(color: context.onSecondaryContainer),
                   ),
                   visualDensity: .compact,
                   labelPadding: .zero,
