@@ -262,8 +262,8 @@ class SettingsScreen extends HookWidget {
           children: AnimateList(
             interval: 100.ms,
             effects: [
-              FadeEffect(duration: 400.ms),
-              SlideEffect(begin: const Offset(0, 0.05), curve: Curves.easeOutQuad),
+              const FadeEffect(duration: Duration(milliseconds: 400)),
+              const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
             ],
             children: [
               DashboardSection(

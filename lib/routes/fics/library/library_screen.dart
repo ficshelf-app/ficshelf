@@ -323,11 +323,7 @@ class FicLibraryScreen extends HookWidget {
                                           ),
                                           onPressed: openReadStatusFilter,
                                         )
-                                        .animate(
-                                          target: filters.value.readStatus != ReadStatus.all
-                                              ? 1
-                                              : 0,
-                                        )
+                                        .animate(target: filters.value.readStatus != .all ? 1 : 0)
                                         .tint(color: context.primary.withAlpha(50))
                                         .shake(hz: 3, rotation: 0.01),
                                     ActionChip(
@@ -343,11 +339,7 @@ class FicLibraryScreen extends HookWidget {
                                           ),
                                           onPressed: openDateFilter,
                                         )
-                                        .animate(
-                                          target: filters.value.datePreset != DateFilterPreset.all
-                                              ? 1
-                                              : 0,
-                                        )
+                                        .animate(target: filters.value.datePreset != .all ? 1 : 0)
                                         .tint(color: context.primary.withAlpha(50))
                                         .shake(hz: 3, rotation: 0.01),
                                     ActionChip(

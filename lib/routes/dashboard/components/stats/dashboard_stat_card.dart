@@ -85,7 +85,7 @@ class DashboardStatCard extends StatelessWidget {
                 curve: Curves.easeOutExpo,
                 builder: (context, value, child) => Text(
                   NumberFormat.decimalPattern().format(value.toInt()),
-                  style: context.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                  style: context.headlineSmall?.copyWith(fontWeight: .bold),
                 ),
               ),
             ],

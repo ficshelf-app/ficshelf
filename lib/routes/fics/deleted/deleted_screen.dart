@@ -6,6 +6,7 @@ import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 class DeletedFicsScreen extends HookWidget {
@@ -145,12 +146,15 @@ class DeletedFicsScreen extends HookWidget {
               child: Column(
                 mainAxisAlignment: .center,
                 children: [
-                  Icon(Icons.restore_from_trash_outlined, size: 64, color: context.outline),
+                  Icon(Icons.restore_from_trash_outlined, size: 64, color: context.outline)
+                      .animate(onPlay: (c) => c.repeat())
+                      .shimmer(duration: 1.5.seconds, color: context.primary.withAlpha(40))
+                      .moveY(begin: -4, end: 4, duration: 2.seconds, curve: Curves.easeInOut),
                   const SizedBox(height: 16),
                   Text(
                     'No deleted fics found',
                     style: context.titleLarge?.copyWith(color: context.onSurfaceVariant),
-                  ),
+                  ).animate().fadeIn(delay: 200.ms),
                 ],
               ),
             )
