@@ -10,7 +10,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 
 class RegisterScreen extends HookWidget {
-  static const String _nameFieldKey = 'register_name_field';
   static const String _emailFieldKey = 'register_email_field';
   static const String _passwordFieldKey = 'register_password_field';
   static const String _confirmPasswordFieldKey = 'register_confirm_password_field';
@@ -22,7 +21,6 @@ class RegisterScreen extends HookWidget {
     final userService = getIt<UserService>();
     final errorReporter = getIt<ErrorReporter>();
 
-    final nameController = useTextEditingController();
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
     final confirmPasswordController = useTextEditingController();
@@ -32,11 +30,7 @@ class RegisterScreen extends HookWidget {
     final isLoading = useState(false);
 
     final authAction = useAuthAction(
-      () => auth.signUp(
-        email: emailController.text.trim(),
-        password: passwordController.text,
-        data: {'name': nameController.text.trim()},
-      ),
+      () => auth.signUp(email: emailController.text.trim(), password: passwordController.text),
       onSuccess: () async {
         if (!context.mounted) return;
         ScaffoldMessenger.of(
@@ -90,24 +84,6 @@ class RegisterScreen extends HookWidget {
                   subtitle: 'Create an account to start tracking your favorite fics',
                 ),
                 const SizedBox(height: 32),
-
-                TextFormField(
-                  key: const ValueKey(_nameFieldKey),
-                  controller: nameController,
-                  autofillHints: const [AutofillHints.name],
-                  textCapitalization: .words,
-                  decoration: const InputDecoration(
-                    labelText: 'Full Name',
-                    prefixIcon: Icon(Icons.person_outline),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your name';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
 
                 TextFormField(
                   key: const ValueKey(_emailFieldKey),

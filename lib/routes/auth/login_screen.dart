@@ -3,6 +3,7 @@ import 'package:ficshelf/components/branding_header.dart';
 import 'package:ficshelf/components/fields/password_form_field.dart';
 import 'package:ficshelf/hooks/auth_action_hook.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:ficshelf/utils/settings.dart';
@@ -22,6 +23,7 @@ class LoginScreen extends HookWidget {
     final auth = getIt<Auth>();
     final biometricsAvailable = useValueListenable(settings.biometricsAvailable);
     final biometricsEnabled = useValueListenable(settings.biometricsEnabled);
+    final syncService = getIt<SyncService>();
     final errorReporter = getIt<ErrorReporter>();
 
     final emailController = useTextEditingController();
@@ -47,7 +49,23 @@ class LoginScreen extends HookWidget {
         }
 
         if (!context.mounted) return;
-        context.replace('/');
+
+        // Sync happens automatically on user change in AutoSyncService.
+        // We wait for the next frame to ensure the listener is added after sync might have started.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          void onSyncChanged() {
+            if (syncService.isSyncing.value == false) {
+              syncService.isSyncing.removeListener(onSyncChanged);
+              isLoading.value = false;
+              if (context.mounted) {
+                context.replace('/');
+              }
+            }
+          }
+
+          syncService.isSyncing.addListener(onSyncChanged);
+          onSyncChanged(); // Check immediately in case it's already done or didn't start.
+        });
       },
     );
 
@@ -67,6 +85,7 @@ class LoginScreen extends HookWidget {
 
     void submit() {
       if (formKey.currentState!.validate()) {
+        isLoading.value = true;
         authAction.run();
       }
     }
@@ -104,7 +123,7 @@ class LoginScreen extends HookWidget {
                     return null;
                   },
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
 
                 PasswordFormField(
                   key: const ValueKey(_passwordFieldKey),
@@ -137,7 +156,7 @@ class LoginScreen extends HookWidget {
                   builder: (context, authIsLoading, child) => FilledButton(
                     style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
                     onPressed: (authIsLoading || isLoading.value) ? null : submit,
-                    child: authIsLoading
+                    child: authIsLoading || isLoading.value
                         ? const SizedBox(
                             height: 20,
                             width: 20,

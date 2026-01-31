@@ -6,10 +6,13 @@ class SettingsTile extends StatelessWidget {
   final String title;
   final String? subtitle;
   final Widget? trailing;
-  final bool first;
-  final bool last;
+  final bool isTop;
+  final bool isBottom;
   final VoidCallback? onTap;
   final bool disabled;
+  final EdgeInsets? padding;
+  final bool isLeft;
+  final bool isRight;
 
   const SettingsTile({
     super.key,
@@ -18,36 +21,27 @@ class SettingsTile extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.onTap,
-    this.first = false,
-    this.last = false,
+    this.isTop = false,
+    this.isBottom = false,
+    this.padding,
+    this.isLeft = true,
+    this.isRight = true,
     this.disabled = false,
   });
 
   @override
   Widget build(BuildContext context) {
     BorderRadius getRadius() {
-      if (first && last) return .circular(16);
-      if (first) {
-        return const .only(
-          topLeft: .circular(16),
-          topRight: .circular(16),
-          bottomLeft: .circular(3),
-          bottomRight: .circular(3),
-        );
-      }
-      if (last) {
-        return const .only(
-          topLeft: .circular(3),
-          topRight: .circular(3),
-          bottomLeft: .circular(16),
-          bottomRight: .circular(16),
-        );
-      }
-      return .circular(3);
+      return .only(
+        topLeft: isTop && isLeft ? const .circular(16) : const .circular(3),
+        topRight: isTop && isRight ? const .circular(16) : const .circular(3),
+        bottomLeft: isBottom && isLeft ? const .circular(16) : const .circular(3),
+        bottomRight: isBottom && isRight ? const .circular(16) : const .circular(3),
+      );
     }
 
     return Padding(
-      padding: const .symmetric(horizontal: 8),
+      padding: padding ?? const .symmetric(horizontal: 8),
       child: Opacity(
         opacity: disabled ? 0.5 : 1.0,
         child: Material(

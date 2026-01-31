@@ -117,7 +117,6 @@ class SettingsScreen extends HookWidget {
           ).cast<Map<String, dynamic>>();
 
           await db.importFics(jsonList);
-          await syncService.sync(user!.id);
 
           if (context.mounted) {
             ScaffoldMessenger.of(
@@ -283,7 +282,7 @@ class SettingsScreen extends HookWidget {
               child: Column(
                 children: [
                   SettingsTile(
-                    first: true,
+                    isTop: true,
                     leading: const Icon(Icons.info_outline),
                     title: 'About FicShelf',
                     onTap: () => GoRouter.of(context).push('/about'),
@@ -304,22 +303,33 @@ class SettingsScreen extends HookWidget {
                         : null,
                   ),
                   const SizedBox(height: 2),
-                  SettingsTile(
-                    leading: const Icon(Icons.upload),
-                    title: 'import Data',
-                    subtitle: 'import data from a JSON file',
-                    onTap: importData,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SettingsTile(
+                          isRight: false,
+                          padding: const .only(left: 8, right: 1),
+                          leading: const Icon(Icons.upload),
+                          title: 'Import Data',
+                          subtitle: 'Import user data',
+                          onTap: importData,
+                        ),
+                      ),
+                      Expanded(
+                        child: SettingsTile(
+                          isLeft: false,
+                          padding: const .only(left: 1, right: 8),
+                          leading: const Icon(Icons.download),
+                          title: 'Export Data',
+                          subtitle: 'Export user data',
+                          onTap: exportData,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 2),
                   SettingsTile(
-                    leading: const Icon(Icons.download),
-                    title: 'Export Data',
-                    subtitle: 'Export data to a JSON file',
-                    onTap: exportData,
-                  ),
-                  const SizedBox(height: 2),
-                  SettingsTile(
-                    last: true,
+                    isBottom: true,
                     leading: const Icon(Icons.restore_from_trash_outlined),
                     title: 'Deleted Fics',
                     subtitle: 'View and permanently clear deleted fics',
@@ -340,24 +350,35 @@ class SettingsScreen extends HookWidget {
                 child: Column(
                   children: [
                     SettingsTile(
-                      first: true,
+                      isTop: true,
                       leading: const Icon(Icons.email),
                       title: 'Email',
                       subtitle: user?.email ?? 'N/A',
                     ),
                     const SizedBox(height: 2),
-                    SettingsTile(
-                      leading: const Icon(Icons.calendar_today),
-                      title: 'Registered On',
-                      subtitle: user?.createdAt != null
-                          ? DateFormat.yMMMd().format(user!.createdAt)
-                          : 'N/A',
-                    ),
-                    const SizedBox(height: 2),
-                    SettingsTile(
-                      leading: const Icon(Icons.numbers),
-                      title: 'Total Fic Count',
-                      subtitle: ficCount.hasData ? ficCount.data.toString() : "...",
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SettingsTile(
+                            padding: const .only(left: 8, right: 1),
+                            leading: const Icon(Icons.calendar_today),
+                            title: 'Registered On',
+                            subtitle: user?.createdAt != null
+                                ? DateFormat.yMMMd().format(user!.createdAt)
+                                : 'N/A',
+                            isLeft: true,
+                          ),
+                        ),
+                        Expanded(
+                          child: SettingsTile(
+                            padding: const .only(left: 1, right: 8),
+                            leading: const Icon(Icons.numbers),
+                            title: 'Total Fic Count',
+                            subtitle: ficCount.hasData ? ficCount.data.toString() : "...",
+                            isRight: true,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 2),
                     SettingsTile(
@@ -412,7 +433,7 @@ class SettingsScreen extends HookWidget {
                     ),
                     const SizedBox(height: 2),
                     SettingsTile(
-                      last: true,
+                      isBottom: true,
                       leading: Icon(Icons.delete_forever, color: context.error),
                       title: 'Delete Account',
                       disabled: !isConnected,
