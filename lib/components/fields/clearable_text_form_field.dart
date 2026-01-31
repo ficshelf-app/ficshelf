@@ -14,6 +14,7 @@ class ClearableTextFormField extends HookWidget {
   final void Function()? onClear;
   final bool readOnly;
   final VoidCallback? onTap;
+  final FocusNode? focusNode;
   final int? maxLines;
   final bool enabled;
 
@@ -21,6 +22,7 @@ class ClearableTextFormField extends HookWidget {
     super.key,
     required this.controller,
     required this.labelText,
+    this.focusNode,
     this.helperText,
     this.required = false,
     this.validator,
@@ -39,7 +41,9 @@ class ClearableTextFormField extends HookWidget {
 
     useEffect(() {
       void listener() {
-        isNotEmpty.value = controller.text.isNotEmpty;
+        if (context.mounted) {
+          isNotEmpty.value = controller.text.isNotEmpty;
+        }
       }
 
       controller.addListener(listener);
@@ -48,6 +52,7 @@ class ClearableTextFormField extends HookWidget {
 
     return TextFormField(
       controller: controller,
+      focusNode: focusNode,
       decoration: InputDecoration(
         label: required
             ? RichText(

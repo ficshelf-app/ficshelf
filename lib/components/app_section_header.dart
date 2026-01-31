@@ -1,14 +1,14 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 
-class DashboardSectionHeader extends StatelessWidget {
+class AppSectionHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
   final Widget? action;
   final VoidCallback? onActionPressed;
   final String? actionLabel;
 
-  const DashboardSectionHeader({
+  const AppSectionHeader({
     super.key,
     required this.title,
     this.subtitle,

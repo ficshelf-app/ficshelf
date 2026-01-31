@@ -35,20 +35,18 @@ class FicCover extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
-            stops: const [0.0, 0.04, 0.08, 0.5, 1.0],
+            stops: const [0.0, 0.04, 0.08, 1.0],
             colors: Theme.of(context).brightness == .light
                 ? [
                     context.primary.darken(20),
                     context.primary.lighten(10),
                     context.primary.darken(5),
-                    context.primary,
                     context.primary.darken(5),
                   ]
                 : [
                     context.primary.darken(60),
                     context.primary.darken(40),
                     context.primary.darken(55),
-                    context.primary.darken(50),
                     context.primary.darken(55),
                   ],
           ),

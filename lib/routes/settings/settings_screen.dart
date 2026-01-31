@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/modern_dialog.dart';
-import 'package:ficshelf/routes/dashboard/components/dashboard_section.dart';
-import 'package:ficshelf/routes/dashboard/components/dashboard_section_header.dart';
+import 'package:ficshelf/components/app_section.dart';
+import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/fields/password_form_field.dart';
 import 'package:ficshelf/routes/settings/components/settings_tile.dart';
 import 'package:ficshelf/database/fics_dao.dart';
@@ -266,8 +266,8 @@ class SettingsScreen extends HookWidget {
               const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
             ],
             children: [
-              DashboardSection(
-                header: const DashboardSectionHeader(
+              AppSection(
+                header: const AppSectionHeader(
                   title: "General",
                   subtitle: "App appearance and information",
                 ),
@@ -335,8 +335,8 @@ class SettingsScreen extends HookWidget {
               ),
 
               if (user?.isOnline == true)
-                DashboardSection(
-                  header: const DashboardSectionHeader(
+                AppSection(
+                  header: const AppSectionHeader(
                     title: "Account",
                     subtitle: "Profile details and data management",
                   ),

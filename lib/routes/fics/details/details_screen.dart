@@ -4,8 +4,8 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/modern_dialog.dart';
 import 'package:ficshelf/components/modern_filter_sheet.dart';
 import 'package:ficshelf/services/fichub_service.dart';
-import 'package:ficshelf/routes/dashboard/components/dashboard_section.dart';
-import 'package:ficshelf/routes/dashboard/components/dashboard_section_header.dart';
+import 'package:ficshelf/components/app_section.dart';
+import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/custom_shimmer.dart';
 import 'package:ficshelf/components/fic_cover.dart';
 import 'package:ficshelf/components/read_progress_control.dart';
@@ -124,8 +124,8 @@ class FicDetailsScreen extends HookWidget {
               ).paddingSymmetric(vertical: 24),
 
               // Update Section
-              DashboardSection(
-                header: const DashboardSectionHeader(
+              AppSection(
+                header: const AppSectionHeader(
                   title: "Reading Progress",
                   subtitle: "Track your current position",
                 ),
@@ -146,8 +146,8 @@ class FicDetailsScreen extends HookWidget {
 
               // Summary Section
               if (isLoading || (ficSnapshot.data?.description?.isNotEmpty == true))
-                DashboardSection(
-                  header: DashboardSectionHeader(
+                AppSection(
+                  header: AppSectionHeader(
                     title: "Summary",
                     action: isLoading
                         ? null
@@ -207,8 +207,8 @@ class FicDetailsScreen extends HookWidget {
               const SizedBox(height: 16),
 
               // Review Section
-              DashboardSection(
-                header: const DashboardSectionHeader(title: "Review", subtitle: "Your thoughts"),
+              AppSection(
+                header: const AppSectionHeader(title: "Review", subtitle: "Your thoughts"),
                 child: Card(
                   margin: const .symmetric(horizontal: 8),
                   elevation: 0,
@@ -264,8 +264,8 @@ class FicDetailsScreen extends HookWidget {
 
               // Tags Section
               if (isLoading || (ficSnapshot.data?.tags.isNotEmpty ?? false))
-                DashboardSection(
-                  header: const DashboardSectionHeader(title: "Tags"),
+                AppSection(
+                  header: const AppSectionHeader(title: "Tags"),
                   child: Card(
                     margin: const .symmetric(horizontal: 8),
                     elevation: 0,
@@ -312,11 +312,8 @@ class FicDetailsScreen extends HookWidget {
               const SizedBox(height: 16),
 
               // Metadata Section
-              DashboardSection(
-                header: const DashboardSectionHeader(
-                  title: "Metadata",
-                  subtitle: "Additional info",
-                ),
+              AppSection(
+                header: const AppSectionHeader(title: "Metadata", subtitle: "Additional info"),
                 child: Card(
                   margin: const .symmetric(horizontal: 8),
                   elevation: 0,
@@ -422,8 +419,8 @@ class FicDetailsScreen extends HookWidget {
 
               const SizedBox(height: 16),
               if (!isLoading)
-                DashboardSection(
-                  header: const DashboardSectionHeader(
+                AppSection(
+                  header: const AppSectionHeader(
                     title: "Danger Zone",
                     subtitle: "Destructive actions",
                   ),
