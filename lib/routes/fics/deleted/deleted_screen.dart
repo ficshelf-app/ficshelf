@@ -1,3 +1,4 @@
+import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/modern_dialog.dart';
 import 'package:ficshelf/database/database.dart';
@@ -23,11 +24,8 @@ class DeletedFicsScreen extends HookWidget {
 
     Future<void> restoreFic(Fic fic) async {
       await db.restoreFic(fic.id);
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Restored "${fic.title}"')));
-      }
+      if (!context.mounted) return;
+      AppNotifications.showSuccess(context, 'Restored "${fic.title}"');
     }
 
     Future<void> permanentlyDeleteFic(Fic fic) async {
@@ -54,9 +52,7 @@ class DeletedFicsScreen extends HookWidget {
         }
 
         if (context.mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Permanently deleted "${fic.title}"')));
+          AppNotifications.showSuccess(context, 'Permanently deleted "${fic.title}"');
         }
       }
     }
@@ -80,9 +76,7 @@ class DeletedFicsScreen extends HookWidget {
         await db.restoreAllDeleted();
 
         if (context.mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('All deleted fics restored')));
+          AppNotifications.showSuccess(context, 'All deleted fics restored');
         }
       }
     }
@@ -111,9 +105,7 @@ class DeletedFicsScreen extends HookWidget {
         }
 
         if (context.mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('All deleted fics cleared')));
+          AppNotifications.showSuccess(context, 'All deleted fics cleared');
         }
       }
     }

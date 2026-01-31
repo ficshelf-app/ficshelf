@@ -24,12 +24,6 @@ class WordsReadStat extends HookWidget {
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
 
-    useEffect(() {
-      debugPrint("Words read stat: $startDate - $endDate");
-      debugPrint("Words read stat: ${startDate?.toUtc()} - ${endDate?.toUtc()}");
-      return null;
-    }, [startDate, endDate]);
-
     final totalWordsSnapshot = useStream(
       useMemoized(
         () => db.getWordsRead(startDate: startDate, endDate: endDate).watchSingleOrNull(),

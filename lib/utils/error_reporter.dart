@@ -1,3 +1,4 @@
+import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
 
@@ -12,9 +13,7 @@ class ErrorReporter {
   }
 
   void notify(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message), behavior: .floating));
+    AppNotifications.showError(context, message);
   }
 
   void log(dynamic error, StackTrace? stackTrace) {

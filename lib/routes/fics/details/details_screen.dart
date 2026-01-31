@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/modern_dialog.dart';
 import 'package:ficshelf/components/modern_filter_sheet.dart';
@@ -46,21 +47,15 @@ class FicDetailsScreen extends HookWidget {
             onPressed: isLoading
                 ? null
                 : () async {
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(const SnackBar(content: Text('Starting download...')));
+                    AppNotifications.showInfo(context, 'Starting download...');
 
                     final path = await ficHub.downloadFic(.parse(ficSnapshot.data!.source!));
 
                     if (context.mounted) {
                       if (path != null && path.isNotEmpty) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text('Fic saved to $path')));
+                        AppNotifications.showSuccess(context, 'Fic saved to $path');
                       } else {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(const SnackBar(content: Text('Download cancelled.')));
+                        AppNotifications.showInfo(context, 'Download cancelled.');
                       }
                     }
                   },
@@ -382,12 +377,9 @@ class FicDetailsScreen extends HookWidget {
                                                   final Uri uri = .parse(ficSnapshot.data!.source!);
                                                   if (!await launchUrl(uri)) {
                                                     if (!context.mounted) return;
-                                                    ScaffoldMessenger.of(context).showSnackBar(
-                                                      SnackBar(
-                                                        content: Text(
-                                                          'Could not launch ${ficSnapshot.data!.source}',
-                                                        ),
-                                                      ),
+                                                    AppNotifications.showError(
+                                                      context,
+                                                      'Could not launch ${ficSnapshot.data!.source}',
                                                     );
                                                   }
                                                 },
@@ -452,9 +444,7 @@ class FicDetailsScreen extends HookWidget {
                               try {
                                 await db.deleteFic(ficId);
                                 if (!context.mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Fic deleted successfully!')),
-                                );
+                                AppNotifications.showSuccess(context, 'Fic deleted successfully!');
 
                                 GoRouter.of(context).pop();
                               } catch (e, stackTrace) {

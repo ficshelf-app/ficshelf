@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/modern_dialog.dart';
 import 'package:ficshelf/components/app_section.dart';
@@ -55,9 +56,7 @@ class SettingsScreen extends HookWidget {
     final ficCount = useStream(useMemoized(() => db.getFicCount().watchSingleOrNull()));
 
     Future<void> exportData() async {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Exporting data...')));
+      AppNotifications.showInfo(context, 'Exporting data...');
       try {
         final data = await db.exportFics();
         final String jsonString = jsonEncode(data);
@@ -76,13 +75,9 @@ class SettingsScreen extends HookWidget {
 
         if (context.mounted) {
           if (path != null && path.isNotEmpty) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text('Data exported to $path')));
+            AppNotifications.showSuccess(context, 'Data exported to $path');
           } else {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(const SnackBar(content: Text('Export cancelled.')));
+            AppNotifications.showInfo(context, 'Export cancelled.');
           }
         }
       } catch (e, stackTrace) {
@@ -107,9 +102,7 @@ class SettingsScreen extends HookWidget {
 
         if (result != null && result.files.single.bytes != null) {
           if (context.mounted) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(const SnackBar(content: Text('importing data...')));
+            AppNotifications.showInfo(context, 'importing data...');
           }
 
           final String jsonString = utf8.decode(result.files.single.bytes!);
@@ -120,9 +113,7 @@ class SettingsScreen extends HookWidget {
           await db.importFics(jsonList);
 
           if (context.mounted) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(const SnackBar(content: Text('Data imported successfully!')));
+            AppNotifications.showSuccess(context, 'Data imported successfully!');
 
             return true;
           }
@@ -207,15 +198,11 @@ class SettingsScreen extends HookWidget {
         try {
           await auth.updateUser(UserAttributes(password: controller.text));
           if (context.mounted) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(const SnackBar(content: Text('Password updated successfully!')));
+            AppNotifications.showSuccess(context, 'Password updated successfully!');
           }
         } catch (e) {
           if (context.mounted) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text('Error updating password: $e')));
+            AppNotifications.showError(context, 'Error updating password: $e');
           }
         }
       }
@@ -246,9 +233,7 @@ class SettingsScreen extends HookWidget {
           }
         } catch (e) {
           if (context.mounted) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text('Error deleting account: $e')));
+            AppNotifications.showError(context, 'Error deleting account: $e');
           }
         }
       }
@@ -395,13 +380,14 @@ class SettingsScreen extends HookWidget {
                             final result = await syncService.sync(user!.id);
 
                             if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: result > 0
-                                      ? Text('Successfully synced $result items')
-                                      : const Text('Nothing to sync'),
-                                ),
-                              );
+                              if (result > 0) {
+                                AppNotifications.showSuccess(
+                                  context,
+                                  'Successfully synced $result items',
+                                );
+                              } else {
+                                AppNotifications.showInfo(context, 'Nothing to sync');
+                              }
                             }
                           } catch (e, stackTrace) {
                             if (context.mounted) {
@@ -453,6 +439,7 @@ class SettingsScreen extends HookWidget {
                   style: context.titleMedium?.copyWith(color: context.onError),
                 ),
               ).paddingSymmetric(horizontal: 8, vertical: 12),
+              const SizedBox(height: 120),
             ],
           ),
         ),

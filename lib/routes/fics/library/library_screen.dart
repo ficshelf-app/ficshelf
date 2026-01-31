@@ -17,7 +17,6 @@ import 'package:ficshelf/routes/fics/library/components/status_filter_sheet.dart
 import 'package:ficshelf/routes/fics/library/models/library_filters.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
-import 'package:ficshelf/utils/is_desktop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
@@ -431,7 +430,7 @@ class FicLibraryScreen extends HookWidget {
                 ),
               ),
             ),
-            const SliverPadding(padding: .only(bottom: 80)),
+            const SliverPadding(padding: .only(bottom: 120)),
           ],
         ),
       ),
@@ -441,21 +440,52 @@ class FicLibraryScreen extends HookWidget {
         child: AnimatedOpacity(
           duration: const Duration(milliseconds: 300),
           opacity: showScrollToTop.value ? 1 : 0,
-          child: FloatingActionButton(
-            heroTag: 'fic_list_scroll_to_top',
-            mini: true,
-            backgroundColor: context.inversePrimary,
-            onPressed: () {
+          child: GestureDetector(
+            onTap: () {
               scrollController.animateTo(
                 0,
                 duration: const Duration(milliseconds: 500),
                 curve: Curves.easeInOut,
               );
             },
-            child: const Icon(Icons.keyboard_arrow_up),
-          ).paddingOnly(bottom: kIsDesktop ? 60 : 56, right: kIsDesktop ? 8 : 0),
+            child: Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: context.surface,
+                borderRadius: .circular(24),
+                border: Border.all(color: context.outlineVariant.withValues(alpha: 0.5)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 16,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Center(
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: context.primary,
+                    borderRadius: .circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: context.primary.withValues(alpha: 0.4),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Icon(Icons.keyboard_arrow_up_rounded, color: context.onPrimary),
+                ),
+              ),
+            ),
+          ).paddingOnly(bottom: 76, right: 16),
         ),
       ),
+      floatingActionButtonLocation: .endFloat,
     );
   }
 }

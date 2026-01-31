@@ -282,7 +282,7 @@ class DashboardScreen extends HookWidget {
                 ).paddingOnly(top: 8),
               ),
 
-              const SizedBox(height: 80),
+              const SizedBox(height: 120),
             ],
           ),
         ),

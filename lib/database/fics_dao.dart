@@ -197,7 +197,6 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     DateTime? finishedAt,
     int? readChapter,
   }) async {
-    debugPrint('Updating read status for $id to $status at ${finishedAt?.toUtc()}');
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
           FicsCompanion(

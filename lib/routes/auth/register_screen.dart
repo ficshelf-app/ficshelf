@@ -1,3 +1,4 @@
+import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/branding_header.dart';
 import 'package:ficshelf/components/fields/password_form_field.dart';
@@ -28,14 +29,11 @@ class RegisterScreen extends HookWidget {
     final isConfirmPasswordVisible = useState(false);
     final formKey = useMemoized(() => GlobalKey<FormState>());
     final isLoading = useState(false);
-
     final authAction = useAuthAction(
       () => auth.signUp(email: emailController.text.trim(), password: passwordController.text),
       onSuccess: () async {
         if (!context.mounted) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Registration successful!')));
+        AppNotifications.showSuccess(context, 'Registration successful!');
 
         try {
           await userService.loginWithSupabaseUser();

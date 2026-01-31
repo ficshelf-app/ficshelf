@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:ficshelf/components/app_section.dart';
@@ -113,16 +114,12 @@ class FicEditScreen extends HookWidget {
             await db.updateFic(ficData.copyWith(id: Value(ficIdToEdit!)));
 
             if (!context.mounted) return;
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(const SnackBar(content: Text('Fic updated successfully!')));
+            AppNotifications.showSuccess(context, 'Fic updated successfully!');
           } else {
             await db.createFic(ficData);
 
             if (!context.mounted) return;
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(const SnackBar(content: Text('Fic added successfully!')));
+            AppNotifications.showSuccess(context, 'Fic added successfully!');
           }
 
           GoRouter.of(context).pop();
@@ -163,16 +160,14 @@ class FicEditScreen extends HookWidget {
         errorReporter.log(e, stackTrace);
 
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('Error fetching fic metadata'),
-              behavior: .floating,
-              action: SnackBarAction(
-                label: 'Enter Manually',
-                onPressed: () {
-                  sourceController.text = url;
-                },
-              ),
+          AppNotifications.showError(
+            context,
+            'Error fetching fic metadata',
+            action: SnackBarAction(
+              label: 'Enter Manually',
+              onPressed: () {
+                sourceController.text = url;
+              },
             ),
           );
         }
