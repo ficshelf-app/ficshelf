@@ -13,25 +13,30 @@ import 'package:ficshelf/components/date_filter_sheet.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/routes/dashboard/models/dashboard_filters.dart';
+import 'package:ficshelf/utils/date_preset.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:intl/intl.dart';
 
 @RoutePage()
 class DashboardScreen extends HookWidget {
-  final String? dateMin;
-  final String? dateMax;
-  final String? datePreset;
+  final DateTime? start;
+  final DateTime? end;
+  final String? preset;
   final String? category;
 
   const DashboardScreen({
     super.key,
-    @QueryParam('date_min') this.dateMin,
-    @QueryParam('date_max') this.dateMax,
-    @QueryParam('date_preset') this.datePreset,
+    @QueryParam('start') this.start,
+    @QueryParam('end') this.end,
+    @QueryParam('preset') this.preset,
     @QueryParam('category') this.category,
   });
+
+  String get datePreset => preset ?? 'month';
+  DateTime get startDate => start ?? startDateForPreset(datePreset);
+  DateTime get endDate => end ?? endDateForPreset(datePreset);
+
+  String get discoveryCategory => category ?? 'latest';
 
   @override
   Widget build(BuildContext context) {
@@ -39,123 +44,12 @@ class DashboardScreen extends HookWidget {
 
     final db = getIt<FicsDao>();
 
-    final initialFilters = useMemoized(
-      () => DashboardFilters.fromMap({
-        if (datePreset != null) 'date_preset': datePreset!,
-        if (dateMin != null) 'date_min': dateMin!,
-        if (dateMax != null) 'date_max': dateMax!,
-        if (category != null) 'category': category!,
-      }),
-      [datePreset, dateMin, dateMax, category],
-    );
+    final previousStartDate = useMemoized(() => previousStartDateForPreset(datePreset), [
+      datePreset,
+    ]);
+    final previousEndDate = useMemoized(() => previousEndDateForPreset(datePreset), [datePreset]);
 
-    final filters = useState<DashboardFilters>(initialFilters);
-
-    // Sync state if URL changes
-    useEffect(() {
-      if (filters.value != initialFilters) {
-        filters.value = initialFilters;
-      }
-      return null;
-    }, [initialFilters]);
-
-    // Sync URL if state changes
-    useEffect(() {
-      final newParams = filters.value.toMap();
-      final currentParams = context.router.current.queryParams.rawMap;
-
-      bool changed = false;
-      if (newParams.length != currentParams.length) {
-        changed = true;
-      } else {
-        for (final key in newParams.keys) {
-          if (newParams[key] != currentParams[key]) {
-            changed = true;
-            break;
-          }
-        }
-      }
-
-      if (changed) {
-        Future.microtask(() {
-          if (context.mounted) {
-            context.router.navigate(
-              DashboardRoute(
-                datePreset: newParams['date_preset'],
-                dateMin: newParams['date_min'],
-                dateMax: newParams['date_max'],
-                category: newParams['category'],
-              ),
-            );
-          }
-        });
-      }
-      return null;
-    }, [filters.value]);
-
-    final previousPeriod = useMemoized(() {
-      if (filters.value.startDate == null ||
-          filters.value.endDate == null ||
-          filters.value.datePreset == .all) {
-        return null;
-      }
-
-      if (filters.value.datePreset == .month || filters.value.datePreset == .lastMonth) {
-        final firstDayOfMonth = DateTime(
-          filters.value.startDate!.year,
-          filters.value.startDate!.month - 1,
-          1,
-        );
-        final lastDayOfMonth = DateTime(
-          filters.value.startDate!.year,
-          filters.value.startDate!.month,
-          0,
-        );
-
-        return {
-          'startDate': firstDayOfMonth,
-          'endDate': lastDayOfMonth,
-          'description': 'previous month',
-        };
-      } else if (filters.value.datePreset == .year || filters.value.datePreset == .lastYear) {
-        final firstDayOfYear = DateTime(filters.value.startDate!.year - 1, 1, 1);
-        final lastDayOfYear = DateTime(filters.value.startDate!.year, 1, 0);
-        return {
-          'startDate': firstDayOfYear,
-          'endDate': lastDayOfYear,
-          'description': 'previous year',
-        };
-      }
-      final duration = filters.value.endDate!.difference(filters.value.startDate!);
-      final previousEndDate = filters.value.startDate!.subtract(const Duration(seconds: 1));
-      final previousStartDate = previousEndDate.subtract(duration);
-
-      final days = duration.inDays + 1;
-      String periodDescription = 'previous $days days';
-
-      return {
-        'startDate': previousStartDate,
-        'endDate': previousEndDate,
-        'description': periodDescription,
-      };
-    }, [filters.value.startDate, filters.value.endDate, filters.value.datePreset]);
-
-    final String dateFilterLabel = useMemoized(() {
-      if (filters.value.datePreset == .all) return 'All Time';
-      if (filters.value.datePreset == .month) return 'This Month';
-      if (filters.value.datePreset == .year) return 'This Year';
-      if (filters.value.datePreset == .lastMonth) return 'Last Month';
-      if (filters.value.datePreset == .lastYear) return 'Last Year';
-      if (filters.value.datePreset == .custom &&
-          filters.value.startDate != null &&
-          filters.value.endDate != null) {
-        return '${DateFormat("MM/dd/yy").format(filters.value.startDate!)} - ${DateFormat("MM/dd/yy").format(filters.value.endDate!)}';
-      }
-      if (filters.value.startDate != null && filters.value.endDate != null) {
-        return '${DateFormat("MM/dd/yy").format(filters.value.startDate!)} - ${DateFormat("MM/dd/yy").format(filters.value.endDate!)}';
-      }
-      return 'Date Filter';
-    }, [filters.value.startDate, filters.value.endDate, filters.value.datePreset]);
+    final dateFilterLabel = useMemoized(() => labelForPreset(datePreset), [datePreset]);
 
     final openDateFilter = useCallback(() async {
       final result = await showModalBottomSheet<Map<String, dynamic>?>(
@@ -165,22 +59,27 @@ class DashboardScreen extends HookWidget {
         isScrollControlled: true,
         builder: (BuildContext dialogContext) {
           return DateFilterSheet(
-            initialStartDate: filters.value.startDate,
-            initialEndDate: filters.value.endDate,
-            initialPreset: filters.value.datePreset,
+            initialStartDate: startDate,
+            initialEndDate: endDate,
+            initialPreset: datePreset,
           );
         },
       );
 
       if (result != null) {
-        filters.value = filters.value.copyWith(
-          startDate: result['startDate'] as DateTime?,
-          endDate: result['endDate'] as DateTime?,
-          datePreset: (result['preset'] ?? DateFilterPreset.all) as DateFilterPreset,
-          clearDates: (result['preset'] ?? DateFilterPreset.all) == DateFilterPreset.all,
+        final newPreset = (result['preset'] ?? 'month') as String;
+        final newStart = result['startDate'] as DateTime?;
+        final newEnd = result['endDate'] as DateTime?;
+
+        if (!context.mounted) return;
+
+        context.router.navigate(
+          newPreset == 'month'
+              ? DashboardRoute(category: category)
+              : DashboardRoute(start: newStart, end: newEnd, preset: newPreset, category: category),
         );
       }
-    }, [filters.value]);
+    }, [startDate, endDate, datePreset, category]);
 
     final currentlyReadingSnapshot = useStream(
       useMemoized(() => db.getCurrentlyReading(5).watch()),
@@ -210,7 +109,7 @@ class DashboardScreen extends HookWidget {
                               style: TextStyle(fontSize: 12, color: context.primary),
                             ),
                             onPressed: () => context.router.navigate(
-                              FicLibraryRoute(readStatus: ReadStatus.reading.value),
+                              FicLibraryRoute(status: ReadStatus.reading.value),
                             ),
                             visualDensity: .compact,
                             side: .none,
@@ -271,31 +170,31 @@ class DashboardScreen extends HookWidget {
                         SizedBox(
                           width: itemWidth,
                           child: FicsReadStat(
-                            startDate: filters.value.startDate,
-                            endDate: filters.value.endDate,
-                            previousStartDate: previousPeriod?['startDate'] as DateTime?,
-                            previousEndDate: previousPeriod?['endDate'] as DateTime?,
-                            periodDescription: previousPeriod?['description'] as String?,
+                            startDate: startDate,
+                            endDate: endDate,
+                            previousStartDate: previousStartDate,
+                            previousEndDate: previousEndDate,
+                            periodDescription: labelForPreset(datePreset),
                           ),
                         ),
                         SizedBox(
                           width: itemWidth,
                           child: AuthorsReadStat(
-                            startDate: filters.value.startDate,
-                            endDate: filters.value.endDate,
-                            previousStartDate: previousPeriod?['startDate'] as DateTime?,
-                            previousEndDate: previousPeriod?['endDate'] as DateTime?,
-                            periodDescription: previousPeriod?['description'] as String?,
+                            startDate: startDate,
+                            endDate: endDate,
+                            previousStartDate: previousStartDate,
+                            previousEndDate: previousEndDate,
+                            periodDescription: labelForPreset(datePreset),
                           ),
                         ),
                         SizedBox(
                           width: width - 16,
                           child: WordsReadStat(
-                            startDate: filters.value.startDate,
-                            endDate: filters.value.endDate,
-                            previousStartDate: previousPeriod?['startDate'] as DateTime?,
-                            previousEndDate: previousPeriod?['endDate'] as DateTime?,
-                            periodDescription: previousPeriod?['description'] as String?,
+                            startDate: startDate,
+                            endDate: endDate,
+                            previousStartDate: previousStartDate,
+                            previousEndDate: previousEndDate,
+                            periodDescription: labelForPreset(datePreset),
                           ),
                         ),
                       ],
@@ -316,28 +215,34 @@ class DashboardScreen extends HookWidget {
                     children: [
                       DashboardCategoryToggle(
                         label: "Just Added",
-                        selected: filters.value.discoveryCategory == "latest",
-                        onTap: () =>
-                            filters.value = filters.value.copyWith(discoveryCategory: "latest"),
+                        selected: discoveryCategory == "latest",
+                        onTap: () => context.router.navigate(
+                          DashboardRoute(start: start, end: end, preset: preset),
+                        ),
                       ),
                       const SizedBox(width: 4),
                       DashboardCategoryToggle(
                         label: "Recently Finished",
-                        selected: filters.value.discoveryCategory == "recentlyFinished",
-                        onTap: () => filters.value = filters.value.copyWith(
-                          discoveryCategory: "recentlyFinished",
+                        selected: discoveryCategory == "finished",
+                        onTap: () => context.router.navigate(
+                          DashboardRoute(
+                            start: start,
+                            end: end,
+                            preset: preset,
+                            category: "finished",
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
                 child: DiscoverySection(
-                  category: filters.value.discoveryCategory,
+                  category: discoveryCategory,
                   onSeeAll: () {
-                    final readStatus = filters.value.discoveryCategory == "recentlyFinished"
+                    final readStatus = discoveryCategory == "finished"
                         ? ReadStatus.finished.value
                         : ReadStatus.unread.value;
-                    context.router.navigate(FicLibraryRoute(readStatus: readStatus));
+                    context.router.navigate(FicLibraryRoute(status: readStatus));
                   },
                 ).paddingOnly(top: 8),
               ),

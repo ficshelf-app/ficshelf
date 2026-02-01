@@ -124,7 +124,7 @@ void main() {
       final results = await dao
           .searchFics(
             criteria: const SearchCriteria(),
-            sortField: .addedAt,
+            sortField: 'added_at',
             sortDirection: 'asc',
             pageKey: 0,
             pageSize: 10,
@@ -139,7 +139,7 @@ void main() {
       final results = await dao
           .searchFics(
             criteria: const SearchCriteria(query: 'Harry'),
-            sortField: .addedAt,
+            sortField: 'added_at',
             sortDirection: 'asc',
             pageKey: 0,
             pageSize: 10,
@@ -154,7 +154,7 @@ void main() {
       final results = await dao
           .searchFics(
             criteria: const SearchCriteria(readStatus: 'reading'),
-            sortField: .addedAt,
+            sortField: 'added_at',
             sortDirection: 'asc',
             pageKey: 0,
             pageSize: 10,
@@ -169,7 +169,7 @@ void main() {
       final results = await dao
           .searchFics(
             criteria: const SearchCriteria(ratingMin: 4),
-            sortField: .addedAt,
+            sortField: 'added_at',
             sortDirection: 'asc',
             pageKey: 0,
             pageSize: 10,
@@ -184,7 +184,7 @@ void main() {
       final page1 = await dao
           .searchFics(
             criteria: const SearchCriteria(),
-            sortField: .addedAt,
+            sortField: 'added_at',
             sortDirection: 'asc',
             pageKey: 0,
             pageSize: 2,
@@ -198,7 +198,7 @@ void main() {
       final results = await dao
           .searchFics(
             criteria: const SearchCriteria(),
-            sortField: .title,
+            sortField: 'title',
             sortDirection: 'asc',
             pageKey: 0,
             pageSize: 10,

@@ -5,7 +5,6 @@ import 'package:drift/extensions/json1.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_table.dart';
 import 'package:ficshelf/models/read_status.dart';
-import 'package:ficshelf/models/sort_field.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
 import 'package:ficshelf/utils/convert_extension.dart';
 import 'package:injectable/injectable.dart';
@@ -24,7 +23,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
 
   Selectable<Fic> searchFics({
     required SearchCriteria criteria,
-    required SortField sortField,
+    required String sortField,
     required String sortDirection,
     required int pageKey,
     required int pageSize,
@@ -34,7 +33,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       ..limit(pageSize, offset: (pageKey - 1) * pageSize)
       ..orderBy([
         (t) => OrderingTerm(
-          expression: fics.columnsByName[sortField.value]!,
+          expression: fics.columnsByName[sortField]!,
           mode: sortDirection == 'desc' ? OrderingMode.desc : OrderingMode.asc,
         ),
       ]);

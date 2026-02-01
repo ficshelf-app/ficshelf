@@ -1,48 +1,28 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/components/modern_filter_sheet.dart';
+import 'package:ficshelf/utils/date_preset.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
-
-enum DateFilterPreset {
-  all('all', 'All Time'),
-  month('month', 'This Month'),
-  year('year', 'This Year'),
-  lastMonth('lastMonth', 'Last Month'),
-  lastYear('lastYear', 'Last Year'),
-  custom('custom', 'Custom Range');
-
-  final String value;
-  final String label;
-  const DateFilterPreset(this.value, this.label);
-
-  static DateFilterPreset fromValue(String? value) {
-    return DateFilterPreset.values.firstWhere(
-      (e) => e.value == value,
-      orElse: () => DateFilterPreset.all,
-    );
-  }
-}
 
 class DateFilterSheet extends HookWidget {
   final DateTime? initialStartDate;
   final DateTime? initialEndDate;
-  final DateFilterPreset? initialPreset;
+  final String initialPreset;
 
   const DateFilterSheet({
     super.key,
     this.initialStartDate,
     this.initialEndDate,
-    this.initialPreset,
+    required this.initialPreset,
   });
 
   @override
   Widget build(BuildContext context) {
     final startDate = useState<DateTime?>(initialStartDate);
     final endDate = useState<DateTime?>(initialEndDate);
-    final preset = useState<DateFilterPreset>(initialPreset ?? .all);
+    final preset = useState<String>(initialPreset);
 
     final dateRangeController = useTextEditingController();
 
@@ -56,46 +36,29 @@ class DateFilterSheet extends HookWidget {
       return null;
     }, [startDate.value, endDate.value]);
 
-    void handlePreset(DateFilterPreset p) {
-      if (p == .custom) {
+    void handlePreset(String p) {
+      if (p == 'custom') {
         preset.value = p;
         return;
       }
 
       final Map<String, dynamic> result;
-      DateTime today = .now();
 
       switch (p) {
-        case .all:
-          result = {'startDate': null, 'endDate': null, 'preset': DateFilterPreset.all};
+        case 'all':
+          result = {'preset': 'all'};
           break;
-        case .month:
-          result = {
-            'startDate': DateTime(today.year, today.month, 1),
-            'endDate': DateTime(today.year, today.month + 1, 1).subtract(1.ms),
-            'preset': DateFilterPreset.month,
-          };
+        case 'month':
+          result = {'preset': 'month'};
           break;
-        case .year:
-          result = {
-            'startDate': DateTime(today.year, 1, 1),
-            'endDate': DateTime(today.year + 1, 1, 1).subtract(1.ms),
-            'preset': DateFilterPreset.year,
-          };
+        case 'year':
+          result = {'preset': 'year'};
           break;
-        case .lastMonth:
-          result = {
-            'startDate': DateTime(today.year, today.month - 1, 1),
-            'endDate': DateTime(today.year, today.month, 1).subtract(1.ms),
-            'preset': DateFilterPreset.lastMonth,
-          };
+        case 'last_month':
+          result = {'preset': 'last_month'};
           break;
-        case .lastYear:
-          result = {
-            'startDate': DateTime(today.year - 1, 1, 1),
-            'endDate': DateTime(today.year, 1, 1).subtract(1.ms),
-            'preset': DateFilterPreset.lastYear,
-          };
+        case 'last_year':
+          result = {'preset': 'last_year'};
           break;
         default:
           return;
@@ -105,7 +68,7 @@ class DateFilterSheet extends HookWidget {
 
     return ModernFilterSheet(
       title: 'Filter by Date',
-      child: RadioGroup<DateFilterPreset>(
+      child: RadioGroup<String>(
         groupValue: preset.value,
         onChanged: (v) {
           if (v != null) handlePreset(v);
@@ -113,14 +76,14 @@ class DateFilterSheet extends HookWidget {
         child: Column(
           mainAxisSize: .min,
           children: [
-            for (final p in DateFilterPreset.values) ...[
-              RadioListTile<DateFilterPreset>(
-                title: Text(p.label),
+            for (final p in ['all', 'month', 'year', 'last_month', 'last_year', 'custom']) ...[
+              RadioListTile<String>(
+                title: Text(labelForPreset(p)),
                 value: p,
                 contentPadding: EdgeInsets.zero,
                 shape: RoundedRectangleBorder(borderRadius: .circular(12)),
               ),
-              if (p == .custom && preset.value == .custom)
+              if (p == 'custom' && preset.value == 'custom')
                 Padding(
                   padding: const .only(top: 8, bottom: 16),
                   child: ClearableTextFormField(
@@ -146,7 +109,7 @@ class DateFilterSheet extends HookWidget {
                         Navigator.of(context).pop({
                           'startDate': pickedRange.start,
                           'endDate': pickedRange.end,
-                          'preset': DateFilterPreset.custom,
+                          'preset': 'custom',
                         });
                       }
                     },

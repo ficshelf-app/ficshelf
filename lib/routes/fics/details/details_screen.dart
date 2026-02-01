@@ -105,9 +105,7 @@ class FicDetailsScreen extends HookWidget {
                     ).paddingSymmetric(horizontal: 24),
                     InkWell(
                       onTap: () {
-                        context.router.replace(
-                          FicLibraryRoute(searchQuery: ficSnapshot.data!.author),
-                        );
+                        context.router.replace(FicLibraryRoute(q: ficSnapshot.data!.author));
                       },
                       child: Text(
                         ficSnapshot.data!.author,
@@ -290,9 +288,8 @@ class FicDetailsScreen extends HookWidget {
                                         labelStyle: context.bodySmall?.copyWith(
                                           color: context.primary,
                                         ),
-                                        onPressed: () => context.router.navigate(
-                                          FicLibraryRoute(searchQuery: tag),
-                                        ),
+                                        onPressed: () =>
+                                            context.router.navigate(FicLibraryRoute(q: tag)),
                                         visualDensity: .compact,
                                         materialTapTargetSize: .shrinkWrap,
                                         side: .none,

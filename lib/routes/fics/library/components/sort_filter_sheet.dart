@@ -1,12 +1,11 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/modern_filter_sheet.dart';
-import 'package:ficshelf/models/sort_field.dart';
 import 'package:ficshelf/utils/is_desktop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 class SortFilterSheet extends HookWidget {
-  final SortField initialField;
+  final String initialField;
   final bool initialAscending;
   final Map<String, String> sortOptions;
 
@@ -39,12 +38,12 @@ class SortFilterSheet extends HookWidget {
             spacing: 8,
             runSpacing: kIsDesktop ? 8 : 0,
             children: sortOptions.entries.map((e) {
-              final isSelected = localField.value.value == e.key;
+              final isSelected = localField.value == e.key;
               return ChoiceChip(
                 label: Text(e.value),
                 selected: isSelected,
                 onSelected: (selected) {
-                  if (selected) localField.value = .fromValue(e.key);
+                  if (selected) localField.value = e.key;
                 },
                 showCheckmark: false,
                 padding: const .symmetric(horizontal: 12, vertical: 8),

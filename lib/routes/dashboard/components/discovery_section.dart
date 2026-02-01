@@ -19,15 +19,13 @@ class DiscoverySection extends HookWidget {
     final db = getIt<FicsDao>();
     final errorReporter = getIt<ErrorReporter>();
 
-    final recentlyFinishedSnapshot = useStream(
-      useMemoized(() => db.getRecentlyFinished(5).watch()),
-    );
+    final finishedSnapshot = useStream(useMemoized(() => db.getRecentlyFinished(5).watch()));
     final latestSnapshot = useStream(useMemoized(() => db.getLatestUnread(5).watch()));
 
-    if (recentlyFinishedSnapshot.hasError) {
+    if (finishedSnapshot.hasError) {
       errorReporter.handle(
-        recentlyFinishedSnapshot.error,
-        recentlyFinishedSnapshot.stackTrace,
+        finishedSnapshot.error,
+        finishedSnapshot.stackTrace,
         context: context,
         message: 'Error loading recently finished fics',
       );
@@ -43,14 +41,14 @@ class DiscoverySection extends HookWidget {
     }
 
     final bool isLoading =
-        (recentlyFinishedSnapshot.isLoading && !recentlyFinishedSnapshot.hasData) ||
+        (finishedSnapshot.isLoading && !finishedSnapshot.hasData) ||
         (latestSnapshot.isLoading && !latestSnapshot.hasData);
 
-    final recentlyFinished = recentlyFinishedSnapshot.data ?? [];
+    final finished = finishedSnapshot.data ?? [];
     final latest = latestSnapshot.data ?? [];
 
     final fics = switch (category) {
-      "recentlyFinished" => recentlyFinished,
+      "finished" => finished,
       _ => latest,
     };
 

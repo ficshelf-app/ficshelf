@@ -44,24 +44,24 @@ class AboutRoute extends _i12.PageRouteInfo<void> {
 class DashboardRoute extends _i12.PageRouteInfo<DashboardRouteArgs> {
   DashboardRoute({
     _i13.Key? key,
-    String? dateMin,
-    String? dateMax,
-    String? datePreset,
+    DateTime? start,
+    DateTime? end,
+    String? preset,
     String? category,
     List<_i12.PageRouteInfo>? children,
   }) : super(
          DashboardRoute.name,
          args: DashboardRouteArgs(
            key: key,
-           dateMin: dateMin,
-           dateMax: dateMax,
-           datePreset: datePreset,
+           start: start,
+           end: end,
+           preset: preset,
            category: category,
          ),
          rawQueryParams: {
-           'date_min': dateMin,
-           'date_max': dateMax,
-           'date_preset': datePreset,
+           'start': start,
+           'end': end,
+           'preset': preset,
            'category': category,
          },
          initialChildren: children,
@@ -75,17 +75,17 @@ class DashboardRoute extends _i12.PageRouteInfo<DashboardRouteArgs> {
       final queryParams = data.queryParams;
       final args = data.argsAs<DashboardRouteArgs>(
         orElse: () => DashboardRouteArgs(
-          dateMin: queryParams.optString('date_min'),
-          dateMax: queryParams.optString('date_max'),
-          datePreset: queryParams.optString('date_preset'),
+          start: queryParams.get('start'),
+          end: queryParams.get('end'),
+          preset: queryParams.optString('preset'),
           category: queryParams.optString('category'),
         ),
       );
       return _i2.DashboardScreen(
         key: args.key,
-        dateMin: args.dateMin,
-        dateMax: args.dateMax,
-        datePreset: args.datePreset,
+        start: args.start,
+        end: args.end,
+        preset: args.preset,
         category: args.category,
       );
     },
@@ -95,25 +95,25 @@ class DashboardRoute extends _i12.PageRouteInfo<DashboardRouteArgs> {
 class DashboardRouteArgs {
   const DashboardRouteArgs({
     this.key,
-    this.dateMin,
-    this.dateMax,
-    this.datePreset,
+    this.start,
+    this.end,
+    this.preset,
     this.category,
   });
 
   final _i13.Key? key;
 
-  final String? dateMin;
+  final DateTime? start;
 
-  final String? dateMax;
+  final DateTime? end;
 
-  final String? datePreset;
+  final String? preset;
 
   final String? category;
 
   @override
   String toString() {
-    return 'DashboardRouteArgs{key: $key, dateMin: $dateMin, dateMax: $dateMax, datePreset: $datePreset, category: $category}';
+    return 'DashboardRouteArgs{key: $key, start: $start, end: $end, preset: $preset, category: $category}';
   }
 
   @override
@@ -121,18 +121,18 @@ class DashboardRouteArgs {
     if (identical(this, other)) return true;
     if (other is! DashboardRouteArgs) return false;
     return key == other.key &&
-        dateMin == other.dateMin &&
-        dateMax == other.dateMax &&
-        datePreset == other.datePreset &&
+        start == other.start &&
+        end == other.end &&
+        preset == other.preset &&
         category == other.category;
   }
 
   @override
   int get hashCode =>
       key.hashCode ^
-      dateMin.hashCode ^
-      dateMax.hashCode ^
-      datePreset.hashCode ^
+      start.hashCode ^
+      end.hashCode ^
+      preset.hashCode ^
       category.hashCode;
 }
 
@@ -315,37 +315,37 @@ class FicEditRouteArgs {
 class FicLibraryRoute extends _i12.PageRouteInfo<FicLibraryRouteArgs> {
   FicLibraryRoute({
     _i13.Key? key,
-    String? searchQuery,
-    String? readStatus,
-    String? sortField,
-    String? sortOrder,
-    String? datePreset,
-    String? dateMin,
-    String? dateMax,
-    String? ratingMin,
+    String? q,
+    String? status,
+    String? sort,
+    String? order,
+    String? preset,
+    DateTime? start,
+    DateTime? end,
+    int? rating,
     List<_i12.PageRouteInfo>? children,
   }) : super(
          FicLibraryRoute.name,
          args: FicLibraryRouteArgs(
            key: key,
-           searchQuery: searchQuery,
-           readStatus: readStatus,
-           sortField: sortField,
-           sortOrder: sortOrder,
-           datePreset: datePreset,
-           dateMin: dateMin,
-           dateMax: dateMax,
-           ratingMin: ratingMin,
+           q: q,
+           status: status,
+           sort: sort,
+           order: order,
+           preset: preset,
+           start: start,
+           end: end,
+           rating: rating,
          ),
          rawQueryParams: {
-           'q': searchQuery,
-           'status': readStatus,
-           'sort': sortField,
-           'order': sortOrder,
-           'date_preset': datePreset,
-           'date_min': dateMin,
-           'date_max': dateMax,
-           'rating': ratingMin,
+           'q': q,
+           'status': status,
+           'sort': sort,
+           'order': order,
+           'preset': preset,
+           'start': start,
+           'end': end,
+           'rating': rating,
          },
          initialChildren: children,
        );
@@ -358,26 +358,26 @@ class FicLibraryRoute extends _i12.PageRouteInfo<FicLibraryRouteArgs> {
       final queryParams = data.queryParams;
       final args = data.argsAs<FicLibraryRouteArgs>(
         orElse: () => FicLibraryRouteArgs(
-          searchQuery: queryParams.optString('q'),
-          readStatus: queryParams.optString('status'),
-          sortField: queryParams.optString('sort'),
-          sortOrder: queryParams.optString('order'),
-          datePreset: queryParams.optString('date_preset'),
-          dateMin: queryParams.optString('date_min'),
-          dateMax: queryParams.optString('date_max'),
-          ratingMin: queryParams.optString('rating'),
+          q: queryParams.optString('q'),
+          status: queryParams.optString('status'),
+          sort: queryParams.optString('sort'),
+          order: queryParams.optString('order'),
+          preset: queryParams.optString('preset'),
+          start: queryParams.get('start'),
+          end: queryParams.get('end'),
+          rating: queryParams.optInt('rating'),
         ),
       );
       return _i6.FicLibraryScreen(
         key: args.key,
-        searchQuery: args.searchQuery,
-        readStatus: args.readStatus,
-        sortField: args.sortField,
-        sortOrder: args.sortOrder,
-        datePreset: args.datePreset,
-        dateMin: args.dateMin,
-        dateMax: args.dateMax,
-        ratingMin: args.ratingMin,
+        q: args.q,
+        status: args.status,
+        sort: args.sort,
+        order: args.order,
+        preset: args.preset,
+        start: args.start,
+        end: args.end,
+        rating: args.rating,
       );
     },
   );
@@ -386,37 +386,37 @@ class FicLibraryRoute extends _i12.PageRouteInfo<FicLibraryRouteArgs> {
 class FicLibraryRouteArgs {
   const FicLibraryRouteArgs({
     this.key,
-    this.searchQuery,
-    this.readStatus,
-    this.sortField,
-    this.sortOrder,
-    this.datePreset,
-    this.dateMin,
-    this.dateMax,
-    this.ratingMin,
+    this.q,
+    this.status,
+    this.sort,
+    this.order,
+    this.preset,
+    this.start,
+    this.end,
+    this.rating,
   });
 
   final _i13.Key? key;
 
-  final String? searchQuery;
+  final String? q;
 
-  final String? readStatus;
+  final String? status;
 
-  final String? sortField;
+  final String? sort;
 
-  final String? sortOrder;
+  final String? order;
 
-  final String? datePreset;
+  final String? preset;
 
-  final String? dateMin;
+  final DateTime? start;
 
-  final String? dateMax;
+  final DateTime? end;
 
-  final String? ratingMin;
+  final int? rating;
 
   @override
   String toString() {
-    return 'FicLibraryRouteArgs{key: $key, searchQuery: $searchQuery, readStatus: $readStatus, sortField: $sortField, sortOrder: $sortOrder, datePreset: $datePreset, dateMin: $dateMin, dateMax: $dateMax, ratingMin: $ratingMin}';
+    return 'FicLibraryRouteArgs{key: $key, q: $q, status: $status, sort: $sort, order: $order, preset: $preset, start: $start, end: $end, rating: $rating}';
   }
 
   @override
@@ -424,27 +424,27 @@ class FicLibraryRouteArgs {
     if (identical(this, other)) return true;
     if (other is! FicLibraryRouteArgs) return false;
     return key == other.key &&
-        searchQuery == other.searchQuery &&
-        readStatus == other.readStatus &&
-        sortField == other.sortField &&
-        sortOrder == other.sortOrder &&
-        datePreset == other.datePreset &&
-        dateMin == other.dateMin &&
-        dateMax == other.dateMax &&
-        ratingMin == other.ratingMin;
+        q == other.q &&
+        status == other.status &&
+        sort == other.sort &&
+        order == other.order &&
+        preset == other.preset &&
+        start == other.start &&
+        end == other.end &&
+        rating == other.rating;
   }
 
   @override
   int get hashCode =>
       key.hashCode ^
-      searchQuery.hashCode ^
-      readStatus.hashCode ^
-      sortField.hashCode ^
-      sortOrder.hashCode ^
-      datePreset.hashCode ^
-      dateMin.hashCode ^
-      dateMax.hashCode ^
-      ratingMin.hashCode;
+      q.hashCode ^
+      status.hashCode ^
+      sort.hashCode ^
+      order.hashCode ^
+      preset.hashCode ^
+      start.hashCode ^
+      end.hashCode ^
+      rating.hashCode;
 }
 
 /// generated route for
