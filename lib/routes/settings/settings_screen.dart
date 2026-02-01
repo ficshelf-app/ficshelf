@@ -344,7 +344,7 @@ class SettingsScreen extends HookWidget {
                               leading: const Icon(Icons.calendar_today),
                               title: 'Registered On',
                               subtitle: user?.createdAt != null
-                                  ? DateFormat.yMMMd().format(user!.createdAt)
+                                  ? DateFormat.yMMMd().format(user!.createdAt.toLocal())
                                   : 'N/A',
                               isLeft: true,
                             ),
@@ -365,7 +365,7 @@ class SettingsScreen extends HookWidget {
                         leading: const Icon(Icons.cloud_sync),
                         title: autoSyncRunning ? 'Sync Manually' : 'Sync with Cloud',
                         subtitle: lastSyncAt != null
-                            ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(lastSyncAt)}'
+                            ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(lastSyncAt.toLocal())}'
                             : 'Never synced',
                         trailing: isSyncing
                             ? const SizedBox(

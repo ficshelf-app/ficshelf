@@ -346,17 +346,23 @@ class FicDetailsScreen extends HookWidget {
                               _MetadataRow(label: "Status", value: ficSnapshot.data!.status.label),
                               _MetadataRow(
                                 label: "Added",
-                                value: DateFormat.yMMMd().format(ficSnapshot.data!.addedAt),
+                                value: DateFormat.yMMMd().format(
+                                  ficSnapshot.data!.addedAt.toLocal(),
+                                ),
                               ),
                               if (ficSnapshot.data!.createdAt != null)
                                 _MetadataRow(
                                   label: "Created",
-                                  value: DateFormat.yMMMd().format(ficSnapshot.data!.createdAt!),
+                                  value: DateFormat.yMMMd().format(
+                                    ficSnapshot.data!.createdAt!.toLocal(),
+                                  ),
                                 ),
                               if (ficSnapshot.data!.updatedAt != null)
                                 _MetadataRow(
                                   label: "Updated",
-                                  value: DateFormat.yMMMd().format(ficSnapshot.data!.updatedAt!),
+                                  value: DateFormat.yMMMd().format(
+                                    ficSnapshot.data!.updatedAt!.toLocal(),
+                                  ),
                                 ),
                               if (ficSnapshot.data!.source != null)
                                 Padding(
