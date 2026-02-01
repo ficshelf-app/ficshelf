@@ -84,12 +84,7 @@ class DashboardScreen extends HookWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: const Text('Dashboard'),
-        surfaceTintColor: context.surface,
-        backgroundColor: context.surface,
-      ),
+      appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Dashboard')),
       body: RefreshIndicator(
         onRefresh: db.triggerRefresh,
         child: SingleChildScrollView(

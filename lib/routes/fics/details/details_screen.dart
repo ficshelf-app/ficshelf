@@ -40,8 +40,6 @@ class FicDetailsScreen extends HookWidget {
 
     return Scaffold(
       appBar: AppBar(
-        surfaceTintColor: context.surface,
-        backgroundColor: context.surface,
         title: isLoading
             ? const CustomShimmer(height: 16, width: 120)
             : Text(ficSnapshot.data!.title, style: context.titleMedium),

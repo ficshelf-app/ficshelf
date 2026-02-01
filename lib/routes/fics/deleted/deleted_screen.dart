@@ -115,11 +115,7 @@ class DeletedFicsScreen extends HookWidget {
     final fics = deletedFics.data ?? [];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Deleted Fics'),
-        surfaceTintColor: context.surface,
-        backgroundColor: context.surface,
-      ),
+      appBar: AppBar(title: const Text('Deleted Fics')),
       body: deletedFics.connectionState == .waiting
           ? const Center(child: CircularProgressIndicator())
           : fics.isEmpty

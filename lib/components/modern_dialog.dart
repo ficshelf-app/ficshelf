@@ -125,14 +125,17 @@ class ModernDialog extends StatelessWidget {
                     ),
             ),
             const SizedBox(height: 12),
-            TextButton(
-              onPressed: onSecondaryAction,
-              style: TextButton.styleFrom(
-                foregroundColor: context.onSurface,
-                padding: const .symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+            SizedBox(
+              width: .infinity,
+              child: TextButton(
+                onPressed: onSecondaryAction,
+                style: TextButton.styleFrom(
+                  foregroundColor: context.onSurface,
+                  padding: const .symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                ),
+                child: Text(secondaryActionLabel),
               ),
-              child: Text(secondaryActionLabel),
             ),
           ],
         ),
