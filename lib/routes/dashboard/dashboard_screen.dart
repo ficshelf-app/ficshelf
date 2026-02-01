@@ -4,7 +4,7 @@ import 'package:ficshelf/routes/dashboard/components/dashboard_category_toggle.d
 import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/routes/dashboard/components/discovery_section.dart';
-import 'package:ficshelf/routes/dashboard/components/fic_quick_update_card.dart';
+import 'package:ficshelf/routes/dashboard/components/quick_update_card.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/fics_read_stat.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/words_read_stat.dart';
 import 'package:ficshelf/components/date_filter_sheet.dart';
@@ -171,11 +171,7 @@ class DashboardScreen extends HookWidget {
                         padding: const .all(0),
                         children: [
                           for (final fic in currentlyReadingSnapshot.data!)
-                            FicQuickUpdateCard(
-                              fic: fic,
-                              compact: true,
-                              flat: true,
-                            ).paddingVertical(4),
+                            QuickUpdateCard(fic: fic, compact: true, flat: true).paddingVertical(4),
                         ],
                       ).paddingHorizontal(4),
                     ),

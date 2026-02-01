@@ -24,7 +24,8 @@ class ReadProgressControl extends StatelessWidget {
       crossAxisAlignment: .stretch,
       children: [
         SingleSelectButton(
-          label: null,
+          label: "Reading Status",
+          showLabel: false,
           selected: fic.readStatus.value,
           options: {
             ReadStatus.unread.value: ReadStatus.unread.label,

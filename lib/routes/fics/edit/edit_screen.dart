@@ -309,6 +309,8 @@ class FicEditScreen extends HookWidget {
                               spacing: 12,
                               children: [
                                 SingleSelectButton(
+                                  label: 'Reading Status',
+                                  showLabel: false,
                                   selected: selectedReadState.value.value,
                                   options: {
                                     ReadStatus.unread.value: ReadStatus.unread.label,
@@ -392,6 +394,8 @@ class FicEditScreen extends HookWidget {
                                   },
                                 ),
                                 SingleSelectButton(
+                                  label: 'Fic Status',
+                                  showLabel: false,
                                   selected: status.value.value,
                                   options: {
                                     FicStatus.ongoing.value: FicStatus.ongoing.label,

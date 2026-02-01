@@ -10,10 +10,11 @@ class SingleSelectButton extends StatelessWidget {
   final ButtonStyle? style;
   final bool showSelectedIcon;
   final bool compact;
+  final bool showLabel;
 
   const SingleSelectButton({
     super.key,
-    this.label,
+    required this.label,
     required this.selected,
     required this.options,
     required this.onChanged,
@@ -21,6 +22,7 @@ class SingleSelectButton extends StatelessWidget {
     this.showSelectedIcon = false,
     this.hiddenOptions,
     this.compact = false,
+    this.showLabel = true,
   });
 
   final Map<String, String>? hiddenOptions;
@@ -35,7 +37,7 @@ class SingleSelectButton extends StatelessWidget {
       mainAxisSize: .min,
       crossAxisAlignment: showOverflow ? .start : .stretch,
       children: [
-        if (label != null) Text(label!, style: context.titleMedium),
+        if (showLabel) Text(label!, style: context.titleMedium),
         Container(
           height: compact ? 32 : 40,
           padding: const .all(4),
@@ -180,6 +182,7 @@ class SingleSelectButton extends StatelessWidget {
                           child: Center(
                             child: Icon(
                               Icons.more_vert,
+                              size: compact ? 16 : 24,
                               color: isOverflowSelected
                                   ? context.colorScheme.onSecondaryContainer
                                   : context.colorScheme.onSurface,
