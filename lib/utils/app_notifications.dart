@@ -74,7 +74,7 @@ class AppNotifications {
           borderRadius: .circular(16),
           side: BorderSide(color: color.withValues(alpha: 0.2)),
         ),
-        margin: .fromLTRB(16, 0, 16, MediaQuery.of(context).padding.bottom - 72),
+        margin: const .fromLTRB(16, 0, 16, 12),
         duration: const Duration(seconds: 4),
         action: action,
       ),
