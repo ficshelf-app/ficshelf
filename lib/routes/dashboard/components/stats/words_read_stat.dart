@@ -46,6 +46,7 @@ class WordsReadStat extends HookWidget {
       snapshot: totalWordsSnapshot,
       previousSnapshot: previousTotalWordsSnapshot,
       periodDescription: periodDescription,
+      isTop: false,
     );
   }
 }

@@ -46,6 +46,8 @@ class AuthorsReadStat extends HookWidget {
       snapshot: distinctAuthors,
       previousSnapshot: previousDistinctAuthors,
       periodDescription: periodDescription,
+      isBottom: false,
+      isLeft: false,
     );
   }
 }

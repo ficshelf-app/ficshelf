@@ -13,6 +13,11 @@ class StatCard extends StatelessWidget {
   final AsyncSnapshot<int?>? previousSnapshot;
   final String? periodDescription;
 
+  final bool isTop;
+  final bool isBottom;
+  final bool isLeft;
+  final bool isRight;
+
   const StatCard({
     super.key,
     required this.title,
@@ -20,6 +25,10 @@ class StatCard extends StatelessWidget {
     required this.snapshot,
     this.previousSnapshot,
     this.periodDescription,
+    this.isTop = true,
+    this.isBottom = true,
+    this.isLeft = true,
+    this.isRight = true,
   });
 
   @override
@@ -102,7 +111,14 @@ class StatCard extends StatelessWidget {
       return Card(
         elevation: 0,
         margin: .zero,
-        shape: RoundedRectangleBorder(borderRadius: .circular(12.0)),
+        shape: RoundedRectangleBorder(
+          borderRadius: .only(
+            topLeft: isTop && isLeft ? const .circular(16) : const .circular(3),
+            topRight: isTop && isRight ? const .circular(16) : const .circular(3),
+            bottomLeft: isBottom && isLeft ? const .circular(16) : const .circular(3),
+            bottomRight: isBottom && isRight ? const .circular(16) : const .circular(3),
+          ),
+        ),
         child: content,
       );
     } else {

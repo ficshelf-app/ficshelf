@@ -91,7 +91,6 @@ class DashboardScreen extends HookWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
             children: [
-              // 1. Quick Update Section
               if (currentlyReadingSnapshot.hasData && currentlyReadingSnapshot.data!.isNotEmpty)
                 AppSection(
                   header: AppSectionHeader(
@@ -139,7 +138,6 @@ class DashboardScreen extends HookWidget {
                   ),
                 ),
 
-              // 2. Statistics Section
               AppSection(
                 header: AppSectionHeader(
                   title: "Statistics",
@@ -156,17 +154,14 @@ class DashboardScreen extends HookWidget {
                     backgroundColor: context.surface.withAlpha(150),
                   ),
                 ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final width = constraints.maxWidth;
-                    final itemWidth = (width - 24) / 2;
-
-                    return Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                child: Column(
+                  spacing: 2,
+                  children: [
+                    Row(
+                      spacing: 2,
                       children: [
                         SizedBox(
-                          width: itemWidth,
+                          width: (context.width - 18) / 2,
                           child: FicsReadStat(
                             startDate: startDate,
                             endDate: endDate,
@@ -176,7 +171,7 @@ class DashboardScreen extends HookWidget {
                           ),
                         ),
                         SizedBox(
-                          width: itemWidth,
+                          width: (context.width - 18) / 2,
                           child: AuthorsReadStat(
                             startDate: startDate,
                             endDate: endDate,
@@ -185,8 +180,12 @@ class DashboardScreen extends HookWidget {
                             periodDescription: labelForPreset(datePreset),
                           ),
                         ),
+                      ],
+                    ),
+                    Row(
+                      children: [
                         SizedBox(
-                          width: width - 16,
+                          width: context.width - 16,
                           child: WordsReadStat(
                             startDate: startDate,
                             endDate: endDate,
@@ -196,14 +195,13 @@ class DashboardScreen extends HookWidget {
                           ),
                         ),
                       ],
-                    ).paddingSymmetric(horizontal: 8, vertical: 8);
-                  },
-                ),
+                    ),
+                  ],
+                ).paddingSymmetric(horizontal: 8, vertical: 8),
               ),
 
               const SizedBox(height: 8),
 
-              // 3. Discovery Section
               AppSection(
                 header: AppSectionHeader(
                   title: "Discovery",

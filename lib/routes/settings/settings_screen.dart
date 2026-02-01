@@ -241,6 +241,39 @@ class SettingsScreen extends HookWidget {
       }
     }
 
+    Future<void> deleteAllData() async {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => ModernDialog(
+          icon: Icons.auto_delete_rounded,
+          title: 'Delete All Data?',
+          body: 'This will permanently remove all fics from your library. This cannot be undone.',
+          primaryActionLabel: 'Delete All',
+          primaryActionIcon: Icons.delete_sweep_rounded,
+          onPrimaryAction: () => Navigator.pop(context, true),
+          onSecondaryAction: () => Navigator.pop(context, false),
+          isDestructive: true,
+        ),
+      );
+
+      if (confirmed == true && context.mounted) {
+        try {
+          if (user?.isOnline == true) {
+            await syncService.deleteAllFics();
+          } else {
+            await db.deleteAllFics();
+          }
+          if (context.mounted) {
+            AppNotifications.showSuccess(context, 'All data deleted successfully!');
+          }
+        } catch (e) {
+          if (context.mounted) {
+            AppNotifications.showError(context, 'Error deleting all data: $e');
+          }
+        }
+      }
+    }
+
     return Scaffold(
       appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Settings')),
       body: SingleChildScrollView(
@@ -285,26 +318,22 @@ class SettingsScreen extends HookWidget {
                     const SizedBox(height: 2),
                     Row(
                       children: [
-                        Expanded(
-                          child: SettingsTile(
-                            isRight: false,
-                            padding: const .only(left: 8, right: 1),
-                            leading: const Icon(Icons.upload),
-                            title: 'Import Data',
-                            subtitle: 'Import user data',
-                            onTap: importData,
-                          ),
-                        ),
-                        Expanded(
-                          child: SettingsTile(
-                            isLeft: false,
-                            padding: const .only(left: 1, right: 8),
-                            leading: const Icon(Icons.download),
-                            title: 'Export Data',
-                            subtitle: 'Export user data',
-                            onTap: exportData,
-                          ),
-                        ),
+                        SettingsTile(
+                          isRight: false,
+                          padding: const .only(left: 8, right: 1),
+                          leading: const Icon(Icons.upload),
+                          title: 'Import Data',
+                          subtitle: 'Import user data',
+                          onTap: importData,
+                        ).expanded(),
+                        SettingsTile(
+                          isLeft: false,
+                          padding: const .only(left: 1, right: 8),
+                          leading: const Icon(Icons.download),
+                          title: 'Export Data',
+                          subtitle: 'Export user data',
+                          onTap: exportData,
+                        ).expanded(),
                       ],
                     ),
                     const SizedBox(height: 2),
@@ -321,14 +350,14 @@ class SettingsScreen extends HookWidget {
                 ),
               ),
 
-              if (user?.isOnline == true)
-                AppSection(
-                  header: const AppSectionHeader(
-                    title: "Account",
-                    subtitle: "Profile details and data management",
-                  ),
-                  child: Column(
-                    children: [
+              AppSection(
+                header: const AppSectionHeader(
+                  title: "Account",
+                  subtitle: "Profile details and data management",
+                ),
+                child: Column(
+                  children: [
+                    if (user?.isOnline == true) ...[
                       SettingsTile(
                         isTop: true,
                         leading: const Icon(Icons.email),
@@ -336,30 +365,36 @@ class SettingsScreen extends HookWidget {
                         subtitle: user?.email ?? 'N/A',
                       ),
                       const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: SettingsTile(
-                              padding: const .only(left: 8, right: 1),
-                              leading: const Icon(Icons.calendar_today),
-                              title: 'Registered On',
-                              subtitle: user?.createdAt != null
-                                  ? DateFormat.yMMMd().format(user!.createdAt.toLocal())
-                                  : 'N/A',
-                              isLeft: true,
-                            ),
+                    ],
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SettingsTile(
+                            isTop: user?.isOnline == false,
+                            padding: const .only(left: 8, right: 1),
+                            leading: const Icon(Icons.calendar_today),
+                            isRight: false,
+                            title: 'Registered On',
+                            subtitle: user?.createdAt != null
+                                ? DateFormat.yMMMd().format(user!.createdAt.toLocal())
+                                : 'N/A',
+                            isLeft: true,
                           ),
-                          Expanded(
-                            child: SettingsTile(
-                              padding: const .only(left: 1, right: 8),
-                              leading: const Icon(Icons.numbers),
-                              title: 'Total Fic Count',
-                              subtitle: ficCount.hasData ? ficCount.data.toString() : "...",
-                              isRight: true,
-                            ),
+                        ),
+                        Expanded(
+                          child: SettingsTile(
+                            padding: const .only(left: 1, right: 8),
+                            isTop: user?.isOnline == false,
+                            isLeft: false,
+                            leading: const Icon(Icons.numbers),
+                            title: 'Total Fic Count',
+                            subtitle: ficCount.hasData ? ficCount.data.toString() : "...",
+                            isRight: true,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
+                    ),
+                    if (user?.isOnline == true) ...[
                       const SizedBox(height: 2),
                       SettingsTile(
                         leading: const Icon(Icons.cloud_sync),
@@ -412,49 +447,55 @@ class SettingsScreen extends HookWidget {
                           updatePassword();
                         },
                       ),
-                      const SizedBox(height: 2),
-                      SettingsTile(
-                        isBottom: true,
-                        leading: Icon(Icons.delete_forever, color: context.error),
-                        title: 'Delete Account',
-                        disabled: !isConnected,
-                        onTap: () async {
-                          deleteAccount();
-                        },
-                      ),
                     ],
-                  ),
-                ),
-
-              Container(
-                width: .infinity,
-                decoration: BoxDecoration(
-                  borderRadius: .circular(12.0),
-                  boxShadow: [
-                    BoxShadow(
-                      color: context.error.withValues(alpha: 0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
+                    const SizedBox(height: 2),
+                    SettingsTile(
+                      isBottom: true,
+                      leading: const Icon(Icons.logout),
+                      title: 'Log Out',
+                      onTap: () async {
+                        context.router.replaceAll([const LogoutRoute()]);
+                      },
                     ),
                   ],
                 ),
-                child: ElevatedButton(
-                  onPressed: () async {
-                    context.router.replaceAll([const LogoutRoute()]);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: context.error,
-                    foregroundColor: context.onError,
-                    padding: const .symmetric(vertical: 15.0),
-                    shape: RoundedRectangleBorder(borderRadius: .circular(12.0)),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    'Log Out',
-                    style: context.titleMedium?.copyWith(color: context.onError),
-                  ),
+              ),
+
+              AppSection(
+                header: const AppSectionHeader(
+                  title: "Danger Zone",
+                  subtitle: "Destructive actions",
                 ),
-              ).paddingSymmetric(horizontal: 8, vertical: 12),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        SettingsTile(
+                          isTop: true,
+                          isBottom: true,
+                          isRight: false,
+                          padding: const .only(left: 8, right: 1),
+                          leading: Icon(Icons.delete_sweep, color: context.error),
+                          title: 'Delete All Data',
+                          subtitle: 'Delete all fics',
+                          onTap: deleteAllData,
+                        ).expanded(),
+                        SettingsTile(
+                          isTop: true,
+                          isBottom: true,
+                          isLeft: false,
+                          padding: const .only(left: 1, right: 8),
+                          leading: Icon(Icons.person_remove, color: context.error),
+                          title: 'Delete Account',
+                          subtitle: 'Delete account',
+                          disabled: !isConnected,
+                          onTap: deleteAccount,
+                        ).expanded(),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 120),
             ],
           ),

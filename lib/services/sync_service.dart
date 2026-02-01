@@ -115,6 +115,11 @@ class SyncService {
     return syncedCount;
   }
 
+  Future<void> deleteAllFics() async {
+    await _ficsDao.deleteAllFics();
+    await _supabase.from('fics').delete().eq('user_id', _supabase.auth.currentUser!.id);
+  }
+
   Future<void> permanentlyDeleteFic(String ficId) async {
     await _ficsDao.permanentlyDeleteFic(ficId);
     await _supabase.from('fics').delete().eq('id', ficId);

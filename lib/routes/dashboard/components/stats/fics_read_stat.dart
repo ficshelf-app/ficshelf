@@ -46,6 +46,8 @@ class FicsReadStat extends HookWidget {
       snapshot: totalSnapshot,
       previousSnapshot: previousTotalSnapshot,
       periodDescription: periodDescription,
+      isBottom: false,
+      isRight: false,
     );
   }
 }
