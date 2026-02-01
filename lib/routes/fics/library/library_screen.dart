@@ -159,6 +159,7 @@ class FicLibraryScreen extends HookWidget {
     }, [scrollController]);
 
     final resetAllFilters = useCallback(() {
+      searchController.clear();
       context.router.navigate(FicLibraryRoute());
     });
 

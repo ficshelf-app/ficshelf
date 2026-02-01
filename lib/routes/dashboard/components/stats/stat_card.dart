@@ -6,14 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
 
-class DashboardStatCard extends StatelessWidget {
+class StatCard extends StatelessWidget {
   final String title;
   final IconData icon;
   final AsyncSnapshot<int?> snapshot;
   final AsyncSnapshot<int?>? previousSnapshot;
   final String? periodDescription;
 
-  const DashboardStatCard({
+  const StatCard({
     super.key,
     required this.title,
     required this.icon,

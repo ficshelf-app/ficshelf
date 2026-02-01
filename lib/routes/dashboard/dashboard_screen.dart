@@ -40,8 +40,6 @@ class DashboardScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    useAutomaticKeepAlive();
-
     final db = getIt<FicsDao>();
 
     final previousStartDate = useMemoized(() => previousStartDateForPreset(datePreset), [

@@ -1,4 +1,4 @@
-import 'package:ficshelf/routes/dashboard/components/stats/dashboard_stat_card.dart';
+import 'package:ficshelf/routes/dashboard/components/stats/stat_card.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter/material.dart';
@@ -40,7 +40,7 @@ class FicsReadStat extends HookWidget {
       ),
     );
 
-    return DashboardStatCard(
+    return StatCard(
       title: 'Fics Read',
       icon: Icons.menu_book,
       snapshot: totalSnapshot,
