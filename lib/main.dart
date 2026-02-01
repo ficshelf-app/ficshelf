@@ -2,6 +2,7 @@ import 'dart:io' show Platform;
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/routes/auth/biometric_gate.dart';
 import 'package:ficshelf/themes.dart';
 import 'package:flutter/foundation.dart';
@@ -30,6 +31,7 @@ class FicShelfApp extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
+    final router = getIt<AppRouter>();
 
     useEffect(() {
       if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return null;
@@ -38,10 +40,12 @@ class FicShelfApp extends HookWidget {
         final url = media.content;
         if (url != null) {
           final fic = await db.getFicForSource(url).getSingleOrNull();
-          if (fic != null) {
-            router.push('/fics/edit', extra: {'ficToEdit': fic, 'ficIdToEdit': fic.id});
-          } else {
-            router.push('/fics/add?url=$url');
+          if (context.mounted) {
+            if (fic != null) {
+              router.push(FicEditRoute(ficId: fic.id));
+            } else {
+              router.push(FicEditRoute(url: url));
+            }
           }
         }
       });
@@ -52,22 +56,22 @@ class FicShelfApp extends HookWidget {
           if (url != null) {
             final fic = await db.getFicForSource(url).getSingleOrNull();
             if (fic != null) {
-              router.push('/fics/edit', extra: {'ficToEdit': fic, 'ficIdToEdit': fic.id});
+              router.push(FicEditRoute(ficId: fic.id));
             } else {
-              router.push('/fics/add?url=$url');
+              router.push(FicEditRoute(url: url));
             }
           }
         }
       });
 
-      return sub.cancel;
+      return () => sub.cancel();
     }, const []);
 
     return MaterialApp.router(
       title: 'FicShelf',
       theme: Themes.lightTheme,
       darkTheme: Themes.darkTheme,
-      routerConfig: router,
+      routerConfig: router.config(),
       builder: (context, child) => BiometricGate(child: child!),
     );
   }

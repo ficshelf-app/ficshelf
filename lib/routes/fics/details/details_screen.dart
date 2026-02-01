@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'dart:convert';
 
 import 'package:ficshelf/utils/app_notifications.dart';
@@ -17,14 +18,15 @@ import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+@RoutePage()
 class FicDetailsScreen extends HookWidget {
   final String ficId;
 
-  const FicDetailsScreen({super.key, required this.ficId});
+  const FicDetailsScreen({super.key, @PathParam() required this.ficId});
 
   @override
   Widget build(BuildContext context) {
@@ -65,10 +67,7 @@ class FicDetailsScreen extends HookWidget {
             onPressed: isLoading
                 ? null
                 : () async {
-                    await GoRouter.of(context).push(
-                      '/fics/edit',
-                      extra: {'ficToEdit': ficSnapshot.data, 'ficIdToEdit': ficId},
-                    );
+                    await context.router.push(FicEditRoute(ficId: ficId));
                   },
           ),
         ],
@@ -106,7 +105,9 @@ class FicDetailsScreen extends HookWidget {
                     ).paddingSymmetric(horizontal: 24),
                     InkWell(
                       onTap: () {
-                        context.replace('/fics?q=${ficSnapshot.data!.author}');
+                        context.router.replace(
+                          FicLibraryRoute(searchQuery: ficSnapshot.data!.author),
+                        );
                       },
                       child: Text(
                         ficSnapshot.data!.author,
@@ -289,7 +290,9 @@ class FicDetailsScreen extends HookWidget {
                                         labelStyle: context.bodySmall?.copyWith(
                                           color: context.primary,
                                         ),
-                                        onPressed: () => GoRouter.of(context).go('/fics?q=$tag'),
+                                        onPressed: () => context.router.navigate(
+                                          FicLibraryRoute(searchQuery: tag),
+                                        ),
                                         visualDensity: .compact,
                                         materialTapTargetSize: .shrinkWrap,
                                         side: .none,
@@ -460,7 +463,7 @@ class FicDetailsScreen extends HookWidget {
                                     'Fic deleted successfully!',
                                   );
 
-                                  GoRouter.of(context).pop();
+                                  context.router.maybePop();
                                 } catch (e, stackTrace) {
                                   if (context.mounted) {
                                     errorReporter.handle(

@@ -1,10 +1,11 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'dart:async';
 import 'package:ficshelf/components/date_filter_sheet.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
-import 'package:ficshelf/hooks/query_param_hook.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/models/sort_field.dart';
 import 'package:ficshelf/routes/fics/library/components/fading_horizontal_scroll_view.dart';
@@ -25,15 +26,92 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:intl/intl.dart';
 
+@RoutePage()
 class FicLibraryScreen extends HookWidget {
-  const FicLibraryScreen({super.key});
+  final String? searchQuery;
+  final String? readStatus;
+  final String? sortField;
+  final String? sortOrder;
+  final String? datePreset;
+  final String? dateMin;
+  final String? dateMax;
+  final String? ratingMin;
+
+  const FicLibraryScreen({
+    super.key,
+    @QueryParam('q') this.searchQuery,
+    @QueryParam('status') this.readStatus,
+    @QueryParam('sort') this.sortField,
+    @QueryParam('order') this.sortOrder,
+    @QueryParam('date_preset') this.datePreset,
+    @QueryParam('date_min') this.dateMin,
+    @QueryParam('date_max') this.dateMax,
+    @QueryParam('rating') this.ratingMin,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final filters = useQueryState<LibraryFilters>(
-      fromParams: LibraryFilters.fromMap,
-      toParams: (f) => f.toMap(),
+    final initialFilters = useMemoized(
+      () => LibraryFilters.fromMap({
+        if (searchQuery != null) 'q': searchQuery!,
+        if (readStatus != null) 'status': readStatus!,
+        if (sortField != null) 'sort': sortField!,
+        if (sortOrder != null) 'order': sortOrder!,
+        if (datePreset != null) 'date_preset': datePreset!,
+        if (dateMin != null) 'date_min': dateMin!,
+        if (dateMax != null) 'date_max': dateMax!,
+        if (ratingMin != null) 'rating': ratingMin!,
+      }),
+      [searchQuery, readStatus, sortField, sortOrder, datePreset, dateMin, dateMax, ratingMin],
     );
+
+    final filters = useState<LibraryFilters>(initialFilters);
+
+    // Sync state if URL changes (external navigation)
+    useEffect(() {
+      if (filters.value != initialFilters) {
+        filters.value = initialFilters;
+      }
+      return null;
+    }, [initialFilters]);
+
+    // Sync URL if state changes
+    useEffect(() {
+      final newParams = filters.value.toMap();
+      final currentParams = context.router.current.queryParams.rawMap;
+
+      bool changed = false;
+      if (newParams.length != currentParams.length) {
+        changed = true;
+      } else {
+        for (final key in newParams.keys) {
+          if (newParams[key] != currentParams[key]) {
+            changed = true;
+            break;
+          }
+        }
+      }
+
+      if (changed) {
+        Future.microtask(() {
+          if (context.mounted) {
+            context.router.navigate(
+              FicLibraryRoute(
+                searchQuery: newParams['q'],
+                readStatus: newParams['status'],
+                sortField: newParams['sort'],
+                sortOrder: newParams['order'],
+                datePreset: newParams['date_preset'],
+                dateMin: newParams['date_min'],
+                dateMax: newParams['date_max'],
+                ratingMin: newParams['rating'],
+              ),
+            );
+          }
+        });
+      }
+      return null;
+    }, [filters.value]);
 
     final db = getIt<FicsDao>();
     final errorReporter = getIt<ErrorReporter>();

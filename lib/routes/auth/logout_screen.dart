@@ -1,10 +1,12 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/components/modern_dialog.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
+import 'package:ficshelf/router.gr.dart';
 
+@RoutePage()
 class LogoutScreen extends HookWidget {
   const LogoutScreen({super.key});
 
@@ -42,7 +44,7 @@ class LogoutScreen extends HookWidget {
 
       if (confirmed != true) {
         if (context.mounted) {
-          GoRouter.of(context).pop();
+          context.router.maybePop();
         }
         return;
       }
@@ -51,11 +53,7 @@ class LogoutScreen extends HookWidget {
     await userService.logout();
 
     if (context.mounted) {
-      while (GoRouter.of(context).canPop()) {
-        GoRouter.of(context).pop();
-      }
-
-      GoRouter.of(context).replace("/login");
+      context.router.replaceAll([const LoginRoute()]);
     }
   }
 }

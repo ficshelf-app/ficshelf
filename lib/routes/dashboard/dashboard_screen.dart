@@ -1,4 +1,6 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/authors_read_stat.dart';
 import 'package:ficshelf/routes/dashboard/components/dashboard_category_toggle.dart';
 import 'package:ficshelf/components/app_section.dart';
@@ -9,16 +11,27 @@ import 'package:ficshelf/routes/dashboard/components/stats/fics_read_stat.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/words_read_stat.dart';
 import 'package:ficshelf/components/date_filter_sheet.dart';
 import 'package:ficshelf/database/fics_dao.dart';
-import 'package:ficshelf/hooks/query_param_hook.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/routes/dashboard/models/dashboard_filters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+@RoutePage()
 class DashboardScreen extends HookWidget {
-  const DashboardScreen({super.key});
+  final String? dateMin;
+  final String? dateMax;
+  final String? datePreset;
+  final String? category;
+
+  const DashboardScreen({
+    super.key,
+    @QueryParam('date_min') this.dateMin,
+    @QueryParam('date_max') this.dateMax,
+    @QueryParam('date_preset') this.datePreset,
+    @QueryParam('category') this.category,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,10 +39,59 @@ class DashboardScreen extends HookWidget {
 
     final db = getIt<FicsDao>();
 
-    final filters = useQueryState<DashboardFilters>(
-      fromParams: DashboardFilters.fromMap,
-      toParams: (f) => f.toMap(),
+    final initialFilters = useMemoized(
+      () => DashboardFilters.fromMap({
+        if (datePreset != null) 'date_preset': datePreset!,
+        if (dateMin != null) 'date_min': dateMin!,
+        if (dateMax != null) 'date_max': dateMax!,
+        if (category != null) 'category': category!,
+      }),
+      [datePreset, dateMin, dateMax, category],
     );
+
+    final filters = useState<DashboardFilters>(initialFilters);
+
+    // Sync state if URL changes
+    useEffect(() {
+      if (filters.value != initialFilters) {
+        filters.value = initialFilters;
+      }
+      return null;
+    }, [initialFilters]);
+
+    // Sync URL if state changes
+    useEffect(() {
+      final newParams = filters.value.toMap();
+      final currentParams = context.router.current.queryParams.rawMap;
+
+      bool changed = false;
+      if (newParams.length != currentParams.length) {
+        changed = true;
+      } else {
+        for (final key in newParams.keys) {
+          if (newParams[key] != currentParams[key]) {
+            changed = true;
+            break;
+          }
+        }
+      }
+
+      if (changed) {
+        Future.microtask(() {
+          if (context.mounted) {
+            context.router.navigate(
+              DashboardRoute(
+                datePreset: newParams['date_preset'],
+                dateMin: newParams['date_min'],
+                dateMax: newParams['date_max'],
+                category: newParams['category'],
+              ),
+            );
+          }
+        });
+      }
+      return null;
+    }, [filters.value]);
 
     final previousPeriod = useMemoized(() {
       if (filters.value.startDate == null ||
@@ -147,7 +209,9 @@ class DashboardScreen extends HookWidget {
                               "View All",
                               style: TextStyle(fontSize: 12, color: context.primary),
                             ),
-                            onPressed: () => GoRouter.of(context).go('/fics?readStatus=reading'),
+                            onPressed: () => context.router.navigate(
+                              FicLibraryRoute(readStatus: ReadStatus.reading.value),
+                            ),
                             visualDensity: .compact,
                             side: .none,
                             backgroundColor: context.surface.withAlpha(150),
@@ -271,9 +335,9 @@ class DashboardScreen extends HookWidget {
                   category: filters.value.discoveryCategory,
                   onSeeAll: () {
                     final readStatus = filters.value.discoveryCategory == "recentlyFinished"
-                        ? "finished"
-                        : "unread";
-                    GoRouter.of(context).go('/fics?status=$readStatus');
+                        ? ReadStatus.finished.value
+                        : ReadStatus.unread.value;
+                    context.router.navigate(FicLibraryRoute(readStatus: readStatus));
                   },
                 ).paddingOnly(top: 8),
               ),

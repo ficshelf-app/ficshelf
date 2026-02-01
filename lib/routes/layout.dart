@@ -1,37 +1,32 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/components/add_dialog.dart';
 import 'package:ficshelf/components/modern_bottom_nav.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
-class Layout extends StatelessWidget {
-  final StatefulNavigationShell navigationShell;
-
-  const Layout({super.key, required this.navigationShell});
+@RoutePage()
+class LayoutScreen extends StatelessWidget {
+  const LayoutScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    void onItemTapped(int index) {
-      if (index != navigationShell.currentIndex) {
-        FocusScope.of(context).unfocus();
-        navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex);
-      }
-    }
-
-    return Scaffold(
+    return AutoTabsScaffold(
       extendBody: true,
-      body: navigationShell,
-      bottomNavigationBar: ModernBottomNav(
-        currentIndex: navigationShell.currentIndex,
-        onTap: onItemTapped,
-        onAdd: () {
-          showDialog(
-            context: context,
-            builder: (BuildContext context) {
-              return const FicAddDialog();
-            },
-          );
-        },
-      ),
+      routes: [DashboardRoute(), FicLibraryRoute(), const SettingsRoute()],
+      bottomNavigationBuilder: (_, tabsRouter) {
+        return ModernBottomNav(
+          currentIndex: tabsRouter.activeIndex,
+          onTap: tabsRouter.setActiveIndex,
+          onAdd: () {
+            showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return const FicAddDialog();
+              },
+            );
+          },
+        );
+      },
     );
   }
 }

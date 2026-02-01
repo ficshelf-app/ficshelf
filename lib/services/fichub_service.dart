@@ -28,11 +28,7 @@ class FicHubService {
     var response = await _dio.get(
       kIsWeb ? "http://localhost:8080/api/v0/epub" : "https://fichub.net/api/v0/epub",
       queryParameters: {"q": uri.toString()},
-      options: Options(
-        followRedirects: true,
-        sendTimeout: const Duration(seconds: 6),
-        receiveTimeout: const Duration(seconds: 300),
-      ),
+      options: Options(followRedirects: true, receiveTimeout: const Duration(seconds: 300)),
     );
 
     return Meta.fromJson(response.data["meta"]);
@@ -42,11 +38,7 @@ class FicHubService {
     var metaResponse = await _dio.get(
       kIsWeb ? "http://localhost:8080/api/v0/epub" : "https://fichub.net/api/v0/epub",
       queryParameters: {"q": uri.toString()},
-      options: Options(
-        followRedirects: true,
-        sendTimeout: const Duration(seconds: 6),
-        receiveTimeout: const Duration(seconds: 300),
-      ),
+      options: Options(followRedirects: true, receiveTimeout: const Duration(seconds: 300)),
     );
 
     final epubResponse = await _dio.get(
@@ -56,7 +48,6 @@ class FicHubService {
       options: Options(
         responseType: .bytes,
         followRedirects: true,
-        sendTimeout: const Duration(seconds: 6),
         receiveTimeout: const Duration(seconds: 300),
       ),
     );

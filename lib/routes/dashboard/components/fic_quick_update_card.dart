@@ -3,7 +3,8 @@ import 'package:ficshelf/components/fic_cover.dart';
 import 'package:ficshelf/components/read_progress_control.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/router.gr.dart';
 
 class FicQuickUpdateCard extends StatelessWidget {
   final Fic fic;
@@ -24,7 +25,7 @@ class FicQuickUpdateCard extends StatelessWidget {
           : null,
       child: InkWell(
         onTap: () {
-          GoRouter.of(context).push('/fics/details/${fic.id}', extra: fic);
+          context.router.push(FicDetailsRoute(ficId: fic.id));
         },
         child: Row(
           crossAxisAlignment: .start,

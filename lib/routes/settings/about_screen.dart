@@ -1,8 +1,10 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/branding_header.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+@RoutePage()
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 

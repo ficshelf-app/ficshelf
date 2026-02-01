@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'dart:convert';
 
 import 'package:ficshelf/utils/app_notifications.dart';
@@ -24,14 +25,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
-import 'package:go_router/go_router.dart';
 
+@RoutePage()
 class FicEditScreen extends HookWidget {
   final String? url;
-  final Fic? ficToEdit;
-  final String? ficIdToEdit;
+  final String? ficId;
 
-  const FicEditScreen({super.key, this.url, this.ficToEdit, this.ficIdToEdit});
+  const FicEditScreen({super.key, @QueryParam() this.url, @PathParam() this.ficId});
 
   @override
   Widget build(BuildContext context) {
@@ -110,8 +110,8 @@ class FicEditScreen extends HookWidget {
             tags: Value(jsonEncode(tags.value)),
           );
 
-          if (ficIdToEdit != null) {
-            await db.updateFic(ficData.copyWith(id: Value(ficIdToEdit!)));
+          if (ficId != null) {
+            await db.updateFic(ficData.copyWith(id: Value(ficId!)));
 
             if (!context.mounted) return;
             AppNotifications.showSuccess(context, 'Fic updated successfully!');
@@ -122,7 +122,7 @@ class FicEditScreen extends HookWidget {
             AppNotifications.showSuccess(context, 'Fic added successfully!');
           }
 
-          GoRouter.of(context).pop();
+          context.router.maybePop();
         } catch (e, stackTrace) {
           if (context.mounted) {
             errorReporter.handle(e, stackTrace, context: context, message: 'Error saving fic');
@@ -165,6 +165,7 @@ class FicEditScreen extends HookWidget {
             'Error fetching fic metadata',
             action: SnackBarAction(
               label: 'Enter Manually',
+              textColor: Colors.white,
               onPressed: () {
                 sourceController.text = url;
               },
@@ -177,30 +178,39 @@ class FicEditScreen extends HookWidget {
     }
 
     void initializeFields() async {
-      if (ficToEdit != null) {
-        titleController.text = ficToEdit!.title;
-        authorController.text = ficToEdit!.author;
-        chaptersController.text = ficToEdit!.chapters?.toString() ?? "1";
+      if (ficId != null) {
+        final fic = await db.getFic(ficId!).getSingleOrNull();
 
-        createdDate.value = ficToEdit!.createdAt;
-        createdController.text = ficToEdit!.createdAt?.toIso8601String().substring(0, 10) ?? "";
+        if (fic == null) {
+          if (!context.mounted) return;
+          AppNotifications.showError(context, 'Fic not found');
+          context.router.maybePop();
+          return;
+        }
 
-        sourceController.text = ficToEdit!.source ?? "";
-        status.value = ficToEdit!.status;
+        titleController.text = fic.title;
+        authorController.text = fic.author;
+        chaptersController.text = fic.chapters?.toString() ?? "1";
+
+        createdDate.value = fic.createdAt;
+        createdController.text = fic.createdAt?.toIso8601String().substring(0, 10) ?? "";
+
+        sourceController.text = fic.source ?? "";
+        status.value = fic.status;
         descriptionController.text =
-            ficToEdit!.description?.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), "") ?? "";
+            fic.description?.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), "") ?? "";
 
-        updatedDate.value = ficToEdit!.updatedAt;
-        updatedController.text = ficToEdit!.updatedAt?.toIso8601String().substring(0, 10) ?? "";
+        updatedDate.value = fic.updatedAt;
+        updatedController.text = fic.updatedAt?.toIso8601String().substring(0, 10) ?? "";
 
-        tags.value = (jsonDecode(ficToEdit!.tags) as List<dynamic>).cast<String>();
+        tags.value = (jsonDecode(fic.tags) as List<dynamic>).cast<String>();
 
-        wordsController.text = wordsFormatter.format(ficToEdit!.words);
-        selectedReadState.value = ficToEdit!.readStatus;
-        finishedDate.value = ficToEdit!.finishedAt ?? .now();
-        rating.value = ficToEdit!.rating ?? 0;
-        reviewController.text = ficToEdit!.review ?? "";
-        readChapter.value = ficToEdit!.readChapter ?? 0;
+        wordsController.text = wordsFormatter.format(fic.words);
+        selectedReadState.value = fic.readStatus;
+        finishedDate.value = fic.finishedAt ?? .now();
+        rating.value = fic.rating ?? 0;
+        reviewController.text = fic.review ?? "";
+        readChapter.value = fic.readChapter ?? 0;
       } else if (url != null) {
         loadFieldsFromUrl(url!);
       }
@@ -209,14 +219,14 @@ class FicEditScreen extends HookWidget {
     useEffect(() {
       initializeFields();
       return null;
-    }, [url, ficToEdit]);
+    }, [url, ficId]);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(ficIdToEdit != null ? "Edit Fic" : "Add Fic"),
+        title: Text(ficId != null ? "Edit Fic" : "Add Fic"),
         leading: IconButton(
           icon: const Icon(Icons.close),
-          onPressed: () => GoRouter.of(context).pop(),
+          onPressed: () => context.router.maybePop(),
         ),
         actions: [
           if (url != null || sourceController.text.isNotEmpty)
@@ -528,4 +538,9 @@ class FicEditScreen extends HookWidget {
       ),
     );
   }
+}
+
+@RoutePage()
+class FicAddScreen extends FicEditScreen {
+  const FicAddScreen({super.key, @QueryParam() super.url}) : super(ficId: null);
 }

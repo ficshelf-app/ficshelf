@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'dart:convert';
 
 import 'package:ficshelf/utils/app_notifications.dart';
@@ -21,11 +22,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:intl/intl.dart';
 import 'package:legalize/legalize.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+@RoutePage()
 class SettingsScreen extends HookWidget {
   const SettingsScreen({super.key});
 
@@ -229,7 +231,7 @@ class SettingsScreen extends HookWidget {
           await Supabase.instance.client.rpc('delete_user');
           await auth.signOut();
           if (context.mounted) {
-            context.go('/login');
+            context.router.replaceAll([const LoginRoute()]);
           }
         } catch (e) {
           if (context.mounted) {
@@ -262,7 +264,7 @@ class SettingsScreen extends HookWidget {
                       isTop: true,
                       leading: const Icon(Icons.info_outline),
                       title: 'About FicShelf',
-                      onTap: () => GoRouter.of(context).push('/about'),
+                      onTap: () => context.router.push(const AboutRoute()),
                     ),
                     const SizedBox(height: 2),
                     SettingsTile(
@@ -312,7 +314,7 @@ class SettingsScreen extends HookWidget {
                       title: 'Deleted Fics',
                       subtitle: 'View and permanently clear deleted fics',
                       onTap: () async {
-                        GoRouter.of(context).push('/fics/deleted');
+                        context.router.push(const DeletedFicsRoute());
                       },
                     ),
                   ],
@@ -438,7 +440,7 @@ class SettingsScreen extends HookWidget {
                 ),
                 child: ElevatedButton(
                   onPressed: () async {
-                    context.go('/logout');
+                    context.router.replaceAll([const LogoutRoute()]);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: context.error,

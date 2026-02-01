@@ -1,10 +1,11 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/components/modern_dialog.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
 
 class FicAddDialog extends HookWidget {
   const FicAddDialog({super.key});
@@ -69,14 +70,14 @@ class FicAddDialog extends HookWidget {
       onPrimaryAction: () {
         if (formKey.currentState!.validate()) {
           final url = urlController.text;
-          GoRouter.of(context).pop();
-          GoRouter.of(context).push('/fics/add?url=$url');
+          context.router.maybePop();
+          context.router.push(FicAddRoute(url: url));
         }
       },
       secondaryActionLabel: 'Enter Manually',
       onSecondaryAction: () {
-        GoRouter.of(context).pop();
-        GoRouter.of(context).push('/fics/add');
+        context.router.maybePop();
+        context.router.push(FicAddRoute());
       },
     );
   }

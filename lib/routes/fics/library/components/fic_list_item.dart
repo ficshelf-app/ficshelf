@@ -1,9 +1,10 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/fic_cover.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:go_router/go_router.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:intl/intl.dart';
 
 class FicListItem extends StatelessWidget {
@@ -36,7 +37,7 @@ class FicListItem extends StatelessWidget {
       child: InkWell(
         onTap: () {
           FocusScope.of(context).unfocus();
-          GoRouterHelper(context).push('/fics/details/${fic.id}', extra: fic);
+          context.router.push(FicDetailsRoute(ficId: fic.id));
         },
         child:
             Row(

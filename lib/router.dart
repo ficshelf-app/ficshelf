@@ -1,123 +1,52 @@
-import 'package:animations/animations.dart';
-import 'package:ficshelf/database/database.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/routes/auth/login_screen.dart';
-import 'package:ficshelf/routes/auth/logout_screen.dart';
-import 'package:ficshelf/routes/auth/register_screen.dart';
-import 'package:ficshelf/routes/dashboard/dashboard_screen.dart';
-import 'package:ficshelf/routes/fics/deleted/deleted_screen.dart';
-import 'package:ficshelf/routes/fics/details/details_screen.dart';
-import 'package:ficshelf/routes/fics/edit/edit_screen.dart';
-import 'package:ficshelf/routes/fics/library/library_screen.dart';
-import 'package:ficshelf/routes/layout.dart';
-import 'package:ficshelf/routes/settings/about_screen.dart';
-import 'package:ficshelf/routes/settings/settings_screen.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:ficshelf/router.gr.dart';
 
-final router = GoRouter(
-  redirect: (BuildContext context, GoRouterState state) {
-    final bool loggedIn = getIt<UserService>().currentUser.value != null;
-    final bool loggingIn =
-        state.matchedLocation == '/login' || state.matchedLocation == "/register";
-
-    if (!loggedIn) {
-      return loggingIn ? null : '/login';
-    }
-
-    if (loggingIn) {
-      return '/';
-    }
-
-    return null;
-  },
-  routes: [
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) => Layout(navigationShell: navigationShell),
-      branches: [
-        StatefulShellBranch(
-          routes: [GoRoute(path: '/', builder: (context, state) => const DashboardScreen())],
-        ),
-        StatefulShellBranch(
-          routes: [GoRoute(path: '/fics', builder: (context, state) => const FicLibraryScreen())],
-        ),
-        StatefulShellBranch(
-          routes: [GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen())],
-        ),
+@AutoRouterConfig(replaceInRouteName: 'Screen,Route')
+class AppRouter extends RootStackRouter {
+  @override
+  List<AutoRoute> get routes => [
+    AutoRoute(
+      path: '/',
+      page: LayoutRoute.page,
+      guards: [AuthGuard()],
+      children: [
+        AutoRoute(path: '', page: DashboardRoute.page),
+        AutoRoute(path: 'library', page: FicLibraryRoute.page),
+        AutoRoute(path: 'settings', page: SettingsRoute.page),
       ],
     ),
+    AutoRoute(path: '/library/:ficId', page: FicDetailsRoute.page, guards: [AuthGuard()]),
+    AutoRoute(path: '/library/add', page: FicAddRoute.page, guards: [AuthGuard()]),
+    AutoRoute(path: '/library/:ficId/edit', page: FicEditRoute.page, guards: [AuthGuard()]),
+    AutoRoute(path: '/library/deleted', page: DeletedFicsRoute.page, guards: [AuthGuard()]),
+    AutoRoute(path: '/settings/about', page: AboutRoute.page, guards: [AuthGuard()]),
+    AutoRoute(path: '/login', page: LoginRoute.page),
+    AutoRoute(path: '/register', page: RegisterRoute.page),
+    AutoRoute(path: '/logout', page: LogoutRoute.page),
+  ];
+}
 
-    GoRoute(
-      path: '/about',
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: const AboutScreen(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-            FadeThroughTransition(
-              animation: animation,
-              secondaryAnimation: secondaryAnimation,
-              child: child,
-            ),
-      ),
-    ),
-    GoRoute(
-      path: '/login',
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: const LoginScreen(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) => SharedAxisTransition(
-          animation: animation,
-          secondaryAnimation: secondaryAnimation,
-          transitionType: .horizontal,
-          child: child,
-        ),
-      ),
-    ),
-    GoRoute(
-      path: '/register',
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: const RegisterScreen(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) => SharedAxisTransition(
-          animation: animation,
-          secondaryAnimation: secondaryAnimation,
-          transitionType: .horizontal,
-          child: child,
-        ),
-      ),
-    ),
-    GoRoute(path: '/logout', builder: (context, state) => const LogoutScreen()),
-    GoRoute(
-      path: '/fics/details/:ficId',
-      pageBuilder: (context, state) {
-        final ficId = state.pathParameters['ficId']!;
-        return CustomTransitionPage(
-          key: state.pageKey,
-          child: FicDetailsScreen(ficId: ficId),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-              SharedAxisTransition(
-                animation: animation,
-                secondaryAnimation: secondaryAnimation,
-                transitionType: .scaled,
-                child: child,
-              ),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/fics/add',
-      builder: (context, state) => FicEditScreen(url: state.uri.queryParameters['url']),
-    ),
-    GoRoute(
-      path: '/fics/edit',
-      builder: (context, state) {
-        final args = state.extra as Map<String, dynamic>;
-        final ficToEdit = args['ficToEdit'] as Fic;
-        final ficIdToEdit = args['ficIdToEdit'] as String;
-        return FicEditScreen(ficToEdit: ficToEdit, ficIdToEdit: ficIdToEdit);
-      },
-    ),
-    GoRoute(path: '/fics/deleted', builder: (context, state) => const DeletedFicsScreen()),
-  ],
-);
+class AuthGuard extends AutoRouteGuard {
+  @override
+  void onNavigation(NavigationResolver resolver, StackRouter router) {
+    final bool loggedIn = getIt<UserService>().currentUser.value != null;
+    final String path = resolver.route.path;
+    final bool isAuthRoute = path == '/login' || path == '/register';
+
+    if (!loggedIn) {
+      if (isAuthRoute) {
+        resolver.next(true);
+      } else {
+        router.push(const LoginRoute());
+      }
+    } else {
+      if (isAuthRoute) {
+        router.replace(DashboardRoute());
+      } else {
+        resolver.next(true);
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/branding_header.dart';
@@ -11,8 +12,9 @@ import 'package:ficshelf/utils/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
+import 'package:ficshelf/router.gr.dart';
 
+@RoutePage()
 class LoginScreen extends HookWidget {
   static const String _emailFieldKey = 'login_email_field';
   static const String _passwordFieldKey = 'login_password_field';
@@ -57,7 +59,7 @@ class LoginScreen extends HookWidget {
               syncService.isSyncing.removeListener(onSyncChanged);
               isLoading.value = false;
               if (context.mounted) {
-                context.replace('/');
+                context.router.replace(DashboardRoute());
               }
             }
           }
@@ -73,7 +75,7 @@ class LoginScreen extends HookWidget {
       try {
         await userService.loginAsOfflineUser();
         if (!context.mounted) return;
-        context.replace('/');
+        context.router.replace(DashboardRoute());
       } catch (e, stackTrace) {
         if (!context.mounted) return;
         errorReporter.handle(e, stackTrace, context: context, message: 'Error logging in offline');
@@ -192,7 +194,7 @@ class LoginScreen extends HookWidget {
                     const Text("Don't have an account?"),
                     TextButton(
                       onPressed: () {
-                        context.replace('/register');
+                        context.router.replace(const RegisterRoute());
                       },
                       child: const Text('Sign up', style: TextStyle(fontWeight: .bold)),
                     ),

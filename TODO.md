@@ -1,1 +1,0 @@
-- list and thumbnail view for list
