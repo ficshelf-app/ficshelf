@@ -56,6 +56,6 @@ class AppSectionHeader extends StatelessWidget {
           ],
         ),
       ],
-    ).paddingLTRB(16, 16, 8, 8);
+    ).paddingLTRB(16, 8, 8, 8);
   }
 }

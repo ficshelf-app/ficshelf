@@ -305,6 +305,8 @@ class FicLibraryScreen extends HookWidget {
                 pinned: true,
                 floating: true,
                 title: const Text("Library"),
+                surfaceTintColor: context.surface,
+                backgroundColor: context.surface,
                 expandedHeight: kToolbarHeight * 2.8 - 4,
                 bottom: PreferredSize(
                   preferredSize: const .fromHeight(kToolbarHeight * 2 - 4),

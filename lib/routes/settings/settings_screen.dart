@@ -275,7 +275,12 @@ class SettingsScreen extends HookWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Settings')),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: const Text('Settings'),
+        surfaceTintColor: context.surface,
+        backgroundColor: context.surface,
+      ),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: .stretch,

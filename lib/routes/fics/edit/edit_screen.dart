@@ -223,6 +223,8 @@ class FicEditScreen extends HookWidget {
 
     return Scaffold(
       appBar: AppBar(
+        surfaceTintColor: context.surface,
+        backgroundColor: context.surface,
         title: Text(ficId != null ? "Edit Fic" : "Add Fic"),
         leading: IconButton(
           icon: const Icon(Icons.close),
