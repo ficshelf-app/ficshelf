@@ -12,6 +12,16 @@ String labelForPreset(String preset) {
   };
 }
 
+String? labelForPresetPrevious(String preset) {
+  return switch (preset) {
+    'month' => 'last month',
+    'year' => 'last year',
+    'last_month' => 'two months ago',
+    'last_year' => 'two years ago',
+    _ => null,
+  };
+}
+
 DateTime startDateForPreset(String preset) {
   final now = DateTime.now();
 
