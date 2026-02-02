@@ -6,6 +6,9 @@ import 'package:ficshelf/router.gr.dart';
 @AutoRouterConfig(replaceInRouteName: 'Screen,Route')
 class AppRouter extends RootStackRouter {
   @override
+  RouteType get defaultRouteType => const .material(enablePredictiveBackGesture: true);
+
+  @override
   List<AutoRoute> get routes => [
     AutoRoute(
       path: '/',
