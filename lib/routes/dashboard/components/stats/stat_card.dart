@@ -56,15 +56,15 @@ class StatCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   difference > 0
-                      ? 'Up $formattedDifference from the $periodDescription'
-                      : 'Down $formattedDifference from the $periodDescription',
+                      ? 'Up $formattedDifference from $periodDescription'
+                      : 'Down $formattedDifference from $periodDescription',
                   style: context.bodySmall,
                 ),
               ),
             ],
           );
         } else {
-          subtitleWidget = Text('No change from the $periodDescription', style: context.bodySmall);
+          subtitleWidget = Text('No change from $periodDescription', style: context.bodySmall);
         }
 
         final isUnlocked = BiometricGateScope.of(context);

@@ -40,37 +40,37 @@ DateTime endDateForPreset(String preset) {
 
   return switch (preset) {
     'all' => DateTime(3000),
-    'month' => DateTime(now.year, now.month + 1, 1).subtract(1.ms),
-    'year' => DateTime(now.year + 1, 1, 1).subtract(1.ms),
-    'last_month' => DateTime(now.year, now.month, 1).subtract(1.ms),
-    'last_year' => DateTime(now.year, 1, 1).subtract(1.ms),
+    'month' => DateTime(now.year, now.month + 1, 1, 0, 0, -1),
+    'year' => DateTime(now.year + 1, 1, 1, 0, 0, -1),
+    'last_month' => DateTime(now.year, now.month, 1, 0, 0, -1),
+    'last_year' => DateTime(now.year, 1, 1, 0, 0, -1),
     _ => throw ArgumentError('Invalid preset: $preset'),
   };
 }
 
 DateTime? previousStartDateForPreset(String preset) {
-  final now = DateTime.now();
+  final currentPreset = startDateForPreset(preset);
 
   return switch (preset) {
     'all' => null,
-    'month' => DateTime(now.year, now.month - 1, 1),
-    'year' => DateTime(now.year - 1, 1, 1),
-    'last_month' => DateTime(now.year, now.month - 1, 1),
-    'last_year' => DateTime(now.year - 1, 1, 1),
+    'month' => currentPreset.copyWith(month: currentPreset.month - 1),
+    'year' => currentPreset.copyWith(year: currentPreset.year - 1),
+    'last_month' => currentPreset.copyWith(month: currentPreset.month - 1),
+    'last_year' => currentPreset.copyWith(year: currentPreset.year - 1),
     'custom' => null,
     _ => throw ArgumentError('Invalid preset: $preset'),
   };
 }
 
 DateTime? previousEndDateForPreset(String preset) {
-  final now = DateTime.now();
+  final currentPreset = endDateForPreset(preset);
 
   return switch (preset) {
     'all' => null,
-    'month' => DateTime(now.year, now.month, 1).subtract(1.ms),
-    'year' => DateTime(now.year, 1, 1).subtract(1.ms),
-    'last_month' => DateTime(now.year, now.month - 1, 1).subtract(1.ms),
-    'last_year' => DateTime(now.year - 1, 1, 1).subtract(1.ms),
+    'month' => currentPreset.copyWith(month: currentPreset.month - 1),
+    'year' => currentPreset.copyWith(year: currentPreset.year - 1),
+    'last_month' => currentPreset.copyWith(month: currentPreset.month - 1),
+    'last_year' => currentPreset.copyWith(year: currentPreset.year - 1),
     'custom' => null,
     _ => throw ArgumentError('Invalid preset: $preset'),
   };
