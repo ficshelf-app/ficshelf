@@ -10,7 +10,7 @@ final getIt = GetIt.instance;
 
 typedef Auth = GoTrueClient;
 
-@InjectableInit()
+@InjectableInit(ignoreUnregisteredTypes: [SupabaseClient, Auth])
 Future<void> configureDependencies() =>
     (getIt
           ..registerFactory<SupabaseClient>(() => Supabase.instance.client)
