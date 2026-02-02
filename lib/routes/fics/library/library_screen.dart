@@ -185,7 +185,7 @@ class FicLibraryScreen extends HookWidget {
       context.router.navigate(
         FicLibraryRoute(
           q: q,
-          status: result.value,
+          status: result.value == 'all' ? null : result.value,
           sort: sort,
           order: order,
           preset: preset,
@@ -404,6 +404,7 @@ class FicLibraryScreen extends HookWidget {
                                               label: Text(
                                                 ReadStatus.fromValue(status).label,
                                                 style: const TextStyle(fontSize: 12),
+                                                overflow: .visible,
                                               ),
                                               onPressed: openReadStatusFilter,
                                             ),
@@ -436,6 +437,7 @@ class FicLibraryScreen extends HookWidget {
                                               label: Text(
                                                 dateFilterLabel,
                                                 style: const TextStyle(fontSize: 12),
+                                                overflow: .visible,
                                               ),
                                               onPressed: openDateFilter,
                                             ),
@@ -467,6 +469,7 @@ class FicLibraryScreen extends HookWidget {
                                                     ? 'Rating: ${ratingMin / 2}+'
                                                     : 'Rating',
                                                 style: const TextStyle(fontSize: 12),
+                                                overflow: .visible,
                                               ),
                                               onPressed: openRatingFilter,
                                             ),

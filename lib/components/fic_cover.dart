@@ -56,7 +56,6 @@ class FicCover extends StatelessWidget {
                 style: TextStyle(
                   color: Colors.white.withAlpha((0.8 * 255).round()),
                   fontSize: authorFontSize,
-                  fontStyle: .italic,
                 ),
                 maxLines: 2,
                 overflow: .ellipsis,

@@ -11,7 +11,7 @@ class StatusFilterSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ModernFilterSheet(
-      title: 'Filter by Status',
+      title: 'Filter by Reading Status',
       child: RadioGroup<ReadStatus>(
         groupValue: initialValue,
         onChanged: (value) {

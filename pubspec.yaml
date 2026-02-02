@@ -38,6 +38,7 @@ dependencies:
   get_it: ^9.2.0
   animations: ^2.1.1
   flutter_animate: ^4.5.2
+  google_fonts: ^8.0.0
 
 dev_dependencies:
   flutter_test:
