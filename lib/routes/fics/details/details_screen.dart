@@ -89,13 +89,21 @@ class FicDetailsScreen extends HookWidget {
                   isLoading
                       ? const CustomShimmer(width: 140, height: 210, radius: 8).toCenter()
                       : FicCover(
-                          title: ficSnapshot.data!.title,
-                          author: ficSnapshot.data!.author,
-                          width: 140,
-                          height: 210,
-                          titleFontSize: 14,
-                          authorFontSize: 10,
-                        ).toCenter(),
+                              title: ficSnapshot.data!.title,
+                              author: ficSnapshot.data!.author,
+                              width: 140,
+                              height: 210,
+                              titleFontSize: 16,
+                              authorFontSize: 12,
+                            )
+                            .toCenter()
+                            .animate(onPlay: (controller) => controller.repeat())
+                            .shimmer(
+                              delay: 3.seconds,
+                              duration: 2.seconds,
+                              color: context.primary.withAlpha(20),
+                              angle: 45,
+                            ),
                   const SizedBox(height: 16),
                   if (!isLoading) ...[
                     Text(
