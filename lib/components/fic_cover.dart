@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 
 class FicCover extends StatelessWidget {
@@ -41,22 +42,25 @@ class FicCover extends StatelessWidget {
         child: Column(
           mainAxisAlignment: .center,
           children: [
-            Text(
+            AutoSizeText(
               title,
               textAlign: .center,
-              style: TextStyle(color: Colors.white, fontSize: titleFontSize, fontWeight: .bold),
+              maxFontSize: titleFontSize,
+              minFontSize: titleFontSize / 2,
+              wrapWords: false,
+              style: const TextStyle(color: Colors.white, fontWeight: .bold),
               maxLines: 3,
               overflow: .ellipsis,
             ),
             if (author.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text(
+              AutoSizeText(
                 'by $author',
                 textAlign: .center,
-                style: TextStyle(
-                  color: Colors.white.withAlpha((0.8 * 255).round()),
-                  fontSize: authorFontSize,
-                ),
+                maxFontSize: authorFontSize,
+                minFontSize: authorFontSize / 2,
+                wrapWords: false,
+                style: TextStyle(color: Colors.white.withAlpha((0.8 * 255).round())),
                 maxLines: 2,
                 overflow: .ellipsis,
               ),

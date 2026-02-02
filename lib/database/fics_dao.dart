@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+// ignore: experimental_member_use
 import 'package:drift/extensions/json1.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_table.dart';

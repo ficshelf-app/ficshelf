@@ -1,5 +1,3 @@
-import 'package:flutter_animate/flutter_animate.dart' show NumDurationExtensions;
-
 String labelForPreset(String preset) {
   return switch (preset) {
     'all' => 'All Time',
