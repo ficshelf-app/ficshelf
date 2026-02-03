@@ -74,6 +74,7 @@ class SingleSelectButton extends HookWidget {
               }
 
               return Stack(
+                clipBehavior: .none,
                 children: [
                   if (selectedIndex != -1)
                     AnimatedPositioned(
