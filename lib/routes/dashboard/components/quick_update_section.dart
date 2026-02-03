@@ -25,7 +25,7 @@ class QuickUpdateSection extends StatelessWidget {
           : null,
       margin: .zero,
       child: InkWell(
-        onTap: () => context.router.navigate(FicDetailsRoute(ficId: fic.id)),
+        onTap: () => context.router.navigate(DetailsRoute(ficId: fic.id)),
         child: Row(
           crossAxisAlignment: .start,
           children: [

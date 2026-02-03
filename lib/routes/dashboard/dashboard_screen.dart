@@ -106,7 +106,7 @@ class DashboardScreen extends HookWidget {
                               style: TextStyle(fontSize: 12, color: context.primary),
                             ),
                             onPressed: () => context.router.navigate(
-                              FicLibraryRoute(status: ReadStatus.reading.value),
+                              LibraryRoute(status: ReadStatus.reading.value),
                             ),
                             visualDensity: .compact,
                             side: .none,
@@ -238,7 +238,7 @@ class DashboardScreen extends HookWidget {
                     final readStatus = discoveryCategory == "finished"
                         ? ReadStatus.finished.value
                         : ReadStatus.unread.value;
-                    context.router.navigate(FicLibraryRoute(status: readStatus));
+                    context.router.navigate(LibraryRoute(status: readStatus));
                   },
                 ).paddingOnly(top: 8),
               ),

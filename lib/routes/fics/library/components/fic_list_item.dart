@@ -36,7 +36,7 @@ class FicListItem extends StatelessWidget {
       child: InkWell(
         onTap: () {
           FocusScope.of(context).unfocus();
-          context.router.push(FicDetailsRoute(ficId: fic.id));
+          context.router.push(DetailsRoute(ficId: fic.id));
         },
         child: Row(
           crossAxisAlignment: .start,

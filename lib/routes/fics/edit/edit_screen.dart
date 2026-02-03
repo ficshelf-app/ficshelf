@@ -27,11 +27,11 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
 
 @RoutePage()
-class FicEditScreen extends HookWidget {
+class EditScreen extends HookWidget {
   final String? url;
   final String? ficId;
 
-  const FicEditScreen({super.key, @QueryParam() this.url, @PathParam() this.ficId});
+  const EditScreen({super.key, @QueryParam() this.url, @PathParam() this.ficId});
 
   @override
   Widget build(BuildContext context) {
@@ -547,6 +547,6 @@ class FicEditScreen extends HookWidget {
 }
 
 @RoutePage()
-class FicAddScreen extends FicEditScreen {
-  const FicAddScreen({super.key, @QueryParam() super.url}) : super(ficId: null);
+class AddScreen extends EditScreen {
+  const AddScreen({super.key, @QueryParam() super.url}) : super(ficId: null);
 }

@@ -12,7 +12,7 @@ class LayoutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return AutoTabsScaffold(
       extendBody: true,
-      routes: [DashboardRoute(), FicLibraryRoute(), const SettingsRoute()],
+      routes: [DashboardRoute(), LibraryRoute(), const SettingsRoute()],
       bottomNavigationBuilder: (_, tabsRouter) {
         return CustomBottomNav(
           currentIndex: tabsRouter.activeIndex,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/foundation.dart';
@@ -29,11 +30,20 @@ class ConnectionService {
         InternetConnection.createInstance(
           checkInterval: const Duration(seconds: 15),
           useDefaultOptions: false,
-          customCheckOptions: [InternetCheckOption(uri: .parse('https://one.one.one.one'))],
+          customCheckOptions: [
+            if (kIsWeb)
+              InternetCheckOption(uri: .parse('https://one.one.one.one'))
+            else if (Platform.isAndroid)
+              InternetCheckOption(
+                uri: .parse('http://connectivitycheck.gstatic.com/generate_204'),
+                responseStatusFn: (response) => response.statusCode == 204,
+              )
+            else if (Platform.isIOS)
+              InternetCheckOption(uri: .parse('http://www.apple.com/library/test/success.html')),
+          ],
         ).onStatusChange.listen((InternetStatus status) {
           isConnected.value = status == .connected;
 
-          // Only start/stop auto-sync for online users
           if (_userService.currentUser.value?.isOnline == true) {
             if (isConnected.value) {
               _autoSyncService.start();

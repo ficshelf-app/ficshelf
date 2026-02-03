@@ -343,7 +343,7 @@ class SettingsScreen extends HookWidget {
                       title: 'Deleted Fics',
                       subtitle: 'View and permanently clear deleted fics',
                       onTap: () async {
-                        context.router.push(const DeletedFicsRoute());
+                        context.router.push(const DeletedRoute());
                       },
                     ),
                   ],

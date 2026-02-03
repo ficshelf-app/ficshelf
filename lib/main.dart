@@ -42,9 +42,9 @@ class FicShelfApp extends HookWidget {
           final fic = await db.getFicForSource(url).getSingleOrNull();
           if (context.mounted) {
             if (fic != null) {
-              router.push(FicEditRoute(ficId: fic.id));
+              router.push(EditRoute(ficId: fic.id));
             } else {
-              router.push(FicEditRoute(url: url));
+              router.push(EditRoute(url: url));
             }
           }
         }
@@ -56,9 +56,9 @@ class FicShelfApp extends HookWidget {
           if (url != null) {
             final fic = await db.getFicForSource(url).getSingleOrNull();
             if (fic != null) {
-              router.push(FicEditRoute(ficId: fic.id));
+              router.push(EditRoute(ficId: fic.id));
             } else {
-              router.push(FicEditRoute(url: url));
+              router.push(EditRoute(url: url));
             }
           }
         }

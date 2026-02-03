@@ -12,8 +12,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 @RoutePage()
-class DeletedFicsScreen extends HookWidget {
-  const DeletedFicsScreen({super.key});
+class DeletedScreen extends HookWidget {
+  const DeletedScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

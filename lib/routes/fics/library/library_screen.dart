@@ -28,7 +28,7 @@ import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:intl/intl.dart';
 
 @RoutePage()
-class FicLibraryScreen extends HookWidget {
+class LibraryScreen extends HookWidget {
   final String? q;
   final String? status;
   final String? sort;
@@ -38,7 +38,7 @@ class FicLibraryScreen extends HookWidget {
   final DateTime? end;
   final int? rating;
 
-  const FicLibraryScreen({
+  const LibraryScreen({
     super.key,
     @QueryParam('q') this.q,
     @QueryParam('status') this.status,
@@ -149,6 +149,11 @@ class FicLibraryScreen extends HookWidget {
     useEffect(() {
       void listener() {
         if (scrollController.hasClients) {
+          // Cancel animations if the user starts scrolling
+          if (scrollController.position.userScrollDirection != .idle && shouldAnimateItems.value) {
+            shouldAnimateItems.value = false;
+          }
+
           final isScrollingUp = scrollController.position.userScrollDirection == .forward;
           final isAboveThreshold = scrollController.offset > 200;
           showScrollToTop.value = isScrollingUp && isAboveThreshold;
@@ -161,7 +166,7 @@ class FicLibraryScreen extends HookWidget {
 
     final resetAllFilters = useCallback(() {
       searchController.clear();
-      context.router.navigate(FicLibraryRoute());
+      context.router.navigate(LibraryRoute());
     });
 
     final openReadStatusFilter = useCallback(() async {
@@ -184,7 +189,7 @@ class FicLibraryScreen extends HookWidget {
       if (result == null || !context.mounted) return;
 
       context.router.navigate(
-        FicLibraryRoute(
+        LibraryRoute(
           q: q,
           status: result.value == 'all' ? null : result.value,
           sort: sort,
@@ -220,7 +225,7 @@ class FicLibraryScreen extends HookWidget {
       if (result == null || !context.mounted) return;
 
       context.router.navigate(
-        FicLibraryRoute(
+        LibraryRoute(
           q: q,
           status: status,
           sort: result['sortField'] as String,
@@ -249,7 +254,7 @@ class FicLibraryScreen extends HookWidget {
       if (result == null || !context.mounted) return;
 
       context.router.navigate(
-        FicLibraryRoute(
+        LibraryRoute(
           q: q,
           status: status,
           sort: sort,
@@ -273,7 +278,7 @@ class FicLibraryScreen extends HookWidget {
       if (result == null || !context.mounted) return;
 
       context.router.navigate(
-        FicLibraryRoute(
+        LibraryRoute(
           q: q,
           status: status,
           sort: sort,
@@ -330,20 +335,24 @@ class FicLibraryScreen extends HookWidget {
                                       icon: const Icon(Icons.clear, size: 20),
                                       onPressed: () {
                                         searchController.clear();
-                                        context.router.navigate(FicLibraryRoute());
+                                        context.router.navigate(LibraryRoute());
                                         searchFocusNode.unfocus();
                                       },
                                     )
                                   : null,
                               isDense: true,
                               fillColor: context.surfaceContainerLow,
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: .circular(12),
+                                borderSide: .none,
+                              ),
                             ),
                             onTapOutside: (_) => searchFocusNode.unfocus(),
                             onChanged: (value) {
                               debouncer.debounce(
                                 duration: const Duration(milliseconds: 500),
                                 onDebounce: () => context.router.navigate(
-                                  FicLibraryRoute(
+                                  LibraryRoute(
                                     q: value,
                                     status: status,
                                     sort: sort,

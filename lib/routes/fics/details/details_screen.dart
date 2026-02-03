@@ -23,10 +23,10 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
-class FicDetailsScreen extends HookWidget {
+class DetailsScreen extends HookWidget {
   final String ficId;
 
-  const FicDetailsScreen({super.key, @PathParam() required this.ficId});
+  const DetailsScreen({super.key, @PathParam() required this.ficId});
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +67,7 @@ class FicDetailsScreen extends HookWidget {
             onPressed: isLoading
                 ? null
                 : () async {
-                    await context.router.push(FicEditRoute(ficId: ficId));
+                    await context.router.push(EditRoute(ficId: ficId));
                   },
           ),
         ],
@@ -113,7 +113,7 @@ class FicDetailsScreen extends HookWidget {
                     ).paddingSymmetric(horizontal: 24),
                     InkWell(
                       onTap: () {
-                        context.router.replace(FicLibraryRoute(q: ficSnapshot.data!.author));
+                        context.router.replace(LibraryRoute(q: ficSnapshot.data!.author));
                       },
                       child: Text(
                         ficSnapshot.data!.author,
@@ -297,7 +297,7 @@ class FicDetailsScreen extends HookWidget {
                                           color: context.primary,
                                         ),
                                         onPressed: () =>
-                                            context.router.navigate(FicLibraryRoute(q: tag)),
+                                            context.router.navigate(LibraryRoute(q: tag)),
                                         visualDensity: .compact,
                                         materialTapTargetSize: .shrinkWrap,
                                         side: .none,

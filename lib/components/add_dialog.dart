@@ -71,13 +71,13 @@ class FicAddDialog extends HookWidget {
         if (formKey.currentState!.validate()) {
           final url = urlController.text;
           context.router.maybePop();
-          context.router.push(FicAddRoute(url: url));
+          context.router.push(AddRoute(url: url));
         }
       },
       secondaryActionLabel: 'Enter Manually',
       onSecondaryAction: () {
         context.router.maybePop();
-        context.router.push(FicAddRoute());
+        context.router.push(AddRoute());
       },
     );
   }

@@ -135,7 +135,7 @@ class DiscoverySection extends HookWidget {
                   maxLines: 1,
                   overflow: .ellipsis,
                 ),
-                onTap: () => context.router.push(FicDetailsRoute(ficId: fics[i].id)),
+                onTap: () => context.router.push(DetailsRoute(ficId: fics[i].id)),
               ),
             ),
           ),
