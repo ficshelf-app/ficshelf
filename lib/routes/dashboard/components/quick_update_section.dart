@@ -6,12 +6,11 @@ import 'package:ficshelf/database/database.dart';
 import 'package:flutter/material.dart';
 import 'package:ficshelf/router.gr.dart';
 
-class QuickUpdateCard extends StatelessWidget {
+class QuickUpdateSection extends StatelessWidget {
   final Fic fic;
-  final bool compact;
   final bool flat;
 
-  const QuickUpdateCard({super.key, required this.fic, this.compact = false, this.flat = false});
+  const QuickUpdateSection({super.key, required this.fic, this.flat = false});
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +55,7 @@ class QuickUpdateCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  ReadProgressControl(fic: fic, compact: compact),
+                  ReadProgressControl(fic: fic, compact: true),
                 ],
               ),
             ),

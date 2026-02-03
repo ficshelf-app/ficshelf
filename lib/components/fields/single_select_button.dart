@@ -45,7 +45,7 @@ class SingleSelectButton extends HookWidget {
           padding: const .all(4),
           decoration: BoxDecoration(
             borderRadius: .circular(12),
-            border: .all(color: context.colorScheme.outline),
+            border: .all(color: context.onSurfaceVariant.withAlpha(80), width: 1.5),
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {

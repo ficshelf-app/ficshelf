@@ -26,8 +26,14 @@ class Themes {
       filled: true,
       fillColor: _lightTheme.colorScheme.surfaceContainerHigh,
       contentPadding: const .symmetric(horizontal: 16, vertical: 12),
-      border: OutlineInputBorder(borderRadius: .circular(12), borderSide: BorderSide.none),
-      enabledBorder: OutlineInputBorder(borderRadius: .circular(12), borderSide: BorderSide.none),
+      border: OutlineInputBorder(borderRadius: .circular(12), borderSide: .none),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: .circular(12),
+        borderSide: BorderSide(
+          color: _lightTheme.colorScheme.onSurfaceVariant.withAlpha(80),
+          width: 1.5,
+        ),
+      ),
       focusedBorder: OutlineInputBorder(
         borderRadius: .circular(12),
         borderSide: BorderSide(color: _lightTheme.colorScheme.primary, width: 1.5),
@@ -65,7 +71,7 @@ class Themes {
       filled: true,
       fillColor: _darkTheme.colorScheme.surfaceContainerHigh,
       contentPadding: const .symmetric(horizontal: 16, vertical: 12),
-      border: OutlineInputBorder(borderRadius: .circular(12), borderSide: BorderSide.none),
+      border: OutlineInputBorder(borderRadius: .circular(12), borderSide: .none),
       enabledBorder: OutlineInputBorder(
         borderRadius: .circular(12),
         borderSide: BorderSide(
