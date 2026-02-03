@@ -44,6 +44,7 @@ class SingleSelectButton extends HookWidget {
           height: compact ? 32 : 40,
           padding: const .all(4),
           decoration: BoxDecoration(
+            color: context.surfaceContainerHigh,
             borderRadius: .circular(12),
             border: .all(color: context.onSurfaceVariant.withAlpha(80), width: 1.5),
           ),
@@ -84,7 +85,7 @@ class SingleSelectButton extends HookWidget {
                       width: indicatorWidth,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: context.colorScheme.secondaryContainer,
+                          color: context.primary,
                           borderRadius: .circular(8),
                           boxShadow: [
                             BoxShadow(
@@ -111,7 +112,7 @@ class SingleSelectButton extends HookWidget {
                                     Icon(
                                       Icons.check,
                                       size: 18,
-                                      color: context.colorScheme.onSecondaryContainer,
+                                      color: context.colorScheme.onPrimary,
                                     ),
                                     const SizedBox(width: 8),
                                   ],
@@ -120,7 +121,7 @@ class SingleSelectButton extends HookWidget {
                                     style: (compact ? context.labelMedium : context.labelLarge)
                                         ?.copyWith(
                                           color: effectiveSelected == entries[i].key
-                                              ? context.colorScheme.onSecondaryContainer
+                                              ? context.colorScheme.onPrimary
                                               : context.colorScheme.onSurface,
                                         ),
                                     overflow: .ellipsis,
