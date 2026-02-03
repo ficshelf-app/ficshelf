@@ -188,7 +188,7 @@ class SingleSelectButton extends HookWidget {
                                 Icons.more_vert,
                                 size: compact ? 16 : 24,
                                 color: isOverflowSelected
-                                    ? context.colorScheme.onSecondaryContainer
+                                    ? context.colorScheme.onPrimary
                                     : context.colorScheme.onSurface,
                               ),
                             ),
