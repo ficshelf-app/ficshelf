@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ficshelf/router.gr.dart';
+import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
 
 @RoutePage()
 class LoginScreen extends HookWidget {
@@ -32,6 +33,7 @@ class LoginScreen extends HookWidget {
 
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
+    final emailFocusNode = useFocusNode();
     final formKey = useMemoized(() => GlobalKey<FormState>());
     final isLoading = useState(false);
     final authAction = useAuthAction(
@@ -109,21 +111,25 @@ class LoginScreen extends HookWidget {
                   ),
                   const SizedBox(height: 48),
 
-                  TextFormField(
-                        key: const ValueKey(_emailFieldKey),
-                        controller: emailController,
-                        autofillHints: const [AutofillHints.email],
-                        keyboardType: .emailAddress,
-                        decoration: const InputDecoration(
-                          labelText: 'Email',
-                          prefixIcon: Icon(Icons.email_outlined),
+                  CustomInputWrapper(
+                        focusNode: emailFocusNode,
+                        child: TextFormField(
+                          key: const ValueKey(_emailFieldKey),
+                          controller: emailController,
+                          focusNode: emailFocusNode,
+                          autofillHints: const [AutofillHints.email],
+                          keyboardType: .emailAddress,
+                          decoration: const InputDecoration(
+                            labelText: 'Email',
+                            prefixIcon: Icon(Icons.email_outlined),
+                          ),
+                          validator: (value) {
+                            if (value == null || !value.contains('@')) {
+                              return 'Please enter a valid email';
+                            }
+                            return null;
+                          },
                         ),
-                        validator: (value) {
-                          if (value == null || !value.contains('@')) {
-                            return 'Please enter a valid email';
-                          }
-                          return null;
-                        },
                       )
                       .animate()
                       .fadeIn(delay: 400.ms, duration: 600.ms)

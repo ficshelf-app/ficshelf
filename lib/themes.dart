@@ -22,6 +22,24 @@ class Themes {
       surfaceTintColor: _lightTheme.colorScheme.surface,
       scrolledUnderElevation: 3,
     ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: _lightTheme.colorScheme.surfaceContainerHigh,
+      contentPadding: const .symmetric(horizontal: 16, vertical: 12),
+      border: OutlineInputBorder(borderRadius: .circular(12), borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(borderRadius: .circular(12), borderSide: BorderSide.none),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: .circular(12),
+        borderSide: BorderSide(color: _lightTheme.colorScheme.primary, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: .circular(12),
+        borderSide: BorderSide(color: _lightTheme.colorScheme.error, width: 1.5),
+      ),
+      helperStyle: const TextStyle(fontSize: 12),
+      labelStyle: TextStyle(color: _lightTheme.colorScheme.onSurfaceVariant),
+      floatingLabelStyle: TextStyle(color: _lightTheme.colorScheme.primary),
+    ),
   );
 
   static final _darkTheme = ThemeData(
@@ -42,6 +60,30 @@ class Themes {
       backgroundColor: _darkTheme.colorScheme.surface,
       surfaceTintColor: _darkTheme.colorScheme.surface,
       scrolledUnderElevation: 3,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: _darkTheme.colorScheme.surfaceContainerHigh,
+      contentPadding: const .symmetric(horizontal: 16, vertical: 12),
+      border: OutlineInputBorder(borderRadius: .circular(12), borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: .circular(12),
+        borderSide: BorderSide(
+          color: _darkTheme.colorScheme.onSurfaceVariant.withAlpha(80),
+          width: 1.5,
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: .circular(12),
+        borderSide: BorderSide(color: _darkTheme.colorScheme.primary, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: .circular(12),
+        borderSide: BorderSide(color: _darkTheme.colorScheme.error, width: 1.5),
+      ),
+      helperStyle: const TextStyle(fontSize: 12),
+      labelStyle: TextStyle(color: _darkTheme.colorScheme.onSurfaceVariant),
+      floatingLabelStyle: TextStyle(color: _darkTheme.colorScheme.onSurfaceVariant),
     ),
   );
 }

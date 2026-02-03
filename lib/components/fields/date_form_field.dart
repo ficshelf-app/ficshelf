@@ -2,6 +2,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
+import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
 
 class DateFormField extends HookWidget {
   const DateFormField({
@@ -44,23 +45,46 @@ class DateFormField extends HookWidget {
       }
     }
 
+    final focusNode = useFocusNode();
+
     if (useCompact) {
-      return TextFormField(
+      return CustomInputWrapper(
+        focusNode: focusNode,
+        child: TextFormField(
+          controller: dateController,
+          focusNode: focusNode,
+          readOnly: true,
+          onTap: selectDate,
+          style: context.bodyMedium,
+          textAlign: .center,
+          decoration: InputDecoration(
+            isDense: true,
+            hintText: 'MM/DD/YYYY',
+            prefixIcon: const Icon(Icons.calendar_today, size: 18).paddingStart(12),
+            prefixIconColor: context.outline,
+            prefixIconConstraints: const BoxConstraints(maxWidth: 0),
+          ),
+          validator: (value) {
+            if (value == null || value.isEmpty) {
+              return 'Please select a date';
+            }
+            return null;
+          },
+        ),
+      );
+    }
+
+    return CustomInputWrapper(
+      focusNode: focusNode,
+      child: TextFormField(
         controller: dateController,
+        focusNode: focusNode,
         readOnly: true,
         onTap: selectDate,
-        style: context.bodyMedium,
-        textAlign: .center,
-        scrollPadding: .zero,
         decoration: InputDecoration(
-          isDense: true,
+          labelText: label,
           hintText: 'MM/DD/YYYY',
-          prefixIcon: const Icon(Icons.calendar_today, size: 18).paddingStart(12),
-          prefixIconColor: context.outline,
-          prefixIconConstraints: const BoxConstraints(maxWidth: 0),
-          contentPadding: const .symmetric(vertical: 10),
-          border: UnderlineInputBorder(borderRadius: .circular(12.0), borderSide: .none),
-          fillColor: context.surfaceContainerHigh,
+          prefixIcon: const Icon(Icons.calendar_today),
         ),
         validator: (value) {
           if (value == null || value.isEmpty) {
@@ -68,24 +92,7 @@ class DateFormField extends HookWidget {
           }
           return null;
         },
-      );
-    }
-
-    return TextFormField(
-      controller: dateController,
-      readOnly: true,
-      onTap: selectDate,
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: 'MM/DD/YYYY',
-        prefixIcon: const Icon(Icons.calendar_today),
       ),
-      validator: (value) {
-        if (value == null || value.isEmpty) {
-          return 'Please select a date';
-        }
-        return null;
-      },
     );
   }
 }

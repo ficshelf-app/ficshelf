@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
-class ModernBottomNav extends HookWidget {
+class CustomBottomNav extends HookWidget {
   final int currentIndex;
   final Function(int) onTap;
   final VoidCallback? onAdd;
 
-  const ModernBottomNav({super.key, required this.currentIndex, required this.onTap, this.onAdd});
+  const CustomBottomNav({super.key, required this.currentIndex, required this.onTap, this.onAdd});
 
   @override
   Widget build(BuildContext context) {

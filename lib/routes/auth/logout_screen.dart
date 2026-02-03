@@ -1,5 +1,5 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/components/modern_dialog.dart';
+import 'package:ficshelf/components/custom/custom_dialog.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/material.dart';
@@ -29,7 +29,7 @@ class LogoutScreen extends HookWidget {
       final confirmed = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
-        builder: (context) => ModernDialog(
+        builder: (context) => CustomDialog(
           icon: Icons.warning_rounded,
           title: 'Data Loss Warning',
           body:

@@ -10,6 +10,7 @@ import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ficshelf/router.gr.dart';
+import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
 
 @RoutePage()
 class RegisterScreen extends HookWidget {
@@ -27,6 +28,8 @@ class RegisterScreen extends HookWidget {
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
     final confirmPasswordController = useTextEditingController();
+    final emailFocusNode = useFocusNode();
+    final confirmPasswordFocusNode = useFocusNode();
 
     final isConfirmPasswordVisible = useState(false);
     final formKey = useMemoized(() => GlobalKey<FormState>());
@@ -86,24 +89,28 @@ class RegisterScreen extends HookWidget {
                   ),
                   const SizedBox(height: 32),
 
-                  TextFormField(
-                    key: const ValueKey(_emailFieldKey),
-                    controller: emailController,
-                    autofillHints: const [AutofillHints.email],
-                    keyboardType: .emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      prefixIcon: Icon(Icons.email_outlined),
+                  CustomInputWrapper(
+                    focusNode: emailFocusNode,
+                    child: TextFormField(
+                      key: const ValueKey(_emailFieldKey),
+                      controller: emailController,
+                      focusNode: emailFocusNode,
+                      autofillHints: const [AutofillHints.email],
+                      keyboardType: .emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'Email',
+                        prefixIcon: Icon(Icons.email_outlined),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your email';
+                        }
+                        if (!value.contains('@')) {
+                          return 'Please enter a valid email';
+                        }
+                        return null;
+                      },
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your email';
-                      }
-                      if (!value.contains('@')) {
-                        return 'Please enter a valid email';
-                      }
-                      return null;
-                    },
                   ),
                   const SizedBox(height: 16),
 
@@ -113,34 +120,38 @@ class RegisterScreen extends HookWidget {
                   ),
                   const SizedBox(height: 16),
 
-                  TextFormField(
-                    key: const ValueKey(_confirmPasswordFieldKey),
-                    controller: confirmPasswordController,
-                    autofillHints: const [AutofillHints.password],
-                    obscureText: !isConfirmPasswordVisible.value,
-                    decoration: InputDecoration(
-                      labelText: 'Confirm Password',
-                      prefixIcon: const Icon(Icons.lock_outline),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          isConfirmPasswordVisible.value
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
+                  CustomInputWrapper(
+                    focusNode: confirmPasswordFocusNode,
+                    child: TextFormField(
+                      key: const ValueKey(_confirmPasswordFieldKey),
+                      controller: confirmPasswordController,
+                      focusNode: confirmPasswordFocusNode,
+                      autofillHints: const [AutofillHints.password],
+                      obscureText: !isConfirmPasswordVisible.value,
+                      decoration: InputDecoration(
+                        labelText: 'Confirm Password',
+                        prefixIcon: const Icon(Icons.lock_outline),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            isConfirmPasswordVisible.value
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                          ),
+                          onPressed: () {
+                            isConfirmPasswordVisible.value = !isConfirmPasswordVisible.value;
+                          },
                         ),
-                        onPressed: () {
-                          isConfirmPasswordVisible.value = !isConfirmPasswordVisible.value;
-                        },
                       ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please confirm your password';
+                        }
+                        if (value != passwordController.text) {
+                          return 'Passwords do not match';
+                        }
+                        return null;
+                      },
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please confirm your password';
-                      }
-                      if (value != passwordController.text) {
-                        return 'Passwords do not match';
-                      }
-                      return null;
-                    },
                   ),
                   const SizedBox(height: 16),
 

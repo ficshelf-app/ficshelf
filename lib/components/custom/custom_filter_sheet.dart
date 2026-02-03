@@ -1,14 +1,14 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 
-class ModernFilterSheet extends StatelessWidget {
+class CustomFilterSheet extends StatelessWidget {
   final String title;
   final Widget child;
   final List<Widget>? actions;
   final double? maxHeight;
   final bool showHandle;
 
-  const ModernFilterSheet({
+  const CustomFilterSheet({
     super.key,
     required this.title,
     required this.child,

@@ -2,7 +2,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
-class ModernDialog extends StatelessWidget {
+class CustomDialog extends StatelessWidget {
   final IconData icon;
   final Color? iconColor;
   final Color? iconContainerColor;
@@ -17,7 +17,7 @@ class ModernDialog extends StatelessWidget {
   final bool isDestructive;
   final double maxWidth;
 
-  const ModernDialog({
+  const CustomDialog({
     super.key,
     required this.icon,
     this.iconColor,

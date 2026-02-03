@@ -1,4 +1,4 @@
-import 'package:ficshelf/components/modern_filter_sheet.dart';
+import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:flutter/material.dart';
 
@@ -10,7 +10,7 @@ class StatusFilterSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ModernFilterSheet(
+    return CustomFilterSheet(
       title: 'Filter by Reading Status',
       child: RadioGroup<ReadStatus>(
         groupValue: initialValue,

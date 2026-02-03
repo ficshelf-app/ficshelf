@@ -2,6 +2,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
 
 class ClearableTextFormField extends HookWidget {
   final TextEditingController controller;
@@ -50,42 +51,63 @@ class ClearableTextFormField extends HookWidget {
       return () => controller.removeListener(listener);
     }, [controller]);
 
-    return TextFormField(
-      controller: controller,
-      focusNode: focusNode,
-      decoration: InputDecoration(
-        label: required
-            ? RichText(
-                text: TextSpan(
+    final effectiveFocusNode = focusNode ?? useFocusNode();
+
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .start,
+      children: [
+        CustomInputWrapper(
+          focusNode: effectiveFocusNode,
+          child: TextFormField(
+            controller: controller,
+            focusNode: effectiveFocusNode,
+            decoration: InputDecoration(
+              label: Text.rich(
+                TextSpan(
                   text: labelText,
-                  style: context.bodyMedium,
-                  children: [
-                    TextSpan(
-                      text: " *",
-                      style: TextStyle(color: context.error),
-                    ),
-                  ],
+                  style: effectiveFocusNode.hasFocus || isNotEmpty.value
+                      ? context.theme.inputDecorationTheme.floatingLabelStyle
+                      : context.theme.inputDecorationTheme.labelStyle,
+                  children: !required
+                      ? null
+                      : [
+                          TextSpan(
+                            text: "*",
+                            style:
+                                (effectiveFocusNode.hasFocus || isNotEmpty.value
+                                        ? context.theme.inputDecorationTheme.floatingLabelStyle
+                                        : context.theme.inputDecorationTheme.labelStyle)
+                                    ?.copyWith(color: context.error),
+                          ),
+                        ],
                 ),
-              )
-            : Text(labelText),
-        helperText: helperText, // Changed to helperText
-        suffixIcon: isNotEmpty.value
-            ? IconButton(
-                icon: const Icon(Icons.clear),
-                onPressed: () {
-                  controller.clear();
-                  onClear?.call();
-                },
-              )
-            : null,
-      ),
-      validator: validator,
-      keyboardType: keyboardType,
-      inputFormatters: inputFormatters,
-      readOnly: readOnly,
-      onTap: onTap,
-      maxLines: maxLines,
-      enabled: enabled, // Pass enabled to TextFormField
+              ),
+              suffixIcon: isNotEmpty.value
+                  ? IconButton(
+                      icon: const Icon(Icons.clear, size: 20),
+                      onPressed: () {
+                        controller.clear();
+                        onClear?.call();
+                      },
+                    )
+                  : null,
+            ),
+            validator: validator,
+            keyboardType: keyboardType,
+            inputFormatters: inputFormatters,
+            readOnly: readOnly,
+            onTap: onTap,
+            maxLines: maxLines,
+            enabled: enabled,
+          ),
+        ),
+        if (helperText != null)
+          Text(
+            helperText!,
+            style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
+          ).paddingOnly(top: 6, left: 16),
+      ],
     );
   }
 }

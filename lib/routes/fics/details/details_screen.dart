@@ -3,8 +3,8 @@ import 'dart:convert';
 
 import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/components/modern_dialog.dart';
-import 'package:ficshelf/components/modern_filter_sheet.dart';
+import 'package:ficshelf/components/custom/custom_dialog.dart';
+import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:ficshelf/services/fichub_service.dart';
 import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
@@ -166,7 +166,7 @@ class FicDetailsScreen extends HookWidget {
                                 isScrollControlled: true,
                                 useSafeArea: true,
                                 useRootNavigator: true,
-                                builder: (context) => ModernFilterSheet(
+                                builder: (context) => CustomFilterSheet(
                                   title: "Summary",
                                   child: Text(
                                     ficSnapshot.data!.description!,
@@ -451,7 +451,7 @@ class FicDetailsScreen extends HookWidget {
                               final bool confirmDelete =
                                   await showDialog<bool>(
                                     context: context,
-                                    builder: (context) => ModernDialog(
+                                    builder: (context) => CustomDialog(
                                       icon: Icons.delete_outline_rounded,
                                       title: 'Delete Fic?',
                                       body:

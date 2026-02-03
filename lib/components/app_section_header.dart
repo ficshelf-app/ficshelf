@@ -41,7 +41,7 @@ class AppSectionHeader extends StatelessWidget {
         Row(
           spacing: 8,
           children: [
-            if (action != null) action!,
+            ?action,
             if (onActionPressed != null)
               TextButton(
                 style: TextButton.styleFrom(

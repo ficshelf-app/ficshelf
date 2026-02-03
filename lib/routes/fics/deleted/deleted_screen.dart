@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/components/modern_dialog.dart';
+import 'package:ficshelf/components/custom/custom_dialog.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
@@ -33,7 +33,7 @@ class DeletedFicsScreen extends HookWidget {
     Future<void> permanentlyDeleteFic(Fic fic) async {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => ModernDialog(
+        builder: (context) => CustomDialog(
           icon: Icons.delete_forever_rounded,
           title: 'Permanently Delete?',
           body:
@@ -62,7 +62,7 @@ class DeletedFicsScreen extends HookWidget {
     Future<void> restoreAll() async {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => ModernDialog(
+        builder: (context) => CustomDialog(
           icon: Icons.settings_backup_restore_rounded,
           title: 'Restore All Fics?',
           body: 'Are you sure you want to restore all fics from the trash?',
@@ -86,7 +86,7 @@ class DeletedFicsScreen extends HookWidget {
     Future<void> clearAll() async {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => ModernDialog(
+        builder: (context) => CustomDialog(
           icon: Icons.delete_sweep_rounded,
           title: 'Clear All Deleted?',
           body:

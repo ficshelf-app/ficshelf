@@ -40,7 +40,7 @@ class BiometricGate extends HookWidget {
     const inactivityTimeout = Duration(minutes: 5);
 
     void resetInactivityTimer() {
-      lastActiveTime.value = DateTime.now();
+      lastActiveTime.value = .now();
     }
 
     void checkInactivity() {

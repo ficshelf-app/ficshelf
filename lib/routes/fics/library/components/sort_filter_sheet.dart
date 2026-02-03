@@ -1,5 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/components/modern_filter_sheet.dart';
+import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:ficshelf/utils/is_desktop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -28,7 +28,7 @@ class SortFilterSheet extends HookWidget {
       });
     }
 
-    return ModernFilterSheet(
+    return CustomFilterSheet(
       title: 'Sort By',
       child: Column(
         mainAxisSize: .min,

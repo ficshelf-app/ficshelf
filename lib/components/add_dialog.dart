@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/router.gr.dart';
-import 'package:ficshelf/components/modern_dialog.dart';
+import 'package:ficshelf/components/custom/custom_dialog.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
@@ -35,7 +35,7 @@ class FicAddDialog extends HookWidget {
       }
     }
 
-    return ModernDialog(
+    return CustomDialog(
       icon: Icons.add_link_rounded,
       title: 'Add Fanfiction',
       body: 'Enter the URL of the fanfiction you want to add to your library.',

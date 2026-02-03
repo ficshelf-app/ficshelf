@@ -2,6 +2,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/utils/is_desktop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
 
 class TagListFormField extends HookWidget {
   final ValueChanged<List<String>> onChanged;
@@ -51,57 +52,78 @@ class TagListFormField extends HookWidget {
       return null;
     }, [initialTags]);
 
-    return InputDecorator(
-      decoration: InputDecoration(
-        labelText: labelText,
-        contentPadding: const .symmetric(horizontal: 12, vertical: 8),
-      ),
-      child: Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .start,
-        children: [
-          Row(
-            crossAxisAlignment: .center,
-            children: [
-              TextFormField(
-                key: inputKey,
-                controller: inputController,
-                decoration: .collapsed(hintText: helperText),
-                onFieldSubmitted: addTag,
-              ).expanded(),
-              IconButton(
-                icon: const Icon(Icons.add),
-                onPressed: () {
-                  if (inputController.text.isNotEmpty) {
-                    addTag(inputController.text);
-                  }
-                },
-                visualDensity: .compact,
-                splashRadius: 20,
-              ),
-            ],
+    final focusNode = useFocusNode();
+    useListenable(focusNode);
+    useListenable(inputController);
+
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .start,
+      children: [
+        CustomInputWrapper(
+          focusNode: focusNode,
+          child: InputDecorator(
+            isFocused: focusNode.hasFocus,
+            isEmpty: tags.value.isEmpty && inputController.text.isEmpty,
+            decoration: InputDecoration(floatingLabelBehavior: .always, labelText: labelText),
+            child: Column(
+              mainAxisSize: .min,
+              crossAxisAlignment: .start,
+              children: [
+                Row(
+                  crossAxisAlignment: .center,
+                  children: [
+                    TextFormField(
+                      key: inputKey,
+                      controller: inputController,
+                      focusNode: focusNode,
+                      decoration: InputDecoration(
+                        hintText: helperText,
+                        border: .none,
+                        enabledBorder: .none,
+                        focusedBorder: .none,
+                        isCollapsed: true,
+                        fillColor: Colors.transparent,
+                        contentPadding: .zero,
+                      ),
+                      onFieldSubmitted: addTag,
+                    ).expanded(),
+                    IconButton(
+                      icon: const Icon(Icons.add),
+                      onPressed: () {
+                        if (inputController.text.isNotEmpty) {
+                          addTag(inputController.text);
+                        }
+                      },
+                      visualDensity: .compact,
+                      splashRadius: 20,
+                    ),
+                  ],
+                ),
+                if (tags.value.isNotEmpty)
+                  Wrap(
+                    spacing: 2.0,
+                    runSpacing: kIsDesktop ? 4 : -4.0,
+                    children: tags.value.map((tag) {
+                      return Chip(
+                        backgroundColor: context.primaryContainer,
+                        label: Text(
+                          tag,
+                          style: context.bodySmall?.copyWith(color: context.onPrimaryContainer),
+                        ),
+                        visualDensity: .compact,
+                        labelPadding: .zero,
+                        padding: const .only(left: 4),
+                        deleteIcon: const Icon(Icons.close, size: 16),
+                        onDeleted: () => removeTag(tag),
+                      );
+                    }).toList(),
+                  ).paddingOnly(bottom: 8),
+              ],
+            ),
           ),
-          if (tags.value.isNotEmpty)
-            Wrap(
-              spacing: 2.0,
-              runSpacing: kIsDesktop ? 4 : -4.0,
-              children: tags.value.map((tag) {
-                return Chip(
-                  backgroundColor: context.primaryContainer,
-                  label: Text(
-                    tag,
-                    style: context.bodySmall?.copyWith(color: context.onPrimaryContainer),
-                  ),
-                  visualDensity: .compact,
-                  labelPadding: .zero,
-                  padding: const .only(left: 4),
-                  deleteIcon: const Icon(Icons.close, size: 16),
-                  onDeleted: () => removeTag(tag),
-                );
-              }).toList(),
-            ).paddingOnly(bottom: 8),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

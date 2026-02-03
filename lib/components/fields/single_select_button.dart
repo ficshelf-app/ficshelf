@@ -1,8 +1,10 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/components/modern_filter_sheet.dart';
+import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 
-class SingleSelectButton extends StatelessWidget {
+class SingleSelectButton extends HookWidget {
   final String? label;
   final String? selected;
   final Map<String, String> options;
@@ -45,155 +47,157 @@ class SingleSelectButton extends StatelessWidget {
             borderRadius: .circular(12),
             border: .all(color: context.colorScheme.outline),
           ),
-          child: IntrinsicHeight(
-            child: Row(
-              mainAxisSize: .min,
-              crossAxisAlignment: .stretch,
-              children: [
-                for (var i = 0; i < options.entries.length; i++) ...[
-                  Builder(
-                    builder: (context) {
-                      final e = options.entries.elementAt(i);
-                      final isSelected = effectiveSelected == e.key;
-                      return Expanded(
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? context.colorScheme.secondaryContainer
-                                : Colors.transparent,
-                            borderRadius: .circular(8),
-                            boxShadow: isSelected
-                                ? [
-                                    BoxShadow(
-                                      color: context.primary.withValues(alpha: 0.25),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ]
-                                : null,
-                          ),
-                          child: Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              onTap: () => onChanged(e.key),
-                              child: Center(
-                                child: Row(
-                                  mainAxisSize: .min,
-                                  children: [
-                                    if (isSelected && showSelectedIcon) ...[
-                                      Icon(
-                                        Icons.check,
-                                        size: 18,
-                                        color: context.colorScheme.onSecondaryContainer,
-                                      ),
-                                      const SizedBox(width: 8),
-                                    ],
-                                    Text(
-                                      e.value,
-                                      style: (compact ? context.labelMedium : context.labelLarge)
-                                          ?.copyWith(
-                                            color: isSelected
-                                                ? context.colorScheme.onSecondaryContainer
-                                                : context.colorScheme.onSurface,
-                                          ),
-                                      overflow: .ellipsis,
-                                    ),
-                                  ],
-                                ),
-                              ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final entries = options.entries.toList();
+              final overflowWidth = compact ? 32.0 : 40.0;
+              final availableWidth = constraints.maxWidth - (showOverflow ? overflowWidth : 0);
+              final regularItemWidth = availableWidth / entries.length;
+
+              int selectedIndex = entries.indexWhere((e) => e.key == effectiveSelected);
+              if (showOverflow && isOverflowSelected) {
+                selectedIndex = entries.length;
+              }
+
+              double indicatorLeft = 0;
+              double indicatorWidth = 0;
+
+              if (selectedIndex != -1) {
+                if (showOverflow && selectedIndex == entries.length) {
+                  indicatorLeft = availableWidth;
+                  indicatorWidth = overflowWidth;
+                } else {
+                  indicatorLeft = selectedIndex * regularItemWidth;
+                  indicatorWidth = regularItemWidth;
+                }
+              }
+
+              return Stack(
+                children: [
+                  if (selectedIndex != -1)
+                    AnimatedPositioned(
+                      duration: 450.ms,
+                      curve: Curves.easeOutBack,
+                      left: indicatorLeft,
+                      top: 0,
+                      bottom: 0,
+                      width: indicatorWidth,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: context.colorScheme.secondaryContainer,
+                          borderRadius: .circular(8),
+                          boxShadow: [
+                            BoxShadow(
+                              color: context.primary.withValues(alpha: 0.25),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
                             ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-                if (showOverflow)
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    decoration: BoxDecoration(
-                      color: isOverflowSelected
-                          ? context.colorScheme.secondaryContainer
-                          : Colors.transparent,
-                      borderRadius: .circular(8),
-                      boxShadow: isOverflowSelected
-                          ? [
-                              BoxShadow(
-                                color: context.primary.withValues(alpha: 0.25),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () {
-                          showModalBottomSheet(
-                            context: context,
-                            useRootNavigator: true,
-                            useSafeArea: true,
-                            builder: (context) {
-                              return ModernFilterSheet(
-                                title: label != null ? "Select $label" : "Select Option",
-                                child: RadioGroup<String>(
-                                  groupValue: selected,
-                                  onChanged: (val) {
-                                    if (val != null) {
-                                      onChanged(val);
-                                      Navigator.pop(context);
-                                    }
-                                  },
-                                  child: Column(
-                                    mainAxisSize: .min,
-                                    children: [
-                                      ...options.entries.map(
-                                        (e) => RadioListTile<String>(
-                                          title: Text(e.value),
-                                          value: e.key,
-                                          contentPadding: EdgeInsets.zero,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: .circular(12),
-                                          ),
-                                        ),
-                                      ),
-                                      if (hiddenOptions != null)
-                                        ...hiddenOptions!.entries.map(
-                                          (e) => RadioListTile<String>(
-                                            title: Text(e.value),
-                                            value: e.key,
-                                            contentPadding: EdgeInsets.zero,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: .circular(12),
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          );
-                        },
-                        child: Padding(
-                          padding: const .only(left: 10, right: 12),
-                          child: Center(
-                            child: Icon(
-                              Icons.more_vert,
-                              size: compact ? 16 : 24,
-                              color: isOverflowSelected
-                                  ? context.colorScheme.onSecondaryContainer
-                                  : context.colorScheme.onSurface,
-                            ),
-                          ),
+                          ],
                         ),
                       ),
                     ),
+                  Row(
+                    children: [
+                      for (var i = 0; i < entries.length; i++)
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => onChanged(entries[i].key),
+                            borderRadius: .circular(8),
+                            child: Center(
+                              child: Row(
+                                mainAxisSize: .min,
+                                children: [
+                                  if (effectiveSelected == entries[i].key && showSelectedIcon) ...[
+                                    Icon(
+                                      Icons.check,
+                                      size: 18,
+                                      color: context.colorScheme.onSecondaryContainer,
+                                    ),
+                                    const SizedBox(width: 8),
+                                  ],
+                                  Text(
+                                    entries[i].value,
+                                    style: (compact ? context.labelMedium : context.labelLarge)
+                                        ?.copyWith(
+                                          color: effectiveSelected == entries[i].key
+                                              ? context.colorScheme.onSecondaryContainer
+                                              : context.colorScheme.onSurface,
+                                        ),
+                                    overflow: .ellipsis,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (showOverflow)
+                        SizedBox(
+                          width: overflowWidth,
+                          child: InkWell(
+                            onTap: () {
+                              showModalBottomSheet(
+                                context: context,
+                                useRootNavigator: true,
+                                useSafeArea: true,
+                                builder: (context) {
+                                  return CustomFilterSheet(
+                                    title: label != null ? "Select $label" : "Select Option",
+                                    child: RadioGroup<String>(
+                                      groupValue: selected,
+                                      onChanged: (val) {
+                                        if (val != null) {
+                                          onChanged(val);
+                                          Navigator.pop(context);
+                                        }
+                                      },
+                                      child: Column(
+                                        mainAxisSize: .min,
+                                        children: [
+                                          ...options.entries.map(
+                                            (e) => RadioListTile<String>(
+                                              title: Text(e.value),
+                                              value: e.key,
+                                              contentPadding: EdgeInsets.zero,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius: .circular(12),
+                                              ),
+                                            ),
+                                          ),
+                                          if (hiddenOptions != null)
+                                            ...hiddenOptions!.entries.map(
+                                              (e) => RadioListTile<String>(
+                                                title: Text(e.value),
+                                                value: e.key,
+                                                contentPadding: EdgeInsets.zero,
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius: .circular(12),
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                            borderRadius: .circular(8),
+                            child: Center(
+                              child: Icon(
+                                Icons.more_vert,
+                                size: compact ? 16 : 24,
+                                color: isOverflowSelected
+                                    ? context.colorScheme.onSecondaryContainer
+                                    : context.colorScheme.onSurface,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-              ],
-            ),
+                ],
+              );
+            },
           ),
         ),
       ],

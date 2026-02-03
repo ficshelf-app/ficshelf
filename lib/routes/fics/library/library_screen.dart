@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/date_filter_sheet.dart';
+import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
@@ -315,53 +316,47 @@ class FicLibraryScreen extends HookWidget {
                       crossAxisAlignment: .stretch,
                       spacing: 8,
                       children: [
-                        TextField(
-                          controller: searchController,
+                        CustomInputWrapper(
                           focusNode: searchFocusNode,
-                          style: context.bodyMedium,
-                          decoration: InputDecoration(
-                            hintText: 'Search your library...',
-                            hintStyle: context.bodyMedium?.copyWith(
-                              color: context.onSurfaceVariant,
+                          child: TextField(
+                            controller: searchController,
+                            focusNode: searchFocusNode,
+                            style: context.bodyMedium,
+                            decoration: InputDecoration(
+                              hintText: 'Search your library...',
+                              prefixIcon: const Icon(Icons.search, size: 20),
+                              suffixIcon: q != null && q!.isNotEmpty
+                                  ? IconButton(
+                                      icon: const Icon(Icons.clear, size: 20),
+                                      onPressed: () {
+                                        searchController.clear();
+                                        context.router.navigate(FicLibraryRoute());
+                                        searchFocusNode.unfocus();
+                                      },
+                                    )
+                                  : null,
+                              isDense: true,
+                              fillColor: context.surfaceContainerLow,
                             ),
-                            prefixIcon: const Icon(Icons.search, size: 20),
-                            suffixIcon: q != null && q!.isNotEmpty
-                                ? IconButton(
-                                    icon: const Icon(Icons.clear, size: 20),
-                                    onPressed: () {
-                                      searchController.clear();
-                                      context.router.navigate(FicLibraryRoute());
-                                      searchFocusNode.unfocus();
-                                    },
-                                  )
-                                : null,
-                            isDense: true,
-                            contentPadding: const .symmetric(horizontal: 16, vertical: 12),
-                            border: OutlineInputBorder(
-                              borderRadius: .circular(12),
-                              borderSide: .none,
-                            ),
-                            filled: true,
-                            fillColor: context.surfaceContainerLow,
-                          ),
-                          onTapOutside: (_) => searchFocusNode.unfocus(),
-                          onChanged: (value) {
-                            debouncer.debounce(
-                              duration: const Duration(milliseconds: 500),
-                              onDebounce: () => context.router.navigate(
-                                FicLibraryRoute(
-                                  q: value,
-                                  status: status,
-                                  sort: sort,
-                                  order: order,
-                                  preset: preset,
-                                  start: start,
-                                  end: end,
-                                  rating: rating,
+                            onTapOutside: (_) => searchFocusNode.unfocus(),
+                            onChanged: (value) {
+                              debouncer.debounce(
+                                duration: const Duration(milliseconds: 500),
+                                onDebounce: () => context.router.navigate(
+                                  FicLibraryRoute(
+                                    q: value,
+                                    status: status,
+                                    sort: sort,
+                                    order: order,
+                                    preset: preset,
+                                    start: start,
+                                    end: end,
+                                    rating: rating,
+                                  ),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
                         Row(
                           children: [

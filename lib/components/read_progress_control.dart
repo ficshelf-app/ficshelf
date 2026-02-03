@@ -59,6 +59,7 @@ class ReadProgressControl extends StatelessWidget {
           ReadChapterFormField(
             value: fic.readChapter ?? 1,
             maxValue: fic.chapters ?? 1,
+            compact: compact,
             onChanged: (newValue) async {
               try {
                 await db.updateReadChapter(fic.id, newValue);
@@ -79,7 +80,7 @@ class ReadProgressControl extends StatelessWidget {
           const SizedBox(height: 8.0),
           DateFormField(
             label: "Finished on",
-            useCompact: true,
+            useCompact: compact,
             initialDate: fic.finishedAt,
             onDateSelected: (updated) async {
               try {

@@ -1,6 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
-import 'package:ficshelf/components/modern_filter_sheet.dart';
+import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:ficshelf/utils/date_preset.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -66,7 +66,7 @@ class DateFilterSheet extends HookWidget {
       Navigator.of(context).pop(result);
     }
 
-    return ModernFilterSheet(
+    return CustomFilterSheet(
       title: 'Filter by Date',
       child: RadioGroup<String>(
         groupValue: preset.value,

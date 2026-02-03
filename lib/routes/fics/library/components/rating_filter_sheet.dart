@@ -1,5 +1,5 @@
 import 'package:ficshelf/components/fields/star_rating_form_field.dart';
-import 'package:ficshelf/components/modern_filter_sheet.dart';
+import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:flutter/material.dart';
 
 class RatingFilterSheet extends StatelessWidget {
@@ -9,7 +9,7 @@ class RatingFilterSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ModernFilterSheet(
+    return CustomFilterSheet(
       title: 'Minimum Rating',
       actions: [
         if (initialRating > 0)

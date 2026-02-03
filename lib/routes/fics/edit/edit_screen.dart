@@ -262,7 +262,7 @@ class FicEditScreen extends HookWidget {
                           child: Padding(
                             padding: const .symmetric(horizontal: 16),
                             child: Column(
-                              spacing: 12,
+                              spacing: 6,
                               children: [
                                 ClearableTextFormField(
                                   controller: titleController,
@@ -286,23 +286,43 @@ class FicEditScreen extends HookWidget {
                                   helperText: 'A brief summary of the fanfiction',
                                   maxLines: 5,
                                 ),
-                                ClearableTextFormField(
-                                  controller: wordsController,
-                                  focusNode: wordsFocusNode,
-                                  labelText: 'Words',
-                                  required: true,
-                                  helperText: 'Number of words in the fic',
-                                  keyboardType: .number,
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      return 'Required';
-                                    }
-                                    final plainValue = value.replaceAll(',', '');
-                                    if (int.tryParse(plainValue) == null) {
-                                      return 'Invalid number';
-                                    }
-                                    return null;
-                                  },
+                                Row(
+                                  spacing: 6,
+                                  children: [
+                                    ClearableTextFormField(
+                                      controller: wordsController,
+                                      focusNode: wordsFocusNode,
+                                      labelText: 'Words',
+                                      required: true,
+                                      helperText: 'Number of words in the fic',
+                                      keyboardType: .number,
+                                      validator: (value) {
+                                        if (value == null || value.isEmpty) {
+                                          return 'Required';
+                                        }
+                                        final plainValue = value.replaceAll(',', '');
+                                        if (int.tryParse(plainValue) == null) {
+                                          return 'Invalid number';
+                                        }
+                                        return null;
+                                      },
+                                    ).expanded(flex: 6),
+                                    ClearableTextFormField(
+                                      controller: chaptersController,
+                                      labelText: 'Chapters',
+                                      helperText: 'Number of chapters',
+                                      keyboardType: .number,
+                                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                      validator: (value) {
+                                        if (value != null && value.isNotEmpty) {
+                                          if (int.tryParse(value) == null) {
+                                            return 'Invalid number';
+                                          }
+                                        }
+                                        return null;
+                                      },
+                                    ).expanded(flex: 4),
+                                  ],
                                 ),
                               ],
                             ),
@@ -389,7 +409,7 @@ class FicEditScreen extends HookWidget {
                                 ClearableTextFormField(
                                   controller: sourceController,
                                   labelText: 'Source URL',
-                                  helperText: 'Link to the original fic',
+                                  helperText: 'e.g., https://archiveofourown.org/works/...',
                                   validator: (value) {
                                     if (value == null || value.isEmpty) return null;
                                     if (!value.startsWith('http://') &&
@@ -412,21 +432,7 @@ class FicEditScreen extends HookWidget {
                                     FicStatus.complete.value: FicStatus.complete.label,
                                   },
                                   onChanged: (value) => status.value = .fromValue(value!),
-                                ),
-                                ClearableTextFormField(
-                                  controller: chaptersController,
-                                  labelText: 'Chapters',
-                                  keyboardType: .number,
-                                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                  validator: (value) {
-                                    if (value != null && value.isNotEmpty) {
-                                      if (int.tryParse(value) == null) {
-                                        return 'Invalid number';
-                                      }
-                                    }
-                                    return null;
-                                  },
-                                ),
+                                ).paddingOnly(bottom: 12),
                                 Row(
                                   spacing: 12,
                                   children: [

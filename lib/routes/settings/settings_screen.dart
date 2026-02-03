@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/components/modern_dialog.dart';
+import 'package:ficshelf/components/custom/custom_dialog.dart';
 import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/fields/password_form_field.dart';
@@ -145,7 +145,7 @@ class SettingsScreen extends HookWidget {
           builder: (context) {
             final isConfirmVisible = useState(false);
 
-            return ModernDialog(
+            return CustomDialog(
               icon: Icons.lock_reset_rounded,
               title: 'Update Password',
               body: 'Enter your new password below. Make sure it\'s at least 6 characters long.',
@@ -213,7 +213,7 @@ class SettingsScreen extends HookWidget {
     Future<void> deleteAccount() async {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => ModernDialog(
+        builder: (context) => CustomDialog(
           icon: Icons.person_remove_rounded,
           title: 'Delete Account?',
           body:
@@ -244,7 +244,7 @@ class SettingsScreen extends HookWidget {
     Future<void> deleteAllData() async {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => ModernDialog(
+        builder: (context) => CustomDialog(
           icon: Icons.auto_delete_rounded,
           title: 'Delete All Data?',
           body: 'This will permanently remove all fics from your library. This cannot be undone.',

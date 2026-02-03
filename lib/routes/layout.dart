@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/components/add_dialog.dart';
-import 'package:ficshelf/components/modern_bottom_nav.dart';
+import 'package:ficshelf/components/custom/custom_bottom_nav.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter/material.dart';
 
@@ -14,7 +14,7 @@ class LayoutScreen extends StatelessWidget {
       extendBody: true,
       routes: [DashboardRoute(), FicLibraryRoute(), const SettingsRoute()],
       bottomNavigationBuilder: (_, tabsRouter) {
-        return ModernBottomNav(
+        return CustomBottomNav(
           currentIndex: tabsRouter.activeIndex,
           onTap: tabsRouter.setActiveIndex,
           onAdd: () {
