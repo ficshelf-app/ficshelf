@@ -1,3 +1,5 @@
+import 'package:ficshelf/utils/convert_extension.dart';
+
 class Meta {
   final String author;
   final String? authorUrl;
@@ -33,25 +35,52 @@ class Meta {
     description: json["description"],
     source: json["source"],
     status: json["status"],
-    tags: [
-      // FFN
-      ...r'\[(\w+,\w+\)]'
-          .allMatches(json["rawExtendedMeta"]?["characters"]?.toString() ?? "")
-          .map((match) => match[1])
-          .where((value) => value != null)
-          .cast<String>()
-          .map((pair) => pair.replaceAll(", ", "/")),
-      // AO3
-      ...(json["rawExtendedMeta"]?["category"] is List<dynamic>
-          ? (json["rawExtendedMeta"]?["category"])
-          : []),
-      ...(json["rawExtendedMeta"]?["freeform"] ?? []),
-      ...(json["rawExtendedMeta"]?["relationship"] ?? []),
-    ],
+    tags: parseTags(json),
     title: json["title"],
     updated: .parse(json["updated"]),
     words: json["words"],
   );
+
+  static List<String> parseTags(Map<String, dynamic> json) {
+    if (Uri.parse(json["source"]).host.endsWith("fanfiction.net")) {
+      final characters = json["rawExtendedMeta"]?["characters"];
+
+      if (characters is! String) return [];
+
+      final pattern = RegExp(r'\[([^\]]+)\]|([^,\]\s][^,\]]*[^,\]\s]?)');
+
+      return [
+        ?json["rawExtendedMeta"]?["raw_fandom"],
+        ...?(json["rawExtendedMeta"]?["genres"] as String?)?.convert((e) => e.split("/")),
+        ...pattern.allMatches(characters).map((match) {
+          if (match.group(1) != null) {
+            return match.group(1)!.replaceAll(', ', '/');
+          }
+          if (match.group(2) != null) {
+            return match.group(2)!.trim();
+          }
+
+          return null;
+        }).whereType<String>(),
+      ];
+    }
+
+    if (Uri.parse(json["source"]).host.endsWith("archiveofourown.org")) {
+      return [
+        ?json["rawExtendedMeta"]?["fandom"],
+        ...?json["rawExtendedMeta"]?["freeform"],
+        ...?json["rawExtendedMeta"]?["relationship"],
+        ...?json["rawExtendedMeta"]?["character"],
+        ...?json["rawExtendedMeta"]?["category"],
+      ];
+    }
+
+    if (Uri.parse(json["source"]).host.endsWith("siye.co.uk")) {
+      return ["Harry Potter", "Harry Potter/Ginny Weasley"];
+    }
+
+    return [];
+  }
 
   Map<String, dynamic> toJson() => {
     "author": author,
