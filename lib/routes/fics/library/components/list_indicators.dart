@@ -14,7 +14,7 @@ class FicListErrorIndicator extends StatelessWidget {
           mainAxisAlignment: .center,
           children: [
             Icon(Icons.error_outline, size: 120, color: context.colorScheme.error)
-                .animate(onPlay: (c) => c.repeat())
+                .animate(onPlay: (c) => c.repeat(reverse: true))
                 .shimmer(duration: 2.seconds, color: context.colorScheme.error.withAlpha(40))
                 .moveY(begin: -4, end: 4, duration: 2.seconds, curve: Curves.easeInOut),
             const SizedBox(height: 24),
@@ -51,7 +51,7 @@ class FicListNoResultsIndicator extends StatelessWidget {
           mainAxisAlignment: .center,
           children: [
             Icon(Icons.filter_alt_off, size: 120, color: context.primary.withAlpha(128))
-                .animate(onPlay: (c) => c.repeat())
+                .animate(onPlay: (c) => c.repeat(reverse: true))
                 .shimmer(duration: 2.seconds, color: context.primary.withAlpha(40))
                 .moveY(begin: -4, end: 4, duration: 2.seconds, curve: Curves.easeInOut),
             const SizedBox(height: 24),
@@ -86,7 +86,7 @@ class FicListEmptyLibraryIndicator extends StatelessWidget {
           mainAxisAlignment: .center,
           children: [
             Icon(Icons.bookmark_add_outlined, size: 120, color: context.primary.withAlpha(128))
-                .animate(onPlay: (c) => c.repeat())
+                .animate(onPlay: (c) => c.repeat(reverse: true))
                 .shimmer(duration: 2.seconds, color: context.primary.withAlpha(40))
                 .moveY(begin: -4, end: 4, duration: 2.seconds, curve: Curves.easeInOut),
             const SizedBox(height: 24),

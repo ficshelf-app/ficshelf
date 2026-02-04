@@ -124,7 +124,7 @@ class DeletedScreen extends HookWidget {
                 mainAxisAlignment: .center,
                 children: [
                   Icon(Icons.restore_from_trash_outlined, size: 64, color: context.outline)
-                      .animate(onPlay: (c) => c.repeat())
+                      .animate(onPlay: (c) => c.repeat(reverse: true))
                       .shimmer(duration: 1.5.seconds, color: context.primary.withAlpha(40))
                       .moveY(begin: -4, end: 4, duration: 2.seconds, curve: Curves.easeInOut),
                   const SizedBox(height: 16),
