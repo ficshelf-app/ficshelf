@@ -10,7 +10,7 @@ class RatingFilterSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomFilterSheet(
-      title: 'Minimum Rating',
+      title: 'Filter by Rating',
       actions: [
         if (initialRating > 0)
           TextButton(onPressed: () => Navigator.pop(context, 0), child: const Text('Clear')),

@@ -555,10 +555,11 @@ class LibraryScreen extends HookWidget {
                     firstPageProgressIndicatorBuilder: (context) => nil,
                     newPageProgressIndicatorBuilder: (context) =>
                         const FicListItemShimmer(last: true),
+                    noMoreItemsIndicatorBuilder: (context) =>
+                        const SliverPadding(padding: .only(bottom: 120)),
                   ),
                 ),
               ),
-              const SliverPadding(padding: .only(bottom: 120)),
             ],
           ),
         ),

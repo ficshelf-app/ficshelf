@@ -45,7 +45,6 @@ class SortFilterSheet extends HookWidget {
                 onSelected: (selected) {
                   if (selected) localField.value = e.key;
                 },
-                showCheckmark: false,
                 padding: const .symmetric(horizontal: 12, vertical: 8),
                 shape: RoundedRectangleBorder(borderRadius: .circular(12)),
               );
@@ -55,17 +54,14 @@ class SortFilterSheet extends HookWidget {
           Text('Order', style: context.titleMedium?.copyWith(fontWeight: .bold)),
           const SizedBox(height: 12),
           SegmentedButton<bool>(
-            segments: const [
+            showSelectedIcon: false,
+            segments: [
               ButtonSegment(
                 value: true,
-                label: Text('Ascending'),
-                icon: Icon(Icons.arrow_upward_rounded),
+                label: const Text('Ascending'),
+                icon: Transform.flip(flipY: true, child: const Icon(Icons.sort)),
               ),
-              ButtonSegment(
-                value: false,
-                label: Text('Descending'),
-                icon: Icon(Icons.arrow_downward_rounded),
-              ),
+              const ButtonSegment(value: false, label: Text('Descending'), icon: Icon(Icons.sort)),
             ],
             selected: {localAscending.value},
             onSelectionChanged: (newSelection) {
