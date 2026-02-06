@@ -582,10 +582,10 @@ class EditScreen extends HookWidget {
                 children: [
                   if (sourceController.text.isNotEmpty)
                     FloatingDockButton(
-                      label: 'Refresh',
+                      label: 'Refresh from Source',
                       icon: Icons.refresh_rounded,
                       onPressed: () => loadFieldsFromUrl(sourceController.text),
-                      color: context.secondary,
+                      color: context.tertiary,
                     ),
                   FloatingDockButton(
                     label: 'Save',

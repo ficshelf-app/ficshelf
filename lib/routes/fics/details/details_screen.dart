@@ -418,7 +418,7 @@ class DetailsScreen extends HookWidget {
                 child: FloatingDock(
                   children: [
                     FloatingDockButton(
-                      label: 'Download',
+                      label: 'Download eBook',
                       icon: Icons.download_rounded,
                       onPressed: () async {
                         AppNotifications.showInfo(context, 'Starting download...');
@@ -433,15 +433,15 @@ class DetailsScreen extends HookWidget {
                           }
                         }
                       },
-                      color: context.primary,
+                      color: context.tertiary,
                     ),
                     FloatingDockButton(
-                      label: 'Edit Fic',
+                      label: 'Edit',
                       icon: Icons.edit_rounded,
                       onPressed: () async {
                         await context.router.push(EditRoute(ficId: ficId));
                       },
-                      color: context.secondary,
+                      color: context.primary,
                     ),
                   ],
                 ),
