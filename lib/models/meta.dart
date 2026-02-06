@@ -67,7 +67,7 @@ class Meta {
 
     if (Uri.parse(json["source"]).host.endsWith("archiveofourown.org")) {
       return [
-        ?json["rawExtendedMeta"]?["fandom"],
+        ...?json["rawExtendedMeta"]?["fandom"],
         ...?json["rawExtendedMeta"]?["freeform"],
         ...?json["rawExtendedMeta"]?["relationship"],
         ...?json["rawExtendedMeta"]?["character"],
