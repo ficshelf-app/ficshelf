@@ -105,11 +105,13 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     return (select(fics)..where((fics) => fics.isDeleted.equals(true)));
   }
 
-  Selectable<int> getUniqueAuthorCount({DateTime? startDate, DateTime? endDate}) {
-    final distinctAuthorCount = fics.author.count(distinct: true);
-
+  Selectable<int> _getAggregateCount({
+    required Expression<int> aggregate,
+    DateTime? startDate,
+    DateTime? endDate,
+  }) {
     final query = selectOnly(fics)
-      ..addColumns([distinctAuthorCount])
+      ..addColumns([aggregate])
       ..where(fics.isDeleted.equals(false))
       ..where(fics.readStatus.equals(ReadStatus.finished.value));
 
@@ -121,45 +123,23 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       query.where(fics.finishedAt.isSmallerOrEqualValue(endDate.toUtc()));
     }
 
-    return query.map((row) => row.read(distinctAuthorCount) ?? 0);
+    return query.map((row) => row.read(aggregate) ?? 0);
+  }
+
+  Selectable<int> getUniqueAuthorCount({DateTime? startDate, DateTime? endDate}) {
+    return _getAggregateCount(
+      aggregate: fics.author.count(distinct: true),
+      startDate: startDate,
+      endDate: endDate,
+    );
   }
 
   Selectable<int> getReadCount({DateTime? startDate, DateTime? endDate}) {
-    final readCount = fics.id.count();
-
-    final query = selectOnly(fics)
-      ..addColumns([readCount])
-      ..where(fics.isDeleted.equals(false))
-      ..where(fics.readStatus.equals(ReadStatus.finished.value));
-
-    if (startDate != null) {
-      query.where(fics.finishedAt.isBiggerOrEqualValue(startDate.toUtc()));
-    }
-
-    if (endDate != null) {
-      query.where(fics.finishedAt.isSmallerOrEqualValue(endDate.toUtc()));
-    }
-
-    return query.map((row) => row.read(readCount) ?? 0);
+    return _getAggregateCount(aggregate: fics.id.count(), startDate: startDate, endDate: endDate);
   }
 
   Selectable<int> getWordsRead({DateTime? startDate, DateTime? endDate}) {
-    final wordsRead = fics.words.sum();
-
-    final query = selectOnly(fics)
-      ..addColumns([wordsRead])
-      ..where(fics.isDeleted.equals(false))
-      ..where(fics.readStatus.equals(ReadStatus.finished.value));
-
-    if (startDate != null) {
-      query.where(fics.finishedAt.isBiggerOrEqualValue(startDate.toUtc()));
-    }
-
-    if (endDate != null) {
-      query.where(fics.finishedAt.isSmallerOrEqualValue(endDate.toUtc()));
-    }
-
-    return query.map((row) => row.read(wordsRead) ?? 0);
+    return _getAggregateCount(aggregate: fics.words.sum(), startDate: startDate, endDate: endDate);
   }
 
   Selectable<int> getFicCount() {
