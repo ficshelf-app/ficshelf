@@ -18,6 +18,7 @@ class ClearableTextFormField extends HookWidget {
   final FocusNode? focusNode;
   final int? maxLines;
   final bool enabled;
+  final Widget? keyAction;
 
   const ClearableTextFormField({
     super.key,
@@ -34,6 +35,7 @@ class ClearableTextFormField extends HookWidget {
     this.maxLines = 1,
     this.enabled = true,
     this.onClear,
+    this.keyAction,
   });
 
   @override
@@ -83,15 +85,21 @@ class ClearableTextFormField extends HookWidget {
                         ],
                 ),
               ),
-              suffixIcon: isNotEmpty.value
-                  ? IconButton(
+              suffixIcon: Row(
+                mainAxisSize: .min,
+                children: [
+                  if (isNotEmpty.value)
+                    IconButton(
                       icon: const Icon(Icons.clear, size: 20),
                       onPressed: () {
                         controller.clear();
                         onClear?.call();
                       },
-                    )
-                  : null,
+                    ),
+                  if (keyAction != null)
+                    Padding(padding: const .only(right: 8.0), child: keyAction!),
+                ],
+              ),
             ),
             validator: validator,
             keyboardType: keyboardType,

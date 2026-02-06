@@ -4,9 +4,12 @@ import 'dart:convert';
 import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:drift/drift.dart' hide Column;
+import 'package:ficshelf/components/custom/custom_dialog.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/book_turning_loader.dart';
+import 'package:ficshelf/components/custom/floating_dock.dart';
 import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/components/fields/date_form_field.dart';
 import 'package:ficshelf/components/fields/read_chapter_form_field.dart';
@@ -228,14 +231,6 @@ class EditScreen extends HookWidget {
           icon: const Icon(Icons.close),
           onPressed: () => context.router.maybePop(),
         ),
-        actions: [
-          if (url != null || sourceController.text.isNotEmpty)
-            IconButton(
-              icon: const Icon(Icons.refresh_outlined),
-              onPressed: () =>
-                  url != null ? loadFieldsFromUrl(url!) : loadFieldsFromUrl(sourceController.text),
-            ),
-        ],
       ),
       body: Stack(
         children: [
@@ -260,7 +255,7 @@ class EditScreen extends HookWidget {
                             subtitle: "Basic information about the fic",
                           ),
                           child: Padding(
-                            padding: const .symmetric(horizontal: 16),
+                            padding: const .symmetric(horizontal: 12),
                             child: Column(
                               spacing: 6,
                               children: [
@@ -334,7 +329,7 @@ class EditScreen extends HookWidget {
                             subtitle: "Track your position",
                           ),
                           child: Padding(
-                            padding: const .symmetric(horizontal: 16),
+                            padding: const .symmetric(horizontal: 12),
                             child: Column(
                               spacing: 12,
                               children: [
@@ -377,7 +372,7 @@ class EditScreen extends HookWidget {
                             subtitle: "Your personal thoughts",
                           ),
                           child: Padding(
-                            padding: const .symmetric(horizontal: 16),
+                            padding: const .symmetric(horizontal: 12),
                             child: Column(
                               spacing: 12,
                               children: [
@@ -402,7 +397,7 @@ class EditScreen extends HookWidget {
                             subtitle: "URL, stats, and metadata",
                           ),
                           child: Padding(
-                            padding: const .symmetric(horizontal: 16),
+                            padding: const .symmetric(horizontal: 12),
                             child: Column(
                               spacing: 12,
                               children: [
@@ -490,36 +485,116 @@ class EditScreen extends HookWidget {
                             ),
                           ),
                         ).paddingOnly(bottom: 16),
+                        if (ficId != null)
+                          AppSection(
+                            header: const AppSectionHeader(
+                              title: "Danger Zone",
+                              subtitle: "Destructive actions",
+                            ),
+                            child: Padding(
+                              padding: const .symmetric(horizontal: 12),
+                              child: Column(
+                                crossAxisAlignment: .stretch,
+                                children: [
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: .circular(12),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: context.error.withValues(alpha: 0.3),
+                                          blurRadius: 12,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ],
+                                    ),
+                                    child: FilledButton.icon(
+                                      onPressed: () async {
+                                        final bool confirmDelete =
+                                            await showDialog<bool>(
+                                              context: context,
+                                              builder: (context) => CustomDialog(
+                                                icon: Icons.delete_outline_rounded,
+                                                title: 'Delete Fic?',
+                                                body:
+                                                    'Are you sure you want to delete "${titleController.text}" by ${authorController.text}?\n\nYou can restore it later from Settings > Deleted Fics.',
+                                                primaryActionLabel: 'Move to Trash',
+                                                primaryActionIcon: Icons.delete_sweep_outlined,
+                                                onPrimaryAction: () => Navigator.pop(context, true),
+                                                onSecondaryAction: () =>
+                                                    Navigator.pop(context, false),
+                                                isDestructive: true,
+                                              ),
+                                            ) ??
+                                            false;
+
+                                        if (confirmDelete) {
+                                          try {
+                                            await db.deleteFic(ficId!);
+                                            if (!context.mounted) return;
+                                            AppNotifications.showSuccess(
+                                              context,
+                                              'Fic deleted successfully!',
+                                            );
+
+                                            context.router.popUntil(
+                                              (route) =>
+                                                  route.settings.name != EditRoute.name &&
+                                                  route.settings.name != DetailsRoute.name,
+                                            );
+                                          } catch (e, stackTrace) {
+                                            if (context.mounted) {
+                                              errorReporter.handle(
+                                                e,
+                                                stackTrace,
+                                                context: context,
+                                                message: "Error deleting fic",
+                                              );
+                                            }
+                                          }
+                                        }
+                                      },
+                                      icon: const Icon(Icons.delete_outline),
+                                      label: const Text("Delete Fic"),
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: context.error,
+                                        foregroundColor: context.onError,
+                                        padding: const .all(16),
+                                        shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ).paddingOnly(bottom: 16),
                       ],
                     ),
-                  ),
+                  ).paddingOnly(bottom: 72),
                 ),
               ).expanded(),
-              Padding(
-                padding: const .all(16.0),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: .circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: context.primary.withValues(alpha: 0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: FilledButton.icon(
-                    onPressed: isLoading.value ? null : saveFic,
-                    icon: const Icon(Icons.save),
-                    label: const Text('Save Fic'),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const .fromHeight(50),
-                      shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                    ),
-                  ),
-                ),
-              ),
             ],
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const .all(24.0),
+              child: FloatingDock(
+                children: [
+                  if (sourceController.text.isNotEmpty)
+                    FloatingDockButton(
+                      label: 'Refresh',
+                      icon: Icons.refresh_rounded,
+                      onPressed: () => loadFieldsFromUrl(sourceController.text),
+                      color: context.secondary,
+                    ),
+                  FloatingDockButton(
+                    label: 'Save',
+                    icon: Icons.save_rounded,
+                    onPressed: isLoading.value ? null : saveFic,
+                  ),
+                ],
+              ),
+            ),
           ),
           if (isLoading.value) ...[
             const Opacity(
