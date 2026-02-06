@@ -133,7 +133,7 @@ class EditScreen extends HookWidget {
       }
     }
 
-    void loadFieldsFromUrl(String url) async {
+    Future<void> loadFieldsFromUrl(String url) async {
       isLoading.value = true;
       try {
         final meta = await ficHub.fetchFicMetadata(.parse(url));
