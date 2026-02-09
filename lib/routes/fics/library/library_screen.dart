@@ -17,6 +17,9 @@ import 'package:ficshelf/routes/fics/library/components/rating_filter_sheet.dart
 import 'package:ficshelf/routes/fics/library/components/sort_filter_sheet.dart';
 import 'package:ficshelf/routes/fics/library/components/status_filter_sheet.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
+import 'package:ficshelf/services/shelf_service.dart';
+import 'package:ficshelf/utils/shelf_utils.dart';
+import 'package:ficshelf/components/shelf_selection_sheet.dart';
 import 'package:ficshelf/utils/date_preset.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:ficshelf/utils/is_desktop.dart';
@@ -37,6 +40,7 @@ class LibraryScreen extends HookWidget {
   final DateTime? start;
   final DateTime? end;
   final int? rating;
+  final String? shelf;
 
   const LibraryScreen({
     super.key,
@@ -48,6 +52,7 @@ class LibraryScreen extends HookWidget {
     @QueryParam('start') this.start,
     @QueryParam('end') this.end,
     @QueryParam('rating') this.rating,
+    @QueryParam('shelf') this.shelf,
   });
 
   bool get isDefault =>
@@ -58,7 +63,8 @@ class LibraryScreen extends HookWidget {
       preset == null &&
       start == null &&
       end == null &&
-      rating == null;
+      rating == null &&
+      shelf == null;
 
   String get readStatus => status ?? 'all';
   String get sortField => sort ?? 'added_at';
@@ -91,6 +97,7 @@ class LibraryScreen extends HookWidget {
                     ratingMin: ratingMin,
                     addedAtFrom: startDate,
                     addedAtTo: endDate,
+                    shelfId: shelf,
                   ),
                   sortField: sortField,
                   sortDirection: sortDirection,
@@ -104,7 +111,7 @@ class LibraryScreen extends HookWidget {
           }
         },
       ),
-      [q, readStatus, ratingMin, startDate, endDate, sortField, sortDirection],
+      [q, readStatus, ratingMin, startDate, endDate, sortField, sortDirection, shelf],
     );
 
     useEffect(() => pagingController.dispose, [pagingController]);
@@ -287,9 +294,37 @@ class LibraryScreen extends HookWidget {
           start: start,
           end: end,
           rating: result,
+          shelf: shelf,
         ),
       );
-    }, [rating, q, status, sort, order, preset, start, end]);
+    }, [rating, q, status, sort, order, preset, start, end, shelf]);
+
+    final openShelfFilter = useCallback(() async {
+      final result = await showModalBottomSheet<List<String>?>(
+        context: context,
+        useSafeArea: true,
+        isScrollControlled: true,
+        useRootNavigator: true,
+        builder: (context) =>
+            ShelfSelectionSheet(initialSelectedShelfIds: shelf != null ? [shelf!] : []),
+      );
+
+      if (result == null || !context.mounted) return;
+
+      context.router.navigate(
+        LibraryRoute(
+          q: q,
+          status: status,
+          sort: sort,
+          order: order,
+          preset: preset,
+          start: start,
+          end: end,
+          rating: rating,
+          shelf: result.isEmpty ? null : result.first,
+        ),
+      );
+    }, [shelf, q, status, sort, order, preset, start, end, rating]);
 
     return PopScope(
       onPopInvokedWithResult: (didPop, result) {
@@ -361,6 +396,7 @@ class LibraryScreen extends HookWidget {
                                     start: start,
                                     end: end,
                                     rating: rating,
+                                    shelf: shelf,
                                   ),
                                 ),
                               );
@@ -481,6 +517,59 @@ class LibraryScreen extends HookWidget {
                                           .animate(target: ratingMin > 0 ? 1 : 0)
                                           .tint(color: context.primary.withAlpha(50))
                                           .shake(hz: 3, rotation: 0.01),
+                                      FutureBuilder<Shelf?>(
+                                        future: shelf != null
+                                            ? getIt<ShelfService>().watchShelves().get().then(
+                                                (list) => list.firstWhere((s) => s.id == shelf),
+                                              )
+                                            : Future.value(null),
+                                        builder: (context, snapshot) {
+                                          final shelfName = snapshot.data?.name ?? 'Shelf';
+                                          final shelfColor = ShelfUtils.parseColor(
+                                            snapshot.data?.color,
+                                          );
+
+                                          return Container(
+                                                decoration: BoxDecoration(
+                                                  borderRadius: .circular(8),
+                                                  boxShadow: shelf != null
+                                                      ? [
+                                                          BoxShadow(
+                                                            color: context.primary.withValues(
+                                                              alpha: 0.2,
+                                                            ),
+                                                            blurRadius: 8,
+                                                            offset: const Offset(0, 2),
+                                                          ),
+                                                        ]
+                                                      : null,
+                                                ),
+                                                child: ActionChip(
+                                                  padding: const .symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 4,
+                                                  ),
+                                                  materialTapTargetSize: .shrinkWrap,
+                                                  avatar: Icon(
+                                                    shelf != null
+                                                        ? Icons.folder_special
+                                                        : Icons.shelves,
+                                                    size: 14,
+                                                    color: shelfColor,
+                                                  ),
+                                                  label: Text(
+                                                    shelfName,
+                                                    style: const TextStyle(fontSize: 12),
+                                                    overflow: .visible,
+                                                  ),
+                                                  onPressed: openShelfFilter,
+                                                ),
+                                              )
+                                              .animate(target: shelf != null ? 1 : 0)
+                                              .tint(color: context.primary.withAlpha(50))
+                                              .shake(hz: 3, rotation: 0.01);
+                                        },
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -546,6 +635,10 @@ class LibraryScreen extends HookWidget {
                       error: pagingController.error.toString(),
                       onRetry: resetAllFilters,
                     ),
+                    newPageErrorIndicatorBuilder: (context) => FicListErrorIndicator(
+                      error: pagingController.error.toString(),
+                      onRetry: resetAllFilters,
+                    ),
                     noItemsFoundIndicatorBuilder: (context) {
                       if (!isDefault) {
                         return FicListNoResultsIndicator(onClearFilters: resetAllFilters);
@@ -555,11 +648,10 @@ class LibraryScreen extends HookWidget {
                     firstPageProgressIndicatorBuilder: (context) => nil,
                     newPageProgressIndicatorBuilder: (context) =>
                         const FicListItemShimmer(last: true),
-                    noMoreItemsIndicatorBuilder: (context) =>
-                        const SliverPadding(padding: .only(bottom: 120)),
                   ),
                 ),
               ),
+              const SliverPadding(padding: .only(bottom: 120)),
             ],
           ),
         ),

@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/database/shelves_dao.dart';
+import 'package:ficshelf/database/shelves_table.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:ficshelf/database/fics_table.dart';
@@ -11,7 +13,7 @@ import 'package:uuid/uuid.dart';
 part 'database.g.dart';
 
 @singleton
-@DriftDatabase(tables: [Fics], daos: [FicsDao])
+@DriftDatabase(tables: [Fics, Shelves, FicShelves], daos: [FicsDao, ShelvesDao])
 class Database extends _$Database {
   Database([QueryExecutor? e]) : super(e ?? _openConnection());
 

@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/extensions/json1.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_table.dart';
+import 'package:ficshelf/database/shelves_table.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
 import 'package:ficshelf/utils/convert_extension.dart';
@@ -14,7 +15,7 @@ import 'package:uuid/uuid.dart';
 part 'fics_dao.g.dart';
 
 @singleton
-@DriftAccessor(tables: [Fics])
+@DriftAccessor(tables: [Fics, FicShelves])
 class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   FicsDao(super.attachedDatabase);
 
@@ -29,19 +30,26 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     required int pageKey,
     required int pageSize,
   }) {
-    final dbQuery = select(fics)
-      ..where((fics) => fics.isDeleted.equals(false))
-      ..limit(pageSize, offset: (pageKey - 1) * pageSize)
-      ..orderBy([
-        (t) => OrderingTerm(
-          expression: fics.columnsByName[sortField]!,
-          mode: sortDirection == 'desc' ? OrderingMode.desc : OrderingMode.asc,
-        ),
-      ]);
+    final dbQuery = select(fics).join([]);
+
+    dbQuery.where(fics.isDeleted.equals(false));
+
+    if (criteria.shelfId != null) {
+      dbQuery.join([innerJoin(ficShelves, ficShelves.ficId.equalsExp(fics.id))]);
+      dbQuery.where(ficShelves.shelfId.equals(criteria.shelfId!));
+    }
+
+    dbQuery.limit(pageSize, offset: (pageKey - 1) * pageSize);
+    dbQuery.orderBy([
+      OrderingTerm(
+        expression: fics.columnsByName[sortField]!,
+        mode: sortDirection == 'desc' ? OrderingMode.desc : OrderingMode.asc,
+      ),
+    ]);
 
     if (criteria.query != null && criteria.query!.isNotEmpty) {
       dbQuery.where(
-        (fics) => Expression.or([
+        Expression.or([
           fics.title.contains(criteria.query!),
           fics.author.contains(criteria.query!),
           fics.description.contains(criteria.query!),
@@ -54,22 +62,22 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     }
 
     if (criteria.readStatus != null && criteria.readStatus != ReadStatus.all.value) {
-      dbQuery.where((fics) => fics.readStatus.equals(criteria.readStatus!));
+      dbQuery.where(fics.readStatus.equals(criteria.readStatus!));
     }
 
     if (criteria.ratingMin != null && criteria.ratingMin! > 0) {
-      dbQuery.where((fics) => fics.rating.isBiggerOrEqualValue(criteria.ratingMin!));
+      dbQuery.where(fics.rating.isBiggerOrEqualValue(criteria.ratingMin!));
     }
 
     if (criteria.addedAtFrom != null) {
-      dbQuery.where((fics) => fics.addedAt.isBiggerOrEqualValue(criteria.addedAtFrom!.toUtc()));
+      dbQuery.where(fics.addedAt.isBiggerOrEqualValue(criteria.addedAtFrom!.toUtc()));
     }
 
     if (criteria.addedAtTo != null) {
-      dbQuery.where((fics) => fics.addedAt.isSmallerOrEqualValue(criteria.addedAtTo!.toUtc()));
+      dbQuery.where(fics.addedAt.isSmallerOrEqualValue(criteria.addedAtTo!.toUtc()));
     }
 
-    return dbQuery;
+    return dbQuery.map((row) => row.readTable(fics));
   }
 
   Selectable<Fic> getFic(String id) {

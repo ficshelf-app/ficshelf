@@ -208,6 +208,27 @@ void main() {
       expect(results.first.title, 'Dragon Tale');
       expect(results.last.title, 'Star Wars Journey');
     });
+
+    test('filters by shelfId', () async {
+      final shelf = await db.shelvesDao.createShelf(const ShelvesCompanion(name: Value('Favorites')));
+      final fics = await dao.select(dao.fics).get();
+      final targetFic = fics.first;
+      
+      await db.shelvesDao.assignFicToShelf(targetFic.id, shelf.id);
+
+      final results = await dao
+          .searchFics(
+            criteria: SearchCriteria(shelfId: shelf.id),
+            sortField: 'added_at',
+            sortDirection: 'asc',
+            pageKey: 0,
+            pageSize: 10,
+          )
+          .get();
+
+      expect(results.length, 1);
+      expect(results.first.id, targetFic.id);
+    });
   });
 
   group('FicsDao - getFic', () {

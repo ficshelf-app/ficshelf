@@ -1,5 +1,10 @@
+import 'package:drift/drift.dart';
+import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/database/shelves_dao.dart';
 import 'package:ficshelf/models/supabase_fic.dart';
+import 'package:ficshelf/models/supabase_shelf.dart';
+import 'package:ficshelf/models/supabase_fic_shelf.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
@@ -9,6 +14,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 @singleton
 class SyncService {
   final FicsDao _ficsDao;
+  final ShelvesDao _shelvesDao;
   final SupabaseClient _supabase;
   final ErrorReporter _errorReporter;
 
@@ -17,15 +23,16 @@ class SyncService {
 
   static const String _lastSyncAtKey = 'last_sync_at';
 
-  SyncService(this._ficsDao, this._supabase, this._errorReporter);
+  SyncService(this._ficsDao, this._shelvesDao, this._supabase, this._errorReporter);
 
   @factoryMethod
   static Future<SyncService> create(
     FicsDao ficsDao,
+    ShelvesDao shelvesDao,
     SupabaseClient supabase,
     ErrorReporter errorReporter,
   ) async {
-    final instance = SyncService(ficsDao, supabase, errorReporter);
+    final instance = SyncService(ficsDao, shelvesDao, supabase, errorReporter);
     await instance.initialize();
     return instance;
   }
@@ -65,26 +72,18 @@ class SyncService {
       final lastSyncTime = await _getLastSyncAt();
       final DateTime now = DateTime.now().toUtc();
 
+      // 1. Sync Fics
       final allLocalFics = await _ficsDao.select(_ficsDao.fics).get();
-
       final localFicsToSync = lastSyncTime == null
           ? allLocalFics
           : allLocalFics.where((fic) => fic.modifiedAt.isAfter(lastSyncTime)).toList();
 
-      var remoteQuery = _supabase.from('fics').select().eq('user_id', userId);
-
+      var remoteFicsQuery = _supabase.from('fics').select().eq('user_id', userId);
       if (lastSyncTime != null) {
-        remoteQuery = remoteQuery.gt('modified_at', lastSyncTime.toIso8601String());
+        remoteFicsQuery = remoteFicsQuery.gt('modified_at', lastSyncTime.toIso8601String());
       }
-
-      final remoteData = await remoteQuery;
-      final remoteFics = remoteData.map((data) => SupabaseFic.fromJson(data)).toList();
-
-      syncedCount = localFicsToSync
-          .map((fic) => fic.id)
-          .toSet()
-          .union(remoteFics.map((fic) => fic.id).toSet())
-          .length;
+      final remoteFicsData = await remoteFicsQuery;
+      final remoteFics = remoteFicsData.map((data) => SupabaseFic.fromJson(data)).toList();
 
       if (localFicsToSync.isNotEmpty) {
         await _supabase
@@ -93,7 +92,6 @@ class SyncService {
               localFicsToSync.map((fic) => SupabaseFic.fromFic(fic, userId).toJson()).toList(),
             );
       }
-
       if (remoteFics.isNotEmpty) {
         await _ficsDao.batch((batch) {
           batch.insertAll(
@@ -103,6 +101,94 @@ class SyncService {
           );
         });
       }
+
+      // 2. Sync Shelves
+      final allLocalShelves = await _shelvesDao.select(_shelvesDao.shelves).get();
+      final localShelvesToSync = lastSyncTime == null
+          ? allLocalShelves
+          : allLocalShelves.where((s) => s.modifiedAt.isAfter(lastSyncTime)).toList();
+
+      var remoteShelvesQuery = _supabase.from('shelves').select().eq('user_id', userId);
+      if (lastSyncTime != null) {
+        remoteShelvesQuery = remoteShelvesQuery.gt('modified_at', lastSyncTime.toIso8601String());
+      }
+      final remoteShelvesData = await remoteShelvesQuery;
+      final remoteShelves = remoteShelvesData.map((data) => SupabaseShelf.fromJson(data)).toList();
+
+      if (localShelvesToSync.isNotEmpty) {
+        await _supabase
+            .from('shelves')
+            .upsert(
+              localShelvesToSync.map((s) => SupabaseShelf.fromShelf(s, userId).toJson()).toList(),
+            );
+      }
+      if (remoteShelves.isNotEmpty) {
+        await _shelvesDao.batch((batch) {
+          batch.insertAll(
+            _shelvesDao.shelves,
+            remoteShelves.map((s) => s.toShelf().toCompanion(true)),
+            mode: .insertOrReplace,
+          );
+        });
+      }
+
+      // 3. Sync Fic Assignments (fic_shelves)
+      final allLocalAssignments = await _shelvesDao.select(_shelvesDao.ficShelves).get();
+      final localAssignmentsToSync = lastSyncTime == null
+          ? allLocalAssignments
+          : allLocalAssignments.where((a) => a.modifiedAt.isAfter(lastSyncTime)).toList();
+
+      var remoteAssignmentsQuery = _supabase.from('fic_shelves').select().eq('user_id', userId);
+      if (lastSyncTime != null) {
+        remoteAssignmentsQuery = remoteAssignmentsQuery.gt(
+          'modified_at',
+          lastSyncTime.toIso8601String(),
+        );
+      }
+      final remoteAssignmentsData = await remoteAssignmentsQuery;
+      final remoteAssignments = remoteAssignmentsData
+          .map((data) => SupabaseFicShelf.fromJson(data))
+          .toList();
+
+      if (localAssignmentsToSync.isNotEmpty) {
+        await _supabase
+            .from('fic_shelves')
+            .upsert(
+              localAssignmentsToSync
+                  .map(
+                    (a) => SupabaseFicShelf(
+                      ficId: a.ficId,
+                      shelfId: a.shelfId,
+                      userId: userId,
+                      modifiedAt: a.modifiedAt,
+                    ).toJson(),
+                  )
+                  .toList(),
+            );
+      }
+      if (remoteAssignments.isNotEmpty) {
+        await _shelvesDao.batch((batch) {
+          batch.insertAll(
+            _shelvesDao.ficShelves,
+            remoteAssignments.map(
+              (a) => FicShelvesCompanion(
+                ficId: Value(a.ficId),
+                shelfId: Value(a.shelfId),
+                modifiedAt: Value(a.modifiedAt),
+              ),
+            ),
+            mode: .insertOrReplace,
+          );
+        });
+      }
+
+      syncedCount =
+          localFicsToSync.length +
+          remoteFics.length +
+          localShelvesToSync.length +
+          remoteShelves.length +
+          localAssignmentsToSync.length +
+          remoteAssignments.length;
 
       await _setLastSyncAt(now);
       lastSyncAt.value = now;

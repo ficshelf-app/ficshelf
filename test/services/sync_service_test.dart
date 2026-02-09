@@ -1,5 +1,7 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/database/shelves_dao.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +21,7 @@ void main() {
   late SyncService service;
   late Database db;
   late FicsDao dao;
+  late ShelvesDao shelvesDao;
   late SupabaseClient supabase;
   late MockSupabaseHttpClient mockHttpClient;
   late SharedPreferences prefs;
@@ -43,8 +46,9 @@ void main() {
     // Create in-memory database
     db = createInMemoryDatabase();
     dao = db.ficsDao;
+    shelvesDao = db.shelvesDao;
 
-    service = await SyncService.create(dao, supabase, mockErrorReporter);
+    service = await SyncService.create(dao, shelvesDao, supabase, mockErrorReporter);
   });
 
   tearDown(() async {
@@ -53,51 +57,73 @@ void main() {
   });
 
   group('SyncService - sync', () {
-    test('initial sync - fetches all remote fics when no lastSyncAt', () async {
-      // Setup local fic
+    test('initial sync - fetches all remote fics, shelves, and assignments', () async {
+      // Setup local data
       await dao.createFic(createTestFicsCompanion(id: 'fic-1', title: 'Local Fic'));
+      await shelvesDao.createShelf(const ShelvesCompanion(id: Value('shelf-1'), name: Value('Local Shelf')));
+      await shelvesDao.assignFicToShelf('fic-1', 'shelf-1');
 
-      // Insert remote fic into mock database with matching userId
-      await supabase
-          .from('fics')
-          .insert(
-            createTestSupabaseFic(
-              id: 'remote-fic-1',
-              title: 'Remote Fic 1',
-              userId: 'user-123',
-            ).toJson(),
+      // Setup remote data
+      await supabase.from('fics').insert(
+            createTestSupabaseFic(id: 'remote-fic-1', title: 'Remote Fic 1', userId: 'user-123').toJson(),
           );
+      await supabase.from('shelves').insert({
+        'id': 'remote-shelf-1',
+        'name': 'Remote Shelf 1',
+        'user_id': 'user-123',
+        'modified_at': DateTime.now().toUtc().toIso8601String(),
+        'is_deleted': false,
+      });
+      await supabase.from('fic_shelves').insert({
+        'fic_id': 'remote-fic-1',
+        'shelf_id': 'remote-shelf-1',
+        'user_id': 'user-123',
+        'modified_at': DateTime.now().toUtc().toIso8601String(),
+        'is_deleted': false,
+      });
 
       final count = await service.sync('user-123');
 
-      // Should have uploaded local and downloaded remote
+      // Should have synced fics, shelves, and assignments
       expect(count, greaterThanOrEqualTo(1));
 
-      // Verify both fics exist in database
+      // Verify fics
       final allFics = await dao.select(dao.fics).get();
-      expect(allFics.length, greaterThanOrEqualTo(2));
+      expect(allFics.any((f) => f.id == 'remote-fic-1'), true);
+
+      // Verify shelves
+      final allShelves = await shelvesDao.select(shelvesDao.shelves).get();
+      expect(allShelves.any((s) => s.id == 'remote-shelf-1'), true);
+
+      // Verify assignments
+      final allAssignments = await shelvesDao.select(shelvesDao.ficShelves).get();
+      expect(allAssignments.any((a) => a.ficId == 'remote-fic-1' && a.shelfId == 'remote-shelf-1'), true);
+      
+      // Verify local data uploaded to Supabase
+      final remoteShelfResult = await supabase.from('shelves').select().eq('id', 'shelf-1');
+      expect(remoteShelfResult.isNotEmpty, true);
     });
 
-    test('incremental sync - only fetches modified fics since lastSyncAt', () async {
+    test('incremental sync - only fetches modified items since lastSyncAt', () async {
       // Set a previous sync time
-      await prefs.setString('last_sync_at', DateTime(2024, 1, 1).toIso8601String());
+      final lastSyncAt = DateTime(2024, 1, 1).toUtc();
+      await prefs.setString('last_sync_at', lastSyncAt.toIso8601String());
 
-      final newService = await SyncService.create(dao, supabase, mockErrorReporter);
+      final newService = await SyncService.create(dao, shelvesDao, supabase, mockErrorReporter);
 
-      // Setup local fic modified after last sync
+      // Setup local data modified after last sync
       await dao.createFic(
         createTestFicsCompanion(
           id: 'fic-1',
           title: 'Modified Local Fic',
-          modifiedAt: DateTime(2024, 2, 1),
+          modifiedAt: DateTime(2024, 2, 1).toUtc(),
         ),
       );
 
       await newService.sync('user-123');
 
-      // Verify fic exists
-      final fics = await dao.select(dao.fics).get();
-      expect(fics.length, greaterThanOrEqualTo(1));
+      // Verify sync count reflects the change
+      expect(newService.lastSyncAt.value!.isAfter(lastSyncAt), true);
     });
 
     test('uploads local fics to Supabase via upsert', () async {
@@ -193,6 +219,7 @@ void main() {
       // Create a new service with an invalid Supabase client to trigger an error
       final badService = await SyncService.create(
         dao,
+        shelvesDao,
         SupabaseClient('https://invalid.supabase.co', 'invalid-key'),
         mockErrorReporter,
       );
@@ -303,7 +330,7 @@ void main() {
       await prefs.setString('last_sync_at', testTime.toIso8601String());
 
       // Create new service instance using factory method
-      final newService = await SyncService.create(dao, supabase, mockErrorReporter);
+      final newService = await SyncService.create(dao, shelvesDao, supabase, mockErrorReporter);
 
       expect(newService.lastSyncAt.value, testTime);
     });
@@ -312,7 +339,7 @@ void main() {
       final testTime = DateTime.utc(2024, 3, 15, 10, 30);
       await prefs.setString('last_sync_at', testTime.toIso8601String());
 
-      final newService = await SyncService.create(dao, supabase, mockErrorReporter);
+      final newService = await SyncService.create(dao, shelvesDao, supabase, mockErrorReporter);
 
       expect(newService.lastSyncAt.value?.toIso8601String(), testTime.toIso8601String());
     });
@@ -350,7 +377,7 @@ void main() {
       await prefs.clear();
       await prefs.setString('last_sync_at', testTime.toIso8601String());
 
-      final newService = await SyncService.create(dao, supabase, mockErrorReporter);
+      final newService = await SyncService.create(dao, shelvesDao, supabase, mockErrorReporter);
 
       expect(newService.lastSyncAt.value, testTime);
     });
@@ -360,7 +387,7 @@ void main() {
       await prefs.clear();
       await prefs.setString('last_sync_at', testTime.toIso8601String());
 
-      final newService = await SyncService.create(dao, supabase, mockErrorReporter);
+      final newService = await SyncService.create(dao, shelvesDao, supabase, mockErrorReporter);
 
       expect(newService.lastSyncAt.value, testTime);
     });
@@ -368,7 +395,7 @@ void main() {
     test('handles null saved value', () async {
       await prefs.clear();
 
-      final newService = await SyncService.create(dao, supabase, mockErrorReporter);
+      final newService = await SyncService.create(dao, shelvesDao, supabase, mockErrorReporter);
 
       expect(newService.lastSyncAt.value, null);
     });

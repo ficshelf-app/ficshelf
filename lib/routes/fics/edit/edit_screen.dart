@@ -22,6 +22,9 @@ import 'package:ficshelf/models/fic_status.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/routes/fics/edit/components/tag_list_form_field.dart';
 import 'package:ficshelf/services/fichub_service.dart';
+import 'package:ficshelf/services/shelf_service.dart';
+import 'package:ficshelf/components/shelf_selection_sheet.dart';
+import 'package:ficshelf/utils/shelf_utils.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -76,8 +79,10 @@ class EditScreen extends HookWidget {
     final selectedReadState = useState(ReadStatus.unread);
     final rating = useState<int>(0);
     final tags = useState<List<String>>(const []);
+    final selectedShelfIds = useState<List<String>>(const []);
     final readChapter = useState<int>(0);
     final ficHub = getIt<FicHubService>();
+    final shelfService = getIt<ShelfService>();
 
     final isLoading = useState(false);
 
@@ -113,17 +118,25 @@ class EditScreen extends HookWidget {
             tags: Value(jsonEncode(tags.value)),
           );
 
+          final String savedFicId;
           if (ficId != null) {
             await db.updateFic(ficData.copyWith(id: Value(ficId!)));
+            savedFicId = ficId!;
 
             if (!context.mounted) return;
             AppNotifications.showSuccess(context, 'Fic updated successfully!');
           } else {
-            await db.createFic(ficData);
+            final fic = await db.createFic(ficData);
+            savedFicId = fic.id;
 
             if (!context.mounted) return;
             AppNotifications.showSuccess(context, 'Fic added successfully!');
           }
+
+          // Save shelf assignments
+          await shelfService.setFicShelves(savedFicId, selectedShelfIds.value);
+
+          if (!context.mounted) return;
 
           context.router.maybePop();
         } catch (e, stackTrace) {
@@ -170,7 +183,9 @@ class EditScreen extends HookWidget {
               label: 'Enter Manually',
               textColor: Colors.white,
               onPressed: () {
-                sourceController.text = url;
+                if (context.mounted) {
+                  sourceController.text = url;
+                }
               },
             ),
           );
@@ -214,6 +229,9 @@ class EditScreen extends HookWidget {
         rating.value = fic.rating ?? 0;
         reviewController.text = fic.review ?? "";
         readChapter.value = fic.readChapter ?? 0;
+
+        final shelves = await shelfService.getShelvesForFic(ficId!).get();
+        selectedShelfIds.value = shelves.map((s) => s.id).toList();
       } else if (url != null) {
         loadFieldsFromUrl(url!);
       }
@@ -480,6 +498,73 @@ class EditScreen extends HookWidget {
                                   onChanged: (value) => tags.value = value,
                                   helperText: 'e.g., Angst, F/M, Ship, etc.',
                                   labelText: 'Tags',
+                                ),
+                              ],
+                            ),
+                          ),
+                        ).paddingOnly(bottom: 16),
+                        AppSection(
+                          header: const AppSectionHeader(
+                            title: "Organization",
+                            subtitle: "Categorize your fics",
+                          ),
+                          child: Padding(
+                            padding: const .symmetric(horizontal: 12),
+                            child: Column(
+                              spacing: 12,
+                              children: [
+                                StreamBuilder<List<Shelf>>(
+                                  stream: shelfService.watchShelves().watch(),
+                                  builder: (context, snapshot) {
+                                    final allShelves = snapshot.data ?? [];
+                                    final selectedShelves = allShelves
+                                        .where((s) => selectedShelfIds.value.contains(s.id))
+                                        .toList();
+
+                                    return ListTile(
+                                      onTap: () async {
+                                        final result = await showModalBottomSheet<List<String>>(
+                                          context: context,
+                                          isScrollControlled: true,
+                                          builder: (context) => ShelfSelectionSheet(
+                                            initialSelectedShelfIds: selectedShelfIds.value,
+                                          ),
+                                        );
+                                        if (result != null) {
+                                          selectedShelfIds.value = result;
+                                        }
+                                      },
+                                      shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                                      tileColor: context.surfaceContainerHighest.withValues(
+                                        alpha: 0.3,
+                                      ),
+                                      leading: const Icon(Icons.shelves),
+                                      title: const Text('Shelves'),
+                                      subtitle: selectedShelves.isEmpty
+                                          ? const Text('No shelves selected')
+                                          : Wrap(
+                                              spacing: 4,
+                                              runSpacing: 4,
+                                              children: selectedShelves.map((s) {
+                                                return Chip(
+                                                  label: Text(
+                                                    s.name,
+                                                    style: const TextStyle(fontSize: 10),
+                                                  ),
+                                                  visualDensity: .compact,
+                                                  padding: EdgeInsets.zero,
+                                                  labelPadding: const .symmetric(horizontal: 4),
+                                                  avatar: Icon(
+                                                    Icons.circle,
+                                                    size: 8,
+                                                    color: ShelfUtils.parseColor(s.color),
+                                                  ),
+                                                );
+                                              }).toList(),
+                                            ),
+                                      trailing: const Icon(Icons.chevron_right_rounded),
+                                    );
+                                  },
                                 ),
                               ],
                             ),

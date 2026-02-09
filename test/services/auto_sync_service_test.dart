@@ -1,7 +1,9 @@
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/database/shelves_dao.dart';
 import 'package:ficshelf/models/app_user.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
+import 'package:ficshelf/services/shelf_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
@@ -18,6 +20,8 @@ void main() {
   late AutoSyncService service;
   late Database db;
   late FicsDao dao;
+  late ShelvesDao shelvesDao;
+  late ShelfService shelfService;
   late MockSyncService mockSyncService;
   late MockUserService mockUserService;
   late MockErrorReporter mockErrorReporter;
@@ -29,6 +33,8 @@ void main() {
     // Create in-memory database
     db = createInMemoryDatabase();
     dao = db.ficsDao;
+    shelvesDao = db.shelvesDao;
+    shelfService = ShelfService(shelvesDao);
 
     mockSyncService = MockSyncService();
     mockUserService = MockUserService();
@@ -42,7 +48,14 @@ void main() {
     when(mockUserService.currentUser).thenReturn(currentUserNotifier);
     when(mockErrorReporter.log(any, any)).thenReturn(null);
 
-    service = AutoSyncService(dao, mockUserService, mockSyncService, mockErrorReporter);
+    service = AutoSyncService(
+      dao,
+      shelvesDao,
+      mockUserService,
+      mockSyncService,
+      shelfService,
+      mockErrorReporter,
+    );
   });
 
   tearDown(() {

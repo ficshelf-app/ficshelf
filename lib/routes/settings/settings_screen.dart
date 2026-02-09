@@ -301,6 +301,13 @@ class SettingsScreen extends HookWidget {
                     ),
                     const SizedBox(height: 2),
                     SettingsTile(
+                      leading: const Icon(Icons.shelves),
+                      title: 'Manage Shelves',
+                      subtitle: 'Organize your fics into categories',
+                      onTap: () => context.router.push(const ShelfManagementRoute()),
+                    ),
+                    const SizedBox(height: 2),
+                    SettingsTile(
                       leading: const Icon(Icons.fingerprint),
                       title: 'Fingerprint Lock',
                       subtitle: 'Lock the app on startup',

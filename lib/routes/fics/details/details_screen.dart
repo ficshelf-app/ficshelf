@@ -15,6 +15,8 @@ import 'package:ficshelf/components/fields/star_rating_form_field.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/services/shelf_service.dart';
+import 'package:ficshelf/utils/shelf_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -35,8 +37,12 @@ class DetailsScreen extends HookWidget {
     final ficHub = getIt<FicHubService>();
 
     final ficSnapshot = useStream(useMemoized(() => db.getFic(ficId).watchSingle(), [ficId]));
+    final shelvesSnapshot = useStream(
+      useMemoized(() => getIt<ShelfService>().getShelvesForFic(ficId).watch(), [ficId]),
+    );
 
     final isLoading = ficSnapshot.isLoading && !ficSnapshot.hasData;
+    final shelves = shelvesSnapshot.data ?? [];
 
     return Scaffold(
       appBar: AppBar(
@@ -96,6 +102,27 @@ class DetailsScreen extends HookWidget {
                           ),
                         ),
                       ],
+                      if (!isLoading && shelves.isNotEmpty)
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          alignment: .center,
+                          children: shelves.map((shelf) {
+                            return Chip(
+                              label: Text(shelf.name, style: context.bodySmall),
+                              avatar: Icon(
+                                Icons.circle,
+                                size: 10,
+                                color: ShelfUtils.parseColor(shelf.color),
+                              ),
+                              backgroundColor: context.surfaceContainerHighest.withValues(
+                                alpha: 0.5,
+                              ),
+                              side: .none,
+                              shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                            );
+                          }).toList(),
+                        ).paddingOnly(top: 12, left: 24, right: 24),
                     ],
                   ).paddingSymmetric(vertical: 24),
 

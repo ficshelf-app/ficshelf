@@ -195,3 +195,48 @@ MockSharedPreferences createMockSharedPreferences({
 
 /// Mock class for SharedPreferences
 class MockSharedPreferences extends Mock implements SharedPreferences {}
+
+/// Creates a test Shelf object with optional field overrides
+Shelf createTestShelf({
+  String? id,
+  String? name,
+  String? color,
+  String? description,
+  DateTime? createdAt,
+  DateTime? updatedAt,
+  DateTime? modifiedAt,
+  bool? isDeleted,
+}) {
+  final now = DateTime.now().toUtc();
+  return Shelf(
+    id: id ?? const Uuid().v4(),
+    name: name ?? 'Test Shelf',
+    color: color,
+    description: description,
+    createdAt: createdAt ?? now,
+    updatedAt: updatedAt,
+    modifiedAt: modifiedAt ?? now,
+  );
+}
+
+/// Creates a test ShelvesCompanion for database inserts with optional field overrides
+ShelvesCompanion createTestShelvesCompanion({
+  Value<String>? id,
+  String? name,
+  Value<String?>? color,
+  Value<String?>? description,
+  Value<DateTime>? createdAt,
+  Value<DateTime?>? updatedAt,
+  Value<DateTime>? modifiedAt,
+  Value<bool>? isDeleted,
+}) {
+  return ShelvesCompanion(
+    id: id ?? const Value.absent(),
+    name: Value(name ?? 'Test Shelf'),
+    color: color ?? const Value.absent(),
+    description: description ?? const Value.absent(),
+    createdAt: createdAt ?? const Value.absent(),
+    updatedAt: updatedAt ?? const Value.absent(),
+    modifiedAt: modifiedAt ?? const Value.absent(),
+  );
+}
