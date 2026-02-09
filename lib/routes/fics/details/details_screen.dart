@@ -22,6 +22,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:intl/intl.dart';
+import 'package:ficshelf/components/shelf_selection_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
@@ -35,14 +36,30 @@ class DetailsScreen extends HookWidget {
     final db = getIt<FicsDao>();
     final errorReporter = getIt<ErrorReporter>();
     final ficHub = getIt<FicHubService>();
+    final shelfService = getIt<ShelfService>();
 
     final ficSnapshot = useStream(useMemoized(() => db.getFic(ficId).watchSingle(), [ficId]));
     final shelvesSnapshot = useStream(
-      useMemoized(() => getIt<ShelfService>().getShelvesForFic(ficId).watch(), [ficId]),
+      useMemoized(() => shelfService.getShelvesForFic(ficId).watch(), [ficId]),
     );
 
     final isLoading = ficSnapshot.isLoading && !ficSnapshot.hasData;
     final shelves = shelvesSnapshot.data ?? [];
+
+    Future<void> manageShelves() async {
+      final currentShelfIds = shelves.map((s) => s.id).toList();
+      final result = await showModalBottomSheet<List<String>>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        useRootNavigator: true,
+        builder: (context) => ShelfSelectionSheet(initialSelectedShelfIds: currentShelfIds),
+      );
+
+      if (result != null) {
+        await shelfService.setFicShelves(ficId, result);
+      }
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -63,7 +80,6 @@ class DetailsScreen extends HookWidget {
                   const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
                 ],
                 children: [
-                  // Cover and Title Section
                   Column(
                     children: [
                       isLoading
@@ -102,31 +118,56 @@ class DetailsScreen extends HookWidget {
                           ),
                         ),
                       ],
-                      if (!isLoading && shelves.isNotEmpty)
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          alignment: .center,
-                          children: shelves.map((shelf) {
-                            return Chip(
-                              label: Text(shelf.name, style: context.bodySmall),
-                              avatar: Icon(
-                                Icons.circle,
-                                size: 10,
-                                color: ShelfUtils.parseColor(shelf.color),
+                      if (!isLoading)
+                        if (shelves.isNotEmpty)
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            alignment: .center,
+                            children: shelves.map((shelf) {
+                              final color = ShelfUtils.parseColor(shelf.color);
+                              return ActionChip(
+                                avatar: Icon(
+                                  Icons.shelves,
+                                  size: 16,
+                                  color: color ?? context.primary,
+                                ),
+                                label: Text(
+                                  shelf.name,
+                                  style: context.bodyMedium?.copyWith(
+                                    fontWeight: .w500,
+                                    color: context.onSurface,
+                                  ),
+                                ),
+                                onPressed: manageShelves,
+                                backgroundColor: context.surface,
+                                side: BorderSide(
+                                  color:
+                                      color?.withValues(alpha: 0.3) ??
+                                      context.outline.withValues(alpha: 0.3),
+                                ),
+                                shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                              );
+                            }).toList(),
+                          ).paddingOnly(top: 12, left: 24, right: 24)
+                        else
+                          ActionChip(
+                            avatar: Icon(Icons.add_rounded, size: 16, color: context.primary),
+                            label: Text(
+                              'Add to Shelf',
+                              style: context.bodyMedium?.copyWith(
+                                color: context.primary,
+                                fontWeight: .w500,
                               ),
-                              backgroundColor: context.surfaceContainerHighest.withValues(
-                                alpha: 0.5,
-                              ),
-                              side: .none,
-                              shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                            );
-                          }).toList(),
-                        ).paddingOnly(top: 12, left: 24, right: 24),
+                            ),
+                            onPressed: manageShelves,
+                            backgroundColor: context.surfaceContainerLow,
+                            side: BorderSide(color: context.primary.withValues(alpha: 0.2)),
+                            shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                          ).paddingOnly(top: 12),
                     ],
                   ).paddingSymmetric(vertical: 24),
 
-                  // Update Section
                   AppSection(
                     header: const AppSectionHeader(
                       title: "Reading Progress",
@@ -147,7 +188,6 @@ class DetailsScreen extends HookWidget {
 
                   const SizedBox(height: 16),
 
-                  // Summary Section
                   if (isLoading || (ficSnapshot.data?.description?.isNotEmpty == true))
                     AppSection(
                       header: AppSectionHeader(
@@ -211,7 +251,6 @@ class DetailsScreen extends HookWidget {
 
                   const SizedBox(height: 16),
 
-                  // Review Section
                   AppSection(
                     header: const AppSectionHeader(title: "Review", subtitle: "Your thoughts"),
                     child: Card(
@@ -394,7 +433,7 @@ class DetailsScreen extends HookWidget {
                                               onTap: !ficSnapshot.data!.source!.startsWith("http")
                                                   ? null
                                                   : () async {
-                                                      final Uri uri = .parse(
+                                                      final Uri uri = Uri.parse(
                                                         ficSnapshot.data!.source!,
                                                       );
                                                       if (!await launchUrl(uri)) {
@@ -450,7 +489,7 @@ class DetailsScreen extends HookWidget {
                       onPressed: () async {
                         AppNotifications.showInfo(context, 'Starting download...');
 
-                        final path = await ficHub.downloadFic(.parse(ficSnapshot.data!.source!));
+                        final path = await ficHub.downloadFic(Uri.parse(ficSnapshot.data!.source!));
 
                         if (context.mounted) {
                           if (path != null && path.isNotEmpty) {

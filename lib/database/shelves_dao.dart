@@ -41,10 +41,10 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
   }
 
   Future<void> removeFicFromShelf(String ficId, String shelfId) {
-    return (update(ficShelves)
+    return (delete(ficShelves)
           ..where((t) => t.ficId.equals(ficId))
           ..where((t) => t.shelfId.equals(shelfId)))
-        .write(FicShelvesCompanion(modifiedAt: Value(DateTime.now().toUtc())));
+        .go();
   }
 
   Selectable<Shelf> getShelvesForFic(String ficId) {

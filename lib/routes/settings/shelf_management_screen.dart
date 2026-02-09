@@ -1,5 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/routes/settings/components/shelf_edit_dialog.dart';
+import 'package:ficshelf/components/custom/custom_dialog.dart';
+import 'package:ficshelf/components/custom/floating_dock.dart';
 import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:ficshelf/utils/shelf_utils.dart';
 import 'package:flutter/material.dart';
@@ -9,7 +11,7 @@ import 'package:ficshelf/services/shelf_service.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
-import 'package:ficshelf/routes/settings/components/settings_tile.dart';
+
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 
@@ -56,19 +58,17 @@ class ShelfManagementScreen extends HookWidget {
     Future<void> deleteShelf(Shelf shelf) async {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Delete Shelf?'),
-          content: Text(
-            'Are you sure you want to delete "${shelf.name}"? Fics on this shelf will not be deleted.',
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              style: TextButton.styleFrom(foregroundColor: context.error),
-              child: const Text('Delete'),
-            ),
-          ],
+        builder: (context) => CustomDialog(
+          icon: Icons.delete_outline_rounded,
+          title: 'Delete Shelf?',
+          body:
+              'Are you sure you want to delete "${shelf.name}"? Fics on this shelf will not be deleted.',
+          primaryActionLabel: 'Delete',
+          primaryActionIcon: Icons.delete_forever_rounded,
+          onPrimaryAction: () => Navigator.pop(context, true),
+          secondaryActionLabel: 'Cancel',
+          onSecondaryAction: () => Navigator.pop(context, false),
+          isDestructive: true,
         ),
       );
 
@@ -82,101 +82,166 @@ class ShelfManagementScreen extends HookWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Manage Shelves')),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: .stretch,
-          children: AnimateList(
-            interval: 100.ms,
-            effects: [
-              const FadeEffect(duration: Duration(milliseconds: 400)),
-              const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
-            ],
-            children: [
-              AppSection(
-                header: const AppSectionHeader(
-                  title: "Shelves",
-                  subtitle: "Organize your fics into custom categories",
-                ),
-                child: shelvesSnapshot.hasData
-                    ? Column(
-                        children: [
-                          if (shelvesSnapshot.data!.isEmpty)
-                            const Center(
-                              child: Text('No shelves created yet.'),
-                            ).paddingOnly(top: 20, bottom: 20)
-                          else
-                            ...shelvesSnapshot.data!.asMap().entries.map((entry) {
-                              final index = entry.key;
-                              final shelf = entry.value;
-                              final isTop = index == 0;
-                              final isBottom = index == shelvesSnapshot.data!.length - 1;
-
-                              return Padding(
-                                padding: .only(bottom: isBottom ? 0 : 2),
-                                child: SettingsTile(
-                                  isTop: isTop,
-                                  isBottom: isBottom,
-                                  leading: Icon(
-                                    Icons.folder_special_rounded,
-                                    color: ShelfUtils.parseColor(shelf.color),
-                                  ),
-                                  title: shelf.name,
-                                  subtitle: shelf.description,
-                                  trailing: PopupMenuButton<String>(
-                                    icon: const Icon(Icons.more_vert_rounded),
-                                    onSelected: (value) {
-                                      if (value == 'edit') {
-                                        showAddEditDialog(shelf);
-                                      } else if (value == 'delete') {
-                                        deleteShelf(shelf);
-                                      }
-                                    },
-                                    itemBuilder: (context) => [
-                                      const PopupMenuItem(
-                                        value: 'edit',
-                                        child: ListTile(
-                                          leading: Icon(Icons.edit_rounded),
-                                          title: Text('Edit'),
-                                          contentPadding: EdgeInsets.zero,
-                                          visualDensity: .compact,
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            padding: const .only(bottom: 100),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              children: AnimateList(
+                interval: 100.ms,
+                effects: [
+                  const FadeEffect(duration: Duration(milliseconds: 400)),
+                  const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
+                ],
+                children: [
+                  AppSection(
+                    header: const AppSectionHeader(
+                      title: "Shelves",
+                      subtitle: "Organize your fics into custom categories",
+                    ),
+                    child: shelvesSnapshot.hasData
+                        ? Column(
+                            children: [
+                              if (shelvesSnapshot.data!.isEmpty)
+                                const Center(
+                                  child: Text('No shelves created yet.'),
+                                ).paddingOnly(top: 20, bottom: 20)
+                              else
+                                ...shelvesSnapshot.data!.map((shelf) {
+                                  return Padding(
+                                    padding: const .only(bottom: 8),
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: context.surfaceContainerLow,
+                                        borderRadius: .circular(12),
+                                        border: Border.all(
+                                          color: context.outline.withValues(alpha: 0.1),
                                         ),
                                       ),
-                                      PopupMenuItem(
-                                        value: 'delete',
-                                        child: ListTile(
-                                          leading: Icon(Icons.delete_rounded, color: context.error),
-                                          title: Text(
-                                            'Delete',
-                                            style: TextStyle(color: context.error),
+                                      child: Material(
+                                        color: Colors.transparent,
+                                        borderRadius: .circular(12),
+                                        child: InkWell(
+                                          borderRadius: .circular(12),
+                                          onTap: () => showAddEditDialog(shelf),
+                                          child: Padding(
+                                            padding: const .all(12),
+                                            child: Row(
+                                              children: [
+                                                Container(
+                                                  padding: const .all(10),
+                                                  decoration: BoxDecoration(
+                                                    color: ShelfUtils.parseColor(
+                                                      shelf.color,
+                                                    )?.withValues(alpha: 0.1),
+                                                    shape: .circle,
+                                                  ),
+                                                  child: Icon(
+                                                    Icons.library_books_rounded,
+                                                    color: ShelfUtils.parseColor(shelf.color),
+                                                    size: 20,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 16),
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment: .start,
+                                                    children: [
+                                                      Text(
+                                                        shelf.name,
+                                                        style: context.titleMedium?.copyWith(
+                                                          fontWeight: .w600,
+                                                        ),
+                                                      ),
+                                                      if (shelf.description != null &&
+                                                          shelf.description!.isNotEmpty) ...[
+                                                        const SizedBox(height: 2),
+                                                        Text(
+                                                          shelf.description!,
+                                                          style: context.bodySmall?.copyWith(
+                                                            color: context.onSurfaceVariant,
+                                                          ),
+                                                          maxLines: 1,
+                                                          overflow: .ellipsis,
+                                                        ),
+                                                      ],
+                                                    ],
+                                                  ),
+                                                ),
+                                                Row(
+                                                  mainAxisSize: .min,
+                                                  children: [
+                                                    IconButton(
+                                                      icon: const Icon(
+                                                        Icons.edit_rounded,
+                                                        size: 20,
+                                                      ),
+                                                      onPressed: () => showAddEditDialog(shelf),
+                                                      style: IconButton.styleFrom(
+                                                        foregroundColor: context.onSurfaceVariant,
+                                                        padding: const .all(8),
+                                                        minimumSize: const Size(32, 32),
+                                                        visualDensity: .compact,
+                                                      ),
+                                                      tooltip: 'Edit',
+                                                    ),
+                                                    const SizedBox(width: 4),
+                                                    IconButton(
+                                                      icon: Icon(
+                                                        Icons.delete_rounded,
+                                                        size: 20,
+                                                        color: context.error,
+                                                      ),
+                                                      onPressed: () => deleteShelf(shelf),
+                                                      style: IconButton.styleFrom(
+                                                        foregroundColor: context.error,
+                                                        padding: const .all(8),
+                                                        minimumSize: const Size(32, 32),
+                                                        visualDensity: .compact,
+                                                        backgroundColor: context.error.withValues(
+                                                          alpha: 0.1,
+                                                        ),
+                                                      ),
+                                                      tooltip: 'Delete',
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                          contentPadding: EdgeInsets.zero,
-                                          visualDensity: .compact,
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                  onTap: () => showAddEditDialog(shelf),
-                                ),
-                              );
-                            }),
-                        ],
-                      )
-                    : const Center(
-                        child: CircularProgressIndicator(),
-                      ).paddingOnly(top: 20, bottom: 20),
+                                    ).paddingHorizontal(12),
+                                  );
+                                }),
+                            ],
+                          )
+                        : const Center(
+                            child: CircularProgressIndicator(),
+                          ).paddingOnly(top: 20, bottom: 20),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const .symmetric(horizontal: 16),
-                child: FilledButton.icon(
-                  onPressed: () => showAddEditDialog(),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Add New Shelf'),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const .all(24.0),
+              child: FloatingDock(
+                children: [
+                  FloatingDockButton(
+                    label: 'Add New Shelf',
+                    icon: Icons.add_rounded,
+                    onPressed: () => showAddEditDialog(),
+                    color: context.primary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

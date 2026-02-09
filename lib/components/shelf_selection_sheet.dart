@@ -47,6 +47,9 @@ class ShelfSelectionSheet extends HookWidget {
       if (newSet.contains(id)) {
         newSet.remove(id);
       } else {
+        if (!allowMultiple) {
+          newSet.clear();
+        }
         newSet.add(id);
       }
       selectedIds.value = newSet;
@@ -96,21 +99,50 @@ class ShelfSelectionSheet extends HookWidget {
             ).paddingSymmetric(vertical: 20)
           else
             Flexible(
-              child: ListView.builder(
+              child: ListView.separated(
                 shrinkWrap: true,
+                padding: EdgeInsets.zero,
                 itemCount: filteredShelves.length,
+                separatorBuilder: (context, index) => const SizedBox(height: 8),
                 itemBuilder: (context, index) {
                   final shelf = filteredShelves[index];
                   final isSelected = selectedIds.value.contains(shelf.id);
 
-                  return CheckboxListTile(
-                    value: isSelected,
-                    onChanged: (_) => toggleShelf(shelf.id),
-                    title: Text(shelf.name),
-                    subtitle: shelf.description != null ? Text(shelf.description!) : null,
-                    secondary: Icon(Icons.shelves, color: ShelfUtils.parseColor(shelf.color)),
-                    contentPadding: EdgeInsets.zero,
-                    shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                  return Material(
+                    color: context.surfaceContainerLow,
+                    borderRadius: .circular(12),
+                    clipBehavior: Clip.antiAlias,
+                    child: CheckboxListTile(
+                      value: isSelected,
+                      onChanged: (_) => toggleShelf(shelf.id),
+                      title: Text(
+                        shelf.name,
+                        style: context.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+                      ),
+                      subtitle: shelf.description != null
+                          ? Text(
+                              shelf.description!,
+                              style: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
+                            )
+                          : null,
+                      secondary: Container(
+                        padding: const .all(8),
+                        decoration: BoxDecoration(
+                          color: ShelfUtils.parseColor(shelf.color)?.withValues(alpha: 0.2),
+                          shape: .circle,
+                        ),
+                        child: Icon(
+                          Icons.shelves,
+                          color: ShelfUtils.parseColor(shelf.color),
+                          size: 20,
+                        ),
+                      ),
+                      contentPadding: const .symmetric(horizontal: 16, vertical: 4),
+                      shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                      activeColor: context.primary,
+                      checkboxShape: RoundedRectangleBorder(borderRadius: .circular(4)),
+                      side: BorderSide(color: context.outline.withValues(alpha: 0.5), width: 1.5),
+                    ),
                   );
                 },
               ),

@@ -84,6 +84,24 @@ class LibraryScreen extends HookWidget {
     final db = getIt<FicsDao>();
     final errorReporter = getIt<ErrorReporter>();
 
+    final currentCriteria = SearchCriteria(
+      query: q,
+      readStatus: readStatus,
+      ratingMin: ratingMin,
+      addedAtFrom: startDate,
+      addedAtTo: endDate,
+      shelfId: shelf,
+    );
+
+    final savedSearchCriteria = useRef(currentCriteria);
+    savedSearchCriteria.value = currentCriteria;
+
+    final savedSortField = useRef(sortField);
+    savedSortField.value = sortField;
+
+    final savedSortDirection = useRef(sortDirection);
+    savedSortDirection.value = sortDirection;
+
     final pagingController = useMemoized(
       () => PagingController<int, Fic>(
         getNextPageKey: (state) => state.lastPageIsEmpty ? null : state.nextIntPageKey,
@@ -91,16 +109,9 @@ class LibraryScreen extends HookWidget {
           try {
             return db
                 .searchFics(
-                  criteria: SearchCriteria(
-                    query: q,
-                    readStatus: readStatus,
-                    ratingMin: ratingMin,
-                    addedAtFrom: startDate,
-                    addedAtTo: endDate,
-                    shelfId: shelf,
-                  ),
-                  sortField: sortField,
-                  sortDirection: sortDirection,
+                  criteria: savedSearchCriteria.value,
+                  sortField: savedSortField.value,
+                  sortDirection: savedSortDirection.value,
                   pageKey: pageKey,
                   pageSize: 20,
                 )
@@ -111,8 +122,13 @@ class LibraryScreen extends HookWidget {
           }
         },
       ),
-      [q, readStatus, ratingMin, startDate, endDate, sortField, sortDirection, shelf],
+      [],
     );
+
+    useEffect(() {
+      pagingController.refresh();
+      return null;
+    }, [q, readStatus, ratingMin, startDate, endDate, sortField, sortDirection, shelf]);
 
     useEffect(() => pagingController.dispose, [pagingController]);
 
@@ -152,6 +168,11 @@ class LibraryScreen extends HookWidget {
     final scrollController = useScrollController();
     final showScrollToTop = useState(false);
     final debouncer = useMemoized(() => Debouncer(), []);
+
+    useEffect(() {
+      searchController.text = q ?? "";
+      return null;
+    }, [q]);
 
     useEffect(() {
       void listener() {
@@ -305,8 +326,10 @@ class LibraryScreen extends HookWidget {
         useSafeArea: true,
         isScrollControlled: true,
         useRootNavigator: true,
-        builder: (context) =>
-            ShelfSelectionSheet(initialSelectedShelfIds: shelf != null ? [shelf!] : []),
+        builder: (context) => ShelfSelectionSheet(
+          initialSelectedShelfIds: shelf != null ? [shelf!] : [],
+          allowMultiple: false,
+        ),
       );
 
       if (result == null || !context.mounted) return;
@@ -325,6 +348,19 @@ class LibraryScreen extends HookWidget {
         ),
       );
     }, [shelf, q, status, sort, order, preset, start, end, rating]);
+
+    final activeShelfFuture = useMemoized(
+      () => shelf != null
+          ? getIt<ShelfService>().watchShelves().get().then(
+              (list) => list.firstWhere((s) => s.id == shelf),
+            )
+          : Future<Shelf?>.value(null),
+      [shelf],
+    );
+
+    final activeShelfSnapshot = useFuture(activeShelfFuture);
+    final activeShelfName = activeShelfSnapshot.data?.name ?? 'Shelves';
+    final activeShelfColor = ShelfUtils.parseColor(activeShelfSnapshot.data?.color);
 
     return PopScope(
       onPopInvokedWithResult: (didPop, result) {
@@ -419,6 +455,55 @@ class LibraryScreen extends HookWidget {
                                       ),
                                     ],
                                     children: [
+                                      Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius: .circular(8),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: context.primary.withValues(
+                                                    alpha: shelf != null ? 0.2 : 0.4,
+                                                  ),
+                                                  blurRadius: 8,
+                                                  offset: const Offset(0, 2),
+                                                ),
+                                              ],
+                                            ),
+                                            child: ActionChip(
+                                              padding: const .symmetric(horizontal: 8, vertical: 4),
+                                              materialTapTargetSize: .shrinkWrap,
+                                              backgroundColor: shelf != null
+                                                  ? null
+                                                  : context.primary,
+                                              side: shelf != null
+                                                  ? null
+                                                  : BorderSide(
+                                                      color: context.primary.withValues(alpha: 0.5),
+                                                      width: 1,
+                                                    ),
+                                              avatar: Icon(
+                                                Icons.shelves,
+                                                size: 14,
+                                                color: shelf != null
+                                                    ? activeShelfColor
+                                                    : context.onPrimary,
+                                              ),
+                                              label: Text(
+                                                activeShelfName,
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: shelf != null ? null : context.onPrimary,
+                                                  fontWeight: shelf != null
+                                                      ? null
+                                                      : FontWeight.w600,
+                                                ),
+                                                overflow: .visible,
+                                              ),
+                                              onPressed: openShelfFilter,
+                                            ),
+                                          )
+                                          .animate(target: shelf != null ? 1 : 0)
+                                          .tint(color: context.primary.withAlpha(50))
+                                          .shake(hz: 3, rotation: 0.01),
                                       Container(
                                             decoration: BoxDecoration(
                                               borderRadius: .circular(8),
@@ -517,59 +602,6 @@ class LibraryScreen extends HookWidget {
                                           .animate(target: ratingMin > 0 ? 1 : 0)
                                           .tint(color: context.primary.withAlpha(50))
                                           .shake(hz: 3, rotation: 0.01),
-                                      FutureBuilder<Shelf?>(
-                                        future: shelf != null
-                                            ? getIt<ShelfService>().watchShelves().get().then(
-                                                (list) => list.firstWhere((s) => s.id == shelf),
-                                              )
-                                            : Future.value(null),
-                                        builder: (context, snapshot) {
-                                          final shelfName = snapshot.data?.name ?? 'Shelf';
-                                          final shelfColor = ShelfUtils.parseColor(
-                                            snapshot.data?.color,
-                                          );
-
-                                          return Container(
-                                                decoration: BoxDecoration(
-                                                  borderRadius: .circular(8),
-                                                  boxShadow: shelf != null
-                                                      ? [
-                                                          BoxShadow(
-                                                            color: context.primary.withValues(
-                                                              alpha: 0.2,
-                                                            ),
-                                                            blurRadius: 8,
-                                                            offset: const Offset(0, 2),
-                                                          ),
-                                                        ]
-                                                      : null,
-                                                ),
-                                                child: ActionChip(
-                                                  padding: const .symmetric(
-                                                    horizontal: 8,
-                                                    vertical: 4,
-                                                  ),
-                                                  materialTapTargetSize: .shrinkWrap,
-                                                  avatar: Icon(
-                                                    shelf != null
-                                                        ? Icons.folder_special
-                                                        : Icons.shelves,
-                                                    size: 14,
-                                                    color: shelfColor,
-                                                  ),
-                                                  label: Text(
-                                                    shelfName,
-                                                    style: const TextStyle(fontSize: 12),
-                                                    overflow: .visible,
-                                                  ),
-                                                  onPressed: openShelfFilter,
-                                                ),
-                                              )
-                                              .animate(target: shelf != null ? 1 : 0)
-                                              .tint(color: context.primary.withAlpha(50))
-                                              .shake(hz: 3, rotation: 0.01);
-                                        },
-                                      ),
                                     ],
                                   ),
                                 ),
@@ -651,7 +683,6 @@ class LibraryScreen extends HookWidget {
                   ),
                 ),
               ),
-              const SliverPadding(padding: .only(bottom: 120)),
             ],
           ),
         ),

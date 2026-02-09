@@ -71,7 +71,7 @@ class FicShelfApp extends HookWidget {
       title: 'FicShelf',
       theme: Themes.lightTheme,
       darkTheme: Themes.darkTheme,
-      routerConfig: router.config(),
+      routerConfig: router.config(includePrefixMatches: true),
       builder: (context, child) => BiometricGate(child: child!),
     );
   }

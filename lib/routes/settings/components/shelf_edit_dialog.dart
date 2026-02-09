@@ -1,4 +1,5 @@
 import 'package:ficshelf/components/custom/custom_dialog.dart';
+import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/utils/shelf_utils.dart';
 import 'package:flutter/material.dart';
@@ -22,22 +23,20 @@ class ShelfEditDialog extends HookWidget {
     return CustomDialog(
       icon: shelf == null ? Icons.add_circle_outline_rounded : Icons.edit_rounded,
       title: shelf == null ? 'Add Shelf' : 'Edit Shelf',
-      body: shelf == null
-          ? 'Create a new shelf to organize your fics.'
-          : 'Update the details for this shelf.',
+      // body: shelf == null
+      //     ? 'Create a new shelf to organize your fics.'
+      //     : 'Update the details for this shelf.',
       content: Form(
         key: formKey,
         child: Column(
           mainAxisSize: .min,
           crossAxisAlignment: .start,
           children: [
-            TextFormField(
+            ClearableTextFormField(
               controller: nameController,
-              decoration: const InputDecoration(
-                labelText: 'Name',
-                hintText: 'e.g., Favorites, To Read Later',
-              ),
-              autofocus: shelf == null,
+              labelText: 'Name',
+              helperText: 'e.g., Favorites, To Read Later',
+              required: true,
               validator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'Please enter a name';
@@ -46,12 +45,10 @@ class ShelfEditDialog extends HookWidget {
               },
             ),
             const SizedBox(height: 16),
-            TextFormField(
+            ClearableTextFormField(
               controller: descriptionController,
-              decoration: const InputDecoration(
-                labelText: 'Description (Optional)',
-                hintText: 'What kind of fics go here?',
-              ),
+              labelText: 'Description (Optional)',
+              helperText: 'What kind of fics go here?',
               maxLines: 2,
             ),
             const SizedBox(height: 24),

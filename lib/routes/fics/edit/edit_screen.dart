@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:ficshelf/components/custom/custom_dialog.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -521,48 +522,76 @@ class EditScreen extends HookWidget {
                                         .where((s) => selectedShelfIds.value.contains(s.id))
                                         .toList();
 
-                                    return ListTile(
-                                      onTap: () async {
-                                        final result = await showModalBottomSheet<List<String>>(
-                                          context: context,
-                                          isScrollControlled: true,
-                                          builder: (context) => ShelfSelectionSheet(
-                                            initialSelectedShelfIds: selectedShelfIds.value,
-                                          ),
-                                        );
-                                        if (result != null) {
-                                          selectedShelfIds.value = result;
-                                        }
-                                      },
-                                      shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                                      tileColor: context.surfaceContainerHighest.withValues(
-                                        alpha: 0.3,
-                                      ),
-                                      leading: const Icon(Icons.shelves),
-                                      title: const Text('Shelves'),
-                                      subtitle: selectedShelves.isEmpty
-                                          ? const Text('No shelves selected')
-                                          : Wrap(
-                                              spacing: 4,
-                                              runSpacing: 4,
-                                              children: selectedShelves.map((s) {
-                                                return Chip(
-                                                  label: Text(
-                                                    s.name,
-                                                    style: const TextStyle(fontSize: 10),
-                                                  ),
-                                                  visualDensity: .compact,
-                                                  padding: EdgeInsets.zero,
-                                                  labelPadding: const .symmetric(horizontal: 4),
-                                                  avatar: Icon(
-                                                    Icons.circle,
-                                                    size: 8,
-                                                    color: ShelfUtils.parseColor(s.color),
-                                                  ),
-                                                );
-                                              }).toList(),
+                                    return CustomInputWrapper(
+                                      child: ListTile(
+                                        onTap: () async {
+                                          final result = await showModalBottomSheet<List<String>>(
+                                            context: context,
+                                            isScrollControlled: true,
+                                            builder: (context) => ShelfSelectionSheet(
+                                              initialSelectedShelfIds: selectedShelfIds.value,
                                             ),
-                                      trailing: const Icon(Icons.chevron_right_rounded),
+                                          );
+                                          if (result != null) {
+                                            selectedShelfIds.value = result;
+                                          }
+                                        },
+                                        shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                                        // tileColor: context.surfaceContainerHighest.withValues(
+                                        //   alpha: 0.3,
+                                        // ),
+                                        contentPadding: const .symmetric(horizontal: 12),
+                                        leading: const Icon(Icons.shelves),
+                                        title: Text(
+                                          'Shelves',
+                                          style: context.bodyLarge?.copyWith(
+                                            color: context.onSurfaceVariant,
+                                          ),
+                                        ),
+                                        subtitle: selectedShelves.isEmpty
+                                            ? null
+                                            : Padding(
+                                                padding: const EdgeInsets.only(top: 6),
+                                                child: Wrap(
+                                                  spacing: 4,
+                                                  runSpacing: 4,
+                                                  children: selectedShelves.map((s) {
+                                                    final color = ShelfUtils.parseColor(s.color);
+                                                    return Container(
+                                                      padding: const .symmetric(
+                                                        horizontal: 6,
+                                                        vertical: 2,
+                                                      ),
+                                                      decoration: BoxDecoration(
+                                                        color:
+                                                            color?.withValues(alpha: 0.1) ??
+                                                            context.surfaceContainerHighest,
+                                                        borderRadius: .circular(4),
+                                                        border: Border.all(
+                                                          color:
+                                                              color?.withValues(alpha: 0.3) ??
+                                                              context.outline.withValues(
+                                                                alpha: 0.3,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                      child: Row(
+                                                        mainAxisSize: .min,
+                                                        children: [
+                                                          Icon(Icons.circle, size: 6, color: color),
+                                                          const SizedBox(width: 4),
+                                                          Text(
+                                                            s.name,
+                                                            style: const TextStyle(fontSize: 10),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    );
+                                                  }).toList(),
+                                                ),
+                                              ),
+                                        trailing: const Icon(Icons.arrow_drop_down_rounded),
+                                      ),
                                     );
                                   },
                                 ),
