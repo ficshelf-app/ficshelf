@@ -19,6 +19,8 @@ class ClearableTextFormField extends HookWidget {
   final int? maxLines;
   final bool enabled;
   final Widget? keyAction;
+  final TextStyle? textStyle;
+  final int? maxLength;
 
   const ClearableTextFormField({
     super.key,
@@ -36,6 +38,8 @@ class ClearableTextFormField extends HookWidget {
     this.enabled = true,
     this.onClear,
     this.keyAction,
+    this.textStyle,
+    this.maxLength,
   });
 
   @override
@@ -100,8 +104,11 @@ class ClearableTextFormField extends HookWidget {
                     Padding(padding: const .only(right: 8.0), child: keyAction!),
                 ],
               ),
+              counter: nil,
             ),
+            style: textStyle,
             validator: validator,
+            maxLength: maxLength,
             keyboardType: keyboardType,
             inputFormatters: inputFormatters,
             readOnly: readOnly,

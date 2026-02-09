@@ -6,6 +6,8 @@ class SupabaseShelf {
   final String name;
   final String? color;
   final String? description;
+  final String? emoji;
+  final String? icon;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime modifiedAt;
@@ -16,6 +18,8 @@ class SupabaseShelf {
     required this.name,
     this.color,
     this.description,
+    this.emoji,
+    this.icon,
     this.createdAt,
     this.updatedAt,
     required this.modifiedAt,
@@ -28,6 +32,8 @@ class SupabaseShelf {
       name: json['name'] as String,
       color: json['color'] as String?,
       description: json['description'] as String?,
+      emoji: json['emoji'] as String?,
+      icon: json['icon'] as String?,
       createdAt: json['created_at'] != null ? DateTime.parse(json['created_at'] as String) : null,
       updatedAt: json['updated_at'] != null ? DateTime.parse(json['updated_at'] as String) : null,
       modifiedAt: .parse(json['modified_at'] as String),
@@ -41,6 +47,8 @@ class SupabaseShelf {
       'name': name,
       'color': color,
       'description': description,
+      'emoji': emoji,
+      'icon': icon,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
       'modified_at': modifiedAt.toIso8601String(),
@@ -54,6 +62,8 @@ class SupabaseShelf {
       name: shelf.name,
       color: shelf.color,
       description: shelf.description,
+      emoji: shelf.emoji,
+      icon: shelf.icon,
       createdAt: shelf.createdAt,
       updatedAt: shelf.updatedAt,
       modifiedAt: shelf.modifiedAt,
@@ -66,6 +76,8 @@ class SupabaseShelf {
       name: name,
       color: color,
       description: description,
+      emoji: emoji,
+      icon: icon,
       createdAt: createdAt ?? DateTime.now().toUtc(),
       updatedAt: updatedAt,
       modifiedAt: modifiedAt,

@@ -16,7 +16,8 @@ import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:ficshelf/services/shelf_service.dart';
-import 'package:ficshelf/utils/shelf_utils.dart';
+import 'package:ficshelf/utils/shelf_icons.dart';
+import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -125,10 +126,10 @@ class DetailsScreen extends HookWidget {
                             runSpacing: 8,
                             alignment: .center,
                             children: shelves.map((shelf) {
-                              final color = ShelfUtils.parseColor(shelf.color);
+                              final color = ShelfColors.parseColor(shelf.color);
                               return ActionChip(
                                 avatar: Icon(
-                                  Icons.shelves,
+                                  ShelfIcons.getIcon(shelf.icon),
                                   size: 16,
                                   color: color ?? context.primary,
                                 ),
@@ -433,7 +434,7 @@ class DetailsScreen extends HookWidget {
                                               onTap: !ficSnapshot.data!.source!.startsWith("http")
                                                   ? null
                                                   : () async {
-                                                      final Uri uri = Uri.parse(
+                                                      final Uri uri = .parse(
                                                         ficSnapshot.data!.source!,
                                                       );
                                                       if (!await launchUrl(uri)) {
@@ -489,7 +490,7 @@ class DetailsScreen extends HookWidget {
                       onPressed: () async {
                         AppNotifications.showInfo(context, 'Starting download...');
 
-                        final path = await ficHub.downloadFic(Uri.parse(ficSnapshot.data!.source!));
+                        final path = await ficHub.downloadFic(.parse(ficSnapshot.data!.source!));
 
                         if (context.mounted) {
                           if (path != null && path.isNotEmpty) {

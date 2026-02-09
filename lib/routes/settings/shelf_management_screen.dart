@@ -1,9 +1,10 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/routes/settings/components/shelf_edit_dialog.dart';
+import 'package:ficshelf/utils/shelf_icons.dart';
 import 'package:ficshelf/components/custom/custom_dialog.dart';
 import 'package:ficshelf/components/custom/floating_dock.dart';
 import 'package:ficshelf/utils/app_notifications.dart';
-import 'package:ficshelf/utils/shelf_utils.dart';
+import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ficshelf/injector.dart';
@@ -37,6 +38,7 @@ class ShelfManagementScreen extends HookWidget {
             name: result['name'],
             description: result['description'],
             color: result['color'],
+            icon: result['icon'],
           );
           if (context.mounted) {
             AppNotifications.showSuccess(context, 'Shelf created');
@@ -47,6 +49,7 @@ class ShelfManagementScreen extends HookWidget {
             name: result['name'],
             description: result['description'],
             color: result['color'],
+            icon: result['icon'],
           );
           if (context.mounted) {
             AppNotifications.showSuccess(context, 'Shelf updated');
@@ -132,14 +135,14 @@ class ShelfManagementScreen extends HookWidget {
                                                 Container(
                                                   padding: const .all(10),
                                                   decoration: BoxDecoration(
-                                                    color: ShelfUtils.parseColor(
+                                                    color: ShelfColors.parseColor(
                                                       shelf.color,
                                                     )?.withValues(alpha: 0.1),
                                                     shape: .circle,
                                                   ),
                                                   child: Icon(
-                                                    Icons.library_books_rounded,
-                                                    color: ShelfUtils.parseColor(shelf.color),
+                                                    ShelfIcons.getIcon(shelf.icon),
+                                                    color: ShelfColors.parseColor(shelf.color),
                                                     size: 20,
                                                   ),
                                                 ),

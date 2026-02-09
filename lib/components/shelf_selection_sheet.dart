@@ -5,7 +5,8 @@ import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/routes/settings/components/shelf_edit_dialog.dart';
 import 'package:ficshelf/services/shelf_service.dart';
-import 'package:ficshelf/utils/shelf_utils.dart';
+import 'package:ficshelf/utils/shelf_icons.dart';
+import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -70,6 +71,7 @@ class ShelfSelectionSheet extends HookWidget {
                 name: result['name'],
                 description: result['description'],
                 color: result['color'],
+                icon: result['icon'],
               );
 
               toggleShelf(newShelf.id);
@@ -111,13 +113,13 @@ class ShelfSelectionSheet extends HookWidget {
                   return Material(
                     color: context.surfaceContainerLow,
                     borderRadius: .circular(12),
-                    clipBehavior: Clip.antiAlias,
+                    clipBehavior: .antiAlias,
                     child: CheckboxListTile(
                       value: isSelected,
                       onChanged: (_) => toggleShelf(shelf.id),
                       title: Text(
                         shelf.name,
-                        style: context.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+                        style: context.bodyLarge?.copyWith(fontWeight: .w500),
                       ),
                       subtitle: shelf.description != null
                           ? Text(
@@ -128,12 +130,12 @@ class ShelfSelectionSheet extends HookWidget {
                       secondary: Container(
                         padding: const .all(8),
                         decoration: BoxDecoration(
-                          color: ShelfUtils.parseColor(shelf.color)?.withValues(alpha: 0.2),
+                          color: ShelfColors.parseColor(shelf.color)?.withValues(alpha: 0.2),
                           shape: .circle,
                         ),
                         child: Icon(
-                          Icons.shelves,
-                          color: ShelfUtils.parseColor(shelf.color),
+                          ShelfIcons.getIcon(shelf.icon),
+                          color: ShelfColors.parseColor(shelf.color),
                           size: 20,
                         ),
                       ),

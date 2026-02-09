@@ -25,7 +25,8 @@ import 'package:ficshelf/routes/fics/edit/components/tag_list_form_field.dart';
 import 'package:ficshelf/services/fichub_service.dart';
 import 'package:ficshelf/services/shelf_service.dart';
 import 'package:ficshelf/components/shelf_selection_sheet.dart';
-import 'package:ficshelf/utils/shelf_utils.dart';
+import 'package:ficshelf/utils/shelf_icons.dart';
+import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -551,12 +552,12 @@ class EditScreen extends HookWidget {
                                         subtitle: selectedShelves.isEmpty
                                             ? null
                                             : Padding(
-                                                padding: const EdgeInsets.only(top: 6),
+                                                padding: const .only(top: 6),
                                                 child: Wrap(
                                                   spacing: 4,
                                                   runSpacing: 4,
                                                   children: selectedShelves.map((s) {
-                                                    final color = ShelfUtils.parseColor(s.color);
+                                                    final color = ShelfColors.parseColor(s.color);
                                                     return Container(
                                                       padding: const .symmetric(
                                                         horizontal: 6,
@@ -578,7 +579,11 @@ class EditScreen extends HookWidget {
                                                       child: Row(
                                                         mainAxisSize: .min,
                                                         children: [
-                                                          Icon(Icons.circle, size: 6, color: color),
+                                                          Icon(
+                                                            ShelfIcons.getIcon(s.icon),
+                                                            size: 12,
+                                                            color: color,
+                                                          ),
                                                           const SizedBox(width: 4),
                                                           Text(
                                                             s.name,

@@ -21,7 +21,26 @@ class Database extends _$Database {
   static Database create() => Database();
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 3;
+
+  @override
+  MigrationStrategy get migration {
+    return MigrationStrategy(
+      onCreate: (Migrator m) async {
+        await m.createAll();
+      },
+      onUpgrade: (Migrator m, int from, int to) async {
+        if (from < 2) {
+          // We added the emoji column in v2
+          await m.addColumn(shelves, shelves.emoji);
+        }
+        if (from < 3) {
+          // We added the icon column in v3
+          await m.addColumn(shelves, shelves.icon);
+        }
+      },
+    );
+  }
 
   static QueryExecutor _openConnection() {
     return driftDatabase(

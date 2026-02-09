@@ -18,7 +18,8 @@ import 'package:ficshelf/routes/fics/library/components/sort_filter_sheet.dart';
 import 'package:ficshelf/routes/fics/library/components/status_filter_sheet.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
 import 'package:ficshelf/services/shelf_service.dart';
-import 'package:ficshelf/utils/shelf_utils.dart';
+import 'package:ficshelf/utils/shelf_icons.dart';
+import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:ficshelf/components/shelf_selection_sheet.dart';
 import 'package:ficshelf/utils/date_preset.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
@@ -360,7 +361,8 @@ class LibraryScreen extends HookWidget {
 
     final activeShelfSnapshot = useFuture(activeShelfFuture);
     final activeShelfName = activeShelfSnapshot.data?.name ?? 'Shelves';
-    final activeShelfColor = ShelfUtils.parseColor(activeShelfSnapshot.data?.color);
+    final activeShelfIcon = activeShelfSnapshot.data?.icon;
+    final activeShelfColor = ShelfColors.parseColor(activeShelfSnapshot.data?.color);
 
     return PopScope(
       onPopInvokedWithResult: (didPop, result) {
@@ -472,29 +474,42 @@ class LibraryScreen extends HookWidget {
                                               padding: const .symmetric(horizontal: 8, vertical: 4),
                                               materialTapTargetSize: .shrinkWrap,
                                               backgroundColor: shelf != null
-                                                  ? null
-                                                  : context.primary,
+                                                  ? activeShelfColor?.withValues(alpha: 0.15)
+                                                  : context.colorScheme.tertiaryContainer,
                                               side: shelf != null
-                                                  ? null
+                                                  ? BorderSide(
+                                                      color:
+                                                          activeShelfColor?.withValues(
+                                                            alpha: 0.5,
+                                                          ) ??
+                                                          Colors.transparent,
+                                                      width: 1,
+                                                    )
                                                   : BorderSide(
-                                                      color: context.primary.withValues(alpha: 0.5),
+                                                      color: context.colorScheme.tertiary
+                                                          .withValues(alpha: 0.5),
                                                       width: 1,
                                                     ),
-                                              avatar: Icon(
-                                                Icons.shelves,
-                                                size: 14,
-                                                color: shelf != null
-                                                    ? activeShelfColor
-                                                    : context.onPrimary,
-                                              ),
+                                              avatar: shelf != null
+                                                  ? Icon(
+                                                      ShelfIcons.getIcon(activeShelfIcon),
+                                                      size: 14,
+                                                      color: activeShelfColor,
+                                                    )
+                                                  : Icon(
+                                                      Icons.shelves,
+                                                      size: 14,
+                                                      color:
+                                                          context.colorScheme.onTertiaryContainer,
+                                                    ),
                                               label: Text(
                                                 activeShelfName,
                                                 style: TextStyle(
                                                   fontSize: 12,
-                                                  color: shelf != null ? null : context.onPrimary,
-                                                  fontWeight: shelf != null
-                                                      ? null
-                                                      : FontWeight.w600,
+                                                  color: shelf != null
+                                                      ? activeShelfColor
+                                                      : context.colorScheme.onTertiaryContainer,
+                                                  fontWeight: .w600,
                                                 ),
                                                 overflow: .visible,
                                               ),

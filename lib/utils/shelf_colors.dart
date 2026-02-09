@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class ShelfUtils {
+class ShelfColors {
   static const Map<String, Color> shelfColors = {
     'red': Colors.red,
     'blue': Colors.blue,
@@ -9,7 +9,6 @@ class ShelfUtils {
     'orange': Colors.orange,
     'purple': Colors.purple,
     'pink': Colors.pink,
-    'brown': Colors.brown,
     'grey': Colors.grey,
   };
 

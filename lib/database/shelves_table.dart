@@ -7,6 +7,8 @@ class Shelves extends Table {
   TextColumn get name => text()();
   TextColumn get color => text().nullable()();
   TextColumn get description => text().nullable()();
+  TextColumn get emoji => text().nullable()();
+  TextColumn get icon => text().nullable()();
   @JsonKey('created_at')
   DateTimeColumn get createdAt => dateTime().clientDefault(() => DateTime.now().toUtc())();
   @JsonKey('updated_at')

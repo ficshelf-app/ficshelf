@@ -26,9 +26,21 @@ class ShelfService {
 
   Selectable<Shelf> watchShelves() => _shelvesDao.getAllShelves();
 
-  Future<Shelf> createShelf({required String name, String? color, String? description}) {
+  Future<Shelf> createShelf({
+    required String name,
+    String? color,
+    String? description,
+    String? emoji,
+    String? icon,
+  }) {
     return _shelvesDao.createShelf(
-      ShelvesCompanion(name: Value(name), color: Value(color), description: Value(description)),
+      ShelvesCompanion(
+        name: Value(name),
+        color: Value(color),
+        description: Value(description),
+        emoji: Value(emoji),
+        icon: Value(icon),
+      ),
     );
   }
 
@@ -37,6 +49,8 @@ class ShelfService {
     String? name,
     String? color,
     String? description,
+    String? emoji,
+    String? icon,
   }) {
     return _shelvesDao.updateShelf(
       ShelvesCompanion(
@@ -44,6 +58,8 @@ class ShelfService {
         name: name != null ? Value(name) : const Value.absent(),
         color: color != null ? Value(color) : const Value.absent(),
         description: description != null ? Value(description) : const Value.absent(),
+        emoji: emoji != null ? Value(emoji) : const Value.absent(),
+        icon: icon != null ? Value(icon) : const Value.absent(),
       ),
     );
   }
