@@ -18,6 +18,7 @@ class ShelfService {
         const ShelvesCompanion(
           name: Value('Favorites'),
           color: Value('red'),
+          icon: Value('favorite'),
           description: Value('Your all-time favorite fics'),
         ),
       );

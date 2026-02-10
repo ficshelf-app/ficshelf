@@ -2,20 +2,17 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/components/date_filter_sheet.dart';
 import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/router.gr.dart';
-import 'package:ficshelf/routes/fics/library/components/fading_horizontal_scroll_view.dart';
 import 'package:ficshelf/routes/fics/library/components/fic_list_item.dart';
 import 'package:ficshelf/routes/fics/library/components/fic_list_item_shimmer.dart';
 import 'package:ficshelf/routes/fics/library/components/list_indicators.dart';
-import 'package:ficshelf/routes/fics/library/components/rating_filter_sheet.dart';
 import 'package:ficshelf/routes/fics/library/components/sort_filter_sheet.dart';
-import 'package:ficshelf/routes/fics/library/components/status_filter_sheet.dart';
+import 'package:ficshelf/routes/fics/library/components/unified_filter_sheet.dart';
+import 'package:ficshelf/routes/fics/library/models/filter_state.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
 import 'package:ficshelf/services/shelf_service.dart';
 import 'package:ficshelf/utils/shelf_icons.dart';
@@ -42,6 +39,8 @@ class LibraryScreen extends HookWidget {
   final DateTime? end;
   final int? rating;
   final String? shelf;
+  final int? wordsMin;
+  final int? wordsMax;
 
   const LibraryScreen({
     super.key,
@@ -54,6 +53,8 @@ class LibraryScreen extends HookWidget {
     @QueryParam('end') this.end,
     @QueryParam('rating') this.rating,
     @QueryParam('shelf') this.shelf,
+    @QueryParam('wMin') this.wordsMin,
+    @QueryParam('wMax') this.wordsMax,
   });
 
   bool get isDefault =>
@@ -65,7 +66,9 @@ class LibraryScreen extends HookWidget {
       start == null &&
       end == null &&
       rating == null &&
-      shelf == null;
+      shelf == null &&
+      wordsMin == null &&
+      wordsMax == null;
 
   String get readStatus => status ?? 'all';
   String get sortField => sort ?? 'added_at';
@@ -92,6 +95,8 @@ class LibraryScreen extends HookWidget {
       addedAtFrom: startDate,
       addedAtTo: endDate,
       shelfId: shelf,
+      wordsMin: wordsMin,
+      wordsMax: wordsMax,
     );
 
     final savedSearchCriteria = useRef(currentCriteria);
@@ -126,10 +131,24 @@ class LibraryScreen extends HookWidget {
       [],
     );
 
-    useEffect(() {
-      pagingController.refresh();
-      return null;
-    }, [q, readStatus, ratingMin, startDate, endDate, sortField, sortDirection, shelf]);
+    useEffect(
+      () {
+        pagingController.refresh();
+        return null;
+      },
+      [
+        q,
+        readStatus,
+        ratingMin,
+        startDate,
+        endDate,
+        sortField,
+        sortDirection,
+        shelf,
+        wordsMin,
+        wordsMax,
+      ],
+    );
 
     useEffect(() => pagingController.dispose, [pagingController]);
 
@@ -198,21 +217,26 @@ class LibraryScreen extends HookWidget {
       context.router.navigate(LibraryRoute());
     });
 
-    final openReadStatusFilter = useCallback(() async {
-      final result = await showModalBottomSheet<ReadStatus?>(
+    final activeFilterState = useMemoized(
+      () => FilterState.initial(
+        status: status,
+        rating: rating,
+        preset: preset,
+        start: start,
+        end: end,
+        wMin: wordsMin,
+        wMax: wordsMax,
+      ),
+      [status, rating, preset, start, end, wordsMin, wordsMax],
+    );
+
+    final openFilters = useCallback(() async {
+      final result = await showModalBottomSheet<FilterState>(
         context: context,
         useSafeArea: true,
+        isScrollControlled: true,
         useRootNavigator: true,
-        builder: (modalContext) => StatusFilterSheet(
-          initialValue: .fromValue(readStatus),
-          options: {
-            "all": "All",
-            "unread": "Unread",
-            "reading": "Reading",
-            "finished": "Finished",
-            "abandoned": "Abandoned",
-          },
-        ),
+        builder: (context) => UnifiedFilterSheet(initialState: activeFilterState),
       );
 
       if (result == null || !context.mounted) return;
@@ -220,16 +244,19 @@ class LibraryScreen extends HookWidget {
       context.router.navigate(
         LibraryRoute(
           q: q,
-          status: result.value == 'all' ? null : result.value,
+          status: result.readStatus?.value,
           sort: sort,
           order: order,
-          preset: preset,
-          start: start,
-          end: end,
-          rating: rating,
+          preset: result.datePreset,
+          start: result.startDate,
+          end: result.endDate,
+          rating: result.ratingMin,
+          shelf: shelf,
+          wordsMin: result.wordsMin,
+          wordsMax: result.wordsMax,
         ),
       );
-    }, [readStatus, q, sort, order, preset, start, end, rating]);
+    }, [activeFilterState, q, sort, order, shelf]);
 
     final openSortOptions = useCallback(() async {
       final result = await showModalBottomSheet<Map<String, dynamic>>(
@@ -241,8 +268,8 @@ class LibraryScreen extends HookWidget {
           initialField: sortField,
           initialAscending: sortDirection == 'asc',
           sortOptions: {
-            'added_at': 'Added At',
-            'finished_at': 'Finished At',
+            'added_at': 'Date Added',
+            'finished_at': 'Date Finished',
             'title': 'Title',
             'author': 'Author',
             'words': 'Word Count',
@@ -263,63 +290,11 @@ class LibraryScreen extends HookWidget {
           start: start,
           end: end,
           rating: rating,
+          wordsMin: wordsMin,
+          wordsMax: wordsMax,
         ),
       );
-    }, [sortField, sortDirection, q, status, preset, start, end, rating]);
-
-    final openDateFilter = useCallback(() async {
-      final result = await showModalBottomSheet<Map<String, dynamic>>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        useRootNavigator: true,
-        builder: (context) => DateFilterSheet(
-          initialStartDate: startDate,
-          initialEndDate: endDate,
-          initialPreset: datePreset,
-        ),
-      );
-
-      if (result == null || !context.mounted) return;
-
-      context.router.navigate(
-        LibraryRoute(
-          q: q,
-          status: status,
-          sort: sort,
-          order: order,
-          preset: result['preset'] as String == 'all' ? null : result['preset'] as String,
-          start: result['startDate'] as DateTime?,
-          end: result['endDate'] as DateTime?,
-          rating: rating,
-        ),
-      );
-    }, [startDate, endDate, datePreset, q, status, sort, order, rating]);
-
-    final openRatingFilter = useCallback(() async {
-      final result = await showModalBottomSheet<int?>(
-        context: context,
-        useSafeArea: true,
-        useRootNavigator: true,
-        builder: (context) => RatingFilterSheet(initialRating: ratingMin),
-      );
-
-      if (result == null || !context.mounted) return;
-
-      context.router.navigate(
-        LibraryRoute(
-          q: q,
-          status: status,
-          sort: sort,
-          order: order,
-          preset: preset,
-          start: start,
-          end: end,
-          rating: result,
-          shelf: shelf,
-        ),
-      );
-    }, [rating, q, status, sort, order, preset, start, end, shelf]);
+    }, [sortField, sortDirection, q, status, preset, start, end, rating, wordsMin, wordsMax]);
 
     final openShelfFilter = useCallback(() async {
       final result = await showModalBottomSheet<List<String>?>(
@@ -346,9 +321,11 @@ class LibraryScreen extends HookWidget {
           end: end,
           rating: rating,
           shelf: result.isEmpty ? null : result.first,
+          wordsMin: wordsMin,
+          wordsMax: wordsMax,
         ),
       );
-    }, [shelf, q, status, sort, order, preset, start, end, rating]);
+    }, [shelf, q, status, sort, order, preset, start, end, rating, wordsMin, wordsMax]);
 
     final activeShelfFuture = useMemoized(
       () => shelf != null
@@ -384,9 +361,9 @@ class LibraryScreen extends HookWidget {
                 pinned: true,
                 floating: true,
                 title: const Text("Library"),
-                expandedHeight: kToolbarHeight * 2.8 - 4,
+                expandedHeight: 144,
                 bottom: PreferredSize(
-                  preferredSize: const .fromHeight(kToolbarHeight * 2 - 4),
+                  preferredSize: const .fromHeight(96),
                   child: Container(
                     padding: const .only(left: 8, right: 8, bottom: 8),
                     child: Column(
@@ -435,6 +412,8 @@ class LibraryScreen extends HookWidget {
                                     end: end,
                                     rating: rating,
                                     shelf: shelf,
+                                    wordsMin: wordsMin,
+                                    wordsMax: wordsMax,
                                   ),
                                 ),
                               );
@@ -444,181 +423,78 @@ class LibraryScreen extends HookWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: FadingHorizontalScrollView(
-                                child: Row(
-                                  spacing: 6,
-                                  children: AnimateList(
-                                    interval: 50.ms,
-                                    effects: [
-                                      const FadeEffect(),
-                                      const SlideEffect(
-                                        begin: Offset(0.2, 0),
-                                        curve: Curves.easeOut,
+                              child: Row(
+                                spacing: 6,
+                                children: AnimateList(
+                                  interval: 50.ms,
+                                  effects: [
+                                    const FadeEffect(),
+                                    const SlideEffect(begin: Offset(0.2, 0), curve: Curves.easeOut),
+                                  ],
+                                  children: [
+                                    ActionChip(
+                                          padding: const .symmetric(horizontal: 8, vertical: 4),
+                                          materialTapTargetSize: .shrinkWrap,
+                                          backgroundColor: shelf != null
+                                              ? activeShelfColor?.withValues(alpha: 0.15)
+                                              : null,
+                                          side: shelf != null
+                                              ? BorderSide(
+                                                  color:
+                                                      activeShelfColor?.withValues(alpha: 0.5) ??
+                                                      Colors.transparent,
+                                                  width: 1,
+                                                )
+                                              : null,
+                                          avatar: shelf != null
+                                              ? Icon(
+                                                  ShelfIcons.getIcon(activeShelfIcon),
+                                                  size: 14,
+                                                  color: activeShelfColor,
+                                                )
+                                              : const Icon(Icons.shelves, size: 14),
+                                          label: Text(
+                                            activeShelfName,
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: shelf != null ? activeShelfColor : null,
+                                            ),
+                                            overflow: .visible,
+                                          ),
+                                          onPressed: openShelfFilter,
+                                        )
+                                        .animate(target: shelf != null ? 1 : 0)
+                                        .shake(hz: 3, rotation: 0.01),
+                                    Badge(
+                                      isLabelVisible: activeFilterState.isActive,
+                                      label: Text(activeFilterState.activeCount.toString()),
+                                      child: ActionChip(
+                                        padding: const .symmetric(horizontal: 8, vertical: 4),
+                                        materialTapTargetSize: .shrinkWrap,
+                                        avatar: Icon(
+                                          activeFilterState.isActive
+                                              ? Icons.filter_alt
+                                              : Icons.filter_alt_outlined,
+                                          size: 14,
+                                          color: activeFilterState.isActive
+                                              ? context.primary
+                                              : null,
+                                        ),
+                                        label: Text(
+                                          'Filters',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: activeFilterState.isActive
+                                                ? context.primary
+                                                : null,
+                                            fontWeight: activeFilterState.isActive ? .w600 : null,
+                                            overflow: .visible,
+                                          ),
+                                        ),
+                                        onPressed: openFilters,
                                       ),
-                                    ],
-                                    children: [
-                                      Container(
-                                            decoration: BoxDecoration(
-                                              borderRadius: .circular(8),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: context.primary.withValues(
-                                                    alpha: shelf != null ? 0.2 : 0.4,
-                                                  ),
-                                                  blurRadius: 8,
-                                                  offset: const Offset(0, 2),
-                                                ),
-                                              ],
-                                            ),
-                                            child: ActionChip(
-                                              padding: const .symmetric(horizontal: 8, vertical: 4),
-                                              materialTapTargetSize: .shrinkWrap,
-                                              backgroundColor: shelf != null
-                                                  ? activeShelfColor?.withValues(alpha: 0.15)
-                                                  : context.colorScheme.tertiaryContainer,
-                                              side: shelf != null
-                                                  ? BorderSide(
-                                                      color:
-                                                          activeShelfColor?.withValues(
-                                                            alpha: 0.5,
-                                                          ) ??
-                                                          Colors.transparent,
-                                                      width: 1,
-                                                    )
-                                                  : BorderSide(
-                                                      color: context.colorScheme.tertiary
-                                                          .withValues(alpha: 0.5),
-                                                      width: 1,
-                                                    ),
-                                              avatar: shelf != null
-                                                  ? Icon(
-                                                      ShelfIcons.getIcon(activeShelfIcon),
-                                                      size: 14,
-                                                      color: activeShelfColor,
-                                                    )
-                                                  : Icon(
-                                                      Icons.shelves,
-                                                      size: 14,
-                                                      color:
-                                                          context.colorScheme.onTertiaryContainer,
-                                                    ),
-                                              label: Text(
-                                                activeShelfName,
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  color: shelf != null
-                                                      ? activeShelfColor
-                                                      : context.colorScheme.onTertiaryContainer,
-                                                  fontWeight: .w600,
-                                                ),
-                                                overflow: .visible,
-                                              ),
-                                              onPressed: openShelfFilter,
-                                            ),
-                                          )
-                                          .animate(target: shelf != null ? 1 : 0)
-                                          .tint(color: context.primary.withAlpha(50))
-                                          .shake(hz: 3, rotation: 0.01),
-                                      Container(
-                                            decoration: BoxDecoration(
-                                              borderRadius: .circular(8),
-                                              boxShadow: status != null
-                                                  ? [
-                                                      BoxShadow(
-                                                        color: context.primary.withValues(
-                                                          alpha: 0.2,
-                                                        ),
-                                                        blurRadius: 8,
-                                                        offset: const Offset(0, 2),
-                                                      ),
-                                                    ]
-                                                  : null,
-                                            ),
-                                            child: ActionChip(
-                                              padding: const .symmetric(horizontal: 8, vertical: 4),
-                                              materialTapTargetSize: .shrinkWrap,
-                                              avatar: const Icon(
-                                                Icons.check_circle_outline,
-                                                size: 14,
-                                              ),
-                                              label: Text(
-                                                ReadStatus.fromValue(status).label,
-                                                style: const TextStyle(fontSize: 12),
-                                                overflow: .visible,
-                                              ),
-                                              onPressed: openReadStatusFilter,
-                                            ),
-                                          )
-                                          .animate(target: status != null ? 1 : 0)
-                                          .tint(color: context.primary.withAlpha(50))
-                                          .shake(hz: 3, rotation: 0.01),
-                                      Container(
-                                            decoration: BoxDecoration(
-                                              borderRadius: .circular(8),
-                                              boxShadow: datePreset != 'all'
-                                                  ? [
-                                                      BoxShadow(
-                                                        color: context.primary.withValues(
-                                                          alpha: 0.2,
-                                                        ),
-                                                        blurRadius: 8,
-                                                        offset: const Offset(0, 2),
-                                                      ),
-                                                    ]
-                                                  : null,
-                                            ),
-                                            child: ActionChip(
-                                              padding: const .symmetric(horizontal: 8, vertical: 4),
-                                              materialTapTargetSize: .shrinkWrap,
-                                              avatar: const Icon(
-                                                Icons.calendar_today_outlined,
-                                                size: 14,
-                                              ),
-                                              label: Text(
-                                                dateFilterLabel,
-                                                style: const TextStyle(fontSize: 12),
-                                                overflow: .visible,
-                                              ),
-                                              onPressed: openDateFilter,
-                                            ),
-                                          )
-                                          .animate(target: datePreset != 'all' ? 1 : 0)
-                                          .tint(color: context.primary.withAlpha(50))
-                                          .shake(hz: 3, rotation: 0.01),
-                                      Container(
-                                            decoration: BoxDecoration(
-                                              borderRadius: .circular(8),
-                                              boxShadow: ratingMin > 0
-                                                  ? [
-                                                      BoxShadow(
-                                                        color: context.primary.withValues(
-                                                          alpha: 0.2,
-                                                        ),
-                                                        blurRadius: 8,
-                                                        offset: const Offset(0, 2),
-                                                      ),
-                                                    ]
-                                                  : null,
-                                            ),
-                                            child: ActionChip(
-                                              padding: const .symmetric(horizontal: 8, vertical: 4),
-                                              materialTapTargetSize: .shrinkWrap,
-                                              avatar: const Icon(Icons.star_outline, size: 14),
-                                              label: Text(
-                                                ratingMin > 0
-                                                    ? 'Rating: ${ratingMin / 2}+'
-                                                    : 'Rating',
-                                                style: const TextStyle(fontSize: 12),
-                                                overflow: .visible,
-                                              ),
-                                              onPressed: openRatingFilter,
-                                            ),
-                                          )
-                                          .animate(target: ratingMin > 0 ? 1 : 0)
-                                          .tint(color: context.primary.withAlpha(50))
-                                          .shake(hz: 3, rotation: 0.01),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
@@ -626,9 +502,11 @@ class LibraryScreen extends HookWidget {
                             ActionChip(
                               materialTapTargetSize: .shrinkWrap,
                               avatar: const Icon(Icons.sort, size: 14),
-                              label: const SizedBox.shrink(),
-                              padding: .zero,
-                              labelPadding: .zero,
+                              label: const Text(
+                                'Sort',
+                                style: TextStyle(fontSize: 12, overflow: .visible),
+                              ),
+                              padding: const .symmetric(horizontal: 8, vertical: 4),
                               onPressed: openSortOptions,
                             ),
                             if (!isDefault) ...[
@@ -692,6 +570,7 @@ class LibraryScreen extends HookWidget {
                       }
                       return const FicListEmptyLibraryIndicator();
                     },
+                    noMoreItemsIndicatorBuilder: (context) => const SizedBox(height: 120),
                     firstPageProgressIndicatorBuilder: (context) => nil,
                     newPageProgressIndicatorBuilder: (context) =>
                         const FicListItemShimmer(last: true),

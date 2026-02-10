@@ -13,12 +13,14 @@ class ClearableTextFormField extends HookWidget {
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final void Function()? onClear;
+  final ValueChanged<String>? onChanged;
   final bool readOnly;
   final VoidCallback? onTap;
   final FocusNode? focusNode;
   final int? maxLines;
   final bool enabled;
   final Widget? keyAction;
+  final Widget? prefixIcon;
   final TextStyle? textStyle;
   final int? maxLength;
 
@@ -37,7 +39,9 @@ class ClearableTextFormField extends HookWidget {
     this.maxLines = 1,
     this.enabled = true,
     this.onClear,
+    this.onChanged,
     this.keyAction,
+    this.prefixIcon,
     this.textStyle,
     this.maxLength,
   });
@@ -69,6 +73,7 @@ class ClearableTextFormField extends HookWidget {
             controller: controller,
             focusNode: effectiveFocusNode,
             decoration: InputDecoration(
+              prefixIcon: prefixIcon,
               label: Text.rich(
                 TextSpan(
                   text: labelText,
@@ -107,6 +112,7 @@ class ClearableTextFormField extends HookWidget {
               counter: nil,
             ),
             style: textStyle,
+            onChanged: onChanged,
             validator: validator,
             maxLength: maxLength,
             keyboardType: keyboardType,

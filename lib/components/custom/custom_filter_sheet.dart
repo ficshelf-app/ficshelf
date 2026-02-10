@@ -6,6 +6,7 @@ class CustomFilterSheet extends StatelessWidget {
   final Widget child;
   final List<Widget>? actions;
   final double? maxHeight;
+  final double horizontalPadding;
   final bool showHandle;
 
   const CustomFilterSheet({
@@ -14,6 +15,7 @@ class CustomFilterSheet extends StatelessWidget {
     required this.child,
     this.actions,
     this.maxHeight,
+    this.horizontalPadding = 24.0,
     this.showHandle = true,
   });
 
@@ -41,7 +43,7 @@ class CustomFilterSheet extends StatelessWidget {
             ).toCenter(),
 
           Padding(
-            padding: const .fromLTRB(24, 8, 24, 16),
+            padding: .fromLTRB(horizontalPadding, 8, horizontalPadding, 16),
             child: Row(
               children: [
                 Expanded(
@@ -58,7 +60,7 @@ class CustomFilterSheet extends StatelessWidget {
             ),
           ),
 
-          Flexible(child: child.paddingLTRB(24, 0, 24, 24)),
+          Flexible(child: child.paddingLTRB(horizontalPadding, 0, horizontalPadding, 24)),
         ],
       ),
     );

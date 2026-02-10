@@ -5,6 +5,7 @@ create table public.shelves (
   name text not null,
   color text,
   description text,
+  icon text,
   created_at timestamptz,
   updated_at timestamptz,
   modified_at timestamptz not null default now(),

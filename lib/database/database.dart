@@ -21,7 +21,7 @@ class Database extends _$Database {
   static Database create() => Database();
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration {
@@ -31,11 +31,7 @@ class Database extends _$Database {
       },
       onUpgrade: (Migrator m, int from, int to) async {
         if (from < 2) {
-          // We added the emoji column in v2
-          await m.addColumn(shelves, shelves.emoji);
-        }
-        if (from < 3) {
-          // We added the icon column in v3
+          // We added the icon column in v2
           await m.addColumn(shelves, shelves.icon);
         }
       },

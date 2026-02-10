@@ -77,6 +77,14 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       dbQuery.where(fics.addedAt.isSmallerOrEqualValue(criteria.addedAtTo!.toUtc()));
     }
 
+    if (criteria.wordsMin != null) {
+      dbQuery.where(fics.words.isBiggerOrEqualValue(criteria.wordsMin!));
+    }
+
+    if (criteria.wordsMax != null) {
+      dbQuery.where(fics.words.isSmallerOrEqualValue(criteria.wordsMax!));
+    }
+
     return dbQuery.map((row) => row.readTable(fics));
   }
 

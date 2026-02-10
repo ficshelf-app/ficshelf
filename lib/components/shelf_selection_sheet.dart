@@ -8,6 +8,8 @@ import 'package:ficshelf/services/shelf_service.dart';
 import 'package:ficshelf/utils/shelf_icons.dart';
 import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 class ShelfSelectionSheet extends HookWidget {
@@ -29,6 +31,7 @@ class ShelfSelectionSheet extends HookWidget {
     final selectedIds = useState<Set<String>>(initialSelectedShelfIds.toSet());
     final searchQuery = useState('');
     final searchController = useTextEditingController();
+    final debouncer = useMemoized(() => Debouncer(), []);
 
     final filteredShelves = useMemoized(() {
       if (!shelvesSnapshot.hasData) return <Shelf>[];
@@ -58,6 +61,7 @@ class ShelfSelectionSheet extends HookWidget {
 
     return CustomFilterSheet(
       title: 'Select Shelves',
+      horizontalPadding: 12,
       actions: [
         IconButton(
           onPressed: () async {
@@ -79,77 +83,155 @@ class ShelfSelectionSheet extends HookWidget {
           },
           icon: const Icon(Icons.add_circle_outline_rounded),
           tooltip: 'Add New Shelf',
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, selectedIds.value.toList()),
-          child: const Text('Done'),
+          style: IconButton.styleFrom(foregroundColor: context.primary),
         ),
       ],
       child: Column(
         mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
         children: [
-          ClearableTextFormField(controller: searchController, labelText: 'Search Shelves'),
+          Padding(
+            padding: const .symmetric(horizontal: 4),
+            child: ClearableTextFormField(
+              controller: searchController,
+              labelText: 'Search Shelves',
+              prefixIcon: const Icon(Icons.search_rounded),
+              onChanged: (value) {
+                debouncer.debounce(
+                  duration: const Duration(milliseconds: 300),
+                  onDebounce: () => searchQuery.value = value,
+                );
+              },
+              onClear: () => searchQuery.value = '',
+            ),
+          ),
           const SizedBox(height: 16),
-          if (shelvesSnapshot.isLoading)
-            const Center(child: CircularProgressIndicator()).paddingSymmetric(vertical: 20)
-          else if (filteredShelves.isEmpty)
-            Center(
-              child: Text(
-                searchQuery.value.isEmpty ? 'No shelves found.' : 'No matching shelves.',
-                style: context.textTheme.bodyMedium?.copyWith(color: context.colorScheme.outline),
-              ),
-            ).paddingSymmetric(vertical: 20)
-          else
-            Flexible(
-              child: ListView.separated(
-                shrinkWrap: true,
-                padding: EdgeInsets.zero,
-                itemCount: filteredShelves.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  final shelf = filteredShelves[index];
-                  final isSelected = selectedIds.value.contains(shelf.id);
-
-                  return Material(
-                    color: context.surfaceContainerLow,
-                    borderRadius: .circular(12),
-                    clipBehavior: .antiAlias,
-                    child: CheckboxListTile(
-                      value: isSelected,
-                      onChanged: (_) => toggleShelf(shelf.id),
-                      title: Text(
-                        shelf.name,
-                        style: context.bodyLarge?.copyWith(fontWeight: .w500),
-                      ),
-                      subtitle: shelf.description != null
-                          ? Text(
-                              shelf.description!,
-                              style: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
-                            )
-                          : null,
-                      secondary: Container(
-                        padding: const .all(8),
-                        decoration: BoxDecoration(
-                          color: ShelfColors.parseColor(shelf.color)?.withValues(alpha: 0.2),
-                          shape: .circle,
-                        ),
-                        child: Icon(
-                          ShelfIcons.getIcon(shelf.icon),
-                          color: ShelfColors.parseColor(shelf.color),
-                          size: 20,
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  if (shelvesSnapshot.isLoading)
+                    const Center(child: CircularProgressIndicator()).paddingSymmetric(vertical: 20)
+                  else if (filteredShelves.isEmpty)
+                    Center(
+                      child: Text(
+                        searchQuery.value.isEmpty ? 'No shelves found.' : 'No matching shelves.',
+                        style: context.textTheme.bodyMedium?.copyWith(
+                          color: context.colorScheme.outline,
                         ),
                       ),
-                      contentPadding: const .symmetric(horizontal: 16, vertical: 4),
-                      shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                      activeColor: context.primary,
-                      checkboxShape: RoundedRectangleBorder(borderRadius: .circular(4)),
-                      side: BorderSide(color: context.outline.withValues(alpha: 0.5), width: 1.5),
-                    ),
-                  );
-                },
+                    ).paddingSymmetric(vertical: 20)
+                  else
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: filteredShelves.map((shelf) {
+                        final isSelected = selectedIds.value.contains(shelf.id);
+                        return _ShelfSelectionChip(
+                          key: ValueKey(shelf.id),
+                          shelf: shelf,
+                          isSelected: isSelected,
+                          onTap: () => toggleShelf(shelf.id),
+                        ).animate().fadeIn(delay: 50.ms).scale(begin: const Offset(0.9, 0.9));
+                      }).toList(),
+                    ).paddingSymmetric(horizontal: 4),
+                ],
               ),
             ),
+          ),
+          const SizedBox(height: 24),
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: .circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: context.primary.withValues(alpha: 0.3),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: FilledButton(
+              onPressed: () => Navigator.pop(context, selectedIds.value.toList()),
+              style: FilledButton.styleFrom(
+                padding: const .symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(borderRadius: .circular(16)),
+                textStyle: context.titleMedium?.copyWith(fontWeight: .bold),
+              ),
+              child: Text(allowMultiple ? 'Select Shelves' : 'Select Shelf'),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _ShelfSelectionChip extends StatelessWidget {
+  final Shelf shelf;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _ShelfSelectionChip({
+    super.key,
+    required this.shelf,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final shelfColor = ShelfColors.parseColor(shelf.color) ?? context.primary;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: 200.ms,
+        padding: const .symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? shelfColor : context.surfaceContainerLow,
+          borderRadius: .circular(16),
+          border: Border.all(
+            color: isSelected ? shelfColor : context.outlineVariant.withValues(alpha: 0.3),
+            width: 1.5,
+          ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: shelfColor.withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : [],
+        ),
+        child: Row(
+          mainAxisSize: .min,
+          children: [
+            Icon(
+              ShelfIcons.getIcon(shelf.icon),
+              size: 18,
+              color: isSelected ? Colors.white : shelfColor,
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                shelf.name,
+                style: context.labelLarge?.copyWith(
+                  color: isSelected ? Colors.white : context.onSurface,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: .ellipsis,
+              ),
+            ),
+            if (isSelected) ...[
+              const SizedBox(width: 6),
+              const Icon(Icons.check_circle_rounded, size: 14, color: Colors.white),
+            ],
+          ],
+        ),
       ),
     );
   }
