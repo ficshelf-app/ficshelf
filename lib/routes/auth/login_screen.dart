@@ -168,19 +168,16 @@ class LoginScreen extends HookWidget {
                       textAlign: .center,
                     ).paddingOnly(bottom: 16.0),
 
-                  ValueListenableBuilder(
-                        valueListenable: authAction.isLoading,
-                        builder: (context, authIsLoading, child) => FilledButton(
-                          style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
-                          onPressed: (authIsLoading || isLoading.value) ? null : submit,
-                          child: authIsLoading || isLoading.value
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Text('Login', style: TextStyle(fontSize: 16)),
-                        ),
+                  FilledButton(
+                        style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
+                        onPressed: (authAction.isLoading.value || isLoading.value) ? null : submit,
+                        child: authAction.isLoading.value || isLoading.value
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Text('Login', style: TextStyle(fontSize: 16)),
                       )
                       .animate()
                       .fadeIn(delay: 700.ms, duration: 600.ms)
