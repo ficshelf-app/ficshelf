@@ -10,10 +10,10 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
 
-class UnifiedFilterSheet extends HookWidget {
+class FilterSheet extends HookWidget {
   final FilterState initialState;
 
-  const UnifiedFilterSheet({super.key, required this.initialState});
+  const FilterSheet({super.key, required this.initialState});
 
   @override
   Widget build(BuildContext context) {

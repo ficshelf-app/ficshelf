@@ -1,5 +1,5 @@
 import 'package:ficshelf/models/read_status.dart';
-import 'package:ficshelf/routes/fics/library/components/unified_filter_sheet.dart';
+import 'package:ficshelf/routes/fics/library/components/filter_sheet.dart';
 import 'package:ficshelf/routes/fics/library/models/filter_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,7 +28,7 @@ void main() {
                     returnedState = await showModalBottomSheet<FilterState>(
                       context: context,
                       isScrollControlled: true,
-                      builder: (context) => const UnifiedFilterSheet(initialState: FilterState()),
+                      builder: (context) => const FilterSheet(initialState: FilterState()),
                     );
                   },
                   child: const Text('Open'),
@@ -86,7 +86,7 @@ void main() {
                     returnedState = await showModalBottomSheet<FilterState>(
                       context: context,
                       isScrollControlled: true,
-                      builder: (context) => const UnifiedFilterSheet(
+                      builder: (context) => const FilterSheet(
                         initialState: FilterState(readStatus: .reading, ratingMin: 10),
                       ),
                     );

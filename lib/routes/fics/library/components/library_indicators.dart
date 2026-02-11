@@ -2,11 +2,11 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
-class FicListErrorIndicator extends StatelessWidget {
+class LibraryErrorIndicator extends StatelessWidget {
   final String error;
   final VoidCallback onRetry;
 
-  const FicListErrorIndicator({super.key, required this.error, required this.onRetry});
+  const LibraryErrorIndicator({super.key, required this.error, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -40,10 +40,10 @@ class FicListErrorIndicator extends StatelessWidget {
   }
 }
 
-class FicListNoResultsIndicator extends StatelessWidget {
+class LibraryNoResultsIndicator extends StatelessWidget {
   final VoidCallback onClearFilters;
 
-  const FicListNoResultsIndicator({super.key, required this.onClearFilters});
+  const LibraryNoResultsIndicator({super.key, required this.onClearFilters});
 
   @override
   Widget build(BuildContext context) {
@@ -77,8 +77,8 @@ class FicListNoResultsIndicator extends StatelessWidget {
   }
 }
 
-class FicListEmptyLibraryIndicator extends StatelessWidget {
-  const FicListEmptyLibraryIndicator({super.key});
+class LibraryEmptyIndicator extends StatelessWidget {
+  const LibraryEmptyIndicator({super.key});
 
   @override
   Widget build(BuildContext context) {

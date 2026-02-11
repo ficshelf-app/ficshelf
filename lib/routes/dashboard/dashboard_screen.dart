@@ -146,7 +146,7 @@ class DashboardScreen extends HookWidget {
                     avatar: const Icon(Icons.calendar_today_outlined, size: 14),
                     label: Text(
                       dateFilterLabel,
-                      style: TextStyle(fontSize: 12, color: context.primary),
+                      style: TextStyle(fontSize: 12, color: context.primary, overflow: .visible),
                     ),
                     onPressed: openDateFilter,
                     visualDensity: .compact,

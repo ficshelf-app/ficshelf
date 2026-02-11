@@ -6,12 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:intl/intl.dart';
 
-class FicListItem extends StatelessWidget {
+class LibraryItem extends StatelessWidget {
   final Fic fic;
   final bool first;
   final bool last;
 
-  const FicListItem({super.key, required this.fic, this.first = false, this.last = false});
+  const LibraryItem({super.key, required this.fic, this.first = false, this.last = false});
 
   @override
   Widget build(BuildContext context) {

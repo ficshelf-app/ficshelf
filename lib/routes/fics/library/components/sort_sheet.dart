@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
-class SortFilterSheet extends HookWidget {
+class SortSheet extends HookWidget {
   final String initialField;
   final bool initialAscending;
   final Map<String, String> sortOptions;
 
-  const SortFilterSheet({
+  const SortSheet({
     super.key,
     required this.initialField,
     required this.initialAscending,

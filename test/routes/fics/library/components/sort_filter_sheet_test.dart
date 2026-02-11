@@ -1,4 +1,4 @@
-import 'package:ficshelf/routes/fics/library/components/sort_filter_sheet.dart';
+import 'package:ficshelf/routes/fics/library/components/sort_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -24,13 +24,10 @@ void main() {
                   onPressed: () async {
                     result = await showModalBottomSheet<Map<String, dynamic>>(
                       context: context,
-                      builder: (context) => const SortFilterSheet(
+                      builder: (context) => const SortSheet(
                         initialField: 'added_at',
                         initialAscending: false,
-                        sortOptions: {
-                          'added_at': 'Added At',
-                          'title': 'Title',
-                        },
+                        sortOptions: {'added_at': 'Added At', 'title': 'Title'},
                       ),
                     );
                   },

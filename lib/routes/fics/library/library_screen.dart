@@ -7,11 +7,11 @@ import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
-import 'package:ficshelf/routes/fics/library/components/fic_list_item.dart';
-import 'package:ficshelf/routes/fics/library/components/fic_list_item_shimmer.dart';
-import 'package:ficshelf/routes/fics/library/components/list_indicators.dart';
-import 'package:ficshelf/routes/fics/library/components/sort_filter_sheet.dart';
-import 'package:ficshelf/routes/fics/library/components/unified_filter_sheet.dart';
+import 'package:ficshelf/routes/fics/library/components/library_item.dart';
+import 'package:ficshelf/routes/fics/library/components/library_item_shimmer.dart';
+import 'package:ficshelf/routes/fics/library/components/library_indicators.dart';
+import 'package:ficshelf/routes/fics/library/components/sort_sheet.dart';
+import 'package:ficshelf/routes/fics/library/components/filter_sheet.dart';
 import 'package:ficshelf/routes/fics/library/models/filter_state.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
 import 'package:ficshelf/services/shelf_service.dart';
@@ -236,7 +236,7 @@ class LibraryScreen extends HookWidget {
         useSafeArea: true,
         isScrollControlled: true,
         useRootNavigator: true,
-        builder: (context) => UnifiedFilterSheet(initialState: activeFilterState),
+        builder: (context) => FilterSheet(initialState: activeFilterState),
       );
 
       if (result == null || !context.mounted) return;
@@ -264,7 +264,7 @@ class LibraryScreen extends HookWidget {
         useSafeArea: true,
         isScrollControlled: true,
         useRootNavigator: true,
-        builder: (context) => SortFilterSheet(
+        builder: (context) => SortSheet(
           initialField: sortField,
           initialAscending: sortDirection == 'asc',
           sortOptions: {
@@ -533,7 +533,7 @@ class LibraryScreen extends HookWidget {
                   fetchNextPage: fetchNextPage,
                   builderDelegate: PagedChildBuilderDelegate<Fic>(
                     itemBuilder: (context, item, index) {
-                      final child = FicListItem(
+                      final child = LibraryItem(
                         fic: item,
                         first: index == 0,
                         last: index == pagingController.items!.length - 1,
@@ -552,24 +552,24 @@ class LibraryScreen extends HookWidget {
                             curve: Curves.easeOut,
                           );
                     },
-                    firstPageErrorIndicatorBuilder: (context) => FicListErrorIndicator(
+                    firstPageErrorIndicatorBuilder: (context) => LibraryErrorIndicator(
                       error: pagingController.error.toString(),
                       onRetry: resetAllFilters,
                     ),
-                    newPageErrorIndicatorBuilder: (context) => FicListErrorIndicator(
+                    newPageErrorIndicatorBuilder: (context) => LibraryErrorIndicator(
                       error: pagingController.error.toString(),
                       onRetry: resetAllFilters,
                     ),
                     noItemsFoundIndicatorBuilder: (context) {
                       if (!isDefault) {
-                        return FicListNoResultsIndicator(onClearFilters: resetAllFilters);
+                        return LibraryNoResultsIndicator(onClearFilters: resetAllFilters);
                       }
-                      return const FicListEmptyLibraryIndicator();
+                      return const LibraryEmptyIndicator();
                     },
                     noMoreItemsIndicatorBuilder: (context) => const SizedBox(height: 120),
                     firstPageProgressIndicatorBuilder: (context) => nil,
                     newPageProgressIndicatorBuilder: (context) =>
-                        const FicListItemShimmer(last: true),
+                        const LibraryItemShimmer(last: true),
                   ),
                 ),
               ),

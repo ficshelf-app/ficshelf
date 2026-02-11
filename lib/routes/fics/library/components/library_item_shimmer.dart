@@ -2,11 +2,11 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/custom_shimmer.dart';
 import 'package:flutter/material.dart';
 
-class FicListItemShimmer extends StatelessWidget {
+class LibraryItemShimmer extends StatelessWidget {
   final bool first;
   final bool last;
 
-  const FicListItemShimmer({super.key, this.first = false, this.last = false});
+  const LibraryItemShimmer({super.key, this.first = false, this.last = false});
 
   @override
   Widget build(BuildContext context) {
