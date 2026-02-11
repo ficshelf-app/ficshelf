@@ -29,43 +29,39 @@ class FicListItemShimmer extends StatelessWidget {
               )
             : BorderRadius.circular(6),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: .start,
         children: [
-          CustomShimmer(width: 80, height: 120, radius: 8),
-          SizedBox(width: 12),
-          Expanded(
-            child: SizedBox(
-              height: 120,
-              child: Column(
-                crossAxisAlignment: .start,
-                children: [
-                  CustomShimmer(height: 16, width: .infinity),
-                  SizedBox(height: 6),
-                  CustomShimmer(height: 12, width: 120),
-                  SizedBox(height: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: .start,
-                      children: [
-                        CustomShimmer(height: 10, width: .infinity),
-                        SizedBox(height: 4),
-                        CustomShimmer(height: 10, width: 200),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 4),
-                  Row(
-                    children: [
-                      CustomShimmer(height: 12, width: 60),
-                      Spacer(),
-                      CustomShimmer(height: 18, width: 60, radius: 4),
-                    ],
-                  ),
-                ],
-              ),
+          const CustomShimmer(width: 80, height: 120, radius: 8),
+          const SizedBox(width: 12),
+          SizedBox(
+            height: 120,
+            child: Column(
+              crossAxisAlignment: .start,
+              children: [
+                const CustomShimmer(height: 16, width: .infinity),
+                const SizedBox(height: 6),
+                const CustomShimmer(height: 12, width: 120),
+                const SizedBox(height: 8),
+                const Column(
+                  crossAxisAlignment: .start,
+                  children: [
+                    CustomShimmer(height: 10, width: .infinity),
+                    SizedBox(height: 4),
+                    CustomShimmer(height: 10, width: 200),
+                  ],
+                ).expanded(),
+                const SizedBox(height: 4),
+                const Row(
+                  children: [
+                    CustomShimmer(height: 12, width: 60),
+                    Spacer(),
+                    CustomShimmer(height: 18, width: 60, radius: 4),
+                  ],
+                ),
+              ],
             ),
-          ),
+          ).expanded(),
         ],
       ).paddingAll(12),
     ).paddingSymmetric(horizontal: 8, vertical: 1.5);

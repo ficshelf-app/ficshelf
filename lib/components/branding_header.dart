@@ -24,7 +24,7 @@ class BrandingHeader extends StatelessWidget {
         Container(
               padding: .all(iconSize / 4),
               decoration: BoxDecoration(
-                color: context.primaryContainer.withAlpha(50),
+                color: context.primaryContainer.alphaPercent(20),
                 shape: .circle,
               ),
               child: Icon(Icons.auto_stories_rounded, size: iconSize, color: context.primary),

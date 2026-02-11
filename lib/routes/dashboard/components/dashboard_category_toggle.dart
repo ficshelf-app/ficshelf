@@ -27,7 +27,7 @@ class DashboardCategoryToggle extends StatelessWidget {
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: context.primary.withValues(alpha: 0.2),
+                    color: context.primary.alphaPercent(20),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),

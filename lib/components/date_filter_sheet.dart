@@ -84,37 +84,34 @@ class DateFilterSheet extends HookWidget {
                 shape: RoundedRectangleBorder(borderRadius: .circular(12)),
               ),
               if (p == 'custom' && preset.value == 'custom')
-                Padding(
-                  padding: const .only(top: 8, bottom: 16),
-                  child: ClearableTextFormField(
-                    controller: dateRangeController,
-                    labelText: 'Date Range',
-                    readOnly: true,
-                    onTap: () async {
-                      final pickedRange = await showDateRangePicker(
-                        context: context,
-                        firstDate: DateTime(2000),
-                        lastDate: DateTime.now().add(const Duration(days: 365)),
-                        initialDateRange: startDate.value != null && endDate.value != null
-                            ? DateTimeRange(start: startDate.value!, end: endDate.value!)
-                            : null,
-                        builder: (context, child) {
-                          return Theme(
-                            data: Theme.of(context).copyWith(colorScheme: context.colorScheme),
-                            child: child!,
-                          );
-                        },
-                      );
-                      if (pickedRange != null && context.mounted) {
-                        Navigator.of(context).pop({
-                          'startDate': pickedRange.start,
-                          'endDate': pickedRange.end,
-                          'preset': 'custom',
-                        });
-                      }
-                    },
-                  ),
-                ),
+                ClearableTextFormField(
+                  controller: dateRangeController,
+                  labelText: 'Date Range',
+                  readOnly: true,
+                  onTap: () async {
+                    final pickedRange = await showDateRangePicker(
+                      context: context,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime.now().add(const Duration(days: 365)),
+                      initialDateRange: startDate.value != null && endDate.value != null
+                          ? DateTimeRange(start: startDate.value!, end: endDate.value!)
+                          : null,
+                      builder: (context, child) {
+                        return Theme(
+                          data: Theme.of(context).copyWith(colorScheme: context.colorScheme),
+                          child: child!,
+                        );
+                      },
+                    );
+                    if (pickedRange != null && context.mounted) {
+                      Navigator.of(context).pop({
+                        'startDate': pickedRange.start,
+                        'endDate': pickedRange.end,
+                        'preset': 'custom',
+                      });
+                    }
+                  },
+                ).paddingOnly(top: 8, bottom: 16),
             ],
             const SizedBox(height: 16),
           ],

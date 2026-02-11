@@ -15,7 +15,7 @@ class FicListErrorIndicator extends StatelessWidget {
           children: [
             Icon(Icons.error_outline, size: 120, color: context.colorScheme.error)
                 .animate(onPlay: (c) => c.repeat(reverse: true))
-                .shimmer(duration: 2.seconds, color: context.colorScheme.error.withAlpha(40))
+                .shimmer(duration: 2.seconds, color: context.colorScheme.error.alphaPercent(16))
                 .moveY(begin: -4, end: 4, duration: 2.seconds, curve: Curves.easeInOut),
             const SizedBox(height: 24),
             Text("Error!", style: context.headlineSmall, textAlign: .center),
@@ -50,9 +50,9 @@ class FicListNoResultsIndicator extends StatelessWidget {
     return Column(
           mainAxisAlignment: .center,
           children: [
-            Icon(Icons.filter_alt_off, size: 120, color: context.primary.withAlpha(128))
+            Icon(Icons.filter_alt_off, size: 120, color: context.primary.alphaPercent(50))
                 .animate(onPlay: (c) => c.repeat(reverse: true))
-                .shimmer(duration: 2.seconds, color: context.primary.withAlpha(40))
+                .shimmer(duration: 2.seconds, color: context.primary.alphaPercent(16))
                 .moveY(begin: -4, end: 4, duration: 2.seconds, curve: Curves.easeInOut),
             const SizedBox(height: 24),
             Text("No matching fics!", style: context.headlineSmall, textAlign: .center),
@@ -85,9 +85,9 @@ class FicListEmptyLibraryIndicator extends StatelessWidget {
     return Column(
           mainAxisAlignment: .center,
           children: [
-            Icon(Icons.bookmark_add_outlined, size: 120, color: context.primary.withAlpha(128))
+            Icon(Icons.bookmark_add_outlined, size: 120, color: context.primary.alphaPercent(50))
                 .animate(onPlay: (c) => c.repeat(reverse: true))
-                .shimmer(duration: 2.seconds, color: context.primary.withAlpha(40))
+                .shimmer(duration: 2.seconds, color: context.primary.alphaPercent(16))
                 .moveY(begin: -4, end: 4, duration: 2.seconds, curve: Curves.easeInOut),
             const SizedBox(height: 24),
             Text("Your library awaits!", style: context.headlineSmall, textAlign: .center),

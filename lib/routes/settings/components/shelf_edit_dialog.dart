@@ -57,7 +57,7 @@ class ShelfEditDialog extends HookWidget {
             Container(
               height: 200,
               decoration: BoxDecoration(
-                border: Border.all(color: context.outline.withValues(alpha: 0.2)),
+                border: Border.all(color: context.outline.alphaPercent(20)),
                 borderRadius: .circular(8),
               ),
               child: GridView.builder(
@@ -78,9 +78,7 @@ class ShelfEditDialog extends HookWidget {
                     borderRadius: .circular(8),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: isSelected
-                            ? context.primary.withValues(alpha: 0.1)
-                            : Colors.transparent,
+                        color: isSelected ? context.primary.alphaPercent(10) : Colors.transparent,
                         borderRadius: .circular(8),
                         border: isSelected ? Border.all(color: context.primary, width: 2) : null,
                       ),
@@ -104,29 +102,26 @@ class ShelfEditDialog extends HookWidget {
                 final color = ShelfColors.parseColor(colorName);
                 final isSelected = selectedColor.value == colorName;
 
-                return GestureDetector(
-                  onTap: () => selectedColor.value = colorName,
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: .circle,
-                      border: isSelected
-                          ? Border.all(color: context.colorScheme.primary, width: 3)
-                          : null,
-                    ),
-                    child: isSelected
-                        ? Icon(
-                            Icons.check_rounded,
-                            size: 16,
-                            color: ThemeData.estimateBrightnessForColor(color!) == .dark
-                                ? Colors.white
-                                : Colors.black,
-                          )
+                return Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: .circle,
+                    border: isSelected
+                        ? Border.all(color: context.colorScheme.primary, width: 3)
                         : null,
                   ),
-                );
+                  child: isSelected
+                      ? Icon(
+                          Icons.check_rounded,
+                          size: 16,
+                          color: ThemeData.estimateBrightnessForColor(color!) == .dark
+                              ? Colors.white
+                              : Colors.black,
+                        )
+                      : null,
+                ).onTap(() => selectedColor.value = colorName);
               }).toList(),
             ),
           ],

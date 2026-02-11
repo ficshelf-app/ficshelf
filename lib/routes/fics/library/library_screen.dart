@@ -422,82 +422,78 @@ class LibraryScreen extends HookWidget {
                         ),
                         Row(
                           children: [
-                            Expanded(
-                              child: Row(
-                                spacing: 6,
-                                children: AnimateList(
-                                  interval: 50.ms,
-                                  effects: [
-                                    const FadeEffect(),
-                                    const SlideEffect(begin: Offset(0.2, 0), curve: Curves.easeOut),
-                                  ],
-                                  children: [
-                                    ActionChip(
-                                          padding: const .symmetric(horizontal: 8, vertical: 4),
-                                          materialTapTargetSize: .shrinkWrap,
-                                          backgroundColor: shelf != null
-                                              ? activeShelfColor?.withValues(alpha: 0.15)
-                                              : null,
-                                          side: shelf != null
-                                              ? BorderSide(
-                                                  color:
-                                                      activeShelfColor?.withValues(alpha: 0.5) ??
-                                                      Colors.transparent,
-                                                  width: 1,
-                                                )
-                                              : null,
-                                          avatar: shelf != null
-                                              ? Icon(
-                                                  ShelfIcons.getIcon(activeShelfIcon),
-                                                  size: 14,
-                                                  color: activeShelfColor,
-                                                )
-                                              : const Icon(Icons.shelves, size: 14),
-                                          label: Text(
-                                            activeShelfName,
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: shelf != null ? activeShelfColor : null,
-                                            ),
-                                            overflow: .visible,
-                                          ),
-                                          onPressed: openShelfFilter,
-                                        )
-                                        .animate(target: shelf != null ? 1 : 0)
-                                        .shake(hz: 3, rotation: 0.01),
-                                    Badge(
-                                      isLabelVisible: activeFilterState.isActive,
-                                      label: Text(activeFilterState.activeCount.toString()),
-                                      child: ActionChip(
+                            Row(
+                              spacing: 6,
+                              children: AnimateList(
+                                interval: 50.ms,
+                                effects: [
+                                  const FadeEffect(),
+                                  const SlideEffect(begin: Offset(0.2, 0), curve: Curves.easeOut),
+                                ],
+                                children: [
+                                  ActionChip(
                                         padding: const .symmetric(horizontal: 8, vertical: 4),
                                         materialTapTargetSize: .shrinkWrap,
-                                        avatar: Icon(
-                                          activeFilterState.isActive
-                                              ? Icons.filter_alt
-                                              : Icons.filter_alt_outlined,
-                                          size: 14,
+                                        backgroundColor: shelf != null
+                                            ? activeShelfColor?.alphaPercent(15)
+                                            : null,
+                                        side: shelf != null
+                                            ? BorderSide(
+                                                color:
+                                                    activeShelfColor?.alphaPercent(50) ??
+                                                    Colors.transparent,
+                                                width: 1,
+                                              )
+                                            : null,
+                                        avatar: shelf != null
+                                            ? Icon(
+                                                ShelfIcons.getIcon(activeShelfIcon),
+                                                size: 14,
+                                                color: activeShelfColor,
+                                              )
+                                            : const Icon(Icons.shelves, size: 14),
+                                        label: Text(
+                                          activeShelfName,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: shelf != null ? activeShelfColor : null,
+                                          ),
+                                          overflow: .visible,
+                                        ),
+                                        onPressed: openShelfFilter,
+                                      )
+                                      .animate(target: shelf != null ? 1 : 0)
+                                      .shake(hz: 3, rotation: 0.01),
+                                  Badge(
+                                    isLabelVisible: activeFilterState.isActive,
+                                    label: Text(activeFilterState.activeCount.toString()),
+                                    child: ActionChip(
+                                      padding: const .symmetric(horizontal: 8, vertical: 4),
+                                      materialTapTargetSize: .shrinkWrap,
+                                      avatar: Icon(
+                                        activeFilterState.isActive
+                                            ? Icons.filter_alt
+                                            : Icons.filter_alt_outlined,
+                                        size: 14,
+                                        color: activeFilterState.isActive ? context.primary : null,
+                                      ),
+                                      label: Text(
+                                        'Filters',
+                                        style: TextStyle(
+                                          fontSize: 12,
                                           color: activeFilterState.isActive
                                               ? context.primary
                                               : null,
+                                          fontWeight: activeFilterState.isActive ? .w600 : null,
+                                          overflow: .visible,
                                         ),
-                                        label: Text(
-                                          'Filters',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: activeFilterState.isActive
-                                                ? context.primary
-                                                : null,
-                                            fontWeight: activeFilterState.isActive ? .w600 : null,
-                                            overflow: .visible,
-                                          ),
-                                        ),
-                                        onPressed: openFilters,
                                       ),
+                                      onPressed: openFilters,
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                            ),
+                            ).expanded(),
                             const SizedBox(width: 8),
                             ActionChip(
                               materialTapTargetSize: .shrinkWrap,
@@ -586,49 +582,49 @@ class LibraryScreen extends HookWidget {
           child: AnimatedOpacity(
             duration: const Duration(milliseconds: 300),
             opacity: showScrollToTop.value ? 1 : 0,
-            child: GestureDetector(
-              onTap: () {
-                scrollController.animateTo(
-                  0,
-                  duration: const Duration(milliseconds: 500),
-                  curve: Curves.easeInOut,
-                );
-              },
-              child: Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: context.surface,
-                  borderRadius: .circular(24),
-                  border: Border.all(color: context.outlineVariant.withValues(alpha: 0.5)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      blurRadius: 16,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: context.primary,
-                      borderRadius: .circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: context.primary.withValues(alpha: 0.4),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
+            child:
+                Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: context.surface,
+                        borderRadius: .circular(24),
+                        border: Border.all(color: context.outlineVariant.alphaPercent(50)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.alphaPercent(10),
+                            blurRadius: 16,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: context.primary,
+                            borderRadius: .circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: context.primary.alphaPercent(40),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Icon(Icons.keyboard_arrow_up_rounded, color: context.onPrimary),
                         ),
-                      ],
-                    ),
-                    child: Icon(Icons.keyboard_arrow_up_rounded, color: context.onPrimary),
-                  ),
-                ),
-              ),
-            ).paddingOnly(bottom: kIsDesktop ? 76 : 102, right: 16),
+                      ),
+                    )
+                    .onTap(() {
+                      scrollController.animateTo(
+                        0,
+                        duration: const Duration(milliseconds: 500),
+                        curve: Curves.easeInOut,
+                      );
+                    })
+                    .paddingOnly(bottom: kIsDesktop ? 76 : 102, right: 16),
           ),
         ),
         floatingActionButtonLocation: .endFloat,

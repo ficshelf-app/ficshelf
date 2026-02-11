@@ -110,7 +110,7 @@ class DashboardScreen extends HookWidget {
                             ),
                             visualDensity: .compact,
                             side: .none,
-                            backgroundColor: context.surface.withAlpha(150),
+                            backgroundColor: context.surface.alphaPercent(59),
                           ),
                   ),
                   child: SizedBox(
@@ -151,7 +151,7 @@ class DashboardScreen extends HookWidget {
                     onPressed: openDateFilter,
                     visualDensity: .compact,
                     side: .none,
-                    backgroundColor: context.surface.withAlpha(150),
+                    backgroundColor: context.surface.alphaPercent(59),
                   ),
                 ),
                 child: Column(

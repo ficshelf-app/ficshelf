@@ -79,19 +79,16 @@ class DiscoverySection extends HookWidget {
       return Column(
         children: [
           for (int i = 0; i < 3; i++) ...[
-            Padding(
-              padding: const .symmetric(horizontal: 8),
-              child: Material(
-                color: context.surfaceContainerLow,
-                borderRadius: getRadius(i, 3),
-                clipBehavior: .antiAlias,
-                child: const ListTile(
-                  dense: true,
-                  title: CustomShimmer(height: 16, width: 120),
-                  subtitle: CustomShimmer(height: 12, width: 80),
-                ),
+            Material(
+              color: context.surfaceContainerLow,
+              borderRadius: getRadius(i, 3),
+              clipBehavior: .antiAlias,
+              child: const ListTile(
+                dense: true,
+                title: CustomShimmer(height: 16, width: 120),
+                subtitle: CustomShimmer(height: 12, width: 80),
               ),
-            ),
+            ).paddingHorizontal(8),
             if (i < 2) const SizedBox(height: 2),
           ],
         ],
@@ -100,13 +97,10 @@ class DiscoverySection extends HookWidget {
 
     if (fics.isEmpty) {
       return Center(
-        child: Padding(
-          padding: const .all(24.0),
-          child: Text(
-            "No fics found in this category",
-            style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
-          ),
-        ),
+        child: Text(
+          "No fics found in this category",
+          style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
+        ).paddingAll(24.0),
       );
     }
 
@@ -115,30 +109,27 @@ class DiscoverySection extends HookWidget {
     return Column(
       children: [
         for (int i = 0; i < fics.length; i++) ...[
-          Padding(
-            padding: const .symmetric(horizontal: 8),
-            child: Material(
-              color: context.surfaceContainerLow,
-              borderRadius: getItemRadius(i),
-              clipBehavior: .antiAlias,
-              child: ListTile(
-                dense: true,
-                title: Text(
-                  fics[i].title,
-                  style: context.bodyMedium?.copyWith(fontWeight: .w600),
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                ),
-                subtitle: Text(
-                  fics[i].author,
-                  style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                ),
-                onTap: () => context.router.push(DetailsRoute(ficId: fics[i].id)),
+          Material(
+            color: context.surfaceContainerLow,
+            borderRadius: getItemRadius(i),
+            clipBehavior: .antiAlias,
+            child: ListTile(
+              dense: true,
+              title: Text(
+                fics[i].title,
+                style: context.bodyMedium?.copyWith(fontWeight: .w600),
+                maxLines: 1,
+                overflow: .ellipsis,
               ),
+              subtitle: Text(
+                fics[i].author,
+                style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
+                maxLines: 1,
+                overflow: .ellipsis,
+              ),
+              onTap: () => context.router.push(DetailsRoute(ficId: fics[i].id)),
             ),
-          ),
+          ).paddingHorizontal(8),
           if (i < totalItems - 1) const SizedBox(height: 2),
         ],
         if (onSeeAll != null && fics.isNotEmpty)

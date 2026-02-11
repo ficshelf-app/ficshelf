@@ -105,8 +105,7 @@ class ClearableTextFormField extends HookWidget {
                         onClear?.call();
                       },
                     ),
-                  if (keyAction != null)
-                    Padding(padding: const .only(right: 8.0), child: keyAction!),
+                  if (keyAction != null) keyAction!.paddingOnly(right: 8.0),
                 ],
               ),
               counter: nil,

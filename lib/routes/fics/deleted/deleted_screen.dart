@@ -125,7 +125,7 @@ class DeletedScreen extends HookWidget {
                 children: [
                   Icon(Icons.restore_from_trash_outlined, size: 64, color: context.outline)
                       .animate(onPlay: (c) => c.repeat(reverse: true))
-                      .shimmer(duration: 1.5.seconds, color: context.primary.withAlpha(40))
+                      .shimmer(duration: 1.5.seconds, color: context.primary.alphaPercent(16))
                       .moveY(begin: -4, end: 4, duration: 2.seconds, curve: Curves.easeInOut),
                   const SizedBox(height: 16),
                   Text(
@@ -170,46 +170,42 @@ class DeletedScreen extends HookWidget {
                 Align(
                   alignment: .bottomCenter,
                   child:
-                      Padding(
-                            padding: const .all(24.0),
-                            child: Container(
-                              padding: const .symmetric(horizontal: 12, vertical: 12),
-                              decoration: BoxDecoration(
-                                color: context.surface,
-                                borderRadius: .circular(24),
-                                border: Border.all(
-                                  color: context.outlineVariant.withValues(alpha: 0.5),
+                      Container(
+                            padding: const .symmetric(horizontal: 12, vertical: 12),
+                            decoration: BoxDecoration(
+                              color: context.surface,
+                              borderRadius: .circular(24),
+                              border: Border.all(color: context.outlineVariant.alphaPercent(50)),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.alphaPercent(10),
+                                  blurRadius: 24,
+                                  offset: const Offset(0, 12),
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.1),
-                                    blurRadius: 24,
-                                    offset: const Offset(0, 12),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisSize: .min,
-                                spacing: 12,
-                                children: [
-                                  _FloatingAction(
-                                    label: 'Restore All',
-                                    icon: Icons.settings_backup_restore_rounded,
-                                    onPressed: restoreAll,
-                                    color: context.primary,
-                                    glowColor: context.primary.withValues(alpha: 0.4),
-                                  ),
-                                  _FloatingAction(
-                                    label: 'Clear All',
-                                    icon: Icons.delete_sweep_rounded,
-                                    onPressed: clearAll,
-                                    color: context.error,
-                                    glowColor: context.error.withValues(alpha: 0.4),
-                                  ),
-                                ],
-                              ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: .min,
+                              spacing: 12,
+                              children: [
+                                _FloatingAction(
+                                  label: 'Restore All',
+                                  icon: Icons.settings_backup_restore_rounded,
+                                  onPressed: restoreAll,
+                                  color: context.primary,
+                                  glowColor: context.primary.alphaPercent(40),
+                                ),
+                                _FloatingAction(
+                                  label: 'Clear All',
+                                  icon: Icons.delete_sweep_rounded,
+                                  onPressed: clearAll,
+                                  color: context.error,
+                                  glowColor: context.error.alphaPercent(40),
+                                ),
+                              ],
                             ),
                           )
+                          .paddingAll(24.0)
                           .animate()
                           .slideY(begin: 1, duration: 600.ms, curve: Curves.easeOutBack)
                           .fadeIn(),

@@ -22,22 +22,17 @@ class AppSectionHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: .spaceBetween,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: .start,
-            children: [
-              Text(
-                title,
-                style: context.titleMedium?.copyWith(fontWeight: .bold, color: context.onSurface),
-              ),
-              if (subtitle != null)
-                Text(
-                  subtitle!,
-                  style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
-                ),
-            ],
-          ),
-        ),
+        Column(
+          crossAxisAlignment: .start,
+          children: [
+            Text(
+              title,
+              style: context.titleMedium?.copyWith(fontWeight: .bold, color: context.onSurface),
+            ),
+            if (subtitle != null)
+              Text(subtitle!, style: context.bodySmall?.copyWith(color: context.onSurfaceVariant)),
+          ],
+        ).expanded(),
         Row(
           spacing: 8,
           children: [

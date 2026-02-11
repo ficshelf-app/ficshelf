@@ -105,7 +105,7 @@ class UnifiedFilterSheet extends HookWidget {
               borderRadius: .circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: context.primary.withValues(alpha: 0.3),
+                  color: context.primary.alphaPercent(30),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -139,9 +139,9 @@ class _FilterSection extends StatelessWidget {
     return Container(
       padding: const .all(12),
       decoration: BoxDecoration(
-        color: context.surfaceContainerLow.withValues(alpha: 0.5),
+        color: context.surfaceContainerLow.alphaPercent(50),
         borderRadius: .circular(20),
-        border: Border.all(color: context.outlineVariant.withValues(alpha: 0.3)),
+        border: Border.all(color: context.outlineVariant.alphaPercent(30)),
       ),
       child: Column(
         crossAxisAlignment: .stretch,
@@ -151,7 +151,7 @@ class _FilterSection extends StatelessWidget {
               Container(
                 padding: const .all(6),
                 decoration: BoxDecoration(
-                  color: context.primaryContainer.withValues(alpha: 0.4),
+                  color: context.primaryContainer.alphaPercent(40),
                   shape: .circle,
                 ),
                 child: Icon(icon, size: 16, color: context.primary),
@@ -243,36 +243,33 @@ class _SelectionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: 200.ms,
-        padding: const .symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? context.primary : context.surface,
-          borderRadius: .circular(12),
-          border: Border.all(
-            color: isSelected ? context.primary : context.outlineVariant.withValues(alpha: 0.5),
-          ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: context.primary.withValues(alpha: 0.2),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : [],
+    return AnimatedContainer(
+      duration: 200.ms,
+      padding: const .symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: isSelected ? context.primary : context.surface,
+        borderRadius: .circular(12),
+        border: Border.all(
+          color: isSelected ? context.primary : context.outlineVariant.alphaPercent(50),
         ),
-        child: Text(
-          label,
-          style: context.labelMedium?.copyWith(
-            color: isSelected ? context.onPrimary : context.onSurfaceVariant,
-            fontWeight: isSelected ? .bold : .w500,
-          ),
+        boxShadow: isSelected
+            ? [
+                BoxShadow(
+                  color: context.primary.alphaPercent(20),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : [],
+      ),
+      child: Text(
+        label,
+        style: context.labelMedium?.copyWith(
+          color: isSelected ? context.onPrimary : context.onSurfaceVariant,
+          fontWeight: isSelected ? .bold : .w500,
         ),
       ),
-    );
+    ).onTap(onTap);
   }
 }
 
@@ -323,24 +320,21 @@ class _DatePresetList extends StatelessWidget {
           );
         }),
         if (selectedPreset == 'custom')
-          Padding(
-            padding: const .only(top: 8),
-            child: ClearableTextFormField(
-              controller: dateRangeController,
-              labelText: 'Date Range',
-              readOnly: true,
-              onTap: () async {
-                final pickedRange = await showDateRangePicker(
-                  context: context,
-                  firstDate: DateTime(2000),
-                  lastDate: DateTime.now().add(const Duration(days: 365)),
-                );
-                if (pickedRange != null) {
-                  onChanged('custom', pickedRange.start, pickedRange.end);
-                }
-              },
-            ),
-          ).animate().fadeIn().slideY(begin: -0.2),
+          ClearableTextFormField(
+            controller: dateRangeController,
+            labelText: 'Date Range',
+            readOnly: true,
+            onTap: () async {
+              final pickedRange = await showDateRangePicker(
+                context: context,
+                firstDate: DateTime(2000),
+                lastDate: DateTime.now().add(const Duration(days: 365)),
+              );
+              if (pickedRange != null) {
+                onChanged('custom', pickedRange.start, pickedRange.end);
+              }
+            },
+          ).paddingOnly(top: 8).animate().fadeIn().slideY(begin: -0.2),
       ],
     );
   }

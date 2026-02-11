@@ -97,31 +97,29 @@ class ReadChapterFormField extends HookWidget {
                 constraints: kIsDesktop ? null : const BoxConstraints(),
                 visualDensity: .compact,
               ).paddingStart(4),
-              Expanded(
-                child: TapRegion(
-                  onTapOutside: (_) {
-                    if (focusNode.hasFocus) focusNode.unfocus();
-                  },
-                  child: TextFormField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    textAlign: .center,
-                    style: context.bodyMedium,
-                    keyboardType: .number,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      isCollapsed: true,
-                      visualDensity: .compact,
-                      border: .none,
-                      enabledBorder: .none,
-                      focusedBorder: .none,
-                      contentPadding: compact ? .zero : const .symmetric(vertical: 14),
-                      filled: false,
-                    ),
-                    onFieldSubmitted: submitValue,
+              TapRegion(
+                onTapOutside: (_) {
+                  if (focusNode.hasFocus) focusNode.unfocus();
+                },
+                child: TextFormField(
+                  controller: controller,
+                  focusNode: focusNode,
+                  textAlign: .center,
+                  style: context.bodyMedium,
+                  keyboardType: .number,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    isCollapsed: true,
+                    visualDensity: .compact,
+                    border: .none,
+                    enabledBorder: .none,
+                    focusedBorder: .none,
+                    contentPadding: compact ? .zero : const .symmetric(vertical: 14),
+                    filled: false,
                   ),
+                  onFieldSubmitted: submitValue,
                 ),
-              ),
+              ).expanded(),
               IconButton(
                 icon: const Icon(Icons.add, size: 18),
                 onPressed: localValue.value < maxValue

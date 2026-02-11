@@ -20,29 +20,25 @@ class CustomBottomNav extends HookWidget {
 
     final double borderRadius = 24.0;
 
-    return Padding(
-      padding: .fromLTRB(24, 0, 24, MediaQuery.of(context).padding.bottom + 16),
-      child: Row(
-        mainAxisAlignment: .center,
-        children: [
-          // Nav Dock
-          Flexible(
-            child: Container(
-              height: 72,
-              decoration: BoxDecoration(
-                color: context.surface,
-                borderRadius: .circular(borderRadius),
-                border: Border.all(color: context.outlineVariant.withValues(alpha: 0.5)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 24,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
-              ),
-              child: Padding(
-                padding: const .all(8),
+    return Row(
+          mainAxisAlignment: .center,
+          children: [
+            // Nav Dock
+            Flexible(
+              child: Container(
+                height: 72,
+                decoration: BoxDecoration(
+                  color: context.surface,
+                  borderRadius: .circular(borderRadius),
+                  border: Border.all(color: context.outlineVariant.alphaPercent(50)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.alphaPercent(10),
+                      blurRadius: 24,
+                      offset: const Offset(0, 12),
+                    ),
+                  ],
+                ),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final itemWidth = constraints.maxWidth / navItems.length;
@@ -64,7 +60,7 @@ class CustomBottomNav extends HookWidget {
                               borderRadius: .circular(borderRadius - 8),
                               boxShadow: [
                                 BoxShadow(
-                                  color: context.primary.withValues(alpha: 0.3),
+                                  color: context.primary.alphaPercent(30),
                                   blurRadius: 12,
                                   offset: const Offset(0, 4),
                                 ),
@@ -79,104 +75,100 @@ class CustomBottomNav extends HookWidget {
                             final item = entry.value;
                             final isSelected = currentIndex == index;
 
-                            return Expanded(
-                              child: GestureDetector(
-                                behavior: .opaque,
-                                onTap: () => onTap(index),
-                                child: Center(
-                                  child: Column(
-                                    mainAxisAlignment: .center,
-                                    children: [
-                                      Icon(
-                                            isSelected ? item.activeIcon : item.inactiveIcon,
-                                            color: isSelected
-                                                ? context.onPrimary
-                                                : context.onSurfaceVariant,
-                                            size: 24,
-                                          )
-                                          .animate(target: isSelected ? 1 : 0)
-                                          .scale(
-                                            begin: const Offset(1, 1),
-                                            end: const Offset(1.1, 1.1),
-                                            duration: 300.ms,
-                                            curve: Curves.easeOutBack,
-                                          ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                            item.label,
-                                            style: context.labelSmall?.copyWith(
-                                              color: isSelected
-                                                  ? context.onPrimary
-                                                  : context.onSurfaceVariant,
-                                              fontSize: 10,
-                                              fontWeight: isSelected ? .w700 : .w500,
-                                            ),
-                                          )
-                                          .animate(target: isSelected ? 1 : 0)
-                                          .scale(
-                                            begin: const Offset(1, 1),
-                                            end: const Offset(1.05, 1.05),
-                                            duration: 300.ms,
-                                          ),
-                                    ],
-                                  ),
-                                ),
+                            return Center(
+                              child: Column(
+                                mainAxisAlignment: .center,
+                                children: [
+                                  Icon(
+                                        isSelected ? item.activeIcon : item.inactiveIcon,
+                                        color: isSelected
+                                            ? context.onPrimary
+                                            : context.onSurfaceVariant,
+                                        size: 24,
+                                      )
+                                      .animate(target: isSelected ? 1 : 0)
+                                      .scale(
+                                        begin: const Offset(1, 1),
+                                        end: const Offset(1.1, 1.1),
+                                        duration: 300.ms,
+                                        curve: Curves.easeOutBack,
+                                      ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                        item.label,
+                                        style: context.labelSmall?.copyWith(
+                                          color: isSelected
+                                              ? context.onPrimary
+                                              : context.onSurfaceVariant,
+                                          fontSize: 10,
+                                          fontWeight: isSelected ? .w700 : .w500,
+                                        ),
+                                      )
+                                      .animate(target: isSelected ? 1 : 0)
+                                      .scale(
+                                        begin: const Offset(1, 1),
+                                        end: const Offset(1.05, 1.05),
+                                        duration: 300.ms,
+                                      ),
+                                ],
                               ),
-                            );
+                            ).onTap(() => onTap(index)).expanded();
                           }).toList(),
                         ),
                       ],
                     );
                   },
-                ),
+                ).paddingAll(8),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          // Action Dock
-          GestureDetector(
-            onTap: onAdd,
-            child: Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: context.surface,
-                borderRadius: .circular(borderRadius),
-                border: Border.all(color: context.outlineVariant.withValues(alpha: 0.5)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 24,
-                    offset: const Offset(0, 12),
+            const SizedBox(width: 12),
+            // Action Dock
+            Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: context.surface,
+                    borderRadius: .circular(borderRadius),
+                    border: Border.all(color: context.outlineVariant.alphaPercent(50)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.alphaPercent(10),
+                        blurRadius: 24,
+                        offset: const Offset(0, 12),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: Stack(
-                alignment: .center,
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: context.primary,
-                      borderRadius: .circular(borderRadius - 8),
-                      boxShadow: [
-                        BoxShadow(
-                          color: context.primary.withValues(alpha: 0.4),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
+                  child: Stack(
+                    alignment: .center,
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: context.primary,
+                          borderRadius: .circular(borderRadius - 8),
+                          boxShadow: [
+                            BoxShadow(
+                              color: context.primary.alphaPercent(40),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: Icon(Icons.add_rounded, color: context.onPrimary, size: 30),
+                        child: Icon(Icons.add_rounded, color: context.onPrimary, size: 30),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ).animate().scale(delay: 400.ms, duration: 400.ms, curve: Curves.easeOutBack),
-          ),
-        ],
-      ),
-    ).animate().slideY(begin: 1, end: 0, duration: 800.ms, curve: Curves.easeOutExpo).fadeIn();
+                )
+                .animate()
+                .scale(delay: 400.ms, duration: 400.ms, curve: Curves.easeOutBack)
+                .onTap(onAdd ?? () {}),
+          ],
+        )
+        .paddingLTRB(24, 0, 24, MediaQuery.of(context).padding.bottom + 16)
+        .animate()
+        .slideY(begin: 1, end: 0, duration: 800.ms, curve: Curves.easeOutExpo)
+        .fadeIn();
   }
 }
 

@@ -274,167 +274,160 @@ class EditScreen extends HookWidget {
                             title: "Details",
                             subtitle: "Basic information about the fic",
                           ),
-                          child: Padding(
-                            padding: const .symmetric(horizontal: 12),
-                            child: Column(
-                              spacing: 6,
-                              children: [
-                                ClearableTextFormField(
-                                  controller: titleController,
-                                  labelText: 'Title',
-                                  helperText: 'e.g., The Adventures of Sherlock Holmes',
-                                  required: true,
-                                  validator: (value) =>
-                                      value!.isEmpty ? 'Please enter a title' : null,
-                                ),
-                                ClearableTextFormField(
-                                  controller: authorController,
-                                  labelText: 'Author',
-                                  helperText: 'e.g., Arthur Conan Doyle',
-                                  required: true,
-                                  validator: (value) =>
-                                      value!.isEmpty ? 'Please enter an author' : null,
-                                ),
-                                ClearableTextFormField(
-                                  controller: descriptionController,
-                                  labelText: 'Description',
-                                  helperText: 'A brief summary of the fanfiction',
-                                  maxLines: 5,
-                                ),
-                                Row(
-                                  spacing: 6,
-                                  children: [
-                                    ClearableTextFormField(
-                                      controller: wordsController,
-                                      focusNode: wordsFocusNode,
-                                      labelText: 'Words',
-                                      required: true,
-                                      helperText: 'Number of words in the fic',
-                                      keyboardType: .number,
-                                      validator: (value) {
-                                        if (value == null || value.isEmpty) {
-                                          return 'Required';
-                                        }
-                                        final plainValue = value.replaceAll(',', '');
-                                        if (int.tryParse(plainValue) == null) {
+                          child: Column(
+                            spacing: 6,
+                            children: [
+                              ClearableTextFormField(
+                                controller: titleController,
+                                labelText: 'Title',
+                                helperText: 'e.g., The Adventures of Sherlock Holmes',
+                                required: true,
+                                validator: (value) =>
+                                    value!.isEmpty ? 'Please enter a title' : null,
+                              ),
+                              ClearableTextFormField(
+                                controller: authorController,
+                                labelText: 'Author',
+                                helperText: 'e.g., Arthur Conan Doyle',
+                                required: true,
+                                validator: (value) =>
+                                    value!.isEmpty ? 'Please enter an author' : null,
+                              ),
+                              ClearableTextFormField(
+                                controller: descriptionController,
+                                labelText: 'Description',
+                                helperText: 'A brief summary of the fanfiction',
+                                maxLines: 5,
+                              ),
+                              Row(
+                                spacing: 6,
+                                children: [
+                                  ClearableTextFormField(
+                                    controller: wordsController,
+                                    focusNode: wordsFocusNode,
+                                    labelText: 'Words',
+                                    required: true,
+                                    helperText: 'Number of words in the fic',
+                                    keyboardType: .number,
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return 'Required';
+                                      }
+                                      final plainValue = value.replaceAll(',', '');
+                                      if (int.tryParse(plainValue) == null) {
+                                        return 'Invalid number';
+                                      }
+                                      return null;
+                                    },
+                                  ).expanded(flex: 6),
+                                  ClearableTextFormField(
+                                    controller: chaptersController,
+                                    labelText: 'Chapters',
+                                    helperText: 'Number of chapters',
+                                    keyboardType: .number,
+                                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                    validator: (value) {
+                                      if (value != null && value.isNotEmpty) {
+                                        if (int.tryParse(value) == null) {
                                           return 'Invalid number';
                                         }
-                                        return null;
-                                      },
-                                    ).expanded(flex: 6),
-                                    ClearableTextFormField(
-                                      controller: chaptersController,
-                                      labelText: 'Chapters',
-                                      helperText: 'Number of chapters',
-                                      keyboardType: .number,
-                                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                      validator: (value) {
-                                        if (value != null && value.isNotEmpty) {
-                                          if (int.tryParse(value) == null) {
-                                            return 'Invalid number';
-                                          }
-                                        }
-                                        return null;
-                                      },
-                                    ).expanded(flex: 4),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
+                                      }
+                                      return null;
+                                    },
+                                  ).expanded(flex: 4),
+                                ],
+                              ),
+                            ],
+                          ).paddingSymmetric(horizontal: 12),
                         ).paddingOnly(bottom: 16),
                         AppSection(
                           header: const AppSectionHeader(
                             title: "Reading Progress",
                             subtitle: "Track your position",
                           ),
-                          child: Padding(
-                            padding: const .symmetric(horizontal: 12),
-                            child: Column(
-                              spacing: 12,
-                              children: [
-                                SingleSelectButton(
-                                  label: 'Reading Status',
-                                  showLabel: false,
-                                  selected: selectedReadState.value.value,
-                                  options: {
-                                    ReadStatus.unread.value: ReadStatus.unread.label,
-                                    ReadStatus.reading.value: ReadStatus.reading.label,
-                                    ReadStatus.finished.value: ReadStatus.finished.label,
-                                  },
-                                  hiddenOptions: {
-                                    ReadStatus.abandoned.value: ReadStatus.abandoned.label,
-                                  },
-                                  onChanged: (value) =>
-                                      selectedReadState.value = .fromValue(value!),
+                          child: Column(
+                            spacing: 12,
+                            children: [
+                              SingleSelectButton(
+                                label: 'Reading Status',
+                                showLabel: false,
+                                selected: selectedReadState.value.value,
+                                options: {
+                                  ReadStatus.unread.value: ReadStatus.unread.label,
+                                  ReadStatus.reading.value: ReadStatus.reading.label,
+                                  ReadStatus.finished.value: ReadStatus.finished.label,
+                                },
+                                hiddenOptions: {
+                                  ReadStatus.abandoned.value: ReadStatus.abandoned.label,
+                                },
+                                onChanged: (value) => selectedReadState.value = .fromValue(value!),
+                              ),
+                              if (selectedReadState.value == .reading ||
+                                  selectedReadState.value == .abandoned)
+                                ReadChapterFormField(
+                                  value: readChapter.value,
+                                  maxValue: chaptersController.text.isNotEmpty
+                                      ? int.parse(chaptersController.text)
+                                      : -1 >>> 1,
+                                  onChanged: (value) => readChapter.value = value,
                                 ),
-                                if (selectedReadState.value == .reading ||
-                                    selectedReadState.value == .abandoned)
-                                  ReadChapterFormField(
-                                    value: readChapter.value,
-                                    maxValue: chaptersController.text.isNotEmpty
-                                        ? int.parse(chaptersController.text)
-                                        : -1 >>> 1,
-                                    onChanged: (value) => readChapter.value = value,
-                                  ),
-                                if (selectedReadState.value == .finished)
-                                  DateFormField(
-                                    initialDate: finishedDate.value,
-                                    onDateSelected: (updated) => finishedDate.value = updated,
-                                  ),
-                              ],
-                            ),
-                          ),
+                              if (selectedReadState.value == .finished)
+                                DateFormField(
+                                  initialDate: finishedDate.value,
+                                  onDateSelected: (updated) => finishedDate.value = updated,
+                                ),
+                            ],
+                          ).paddingSymmetric(horizontal: 12),
                         ).paddingOnly(bottom: 16),
                         AppSection(
                           header: const AppSectionHeader(
                             title: "Organization",
                             subtitle: "Categorize your fics",
                           ),
-                          child: Padding(
-                            padding: const .symmetric(horizontal: 12),
-                            child: Column(
-                              spacing: 12,
-                              children: [
-                                StreamBuilder<List<Shelf>>(
-                                  stream: shelfService.watchShelves().watch(),
-                                  builder: (context, snapshot) {
-                                    final allShelves = snapshot.data ?? [];
-                                    final selectedShelves = allShelves
-                                        .where((s) => selectedShelfIds.value.contains(s.id))
-                                        .toList();
+                          child: Column(
+                            spacing: 12,
+                            children: [
+                              Column(
+                                children: [
+                                  StreamBuilder<List<Shelf>>(
+                                    stream: shelfService.watchShelves().watch(),
+                                    builder: (context, snapshot) {
+                                      final allShelves = snapshot.data ?? [];
+                                      final selectedShelves = allShelves
+                                          .where((s) => selectedShelfIds.value.contains(s.id))
+                                          .toList();
 
-                                    return CustomInputWrapper(
-                                      child: ListTile(
-                                        onTap: () async {
-                                          final result = await showModalBottomSheet<List<String>>(
-                                            context: context,
-                                            isScrollControlled: true,
-                                            builder: (context) => ShelfSelectionSheet(
-                                              initialSelectedShelfIds: selectedShelfIds.value,
-                                            ),
-                                          );
-                                          if (result != null) {
-                                            selectedShelfIds.value = result;
-                                          }
-                                        },
-                                        shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                                        // tileColor: context.surfaceContainerHighest.withValues(
-                                        //   alpha: 0.3,
-                                        // ),
-                                        contentPadding: const .symmetric(horizontal: 12),
-                                        leading: const Icon(Icons.shelves),
-                                        title: Text(
-                                          'Shelves',
-                                          style: context.bodyLarge?.copyWith(
-                                            color: context.onSurfaceVariant,
+                                      return CustomInputWrapper(
+                                        child: ListTile(
+                                          onTap: () async {
+                                            final result = await showModalBottomSheet<List<String>>(
+                                              context: context,
+                                              isScrollControlled: true,
+                                              builder: (context) => ShelfSelectionSheet(
+                                                initialSelectedShelfIds: selectedShelfIds.value,
+                                              ),
+                                            );
+                                            if (result != null) {
+                                              selectedShelfIds.value = result;
+                                            }
+                                          },
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: .circular(12),
                                           ),
-                                        ),
-                                        subtitle: selectedShelves.isEmpty
-                                            ? null
-                                            : Padding(
-                                                padding: const .only(top: 6),
-                                                child: Wrap(
+                                          // tileColor: context.surfaceContainerHighest.withValues(
+                                          //   alpha: 0.3,
+                                          // ),
+                                          contentPadding: const .symmetric(horizontal: 12),
+                                          leading: const Icon(Icons.shelves),
+                                          title: Text(
+                                            'Shelves',
+                                            style: context.bodyLarge?.copyWith(
+                                              color: context.onSurfaceVariant,
+                                            ),
+                                          ),
+                                          subtitle: selectedShelves.isEmpty
+                                              ? null
+                                              : Wrap(
                                                   spacing: 4,
                                                   runSpacing: 4,
                                                   children: selectedShelves.map((s) {
@@ -446,15 +439,13 @@ class EditScreen extends HookWidget {
                                                       ),
                                                       decoration: BoxDecoration(
                                                         color:
-                                                            color?.withValues(alpha: 0.1) ??
+                                                            color?.alphaPercent(10) ??
                                                             context.surfaceContainerHighest,
                                                         borderRadius: .circular(4),
                                                         border: Border.all(
                                                           color:
-                                                              color?.withValues(alpha: 0.3) ??
-                                                              context.outline.withValues(
-                                                                alpha: 0.3,
-                                                              ),
+                                                              color?.alphaPercent(30) ??
+                                                              context.outline.alphaPercent(30),
                                                         ),
                                                       ),
                                                       child: Row(
@@ -474,135 +465,129 @@ class EditScreen extends HookWidget {
                                                       ),
                                                     );
                                                   }).toList(),
-                                                ),
-                                              ),
-                                        trailing: const Icon(Icons.arrow_drop_down_rounded),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
+                                                ).paddingOnly(top: 6),
+                                          trailing: const Icon(Icons.arrow_drop_down_rounded),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ).paddingSymmetric(horizontal: 12),
                         ).paddingOnly(bottom: 16),
                         AppSection(
                           header: const AppSectionHeader(
                             title: "Review",
                             subtitle: "Your personal thoughts",
                           ),
-                          child: Padding(
-                            padding: const .symmetric(horizontal: 12),
-                            child: Column(
-                              spacing: 12,
-                              children: [
-                                StarRatingFormField(
-                                  value: rating.value,
-                                  onChanged: (v) => rating.value = v,
-                                  size: 40,
-                                ).toCenter(),
-                                ClearableTextFormField(
-                                  controller: reviewController,
-                                  labelText: 'Review',
-                                  helperText: 'Your thoughts on this fic',
-                                  maxLines: 5,
-                                ),
-                              ],
-                            ),
-                          ),
+                          child: Column(
+                            spacing: 12,
+                            children: [
+                              StarRatingFormField(
+                                value: rating.value,
+                                onChanged: (v) => rating.value = v,
+                                size: 40,
+                              ).toCenter(),
+                              ClearableTextFormField(
+                                controller: reviewController,
+                                labelText: 'Review',
+                                helperText: 'Your thoughts on this fic',
+                                maxLines: 5,
+                              ),
+                            ],
+                          ).paddingSymmetric(horizontal: 12),
                         ).paddingOnly(bottom: 16),
                         AppSection(
                           header: const AppSectionHeader(
                             title: "Content & Source",
                             subtitle: "URL, stats, and metadata",
                           ),
-                          child: Padding(
-                            padding: const .symmetric(horizontal: 12),
-                            child: Column(
-                              spacing: 12,
-                              children: [
-                                ClearableTextFormField(
-                                  controller: sourceController,
-                                  labelText: 'Source URL',
-                                  helperText: 'e.g., https://archiveofourown.org/works/...',
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) return null;
-                                    if (!value.startsWith('http://') &&
-                                        !value.startsWith('https://')) {
-                                      return 'URL must start with http:// or https://';
-                                    }
-                                    final uri = Uri.tryParse(value);
-                                    if (uri == null || !uri.hasAbsolutePath) {
-                                      return 'Please enter a valid URL';
-                                    }
-                                    return null;
-                                  },
-                                ),
-                                SingleSelectButton(
-                                  label: 'Fic Status',
-                                  showLabel: false,
-                                  selected: status.value.value,
-                                  options: {
-                                    FicStatus.ongoing.value: FicStatus.ongoing.label,
-                                    FicStatus.complete.value: FicStatus.complete.label,
-                                  },
-                                  onChanged: (value) => status.value = .fromValue(value!),
-                                ).paddingOnly(bottom: 12),
-                                Row(
-                                  spacing: 12,
-                                  children: [
-                                    ClearableTextFormField(
-                                      controller: createdController,
-                                      labelText: 'Created',
-                                      readOnly: true,
-                                      onClear: () => createdDate.value = null,
-                                      onTap: () async {
-                                        DateTime? pickedDate = await showDatePicker(
-                                          context: context,
-                                          initialDate: createdDate.value ?? DateTime.now().toUtc(),
-                                          firstDate: DateTime(1970),
-                                          lastDate: DateTime.now().toUtc(),
-                                        );
-                                        if (pickedDate != null) {
-                                          pickedDate = pickedDate.toUtc();
-                                          createdDate.value = pickedDate;
-                                          createdController.text = pickedDate
-                                              .toIso8601String()
-                                              .substring(0, 10);
-                                        }
-                                      },
-                                    ).expanded(),
-                                    ClearableTextFormField(
-                                      controller: updatedController,
-                                      labelText: 'Updated',
-                                      readOnly: true,
-                                      onClear: () => updatedDate.value = null,
-                                      onTap: () async {
-                                        DateTime? pickedDate = await showDatePicker(
-                                          context: context,
-                                          initialDate: updatedDate.value ?? DateTime.now().toUtc(),
-                                          firstDate: DateTime(1970),
-                                          lastDate: DateTime.now().toUtc(),
-                                        );
-                                        if (pickedDate != null) {
-                                          pickedDate = pickedDate.toUtc();
-                                          updatedDate.value = pickedDate;
-                                          updatedController.text = pickedDate
-                                              .toIso8601String()
-                                              .substring(0, 10);
-                                        }
-                                      },
-                                    ).expanded(),
-                                  ],
-                                ),
-                                TagListFormField(
-                                  initialTags: tags.value,
-                                  onChanged: (value) => tags.value = value,
-                                  helperText: 'e.g., Angst, F/M, Ship, etc.',
-                                  labelText: 'Tags',
-                                ),
-                              ],
-                            ),
-                          ),
+                          child: Column(
+                            spacing: 12,
+                            children: [
+                              ClearableTextFormField(
+                                controller: sourceController,
+                                labelText: 'Source URL',
+                                helperText: 'e.g., https://archiveofourown.org/works/...',
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) return null;
+                                  if (!value.startsWith('http://') &&
+                                      !value.startsWith('https://')) {
+                                    return 'URL must start with http:// or https://';
+                                  }
+                                  final uri = Uri.tryParse(value);
+                                  if (uri == null || !uri.hasAbsolutePath) {
+                                    return 'Please enter a valid URL';
+                                  }
+                                  return null;
+                                },
+                              ),
+                              SingleSelectButton(
+                                label: 'Fic Status',
+                                showLabel: false,
+                                selected: status.value.value,
+                                options: {
+                                  FicStatus.ongoing.value: FicStatus.ongoing.label,
+                                  FicStatus.complete.value: FicStatus.complete.label,
+                                },
+                                onChanged: (value) => status.value = .fromValue(value!),
+                              ).paddingOnly(bottom: 12),
+                              Row(
+                                spacing: 12,
+                                children: [
+                                  ClearableTextFormField(
+                                    controller: createdController,
+                                    labelText: 'Created',
+                                    readOnly: true,
+                                    onClear: () => createdDate.value = null,
+                                    onTap: () async {
+                                      DateTime? pickedDate = await showDatePicker(
+                                        context: context,
+                                        initialDate: createdDate.value ?? DateTime.now().toUtc(),
+                                        firstDate: DateTime(1970),
+                                        lastDate: DateTime.now().toUtc(),
+                                      );
+                                      if (pickedDate != null) {
+                                        pickedDate = pickedDate.toUtc();
+                                        createdDate.value = pickedDate;
+                                        createdController.text = pickedDate
+                                            .toIso8601String()
+                                            .substring(0, 10);
+                                      }
+                                    },
+                                  ).expanded(),
+                                  ClearableTextFormField(
+                                    controller: updatedController,
+                                    labelText: 'Updated',
+                                    readOnly: true,
+                                    onClear: () => updatedDate.value = null,
+                                    onTap: () async {
+                                      DateTime? pickedDate = await showDatePicker(
+                                        context: context,
+                                        initialDate: updatedDate.value ?? DateTime.now().toUtc(),
+                                        firstDate: DateTime(1970),
+                                        lastDate: DateTime.now().toUtc(),
+                                      );
+                                      if (pickedDate != null) {
+                                        pickedDate = pickedDate.toUtc();
+                                        updatedDate.value = pickedDate;
+                                        updatedController.text = pickedDate
+                                            .toIso8601String()
+                                            .substring(0, 10);
+                                      }
+                                    },
+                                  ).expanded(),
+                                ],
+                              ),
+                              TagListFormField(
+                                initialTags: tags.value,
+                                onChanged: (value) => tags.value = value,
+                                helperText: 'e.g., Angst, F/M, Ship, etc.',
+                                labelText: 'Tags',
+                              ),
+                            ],
+                          ).paddingSymmetric(horizontal: 12),
                         ).paddingOnly(bottom: 16),
                         if (ficId != null)
                           AppSection(
@@ -610,80 +595,77 @@ class EditScreen extends HookWidget {
                               title: "Danger Zone",
                               subtitle: "Destructive actions",
                             ),
-                            child: Padding(
-                              padding: const .symmetric(horizontal: 12),
-                              child: Column(
-                                crossAxisAlignment: .stretch,
-                                children: [
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: .circular(12),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: context.error.withValues(alpha: 0.3),
-                                          blurRadius: 12,
-                                          offset: const Offset(0, 4),
-                                        ),
-                                      ],
-                                    ),
-                                    child: FilledButton.icon(
-                                      onPressed: () async {
-                                        final bool confirmDelete =
-                                            await showDialog<bool>(
+                            child: Column(
+                              crossAxisAlignment: .stretch,
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: .circular(12),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: context.error.alphaPercent(30),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: FilledButton.icon(
+                                    onPressed: () async {
+                                      final bool confirmDelete =
+                                          await showDialog<bool>(
+                                            context: context,
+                                            builder: (context) => CustomDialog(
+                                              icon: Icons.delete_outline_rounded,
+                                              title: 'Delete Fic?',
+                                              body:
+                                                  'Are you sure you want to delete "${titleController.text}" by ${authorController.text}?\n\nYou can restore it later from Settings > Deleted Fics.',
+                                              primaryActionLabel: 'Move to Trash',
+                                              primaryActionIcon: Icons.delete_sweep_outlined,
+                                              onPrimaryAction: () => Navigator.pop(context, true),
+                                              onSecondaryAction: () =>
+                                                  Navigator.pop(context, false),
+                                              isDestructive: true,
+                                            ),
+                                          ) ??
+                                          false;
+
+                                      if (confirmDelete) {
+                                        try {
+                                          await db.deleteFic(ficId!);
+                                          if (!context.mounted) return;
+                                          AppNotifications.showSuccess(
+                                            context,
+                                            'Fic deleted successfully!',
+                                          );
+
+                                          context.router.popUntil(
+                                            (route) =>
+                                                route.settings.name != EditRoute.name &&
+                                                route.settings.name != DetailsRoute.name,
+                                          );
+                                        } catch (e, stackTrace) {
+                                          if (context.mounted) {
+                                            errorReporter.handle(
+                                              e,
+                                              stackTrace,
                                               context: context,
-                                              builder: (context) => CustomDialog(
-                                                icon: Icons.delete_outline_rounded,
-                                                title: 'Delete Fic?',
-                                                body:
-                                                    'Are you sure you want to delete "${titleController.text}" by ${authorController.text}?\n\nYou can restore it later from Settings > Deleted Fics.',
-                                                primaryActionLabel: 'Move to Trash',
-                                                primaryActionIcon: Icons.delete_sweep_outlined,
-                                                onPrimaryAction: () => Navigator.pop(context, true),
-                                                onSecondaryAction: () =>
-                                                    Navigator.pop(context, false),
-                                                isDestructive: true,
-                                              ),
-                                            ) ??
-                                            false;
-
-                                        if (confirmDelete) {
-                                          try {
-                                            await db.deleteFic(ficId!);
-                                            if (!context.mounted) return;
-                                            AppNotifications.showSuccess(
-                                              context,
-                                              'Fic deleted successfully!',
+                                              message: "Error deleting fic",
                                             );
-
-                                            context.router.popUntil(
-                                              (route) =>
-                                                  route.settings.name != EditRoute.name &&
-                                                  route.settings.name != DetailsRoute.name,
-                                            );
-                                          } catch (e, stackTrace) {
-                                            if (context.mounted) {
-                                              errorReporter.handle(
-                                                e,
-                                                stackTrace,
-                                                context: context,
-                                                message: "Error deleting fic",
-                                              );
-                                            }
                                           }
                                         }
-                                      },
-                                      icon: const Icon(Icons.delete_outline),
-                                      label: const Text("Delete Fic"),
-                                      style: FilledButton.styleFrom(
-                                        backgroundColor: context.error,
-                                        foregroundColor: context.onError,
-                                        padding: const .all(16),
-                                        shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                                      ),
+                                      }
+                                    },
+                                    icon: const Icon(Icons.delete_outline),
+                                    label: const Text("Delete Fic"),
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: context.error,
+                                      foregroundColor: context.onError,
+                                      padding: const .all(16),
+                                      shape: RoundedRectangleBorder(borderRadius: .circular(12)),
                                     ),
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ).paddingOnly(bottom: 16),
                       ],
@@ -695,25 +677,22 @@ class EditScreen extends HookWidget {
           ),
           Align(
             alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const .all(24.0),
-              child: FloatingDock(
-                children: [
-                  if (sourceController.text.isNotEmpty)
-                    FloatingDockButton(
-                      label: 'Refresh from Source',
-                      icon: Icons.refresh_rounded,
-                      onPressed: () => loadFieldsFromUrl(sourceController.text),
-                      color: context.tertiary,
-                    ),
+            child: FloatingDock(
+              children: [
+                if (sourceController.text.isNotEmpty)
                   FloatingDockButton(
-                    label: 'Save',
-                    icon: Icons.save_rounded,
-                    onPressed: isLoading.value ? null : saveFic,
+                    label: 'Refresh from Source',
+                    icon: Icons.refresh_rounded,
+                    onPressed: () => loadFieldsFromUrl(sourceController.text),
+                    color: context.tertiary,
                   ),
-                ],
-              ),
-            ),
+                FloatingDockButton(
+                  label: 'Save',
+                  icon: Icons.save_rounded,
+                  onPressed: isLoading.value ? null : saveFic,
+                ),
+              ],
+            ).paddingAll(24.0),
           ),
           if (isLoading.value) ...[
             const Opacity(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:system_theme/system_theme.dart';
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 
 class Themes {
   static final _lightTheme = ThemeData(
@@ -30,7 +31,7 @@ class Themes {
       enabledBorder: OutlineInputBorder(
         borderRadius: .circular(12),
         borderSide: BorderSide(
-          color: _lightTheme.colorScheme.onSurfaceVariant.withAlpha(80),
+          color: _lightTheme.colorScheme.onSurfaceVariant.alphaPercent(31),
           width: 1.5,
         ),
       ),
@@ -75,7 +76,7 @@ class Themes {
       enabledBorder: OutlineInputBorder(
         borderRadius: .circular(12),
         borderSide: BorderSide(
-          color: _darkTheme.colorScheme.onSurfaceVariant.withAlpha(80),
+          color: _darkTheme.colorScheme.onSurfaceVariant.alphaPercent(31),
           width: 1.5,
         ),
       ),

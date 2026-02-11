@@ -375,30 +375,26 @@ class SettingsScreen extends HookWidget {
                     ],
                     Row(
                       children: [
-                        Expanded(
-                          child: SettingsTile(
-                            isTop: user?.isOnline == false,
-                            padding: const .only(left: 8, right: 1),
-                            leading: const Icon(Icons.calendar_today),
-                            isRight: false,
-                            title: 'Registered On',
-                            subtitle: user?.createdAt != null
-                                ? DateFormat.yMMMd().format(user!.createdAt.toLocal())
-                                : 'N/A',
-                            isLeft: true,
-                          ),
-                        ),
-                        Expanded(
-                          child: SettingsTile(
-                            padding: const .only(left: 1, right: 8),
-                            isTop: user?.isOnline == false,
-                            isLeft: false,
-                            leading: const Icon(Icons.numbers),
-                            title: 'Total Fics',
-                            subtitle: ficCount.hasData ? ficCount.data.toString() : "...",
-                            isRight: true,
-                          ),
-                        ),
+                        SettingsTile(
+                          isTop: user?.isOnline == false,
+                          padding: const .only(left: 8, right: 1),
+                          leading: const Icon(Icons.calendar_today),
+                          isRight: false,
+                          title: 'Registered On',
+                          subtitle: user?.createdAt != null
+                              ? DateFormat.yMMMd().format(user!.createdAt.toLocal())
+                              : 'N/A',
+                          isLeft: true,
+                        ).expanded(),
+                        SettingsTile(
+                          padding: const .only(left: 1, right: 8),
+                          isTop: user?.isOnline == false,
+                          isLeft: false,
+                          leading: const Icon(Icons.numbers),
+                          title: 'Total Fics',
+                          subtitle: ficCount.hasData ? ficCount.data.toString() : "...",
+                          isRight: true,
+                        ).expanded(),
                       ],
                     ),
                     if (user?.isOnline == true) ...[

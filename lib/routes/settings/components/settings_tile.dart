@@ -40,46 +40,48 @@ class SettingsTile extends StatelessWidget {
       );
     }
 
-    return Padding(
-      padding: padding ?? const .symmetric(horizontal: 8),
-      child: Opacity(
-        opacity: disabled ? 0.5 : 1.0,
-        child: Material(
-          color: context.surfaceContainerLow,
-          borderRadius: getRadius(),
-          clipBehavior: .antiAlias,
-          child: ListTile(
-            dense: true,
-            leading: IconTheme(
-              data: IconThemeData(
-                size: 20,
-                color: disabled
-                    ? context.onSurfaceVariant.withValues(alpha: 0.38)
-                    : context.onSurfaceVariant,
-              ),
-              child: leading,
+    return Opacity(
+      opacity: disabled ? 0.5 : 1.0,
+      child: Material(
+        color: context.surfaceContainerLow,
+        borderRadius: getRadius(),
+        clipBehavior: .antiAlias,
+        child: ListTile(
+          dense: true,
+          leading: IconTheme(
+            data: IconThemeData(
+              size: 20,
+              color: disabled
+                  ? context.onSurfaceVariant.alphaPercent(38)
+                  : context.onSurfaceVariant,
             ),
-            title: Text(
-              title,
-              style: context.bodyLarge?.copyWith(
-                color: disabled ? context.onSurface.withValues(alpha: 0.38) : context.onSurface,
-              ),
-            ),
-            subtitle: subtitle != null
-                ? Text(
-                    subtitle!,
-                    style: context.bodyMedium?.copyWith(
-                      color: disabled
-                          ? context.onSurfaceVariant.withValues(alpha: 0.38)
-                          : context.onSurfaceVariant,
-                    ),
-                  )
-                : null,
-            trailing: trailing,
-            onTap: disabled ? null : onTap,
+            child: leading,
           ),
+          title: Text(
+            title,
+            style: context.bodyLarge?.copyWith(
+              color: disabled ? context.onSurface.alphaPercent(38) : context.onSurface,
+            ),
+          ),
+          subtitle: subtitle != null
+              ? Text(
+                  subtitle!,
+                  style: context.bodyMedium?.copyWith(
+                    color: disabled
+                        ? context.onSurfaceVariant.alphaPercent(38)
+                        : context.onSurfaceVariant,
+                  ),
+                )
+              : null,
+          trailing: trailing,
+          onTap: disabled ? null : onTap,
         ),
       ),
+    ).paddingOnly(
+      left: padding?.left ?? 8.0,
+      right: padding?.right ?? 8.0,
+      top: padding?.top ?? 0.0,
+      bottom: padding?.bottom ?? 0.0,
     );
   }
 }

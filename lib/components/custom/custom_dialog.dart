@@ -40,8 +40,8 @@ class CustomDialog extends StatelessWidget {
     final effectiveIconContainerColor =
         iconContainerColor ??
         (isDestructive
-            ? context.errorContainer.withValues(alpha: 0.5)
-            : context.primaryContainer.withValues(alpha: 0.5));
+            ? context.errorContainer.alphaPercent(50)
+            : context.primaryContainer.alphaPercent(50));
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -51,26 +51,22 @@ class CustomDialog extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.surface,
           borderRadius: .circular(28),
-          border: Border.all(
-            color: effectiveIconColor.withValues(alpha: isDestructive ? 0.2 : 0.1),
-          ),
+          border: Border.all(color: effectiveIconColor.alphaPercent(isDestructive ? 20 : 10)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDestructive ? 0.2 : 0.15),
+              color: Colors.black.alphaPercent(isDestructive ? 20 : 15),
               blurRadius: 20,
               offset: const Offset(0, 10),
             ),
           ],
         ),
-        padding: const .all(24),
         child: Column(
           mainAxisSize: .min,
           children: [
             Container(
-              padding: const .all(16),
               decoration: BoxDecoration(color: effectiveIconContainerColor, shape: .circle),
               child: Icon(icon, size: 32, color: effectiveIconColor),
-            ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack).fadeIn(),
+            ).paddingAll(16).animate().scale(duration: 400.ms, curve: Curves.easeOutBack).fadeIn(),
             const SizedBox(height: 24),
             Text(
               title,
@@ -93,7 +89,7 @@ class CustomDialog extends StatelessWidget {
                 borderRadius: .circular(12),
                 boxShadow: [
                   BoxShadow(
-                    color: (isDestructive ? context.error : context.primary).withValues(alpha: 0.3),
+                    color: (isDestructive ? context.error : context.primary).alphaPercent(30),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -139,7 +135,7 @@ class CustomDialog extends StatelessWidget {
             ),
           ],
         ),
-      ),
+      ).paddingAll(24),
     );
   }
 }

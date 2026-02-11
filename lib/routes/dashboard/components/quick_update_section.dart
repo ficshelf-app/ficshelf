@@ -38,27 +38,25 @@ class QuickUpdateSection extends StatelessWidget {
               authorFontSize: 8,
             ),
             const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: .start,
-                children: [
-                  Column(
-                    crossAxisAlignment: .start,
-                    children: [
-                      Text(
-                        fic.title,
-                        style: context.titleSmall?.copyWith(fontWeight: .bold),
-                        maxLines: 1,
-                        overflow: .ellipsis,
-                      ),
-                      Text(fic.author, style: context.bodySmall, maxLines: 1, overflow: .ellipsis),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  ReadProgressControl(fic: fic, compact: true),
-                ],
-              ),
-            ),
+            Column(
+              crossAxisAlignment: .start,
+              children: [
+                Column(
+                  crossAxisAlignment: .start,
+                  children: [
+                    Text(
+                      fic.title,
+                      style: context.titleSmall?.copyWith(fontWeight: .bold),
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                    ),
+                    Text(fic.author, style: context.bodySmall, maxLines: 1, overflow: .ellipsis),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                ReadProgressControl(fic: fic, compact: true),
+              ],
+            ).expanded(),
           ],
         ).paddingAll(12),
       ),

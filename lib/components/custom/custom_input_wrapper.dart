@@ -59,7 +59,7 @@ class _CustomInputWrapperState extends State<CustomInputWrapper> {
         boxShadow: _hasFocus
             ? [
                 BoxShadow(
-                  color: context.primary.withValues(alpha: 0.15),
+                  color: context.primary.alphaPercent(15),
                   blurRadius: 12,
                   spreadRadius: 2,
                   offset: const Offset(0, 4),

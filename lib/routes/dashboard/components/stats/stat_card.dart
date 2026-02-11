@@ -53,14 +53,12 @@ class StatCard extends StatelessWidget {
                 color: difference > 0 ? Colors.green : Colors.red,
               ),
               const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  difference > 0
-                      ? 'Up $formattedDifference from $periodDescription'
-                      : 'Down $formattedDifference from $periodDescription',
-                  style: context.bodySmall,
-                ),
-              ),
+              Text(
+                difference > 0
+                    ? 'Up $formattedDifference from $periodDescription'
+                    : 'Down $formattedDifference from $periodDescription',
+                style: context.bodySmall,
+              ).expanded(),
             ],
           );
         } else {
@@ -84,7 +82,7 @@ class StatCard extends StatelessWidget {
             mainAxisAlignment: .spaceBetween,
             children: [
               Text(title, style: context.titleSmall?.copyWith(color: context.onSurfaceVariant)),
-              Icon(icon, size: 16, color: context.onSurfaceVariant.withAlpha(150)),
+              Icon(icon, size: 16, color: context.onSurfaceVariant.alphaPercent(59)),
             ],
           ),
           const SizedBox(height: 4),

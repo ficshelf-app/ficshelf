@@ -90,21 +90,18 @@ class ShelfSelectionSheet extends HookWidget {
         mainAxisSize: .min,
         crossAxisAlignment: .stretch,
         children: [
-          Padding(
-            padding: const .symmetric(horizontal: 4),
-            child: ClearableTextFormField(
-              controller: searchController,
-              labelText: 'Search Shelves',
-              prefixIcon: const Icon(Icons.search_rounded),
-              onChanged: (value) {
-                debouncer.debounce(
-                  duration: const Duration(milliseconds: 300),
-                  onDebounce: () => searchQuery.value = value,
-                );
-              },
-              onClear: () => searchQuery.value = '',
-            ),
-          ),
+          ClearableTextFormField(
+            controller: searchController,
+            labelText: 'Search Shelves',
+            prefixIcon: const Icon(Icons.search_rounded),
+            onChanged: (value) {
+              debouncer.debounce(
+                duration: const Duration(milliseconds: 300),
+                onDebounce: () => searchQuery.value = value,
+              );
+            },
+            onClear: () => searchQuery.value = '',
+          ).paddingSymmetric(horizontal: 4),
           const SizedBox(height: 16),
           Flexible(
             child: SingleChildScrollView(
@@ -146,7 +143,7 @@ class ShelfSelectionSheet extends HookWidget {
               borderRadius: .circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: context.primary.withValues(alpha: 0.3),
+                  color: context.primary.alphaPercent(30),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -184,55 +181,52 @@ class _ShelfSelectionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final shelfColor = ShelfColors.parseColor(shelf.color) ?? context.primary;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: 200.ms,
-        padding: const .symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? shelfColor : context.surfaceContainerLow,
-          borderRadius: .circular(16),
-          border: Border.all(
-            color: isSelected ? shelfColor : context.outlineVariant.withValues(alpha: 0.3),
-            width: 1.5,
-          ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: shelfColor.withValues(alpha: 0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : [],
+    return AnimatedContainer(
+      duration: 200.ms,
+      padding: const .symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: isSelected ? shelfColor : context.surfaceContainerLow,
+        borderRadius: .circular(16),
+        border: Border.all(
+          color: isSelected ? shelfColor : context.outlineVariant.alphaPercent(30),
+          width: 1.5,
         ),
-        child: Row(
-          mainAxisSize: .min,
-          children: [
-            Icon(
-              ShelfIcons.getIcon(shelf.icon),
-              size: 18,
-              color: isSelected ? Colors.white : shelfColor,
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                shelf.name,
-                style: context.labelLarge?.copyWith(
-                  color: isSelected ? Colors.white : context.onSurface,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+        boxShadow: isSelected
+            ? [
+                BoxShadow(
+                  color: shelfColor.alphaPercent(30),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
                 ),
-                maxLines: 1,
-                overflow: .ellipsis,
-              ),
-            ),
-            if (isSelected) ...[
-              const SizedBox(width: 6),
-              const Icon(Icons.check_circle_rounded, size: 14, color: Colors.white),
-            ],
-          ],
-        ),
+              ]
+            : [],
       ),
-    );
+      child: Row(
+        mainAxisSize: .min,
+        children: [
+          Icon(
+            ShelfIcons.getIcon(shelf.icon),
+            size: 18,
+            color: isSelected ? Colors.white : shelfColor,
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              shelf.name,
+              style: context.labelLarge?.copyWith(
+                color: isSelected ? Colors.white : context.onSurface,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+              ),
+              maxLines: 1,
+              overflow: .ellipsis,
+            ),
+          ),
+          if (isSelected) ...[
+            const SizedBox(width: 6),
+            const Icon(Icons.check_circle_rounded, size: 14, color: Colors.white),
+          ],
+        ],
+      ),
+    ).onTap(onTap);
   }
 }

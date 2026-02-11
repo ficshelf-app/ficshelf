@@ -21,10 +21,10 @@ class FloatingDock extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.surface,
         borderRadius: .circular(24),
-        border: Border.all(color: context.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(color: context.outlineVariant.alphaPercent(50)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: Colors.black.alphaPercent(10),
             blurRadius: 24,
             offset: const Offset(0, 12),
           ),
@@ -54,7 +54,7 @@ class FloatingDockButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveColor = color ?? context.primary;
-    final effectiveGlowColor = glowColor ?? effectiveColor.withValues(alpha: 0.4);
+    final effectiveGlowColor = glowColor ?? effectiveColor.alphaPercent(40);
 
     return Container(
       decoration: BoxDecoration(
@@ -68,8 +68,8 @@ class FloatingDockButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: effectiveColor,
           foregroundColor: effectiveColor == context.primary ? context.onPrimary : context.onError,
-          disabledBackgroundColor: context.onSurface.withValues(alpha: 0.12),
-          disabledForegroundColor: context.onSurface.withValues(alpha: 0.38),
+          disabledBackgroundColor: context.onSurface.alphaPercent(12),
+          disabledForegroundColor: context.onSurface.alphaPercent(38),
           padding: const .symmetric(horizontal: 16, vertical: 12),
           shape: RoundedRectangleBorder(borderRadius: .circular(12)),
         ),

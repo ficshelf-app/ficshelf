@@ -9,7 +9,7 @@ class AppNotifications {
       message: message,
       icon: Icons.check_circle_outline,
       color: context.primary,
-      backgroundColor: context.primaryContainer.withValues(alpha: 0.9),
+      backgroundColor: context.primaryContainer.alphaPercent(90),
       action: action,
     );
   }
@@ -20,7 +20,7 @@ class AppNotifications {
       message: message,
       icon: Icons.error_outline,
       color: context.error,
-      backgroundColor: context.errorContainer.withValues(alpha: 0.9),
+      backgroundColor: context.errorContainer.alphaPercent(90),
       action: action,
     );
   }
@@ -31,7 +31,7 @@ class AppNotifications {
       message: message,
       icon: Icons.info_outline,
       color: context.secondary,
-      backgroundColor: context.secondaryContainer.withValues(alpha: 0.9),
+      backgroundColor: context.secondaryContainer.alphaPercent(90),
       action: action,
     );
   }
@@ -56,15 +56,10 @@ class AppNotifications {
               size: 24,
             ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack).fadeIn(),
             const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                message,
-                style: context.bodyMedium?.copyWith(
-                  color: color.withValues(alpha: 0.9),
-                  fontWeight: .w500,
-                ),
-              ),
-            ),
+            Text(
+              message,
+              style: context.bodyMedium?.copyWith(color: color.alphaPercent(90), fontWeight: .w500),
+            ).expanded(),
           ],
         ),
         backgroundColor: backgroundColor,
@@ -72,7 +67,7 @@ class AppNotifications {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: .circular(16),
-          side: BorderSide(color: color.withValues(alpha: 0.2)),
+          side: BorderSide(color: color.alphaPercent(20)),
         ),
         margin: const .fromLTRB(16, 0, 16, 12),
         duration: const Duration(seconds: 4),

@@ -38,27 +38,19 @@ class CustomFilterSheet extends StatelessWidget {
               margin: const .symmetric(vertical: 12),
               decoration: BoxDecoration(
                 borderRadius: .circular(2),
-                color: context.colorScheme.outline.withValues(alpha: 0.1),
+                color: context.colorScheme.outline.alphaPercent(10),
               ),
             ).toCenter(),
 
-          Padding(
-            padding: .fromLTRB(horizontalPadding, 8, horizontalPadding, 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: context.headlineSmall?.copyWith(
-                      fontWeight: .bold,
-                      color: context.onSurface,
-                    ),
-                  ),
-                ),
-                if (actions != null) ...actions!,
-              ],
-            ),
-          ),
+          Row(
+            children: [
+              Text(
+                title,
+                style: context.headlineSmall?.copyWith(fontWeight: .bold, color: context.onSurface),
+              ).expanded(),
+              if (actions != null) ...actions!,
+            ],
+          ).paddingLTRB(horizontalPadding, 8, horizontalPadding, 16),
 
           Flexible(child: child.paddingLTRB(horizontalPadding, 0, horizontalPadding, 24)),
         ],

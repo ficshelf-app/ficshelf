@@ -46,7 +46,7 @@ class SingleSelectButton extends HookWidget {
           decoration: BoxDecoration(
             color: context.surfaceContainerHigh,
             borderRadius: .circular(12),
-            border: .all(color: context.onSurfaceVariant.withAlpha(80), width: 1.5),
+            border: .all(color: context.onSurfaceVariant.alphaPercent(31), width: 1.5),
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -90,7 +90,7 @@ class SingleSelectButton extends HookWidget {
                           borderRadius: .circular(8),
                           boxShadow: [
                             BoxShadow(
-                              color: context.primary.withValues(alpha: 0.25),
+                              color: context.primary.alphaPercent(25),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -101,37 +101,31 @@ class SingleSelectButton extends HookWidget {
                   Row(
                     children: [
                       for (var i = 0; i < entries.length; i++)
-                        Expanded(
-                          child: InkWell(
-                            onTap: () => onChanged(entries[i].key),
-                            borderRadius: .circular(8),
-                            child: Center(
-                              child: Row(
-                                mainAxisSize: .min,
-                                children: [
-                                  if (effectiveSelected == entries[i].key && showSelectedIcon) ...[
-                                    Icon(
-                                      Icons.check,
-                                      size: 18,
-                                      color: context.colorScheme.onPrimary,
-                                    ),
-                                    const SizedBox(width: 8),
-                                  ],
-                                  Text(
-                                    entries[i].value,
-                                    style: (compact ? context.labelMedium : context.labelLarge)
-                                        ?.copyWith(
-                                          color: effectiveSelected == entries[i].key
-                                              ? context.colorScheme.onPrimary
-                                              : context.colorScheme.onSurface,
-                                        ),
-                                    overflow: .ellipsis,
-                                  ),
+                        InkWell(
+                          onTap: () => onChanged(entries[i].key),
+                          borderRadius: .circular(8),
+                          child: Center(
+                            child: Row(
+                              mainAxisSize: .min,
+                              children: [
+                                if (effectiveSelected == entries[i].key && showSelectedIcon) ...[
+                                  Icon(Icons.check, size: 18, color: context.colorScheme.onPrimary),
+                                  const SizedBox(width: 8),
                                 ],
-                              ),
+                                Text(
+                                  entries[i].value,
+                                  style: (compact ? context.labelMedium : context.labelLarge)
+                                      ?.copyWith(
+                                        color: effectiveSelected == entries[i].key
+                                            ? context.colorScheme.onPrimary
+                                            : context.colorScheme.onSurface,
+                                      ),
+                                  overflow: .ellipsis,
+                                ),
+                              ],
                             ),
                           ),
-                        ),
+                        ).expanded(),
                       if (showOverflow)
                         SizedBox(
                           width: overflowWidth,

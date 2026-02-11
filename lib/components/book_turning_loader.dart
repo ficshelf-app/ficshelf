@@ -45,8 +45,8 @@ class _BookTurningLoaderState extends State<BookTurningLoader> with SingleTicker
     // Use surface container or surface for better contrast depending on theme
     final defaultPageColor = context.primaryContainer;
     // Increased opacity to 0.6
-    final defaultShadowColor = theme.shadowColor.withValues(alpha: 0.08);
-    final lineColor = theme.colorScheme.onSurface.withValues(alpha: 0.2);
+    final defaultShadowColor = theme.shadowColor.alphaPercent(8);
+    final lineColor = theme.colorScheme.onSurface.alphaPercent(20);
 
     // Turning page color: slightly lighter than the base color
     final baseColor = widget.color ?? defaultPageColor;

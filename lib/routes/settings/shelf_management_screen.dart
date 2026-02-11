@@ -112,111 +112,96 @@ class ShelfManagementScreen extends HookWidget {
                                 ).paddingOnly(top: 20, bottom: 20)
                               else
                                 ...shelvesSnapshot.data!.map((shelf) {
-                                  return Padding(
-                                    padding: const .only(bottom: 8),
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: context.surfaceContainerLow,
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      color: context.surfaceContainerLow,
+                                      borderRadius: .circular(12),
+                                      border: Border.all(color: context.outline.alphaPercent(10)),
+                                    ),
+                                    child: Material(
+                                      color: Colors.transparent,
+                                      borderRadius: .circular(12),
+                                      child: InkWell(
                                         borderRadius: .circular(12),
-                                        border: Border.all(
-                                          color: context.outline.withValues(alpha: 0.1),
-                                        ),
-                                      ),
-                                      child: Material(
-                                        color: Colors.transparent,
-                                        borderRadius: .circular(12),
-                                        child: InkWell(
-                                          borderRadius: .circular(12),
-                                          onTap: () => showAddEditDialog(shelf),
-                                          child: Padding(
-                                            padding: const .all(12),
-                                            child: Row(
+                                        onTap: () => showAddEditDialog(shelf),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              padding: const .all(10),
+                                              decoration: BoxDecoration(
+                                                color: ShelfColors.parseColor(
+                                                  shelf.color,
+                                                )?.alphaPercent(10),
+                                                shape: .circle,
+                                              ),
+                                              child: Icon(
+                                                ShelfIcons.getIcon(shelf.icon),
+                                                color: ShelfColors.parseColor(shelf.color),
+                                                size: 20,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 16),
+                                            Column(
+                                              crossAxisAlignment: .start,
                                               children: [
-                                                Container(
-                                                  padding: const .all(10),
-                                                  decoration: BoxDecoration(
-                                                    color: ShelfColors.parseColor(
-                                                      shelf.color,
-                                                    )?.withValues(alpha: 0.1),
-                                                    shape: .circle,
+                                                Text(
+                                                  shelf.name,
+                                                  style: context.titleMedium?.copyWith(
+                                                    fontWeight: .w600,
                                                   ),
-                                                  child: Icon(
-                                                    ShelfIcons.getIcon(shelf.icon),
-                                                    color: ShelfColors.parseColor(shelf.color),
+                                                ),
+                                                if (shelf.description != null &&
+                                                    shelf.description!.isNotEmpty) ...[
+                                                  const SizedBox(height: 2),
+                                                  Text(
+                                                    shelf.description!,
+                                                    style: context.bodySmall?.copyWith(
+                                                      color: context.onSurfaceVariant,
+                                                    ),
+                                                    maxLines: 1,
+                                                    overflow: .ellipsis,
+                                                  ),
+                                                ],
+                                              ],
+                                            ).expanded(),
+                                            Row(
+                                              mainAxisSize: .min,
+                                              children: [
+                                                IconButton(
+                                                  icon: const Icon(Icons.edit_rounded, size: 20),
+                                                  onPressed: () => showAddEditDialog(shelf),
+                                                  style: IconButton.styleFrom(
+                                                    foregroundColor: context.onSurfaceVariant,
+                                                    padding: const .all(8),
+                                                    minimumSize: const Size(32, 32),
+                                                    visualDensity: .compact,
+                                                  ),
+                                                  tooltip: 'Edit',
+                                                ),
+                                                const SizedBox(width: 4),
+                                                IconButton(
+                                                  icon: Icon(
+                                                    Icons.delete_rounded,
                                                     size: 20,
+                                                    color: context.error,
                                                   ),
-                                                ),
-                                                const SizedBox(width: 16),
-                                                Expanded(
-                                                  child: Column(
-                                                    crossAxisAlignment: .start,
-                                                    children: [
-                                                      Text(
-                                                        shelf.name,
-                                                        style: context.titleMedium?.copyWith(
-                                                          fontWeight: .w600,
-                                                        ),
-                                                      ),
-                                                      if (shelf.description != null &&
-                                                          shelf.description!.isNotEmpty) ...[
-                                                        const SizedBox(height: 2),
-                                                        Text(
-                                                          shelf.description!,
-                                                          style: context.bodySmall?.copyWith(
-                                                            color: context.onSurfaceVariant,
-                                                          ),
-                                                          maxLines: 1,
-                                                          overflow: .ellipsis,
-                                                        ),
-                                                      ],
-                                                    ],
+                                                  onPressed: () => deleteShelf(shelf),
+                                                  style: IconButton.styleFrom(
+                                                    foregroundColor: context.error,
+                                                    padding: const .all(8),
+                                                    minimumSize: const Size(32, 32),
+                                                    visualDensity: .compact,
+                                                    backgroundColor: context.error.alphaPercent(10),
                                                   ),
-                                                ),
-                                                Row(
-                                                  mainAxisSize: .min,
-                                                  children: [
-                                                    IconButton(
-                                                      icon: const Icon(
-                                                        Icons.edit_rounded,
-                                                        size: 20,
-                                                      ),
-                                                      onPressed: () => showAddEditDialog(shelf),
-                                                      style: IconButton.styleFrom(
-                                                        foregroundColor: context.onSurfaceVariant,
-                                                        padding: const .all(8),
-                                                        minimumSize: const Size(32, 32),
-                                                        visualDensity: .compact,
-                                                      ),
-                                                      tooltip: 'Edit',
-                                                    ),
-                                                    const SizedBox(width: 4),
-                                                    IconButton(
-                                                      icon: Icon(
-                                                        Icons.delete_rounded,
-                                                        size: 20,
-                                                        color: context.error,
-                                                      ),
-                                                      onPressed: () => deleteShelf(shelf),
-                                                      style: IconButton.styleFrom(
-                                                        foregroundColor: context.error,
-                                                        padding: const .all(8),
-                                                        minimumSize: const Size(32, 32),
-                                                        visualDensity: .compact,
-                                                        backgroundColor: context.error.withValues(
-                                                          alpha: 0.1,
-                                                        ),
-                                                      ),
-                                                      tooltip: 'Delete',
-                                                    ),
-                                                  ],
+                                                  tooltip: 'Delete',
                                                 ),
                                               ],
                                             ),
-                                          ),
-                                        ),
+                                          ],
+                                        ).paddingAll(12),
                                       ),
-                                    ).paddingHorizontal(12),
-                                  );
+                                    ),
+                                  ).paddingOnly(bottom: 8).paddingHorizontal(12);
                                 }),
                             ],
                           )
@@ -230,19 +215,16 @@ class ShelfManagementScreen extends HookWidget {
           ),
           Align(
             alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const .all(24.0),
-              child: FloatingDock(
-                children: [
-                  FloatingDockButton(
-                    label: 'Add New Shelf',
-                    icon: Icons.add_rounded,
-                    onPressed: () => showAddEditDialog(),
-                    color: context.primary,
-                  ),
-                ],
-              ),
-            ),
+            child: FloatingDock(
+              children: [
+                FloatingDockButton(
+                  label: 'Add New Shelf',
+                  icon: Icons.add_rounded,
+                  onPressed: () => showAddEditDialog(),
+                  color: context.primary,
+                ),
+              ],
+            ).paddingAll(24.0),
           ),
         ],
       ),

@@ -98,7 +98,7 @@ class DetailsScreen extends HookWidget {
                                 .shimmer(
                                   delay: 3.seconds,
                                   duration: 2.seconds,
-                                  color: context.primary.withAlpha(20),
+                                  color: context.primary.alphaPercent(8),
                                   angle: 45,
                                 ),
                       const SizedBox(height: 16),
@@ -144,8 +144,7 @@ class DetailsScreen extends HookWidget {
                                 backgroundColor: context.surface,
                                 side: BorderSide(
                                   color:
-                                      color?.withValues(alpha: 0.3) ??
-                                      context.outline.withValues(alpha: 0.3),
+                                      color?.alphaPercent(30) ?? context.outline.alphaPercent(30),
                                 ),
                                 shape: RoundedRectangleBorder(borderRadius: .circular(12)),
                               );
@@ -163,7 +162,7 @@ class DetailsScreen extends HookWidget {
                             ),
                             onPressed: manageShelves,
                             backgroundColor: context.surfaceContainerLow,
-                            side: BorderSide(color: context.primary.withValues(alpha: 0.2)),
+                            side: BorderSide(color: context.primary.alphaPercent(20)),
                             shape: RoundedRectangleBorder(borderRadius: .circular(12)),
                           ).paddingOnly(top: 12),
                     ],
@@ -178,12 +177,9 @@ class DetailsScreen extends HookWidget {
                       margin: const .symmetric(horizontal: 8),
                       elevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                      child: Padding(
-                        padding: const .all(12),
-                        child: isLoading
-                            ? const CustomShimmer(height: 100, width: .infinity)
-                            : ReadProgressControl(fic: ficSnapshot.data!),
-                      ),
+                      child: isLoading
+                          ? const CustomShimmer(height: 100, width: .infinity).paddingAll(12)
+                          : ReadProgressControl(fic: ficSnapshot.data!).paddingAll(12),
                     ),
                   ),
 
@@ -219,34 +215,33 @@ class DetailsScreen extends HookWidget {
                                 },
                                 visualDensity: .compact,
                                 side: .none,
-                                backgroundColor: context.surface.withAlpha(150),
+                                backgroundColor: context.surface.alphaPercent(59),
                               ),
                       ),
                       child: Card(
                         margin: const .symmetric(horizontal: 8),
                         elevation: 0,
                         shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                        child: Padding(
-                          padding: const .all(12),
-                          child: isLoading
-                              ? const Column(
-                                  crossAxisAlignment: .stretch,
-                                  spacing: 8,
-                                  children: [
-                                    CustomShimmer(height: 14, width: .infinity),
-                                    CustomShimmer(height: 14, width: .infinity),
-                                    CustomShimmer(height: 14, width: 200),
-                                  ],
-                                )
-                              : Text(
-                                  ficSnapshot.data!.description!,
-                                  maxLines: 5,
-                                  overflow: .ellipsis,
-                                  style: context.bodyMedium?.copyWith(
-                                    color: context.onSurfaceVariant,
-                                  ),
-                                ),
-                        ),
+                        child:
+                            (isLoading
+                                    ? const Column(
+                                        crossAxisAlignment: .stretch,
+                                        spacing: 8,
+                                        children: [
+                                          CustomShimmer(height: 14, width: .infinity),
+                                          CustomShimmer(height: 14, width: .infinity),
+                                          CustomShimmer(height: 14, width: 200),
+                                        ],
+                                      )
+                                    : Text(
+                                        ficSnapshot.data!.description!,
+                                        maxLines: 5,
+                                        overflow: .ellipsis,
+                                        style: context.bodyMedium?.copyWith(
+                                          color: context.onSurfaceVariant,
+                                        ),
+                                      ))
+                                .paddingAll(12),
                       ),
                     ),
 
@@ -258,50 +253,47 @@ class DetailsScreen extends HookWidget {
                       margin: const .symmetric(horizontal: 8),
                       elevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                      child: Padding(
-                        padding: const .all(12),
-                        child: Column(
-                          crossAxisAlignment: .stretch,
-                          children: [
-                            if (isLoading)
-                              const CustomShimmer(height: 40, width: .infinity)
-                            else
-                              StarRatingFormField(
-                                value: ficSnapshot.data?.rating ?? 0,
-                                onChanged: (v) async {
-                                  try {
-                                    await db.updateRating(ficId, v == 0 ? null : v);
-                                  } catch (e, stackTrace) {
-                                    if (context.mounted) {
-                                      errorReporter.handle(
-                                        e,
-                                        stackTrace,
-                                        context: context,
-                                        message: "Error updating rating",
-                                      );
-                                    }
+                      child: Column(
+                        crossAxisAlignment: .stretch,
+                        children: [
+                          if (isLoading)
+                            const CustomShimmer(height: 40, width: .infinity)
+                          else
+                            StarRatingFormField(
+                              value: ficSnapshot.data?.rating ?? 0,
+                              onChanged: (v) async {
+                                try {
+                                  await db.updateRating(ficId, v == 0 ? null : v);
+                                } catch (e, stackTrace) {
+                                  if (context.mounted) {
+                                    errorReporter.handle(
+                                      e,
+                                      stackTrace,
+                                      context: context,
+                                      message: "Error updating rating",
+                                    );
                                   }
-                                },
-                              ).toCenter(),
-                            const SizedBox(height: 12),
-                            if (isLoading)
-                              const CustomShimmer(height: 14, width: 100).toCenter()
-                            else
-                              Text(
-                                ficSnapshot.data?.review?.isNotEmpty == true
-                                    ? ficSnapshot.data!.review!
-                                    : "No review yet.",
-                                textAlign: .center,
-                                style: context.bodyMedium?.copyWith(
-                                  fontStyle: ficSnapshot.data?.review?.isNotEmpty == true
-                                      ? null
-                                      : .italic,
-                                  color: context.onSurfaceVariant,
-                                ),
+                                }
+                              },
+                            ).toCenter(),
+                          const SizedBox(height: 12),
+                          if (isLoading)
+                            const CustomShimmer(height: 14, width: 100).toCenter()
+                          else
+                            Text(
+                              ficSnapshot.data?.review?.isNotEmpty == true
+                                  ? ficSnapshot.data!.review!
+                                  : "No review yet.",
+                              textAlign: .center,
+                              style: context.bodyMedium?.copyWith(
+                                fontStyle: ficSnapshot.data?.review?.isNotEmpty == true
+                                    ? null
+                                    : .italic,
+                                color: context.onSurfaceVariant,
                               ),
-                          ],
-                        ),
-                      ),
+                            ),
+                        ],
+                      ).paddingAll(12),
                     ),
                   ),
 
@@ -315,43 +307,40 @@ class DetailsScreen extends HookWidget {
                         margin: const .symmetric(horizontal: 8),
                         elevation: 0,
                         shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                        child: Padding(
-                          padding: const .all(12),
-                          child: Column(
-                            crossAxisAlignment: .stretch,
-                            children: [
-                              isLoading
-                                  ? const Wrap(
-                                      spacing: 4,
-                                      children: [
-                                        CustomShimmer(height: 24, width: 80, radius: 16),
-                                        CustomShimmer(height: 24, width: 60, radius: 16),
-                                        CustomShimmer(height: 24, width: 100, radius: 16),
-                                      ],
-                                    )
-                                  : Wrap(
-                                      spacing: 4.0,
-                                      runSpacing: 4.0,
-                                      children: [
-                                        for (final tag in jsonDecode(ficSnapshot.data!.tags))
-                                          ActionChip(
-                                            label: Text(tag, style: const TextStyle(fontSize: 11)),
-                                            labelStyle: context.bodySmall?.copyWith(
-                                              color: context.primary,
-                                            ),
-                                            onPressed: () =>
-                                                context.router.navigate(LibraryRoute(q: tag)),
-                                            visualDensity: .compact,
-                                            materialTapTargetSize: .shrinkWrap,
-                                            side: .none,
-                                            padding: const .symmetric(horizontal: 4, vertical: 0),
-                                            backgroundColor: context.surface.withAlpha(150),
+                        child: Column(
+                          crossAxisAlignment: .stretch,
+                          children: [
+                            isLoading
+                                ? const Wrap(
+                                    spacing: 4,
+                                    children: [
+                                      CustomShimmer(height: 24, width: 80, radius: 16),
+                                      CustomShimmer(height: 24, width: 60, radius: 16),
+                                      CustomShimmer(height: 24, width: 100, radius: 16),
+                                    ],
+                                  )
+                                : Wrap(
+                                    spacing: 4.0,
+                                    runSpacing: 4.0,
+                                    children: [
+                                      for (final tag in jsonDecode(ficSnapshot.data!.tags))
+                                        ActionChip(
+                                          label: Text(tag, style: const TextStyle(fontSize: 11)),
+                                          labelStyle: context.bodySmall?.copyWith(
+                                            color: context.primary,
                                           ),
-                                      ],
-                                    ),
-                            ],
-                          ),
-                        ),
+                                          onPressed: () =>
+                                              context.router.navigate(LibraryRoute(q: tag)),
+                                          visualDensity: .compact,
+                                          materialTapTargetSize: .shrinkWrap,
+                                          side: .none,
+                                          padding: const .symmetric(horizontal: 4, vertical: 0),
+                                          backgroundColor: context.surface.alphaPercent(59),
+                                        ),
+                                    ],
+                                  ),
+                          ],
+                        ).paddingAll(12),
                       ),
                     ),
 
@@ -364,111 +353,102 @@ class DetailsScreen extends HookWidget {
                       margin: const .symmetric(horizontal: 8),
                       elevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                      child: Padding(
-                        padding: const .all(12),
-                        child: Column(
-                          crossAxisAlignment: .stretch,
-                          children: [
-                            if (isLoading)
-                              const Column(
-                                crossAxisAlignment: .stretch,
-                                spacing: 8,
-                                children: [
-                                  CustomShimmer(height: 14, width: 150),
-                                  CustomShimmer(height: 14, width: 120),
-                                  CustomShimmer(height: 14, width: 180),
-                                ],
-                              )
-                            else
-                              Column(
-                                crossAxisAlignment: .stretch,
-                                children: [
-                                  _MetadataRow(
-                                    label: "Words",
-                                    value: NumberFormat.decimalPattern().format(
-                                      ficSnapshot.data!.words,
-                                    ),
+                      child: Column(
+                        crossAxisAlignment: .stretch,
+                        children: [
+                          if (isLoading)
+                            const Column(
+                              crossAxisAlignment: .stretch,
+                              spacing: 8,
+                              children: [
+                                CustomShimmer(height: 14, width: 150),
+                                CustomShimmer(height: 14, width: 120),
+                                CustomShimmer(height: 14, width: 180),
+                              ],
+                            )
+                          else
+                            Column(
+                              crossAxisAlignment: .stretch,
+                              children: [
+                                _MetadataRow(
+                                  label: "Words",
+                                  value: NumberFormat.decimalPattern().format(
+                                    ficSnapshot.data!.words,
                                   ),
-                                  if (ficSnapshot.data!.chapters != null)
-                                    _MetadataRow(
-                                      label: "Chapters",
-                                      value: ficSnapshot.data!.chapters.toString(),
-                                    ),
+                                ),
+                                if (ficSnapshot.data!.chapters != null)
                                   _MetadataRow(
-                                    label: "Status",
-                                    value: ficSnapshot.data!.status.label,
+                                    label: "Chapters",
+                                    value: ficSnapshot.data!.chapters.toString(),
                                   ),
+                                _MetadataRow(
+                                  label: "Status",
+                                  value: ficSnapshot.data!.status.label,
+                                ),
+                                _MetadataRow(
+                                  label: "Added",
+                                  value: DateFormat.yMMMd().format(
+                                    ficSnapshot.data!.addedAt.toLocal(),
+                                  ),
+                                ),
+                                if (ficSnapshot.data!.createdAt != null)
                                   _MetadataRow(
-                                    label: "Added",
+                                    label: "Created",
                                     value: DateFormat.yMMMd().format(
-                                      ficSnapshot.data!.addedAt.toLocal(),
+                                      ficSnapshot.data!.createdAt!.toLocal(),
                                     ),
                                   ),
-                                  if (ficSnapshot.data!.createdAt != null)
-                                    _MetadataRow(
-                                      label: "Created",
-                                      value: DateFormat.yMMMd().format(
-                                        ficSnapshot.data!.createdAt!.toLocal(),
-                                      ),
+                                if (ficSnapshot.data!.updatedAt != null)
+                                  _MetadataRow(
+                                    label: "Updated",
+                                    value: DateFormat.yMMMd().format(
+                                      ficSnapshot.data!.updatedAt!.toLocal(),
                                     ),
-                                  if (ficSnapshot.data!.updatedAt != null)
-                                    _MetadataRow(
-                                      label: "Updated",
-                                      value: DateFormat.yMMMd().format(
-                                        ficSnapshot.data!.updatedAt!.toLocal(),
+                                  ),
+                                if (ficSnapshot.data!.source != null)
+                                  Row(
+                                    children: [
+                                      Text(
+                                        "Source: ",
+                                        style: context.bodySmall?.copyWith(
+                                          color: context.onSurfaceVariant,
+                                        ),
                                       ),
-                                    ),
-                                  if (ficSnapshot.data!.source != null)
-                                    Padding(
-                                      padding: const .only(top: 12),
-                                      child: Row(
-                                        children: [
-                                          Text(
-                                            "Source: ",
+                                      Flexible(
+                                        child: InkWell(
+                                          onTap: !ficSnapshot.data!.source!.startsWith("http")
+                                              ? null
+                                              : () async {
+                                                  final Uri uri = .parse(ficSnapshot.data!.source!);
+                                                  if (!await launchUrl(uri)) {
+                                                    if (!context.mounted) return;
+                                                    AppNotifications.showError(
+                                                      context,
+                                                      'Could not launch ${ficSnapshot.data!.source}',
+                                                    );
+                                                  }
+                                                },
+                                          child: Text(
+                                            ficSnapshot.data!.source!,
+                                            overflow: .ellipsis,
                                             style: context.bodySmall?.copyWith(
-                                              color: context.onSurfaceVariant,
+                                              color: ficSnapshot.data!.source!.startsWith("http")
+                                                  ? context.primary
+                                                  : context.onSurfaceVariant,
+                                              decoration:
+                                                  ficSnapshot.data!.source!.startsWith("http")
+                                                  ? TextDecoration.underline
+                                                  : null,
                                             ),
                                           ),
-                                          Flexible(
-                                            child: InkWell(
-                                              onTap: !ficSnapshot.data!.source!.startsWith("http")
-                                                  ? null
-                                                  : () async {
-                                                      final Uri uri = .parse(
-                                                        ficSnapshot.data!.source!,
-                                                      );
-                                                      if (!await launchUrl(uri)) {
-                                                        if (!context.mounted) return;
-                                                        AppNotifications.showError(
-                                                          context,
-                                                          'Could not launch ${ficSnapshot.data!.source}',
-                                                        );
-                                                      }
-                                                    },
-                                              child: Text(
-                                                ficSnapshot.data!.source!,
-                                                overflow: .ellipsis,
-                                                style: context.bodySmall?.copyWith(
-                                                  color:
-                                                      ficSnapshot.data!.source!.startsWith("http")
-                                                      ? context.primary
-                                                      : context.onSurfaceVariant,
-                                                  decoration:
-                                                      ficSnapshot.data!.source!.startsWith("http")
-                                                      ? TextDecoration.underline
-                                                      : null,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                                        ),
                                       ),
-                                    ),
-                                ],
-                              ),
-                          ],
-                        ),
-                      ),
+                                    ],
+                                  ).paddingOnly(top: 12),
+                              ],
+                            ),
+                        ],
+                      ).paddingAll(12),
                     ),
                   ),
 
@@ -477,43 +457,39 @@ class DetailsScreen extends HookWidget {
               ),
             ),
           ),
-          if (!isLoading)
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const .all(24.0),
-                child: FloatingDock(
-                  children: [
-                    FloatingDockButton(
-                      label: 'Download eBook',
-                      icon: Icons.download_rounded,
-                      onPressed: () async {
-                        AppNotifications.showInfo(context, 'Starting download...');
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: FloatingDock(
+              children: [
+                FloatingDockButton(
+                  label: 'Download eBook',
+                  icon: Icons.download_rounded,
+                  onPressed: () async {
+                    AppNotifications.showInfo(context, 'Starting download...');
 
-                        final path = await ficHub.downloadFic(.parse(ficSnapshot.data!.source!));
+                    final path = await ficHub.downloadFic(.parse(ficSnapshot.data!.source!));
 
-                        if (context.mounted) {
-                          if (path != null && path.isNotEmpty) {
-                            AppNotifications.showSuccess(context, 'Fic saved to $path');
-                          } else {
-                            AppNotifications.showInfo(context, 'Download cancelled.');
-                          }
-                        }
-                      },
-                      color: context.tertiary,
-                    ),
-                    FloatingDockButton(
-                      label: 'Edit',
-                      icon: Icons.edit_rounded,
-                      onPressed: () async {
-                        await context.router.push(EditRoute(ficId: ficId));
-                      },
-                      color: context.primary,
-                    ),
-                  ],
+                    if (context.mounted) {
+                      if (path != null && path.isNotEmpty) {
+                        AppNotifications.showSuccess(context, 'Fic saved to $path');
+                      } else {
+                        AppNotifications.showInfo(context, 'Download cancelled.');
+                      }
+                    }
+                  },
+                  color: context.tertiary,
                 ),
-              ),
-            ),
+                FloatingDockButton(
+                  label: 'Edit',
+                  icon: Icons.edit_rounded,
+                  onPressed: () async {
+                    await context.router.push(EditRoute(ficId: ficId));
+                  },
+                  color: context.primary,
+                ),
+              ],
+            ).paddingAll(24.0),
+          ),
         ],
       ),
     );
@@ -528,15 +504,12 @@ class _MetadataRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const .symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: .spaceBetween,
-        children: [
-          Text(label, style: context.bodySmall?.copyWith(color: context.onSurfaceVariant)),
-          Text(value, style: context.bodySmall?.copyWith(fontWeight: .bold)),
-        ],
-      ),
-    );
+    return Row(
+      mainAxisAlignment: .spaceBetween,
+      children: [
+        Text(label, style: context.bodySmall?.copyWith(color: context.onSurfaceVariant)),
+        Text(value, style: context.bodySmall?.copyWith(fontWeight: .bold)),
+      ],
+    ).paddingSymmetric(vertical: 4);
   }
 }
