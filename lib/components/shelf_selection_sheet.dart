@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
+import 'package:ficshelf/components/filter/filter_section.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/routes/settings/components/shelf_edit_dialog.dart';
@@ -107,32 +108,19 @@ class ShelfSelectionSheet extends HookWidget {
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: .stretch,
+                spacing: 12,
                 children: [
-                  if (shelvesSnapshot.isLoading)
-                    const Center(child: CircularProgressIndicator()).paddingSymmetric(vertical: 20)
-                  else if (filteredShelves.isEmpty)
-                    Center(
-                      child: Text(
-                        searchQuery.value.isEmpty ? 'No shelves found.' : 'No matching shelves.',
-                        style: context.textTheme.bodyMedium?.copyWith(
-                          color: context.colorScheme.outline,
-                        ),
-                      ),
-                    ).paddingSymmetric(vertical: 20)
-                  else
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: filteredShelves.map((shelf) {
-                        final isSelected = selectedIds.value.contains(shelf.id);
-                        return _ShelfSelectionChip(
-                          key: ValueKey(shelf.id),
-                          shelf: shelf,
-                          isSelected: isSelected,
-                          onTap: () => toggleShelf(shelf.id),
-                        ).animate().fadeIn(delay: 50.ms).scale(begin: const Offset(0.9, 0.9));
-                      }).toList(),
-                    ).paddingSymmetric(horizontal: 4),
+                  FilterSection(
+                    title: 'Shelves',
+                    icon: Icons.bookmark_rounded,
+                    child: _ShelvesGrid(
+                      shelves: filteredShelves,
+                      selectedIds: selectedIds.value,
+                      isLoading: shelvesSnapshot.isLoading,
+                      searchQuery: searchQuery.value,
+                      onToggleShelf: toggleShelf,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -161,6 +149,52 @@ class ShelfSelectionSheet extends HookWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ShelvesGrid extends StatelessWidget {
+  final List<Shelf> shelves;
+  final Set<String> selectedIds;
+  final bool isLoading;
+  final String searchQuery;
+  final void Function(String id) onToggleShelf;
+
+  const _ShelvesGrid({
+    required this.shelves,
+    required this.selectedIds,
+    required this.isLoading,
+    required this.searchQuery,
+    required this.onToggleShelf,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoading) {
+      return const Center(child: CircularProgressIndicator()).paddingSymmetric(vertical: 20);
+    }
+
+    if (shelves.isEmpty) {
+      return Center(
+        child: Text(
+          searchQuery.isEmpty ? 'No shelves found.' : 'No matching shelves.',
+          style: context.textTheme.bodyMedium?.copyWith(color: context.colorScheme.outline),
+        ),
+      ).paddingSymmetric(vertical: 20);
+    }
+
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: shelves.map((shelf) {
+        final isSelected = selectedIds.contains(shelf.id);
+        return _ShelfSelectionChip(
+          key: ValueKey(shelf.id),
+          shelf: shelf,
+          isSelected: isSelected,
+          onTap: () => onToggleShelf(shelf.id),
+        ).animate().fadeIn(delay: 50.ms).scale(begin: const Offset(0.9, 0.9));
+      }).toList(),
     );
   }
 }

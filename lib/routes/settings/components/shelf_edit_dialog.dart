@@ -30,7 +30,7 @@ class ShelfEditDialog extends HookWidget {
         key: formKey,
         child: Column(
           mainAxisSize: .min,
-          crossAxisAlignment: .start,
+          crossAxisAlignment: .stretch,
           children: [
             ClearableTextFormField(
               controller: nameController,

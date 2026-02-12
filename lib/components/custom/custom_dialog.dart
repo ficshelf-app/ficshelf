@@ -47,6 +47,7 @@ class CustomDialog extends StatelessWidget {
       backgroundColor: Colors.transparent,
       insetPadding: const .symmetric(horizontal: 16),
       child: Container(
+        padding: const .all(24),
         constraints: BoxConstraints(maxWidth: maxWidth),
         decoration: BoxDecoration(
           color: context.surface,
@@ -64,9 +65,10 @@ class CustomDialog extends StatelessWidget {
           mainAxisSize: .min,
           children: [
             Container(
+              padding: const .all(16),
               decoration: BoxDecoration(color: effectiveIconContainerColor, shape: .circle),
               child: Icon(icon, size: 32, color: effectiveIconColor),
-            ).paddingAll(16).animate().scale(duration: 400.ms, curve: Curves.easeOutBack).fadeIn(),
+            ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack).fadeIn(),
             const SizedBox(height: 24),
             Text(
               title,
@@ -135,7 +137,7 @@ class CustomDialog extends StatelessWidget {
             ),
           ],
         ),
-      ).paddingAll(24),
+      ),
     );
   }
 }
