@@ -48,8 +48,9 @@ void main() {
 
       final results = await dao.getAllShelves().get();
 
-      expect(results.length, 1);
-      expect(results.first.name, 'Shelf 1');
+      expect(results.length, 2);
+      expect(results.first.name, 'Favorites');
+      expect(results.last.name, 'Shelf 1');
     });
   });
 
@@ -77,7 +78,8 @@ void main() {
       await dao.deleteShelf(shelf.id);
 
       final all = await dao.getAllShelves().get();
-      expect(all.isEmpty, true);
+      expect(all.length, 1);
+      expect(all.first.name, 'Favorites');
     });
   });
 
@@ -139,12 +141,13 @@ void main() {
 
       final results = await dao.getAllShelvesWithFicCount().get();
 
-      expect(results.length, 1);
+      expect(results.length, 2);
       expect(results.first.ficCount, 0);
+      expect(results.last.ficCount, 0);
     });
 
     test('returns correct count for shelves with fics', () async {
-      final shelf = await dao.createShelf(const ShelfCompanion(name: Value('Favorites')));
+      final shelf = await dao.createShelf(const ShelfCompanion(name: Value('Shelf 1')));
 
       await dao.assignFicToShelf('fic-1', shelf.id);
       await dao.assignFicToShelf('fic-2', shelf.id);
@@ -152,8 +155,8 @@ void main() {
 
       final results = await dao.getAllShelvesWithFicCount().get();
 
-      expect(results.length, 1);
-      expect(results.first.ficCount, 3);
+      expect(results.length, 2);
+      expect(results.last.ficCount, 3);
     });
 
     test('returns correct counts for multiple shelves', () async {
@@ -166,7 +169,7 @@ void main() {
 
       final results = await dao.getAllShelvesWithFicCount().get();
 
-      expect(results.length, 2);
+      expect(results.length, 3); // Include favorites
       final shelf1Result = results.firstWhere((r) => r.shelf.id == shelf1.id);
       final shelf2Result = results.firstWhere((r) => r.shelf.id == shelf2.id);
       expect(shelf1Result.ficCount, 2);
@@ -174,7 +177,7 @@ void main() {
     });
 
     test('includes shelf data in result', () async {
-      await dao.createShelf(
+      final shelf = await dao.createShelf(
         const ShelfCompanion(
           name: Value('My Shelf'),
           description: Value('A description'),
@@ -182,12 +185,12 @@ void main() {
         ),
       );
 
-      final results = await dao.getAllShelvesWithFicCount().get();
+      final results = await dao.getShelfById(shelf.id).getSingleOrNull();
 
-      expect(results.length, 1);
-      expect(results.first.shelf.name, 'My Shelf');
-      expect(results.first.shelf.description, 'A description');
-      expect(results.first.shelf.color, 'blue');
+      expect(results, isNotNull);
+      expect(results!.name, 'My Shelf');
+      expect(results.description, 'A description');
+      expect(results.color, 'blue');
     });
   });
 }

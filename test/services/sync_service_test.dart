@@ -170,7 +170,7 @@ void main() {
 
       final count = await service.sync('user-123');
 
-      expect(count, 2); // local-1 + remote-1
+      expect(count, 3); // local-2 + remote-1
     });
 
     test('sets isSyncing to true during sync', () async {
@@ -215,7 +215,7 @@ void main() {
     test('handles empty local database', () async {
       final count = await service.sync('user-123');
 
-      expect(count, 0);
+      expect(count, 1); // Just favorites shelf
     });
 
     test('handles empty remote database', () async {
@@ -223,7 +223,7 @@ void main() {
 
       final count = await service.sync('user-123');
 
-      expect(count, 1); // Just the local fic
+      expect(count, 2); // Just the local fic and favorites shelf
     });
 
     test('logs errors without throwing', () async {
