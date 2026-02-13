@@ -1,4 +1,6 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:drift/drift.dart' hide Column;
+import 'package:ficshelf/database/shelves_dao.dart';
 import 'package:ficshelf/routes/settings/components/shelf_edit_dialog.dart';
 import 'package:ficshelf/utils/shelf_icons.dart';
 import 'package:ficshelf/components/custom/custom_dialog.dart';
@@ -8,7 +10,6 @@ import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/services/shelf_service.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
@@ -22,8 +23,8 @@ class ShelfManagementScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shelfService = getIt<ShelfService>();
-    final shelvesStream = useMemoized(() => shelfService.watchShelves().watch());
+    final shelvesDao = getIt<ShelvesDao>();
+    final shelvesStream = useMemoized(() => shelvesDao.getAllShelves().watch());
     final shelvesSnapshot = useStream(shelvesStream);
 
     Future<void> showAddEditDialog([Shelf? shelf]) async {
@@ -34,22 +35,26 @@ class ShelfManagementScreen extends HookWidget {
 
       if (result != null) {
         if (shelf == null) {
-          await shelfService.createShelf(
-            name: result['name'],
-            description: result['description'],
-            color: result['color'],
-            icon: result['icon'],
+          await shelvesDao.createShelf(
+            ShelfCompanion(
+              name: Value(result['name']),
+              description: Value(result['description']),
+              color: Value(result['color']),
+              icon: Value(result['icon']),
+            ),
           );
           if (context.mounted) {
             AppNotifications.showSuccess(context, 'Shelf created');
           }
         } else {
-          await shelfService.updateShelf(
-            id: shelf.id,
-            name: result['name'],
-            description: result['description'],
-            color: result['color'],
-            icon: result['icon'],
+          await shelvesDao.updateShelf(
+            ShelfCompanion(
+              id: Value(shelf.id),
+              name: Value(result['name']),
+              description: Value(result['description']),
+              color: Value(result['color']),
+              icon: Value(result['icon']),
+            ),
           );
           if (context.mounted) {
             AppNotifications.showSuccess(context, 'Shelf updated');
@@ -76,7 +81,7 @@ class ShelfManagementScreen extends HookWidget {
       );
 
       if (confirmed == true) {
-        await shelfService.deleteShelf(shelf.id);
+        await shelvesDao.deleteShelf(shelf.id);
         if (context.mounted) {
           AppNotifications.showSuccess(context, 'Shelf deleted');
         }

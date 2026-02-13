@@ -14,11 +14,15 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
     return select(shelves);
   }
 
+  Selectable<Shelf> getShelfById(String id) {
+    return (select(shelves)..where((t) => t.id.equals(id)));
+  }
+
   Future<Shelf> createShelf(Insertable<Shelf> shelf) {
     return into(shelves).insertReturning(shelf);
   }
 
-  Future<Shelf?> updateShelf(ShelvesCompanion shelf) {
+  Future<Shelf?> updateShelf(ShelfCompanion shelf) {
     return (update(shelves)..where((t) => t.id.equals(shelf.id.value)))
         .writeReturning(shelf.copyWith(modifiedAt: Value(DateTime.now().toUtc())))
         .then((updated) => updated.firstOrNull);
@@ -32,7 +36,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
 
   Future<void> assignFicToShelf(String ficId, String shelfId) {
     return into(ficShelves).insertOnConflictUpdate(
-      FicShelvesCompanion(
+      FicShelfCompanion(
         ficId: Value(ficId),
         shelfId: Value(shelfId),
         modifiedAt: Value(DateTime.now().toUtc()),
@@ -45,6 +49,22 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
           ..where((t) => t.ficId.equals(ficId))
           ..where((t) => t.shelfId.equals(shelfId)))
         .go();
+  }
+
+  Future<void> setFicShelves(String ficId, List<String> shelfIds) async {
+    final currentShelves = await getShelvesForFic(ficId).get();
+    final currentIds = currentShelves.map((s) => s.id).toSet();
+    final targetIds = shelfIds.toSet();
+
+    final toAdd = targetIds.difference(currentIds);
+    final toRemove = currentIds.difference(targetIds);
+
+    for (final shelfId in toAdd) {
+      await assignFicToShelf(ficId, shelfId);
+    }
+    for (final shelfId in toRemove) {
+      await removeFicFromShelf(ficId, shelfId);
+    }
   }
 
   Selectable<Shelf> getShelvesForFic(String ficId) {

@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/database/shelves_dao.dart';
 import 'dart:convert';
 
 import 'package:ficshelf/utils/app_notifications.dart';
@@ -23,7 +24,6 @@ import 'package:ficshelf/models/fic_status.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/routes/fics/edit/components/tag_list_form_field.dart';
 import 'package:ficshelf/services/fichub_service.dart';
-import 'package:ficshelf/services/shelf_service.dart';
 import 'package:ficshelf/components/shelf_selection_sheet.dart';
 import 'package:ficshelf/utils/shelf_icons.dart';
 import 'package:ficshelf/utils/shelf_colors.dart';
@@ -84,7 +84,7 @@ class EditScreen extends HookWidget {
     final selectedShelfIds = useState<List<String>>(const []);
     final readChapter = useState<int>(0);
     final ficHub = getIt<FicHubService>();
-    final shelfService = getIt<ShelfService>();
+    final shelvesDao = getIt<ShelvesDao>();
 
     final isLoading = useState(false);
 
@@ -136,7 +136,7 @@ class EditScreen extends HookWidget {
           }
 
           // Save shelf assignments
-          await shelfService.setFicShelves(savedFicId, selectedShelfIds.value);
+          await shelvesDao.setFicShelves(savedFicId, selectedShelfIds.value);
 
           if (!context.mounted) return;
 
@@ -174,7 +174,6 @@ class EditScreen extends HookWidget {
 
         wordsController.text = wordsFormatter.format(meta.words);
       } catch (e, stackTrace) {
-        // Log the error but provide a manual fallback for the user
         errorReporter.log(e, stackTrace);
 
         if (context.mounted) {
@@ -232,12 +231,19 @@ class EditScreen extends HookWidget {
         reviewController.text = fic.review ?? "";
         readChapter.value = fic.readChapter ?? 0;
 
-        final shelves = await shelfService.getShelvesForFic(ficId!).get();
+        final shelves = await shelvesDao.getShelvesForFic(ficId!).get();
         selectedShelfIds.value = shelves.map((s) => s.id).toList();
       } else if (url != null) {
         loadFieldsFromUrl(url!);
       }
     }
+
+    final shelvesSnapshot = useStream(shelvesDao.getAllShelves().watch());
+    final selectedShelves = useMemoized(
+      () =>
+          (shelvesSnapshot.data ?? []).where((s) => selectedShelfIds.value.contains(s.id)).toList(),
+      [shelvesSnapshot.data, selectedShelfIds.value],
+    );
 
     useEffect(() {
       initializeFields();
@@ -389,87 +395,75 @@ class EditScreen extends HookWidget {
                             children: [
                               Column(
                                 children: [
-                                  StreamBuilder<List<Shelf>>(
-                                    stream: shelfService.watchShelves().watch(),
-                                    builder: (context, snapshot) {
-                                      final allShelves = snapshot.data ?? [];
-                                      final selectedShelves = allShelves
-                                          .where((s) => selectedShelfIds.value.contains(s.id))
-                                          .toList();
-
-                                      return CustomInputWrapper(
-                                        child: ListTile(
-                                          onTap: () async {
-                                            final result = await showModalBottomSheet<List<String>>(
-                                              context: context,
-                                              isScrollControlled: true,
-                                              builder: (context) => ShelfSelectionSheet(
-                                                initialSelectedShelfIds: selectedShelfIds.value,
-                                              ),
-                                            );
-                                            if (result != null) {
-                                              selectedShelfIds.value = result;
-                                            }
-                                          },
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: .circular(12),
+                                  CustomInputWrapper(
+                                    child: ListTile(
+                                      onTap: () async {
+                                        final result = await showModalBottomSheet<List<String>>(
+                                          context: context,
+                                          isScrollControlled: true,
+                                          builder: (context) => ShelfSelectionSheet(
+                                            initialSelectedShelfIds: selectedShelfIds.value,
                                           ),
-                                          // tileColor: context.surfaceContainerHighest.withValues(
-                                          //   alpha: 0.3,
-                                          // ),
-                                          contentPadding: const .symmetric(horizontal: 12),
-                                          leading: const Icon(Icons.shelves),
-                                          title: Text(
-                                            'Shelves',
-                                            style: context.bodyLarge?.copyWith(
-                                              color: context.onSurfaceVariant,
-                                            ),
-                                          ),
-                                          subtitle: selectedShelves.isEmpty
-                                              ? null
-                                              : Wrap(
-                                                  spacing: 4,
-                                                  runSpacing: 4,
-                                                  children: selectedShelves.map((s) {
-                                                    final color = ShelfColors.parseColor(s.color);
-                                                    return Container(
-                                                      padding: const .symmetric(
-                                                        horizontal: 6,
-                                                        vertical: 2,
-                                                      ),
-                                                      decoration: BoxDecoration(
-                                                        color:
-                                                            color?.alphaPercent(10) ??
-                                                            context.surfaceContainerHighest,
-                                                        borderRadius: .circular(4),
-                                                        border: Border.all(
-                                                          color:
-                                                              color?.alphaPercent(30) ??
-                                                              context.outline.alphaPercent(30),
-                                                        ),
-                                                      ),
-                                                      child: Row(
-                                                        mainAxisSize: .min,
-                                                        children: [
-                                                          Icon(
-                                                            ShelfIcons.getIcon(s.icon),
-                                                            size: 12,
-                                                            color: color,
-                                                          ),
-                                                          const SizedBox(width: 4),
-                                                          Text(
-                                                            s.name,
-                                                            style: const TextStyle(fontSize: 10),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    );
-                                                  }).toList(),
-                                                ).paddingOnly(top: 6),
-                                          trailing: const Icon(Icons.arrow_drop_down_rounded),
+                                        );
+                                        if (result != null) {
+                                          selectedShelfIds.value = result;
+                                        }
+                                      },
+                                      shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                                      // tileColor: context.surfaceContainerHighest.withValues(
+                                      //   alpha: 0.3,
+                                      // ),
+                                      contentPadding: const .symmetric(horizontal: 12),
+                                      leading: const Icon(Icons.shelves),
+                                      title: Text(
+                                        'Shelves',
+                                        style: context.bodyLarge?.copyWith(
+                                          color: context.onSurfaceVariant,
                                         ),
-                                      );
-                                    },
+                                      ),
+                                      subtitle: selectedShelves.isEmpty
+                                          ? null
+                                          : Wrap(
+                                              spacing: 4,
+                                              runSpacing: 4,
+                                              children: selectedShelves.map((s) {
+                                                final color = ShelfColors.parseColor(s.color);
+                                                return Container(
+                                                  padding: const .symmetric(
+                                                    horizontal: 6,
+                                                    vertical: 2,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color:
+                                                        color?.alphaPercent(10) ??
+                                                        context.surfaceContainerHighest,
+                                                    borderRadius: .circular(4),
+                                                    border: Border.all(
+                                                      color:
+                                                          color?.alphaPercent(30) ??
+                                                          context.outline.alphaPercent(30),
+                                                    ),
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisSize: .min,
+                                                    children: [
+                                                      Icon(
+                                                        ShelfIcons.getIcon(s.icon),
+                                                        size: 12,
+                                                        color: color,
+                                                      ),
+                                                      const SizedBox(width: 4),
+                                                      Text(
+                                                        s.name,
+                                                        style: const TextStyle(fontSize: 10),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                );
+                                              }).toList(),
+                                            ).paddingOnly(top: 6),
+                                      trailing: const Icon(Icons.arrow_drop_down_rounded),
+                                    ),
                                   ),
                                 ],
                               ),

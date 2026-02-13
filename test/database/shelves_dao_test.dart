@@ -20,7 +20,7 @@ void main() {
 
   group('ShelvesDao - createShelf', () {
     test('creates shelf with required name', () async {
-      final shelf = await dao.createShelf(const ShelvesCompanion(name: Value('Favorites')));
+      final shelf = await dao.createShelf(const ShelfCompanion(name: Value('Favorites')));
 
       expect(shelf.id.isNotEmpty, true);
       expect(shelf.name, 'Favorites');
@@ -28,7 +28,7 @@ void main() {
 
     test('creates shelf with optional fields', () async {
       final shelf = await dao.createShelf(
-        const ShelvesCompanion(
+        const ShelfCompanion(
           name: Value('Favorites'),
           color: Value('red'),
           description: Value('My favs'),
@@ -42,8 +42,8 @@ void main() {
 
   group('ShelvesDao - watchAllShelves', () {
     test('returns only non-deleted shelves', () async {
-      await dao.createShelf(const ShelvesCompanion(name: Value('Shelf 1')));
-      final shelf2 = await dao.createShelf(const ShelvesCompanion(name: Value('Shelf 2')));
+      await dao.createShelf(const ShelfCompanion(name: Value('Shelf 1')));
+      final shelf2 = await dao.createShelf(const ShelfCompanion(name: Value('Shelf 2')));
       await dao.deleteShelf(shelf2.id);
 
       final results = await dao.getAllShelves().get();
@@ -57,12 +57,12 @@ void main() {
     test('updates shelf name and modifiedAt', () async {
       final past = DateTime.now().toUtc().subtract(const Duration(seconds: 5));
       final shelf = await dao.createShelf(
-        ShelvesCompanion(name: const Value('Old Name'), modifiedAt: Value(past)),
+        ShelfCompanion(name: const Value('Old Name'), modifiedAt: Value(past)),
       );
       final initialModifiedAt = shelf.modifiedAt;
 
       final updated = await dao.updateShelf(
-        ShelvesCompanion(id: Value(shelf.id), name: const Value('New Name')),
+        ShelfCompanion(id: Value(shelf.id), name: const Value('New Name')),
       );
 
       expect(updated!.name, 'New Name');
@@ -72,7 +72,7 @@ void main() {
 
   group('ShelvesDao - deleteShelf', () {
     test('soft-deletes shelf', () async {
-      final shelf = await dao.createShelf(const ShelvesCompanion(name: Value('To Delete')));
+      final shelf = await dao.createShelf(const ShelfCompanion(name: Value('To Delete')));
 
       await dao.deleteShelf(shelf.id);
 
@@ -83,7 +83,7 @@ void main() {
 
   group('ShelvesDao - assignFicToShelf', () {
     test('associates a fic with a shelf', () async {
-      final shelf = await dao.createShelf(const ShelvesCompanion(name: Value('Favorites')));
+      final shelf = await dao.createShelf(const ShelfCompanion(name: Value('Favorites')));
       const ficId = 'test-fic-id';
 
       await dao.assignFicToShelf(ficId, shelf.id);
@@ -94,7 +94,7 @@ void main() {
     });
 
     test('handles multiple fics for one shelf', () async {
-      final shelf = await dao.createShelf(const ShelvesCompanion(name: Value('Favorites')));
+      final shelf = await dao.createShelf(const ShelfCompanion(name: Value('Favorites')));
 
       await dao.assignFicToShelf('fic-1', shelf.id);
       await dao.assignFicToShelf('fic-2', shelf.id);
@@ -106,7 +106,7 @@ void main() {
 
   group('ShelvesDao - removeFicFromShelf', () {
     test('soft-deletes fic assignment', () async {
-      final shelf = await dao.createShelf(const ShelvesCompanion(name: Value('Favorites')));
+      final shelf = await dao.createShelf(const ShelfCompanion(name: Value('Favorites')));
       const ficId = 'test-fic-id';
 
       await dao.assignFicToShelf(ficId, shelf.id);
@@ -119,8 +119,8 @@ void main() {
 
   group('ShelvesDao - getShelvesForFic', () {
     test('returns all shelves assigned to a fic', () async {
-      final shelf1 = await dao.createShelf(const ShelvesCompanion(name: Value('Shelf 1')));
-      final shelf2 = await dao.createShelf(const ShelvesCompanion(name: Value('Shelf 2')));
+      final shelf1 = await dao.createShelf(const ShelfCompanion(name: Value('Shelf 1')));
+      final shelf2 = await dao.createShelf(const ShelfCompanion(name: Value('Shelf 2')));
       const ficId = 'test-fic-id';
 
       await dao.assignFicToShelf(ficId, shelf1.id);

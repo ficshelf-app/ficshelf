@@ -210,10 +210,10 @@ void main() {
     });
 
     test('filters by shelfId', () async {
-      final shelf = await db.shelvesDao.createShelf(const ShelvesCompanion(name: Value('Favorites')));
+      final shelf = await db.shelvesDao.createShelf(const ShelfCompanion(name: Value('Favorites')));
       final fics = await dao.select(dao.fics).get();
       final targetFic = fics.first;
-      
+
       await db.shelvesDao.assignFicToShelf(targetFic.id, shelf.id);
 
       final results = await dao

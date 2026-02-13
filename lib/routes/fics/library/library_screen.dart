@@ -5,6 +5,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/database/shelves_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/routes/fics/library/components/library_item.dart';
@@ -14,7 +15,7 @@ import 'package:ficshelf/routes/fics/library/components/sort_sheet.dart';
 import 'package:ficshelf/routes/fics/library/components/filter_sheet.dart';
 import 'package:ficshelf/routes/fics/library/models/filter_state.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
-import 'package:ficshelf/services/shelf_service.dart';
+import 'package:ficshelf/utils/convert_extension.dart';
 import 'package:ficshelf/utils/shelf_icons.dart';
 import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:ficshelf/components/shelf_selection_sheet.dart';
@@ -327,16 +328,13 @@ class LibraryScreen extends HookWidget {
       );
     }, [shelf, q, status, sort, order, preset, start, end, rating, wordsMin, wordsMax]);
 
+    final shelvesDao = getIt<ShelvesDao>();
     final activeShelfFuture = useMemoized(
-      () => shelf != null
-          ? getIt<ShelfService>().watchShelves().get().then(
-              (list) => list.firstWhere((s) => s.id == shelf),
-            )
-          : Future<Shelf?>.value(null),
+      () => shelf?.convert((id) => shelvesDao.getShelfById(id).watchSingleOrNull()),
       [shelf],
     );
 
-    final activeShelfSnapshot = useFuture(activeShelfFuture);
+    final activeShelfSnapshot = useStream(activeShelfFuture);
     final activeShelfName = activeShelfSnapshot.data?.name ?? 'Shelves';
     final activeShelfIcon = activeShelfSnapshot.data?.icon;
     final activeShelfColor = ShelfColors.parseColor(activeShelfSnapshot.data?.color);

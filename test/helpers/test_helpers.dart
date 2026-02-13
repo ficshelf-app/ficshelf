@@ -220,7 +220,7 @@ Shelf createTestShelf({
 }
 
 /// Creates a test ShelvesCompanion for database inserts with optional field overrides
-ShelvesCompanion createTestShelvesCompanion({
+ShelfCompanion createTestShelvesCompanion({
   Value<String>? id,
   String? name,
   Value<String?>? color,
@@ -230,7 +230,7 @@ ShelvesCompanion createTestShelvesCompanion({
   Value<DateTime>? modifiedAt,
   Value<bool>? isDeleted,
 }) {
-  return ShelvesCompanion(
+  return ShelfCompanion(
     id: id ?? const Value.absent(),
     name: Value(name ?? 'Test Shelf'),
     color: color ?? const Value.absent(),

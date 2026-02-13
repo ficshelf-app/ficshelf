@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/database/shelves_dao.dart';
-import 'package:ficshelf/services/shelf_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
@@ -16,7 +15,6 @@ class AutoSyncService {
   final ShelvesDao _shelvesDao;
   final UserService _userService;
   final SyncService _syncService;
-  final ShelfService _shelfService;
   final ErrorReporter _errorReporter;
 
   AutoSyncService(
@@ -24,7 +22,6 @@ class AutoSyncService {
     this._shelvesDao,
     this._userService,
     this._syncService,
-    this._shelfService,
     this._errorReporter,
   ) {
     _userService.currentUser.addListener(_onUserOnlineStatusChanged);
@@ -49,17 +46,16 @@ class AutoSyncService {
     isRunning.value = true;
 
     await _performSync();
-    await _shelfService.ensureDefaultShelves();
 
     _updateListener = _db.tableUpdates(TableUpdateQuery.onTable(_db.fics)).listen((event) {
       _performSync();
     });
 
-    _shelfUpdateListener = _db
-        .tableUpdates(TableUpdateQuery.onTable(_shelvesDao.shelves))
-        .listen((event) {
-          _performSync();
-        });
+    _shelfUpdateListener = _db.tableUpdates(TableUpdateQuery.onTable(_shelvesDao.shelves)).listen((
+      event,
+    ) {
+      _performSync();
+    });
 
     _syncTimer = Timer.periodic(const Duration(minutes: 3), (_) {
       _performSync();
@@ -75,7 +71,6 @@ class AutoSyncService {
     _syncTimer = null;
     isRunning.value = false;
   }
-
 
   Future<void> _performSync() async {
     try {

@@ -2,37 +2,29 @@ import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/routes/fics/library/library_screen.dart';
-import 'package:ficshelf/services/shelf_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
-import 'package:mockito/mockito.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../helpers/test_helpers.dart';
 import 'library_screen_test.mocks.dart';
 
-@GenerateMocks([ErrorReporter, ShelfService])
+@GenerateMocks([ErrorReporter])
 void main() {
   late Database db;
   late FicsDao dao;
   late MockErrorReporter mockErrorReporter;
-  late MockShelfService mockShelfService;
 
   setUp(() {
     db = createInMemoryDatabase();
     dao = db.ficsDao;
     mockErrorReporter = MockErrorReporter();
-    mockShelfService = MockShelfService();
 
     getIt.registerSingleton<FicsDao>(dao);
     getIt.registerSingleton<ErrorReporter>(mockErrorReporter);
-    getIt.registerSingleton<ShelfService>(mockShelfService);
 
-    when(mockShelfService.watchShelves()).thenAnswer((_) => db.shelvesDao.select(db.shelvesDao.shelves));
-    when(mockShelfService.ensureDefaultShelves()).thenAnswer((_) async {});
-    
     Animate.restartOnHotReload = true;
   });
 
@@ -41,19 +33,9 @@ void main() {
     await getIt.reset();
   });
 
-  Widget createWidget({
-    String? q,
-    String? status,
-    int? wordsMin,
-    int? wordsMax,
-  }) {
+  Widget createWidget({String? q, String? status, int? wordsMin, int? wordsMax}) {
     return MaterialApp(
-      home: LibraryScreen(
-        q: q,
-        status: status,
-        wordsMin: wordsMin,
-        wordsMax: wordsMax,
-      ),
+      home: LibraryScreen(q: q, status: status, wordsMin: wordsMin, wordsMax: wordsMax),
     );
   }
 
@@ -84,12 +66,7 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
 
-    await tester.pumpWidget(
-      createWidget(
-        status: 'finished',
-        wordsMin: 50000,
-      ),
-    );
+    await tester.pumpWidget(createWidget(status: 'finished', wordsMin: 50000));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 5)); // Allow timers to expire
 

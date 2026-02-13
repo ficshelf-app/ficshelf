@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-@DataClassName('Shelf')
+@DataClassName('Shelf', companion: "ShelfCompanion")
 class Shelves extends Table {
   TextColumn get id => text().clientDefault(() => const Uuid().v4())();
   TextColumn get name => text()();
@@ -20,7 +20,7 @@ class Shelves extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-@DataClassName('FicShelf')
+@DataClassName('FicShelf', companion: "FicShelfCompanion")
 class FicShelves extends Table {
   TextColumn get ficId => text()();
   TextColumn get shelfId => text()();

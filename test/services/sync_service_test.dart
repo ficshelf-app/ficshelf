@@ -60,12 +60,20 @@ void main() {
     test('initial sync - fetches all remote fics, shelves, and assignments', () async {
       // Setup local data
       await dao.createFic(createTestFicsCompanion(id: 'fic-1', title: 'Local Fic'));
-      await shelvesDao.createShelf(const ShelvesCompanion(id: Value('shelf-1'), name: Value('Local Shelf')));
+      await shelvesDao.createShelf(
+        const ShelfCompanion(id: Value('shelf-1'), name: Value('Local Shelf')),
+      );
       await shelvesDao.assignFicToShelf('fic-1', 'shelf-1');
 
       // Setup remote data
-      await supabase.from('fics').insert(
-            createTestSupabaseFic(id: 'remote-fic-1', title: 'Remote Fic 1', userId: 'user-123').toJson(),
+      await supabase
+          .from('fics')
+          .insert(
+            createTestSupabaseFic(
+              id: 'remote-fic-1',
+              title: 'Remote Fic 1',
+              userId: 'user-123',
+            ).toJson(),
           );
       await supabase.from('shelves').insert({
         'id': 'remote-shelf-1',
@@ -97,8 +105,11 @@ void main() {
 
       // Verify assignments
       final allAssignments = await shelvesDao.select(shelvesDao.ficShelves).get();
-      expect(allAssignments.any((a) => a.ficId == 'remote-fic-1' && a.shelfId == 'remote-shelf-1'), true);
-      
+      expect(
+        allAssignments.any((a) => a.ficId == 'remote-fic-1' && a.shelfId == 'remote-shelf-1'),
+        true,
+      );
+
       // Verify local data uploaded to Supabase
       final remoteShelfResult = await supabase.from('shelves').select().eq('id', 'shelf-1');
       expect(remoteShelfResult.isNotEmpty, true);

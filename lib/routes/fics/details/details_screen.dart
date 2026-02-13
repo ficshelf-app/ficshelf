@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/database/shelves_dao.dart';
 import 'dart:convert';
 
 import 'package:ficshelf/utils/app_notifications.dart';
@@ -15,7 +16,6 @@ import 'package:ficshelf/components/fields/star_rating_form_field.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
-import 'package:ficshelf/services/shelf_service.dart';
 import 'package:ficshelf/utils/shelf_icons.dart';
 import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:flutter/material.dart';
@@ -37,11 +37,11 @@ class DetailsScreen extends HookWidget {
     final db = getIt<FicsDao>();
     final errorReporter = getIt<ErrorReporter>();
     final ficHub = getIt<FicHubService>();
-    final shelfService = getIt<ShelfService>();
+    final shelvesDao = getIt<ShelvesDao>();
 
     final ficSnapshot = useStream(useMemoized(() => db.getFic(ficId).watchSingle(), [ficId]));
     final shelvesSnapshot = useStream(
-      useMemoized(() => shelfService.getShelvesForFic(ficId).watch(), [ficId]),
+      useMemoized(() => shelvesDao.getShelvesForFic(ficId).watch(), [ficId]),
     );
 
     final isLoading = ficSnapshot.isLoading && !ficSnapshot.hasData;
@@ -58,7 +58,7 @@ class DetailsScreen extends HookWidget {
       );
 
       if (result != null) {
-        await shelfService.setFicShelves(ficId, result);
+        await shelvesDao.setFicShelves(ficId, result);
       }
     }
 

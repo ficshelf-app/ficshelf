@@ -171,7 +171,7 @@ class SyncService {
           batch.insertAll(
             _shelvesDao.ficShelves,
             remoteAssignments.map(
-              (a) => FicShelvesCompanion(
+              (a) => FicShelfCompanion(
                 ficId: Value(a.ficId),
                 shelfId: Value(a.shelfId),
                 modifiedAt: Value(a.modifiedAt),

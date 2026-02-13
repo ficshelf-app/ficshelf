@@ -1,11 +1,12 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:drift/drift.dart' hide Column;
 import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/components/filter/filter_section.dart';
 import 'package:ficshelf/database/database.dart';
+import 'package:ficshelf/database/shelves_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/routes/settings/components/shelf_edit_dialog.dart';
-import 'package:ficshelf/services/shelf_service.dart';
 import 'package:ficshelf/utils/shelf_icons.dart';
 import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:flutter/material.dart';
@@ -25,8 +26,8 @@ class ShelfSelectionSheet extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shelfService = getIt<ShelfService>();
-    final shelvesStream = useMemoized(() => shelfService.watchShelves().watch());
+    final shelfDao = getIt<ShelvesDao>();
+    final shelvesStream = useMemoized(() => shelfDao.getAllShelves().watch());
     final shelvesSnapshot = useStream(shelvesStream);
 
     final selectedIds = useState<Set<String>>(initialSelectedShelfIds.toSet());
@@ -72,11 +73,13 @@ class ShelfSelectionSheet extends HookWidget {
             );
 
             if (result != null) {
-              final newShelf = await shelfService.createShelf(
-                name: result['name'],
-                description: result['description'],
-                color: result['color'],
-                icon: result['icon'],
+              final newShelf = await shelfDao.createShelf(
+                ShelfCompanion(
+                  name: Value(result['name']),
+                  description: Value(result['description']),
+                  color: Value(result['color']),
+                  icon: Value(result['icon']),
+                ),
               );
 
               toggleShelf(newShelf.id);
