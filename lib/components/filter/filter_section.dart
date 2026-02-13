@@ -56,7 +56,6 @@ class SelectionChip extends StatelessWidget {
   final VoidCallback onTap;
   final Widget? leading;
   final Widget? trailing;
-  final Color? selectedColor;
 
   const SelectionChip({
     super.key,
@@ -65,26 +64,23 @@ class SelectionChip extends StatelessWidget {
     required this.onTap,
     this.leading,
     this.trailing,
-    this.selectedColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    final effectiveSelectedColor = selectedColor ?? context.primary;
-
     return AnimatedContainer(
       duration: 200.ms,
       padding: const .symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: isSelected ? effectiveSelectedColor : context.surface,
+        color: isSelected ? context.primary : context.surface,
         borderRadius: .circular(12),
         border: Border.all(
-          color: isSelected ? effectiveSelectedColor : context.outlineVariant.alphaPercent(50),
+          color: isSelected ? context.primary : context.outlineVariant.alphaPercent(50),
         ),
         boxShadow: isSelected
             ? [
                 BoxShadow(
-                  color: effectiveSelectedColor.alphaPercent(20),
+                  color: context.primary.alphaPercent(20),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
@@ -98,7 +94,7 @@ class SelectionChip extends StatelessWidget {
           Text(
             label,
             style: context.labelMedium?.copyWith(
-              color: isSelected ? Colors.white : context.onSurfaceVariant,
+              color: isSelected ? context.onPrimary : context.onSurfaceVariant,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             ),
           ),
