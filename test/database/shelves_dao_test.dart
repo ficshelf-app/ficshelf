@@ -132,4 +132,62 @@ void main() {
       expect(shelves.any((s) => s.id == shelf2.id), true);
     });
   });
+
+  group('ShelvesDao - getAllShelvesWithFicCount', () {
+    test('returns zero count for shelves with no fics', () async {
+      await dao.createShelf(const ShelfCompanion(name: Value('Empty Shelf')));
+
+      final results = await dao.getAllShelvesWithFicCount().get();
+
+      expect(results.length, 1);
+      expect(results.first.ficCount, 0);
+    });
+
+    test('returns correct count for shelves with fics', () async {
+      final shelf = await dao.createShelf(const ShelfCompanion(name: Value('Favorites')));
+
+      await dao.assignFicToShelf('fic-1', shelf.id);
+      await dao.assignFicToShelf('fic-2', shelf.id);
+      await dao.assignFicToShelf('fic-3', shelf.id);
+
+      final results = await dao.getAllShelvesWithFicCount().get();
+
+      expect(results.length, 1);
+      expect(results.first.ficCount, 3);
+    });
+
+    test('returns correct counts for multiple shelves', () async {
+      final shelf1 = await dao.createShelf(const ShelfCompanion(name: Value('Shelf 1')));
+      final shelf2 = await dao.createShelf(const ShelfCompanion(name: Value('Shelf 2')));
+
+      await dao.assignFicToShelf('fic-1', shelf1.id);
+      await dao.assignFicToShelf('fic-2', shelf1.id);
+      await dao.assignFicToShelf('fic-3', shelf2.id);
+
+      final results = await dao.getAllShelvesWithFicCount().get();
+
+      expect(results.length, 2);
+      final shelf1Result = results.firstWhere((r) => r.shelf.id == shelf1.id);
+      final shelf2Result = results.firstWhere((r) => r.shelf.id == shelf2.id);
+      expect(shelf1Result.ficCount, 2);
+      expect(shelf2Result.ficCount, 1);
+    });
+
+    test('includes shelf data in result', () async {
+      await dao.createShelf(
+        const ShelfCompanion(
+          name: Value('My Shelf'),
+          description: Value('A description'),
+          color: Value('blue'),
+        ),
+      );
+
+      final results = await dao.getAllShelvesWithFicCount().get();
+
+      expect(results.length, 1);
+      expect(results.first.shelf.name, 'My Shelf');
+      expect(results.first.shelf.description, 'A description');
+      expect(results.first.shelf.color, 'blue');
+    });
+  });
 }
