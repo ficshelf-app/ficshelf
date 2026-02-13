@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io';
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/foundation.dart';
@@ -31,14 +31,14 @@ class ConnectionService {
           checkInterval: const Duration(seconds: 15),
           useDefaultOptions: false,
           customCheckOptions: [
-            if (kIsWeb)
+            if (MyPlatform.isWeb)
               InternetCheckOption(uri: .parse('https://one.one.one.one'))
-            else if (Platform.isAndroid)
+            else if (MyPlatform.isAndroid)
               InternetCheckOption(
                 uri: .parse('http://connectivitycheck.gstatic.com/generate_204'),
                 responseStatusFn: (response) => response.statusCode == 204,
               )
-            else if (Platform.isIOS)
+            else if (MyPlatform.isIOS)
               InternetCheckOption(uri: .parse('http://www.apple.com/library/test/success.html')),
           ],
         ).onStatusChange.listen((InternetStatus status) {
