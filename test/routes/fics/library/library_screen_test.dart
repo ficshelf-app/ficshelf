@@ -1,5 +1,6 @@
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/database/shelves_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/routes/fics/library/library_screen.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
@@ -23,6 +24,7 @@ void main() {
     mockErrorReporter = MockErrorReporter();
 
     getIt.registerSingleton<FicsDao>(dao);
+    getIt.registerSingleton<ShelvesDao>(db.shelvesDao);
     getIt.registerSingleton<ErrorReporter>(mockErrorReporter);
 
     Animate.restartOnHotReload = true;
