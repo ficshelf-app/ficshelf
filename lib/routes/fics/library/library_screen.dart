@@ -129,12 +129,19 @@ class LibraryScreen extends HookWidget {
           }
         },
       ),
-      [],
     );
+
+    final debouncer = useMemoized(() => Debouncer(), []);
 
     useEffect(
       () {
-        pagingController.refresh();
+        debouncer.debounce(
+          duration: const Duration(milliseconds: 150),
+          onDebounce: () {
+            debugPrint("Refreshing fics due to param change");
+            pagingController.refresh();
+          },
+        );
         return null;
       },
       [
@@ -155,10 +162,29 @@ class LibraryScreen extends HookWidget {
 
     useEffect(() {
       final sub = db.tableUpdates(.onTable(db.fics)).listen((event) {
-        pagingController.refresh();
+        debouncer.debounce(
+          duration: const Duration(milliseconds: 150),
+          onDebounce: () {
+            debugPrint("Refreshing fics due to fic table update");
+            pagingController.refresh();
+          },
+        );
       });
       return sub.cancel;
-    }, []);
+    });
+
+    useEffect(() {
+      final sub = db.tableUpdates(.onTable(db.ficShelves)).listen((event) {
+        debouncer.debounce(
+          duration: const Duration(milliseconds: 150),
+          onDebounce: () {
+            debugPrint("Refreshing fics due to fic_shelves table update");
+            pagingController.refresh();
+          },
+        );
+      });
+      return sub.cancel;
+    });
 
     final shouldAnimateItems = useState(true);
 
@@ -188,7 +214,6 @@ class LibraryScreen extends HookWidget {
     final searchFocusNode = useFocusNode();
     final scrollController = useScrollController();
     final showScrollToTop = useState(false);
-    final debouncer = useMemoized(() => Debouncer(), []);
 
     useEffect(() {
       searchController.text = q ?? "";
@@ -376,7 +401,7 @@ class LibraryScreen extends HookWidget {
                 title: const Text("Library"),
                 expandedHeight: 144,
                 bottom: PreferredSize(
-                  preferredSize: const .fromHeight(96),
+                  preferredSize: const .fromHeight(98),
                   child: Container(
                     padding: const .only(left: 8, right: 8, bottom: 8),
                     child: Column(

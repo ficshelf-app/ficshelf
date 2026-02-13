@@ -40,7 +40,6 @@ dependencies:
   flutter_animate: ^4.5.2
   google_fonts: ^8.0.0
   auto_size_text: ^3.0.0
-  emoji_picker_flutter: ^4.4.0
 
 dev_dependencies:
   flutter_test:
