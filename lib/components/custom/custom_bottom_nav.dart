@@ -75,44 +75,48 @@ class CustomBottomNav extends HookWidget {
                             final item = entry.value;
                             final isSelected = currentIndex == index;
 
-                            return Center(
-                              child: Column(
-                                mainAxisAlignment: .center,
-                                children: [
-                                  Icon(
-                                        isSelected ? item.activeIcon : item.inactiveIcon,
-                                        color: isSelected
-                                            ? context.onPrimary
-                                            : context.onSurfaceVariant,
-                                        size: 24,
-                                      )
-                                      .animate(target: isSelected ? 1 : 0)
-                                      .scale(
-                                        begin: const Offset(1, 1),
-                                        end: const Offset(1.1, 1.1),
-                                        duration: 300.ms,
-                                        curve: Curves.easeOutBack,
-                                      ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                        item.label,
-                                        style: context.labelSmall?.copyWith(
+                            return GestureDetector(
+                              onTap: () => onTap(index),
+                              behavior: .opaque,
+                              child: Center(
+                                child: Column(
+                                  mainAxisAlignment: .center,
+                                  children: [
+                                    Icon(
+                                          isSelected ? item.activeIcon : item.inactiveIcon,
                                           color: isSelected
                                               ? context.onPrimary
                                               : context.onSurfaceVariant,
-                                          fontSize: 10,
-                                          fontWeight: isSelected ? .w700 : .w500,
+                                          size: 24,
+                                        )
+                                        .animate(target: isSelected ? 1 : 0)
+                                        .scale(
+                                          begin: const Offset(1, 1),
+                                          end: const Offset(1.1, 1.1),
+                                          duration: 300.ms,
+                                          curve: Curves.easeOutBack,
                                         ),
-                                      )
-                                      .animate(target: isSelected ? 1 : 0)
-                                      .scale(
-                                        begin: const Offset(1, 1),
-                                        end: const Offset(1.05, 1.05),
-                                        duration: 300.ms,
-                                      ),
-                                ],
+                                    const SizedBox(height: 2),
+                                    Text(
+                                          item.label,
+                                          style: context.labelSmall?.copyWith(
+                                            color: isSelected
+                                                ? context.onPrimary
+                                                : context.onSurfaceVariant,
+                                            fontSize: 10,
+                                            fontWeight: isSelected ? .w700 : .w500,
+                                          ),
+                                        )
+                                        .animate(target: isSelected ? 1 : 0)
+                                        .scale(
+                                          begin: const Offset(1, 1),
+                                          end: const Offset(1.05, 1.05),
+                                          duration: 300.ms,
+                                        ),
+                                  ],
+                                ),
                               ),
-                            ).onTap(() => onTap(index)).expanded();
+                            ).expanded();
                           }).toList(),
                         ),
                       ],
