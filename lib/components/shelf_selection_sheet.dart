@@ -27,7 +27,7 @@ class ShelfSelectionSheet extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final shelfDao = getIt<ShelvesDao>();
-    final shelvesStream = useMemoized(() => shelfDao.getAllShelves().watch());
+    final shelvesStream = useMemoized(() => shelfDao.getAllShelvesWithFicCount().watch());
     final shelvesSnapshot = useStream(shelvesStream);
 
     final selectedIds = useState<Set<String>>(initialSelectedShelfIds.toSet());
@@ -36,14 +36,14 @@ class ShelfSelectionSheet extends HookWidget {
     final debouncer = useMemoized(() => Debouncer(), []);
 
     final filteredShelves = useMemoized(() {
-      if (!shelvesSnapshot.hasData) return <Shelf>[];
+      if (!shelvesSnapshot.hasData) return <ShelfWithCount>[];
       final query = searchQuery.value.toLowerCase();
       if (query.isEmpty) return shelvesSnapshot.data!;
       return shelvesSnapshot.data!
           .where(
             (s) =>
-                s.name.toLowerCase().contains(query) ||
-                (s.description?.toLowerCase().contains(query) ?? false),
+                s.shelf.name.toLowerCase().contains(query) ||
+                (s.shelf.description?.toLowerCase().contains(query) ?? false),
           )
           .toList();
     }, [shelvesSnapshot.data, searchQuery.value]);
