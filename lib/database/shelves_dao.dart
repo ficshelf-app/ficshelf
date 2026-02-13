@@ -5,6 +5,14 @@ import 'package:injectable/injectable.dart';
 
 part 'shelves_dao.g.dart';
 
+/// Data class for a shelf with its associated fic count
+class ShelfWithCount {
+  final Shelf shelf;
+  final int ficCount;
+
+  ShelfWithCount({required this.shelf, required this.ficCount});
+}
+
 @singleton
 @DriftAccessor(tables: [Shelves, FicShelves])
 class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
