@@ -82,4 +82,23 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
 
     return query.map((row) => row.readTable(shelves));
   }
+
+  Selectable<ShelfWithCount> getAllShelvesWithFicCount() {
+    final countColumn = ficShelves.ficId.count();
+
+    final query = select(shelves).join([
+      leftOuterJoin(ficShelves, ficShelves.shelfId.equalsExp(shelves.id)),
+    ]);
+
+    query.addColumns([countColumn]);
+    query.groupBy([shelves.id]);
+
+    return query.map((row) {
+      final count = row.read(countColumn) ?? 0;
+      return ShelfWithCount(
+        shelf: row.readTable(shelves),
+        ficCount: count,
+      );
+    });
+  }
 }
