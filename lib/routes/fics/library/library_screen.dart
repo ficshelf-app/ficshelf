@@ -335,9 +335,24 @@ class LibraryScreen extends HookWidget {
     );
 
     final activeShelfSnapshot = useStream(activeShelfFuture);
-    final activeShelfName = activeShelfSnapshot.data?.name ?? 'Shelves';
-    final activeShelfIcon = activeShelfSnapshot.data?.icon;
-    final activeShelfColor = ShelfColors.parseColor(activeShelfSnapshot.data?.color);
+    final activeShelfName = useMemoized(
+      () => activeShelfSnapshot.connectionState == .none
+          ? 'Shelves'
+          : activeShelfSnapshot.data?.name ?? 'Shelves',
+      [activeShelfSnapshot],
+    );
+
+    final activeShelfIcon = useMemoized(
+      () => activeShelfSnapshot.connectionState == .none ? null : activeShelfSnapshot.data?.icon,
+      [activeShelfSnapshot],
+    );
+
+    final activeShelfColor = useMemoized(
+      () => activeShelfSnapshot.connectionState == .none
+          ? Colors.transparent
+          : ShelfColors.parseColor(activeShelfSnapshot.data?.color),
+      [activeShelfSnapshot],
+    );
 
     return PopScope(
       onPopInvokedWithResult: (didPop, result) {
