@@ -224,7 +224,7 @@ class _ShelfSelectionCard extends StatelessWidget {
       duration: 200.ms,
       decoration: BoxDecoration(
         color: isSelected ? shelfColor.alphaPercent(10) : context.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: .circular(16),
         border: Border.all(
           color: isSelected ? shelfColor : context.outlineVariant.alphaPercent(30),
           width: 1.5,
@@ -243,30 +243,23 @@ class _ShelfSelectionCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: .circular(16),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const .all(12),
             child: Row(
               children: [
                 // Leading: Icon in colored circle
                 Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(
-                    color: shelfColor.alphaPercent(20),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    ShelfIcons.getIcon(shelf.icon),
-                    size: 20,
-                    color: shelfColor,
-                  ),
+                  decoration: BoxDecoration(color: shelfColor.alphaPercent(20), shape: .circle),
+                  child: Icon(ShelfIcons.getIcon(shelf.icon), size: 20, color: shelfColor),
                 ),
                 const SizedBox(width: 12),
                 // Middle: Name, description, count
                 Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: .start,
                     children: [
                       Text(
                         shelf.name,
@@ -274,27 +267,23 @@ class _ShelfSelectionCard extends StatelessWidget {
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                         ),
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        overflow: .ellipsis,
                       ),
-                      const SizedBox(height: 2),
-                      // Reserve space for description (always 2 lines worth of height)
-                      SizedBox(
-                        height: 32,
-                        child: Text(
-                          shelf.description ?? '',
+                      if (shelf.description != null && shelf.description!.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          shelf.description!,
                           style: context.bodySmall?.copyWith(
                             color: context.colorScheme.onSurfaceVariant,
                           ),
                           maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                          overflow: .ellipsis,
                         ),
-                      ),
-                      const SizedBox(height: 2),
+                        const SizedBox(height: 2),
+                      ],
                       Text(
                         '$ficCount ${ficCount == 1 ? 'fic' : 'fics'}',
-                        style: context.labelSmall?.copyWith(
-                          color: context.colorScheme.outline,
-                        ),
+                        style: context.labelSmall?.copyWith(color: context.colorScheme.outline),
                       ),
                     ],
                   ),
@@ -302,11 +291,7 @@ class _ShelfSelectionCard extends StatelessWidget {
                 // Trailing: Checkmark
                 if (isSelected) ...[
                   const SizedBox(width: 8),
-                  Icon(
-                    Icons.check_circle_rounded,
-                    color: shelfColor,
-                    size: 24,
-                  ),
+                  Icon(Icons.check_circle_rounded, color: shelfColor, size: 24),
                 ],
               ],
             ),
