@@ -157,7 +157,7 @@ class ShelfSelectionSheet extends HookWidget {
 }
 
 class _ShelvesGrid extends StatelessWidget {
-  final List<Shelf> shelves;
+  final List<ShelfWithCount> shelves;
   final Set<String> selectedIds;
   final bool isLoading;
   final String searchQuery;
@@ -186,18 +186,17 @@ class _ShelvesGrid extends StatelessWidget {
       ).paddingSymmetric(vertical: 20);
     }
 
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: shelves.map((shelf) {
-        final isSelected = selectedIds.contains(shelf.id);
+    return Column(
+      spacing: 8,
+      children: shelves.map((shelfWithCount) {
+        final isSelected = selectedIds.contains(shelfWithCount.shelf.id);
         return _ShelfSelectionCard(
-          key: ValueKey(shelf.id),
-          shelf: shelf,
-          ficCount: 0, // Placeholder - will be updated in subsequent task
+          key: ValueKey(shelfWithCount.shelf.id),
+          shelf: shelfWithCount.shelf,
+          ficCount: shelfWithCount.ficCount,
           isSelected: isSelected,
-          onTap: () => onToggleShelf(shelf.id),
-        ).animate().fadeIn(delay: 50.ms).scale(begin: const Offset(0.9, 0.9));
+          onTap: () => onToggleShelf(shelfWithCount.shelf.id),
+        ).animate().fadeIn(delay: 50.ms).slideY(begin: 0.1);
       }).toList(),
     );
   }
