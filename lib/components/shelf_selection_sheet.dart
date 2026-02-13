@@ -191,9 +191,10 @@ class _ShelvesGrid extends StatelessWidget {
       runSpacing: 6,
       children: shelves.map((shelf) {
         final isSelected = selectedIds.contains(shelf.id);
-        return _ShelfSelectionChip(
+        return _ShelfSelectionCard(
           key: ValueKey(shelf.id),
           shelf: shelf,
+          ficCount: 0, // Placeholder - will be updated in subsequent task
           isSelected: isSelected,
           onTap: () => onToggleShelf(shelf.id),
         ).animate().fadeIn(delay: 50.ms).scale(begin: const Offset(0.9, 0.9));
@@ -202,14 +203,16 @@ class _ShelvesGrid extends StatelessWidget {
   }
 }
 
-class _ShelfSelectionChip extends StatelessWidget {
+class _ShelfSelectionCard extends StatelessWidget {
   final Shelf shelf;
+  final int ficCount;
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _ShelfSelectionChip({
+  const _ShelfSelectionCard({
     super.key,
     required this.shelf,
+    required this.ficCount,
     required this.isSelected,
     required this.onTap,
   });
@@ -220,10 +223,9 @@ class _ShelfSelectionChip extends StatelessWidget {
 
     return AnimatedContainer(
       duration: 200.ms,
-      padding: const .symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: isSelected ? shelfColor : context.surfaceContainerLow,
-        borderRadius: .circular(16),
+        color: isSelected ? shelfColor.alphaPercent(10) : context.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isSelected ? shelfColor : context.outlineVariant.alphaPercent(30),
           width: 1.5,
@@ -231,39 +233,87 @@ class _ShelfSelectionChip extends StatelessWidget {
         boxShadow: isSelected
             ? [
                 BoxShadow(
-                  color: shelfColor.alphaPercent(30),
+                  color: shelfColor.alphaPercent(20),
                   blurRadius: 8,
                   offset: const Offset(0, 4),
                 ),
               ]
             : [],
       ),
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          Icon(
-            ShelfIcons.getIcon(shelf.icon),
-            size: 18,
-            color: isSelected ? Colors.white : shelfColor,
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              shelf.name,
-              style: context.labelLarge?.copyWith(
-                color: isSelected ? Colors.white : context.onSurface,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              ),
-              maxLines: 1,
-              overflow: .ellipsis,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                // Leading: Icon in colored circle
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: shelfColor.alphaPercent(20),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    ShelfIcons.getIcon(shelf.icon),
+                    size: 20,
+                    color: shelfColor,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // Middle: Name, description, count
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        shelf.name,
+                        style: context.labelLarge?.copyWith(
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      // Reserve space for description (always 2 lines worth of height)
+                      SizedBox(
+                        height: 32,
+                        child: Text(
+                          shelf.description ?? '',
+                          style: context.bodySmall?.copyWith(
+                            color: context.colorScheme.onSurfaceVariant,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '$ficCount ${ficCount == 1 ? 'fic' : 'fics'}',
+                        style: context.labelSmall?.copyWith(
+                          color: context.colorScheme.outline,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Trailing: Checkmark
+                if (isSelected) ...[
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.check_circle_rounded,
+                    color: shelfColor,
+                    size: 24,
+                  ),
+                ],
+              ],
             ),
           ),
-          if (isSelected) ...[
-            const SizedBox(width: 6),
-            const Icon(Icons.check_circle_rounded, size: 14, color: Colors.white),
-          ],
-        ],
+        ),
       ),
-    ).onTap(onTap);
+    );
   }
 }
