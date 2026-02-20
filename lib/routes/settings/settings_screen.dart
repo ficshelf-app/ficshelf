@@ -8,6 +8,7 @@ import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/fields/password_form_field.dart';
 import 'package:ficshelf/routes/settings/components/settings_tile.dart';
+import 'package:ficshelf/routes/settings/components/settings_word_cloud.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/utils/settings.dart';
@@ -56,6 +57,18 @@ class SettingsScreen extends HookWidget {
     final errorReporter = getIt<ErrorReporter>();
 
     final ficCount = useStream(useMemoized(() => db.getFicCount().watchSingleOrNull()));
+
+    final tapCount = useState(0);
+
+    void onTotalFicsTapped() {
+      tapCount.value++;
+      if (tapCount.value >= 5) {
+        tapCount.value = 0;
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (context) => const SettingsWordCloud()));
+      }
+    }
 
     Future<void> exportData() async {
       AppNotifications.showInfo(context, 'Exporting data...');
@@ -394,6 +407,7 @@ class SettingsScreen extends HookWidget {
                           title: 'Total Fics',
                           subtitle: ficCount.hasData ? ficCount.data.toString() : "...",
                           isRight: true,
+                          onTap: onTotalFicsTapped,
                         ).expanded(),
                       ],
                     ),
