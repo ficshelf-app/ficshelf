@@ -17,6 +17,11 @@ class SettingsWordCloud extends HookWidget {
     final tagsFuture = useMemoized(() => db.getTagWordCloud());
     final tagsSnapshot = useFuture(tagsFuture);
 
+    final scatterItems = useMemoized(
+      () => tagsSnapshot.hasData ? _buildScatterItems(context, tagsSnapshot.data!) : <Widget>[],
+      [tagsSnapshot.data],
+    );
+
     return Scaffold(
       appBar: AppBar(title: const Text("Your Library's Tags")),
       body: Column(
@@ -47,7 +52,7 @@ class SettingsWordCloud extends HookWidget {
                     child: Scatter(
                       fillGaps: true,
                       delegate: ArchimedeanSpiralScatterDelegate(ratio: 1.0),
-                      children: _buildScatterItems(context, tagsSnapshot.data!),
+                      children: scatterItems,
                     ),
                   ),
                 ),
