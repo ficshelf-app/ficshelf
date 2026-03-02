@@ -28,14 +28,6 @@ class Database extends _$Database {
     return MigrationStrategy(
       onCreate: (Migrator m) async {
         await m.createAll();
-
-        await into(shelves).insert(
-          const ShelfCompanion(
-            name: Value('Favorites'),
-            color: Value('red'),
-            icon: Value('favorite'),
-          ),
-        );
       },
       onUpgrade: (Migrator m, int from, int to) async {
         if (from < 2) {

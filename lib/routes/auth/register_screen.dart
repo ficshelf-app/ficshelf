@@ -11,6 +11,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
+import 'package:ficshelf/database/database.dart';
+import 'package:ficshelf/database/shelves_dao.dart';
+import 'package:drift/drift.dart' hide Column;
 
 @RoutePage()
 class RegisterScreen extends HookWidget {
@@ -24,6 +27,7 @@ class RegisterScreen extends HookWidget {
     final auth = getIt<Auth>();
     final userService = getIt<UserService>();
     final errorReporter = getIt<ErrorReporter>();
+    final shelvesDao = getIt<ShelvesDao>();
 
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
@@ -42,6 +46,13 @@ class RegisterScreen extends HookWidget {
 
         try {
           await userService.loginWithSupabaseUser();
+          await shelvesDao.createShelf(
+            const ShelfCompanion(
+              name: Value('Favorites'),
+              color: Value('red'),
+              icon: Value('favorite'),
+            ),
+          );
         } catch (e, stackTrace) {
           errorReporter.log(e, stackTrace);
         }
@@ -55,6 +66,13 @@ class RegisterScreen extends HookWidget {
       isLoading.value = true;
       try {
         await userService.loginAsOfflineUser();
+        await shelvesDao.createShelf(
+          const ShelfCompanion(
+            name: Value('Favorites'),
+            color: Value('red'),
+            icon: Value('favorite'),
+          ),
+        );
         if (!context.mounted) return;
         context.router.replace(DashboardRoute());
       } catch (e, stackTrace) {

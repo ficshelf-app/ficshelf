@@ -14,6 +14,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
+import 'package:ficshelf/database/database.dart';
+import 'package:ficshelf/database/shelves_dao.dart';
+import 'package:drift/drift.dart' hide Column;
 
 @RoutePage()
 class LoginScreen extends HookWidget {
@@ -30,6 +33,7 @@ class LoginScreen extends HookWidget {
     final biometricsEnabled = useValueListenable(settings.biometricsEnabled);
     final syncService = getIt<SyncService>();
     final errorReporter = getIt<ErrorReporter>();
+    final shelvesDao = getIt<ShelvesDao>();
 
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
@@ -76,6 +80,13 @@ class LoginScreen extends HookWidget {
       isLoading.value = true;
       try {
         await userService.loginAsOfflineUser();
+        await shelvesDao.createShelf(
+          const ShelfCompanion(
+            name: Value('Favorites'),
+            color: Value('red'),
+            icon: Value('favorite'),
+          ),
+        );
         if (!context.mounted) return;
         context.router.replace(DashboardRoute());
       } catch (e, stackTrace) {
