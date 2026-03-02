@@ -48,9 +48,8 @@ void main() {
 
       final results = await dao.getAllShelves().get();
 
-      expect(results.length, 2);
-      expect(results.first.name, 'Favorites');
-      expect(results.last.name, 'Shelf 1');
+      expect(results.length, 1);
+      expect(results.first.name, 'Shelf 1');
     });
   });
 
@@ -78,8 +77,7 @@ void main() {
       await dao.deleteShelf(shelf.id);
 
       final all = await dao.getAllShelves().get();
-      expect(all.length, 1);
-      expect(all.first.name, 'Favorites');
+      expect(all.length, 0);
     });
   });
 
@@ -141,9 +139,8 @@ void main() {
 
       final results = await dao.getAllShelvesWithFicCount().get();
 
-      expect(results.length, 2);
+      expect(results.length, 1);
       expect(results.first.ficCount, 0);
-      expect(results.last.ficCount, 0);
     });
 
     test('returns correct count for shelves with fics', () async {
@@ -155,8 +152,8 @@ void main() {
 
       final results = await dao.getAllShelvesWithFicCount().get();
 
-      expect(results.length, 2);
-      expect(results.last.ficCount, 3);
+      expect(results.length, 1);
+      expect(results.first.ficCount, 3);
     });
 
     test('returns correct counts for multiple shelves', () async {
@@ -169,7 +166,7 @@ void main() {
 
       final results = await dao.getAllShelvesWithFicCount().get();
 
-      expect(results.length, 3); // Include favorites
+      expect(results.length, 2);
       final shelf1Result = results.firstWhere((r) => r.shelf.id == shelf1.id);
       final shelf2Result = results.firstWhere((r) => r.shelf.id == shelf2.id);
       expect(shelf1Result.ficCount, 2);
