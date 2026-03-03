@@ -1,3 +1,4 @@
+import 'package:ficshelf/components/celebration_overlay.dart';
 import 'package:ficshelf/components/fields/date_form_field.dart';
 import 'package:ficshelf/components/fields/read_chapter_form_field.dart';
 import 'package:ficshelf/components/fields/single_select_button.dart';
@@ -6,6 +7,7 @@ import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/services/haptics_service.dart';
 import 'package:flutter/material.dart';
 
 class ReadProgressControl extends StatelessWidget {
@@ -17,6 +19,7 @@ class ReadProgressControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
+    final haptics = getIt<HapticsService>();
     final errorReporter = getIt<ErrorReporter>();
 
     return Column(
@@ -35,13 +38,29 @@ class ReadProgressControl extends StatelessWidget {
           hiddenOptions: {ReadStatus.abandoned.value: ReadStatus.abandoned.label},
           compact: compact,
           onChanged: (newStatus) async {
+            if (newStatus == null) return;
+
+            final isFinishing =
+                newStatus == ReadStatus.finished.value && fic.readStatus != ReadStatus.finished;
+
             try {
               await db.updateReadStatus(
                 fic.id,
                 .fromValue(newStatus),
-                finishedAt: newStatus == 'finished' ? DateTime.now().toUtc() : null,
-                readChapter: newStatus == 'finished' ? fic.chapters : fic.readChapter,
+                finishedAt: newStatus == ReadStatus.finished.value ? DateTime.now().toUtc() : null,
+                readChapter: newStatus == ReadStatus.finished.value
+                    ? fic.chapters
+                    : fic.readChapter,
               );
+
+              if (isFinishing) {
+                await haptics.heavy();
+                if (context.mounted) {
+                  await showCelebrationOverlay(context);
+                }
+              } else {
+                await haptics.medium();
+              }
             } catch (e, stackTrace) {
               if (context.mounted) {
                 errorReporter.handle(
@@ -54,7 +73,7 @@ class ReadProgressControl extends StatelessWidget {
             }
           },
         ),
-        if (fic.readStatus == .reading || fic.readStatus == .abandoned) ...[
+        if (fic.readStatus == ReadStatus.reading || fic.readStatus == ReadStatus.abandoned) ...[
           const SizedBox(height: 8.0),
           ReadChapterFormField(
             value: fic.readChapter ?? 1,
@@ -63,6 +82,7 @@ class ReadProgressControl extends StatelessWidget {
             onChanged: (newValue) async {
               try {
                 await db.updateReadChapter(fic.id, newValue);
+                await haptics.light();
               } catch (e, stackTrace) {
                 if (context.mounted) {
                   errorReporter.handle(
@@ -76,7 +96,7 @@ class ReadProgressControl extends StatelessWidget {
             },
           ),
         ],
-        if (fic.readStatus == .finished) ...[
+        if (fic.readStatus == ReadStatus.finished) ...[
           const SizedBox(height: 8.0),
           DateFormField(
             label: "Finished on",
@@ -85,6 +105,7 @@ class ReadProgressControl extends StatelessWidget {
             onDateSelected: (updated) async {
               try {
                 await db.updateFinishedAt(fic.id, updated);
+                await haptics.light();
               } catch (e, stackTrace) {
                 if (context.mounted) {
                   errorReporter.handle(

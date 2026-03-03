@@ -82,6 +82,7 @@ class DashboardScreen extends HookWidget {
     final currentlyReadingSnapshot = useStream(
       useMemoized(() => db.getCurrentlyReading(5).watch()),
     );
+    final currentlyReading = currentlyReadingSnapshot.data ?? const [];
 
     return Scaffold(
       appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Dashboard')),
@@ -91,52 +92,75 @@ class DashboardScreen extends HookWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
             children: [
-              if (currentlyReadingSnapshot.hasData && currentlyReadingSnapshot.data!.isNotEmpty)
-                AppSection(
-                  header: AppSectionHeader(
-                    title: "Quick Update",
-                    subtitle: "Continue where you left off",
-                    action: currentlyReadingSnapshot.data!.length <= 5
-                        ? null
-                        : ActionChip(
-                            padding: const .symmetric(horizontal: 8, vertical: 4),
-                            materialTapTargetSize: .shrinkWrap,
-                            label: Text(
-                              "View All",
-                              style: TextStyle(fontSize: 12, color: context.primary),
-                            ),
-                            onPressed: () => context.router.navigate(
-                              LibraryRoute(status: ReadStatus.reading.value),
-                            ),
-                            visualDensity: .compact,
-                            side: .none,
-                            backgroundColor: context.surface.alphaPercent(59),
-                          ),
-                  ),
-                  child: SizedBox(
-                    height: 156,
-                    child: LayoutBuilder(
-                      builder: (context, constraints) => CarouselView(
-                        itemExtent: currentlyReadingSnapshot.data!.length > 1
-                            ? constraints.maxWidth - 20
-                            : constraints.maxWidth - 8,
-                        shrinkExtent: currentlyReadingSnapshot.data!.length > 1
-                            ? constraints.maxWidth - 20
-                            : constraints.maxWidth - 8,
-                        itemSnapping: true,
-                        enableSplash: false,
-                        elevation: 0,
-                        backgroundColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(borderRadius: .circular(16)),
-                        padding: const .all(0),
-                        children: [
-                          for (final fic in currentlyReadingSnapshot.data!)
-                            QuickUpdateSection(fic: fic, flat: true).paddingVertical(4),
-                        ],
-                      ).paddingHorizontal(4),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 350),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) {
+                  return FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, -0.08),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: SizeTransition(
+                        sizeFactor: animation,
+                        alignment: Alignment.topCenter,
+                        child: child,
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
+                child: currentlyReadingSnapshot.hasData && currentlyReading.isNotEmpty
+                    ? AppSection(
+                        key: const ValueKey('quick-update-visible'),
+                        header: AppSectionHeader(
+                          title: "Quick Update",
+                          subtitle: "Continue where you left off",
+                          action: currentlyReading.length <= 5
+                              ? null
+                              : ActionChip(
+                                  padding: const .symmetric(horizontal: 8, vertical: 4),
+                                  materialTapTargetSize: .shrinkWrap,
+                                  label: Text(
+                                    "View All",
+                                    style: TextStyle(fontSize: 12, color: context.primary),
+                                  ),
+                                  onPressed: () => context.router.navigate(
+                                    LibraryRoute(status: ReadStatus.reading.value),
+                                  ),
+                                  visualDensity: .compact,
+                                  side: .none,
+                                  backgroundColor: context.surface.alphaPercent(59),
+                                ),
+                        ),
+                        child: SizedBox(
+                          height: 156,
+                          child: LayoutBuilder(
+                            builder: (context, constraints) => CarouselView(
+                              itemExtent: currentlyReading.length > 1
+                                  ? constraints.maxWidth - 20
+                                  : constraints.maxWidth - 8,
+                              shrinkExtent: currentlyReading.length > 1
+                                  ? constraints.maxWidth - 20
+                                  : constraints.maxWidth - 8,
+                              itemSnapping: true,
+                              enableSplash: false,
+                              elevation: 0,
+                              backgroundColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(borderRadius: .circular(16)),
+                              padding: const .all(0),
+                              children: [
+                                for (final fic in currentlyReading)
+                                  QuickUpdateSection(fic: fic, flat: true).paddingVertical(4),
+                              ],
+                            ).paddingHorizontal(4),
+                          ),
+                        ),
+                      )
+                    : const SizedBox(key: ValueKey('quick-update-hidden')),
+              ),
 
               AppSection(
                 header: AppSectionHeader(
