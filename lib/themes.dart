@@ -4,6 +4,35 @@ import 'package:system_theme/system_theme.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 
 class Themes {
+  static InputDecorationTheme _inputDecorationTheme(
+    ColorScheme colorScheme, {
+    required bool usePrimaryFloatingLabel,
+  }) {
+    return InputDecorationTheme(
+      filled: true,
+      fillColor: colorScheme.surfaceContainerHigh,
+      contentPadding: const .symmetric(horizontal: 16, vertical: 12),
+      border: OutlineInputBorder(borderRadius: .circular(12), borderSide: .none),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: .circular(12),
+        borderSide: BorderSide(color: colorScheme.onSurfaceVariant.alphaPercent(31), width: 1.5),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: .circular(12),
+        borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: .circular(12),
+        borderSide: BorderSide(color: colorScheme.error, width: 1.5),
+      ),
+      helperStyle: const TextStyle(fontSize: 12),
+      labelStyle: TextStyle(color: colorScheme.onSurfaceVariant),
+      floatingLabelStyle: TextStyle(
+        color: usePrimaryFloatingLabel ? colorScheme.primary : colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+
   static final _lightTheme = ThemeData(
     useMaterial3: true,
     colorSchemeSeed: SystemTheme.accentColor.accent,
@@ -23,29 +52,9 @@ class Themes {
       surfaceTintColor: _lightTheme.colorScheme.surface,
       scrolledUnderElevation: 3,
     ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: _lightTheme.colorScheme.surfaceContainerHigh,
-      contentPadding: const .symmetric(horizontal: 16, vertical: 12),
-      border: OutlineInputBorder(borderRadius: .circular(12), borderSide: .none),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: .circular(12),
-        borderSide: BorderSide(
-          color: _lightTheme.colorScheme.onSurfaceVariant.alphaPercent(31),
-          width: 1.5,
-        ),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: .circular(12),
-        borderSide: BorderSide(color: _lightTheme.colorScheme.primary, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: .circular(12),
-        borderSide: BorderSide(color: _lightTheme.colorScheme.error, width: 1.5),
-      ),
-      helperStyle: const TextStyle(fontSize: 12),
-      labelStyle: TextStyle(color: _lightTheme.colorScheme.onSurfaceVariant),
-      floatingLabelStyle: TextStyle(color: _lightTheme.colorScheme.primary),
+    inputDecorationTheme: _inputDecorationTheme(
+      _lightTheme.colorScheme,
+      usePrimaryFloatingLabel: true,
     ),
   );
 
@@ -68,29 +77,9 @@ class Themes {
       surfaceTintColor: _darkTheme.colorScheme.surface,
       scrolledUnderElevation: 3,
     ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: _darkTheme.colorScheme.surfaceContainerHigh,
-      contentPadding: const .symmetric(horizontal: 16, vertical: 12),
-      border: OutlineInputBorder(borderRadius: .circular(12), borderSide: .none),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: .circular(12),
-        borderSide: BorderSide(
-          color: _darkTheme.colorScheme.onSurfaceVariant.alphaPercent(31),
-          width: 1.5,
-        ),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: .circular(12),
-        borderSide: BorderSide(color: _darkTheme.colorScheme.primary, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: .circular(12),
-        borderSide: BorderSide(color: _darkTheme.colorScheme.error, width: 1.5),
-      ),
-      helperStyle: const TextStyle(fontSize: 12),
-      labelStyle: TextStyle(color: _darkTheme.colorScheme.onSurfaceVariant),
-      floatingLabelStyle: TextStyle(color: _darkTheme.colorScheme.onSurfaceVariant),
+    inputDecorationTheme: _inputDecorationTheme(
+      _darkTheme.colorScheme,
+      usePrimaryFloatingLabel: false,
     ),
   );
 }

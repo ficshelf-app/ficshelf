@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/models/read_status.dart';
@@ -80,9 +82,24 @@ class DashboardScreen extends HookWidget {
     }, [startDate, endDate, datePreset, category]);
 
     final currentlyReadingSnapshot = useStream(
-      useMemoized(() => db.getCurrentlyReading(5).watch()),
+      useMemoized(() => db.getCurrentlyReading(6).watch()),
     );
     final currentlyReading = currentlyReadingSnapshot.data ?? const [];
+    final showQuickUpdate = useState(false);
+
+    useEffect(() {
+      Timer? hideTimer;
+
+      if (currentlyReadingSnapshot.hasData && currentlyReading.isNotEmpty) {
+        showQuickUpdate.value = true;
+      } else if (currentlyReadingSnapshot.hasData && currentlyReading.isEmpty) {
+        hideTimer = Timer(const Duration(milliseconds: 250), () {
+          showQuickUpdate.value = false;
+        });
+      }
+
+      return () => hideTimer?.cancel();
+    }, [currentlyReadingSnapshot.hasData, currentlyReading.length]);
 
     return Scaffold(
       appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Dashboard')),
@@ -112,7 +129,7 @@ class DashboardScreen extends HookWidget {
                     ),
                   );
                 },
-                child: currentlyReadingSnapshot.hasData && currentlyReading.isNotEmpty
+                child: showQuickUpdate.value && currentlyReadingSnapshot.hasData
                     ? AppSection(
                         key: const ValueKey('quick-update-visible'),
                         header: AppSectionHeader(
@@ -152,7 +169,7 @@ class DashboardScreen extends HookWidget {
                               shape: RoundedRectangleBorder(borderRadius: .circular(16)),
                               padding: const .all(0),
                               children: [
-                                for (final fic in currentlyReading)
+                                for (final fic in currentlyReading.take(5))
                                   QuickUpdateSection(fic: fic, flat: true).paddingVertical(4),
                               ],
                             ).paddingHorizontal(4),

@@ -5,6 +5,7 @@ import 'package:ficshelf/components/custom/custom_dialog.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/services/haptics_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +19,7 @@ class DeletedScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
+    final haptics = getIt<HapticsService>();
     final syncService = getIt<SyncService>();
     final userService = getIt<UserService>();
     final user = useValueListenable(userService.currentUser);
@@ -26,6 +28,7 @@ class DeletedScreen extends HookWidget {
 
     Future<void> restoreFic(Fic fic) async {
       await db.restoreFic(fic.id);
+      await haptics.medium();
       if (!context.mounted) return;
       AppNotifications.showSuccess(context, 'Restored "${fic.title}"');
     }
@@ -47,6 +50,7 @@ class DeletedScreen extends HookWidget {
       );
 
       if (confirmed == true && context.mounted) {
+        await haptics.heavy();
         if (user?.isOnline == true) {
           await syncService.permanentlyDeleteFic(fic.id);
         } else {
@@ -76,6 +80,7 @@ class DeletedScreen extends HookWidget {
 
       if (confirmed == true) {
         await db.restoreAllDeleted();
+        await haptics.medium();
 
         if (context.mounted) {
           AppNotifications.showSuccess(context, 'All deleted fics restored');
@@ -100,6 +105,7 @@ class DeletedScreen extends HookWidget {
       );
 
       if (confirmed == true && context.mounted) {
+        await haptics.heavy();
         if (user?.isOnline == true) {
           await syncService.permanentlyDeleteAllDeleted();
         } else {

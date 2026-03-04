@@ -21,6 +21,7 @@ import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/fic_status.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/services/fichub_service.dart';
+import 'package:ficshelf/services/haptics_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -82,6 +83,7 @@ class EditScreen extends HookWidget {
     final isLoading = useState(false);
 
     final db = getIt<FicsDao>();
+    final haptics = getIt<HapticsService>();
     final errorReporter = getIt<ErrorReporter>();
 
     String? nullIfEmpty(String? value) => value == null || value.isEmpty ? null : value;
@@ -130,6 +132,7 @@ class EditScreen extends HookWidget {
 
           // Save shelf assignments
           await shelvesDao.setFicShelves(savedFicId, selectedShelfIds.value);
+          await haptics.medium();
 
           if (!context.mounted) return;
 
@@ -241,7 +244,12 @@ class EditScreen extends HookWidget {
         title: Text(ficId != null ? "Edit Fic" : "Add Fic"),
         leading: IconButton(
           icon: const Icon(Icons.close),
-          onPressed: () => context.router.maybePop(),
+          onPressed: () async {
+            await haptics.selection();
+            if (context.mounted) {
+              context.router.maybePop();
+            }
+          },
         ),
       ),
       body: Stack(
@@ -274,7 +282,7 @@ class EditScreen extends HookWidget {
                           readChapter: readChapter,
                           finishedDate: finishedDate,
                           maxChapters: chaptersController.text.isNotEmpty
-                              ? int.parse(chaptersController.text)
+                              ? int.tryParse(chaptersController.text) ?? -1 >>> 1
                               : -1 >>> 1,
                         ).paddingOnly(bottom: 16),
                         AppSection(

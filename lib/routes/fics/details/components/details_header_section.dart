@@ -38,7 +38,7 @@ class DetailsHeaderSection extends StatelessWidget {
                     authorFontSize: 12,
                   )
                   .toCenter()
-                  .animate(onPlay: (controller) => controller.repeat())
+                  .animate(onPlay: (controller) => controller.repeat(count: 3))
                   .shimmer(
                     delay: 3.seconds,
                     duration: 2.seconds,

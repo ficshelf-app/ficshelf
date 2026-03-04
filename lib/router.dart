@@ -43,11 +43,13 @@ class AuthGuard extends AutoRouteGuard {
       if (isAuthRoute) {
         resolver.next(true);
       } else {
+        router.popUntilRoot();
         router.push(const LoginRoute());
       }
     } else {
       if (isAuthRoute) {
-        router.replace(DashboardRoute());
+        router.popUntilRoot();
+        router.push(DashboardRoute());
       } else {
         resolver.next(true);
       }
