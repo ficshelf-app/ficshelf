@@ -10,7 +10,6 @@ import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/routes/dashboard/components/discovery_section.dart';
 import 'package:ficshelf/routes/dashboard/components/milestone_banner.dart';
-import 'package:ficshelf/routes/dashboard/components/milestone_grid.dart';
 import 'package:ficshelf/routes/dashboard/components/quick_update_section.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/fics_read_stat.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/words_read_stat.dart';
@@ -105,30 +104,6 @@ class DashboardScreen extends HookWidget {
 
       return () => hideTimer?.cancel();
     }, [currentlyReadingSnapshot.hasData, currentlyReading.length]);
-
-    // ─── Feeling Lucky ────────────────────────────────────────────────────────
-    final isLuckyLoading = useState(false);
-
-    final onFeelingLucky = useCallback(() async {
-      if (isLuckyLoading.value) return;
-      isLuckyLoading.value = true;
-      try {
-        final fic = await db.getRandomUnread();
-        if (!context.mounted) return;
-        if (fic == null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('No unread fics to discover! Add some to get started.'),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        } else {
-          context.router.push(DetailsRoute(ficId: fic.id));
-        }
-      } finally {
-        isLuckyLoading.value = false;
-      }
-    }, [isLuckyLoading]);
 
     // ─── Milestones ───────────────────────────────────────────────────────────
     final statsSnapshot = useStream(
@@ -338,7 +313,7 @@ class DashboardScreen extends HookWidget {
 
               const SizedBox(height: 8),
 
-              // ── Discovery (with Feeling Lucky) ────────────────────────────
+              // ── Discovery ─────────────────────────────────────────────────
               AppSection(
                 header: AppSectionHeader(
                   title: "Discovery",
@@ -367,23 +342,6 @@ class DashboardScreen extends HookWidget {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      ActionChip(
-                        avatar: isLuckyLoading.value
-                            ? SizedBox(
-                                width: 12,
-                                height: 12,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: context.primary,
-                                ),
-                              )
-                            : const Icon(Icons.casino_outlined, size: 14),
-                        label: const Text("Lucky", style: TextStyle(fontSize: 12)),
-                        onPressed: isLuckyLoading.value ? null : onFeelingLucky,
-                        visualDensity: VisualDensity.compact,
-                        side: BorderSide.none,
-                        backgroundColor: context.surface.alphaPercent(59),
-                      ),
                     ],
                   ),
                 ),
@@ -397,18 +355,6 @@ class DashboardScreen extends HookWidget {
                   },
                 ).paddingOnly(top: 8),
               ),
-
-              const SizedBox(height: 8),
-
-              // ── Milestones ────────────────────────────────────────────────
-              AppSection(
-                header: const AppSectionHeader(
-                  title: "Milestones",
-                  subtitle: "Your reading achievements",
-                ),
-                child: MilestoneGrid(stats: currentStats).paddingOnly(bottom: 4),
-              ),
-
               const SizedBox(height: 120),
             ],
           ),

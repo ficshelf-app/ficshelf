@@ -7,15 +7,22 @@ class CustomBottomNav extends HookWidget {
   final int currentIndex;
   final Function(int) onTap;
   final VoidCallback? onAdd;
+  final VoidCallback? onMoreTap;
 
-  const CustomBottomNav({super.key, required this.currentIndex, required this.onTap, this.onAdd});
+  const CustomBottomNav({
+    super.key,
+    required this.currentIndex,
+    required this.onTap,
+    this.onAdd,
+    this.onMoreTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final navItems = [
       _NavItem(Icons.dashboard_rounded, Icons.dashboard_outlined, 'Dashboard'),
       _NavItem(Icons.collections_bookmark_rounded, Icons.collections_bookmark_outlined, 'Library'),
-      _NavItem(Icons.settings_rounded, Icons.settings_outlined, 'Settings'),
+      _NavItem(Icons.grid_view_rounded, Icons.grid_view_outlined, 'More'),
     ];
 
     final double borderRadius = 24.0;
@@ -74,11 +81,15 @@ class CustomBottomNav extends HookWidget {
                             final index = entry.key;
                             final item = entry.value;
                             final isSelected = currentIndex == index;
+                            final action = index == navItems.length - 1
+                                ? onMoreTap
+                                : () => onTap(index);
 
-                            return GestureDetector(
-                              onTap: () => onTap(index),
-                              behavior: .opaque,
-                              child: Center(
+                            return Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                onTap: action,
+                                borderRadius: .circular(borderRadius - 8),
                                 child: Column(
                                   mainAxisAlignment: .center,
                                   children: [
@@ -114,7 +125,7 @@ class CustomBottomNav extends HookWidget {
                                           duration: 300.ms,
                                         ),
                                   ],
-                                ),
+                                ).toCenter(),
                               ),
                             ).expanded();
                           }).toList(),
