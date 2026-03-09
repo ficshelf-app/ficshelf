@@ -20,7 +20,7 @@ class AppRouter extends RootStackRouter {
         AutoRoute(path: 'settings', page: SettingsRoute.page),
         AutoRoute(path: 'deleted', page: DeletedRoute.page),
         AutoRoute(path: 'milestones', page: MilestonesRoute.page),
-        AutoRoute(path: 'shelves', page: ShelfManagementRoute.page),
+        AutoRoute(path: 'shelves', page: ShelvesRoute.page),
         AutoRoute(path: 'about', page: AboutRoute.page),
       ],
     ),
