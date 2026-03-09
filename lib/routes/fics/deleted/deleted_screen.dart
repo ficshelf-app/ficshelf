@@ -23,6 +23,7 @@ class DeletedScreen extends HookWidget {
     final syncService = getIt<SyncService>();
     final userService = getIt<UserService>();
     final user = useValueListenable(userService.currentUser);
+    final bottomContentPadding = MediaQuery.of(context).padding.bottom + 28.0;
 
     final deletedFics = useStream(useMemoized(() => db.getDeleted().watch()));
 
@@ -144,7 +145,7 @@ class DeletedScreen extends HookWidget {
           : Stack(
               children: [
                 ListView.builder(
-                  padding: const .fromLTRB(16, 16, 16, 116),
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, bottomContentPadding),
                   itemCount: fics.length,
                   itemBuilder: (context, index) {
                     final fic = fics[index];

@@ -24,6 +24,7 @@ class CustomBottomNav extends HookWidget {
       _NavItem(Icons.collections_bookmark_rounded, Icons.collections_bookmark_outlined, 'Library'),
       _NavItem(Icons.grid_view_rounded, Icons.grid_view_outlined, 'More'),
     ];
+    final selectedIndex = currentIndex <= 1 ? currentIndex : 2;
 
     final double borderRadius = 24.0;
 
@@ -57,7 +58,7 @@ class CustomBottomNav extends HookWidget {
                         AnimatedPositioned(
                           duration: 450.ms,
                           curve: Curves.easeOutBack,
-                          left: itemWidth * currentIndex,
+                          left: itemWidth * selectedIndex,
                           top: 0,
                           bottom: 0,
                           child: Container(
@@ -80,7 +81,7 @@ class CustomBottomNav extends HookWidget {
                           children: navItems.asMap().entries.map((entry) {
                             final index = entry.key;
                             final item = entry.value;
-                            final isSelected = currentIndex == index;
+                            final isSelected = selectedIndex == index;
                             final action = index == navItems.length - 1
                                 ? onMoreTap
                                 : () => onTap(index);

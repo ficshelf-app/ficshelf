@@ -24,6 +24,7 @@ class ShelfManagementScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final shelvesDao = getIt<ShelvesDao>();
+    final bottomContentPadding = MediaQuery.of(context).padding.bottom + 28.0;
     final shelvesStream = useMemoized(() => shelvesDao.getAllShelves().watch());
     final shelvesSnapshot = useStream(shelvesStream);
 
@@ -93,7 +94,7 @@ class ShelfManagementScreen extends HookWidget {
       body: Stack(
         children: [
           SingleChildScrollView(
-            padding: const .only(bottom: 100),
+            padding: EdgeInsets.only(bottom: bottomContentPadding),
             child: Column(
               crossAxisAlignment: .stretch,
               children: AnimateList(

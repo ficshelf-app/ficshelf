@@ -10,10 +10,12 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bottomContentPadding = MediaQuery.of(context).padding.bottom;
+
     return Scaffold(
       appBar: AppBar(title: const Text('About')),
       body: SingleChildScrollView(
-        padding: const .all(24.0),
+        padding: .fromLTRB(24, 24, 24, bottomContentPadding),
         child: Column(
           children: [
             const BrandingHeader(subtitle: 'A modern fanfiction tracker', iconSize: 80),

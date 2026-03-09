@@ -20,6 +20,7 @@ class MilestonesScreen extends HookWidget {
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
     final milestoneService = useMemoized(() => getIt<MilestoneService>());
+    final bottomContentPadding = MediaQuery.of(context).padding.bottom;
     final statsSnapshot = useStream(
       useMemoized(() => db.watchMilestoneStats().watchSingleOrNull()),
     );
@@ -51,7 +52,7 @@ class MilestonesScreen extends HookWidget {
         onRefresh: db.triggerRefresh,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const .only(bottom: 32),
+          padding: .only(bottom: bottomContentPadding),
           child: Column(
             crossAxisAlignment: .stretch,
             children: AnimateList(

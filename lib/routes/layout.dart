@@ -9,6 +9,13 @@ import 'package:flutter/material.dart';
 
 @RoutePage()
 class LayoutScreen extends StatelessWidget {
+  static const dashboardIndex = 0;
+  static const libraryIndex = 1;
+  static const settingsIndex = 2;
+  static const deletedIndex = 3;
+  static const milestonesIndex = 4;
+  static const shelvesIndex = 5;
+
   const LayoutScreen({super.key});
 
   Future<void> _showMoreSheet(BuildContext context, TabsRouter tabsRouter) async {
@@ -30,11 +37,11 @@ class LayoutScreen extends StatelessWidget {
           }
         }
 
-        Future<void> pushRoute(PageRouteInfo route) async {
+        Future<void> selectHiddenTab(int index) async {
           Navigator.of(sheetContext).pop();
           await Future<void>.delayed(.zero);
           if (context.mounted) {
-            context.router.push(route);
+            tabsRouter.setActiveIndex(index);
           }
         }
 
@@ -69,13 +76,14 @@ class LayoutScreen extends StatelessWidget {
             }
 
             return MoreNavSheet(
-              isSettingsSelected: tabsRouter.activeIndex == 2,
+              activeIndex: tabsRouter.activeIndex,
+              isSettingsSelected: tabsRouter.activeIndex == settingsIndex,
               isLuckyLoading: isLuckyLoading,
               onLuckyTap: openLucky,
-              onMilestonesTap: () => pushRoute(const MilestonesRoute()),
-              onSettingsTap: () => selectTab(2),
-              onShelvesTap: () => pushRoute(const ShelfManagementRoute()),
-              onDeletedTap: () => pushRoute(const DeletedRoute()),
+              onMilestonesTap: () => selectHiddenTab(milestonesIndex),
+              onSettingsTap: () => selectTab(settingsIndex),
+              onShelvesTap: () => selectHiddenTab(shelvesIndex),
+              onDeletedTap: () => selectHiddenTab(deletedIndex),
             );
           },
         );
@@ -87,7 +95,15 @@ class LayoutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return AutoTabsScaffold(
       extendBody: true,
-      routes: [DashboardRoute(), LibraryRoute(), const SettingsRoute()],
+      routes: [
+        DashboardRoute(),
+        LibraryRoute(),
+        const SettingsRoute(),
+        const DeletedRoute(),
+        const MilestonesRoute(),
+        const ShelfManagementRoute(),
+        const AboutRoute(),
+      ],
       bottomNavigationBuilder: (_, tabsRouter) {
         return CustomBottomNav(
           currentIndex: tabsRouter.activeIndex,

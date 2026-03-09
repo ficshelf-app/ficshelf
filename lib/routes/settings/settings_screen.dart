@@ -310,14 +310,7 @@ class SettingsScreen extends HookWidget {
                       isTop: true,
                       leading: const Icon(Icons.info_outline),
                       title: 'About FicShelf',
-                      onTap: () => context.router.push(const AboutRoute()),
-                    ),
-                    const SizedBox(height: 2),
-                    SettingsTile(
-                      leading: const Icon(Icons.shelves),
-                      title: 'Manage Shelves',
-                      subtitle: 'Organize your fics into categories',
-                      onTap: () => context.router.push(const ShelfManagementRoute()),
+                      onTap: () => context.navigateTo(const AboutRoute()),
                     ),
                     const SizedBox(height: 2),
                     SettingsTile(
@@ -340,6 +333,7 @@ class SettingsScreen extends HookWidget {
                       children: [
                         SettingsTile(
                           isRight: false,
+                          isBottom: true,
                           padding: const .only(left: 8, right: 1),
                           leading: const Icon(Icons.upload),
                           title: 'Import Data',
@@ -348,6 +342,7 @@ class SettingsScreen extends HookWidget {
                         ).expanded(),
                         SettingsTile(
                           isLeft: false,
+                          isBottom: true,
                           padding: const .only(left: 1, right: 8),
                           leading: const Icon(Icons.download),
                           title: 'Export Data',
@@ -355,16 +350,6 @@ class SettingsScreen extends HookWidget {
                           onTap: exportData,
                         ).expanded(),
                       ],
-                    ),
-                    const SizedBox(height: 2),
-                    SettingsTile(
-                      isBottom: true,
-                      leading: const Icon(Icons.restore_from_trash_outlined),
-                      title: 'Deleted Fics',
-                      subtitle: 'View and permanently clear deleted fics',
-                      onTap: () async {
-                        context.router.push(const DeletedRoute());
-                      },
                     ),
                   ],
                 ),
