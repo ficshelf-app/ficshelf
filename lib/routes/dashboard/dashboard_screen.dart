@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/models/milestone.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/authors_read_stat.dart';
 import 'package:ficshelf/routes/dashboard/components/dashboard_category_toggle.dart';
 import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/routes/dashboard/components/discovery_section.dart';
+import 'package:ficshelf/routes/dashboard/components/milestone_banner.dart';
+import 'package:ficshelf/routes/dashboard/components/milestone_grid.dart';
 import 'package:ficshelf/routes/dashboard/components/quick_update_section.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/fics_read_stat.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/words_read_stat.dart';
@@ -15,6 +18,7 @@ import 'package:ficshelf/components/date_filter_sheet.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/services/milestone_service.dart';
 import 'package:ficshelf/utils/date_preset.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -43,6 +47,7 @@ class DashboardScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
+    final milestoneService = useMemoized(() => getIt<MilestoneService>());
 
     final previousStartDate = useMemoized(() => previousStartDateForPreset(datePreset), [
       datePreset,
@@ -101,6 +106,64 @@ class DashboardScreen extends HookWidget {
       return () => hideTimer?.cancel();
     }, [currentlyReadingSnapshot.hasData, currentlyReading.length]);
 
+    // ─── Feeling Lucky ────────────────────────────────────────────────────────
+    final isLuckyLoading = useState(false);
+
+    final onFeelingLucky = useCallback(() async {
+      if (isLuckyLoading.value) return;
+      isLuckyLoading.value = true;
+      try {
+        final fic = await db.getRandomUnread();
+        if (!context.mounted) return;
+        if (fic == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('No unread fics to discover! Add some to get started.'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        } else {
+          context.router.push(DetailsRoute(ficId: fic.id));
+        }
+      } finally {
+        isLuckyLoading.value = false;
+      }
+    }, [isLuckyLoading]);
+
+    // ─── Milestones ───────────────────────────────────────────────────────────
+    final statsSnapshot = useStream(
+      useMemoized(() => db.watchMilestoneStats().watchSingleOrNull()),
+    );
+    final currentStats = statsSnapshot.data;
+
+    // Queue of milestone IDs to show as banners.
+    final pendingMilestoneIds = useState<List<String>>([]);
+
+    useEffect(() {
+      if (currentStats == null) return null;
+      final newlyUnlocked = milestoneService.checkUnlocked(currentStats);
+      if (newlyUnlocked.isNotEmpty) {
+        final existing = pendingMilestoneIds.value.toSet();
+        final toAdd = newlyUnlocked.where((id) => !existing.contains(id)).toList();
+        if (toAdd.isNotEmpty) {
+          pendingMilestoneIds.value = [...pendingMilestoneIds.value, ...toAdd];
+        }
+      }
+      return null;
+    }, [currentStats]);
+
+    final activeMilestoneId = pendingMilestoneIds.value.isNotEmpty
+        ? pendingMilestoneIds.value.first
+        : null;
+    final activeMilestone = activeMilestoneId != null
+        ? kAllMilestones.firstWhere((m) => m.id == activeMilestoneId)
+        : null;
+
+    final dismissMilestone = useCallback((String id) async {
+      await milestoneService.markSeen(id);
+      pendingMilestoneIds.value = pendingMilestoneIds.value.where((mid) => mid != id).toList();
+    }, [pendingMilestoneIds]);
+
     return Scaffold(
       appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Dashboard')),
       body: RefreshIndicator(
@@ -109,6 +172,31 @@ class DashboardScreen extends HookWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
             children: [
+              // ── Milestone Banner ──────────────────────────────────────────
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 350),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) {
+                  return FadeTransition(
+                    opacity: animation,
+                    child: SizeTransition(
+                      sizeFactor: animation,
+                      alignment: Alignment.topCenter,
+                      child: child,
+                    ),
+                  );
+                },
+                child: activeMilestone != null
+                    ? MilestoneBanner(
+                        key: ValueKey('milestone_${activeMilestone.id}'),
+                        milestone: activeMilestone,
+                        onDismiss: () => dismissMilestone(activeMilestone.id),
+                      )
+                    : const SizedBox(key: ValueKey('milestone_hidden')),
+              ),
+
+              // ── Quick Update ──────────────────────────────────────────────
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 350),
                 switchInCurve: Curves.easeOutCubic,
@@ -138,8 +226,8 @@ class DashboardScreen extends HookWidget {
                           action: currentlyReading.length <= 5
                               ? null
                               : ActionChip(
-                                  padding: const .symmetric(horizontal: 8, vertical: 4),
-                                  materialTapTargetSize: .shrinkWrap,
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                   label: Text(
                                     "View All",
                                     style: TextStyle(fontSize: 12, color: context.primary),
@@ -147,8 +235,8 @@ class DashboardScreen extends HookWidget {
                                   onPressed: () => context.router.navigate(
                                     LibraryRoute(status: ReadStatus.reading.value),
                                   ),
-                                  visualDensity: .compact,
-                                  side: .none,
+                                  visualDensity: VisualDensity.compact,
+                                  side: BorderSide.none,
                                   backgroundColor: context.surface.alphaPercent(59),
                                 ),
                         ),
@@ -166,8 +254,10 @@ class DashboardScreen extends HookWidget {
                               enableSplash: false,
                               elevation: 0,
                               backgroundColor: Colors.transparent,
-                              shape: RoundedRectangleBorder(borderRadius: .circular(16)),
-                              padding: const .all(0),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              padding: const EdgeInsets.all(0),
                               children: [
                                 for (final fic in currentlyReading.take(5))
                                   QuickUpdateSection(fic: fic, flat: true).paddingVertical(4),
@@ -179,6 +269,7 @@ class DashboardScreen extends HookWidget {
                     : const SizedBox(key: ValueKey('quick-update-hidden')),
               ),
 
+              // ── Statistics ────────────────────────────────────────────────
               AppSection(
                 header: AppSectionHeader(
                   title: "Statistics",
@@ -187,11 +278,15 @@ class DashboardScreen extends HookWidget {
                     avatar: const Icon(Icons.calendar_today_outlined, size: 14),
                     label: Text(
                       dateFilterLabel,
-                      style: TextStyle(fontSize: 12, color: context.primary, overflow: .visible),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: context.primary,
+                        overflow: TextOverflow.visible,
+                      ),
                     ),
                     onPressed: openDateFilter,
-                    visualDensity: .compact,
-                    side: .none,
+                    visualDensity: VisualDensity.compact,
+                    side: BorderSide.none,
                     backgroundColor: context.surface.alphaPercent(59),
                   ),
                 ),
@@ -243,12 +338,13 @@ class DashboardScreen extends HookWidget {
 
               const SizedBox(height: 8),
 
+              // ── Discovery (with Feeling Lucky) ────────────────────────────
               AppSection(
                 header: AppSectionHeader(
                   title: "Discovery",
                   subtitle: "See how your library's changed",
                   action: Row(
-                    mainAxisSize: .min,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       DashboardCategoryToggle(
                         label: "Just Added",
@@ -270,6 +366,24 @@ class DashboardScreen extends HookWidget {
                           ),
                         ),
                       ),
+                      const SizedBox(width: 4),
+                      ActionChip(
+                        avatar: isLuckyLoading.value
+                            ? SizedBox(
+                                width: 12,
+                                height: 12,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: context.primary,
+                                ),
+                              )
+                            : const Icon(Icons.casino_outlined, size: 14),
+                        label: const Text("Lucky", style: TextStyle(fontSize: 12)),
+                        onPressed: isLuckyLoading.value ? null : onFeelingLucky,
+                        visualDensity: VisualDensity.compact,
+                        side: BorderSide.none,
+                        backgroundColor: context.surface.alphaPercent(59),
+                      ),
                     ],
                   ),
                 ),
@@ -282,6 +396,17 @@ class DashboardScreen extends HookWidget {
                     context.router.navigate(LibraryRoute(status: readStatus));
                   },
                 ).paddingOnly(top: 8),
+              ),
+
+              const SizedBox(height: 8),
+
+              // ── Milestones ────────────────────────────────────────────────
+              AppSection(
+                header: const AppSectionHeader(
+                  title: "Milestones",
+                  subtitle: "Your reading achievements",
+                ),
+                child: MilestoneGrid(stats: currentStats).paddingOnly(bottom: 4),
               ),
 
               const SizedBox(height: 120),

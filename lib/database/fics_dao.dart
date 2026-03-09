@@ -7,6 +7,7 @@ import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_table.dart';
 import 'package:ficshelf/database/shelves_table.dart';
 import 'package:ficshelf/models/read_status.dart';
+import 'package:ficshelf/models/milestone.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
 import 'package:ficshelf/utils/convert_extension.dart';
 import 'package:injectable/injectable.dart';
@@ -320,6 +321,73 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       map[tag] = count;
     }
     return map;
+  }
+
+  Future<Fic?> getRandomUnread() {
+    return (select(fics)
+          ..where((f) => f.isDeleted.equals(false))
+          ..where((f) => f.readStatus.equals(ReadStatus.unread.value))
+          ..orderBy([(f) => OrderingTerm(expression: const FunctionCallExpression('RANDOM', []))])
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  /// Returns a single-row stream with every stat needed to evaluate all milestones.
+  /// Uses one SQL round-trip rather than N separate watches.
+  Selectable<MilestoneStats> watchMilestoneStats() {
+    return customSelect(
+      '''
+      SELECT
+        COUNT(*) AS total_fic_count,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' THEN 1 ELSE 0 END), 0)  AS finished_count,
+        COALESCE(SUM(CASE WHEN read_status = 'unread'   THEN 1 ELSE 0 END), 0)  AS unread_count,
+        COALESCE(SUM(CASE WHEN read_status = 'abandoned' THEN 1 ELSE 0 END), 0) AS abandoned_count,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' THEN words ELSE 0 END), 0) AS total_words_read,
+        COALESCE(COUNT(DISTINCT CASE WHEN read_status = 'finished' THEN author END), 0) AS unique_authors_read,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND words >= 100000  THEN 1 ELSE 0 END), 0) AS finished_over_100k_words,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND words >= 500000  THEN 1 ELSE 0 END), 0) AS finished_over_500k_words,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND words >= 1000000 THEN 1 ELSE 0 END), 0) AS finished_over_1m_words,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND chapters >= 50  THEN 1 ELSE 0 END), 0) AS finished_over_50_chapters,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND chapters >= 100 THEN 1 ELSE 0 END), 0) AS finished_over_100_chapters,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND chapters >= 200 THEN 1 ELSE 0 END), 0) AS finished_over_200_chapters,
+        COALESCE(SUM(CASE WHEN rating IS NOT NULL THEN 1 ELSE 0 END), 0)      AS rated_count,
+        COALESCE(SUM(CASE WHEN rating = 5         THEN 1 ELSE 0 END), 0)      AS top_rated_count,
+        COALESCE(SUM(CASE WHEN review IS NOT NULL AND review != '' THEN 1 ELSE 0 END), 0) AS reviewed_count,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND source LIKE '%archiveofourown.org%' THEN 1 ELSE 0 END), 0) AS finished_ao3,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND source LIKE '%fanfiction.net%'      THEN 1 ELSE 0 END), 0) AS finished_ffn,
+        COALESCE(SUM(CASE WHEN status = 'ongoing' AND read_status = 'reading' THEN 1 ELSE 0 END), 0) AS ongoing_reading_count,
+        (SELECT COALESCE(MAX(daily_count), 0)
+         FROM (SELECT COUNT(*) AS daily_count
+               FROM fics f2
+               WHERE f2.read_status = 'finished' AND f2.is_deleted = 0 AND f2.finished_at IS NOT NULL
+               GROUP BY DATE(f2.finished_at))) AS max_fics_per_day
+      FROM fics
+      WHERE is_deleted = 0
+      ''',
+      readsFrom: {fics},
+    ).map(
+      (row) => MilestoneStats(
+        totalFicCount: row.read<int>('total_fic_count'),
+        finishedCount: row.read<int>('finished_count'),
+        unreadCount: row.read<int>('unread_count'),
+        abandonedCount: row.read<int>('abandoned_count'),
+        totalWordsRead: row.read<int>('total_words_read'),
+        uniqueAuthorsRead: row.read<int>('unique_authors_read'),
+        finishedOver100kWords: row.read<int>('finished_over_100k_words'),
+        finishedOver500kWords: row.read<int>('finished_over_500k_words'),
+        finishedOver1mWords: row.read<int>('finished_over_1m_words'),
+        finishedOver50Chapters: row.read<int>('finished_over_50_chapters'),
+        finishedOver100Chapters: row.read<int>('finished_over_100_chapters'),
+        finishedOver200Chapters: row.read<int>('finished_over_200_chapters'),
+        ratedCount: row.read<int>('rated_count'),
+        topRatedCount: row.read<int>('top_rated_count'),
+        reviewedCount: row.read<int>('reviewed_count'),
+        finishedAo3Count: row.read<int>('finished_ao3'),
+        finishedFfnCount: row.read<int>('finished_ffn'),
+        ongoingReadingCount: row.read<int>('ongoing_reading_count'),
+        maxFicsPerDay: row.read<int>('max_fics_per_day'),
+      ),
+    );
   }
 
   Future<void> triggerRefresh() async {
