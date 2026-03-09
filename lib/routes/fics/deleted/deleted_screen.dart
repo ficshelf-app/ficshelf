@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/custom/floating_dock.dart';
 import 'package:ficshelf/components/custom/custom_dialog.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
@@ -8,6 +8,7 @@ import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/haptics_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
+import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -23,7 +24,8 @@ class DeletedScreen extends HookWidget {
     final syncService = getIt<SyncService>();
     final userService = getIt<UserService>();
     final user = useValueListenable(userService.currentUser);
-    final bottomContentPadding = MediaQuery.of(context).padding.bottom + 28.0;
+    final dockBottomPadding = MediaQuery.of(context).padding.bottom + 104.0;
+    final bottomContentPadding = dockBottomPadding + 84.0;
 
     final deletedFics = useStream(useMemoized(() => db.getDeleted().watch()));
 
@@ -145,7 +147,7 @@ class DeletedScreen extends HookWidget {
           : Stack(
               children: [
                 ListView.builder(
-                  padding: EdgeInsets.fromLTRB(16, 16, 16, bottomContentPadding),
+                  padding: .fromLTRB(16, 16, 16, bottomContentPadding),
                   itemCount: fics.length,
                   itemBuilder: (context, index) {
                     final fic = fics[index];
@@ -176,86 +178,26 @@ class DeletedScreen extends HookWidget {
                 ),
                 Align(
                   alignment: .bottomCenter,
-                  child:
-                      Container(
-                            padding: const .symmetric(horizontal: 12, vertical: 12),
-                            decoration: BoxDecoration(
-                              color: context.surface,
-                              borderRadius: .circular(24),
-                              border: Border.all(color: context.outlineVariant.alphaPercent(50)),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.alphaPercent(10),
-                                  blurRadius: 24,
-                                  offset: const Offset(0, 12),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: .min,
-                              spacing: 12,
-                              children: [
-                                _FloatingAction(
-                                  label: 'Restore All',
-                                  icon: Icons.settings_backup_restore_rounded,
-                                  onPressed: restoreAll,
-                                  color: context.primary,
-                                  glowColor: context.primary.alphaPercent(40),
-                                ),
-                                _FloatingAction(
-                                  label: 'Clear All',
-                                  icon: Icons.delete_sweep_rounded,
-                                  onPressed: clearAll,
-                                  color: context.error,
-                                  glowColor: context.error.alphaPercent(40),
-                                ),
-                              ],
-                            ),
-                          )
-                          .paddingAll(24.0)
-                          .animate()
-                          .slideY(begin: 1, duration: 600.ms, curve: Curves.easeOutBack)
-                          .fadeIn(),
+                  child: FloatingDock(
+                    children: [
+                      FloatingDockButton(
+                        label: 'Restore All',
+                        icon: Icons.settings_backup_restore_rounded,
+                        onPressed: restoreAll,
+                        color: context.primary,
+                      ),
+                      FloatingDockButton(
+                        label: 'Clear All',
+                        icon: Icons.delete_sweep_rounded,
+                        onPressed: clearAll,
+                        color: context.error,
+                        glowColor: context.error.alphaPercent(40),
+                      ),
+                    ],
+                  ).paddingLTRB(24, 24, 24, dockBottomPadding),
                 ),
               ],
             ),
-    );
-  }
-}
-
-class _FloatingAction extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final VoidCallback onPressed;
-  final Color color;
-  final Color glowColor;
-
-  const _FloatingAction({
-    required this.label,
-    required this.icon,
-    required this.onPressed,
-    required this.color,
-    required this.glowColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: .circular(12),
-        boxShadow: [BoxShadow(color: glowColor, blurRadius: 10, offset: const Offset(0, 4))],
-      ),
-      child: FilledButton.icon(
-        onPressed: onPressed,
-        style: FilledButton.styleFrom(
-          backgroundColor: color,
-          foregroundColor: color == context.primary ? context.onPrimary : context.onError,
-          padding: const .symmetric(horizontal: 16, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-        ),
-        icon: Icon(icon, size: 18),
-        label: Text(label, style: const TextStyle(fontWeight: .bold)),
-      ),
     );
   }
 }
