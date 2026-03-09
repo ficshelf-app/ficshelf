@@ -1,5 +1,3 @@
-import 'package:ficshelf/utils/convert_extension.dart';
-
 class Meta {
   final String author;
   final String? authorUrl;
@@ -51,7 +49,7 @@ class Meta {
 
       return [
         ?json["rawExtendedMeta"]?["raw_fandom"],
-        ...?(json["rawExtendedMeta"]?["genres"] as String?)?.convert((e) => e.split("/")),
+        ...?((json["rawExtendedMeta"]?["genres"] as String?)?.split("/")),
         ...pattern.allMatches(characters).map((match) {
           if (match.group(1) != null) {
             return match.group(1)!.replaceAll(', ', '/');

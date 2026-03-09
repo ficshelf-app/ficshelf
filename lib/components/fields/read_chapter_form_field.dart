@@ -1,5 +1,4 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/utils/is_desktop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -94,7 +93,7 @@ class ReadChapterFormField extends HookWidget {
                 icon: const Icon(Icons.remove, size: 18),
                 onPressed: localValue.value > 1 ? () => updateChapter(localValue.value - 1) : null,
                 padding: .zero,
-                constraints: kIsDesktop ? null : const BoxConstraints(),
+                constraints: MyPlatform.isDesktop ? null : const BoxConstraints(),
                 visualDensity: .compact,
               ).paddingStart(4),
               TapRegion(
@@ -126,7 +125,7 @@ class ReadChapterFormField extends HookWidget {
                     ? () => updateChapter(localValue.value + 1)
                     : null,
                 padding: .zero,
-                constraints: kIsDesktop ? null : const BoxConstraints(),
+                constraints: MyPlatform.isDesktop ? null : const BoxConstraints(),
                 visualDensity: .compact,
               ).paddingEnd(4),
             ],

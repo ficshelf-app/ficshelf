@@ -37,14 +37,6 @@ class LayoutScreen extends StatelessWidget {
           }
         }
 
-        Future<void> selectHiddenTab(int index) async {
-          Navigator.of(sheetContext).pop();
-          await Future<void>.delayed(.zero);
-          if (context.mounted) {
-            tabsRouter.setActiveIndex(index);
-          }
-        }
-
         return StatefulBuilder(
           builder: (context, setState) {
             Future<void> openLucky() async {
@@ -80,10 +72,10 @@ class LayoutScreen extends StatelessWidget {
               isSettingsSelected: tabsRouter.activeIndex == settingsIndex,
               isLuckyLoading: isLuckyLoading,
               onLuckyTap: openLucky,
-              onMilestonesTap: () => selectHiddenTab(milestonesIndex),
+              onMilestonesTap: () => selectTab(milestonesIndex),
               onSettingsTap: () => selectTab(settingsIndex),
-              onShelvesTap: () => selectHiddenTab(shelvesIndex),
-              onDeletedTap: () => selectHiddenTab(deletedIndex),
+              onShelvesTap: () => selectTab(shelvesIndex),
+              onDeletedTap: () => selectTab(deletedIndex),
             );
           },
         );

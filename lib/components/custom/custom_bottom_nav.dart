@@ -1,9 +1,8 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 
-class CustomBottomNav extends HookWidget {
+class CustomBottomNav extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
   final VoidCallback? onAdd;
@@ -31,7 +30,6 @@ class CustomBottomNav extends HookWidget {
     return Row(
           mainAxisAlignment: .center,
           children: [
-            // Nav Dock
             Flexible(
               child: Container(
                 height: 72,
@@ -54,7 +52,6 @@ class CustomBottomNav extends HookWidget {
                     return Stack(
                       clipBehavior: .none,
                       children: [
-                        // Animated Indicator
                         AnimatedPositioned(
                           duration: 450.ms,
                           curve: Curves.easeOutBack,
@@ -76,7 +73,6 @@ class CustomBottomNav extends HookWidget {
                             ),
                           ),
                         ),
-                        // Icons
                         Row(
                           children: navItems.asMap().entries.map((entry) {
                             final index = entry.key;
@@ -138,7 +134,6 @@ class CustomBottomNav extends HookWidget {
               ),
             ),
             const SizedBox(width: 12),
-            // Action Dock
             Container(
                   width: 72,
                   height: 72,

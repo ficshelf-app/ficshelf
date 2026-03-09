@@ -14,18 +14,15 @@ import 'package:ficshelf/routes/fics/library/components/library_filter_bar.dart'
 import 'package:ficshelf/routes/fics/library/models/filter_state.dart';
 import 'package:ficshelf/routes/fics/library/hooks/use_fic_pagination.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
-import 'package:ficshelf/utils/convert_extension.dart';
 import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:ficshelf/components/shelf_selection_sheet.dart';
 import 'package:ficshelf/utils/date_preset.dart';
 
-import 'package:ficshelf/utils/is_desktop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
-import 'package:intl/intl.dart';
 
 @RoutePage()
 class LibraryScreen extends HookWidget {
@@ -76,9 +73,6 @@ class LibraryScreen extends HookWidget {
   String get datePreset => preset ?? 'all';
   DateTime get startDate => start ?? startDateForPreset(datePreset);
   DateTime get endDate => end ?? endDateForPreset(datePreset);
-  String get dateFilterLabel => datePreset != 'custom'
-      ? labelForPreset(datePreset)
-      : '${DateFormat("MM/dd/yy").format(startDate)} - ${DateFormat("MM/dd/yy").format(endDate)}';
 
   int get ratingMin => rating ?? 0;
 
@@ -177,43 +171,47 @@ class LibraryScreen extends HookWidget {
       );
     }, [activeFilterState, q, sort, order, shelf]);
 
-    final openSortOptions = useCallback(() async {
-      final result = await showModalBottomSheet<Map<String, dynamic>>(
-        context: context,
-        useSafeArea: true,
-        isScrollControlled: true,
-        useRootNavigator: true,
-        builder: (context) => SortSheet(
-          initialField: sortField,
-          initialAscending: sortDirection == 'asc',
-          sortOptions: {
-            'added_at': 'Date Added',
-            'finished_at': 'Date Finished',
-            'title': 'Title',
-            'author': 'Author',
-            'words': 'Word Count',
-            'rating': 'Rating',
-          },
-        ),
-      );
+    final openSortOptions = useCallback(
+      () async {
+        final result = await showModalBottomSheet<Map<String, dynamic>>(
+          context: context,
+          useSafeArea: true,
+          isScrollControlled: true,
+          useRootNavigator: true,
+          builder: (context) => SortSheet(
+            initialField: sortField,
+            initialAscending: sortDirection == 'asc',
+            sortOptions: {
+              'added_at': 'Date Added',
+              'finished_at': 'Date Finished',
+              'title': 'Title',
+              'author': 'Author',
+              'words': 'Word Count',
+              'rating': 'Rating',
+            },
+          ),
+        );
 
-      if (result == null || !context.mounted) return;
+        if (result == null || !context.mounted) return;
 
-      context.router.navigate(
-        LibraryRoute(
-          q: q,
-          status: status,
-          sort: result['sortField'] as String,
-          order: result['sortAscending'] as bool ? 'asc' : 'desc',
-          preset: preset,
-          start: start,
-          end: end,
-          rating: rating,
-          wordsMin: wordsMin,
-          wordsMax: wordsMax,
-        ),
-      );
-    }, [sortField, sortDirection, q, status, preset, start, end, rating, wordsMin, wordsMax]);
+        context.router.navigate(
+          LibraryRoute(
+            q: q,
+            status: status,
+            sort: result['sortField'] as String,
+            order: result['sortAscending'] as bool ? 'asc' : 'desc',
+            preset: preset,
+            start: start,
+            end: end,
+            rating: rating,
+            shelf: shelf,
+            wordsMin: wordsMin,
+            wordsMax: wordsMax,
+          ),
+        );
+      },
+      [sortField, sortDirection, q, status, preset, start, end, rating, shelf, wordsMin, wordsMax],
+    );
 
     final openShelfFilter = useCallback(() async {
       final result = await showModalBottomSheet<List<String>?>(
@@ -248,8 +246,8 @@ class LibraryScreen extends HookWidget {
 
     final shelvesDao = getIt<ShelvesDao>();
     final activeShelfFuture = useMemoized(
-      () => shelf?.convert((id) => shelvesDao.getShelfById(id).watchSingleOrNull()),
-      [shelf],
+      () => shelf == null ? null : shelvesDao.getShelfById(shelf!).watchSingleOrNull(),
+      [shelf, shelvesDao],
     );
 
     final activeShelfSnapshot = useStream(activeShelfFuture);
@@ -417,7 +415,7 @@ class LibraryScreen extends HookWidget {
                         curve: Curves.easeInOut,
                       );
                     })
-                    .paddingOnly(bottom: kIsDesktop ? 76 : 102, right: 16),
+                    .paddingOnly(bottom: MyPlatform.isDesktop ? 76 : 102, right: 16),
           ),
         ),
         floatingActionButtonLocation: .endFloat,

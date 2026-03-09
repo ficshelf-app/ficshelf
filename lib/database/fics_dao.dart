@@ -9,7 +9,6 @@ import 'package:ficshelf/database/shelves_table.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/models/milestone.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
-import 'package:ficshelf/utils/convert_extension.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 
@@ -256,7 +255,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     );
   }
 
-  /* import/Export */
+  // Import/export
   Future<void> importFics(List<Map<String, dynamic>> json) async {
     await batch((batch) {
       batch.insertAll(
@@ -267,11 +266,9 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
             "id": map["id"] is String && Uuid.isValidUUID(fromString: map["id"])
                 ? map["id"]
                 : const Uuid().v4(),
-            "tags":
-                (map["tags"] as List<dynamic>?)?.convert(
-                  (tags) => jsonEncode(tags.cast<String>()),
-                ) ??
-                '[]',
+            "tags": map["tags"] is List<dynamic>
+                ? jsonEncode((map["tags"] as List<dynamic>).cast<String>())
+                : '[]',
             "added_at": map["added_at"] ?? DateTime.now().toUtc().toIso8601String(),
             "modified_at": DateTime.now().toUtc().toIso8601String(),
             "is_deleted": switch (map['is_deleted']) {

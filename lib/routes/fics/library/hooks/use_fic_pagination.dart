@@ -58,15 +58,16 @@ FicPaginationResult useFicPagination({
   );
 
   final debouncer = useMemoized(() => Debouncer(), []);
+  void scheduleRefresh() {
+    debouncer.debounce(
+      duration: const Duration(milliseconds: 150),
+      onDebounce: pagingController.refresh,
+    );
+  }
 
   useEffect(
     () {
-      debouncer.debounce(
-        duration: const Duration(milliseconds: 150),
-        onDebounce: () {
-          pagingController.refresh();
-        },
-      );
+      scheduleRefresh();
       return null;
     },
     [
@@ -84,29 +85,18 @@ FicPaginationResult useFicPagination({
   );
 
   useEffect(() => pagingController.dispose, [pagingController]);
+  useEffect(() => debouncer.cancel, [debouncer]);
 
   useEffect(() {
-    final sub = db.tableUpdates(TableUpdateQuery.onTable(db.fics)).listen((event) {
-      debouncer.debounce(
-        duration: const Duration(milliseconds: 150),
-        onDebounce: () {
-          pagingController.refresh();
-        },
-      );
-    });
-    return sub.cancel;
-  }, [db]);
-
-  useEffect(() {
-    final sub = db.tableUpdates(TableUpdateQuery.onTable(db.ficShelves)).listen((event) {
-      debouncer.debounce(
-        duration: const Duration(milliseconds: 150),
-        onDebounce: () {
-          pagingController.refresh();
-        },
-      );
-    });
-    return sub.cancel;
+    final subscriptions = [
+      db.tableUpdates(TableUpdateQuery.onTable(db.fics)).listen((_) => scheduleRefresh()),
+      db.tableUpdates(TableUpdateQuery.onTable(db.ficShelves)).listen((_) => scheduleRefresh()),
+    ];
+    return () {
+      for (final subscription in subscriptions) {
+        subscription.cancel();
+      }
+    };
   }, [db]);
 
   final shouldAnimateItems = useState(true);
