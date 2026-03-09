@@ -87,7 +87,7 @@ class EditDangerZone extends StatelessWidget {
                 padding: const .all(16),
                 shape: RoundedRectangleBorder(borderRadius: .circular(12)),
               ),
-            ),
+            ).paddingHorizontal(12),
           ),
         ],
       ),
