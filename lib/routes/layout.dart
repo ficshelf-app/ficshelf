@@ -102,7 +102,6 @@ class LayoutScreen extends StatelessWidget {
         const DeletedRoute(),
         const MilestonesRoute(),
         const ShelvesRoute(),
-        const AboutRoute(),
       ],
       bottomNavigationBuilder: (_, tabsRouter) {
         return CustomBottomNav(
