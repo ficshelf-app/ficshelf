@@ -306,6 +306,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       WHERE fics.is_deleted = 0
       GROUP BY json_each.value
       ORDER BY count DESC
+      LIMIT 100
     ''',
       readsFrom: {fics},
     );

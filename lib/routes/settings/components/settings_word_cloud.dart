@@ -91,7 +91,8 @@ class SettingsWordCloud extends HookWidget {
       final count = entry.value;
 
       // Scale text size based on tag count
-      final weight = (count - minCount) / (maxCount - minCount);
+      // Using square root to make even slightly more frequent words noticeably bigger
+      final weight = sqrt((count - minCount) / (maxCount - minCount));
       final fontSize = 12.0 + (36.0 * weight);
       final color = colors[random.nextInt(colors.length)];
       final isRotated = random.nextDouble() > 0.7;
