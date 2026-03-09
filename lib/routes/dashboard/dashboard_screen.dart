@@ -201,8 +201,8 @@ class DashboardScreen extends HookWidget {
                           action: currentlyReading.length <= 5
                               ? null
                               : ActionChip(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  padding: const .symmetric(horizontal: 8, vertical: 4),
+                                  materialTapTargetSize: .shrinkWrap,
                                   label: Text(
                                     "View All",
                                     style: TextStyle(fontSize: 12, color: context.primary),
@@ -210,8 +210,8 @@ class DashboardScreen extends HookWidget {
                                   onPressed: () => context.router.navigate(
                                     LibraryRoute(status: ReadStatus.reading.value),
                                   ),
-                                  visualDensity: VisualDensity.compact,
-                                  side: BorderSide.none,
+                                  visualDensity: .compact,
+                                  side: .none,
                                   backgroundColor: context.surface.alphaPercent(59),
                                 ),
                         ),
@@ -229,10 +229,8 @@ class DashboardScreen extends HookWidget {
                               enableSplash: false,
                               elevation: 0,
                               backgroundColor: Colors.transparent,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              padding: const EdgeInsets.all(0),
+                              shape: RoundedRectangleBorder(borderRadius: .circular(16)),
+                              padding: const .all(0),
                               children: [
                                 for (final fic in currentlyReading.take(5))
                                   QuickUpdateSection(fic: fic, flat: true).paddingVertical(4),
@@ -253,15 +251,11 @@ class DashboardScreen extends HookWidget {
                     avatar: const Icon(Icons.calendar_today_outlined, size: 14),
                     label: Text(
                       dateFilterLabel,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: context.primary,
-                        overflow: TextOverflow.visible,
-                      ),
+                      style: TextStyle(fontSize: 12, color: context.primary, overflow: .visible),
                     ),
                     onPressed: openDateFilter,
-                    visualDensity: VisualDensity.compact,
-                    side: BorderSide.none,
+                    visualDensity: .compact,
+                    side: .none,
                     backgroundColor: context.surface.alphaPercent(59),
                   ),
                 ),
@@ -319,7 +313,7 @@ class DashboardScreen extends HookWidget {
                   title: "Discovery",
                   subtitle: "See how your library's changed",
                   action: Row(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisSize: .min,
                     children: [
                       DashboardCategoryToggle(
                         label: "Just Added",

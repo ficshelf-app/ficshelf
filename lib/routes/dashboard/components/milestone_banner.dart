@@ -13,11 +13,11 @@ class MilestoneBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
           elevation: 0,
-          margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          margin: const .symmetric(horizontal: 8, vertical: 4),
           color: context.primaryContainer,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: .circular(16)),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const .symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
                 Container(
@@ -25,15 +25,15 @@ class MilestoneBanner extends StatelessWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: context.primary.alphaPercent(15),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: .circular(12),
                   ),
                   child: Icon(milestone.icon, color: context.primary, size: 22),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: .start,
+                    mainAxisSize: .min,
                     children: [
                       Row(
                         children: [
@@ -43,17 +43,14 @@ class MilestoneBanner extends StatelessWidget {
                             'Milestone Unlocked!',
                             style: context.labelSmall?.copyWith(
                               color: context.primary,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: .w600,
                               letterSpacing: 0.3,
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        milestone.title,
-                        style: context.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-                      ),
+                      Text(milestone.title, style: context.titleSmall?.copyWith(fontWeight: .bold)),
                       Text(
                         milestone.description,
                         style: context.bodySmall?.copyWith(color: context.onPrimaryContainer),
@@ -66,7 +63,7 @@ class MilestoneBanner extends StatelessWidget {
                   onPressed: onDismiss,
                   style: IconButton.styleFrom(
                     foregroundColor: context.onPrimaryContainer,
-                    visualDensity: VisualDensity.compact,
+                    visualDensity: .compact,
                   ),
                 ),
               ],

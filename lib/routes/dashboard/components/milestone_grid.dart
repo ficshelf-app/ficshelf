@@ -17,7 +17,7 @@ class MilestoneGrid extends HookWidget {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const .symmetric(horizontal: 12, vertical: 4),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         mainAxisSpacing: 2,
@@ -95,29 +95,29 @@ class MilestoneGrid extends HookWidget {
         return Material(
           color: cardColor,
           borderRadius: radius,
-          clipBehavior: Clip.antiAlias,
+          clipBehavior: .antiAlias,
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const .all(12),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: .start,
+              mainAxisAlignment: .spaceBetween,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: .spaceBetween,
                   children: [
                     Icon(tileIcon, size: 20, color: iconColor),
                     if (isNew)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const .symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: context.primary.alphaPercent(20),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: .circular(8),
                         ),
                         child: Text(
                           'NEW',
                           style: context.labelSmall?.copyWith(
                             color: context.primary,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: .w700,
                             fontSize: 9,
                             letterSpacing: 0.5,
                           ),
@@ -126,22 +126,19 @@ class MilestoneGrid extends HookWidget {
                   ],
                 ),
                 Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: .start,
                   children: [
                     Text(
                       titleText,
-                      style: context.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: titleColor,
-                      ),
+                      style: context.labelMedium?.copyWith(fontWeight: .w600, color: titleColor),
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      overflow: .ellipsis,
                     ),
                     Text(
                       descText,
                       style: context.labelSmall?.copyWith(color: descColor, height: 1.3),
                       maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      overflow: .ellipsis,
                     ),
                   ],
                 ),

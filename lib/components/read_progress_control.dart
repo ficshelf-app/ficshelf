@@ -41,7 +41,7 @@ class ReadProgressControl extends StatelessWidget {
             if (newStatus == null) return;
 
             final isFinishing =
-                newStatus == ReadStatus.finished.value && fic.readStatus != ReadStatus.finished;
+                newStatus == ReadStatus.finished.value && fic.readStatus != .finished;
 
             try {
               await db.updateReadStatus(
@@ -73,7 +73,7 @@ class ReadProgressControl extends StatelessWidget {
             }
           },
         ),
-        if (fic.readStatus == ReadStatus.reading || fic.readStatus == ReadStatus.abandoned) ...[
+        if (fic.readStatus == .reading || fic.readStatus == .abandoned) ...[
           const SizedBox(height: 8.0),
           ReadChapterFormField(
             value: fic.readChapter ?? 1,
@@ -96,7 +96,7 @@ class ReadProgressControl extends StatelessWidget {
             },
           ),
         ],
-        if (fic.readStatus == ReadStatus.finished) ...[
+        if (fic.readStatus == .finished) ...[
           const SizedBox(height: 8.0),
           DateFormField(
             label: "Finished on",
