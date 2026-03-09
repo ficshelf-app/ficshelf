@@ -360,7 +360,35 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
          FROM (SELECT COUNT(*) AS daily_count
                FROM fics f2
                WHERE f2.read_status = 'finished' AND f2.is_deleted = 0 AND f2.finished_at IS NOT NULL
-               GROUP BY DATE(f2.finished_at))) AS max_fics_per_day
+               GROUP BY DATE(f2.finished_at))) AS max_fics_per_day,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND words < 5000 THEN 1 ELSE 0 END), 0) AS finished_short_fics,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL AND DATE(finished_at) = DATE(added_at) THEN 1 ELSE 0 END), 0) AS finished_same_day,
+        (SELECT COALESCE(MAX(author_count), 0)
+         FROM (SELECT COUNT(*) AS author_count
+               FROM fics f3
+               WHERE f3.read_status = 'finished' AND f3.is_deleted = 0
+               GROUP BY f3.author)) AS max_fics_same_author,
+        (SELECT COUNT(*) FROM shelves) AS shelf_count,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
+            AND CAST(strftime('%H', finished_at) AS INTEGER) BETWEEN 0 AND 3 THEN 1 ELSE 0 END), 0) AS finished_past_midnight,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
+            AND CAST(strftime('%H', finished_at) AS INTEGER) BETWEEN 5 AND 7 THEN 1 ELSE 0 END), 0) AS finished_early_morning,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
+            AND strftime('%w', finished_at) IN ('0', '6') THEN 1 ELSE 0 END), 0) AS finished_on_weekend,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
+            AND strftime('%m-%d', finished_at) = '01-01' THEN 1 ELSE 0 END), 0) AS finished_on_new_year,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
+            AND strftime('%m-%d', finished_at) = '02-14' THEN 1 ELSE 0 END), 0) AS finished_on_valentines,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
+            AND strftime('%m-%d', finished_at) = '10-31' THEN 1 ELSE 0 END), 0) AS finished_on_halloween,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
+            AND strftime('%m-%d', finished_at) = '12-25' THEN 1 ELSE 0 END), 0) AS finished_on_christmas,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
+            AND strftime('%m-%d', finished_at) = '12-31' THEN 1 ELSE 0 END), 0) AS finished_on_nye,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
+            AND strftime('%m-%d', finished_at) = '03-17' THEN 1 ELSE 0 END), 0) AS finished_on_st_patricks,
+        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
+            AND strftime('%m-%d', finished_at) = '04-01' THEN 1 ELSE 0 END), 0) AS finished_on_april_fools
       FROM fics
       WHERE is_deleted = 0
       ''',
@@ -386,6 +414,20 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         finishedFfnCount: row.read<int>('finished_ffn'),
         ongoingReadingCount: row.read<int>('ongoing_reading_count'),
         maxFicsPerDay: row.read<int>('max_fics_per_day'),
+        finishedShortFics: row.read<int>('finished_short_fics'),
+        finishedSameDay: row.read<int>('finished_same_day'),
+        maxFicsSameAuthor: row.read<int>('max_fics_same_author'),
+        shelfCount: row.read<int>('shelf_count'),
+        finishedPastMidnight: row.read<int>('finished_past_midnight'),
+        finishedEarlyMorning: row.read<int>('finished_early_morning'),
+        finishedOnWeekend: row.read<int>('finished_on_weekend'),
+        finishedOnNewYear: row.read<int>('finished_on_new_year'),
+        finishedOnValentines: row.read<int>('finished_on_valentines'),
+        finishedOnHalloween: row.read<int>('finished_on_halloween'),
+        finishedOnChristmas: row.read<int>('finished_on_christmas'),
+        finishedOnNye: row.read<int>('finished_on_nye'),
+        finishedOnStPatricks: row.read<int>('finished_on_st_patricks'),
+        finishedOnAprilFools: row.read<int>('finished_on_april_fools'),
       ),
     );
   }

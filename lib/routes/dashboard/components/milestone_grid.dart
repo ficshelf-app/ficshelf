@@ -29,6 +29,7 @@ class MilestoneGrid extends HookWidget {
         final milestone = kAllMilestones[index];
         final unlocked = stats != null && milestone.isUnlocked(stats!);
         final seen = milestoneService.isSeen(milestone.id);
+        final mystery = milestone.isHidden && !unlocked;
 
         final isNew = unlocked && !seen;
         final isTop = index < 2;
@@ -43,10 +44,56 @@ class MilestoneGrid extends HookWidget {
           bottomRight: isBottom && isRight ? const Radius.circular(16) : const Radius.circular(3),
         );
 
+        final Color cardColor;
+        if (mystery) {
+          cardColor = context.surfaceContainerLow;
+        } else if (unlocked) {
+          cardColor = context.primaryContainer.alphaPercent(isNew ? 100 : 70);
+        } else {
+          cardColor = context.surfaceContainerLow;
+        }
+
+        final IconData tileIcon;
+        if (mystery) {
+          tileIcon = Icons.question_mark_rounded;
+        } else if (unlocked) {
+          tileIcon = milestone.icon;
+        } else {
+          tileIcon = Icons.lock_outline;
+        }
+
+        final Color iconColor;
+        if (mystery) {
+          iconColor = context.onSurfaceVariant.alphaPercent(25);
+        } else if (unlocked) {
+          iconColor = context.primary;
+        } else {
+          iconColor = context.onSurfaceVariant.alphaPercent(40);
+        }
+
+        final String titleText = mystery ? '???' : milestone.title;
+        final String descText = mystery ? 'A secret achievement...' : milestone.description;
+
+        final Color titleColor;
+        if (mystery) {
+          titleColor = context.onSurfaceVariant.alphaPercent(30);
+        } else if (unlocked) {
+          titleColor = context.onPrimaryContainer;
+        } else {
+          titleColor = context.onSurfaceVariant.alphaPercent(60);
+        }
+
+        final Color descColor;
+        if (mystery) {
+          descColor = context.onSurfaceVariant.alphaPercent(20);
+        } else if (unlocked) {
+          descColor = context.onPrimaryContainer.alphaPercent(80);
+        } else {
+          descColor = context.onSurfaceVariant.alphaPercent(40);
+        }
+
         return Material(
-          color: unlocked
-              ? context.primaryContainer.alphaPercent(isNew ? 100 : 70)
-              : context.surfaceContainerLow,
+          color: cardColor,
           borderRadius: radius,
           clipBehavior: Clip.antiAlias,
           child: Padding(
@@ -58,11 +105,7 @@ class MilestoneGrid extends HookWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Icon(
-                      unlocked ? milestone.icon : Icons.lock_outline,
-                      size: 20,
-                      color: unlocked ? context.primary : context.onSurfaceVariant.alphaPercent(40),
-                    ),
+                    Icon(tileIcon, size: 20, color: iconColor),
                     if (isNew)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -86,24 +129,17 @@ class MilestoneGrid extends HookWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      milestone.title,
+                      titleText,
                       style: context.labelMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: unlocked
-                            ? context.onPrimaryContainer
-                            : context.onSurfaceVariant.alphaPercent(60),
+                        color: titleColor,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      milestone.description,
-                      style: context.labelSmall?.copyWith(
-                        color: unlocked
-                            ? context.onPrimaryContainer.alphaPercent(80)
-                            : context.onSurfaceVariant.alphaPercent(40),
-                        height: 1.3,
-                      ),
+                      descText,
+                      style: context.labelSmall?.copyWith(color: descColor, height: 1.3),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
