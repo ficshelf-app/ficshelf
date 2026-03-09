@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/models/milestone.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
@@ -13,9 +14,9 @@ class MilestoneBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
           elevation: 0,
-          margin: const .symmetric(horizontal: 8, vertical: 4),
+          margin: const .symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
           color: context.primaryContainer,
-          shape: RoundedRectangleBorder(borderRadius: .circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.lg)),
           child: Row(
             children: [
               Container(
@@ -23,11 +24,11 @@ class MilestoneBanner extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: context.primary.alphaPercent(15),
-                  borderRadius: .circular(12),
+                  borderRadius: .circular(AppRadius.md),
                 ),
                 child: Icon(milestone.icon, color: context.primary, size: 22),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               Column(
                 crossAxisAlignment: .start,
                 mainAxisSize: .min,
@@ -35,7 +36,7 @@ class MilestoneBanner extends StatelessWidget {
                   Row(
                     children: [
                       Icon(Icons.emoji_events_outlined, size: 13, color: context.primary),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: AppSpacing.xs),
                       Text(
                         'Milestone Unlocked!',
                         style: context.labelSmall?.copyWith(
@@ -46,7 +47,7 @@ class MilestoneBanner extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.xxs),
                   Text(milestone.title, style: context.titleSmall?.copyWith(fontWeight: .bold)),
                   Text(
                     milestone.description,
@@ -63,7 +64,7 @@ class MilestoneBanner extends StatelessWidget {
                 ),
               ),
             ],
-          ).paddingSymmetric(horizontal: 16, vertical: 14),
+          ).paddingSymmetric(horizontal: AppSpacing.lg, vertical: 14),
         )
         .animate()
         .fadeIn(duration: 350.ms, curve: Curves.easeOut)

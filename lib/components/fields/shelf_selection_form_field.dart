@@ -3,6 +3,7 @@ import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
 import 'package:ficshelf/components/shelf_selection_sheet.dart';
 import 'package:ficshelf/database/shelves_dao.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:ficshelf/utils/shelf_icons.dart';
 import 'package:flutter/material.dart';
@@ -72,7 +73,7 @@ class ShelfSelectionFormField extends HookWidget {
               Row(
                 children: [
                   Icon(Icons.shelves, size: 18, color: context.onSurfaceVariant),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpacing.md),
                   Text(
                     selectedShelves.isEmpty
                         ? 'Select shelves...'
@@ -86,15 +87,15 @@ class ShelfSelectionFormField extends HookWidget {
               ),
               if (selectedShelves.isNotEmpty)
                 Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
                   children: selectedShelves.map((s) {
                     final color = ShelfColors.parseColor(s.color);
                     return Container(
                       padding: const .symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: color?.alphaPercent(10) ?? context.surfaceContainerHighest,
-                        borderRadius: .circular(4),
+                        borderRadius: .circular(AppRadius.xs),
                         border: Border.all(
                           color: color?.alphaPercent(30) ?? context.outline.alphaPercent(30),
                         ),
@@ -103,13 +104,13 @@ class ShelfSelectionFormField extends HookWidget {
                         mainAxisSize: .min,
                         children: [
                           Icon(ShelfIcons.getIcon(s.icon), size: 12, color: color),
-                          const SizedBox(width: 4),
-                          Text(s.name, style: const TextStyle(fontSize: 10)),
+                          const SizedBox(width: AppSpacing.xs),
+                          Text(s.name, style: const TextStyle(fontSize: AppTypeScale.caption)),
                         ],
                       ),
                     );
                   }).toList(),
-                ).paddingOnly(top: 8),
+                ).paddingOnly(top: AppSpacing.sm),
             ],
           ),
         ),

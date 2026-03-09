@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:system_theme/system_theme.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 
 class Themes {
   static InputDecorationTheme _inputDecorationTheme(
@@ -25,7 +26,7 @@ class Themes {
         borderRadius: .circular(12),
         borderSide: BorderSide(color: colorScheme.error, width: 1.5),
       ),
-      helperStyle: const TextStyle(fontSize: 12),
+      helperStyle: const TextStyle(fontSize: AppTypeScale.compact),
       labelStyle: TextStyle(color: colorScheme.onSurfaceVariant),
       floatingLabelStyle: TextStyle(
         color: usePrimaryFloatingLabel ? colorScheme.primary : colorScheme.onSurfaceVariant,

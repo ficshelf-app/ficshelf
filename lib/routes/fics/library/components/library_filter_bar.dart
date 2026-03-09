@@ -7,6 +7,7 @@ import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/routes/fics/library/models/filter_state.dart';
 import 'package:ficshelf/utils/shelf_icons.dart';
 import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -70,11 +71,11 @@ class LibraryFilterBar extends HookWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final debouncer = useMemoized(() => Debouncer(), []);
     return Container(
-      padding: const .only(left: 8, right: 8, bottom: 8),
+      padding: const .only(left: AppSpacing.sm, right: AppSpacing.sm, bottom: AppSpacing.sm),
       child: Column(
         mainAxisSize: .min,
         crossAxisAlignment: .stretch,
-        spacing: 8,
+        spacing: AppSpacing.sm,
         children: [
           CustomInputWrapper(
             focusNode: searchFocusNode,
@@ -125,7 +126,7 @@ class LibraryFilterBar extends HookWidget implements PreferredSizeWidget {
           Row(
             children: [
               Row(
-                spacing: 6,
+                spacing: AppSpacing.xs + AppSpacing.xxs,
                 children: AnimateList(
                   interval: 50.ms,
                   effects: [
@@ -134,7 +135,7 @@ class LibraryFilterBar extends HookWidget implements PreferredSizeWidget {
                   ],
                   children: [
                     ActionChip(
-                      padding: const .symmetric(horizontal: 8, vertical: 4),
+                      padding: const .symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                       materialTapTargetSize: .shrinkWrap,
                       backgroundColor: shelf != null ? activeShelfColor?.alphaPercent(15) : null,
                       side: shelf != null
@@ -153,7 +154,7 @@ class LibraryFilterBar extends HookWidget implements PreferredSizeWidget {
                       label: Text(
                         activeShelfName,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppTypeScale.compact,
                           color: shelf != null ? activeShelfColor : null,
                         ),
                         overflow: .visible,
@@ -164,7 +165,10 @@ class LibraryFilterBar extends HookWidget implements PreferredSizeWidget {
                       isLabelVisible: activeFilterState.isActive,
                       label: Text(activeFilterState.activeCount.toString()),
                       child: ActionChip(
-                        padding: const .symmetric(horizontal: 8, vertical: 4),
+                        padding: const .symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: AppSpacing.xs,
+                        ),
                         materialTapTargetSize: .shrinkWrap,
                         avatar: Icon(
                           activeFilterState.isActive ? Icons.filter_alt : Icons.filter_alt_outlined,
@@ -174,7 +178,7 @@ class LibraryFilterBar extends HookWidget implements PreferredSizeWidget {
                         label: Text(
                           'Filters',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppTypeScale.compact,
                             color: activeFilterState.isActive ? context.primary : null,
                             fontWeight: activeFilterState.isActive ? FontWeight.w600 : null,
                             overflow: .visible,
@@ -186,16 +190,19 @@ class LibraryFilterBar extends HookWidget implements PreferredSizeWidget {
                   ],
                 ),
               ).expanded(),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               ActionChip(
                 materialTapTargetSize: .shrinkWrap,
                 avatar: const Icon(Icons.sort, size: 14),
-                label: const Text('Sort', style: TextStyle(fontSize: 12, overflow: .visible)),
-                padding: const .symmetric(horizontal: 8, vertical: 4),
+                label: const Text(
+                  'Sort',
+                  style: TextStyle(fontSize: AppTypeScale.compact, overflow: .visible),
+                ),
+                padding: const .symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                 onPressed: openSortOptions,
               ),
               if (!isDefault) ...[
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xs),
                 ActionChip(
                   materialTapTargetSize: .shrinkWrap,
                   avatar: const Icon(Icons.filter_alt_off_outlined, size: 14),

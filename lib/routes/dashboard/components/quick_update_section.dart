@@ -5,6 +5,7 @@ import 'package:ficshelf/components/read_progress_control.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:flutter/material.dart';
 import 'package:ficshelf/router.gr.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 
 class QuickUpdateSection extends StatelessWidget {
   final Fic fic;
@@ -19,7 +20,7 @@ class QuickUpdateSection extends StatelessWidget {
       elevation: flat ? 0 : 2,
       shape: flat
           ? RoundedRectangleBorder(
-              borderRadius: .circular(12),
+              borderRadius: .circular(AppRadius.md),
               side: const BorderSide(color: Colors.transparent),
             )
           : null,
@@ -34,10 +35,10 @@ class QuickUpdateSection extends StatelessWidget {
               author: fic.author,
               width: 80,
               height: 126,
-              titleFontSize: 10,
-              authorFontSize: 8,
+              titleFontSize: AppTypeScale.caption,
+              authorFontSize: AppTypeScale.tiny,
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.md),
             Column(
               crossAxisAlignment: .start,
               children: [
@@ -53,13 +54,13 @@ class QuickUpdateSection extends StatelessWidget {
                     Text(fic.author, style: context.bodySmall, maxLines: 1, overflow: .ellipsis),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 ReadProgressControl(fic: fic, compact: true),
               ],
             ).expanded(),
           ],
-        ).paddingAll(12),
+        ).paddingAll(AppSpacing.md),
       ),
-    ).paddingAll(4);
+    ).paddingAll(AppSpacing.xs);
   }
 }

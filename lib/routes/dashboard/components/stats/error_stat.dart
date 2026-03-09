@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 
 class ErrorStat extends StatelessWidget {
@@ -10,11 +11,13 @@ class ErrorStat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 0,
+      margin: .zero,
+      shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
       child: Row(
         crossAxisAlignment: .center,
         children: [
           Icon(Icons.error_outline, size: 40, color: context.primary),
-          const SizedBox(width: 20),
+          const SizedBox(width: AppSpacing.lg),
           Column(
             crossAxisAlignment: .start,
             mainAxisAlignment: .center,
@@ -24,7 +27,7 @@ class ErrorStat extends StatelessWidget {
             ],
           ),
         ],
-      ).paddingAll(16.0),
+      ).paddingAll(AppSpacing.lg),
     );
   }
 }

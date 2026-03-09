@@ -8,6 +8,7 @@ import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:ficshelf/utils/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -188,7 +189,7 @@ class LoginScreen extends HookWidget {
                                 width: 20,
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
-                            : const Text('Login', style: TextStyle(fontSize: 16)),
+                            : const Text('Login', style: TextStyle(fontSize: AppTypeScale.button)),
                       )
                       .animate()
                       .fadeIn(delay: 700.ms, duration: 600.ms)
@@ -197,7 +198,10 @@ class LoginScreen extends HookWidget {
 
                   TextButton.icon(
                     icon: const Icon(Icons.wifi_off),
-                    label: const Text('Use Offline Account', style: TextStyle(fontSize: 16)),
+                    label: const Text(
+                      'Use Offline Account',
+                      style: TextStyle(fontSize: AppTypeScale.button),
+                    ),
                     onPressed: isLoading.value ? null : loginAsOffline,
                   ).animate().fadeIn(delay: 800.ms, duration: 600.ms),
                   const SizedBox(height: 24),

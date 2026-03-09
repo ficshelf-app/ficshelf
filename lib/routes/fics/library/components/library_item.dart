@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/fic_cover.dart';
 import 'package:ficshelf/database/database.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:intl/intl.dart';
@@ -19,19 +20,19 @@ class LibraryItem extends StatelessWidget {
       color: context.surfaceContainerLow,
       borderRadius: first
           ? const BorderRadius.only(
-              topLeft: .circular(12),
-              topRight: .circular(12),
-              bottomLeft: .circular(4),
-              bottomRight: .circular(4),
+              topLeft: .circular(AppRadius.md),
+              topRight: .circular(AppRadius.md),
+              bottomLeft: .circular(AppRadius.xs),
+              bottomRight: .circular(AppRadius.xs),
             )
           : last
           ? const BorderRadius.only(
-              topLeft: .circular(4),
-              topRight: .circular(4),
-              bottomLeft: .circular(12),
-              bottomRight: .circular(12),
+              topLeft: .circular(AppRadius.xs),
+              topRight: .circular(AppRadius.xs),
+              bottomLeft: .circular(AppRadius.md),
+              bottomRight: .circular(AppRadius.md),
             )
-          : BorderRadius.circular(6),
+          : BorderRadius.circular(AppSpacing.xs + AppSpacing.xxs),
       clipBehavior: .antiAlias,
       child: InkWell(
         onTap: () {
@@ -46,10 +47,10 @@ class LibraryItem extends StatelessWidget {
               author: fic.author,
               width: 80,
               height: 120,
-              titleFontSize: 10,
-              authorFontSize: 8,
+              titleFontSize: AppTypeScale.caption,
+              authorFontSize: AppTypeScale.tiny,
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.md),
             SizedBox(
               height: 120,
               child: Column(
@@ -85,7 +86,7 @@ class LibraryItem extends StatelessWidget {
                         '${NumberFormat.compact().format(fic.words)} words',
                         style: context.bodySmall?.copyWith(
                           color: context.onSurfaceVariant,
-                          fontSize: 10,
+                          fontSize: AppTypeScale.caption,
                         ),
                       ),
                       const Spacer(),
@@ -116,7 +117,7 @@ class LibraryItem extends StatelessWidget {
                         child: Text(
                           fic.readStatus.label.toUpperCase(),
                           style: context.bodySmall?.copyWith(
-                            fontSize: 9,
+                            fontSize: AppTypeScale.micro,
                             fontWeight: .bold,
                             color: switch (fic.readStatus) {
                               .reading => context.onPrimaryContainer,

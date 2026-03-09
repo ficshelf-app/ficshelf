@@ -2,6 +2,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/models/milestone.dart';
 import 'package:ficshelf/services/milestone_service.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -17,7 +18,7 @@ class MilestoneGrid extends HookWidget {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      padding: const .symmetric(horizontal: 12, vertical: 4),
+      padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         mainAxisSpacing: 2,
@@ -38,10 +39,18 @@ class MilestoneGrid extends HookWidget {
         final isRight = index.isOdd;
 
         final radius = BorderRadius.only(
-          topLeft: isTop && isLeft ? const Radius.circular(16) : const Radius.circular(3),
-          topRight: isTop && isRight ? const Radius.circular(16) : const Radius.circular(3),
-          bottomLeft: isBottom && isLeft ? const Radius.circular(16) : const Radius.circular(3),
-          bottomRight: isBottom && isRight ? const Radius.circular(16) : const Radius.circular(3),
+          topLeft: isTop && isLeft
+              ? const Radius.circular(AppRadius.lg)
+              : const Radius.circular(AppRadius.cornerJoin),
+          topRight: isTop && isRight
+              ? const Radius.circular(AppRadius.lg)
+              : const Radius.circular(AppRadius.cornerJoin),
+          bottomLeft: isBottom && isLeft
+              ? const Radius.circular(AppRadius.lg)
+              : const Radius.circular(AppRadius.cornerJoin),
+          bottomRight: isBottom && isRight
+              ? const Radius.circular(AppRadius.lg)
+              : const Radius.circular(AppRadius.cornerJoin),
         );
 
         final Color cardColor;
@@ -109,14 +118,14 @@ class MilestoneGrid extends HookWidget {
                       padding: const .symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: context.primary.alphaPercent(20),
-                        borderRadius: .circular(8),
+                        borderRadius: .circular(AppRadius.sm),
                       ),
                       child: Text(
                         'NEW',
                         style: context.labelSmall?.copyWith(
                           color: context.primary,
                           fontWeight: .w700,
-                          fontSize: 9,
+                          fontSize: AppTypeScale.micro,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -141,7 +150,7 @@ class MilestoneGrid extends HookWidget {
                 ],
               ),
             ],
-          ).paddingAll(12),
+          ).paddingAll(AppSpacing.md),
         );
       },
     );

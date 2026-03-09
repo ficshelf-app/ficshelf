@@ -21,6 +21,7 @@ import 'package:ficshelf/routes/fics/details/components/details_review_section.d
 import 'package:ficshelf/routes/fics/details/components/details_metadata_section.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/components/shelf_selection_sheet.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 
 @RoutePage()
 class DetailsScreen extends HookWidget {
@@ -89,12 +90,15 @@ class DetailsScreen extends HookWidget {
                       subtitle: "Track your current position",
                     ),
                     child: Card(
-                      margin: const .symmetric(horizontal: 8),
+                      margin: const .symmetric(horizontal: AppSpacing.sm),
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                      shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
                       child: isLoading
-                          ? const CustomShimmer(height: 100, width: .infinity).paddingAll(12)
-                          : ReadProgressControl(fic: ficSnapshot.data!).paddingAll(12),
+                          ? const CustomShimmer(
+                              height: 100,
+                              width: .infinity,
+                            ).paddingAll(AppSpacing.md)
+                          : ReadProgressControl(fic: ficSnapshot.data!).paddingAll(AppSpacing.md),
                     ),
                   ),
 
@@ -113,15 +117,15 @@ class DetailsScreen extends HookWidget {
                     AppSection(
                       header: const AppSectionHeader(title: "Tags"),
                       child: Card(
-                        margin: const .symmetric(horizontal: 8),
+                        margin: const .symmetric(horizontal: AppSpacing.sm),
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                        shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
                         child: Column(
                           crossAxisAlignment: .stretch,
                           children: [
                             isLoading
                                 ? const Wrap(
-                                    spacing: 4,
+                                    spacing: AppSpacing.xs,
                                     children: [
                                       CustomShimmer(height: 24, width: 80, radius: 16),
                                       CustomShimmer(height: 24, width: 60, radius: 16),
@@ -129,12 +133,15 @@ class DetailsScreen extends HookWidget {
                                     ],
                                   )
                                 : Wrap(
-                                    spacing: 4.0,
-                                    runSpacing: 4.0,
+                                    spacing: AppSpacing.xs,
+                                    runSpacing: AppSpacing.xs,
                                     children: [
                                       for (final tag in jsonDecode(ficSnapshot.data!.tags))
                                         ActionChip(
-                                          label: Text(tag, style: const TextStyle(fontSize: 11)),
+                                          label: Text(
+                                            tag,
+                                            style: const TextStyle(fontSize: AppTypeScale.label),
+                                          ),
                                           labelStyle: context.bodySmall?.copyWith(
                                             color: context.primary,
                                           ),
@@ -143,13 +150,16 @@ class DetailsScreen extends HookWidget {
                                           visualDensity: .compact,
                                           materialTapTargetSize: .shrinkWrap,
                                           side: .none,
-                                          padding: const .symmetric(horizontal: 4, vertical: 0),
+                                          padding: const .symmetric(
+                                            horizontal: AppSpacing.xs,
+                                            vertical: 0,
+                                          ),
                                           backgroundColor: context.surface.alphaPercent(59),
                                         ),
                                     ],
                                   ),
                           ],
-                        ).paddingAll(12),
+                        ).paddingAll(AppSpacing.md),
                       ),
                     ),
 
@@ -194,7 +204,7 @@ class DetailsScreen extends HookWidget {
                   color: context.primary,
                 ),
               ],
-            ).paddingAll(24.0),
+            ).paddingAll(AppSpacing.xl),
           ),
         ],
       ),

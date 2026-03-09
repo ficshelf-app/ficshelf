@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
@@ -25,7 +26,7 @@ class CustomBottomNav extends StatelessWidget {
     ];
     final selectedIndex = currentIndex <= 1 ? currentIndex : 2;
 
-    final double borderRadius = 24.0;
+    final double borderRadius = AppRadius.xl;
 
     return Row(
           mainAxisAlignment: .center,
@@ -111,7 +112,7 @@ class CustomBottomNav extends StatelessWidget {
                                             color: isSelected
                                                 ? context.onPrimary
                                                 : context.onSurfaceVariant,
-                                            fontSize: 10,
+                                            fontSize: AppTypeScale.caption,
                                             fontWeight: isSelected ? .w700 : .w500,
                                           ),
                                         )
@@ -176,7 +177,12 @@ class CustomBottomNav extends StatelessWidget {
                 .onTap(onAdd ?? () {}),
           ],
         )
-        .paddingLTRB(24, 0, 24, MediaQuery.of(context).padding.bottom + 12)
+        .paddingLTRB(
+          AppSpacing.xl,
+          0,
+          AppSpacing.xl,
+          MediaQuery.of(context).padding.bottom + AppSpacing.md,
+        )
         .animate()
         .slideY(begin: 1, end: 0, duration: 800.ms, curve: Curves.easeOutExpo)
         .fadeIn();

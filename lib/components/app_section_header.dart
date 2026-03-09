@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 
 class AppSectionHeader extends StatelessWidget {
@@ -34,7 +35,7 @@ class AppSectionHeader extends StatelessWidget {
           ],
         ).expanded(),
         Row(
-          spacing: 8,
+          spacing: AppSpacing.sm,
           children: [
             ?action,
             if (onActionPressed != null)
@@ -51,6 +52,6 @@ class AppSectionHeader extends StatelessWidget {
           ],
         ),
       ],
-    ).paddingLTRB(16, 8, 8, 8);
+    ).paddingLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.sm, AppSpacing.sm);
   }
 }

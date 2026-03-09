@@ -6,6 +6,7 @@ import 'package:ficshelf/components/fields/password_form_field.dart';
 import 'package:ficshelf/hooks/auth_action_hook.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/user_service.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -189,13 +190,16 @@ class RegisterScreen extends HookWidget {
                             width: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Sign Up', style: TextStyle(fontSize: 16)),
+                        : const Text('Sign Up', style: TextStyle(fontSize: AppTypeScale.button)),
                   ),
                   const SizedBox(height: 16),
 
                   TextButton.icon(
                     icon: const Icon(Icons.wifi_off),
-                    label: const Text('Use Offline Account', style: TextStyle(fontSize: 16)),
+                    label: const Text(
+                      'Use Offline Account',
+                      style: TextStyle(fontSize: AppTypeScale.button),
+                    ),
                     onPressed: isLoading.value ? null : loginAsOffline,
                   ),
 

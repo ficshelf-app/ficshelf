@@ -4,6 +4,7 @@ import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:ficshelf/components/custom_shimmer.dart';
 import 'package:ficshelf/database/database.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 
 class DetailsSummarySection extends StatelessWidget {
@@ -24,9 +25,12 @@ class DetailsSummarySection extends StatelessWidget {
         action: isLoading
             ? null
             : ActionChip(
-                padding: const .symmetric(horizontal: 8, vertical: 4),
+                padding: const .symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                 materialTapTargetSize: .shrinkWrap,
-                label: Text("View All", style: TextStyle(fontSize: 12, color: context.primary)),
+                label: Text(
+                  "View All",
+                  style: TextStyle(fontSize: AppTypeScale.compact, color: context.primary),
+                ),
                 onPressed: () {
                   showModalBottomSheet(
                     context: context,
@@ -45,14 +49,14 @@ class DetailsSummarySection extends StatelessWidget {
               ),
       ),
       child: Card(
-        margin: const .symmetric(horizontal: 8),
+        margin: const .symmetric(horizontal: AppSpacing.sm),
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
         child:
             (isLoading
                     ? const Column(
                         crossAxisAlignment: .stretch,
-                        spacing: 8,
+                        spacing: AppSpacing.sm,
                         children: [
                           CustomShimmer(height: 14, width: .infinity),
                           CustomShimmer(height: 14, width: .infinity),
@@ -65,7 +69,7 @@ class DetailsSummarySection extends StatelessWidget {
                         overflow: .ellipsis,
                         style: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
                       ))
-                .paddingAll(12),
+                .paddingAll(AppSpacing.md),
       ),
     );
   }

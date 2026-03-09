@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 
 class AppSection extends StatelessWidget {
   final Widget header;
@@ -8,6 +9,13 @@ class AppSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: .start, children: [header, child, const SizedBox(height: 4)]);
+    return Column(
+      crossAxisAlignment: .start,
+      children: [
+        header,
+        child,
+        const SizedBox(height: AppSpacing.xs),
+      ],
+    );
   }
 }

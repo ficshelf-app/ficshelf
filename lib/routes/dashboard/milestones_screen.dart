@@ -7,6 +7,7 @@ import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/milestone.dart';
 import 'package:ficshelf/routes/dashboard/components/milestone_grid.dart';
 import 'package:ficshelf/services/milestone_service.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -72,14 +73,14 @@ class MilestonesScreen extends HookWidget {
                       Container(
                         decoration: BoxDecoration(
                           color: context.surfaceContainerLow,
-                          borderRadius: .circular(16),
+                          borderRadius: .circular(AppRadius.lg),
                           border: Border.all(color: context.outline.alphaPercent(10)),
                         ),
                         child: Column(
                           crossAxisAlignment: .stretch,
                           children: [
                             Row(
-                              spacing: 8,
+                              spacing: AppSpacing.sm,
                               children: [
                                 _MilestoneSummaryTile(
                                   label: 'Unlocked',
@@ -101,11 +102,11 @@ class MilestonesScreen extends HookWidget {
                                 ).expanded(),
                               ],
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: AppSpacing.sm),
                             Container(
                               decoration: BoxDecoration(
                                 color: context.surface,
-                                borderRadius: .circular(12),
+                                borderRadius: .circular(AppRadius.md),
                               ),
                               child: Row(
                                 children: [
@@ -122,7 +123,7 @@ class MilestonesScreen extends HookWidget {
                                       size: 20,
                                     ).toCenter(),
                                   ),
-                                  const SizedBox(width: 12),
+                                  const SizedBox(width: AppSpacing.md),
                                   Column(
                                     crossAxisAlignment: .start,
                                     children: [
@@ -139,11 +140,11 @@ class MilestonesScreen extends HookWidget {
                                     ],
                                   ).expanded(),
                                 ],
-                              ).paddingAll(12),
+                              ).paddingAll(AppSpacing.md),
                             ),
                           ],
-                        ).paddingAll(12),
-                      ).paddingHorizontal(12),
+                        ).paddingAll(AppSpacing.md),
+                      ).paddingHorizontal(AppSpacing.md),
                     ],
                   ),
                 ),
@@ -157,7 +158,7 @@ class MilestonesScreen extends HookWidget {
                   child: switch (statsSnapshot.connectionState) {
                     .waiting =>
                       const CircularProgressIndicator().paddingOnly(top: 20, bottom: 20).toCenter(),
-                    _ => MilestoneGrid(stats: stats).paddingOnly(bottom: 4),
+                    _ => MilestoneGrid(stats: stats).paddingOnly(bottom: AppSpacing.xs),
                   },
                 ),
               ],
@@ -185,7 +186,7 @@ class _MilestoneSummaryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(color: context.surface, borderRadius: .circular(12)),
+      decoration: BoxDecoration(color: context.surface, borderRadius: .circular(AppRadius.md)),
       child: Column(
         crossAxisAlignment: .start,
         children: [
@@ -194,7 +195,7 @@ class _MilestoneSummaryTile extends StatelessWidget {
           Text(value, style: context.headlineSmall?.copyWith(fontWeight: .w700)),
           Text(label, style: context.bodySmall?.copyWith(color: context.onSurfaceVariant)),
         ],
-      ).paddingAll(12),
+      ).paddingAll(AppSpacing.md),
     );
   }
 }

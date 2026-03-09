@@ -9,6 +9,7 @@ import 'package:ficshelf/services/haptics_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/app_notifications.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -24,7 +25,7 @@ class DeletedScreen extends HookWidget {
     final syncService = getIt<SyncService>();
     final userService = getIt<UserService>();
     final user = useValueListenable(userService.currentUser);
-    final dockBottomPadding = MediaQuery.of(context).padding.bottom + 12.0;
+    final dockBottomPadding = MediaQuery.of(context).padding.bottom + AppSpacing.md;
     final bottomContentPadding = dockBottomPadding + 84.0;
 
     final deletedFics = useStream(useMemoized(() => db.getDeleted().watch()));
@@ -135,7 +136,7 @@ class DeletedScreen extends HookWidget {
                     .animate(onPlay: (c) => c.repeat(reverse: true))
                     .shimmer(duration: 1.5.seconds, color: context.primary.alphaPercent(16))
                     .moveY(begin: -4, end: 4, duration: 2.seconds, curve: Curves.easeInOut),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.lg),
                 Text(
                   'No deleted fics found',
                   style: context.titleLarge?.copyWith(color: context.onSurfaceVariant),
@@ -145,12 +146,17 @@ class DeletedScreen extends HookWidget {
           : Stack(
               children: [
                 ListView.builder(
-                  padding: .fromLTRB(16, 16, 16, bottomContentPadding),
+                  padding: .fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    bottomContentPadding,
+                  ),
                   itemCount: fics.length,
                   itemBuilder: (context, index) {
                     final fic = fics[index];
                     return Card(
-                      margin: const .only(bottom: 8),
+                      margin: const .only(bottom: AppSpacing.sm),
                       child: ListTile(
                         title: Text(fic.title, maxLines: 2, overflow: .ellipsis).bold(),
                         subtitle: Text('by ${fic.author}', maxLines: 1, overflow: .ellipsis),
@@ -192,7 +198,7 @@ class DeletedScreen extends HookWidget {
                         glowColor: context.error.alphaPercent(40),
                       ),
                     ],
-                  ).paddingLTRB(24, 24, 24, dockBottomPadding),
+                  ).paddingLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, dockBottomPadding),
                 ),
               ],
             ),

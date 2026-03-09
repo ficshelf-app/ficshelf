@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 
 class FloatingDock extends StatelessWidget {
   final List<Widget> children;
@@ -10,8 +11,8 @@ class FloatingDock extends StatelessWidget {
   const FloatingDock({
     super.key,
     required this.children,
-    this.spacing = 12.0,
-    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+    this.spacing = AppSpacing.md,
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
   });
 
   @override
@@ -20,7 +21,7 @@ class FloatingDock extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: context.surface,
-        borderRadius: .circular(24),
+        borderRadius: .circular(AppRadius.xl),
         border: Border.all(color: context.outlineVariant.alphaPercent(50)),
         boxShadow: [
           BoxShadow(
@@ -58,7 +59,7 @@ class FloatingDockButton extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        borderRadius: .circular(12),
+        borderRadius: .circular(AppRadius.md),
         boxShadow: onPressed == null
             ? []
             : [BoxShadow(color: effectiveGlowColor, blurRadius: 10, offset: const Offset(0, 4))],
@@ -70,8 +71,8 @@ class FloatingDockButton extends StatelessWidget {
           foregroundColor: effectiveColor == context.primary ? context.onPrimary : context.onError,
           disabledBackgroundColor: context.onSurface.alphaPercent(12),
           disabledForegroundColor: context.onSurface.alphaPercent(38),
-          padding: const .symmetric(horizontal: 16, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+          padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+          shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
         ),
         icon: Icon(icon, size: 18),
         label: Text(label, style: const TextStyle(fontWeight: .bold)),

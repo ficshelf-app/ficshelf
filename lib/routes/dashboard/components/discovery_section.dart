@@ -4,6 +4,7 @@ import 'package:ficshelf/components/custom_shimmer.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -55,24 +56,24 @@ class DiscoverySection extends HookWidget {
     final totalItems = isLoading ? 3 : fics.length + (onSeeAll != null && fics.isNotEmpty ? 1 : 0);
 
     BorderRadius getRadius(int index, int total) {
-      if (total <= 1) return .circular(16);
+      if (total <= 1) return .circular(AppRadius.lg);
       if (index == 0) {
         return const .only(
-          topLeft: .circular(16),
-          topRight: .circular(16),
-          bottomLeft: .circular(3),
-          bottomRight: .circular(3),
+          topLeft: .circular(AppRadius.lg),
+          topRight: .circular(AppRadius.lg),
+          bottomLeft: .circular(AppRadius.cornerJoin),
+          bottomRight: .circular(AppRadius.cornerJoin),
         );
       }
       if (index == total - 1) {
         return const .only(
-          topLeft: .circular(3),
-          topRight: .circular(3),
-          bottomLeft: .circular(16),
-          bottomRight: .circular(16),
+          topLeft: .circular(AppRadius.cornerJoin),
+          topRight: .circular(AppRadius.cornerJoin),
+          bottomLeft: .circular(AppRadius.lg),
+          bottomRight: .circular(AppRadius.lg),
         );
       }
-      return .circular(3);
+      return .circular(AppRadius.cornerJoin);
     }
 
     if (isLoading) {
@@ -88,8 +89,8 @@ class DiscoverySection extends HookWidget {
                 title: CustomShimmer(height: 16, width: 120),
                 subtitle: CustomShimmer(height: 12, width: 80),
               ),
-            ).paddingHorizontal(8),
-            if (i < 2) const SizedBox(height: 2),
+            ).paddingHorizontal(AppSpacing.sm),
+            if (i < 2) const SizedBox(height: AppSpacing.xxs),
           ],
         ],
       );
@@ -99,7 +100,7 @@ class DiscoverySection extends HookWidget {
       return Text(
         "No fics found in this category",
         style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
-      ).paddingAll(24).toCenter();
+      ).paddingAll(AppSpacing.xl).toCenter();
     }
 
     BorderRadius getItemRadius(int index) => getRadius(index, totalItems);
@@ -127,8 +128,8 @@ class DiscoverySection extends HookWidget {
               ),
               onTap: () => context.router.push(DetailsRoute(ficId: fics[i].id)),
             ),
-          ).paddingHorizontal(8),
-          if (i < totalItems - 1) const SizedBox(height: 2),
+          ).paddingHorizontal(AppSpacing.sm),
+          if (i < totalItems - 1) const SizedBox(height: AppSpacing.xxs),
         ],
         if (onSeeAll != null && fics.isNotEmpty)
           Material(
@@ -144,7 +145,7 @@ class DiscoverySection extends HookWidget {
               trailing: Icon(Icons.arrow_forward_rounded, size: 16, color: context.primary),
               onTap: onSeeAll,
             ),
-          ).paddingHorizontal(8),
+          ).paddingHorizontal(AppSpacing.sm),
       ],
     );
   }

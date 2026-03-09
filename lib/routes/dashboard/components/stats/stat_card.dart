@@ -2,6 +2,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/error_stat.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/loading_stat.dart';
 import 'package:ficshelf/routes/auth/biometric_gate.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
@@ -52,7 +53,7 @@ class StatCard extends StatelessWidget {
                 size: 14,
                 color: difference > 0 ? Colors.green : Colors.red,
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 difference > 0
                     ? 'Up $formattedDifference from $periodDescription'
@@ -82,10 +83,10 @@ class StatCard extends StatelessWidget {
             mainAxisAlignment: .spaceBetween,
             children: [
               Text(title, style: context.titleSmall?.copyWith(color: context.onSurfaceVariant)),
-              Icon(icon, size: 16, color: context.onSurfaceVariant.alphaPercent(59)),
+              Icon(icon, size: AppSpacing.lg, color: context.onSurfaceVariant.alphaPercent(59)),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Animate(
             key: ValueKey('value_${currentValue}_$title'),
             target: isUnlocked ? 1 : 0,
@@ -102,19 +103,27 @@ class StatCard extends StatelessWidget {
               ),
             ],
           ),
-          if (subtitleWidget != null) ...[const SizedBox(height: 4), subtitleWidget],
+          if (subtitleWidget != null) ...[const SizedBox(height: AppSpacing.xs), subtitleWidget],
         ],
-      ).paddingAll(16.0);
+      ).paddingAll(AppSpacing.lg);
 
       return Card(
         elevation: 0,
         margin: .zero,
         shape: RoundedRectangleBorder(
           borderRadius: .only(
-            topLeft: isTop && isLeft ? const .circular(16) : const .circular(3),
-            topRight: isTop && isRight ? const .circular(16) : const .circular(3),
-            bottomLeft: isBottom && isLeft ? const .circular(16) : const .circular(3),
-            bottomRight: isBottom && isRight ? const .circular(16) : const .circular(3),
+            topLeft: isTop && isLeft
+                ? const .circular(AppRadius.lg)
+                : const .circular(AppRadius.cornerJoin),
+            topRight: isTop && isRight
+                ? const .circular(AppRadius.lg)
+                : const .circular(AppRadius.cornerJoin),
+            bottomLeft: isBottom && isLeft
+                ? const .circular(AppRadius.lg)
+                : const .circular(AppRadius.cornerJoin),
+            bottomRight: isBottom && isRight
+                ? const .circular(AppRadius.lg)
+                : const .circular(AppRadius.cornerJoin),
           ),
         ),
         child: content,

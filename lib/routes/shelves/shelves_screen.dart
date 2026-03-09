@@ -8,6 +8,7 @@ import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/routes/settings/components/shelf_edit_dialog.dart';
 import 'package:ficshelf/utils/app_notifications.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:ficshelf/utils/shelf_icons.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +24,7 @@ class ShelvesScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final shelvesDao = getIt<ShelvesDao>();
-    final dockBottomPadding = MediaQuery.of(context).padding.bottom + 12.0;
+    final dockBottomPadding = MediaQuery.of(context).padding.bottom + AppSpacing.md;
     final bottomContentPadding = dockBottomPadding + 84.0;
     final browseDataSnapshot = useStream(
       useMemoized(() => shelvesDao.watchShelfBrowseData(), [shelvesDao]),
@@ -85,11 +86,14 @@ class ShelvesScreen extends HookWidget {
         'Unable to load shelves right now.',
         style: context.bodyLarge?.copyWith(color: context.error),
         textAlign: .center,
-      ).paddingAll(24).toCenter();
+      ).paddingAll(AppSpacing.xl).toCenter();
     } else if (!browseDataSnapshot.hasData) {
       body = const CircularProgressIndicator().toCenter();
     } else if (browseDataSnapshot.data!.isEmpty) {
-      body = _EmptyShelvesState().paddingSymmetric(horizontal: 20, vertical: 24);
+      body = _EmptyShelvesState().paddingSymmetric(
+        horizontal: AppSpacing.lg + AppSpacing.xs,
+        vertical: AppSpacing.xl,
+      );
     } else {
       final shelves = browseDataSnapshot.data!;
       body = SingleChildScrollView(
@@ -100,10 +104,13 @@ class ShelvesScreen extends HookWidget {
             final index = entry.$1;
             final shelfData = entry.$2;
             return _ShelfBrowseCard(
-              shelfData: shelfData,
-              onTap: () => context.router.navigate(LibraryRoute(shelf: shelfData.stats.shelf.id)),
-              onEdit: () => openShelfDialog(shelfData.stats.shelf),
-            ).paddingHorizontal(12).paddingOnly(top: index == 0 ? 12 : 8);
+                  shelfData: shelfData,
+                  onTap: () =>
+                      context.router.navigate(LibraryRoute(shelf: shelfData.stats.shelf.id)),
+                  onEdit: () => openShelfDialog(shelfData.stats.shelf),
+                )
+                .paddingHorizontal(AppSpacing.md)
+                .paddingOnly(top: index == 0 ? AppSpacing.md : AppSpacing.sm);
           }).toList(),
         ),
       );
@@ -126,7 +133,7 @@ class ShelvesScreen extends HookWidget {
                   color: context.primary,
                 ),
               ],
-            ).paddingLTRB(24, 24, 24, dockBottomPadding),
+            ).paddingLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, dockBottomPadding),
           ),
         ],
       ),
@@ -151,14 +158,14 @@ class _ShelfBrowseCard extends StatelessWidget {
 
     return Material(
       color: context.surfaceContainerLow,
-      borderRadius: .circular(18),
+      borderRadius: .circular(AppRadius.lg),
       clipBehavior: .antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
             color: context.surfaceContainerLow,
-            borderRadius: .circular(18),
+            borderRadius: .circular(AppRadius.lg),
             border: Border.all(color: context.outline.alphaPercent(10)),
           ),
           child: Column(
@@ -175,7 +182,7 @@ class _ShelfBrowseCard extends StatelessWidget {
                     decoration: BoxDecoration(color: shelfColor.alphaPercent(12), shape: .circle),
                     child: Icon(ShelfIcons.getIcon(shelf.icon), color: shelfColor, size: 22),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpacing.md),
                   Column(
                     crossAxisAlignment: .start,
                     mainAxisAlignment: hasDescription
@@ -198,7 +205,7 @@ class _ShelfBrowseCard extends StatelessWidget {
                           ),
                           maxLines: 2,
                           overflow: .ellipsis,
-                        ).paddingOnly(top: 4),
+                        ).paddingOnly(top: AppSpacing.xs),
                     ],
                   ).expanded(),
                   IconButton(
@@ -215,9 +222,9 @@ class _ShelfBrowseCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.sm + AppSpacing.xxs),
               Container(
-                decoration: BoxDecoration(borderRadius: .circular(16)),
+                decoration: BoxDecoration(borderRadius: .circular(AppRadius.lg)),
                 child: Column(
                   children: [
                     _ShelfPreview(shelfColor: shelfColor, previewFics: shelfData.previewFics),
@@ -226,8 +233,8 @@ class _ShelfBrowseCard extends StatelessWidget {
                       crossAxisAlignment: .start,
                       children: [
                         Wrap(
-                          spacing: 16,
-                          runSpacing: 8,
+                          spacing: AppSpacing.lg,
+                          runSpacing: AppSpacing.sm,
                           crossAxisAlignment: .center,
                           children: [
                             _ShelfMetaStat(
@@ -249,12 +256,15 @@ class _ShelfBrowseCard extends StatelessWidget {
                           ],
                         ),
                       ],
-                    ).paddingSymmetric(horizontal: 12, vertical: 10),
+                    ).paddingSymmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm + AppSpacing.xxs,
+                    ),
                   ],
                 ),
               ),
             ],
-          ).paddingAll(12),
+          ).paddingAll(AppSpacing.md),
         ),
       ),
     ).animate().fadeIn(duration: 260.ms).slideY(begin: 0.04, curve: Curves.easeOutQuad);
@@ -274,7 +284,7 @@ class _ShelfMetaStat extends StatelessWidget {
       mainAxisSize: .min,
       children: [
         Icon(icon, size: 16, color: context.onSurfaceVariant),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppSpacing.xs + AppSpacing.xxs),
         Text(
           '$label $value',
           style: context.bodySmall?.copyWith(color: context.onSurface, fontWeight: .w700),
@@ -302,7 +312,7 @@ class _ShelfPreview extends StatelessWidget {
             Text(
               'No fics on this shelf yet',
               style: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
-            ).paddingOnly(top: 8),
+            ).paddingOnly(top: AppSpacing.sm),
           ],
         ),
       );
@@ -336,8 +346,8 @@ class _ShelfPreview extends StatelessWidget {
               builder: (context, constraints) {
                 final visibleFics = previewFics.take(3).toList();
                 final count = visibleFics.length.clamp(1, 3);
-                const horizontalPadding = 12.0;
-                const gap = 8.0;
+                const horizontalPadding = AppSpacing.md;
+                const gap = AppSpacing.sm;
                 final totalGap = gap * (count - 1);
                 final maxWidth =
                     (constraints.maxWidth - (horizontalPadding * 2) - totalGap) / count;
@@ -359,8 +369,8 @@ class _ShelfPreview extends StatelessWidget {
                         author: fic.author,
                         width: coverWidth,
                         height: coverHeight,
-                        titleFontSize: 10,
-                        authorFontSize: 8,
+                        titleFontSize: AppTypeScale.caption,
+                        authorFontSize: AppTypeScale.tiny,
                       ),
                     );
                   }).toList(),
@@ -380,7 +390,7 @@ class _EmptyShelvesState extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: context.surfaceContainerLow,
-        borderRadius: .circular(28),
+        borderRadius: .circular(AppRadius.xl + AppSpacing.xs),
         border: Border.all(color: context.outline.alphaPercent(10)),
       ),
       child: Column(
@@ -395,14 +405,14 @@ class _EmptyShelvesState extends StatelessWidget {
           Text(
             'No shelves yet',
             style: context.headlineSmall?.copyWith(fontWeight: .w800),
-          ).paddingOnly(top: 18),
+          ).paddingOnly(top: AppSpacing.lg + AppSpacing.xxs),
           Text(
             'Create a shelf to group fics into favorites, moods, or reading projects.',
             textAlign: .center,
             style: context.bodyLarge?.copyWith(color: context.onSurfaceVariant, height: 1.45),
-          ).paddingOnly(top: 8).paddingHorizontal(20),
+          ).paddingOnly(top: AppSpacing.sm).paddingHorizontal(AppSpacing.lg + AppSpacing.xs),
         ],
-      ).paddingAll(28),
+      ).paddingAll(AppSpacing.xl + AppSpacing.xs),
     );
   }
 }

@@ -9,6 +9,7 @@ import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/routes/settings/components/shelf_edit_dialog.dart';
 import 'package:ficshelf/utils/shelf_icons.dart';
 import 'package:ficshelf/utils/shelf_colors.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
@@ -63,7 +64,7 @@ class ShelfSelectionSheet extends HookWidget {
 
     return CustomFilterSheet(
       title: 'Select Shelves',
-      horizontalPadding: 12,
+      horizontalPadding: AppSpacing.md,
       actions: [
         IconButton(
           onPressed: () async {
@@ -105,13 +106,13 @@ class ShelfSelectionSheet extends HookWidget {
               );
             },
             onClear: () => searchQuery.value = '',
-          ).paddingSymmetric(horizontal: 4),
-          const SizedBox(height: 16),
+          ).paddingSymmetric(horizontal: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.lg),
           Flexible(
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: .stretch,
-                spacing: 12,
+                spacing: AppSpacing.md,
                 children: [
                   FilterSection(
                     title: 'Shelves',
@@ -128,14 +129,14 @@ class ShelfSelectionSheet extends HookWidget {
               ),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xl),
           Container(
             decoration: BoxDecoration(
-              borderRadius: .circular(16),
+              borderRadius: .circular(AppRadius.lg),
               boxShadow: [
                 BoxShadow(
                   color: context.primary.alphaPercent(30),
-                  blurRadius: 12,
+                  blurRadius: AppSpacing.md,
                   offset: const Offset(0, 4),
                 ),
               ],
@@ -143,8 +144,8 @@ class ShelfSelectionSheet extends HookWidget {
             child: FilledButton(
               onPressed: () => Navigator.pop(context, selectedIds.value.toList()),
               style: FilledButton.styleFrom(
-                padding: const .symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: .circular(16)),
+                padding: const .symmetric(vertical: AppSpacing.lg),
+                shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.lg)),
                 textStyle: context.titleMedium?.copyWith(fontWeight: .bold),
               ),
               child: Text(allowMultiple ? 'Select Shelves' : 'Select Shelf'),
@@ -174,18 +175,20 @@ class _ShelvesGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const CircularProgressIndicator().toCenter().paddingSymmetric(vertical: 20);
+      return const CircularProgressIndicator().toCenter().paddingSymmetric(
+        vertical: AppSpacing.lg + AppSpacing.xs,
+      );
     }
 
     if (shelves.isEmpty) {
       return Text(
         searchQuery.isEmpty ? 'No shelves found.' : 'No matching shelves.',
         style: context.textTheme.bodyMedium?.copyWith(color: context.colorScheme.outline),
-      ).toCenter().paddingSymmetric(vertical: 20);
+      ).toCenter().paddingSymmetric(vertical: AppSpacing.lg + AppSpacing.xs);
     }
 
     return Column(
-      spacing: 8,
+      spacing: AppSpacing.sm,
       children: shelves.map((shelfWithCount) {
         final isSelected = selectedIds.contains(shelfWithCount.shelf.id);
         return _ShelfSelectionCard(
@@ -222,7 +225,7 @@ class _ShelfSelectionCard extends StatelessWidget {
       duration: 200.ms,
       decoration: BoxDecoration(
         color: isSelected ? shelfColor.alphaPercent(10) : context.surfaceContainerLow,
-        borderRadius: .circular(16),
+        borderRadius: .circular(AppRadius.lg),
         border: Border.all(
           color: isSelected ? shelfColor : context.outlineVariant.alphaPercent(30),
           width: 1.5,
@@ -241,7 +244,7 @@ class _ShelfSelectionCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: .circular(16),
+          borderRadius: .circular(AppRadius.lg),
           child: Row(
             children: [
               // Leading: Icon in colored circle
@@ -251,7 +254,7 @@ class _ShelfSelectionCard extends StatelessWidget {
                 decoration: BoxDecoration(color: shelfColor.alphaPercent(20), shape: .circle),
                 child: Icon(ShelfIcons.getIcon(shelf.icon), size: 20, color: shelfColor),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               // Middle: Name, description, count
               Column(
                 crossAxisAlignment: .start,
@@ -265,7 +268,7 @@ class _ShelfSelectionCard extends StatelessWidget {
                     overflow: .ellipsis,
                   ),
                   if (shelf.description != null && shelf.description!.isNotEmpty) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.xxs),
                     Text(
                       shelf.description!,
                       style: context.bodySmall?.copyWith(
@@ -274,7 +277,7 @@ class _ShelfSelectionCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: .ellipsis,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.xxs),
                   ],
                   Text(
                     '$ficCount ${ficCount == 1 ? 'fic' : 'fics'}',
@@ -284,11 +287,11 @@ class _ShelfSelectionCard extends StatelessWidget {
               ).expanded(),
               // Trailing: Checkmark
               if (isSelected) ...[
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Icon(Icons.check_circle_rounded, color: shelfColor, size: 24),
               ],
             ],
-          ).paddingAll(12),
+          ).paddingAll(AppSpacing.md),
         ),
       ),
     );

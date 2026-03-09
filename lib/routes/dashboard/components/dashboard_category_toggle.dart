@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 
 class DashboardCategoryToggle extends StatelessWidget {
@@ -17,13 +18,13 @@ class DashboardCategoryToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: .circular(8),
+      borderRadius: .circular(AppRadius.sm),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const .symmetric(horizontal: 8, vertical: 4),
+        padding: const .symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
         decoration: BoxDecoration(
           color: selected ? context.secondaryContainer : Colors.transparent,
-          borderRadius: .circular(8),
+          borderRadius: .circular(AppRadius.sm),
           boxShadow: selected
               ? [
                   BoxShadow(
@@ -39,7 +40,7 @@ class DashboardCategoryToggle extends StatelessWidget {
           style: context.bodySmall?.copyWith(
             color: selected ? context.onSecondaryContainer : context.primary,
             fontWeight: selected ? .bold : .normal,
-            fontSize: 11,
+            fontSize: AppTypeScale.label,
           ),
         ),
       ),

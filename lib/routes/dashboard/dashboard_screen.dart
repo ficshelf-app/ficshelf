@@ -19,6 +19,7 @@ import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/milestone_service.dart';
 import 'package:ficshelf/utils/date_preset.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -201,11 +202,17 @@ class DashboardScreen extends HookWidget {
                           action: currentlyReading.length <= 5
                               ? null
                               : ActionChip(
-                                  padding: const .symmetric(horizontal: 8, vertical: 4),
+                                  padding: const .symmetric(
+                                    horizontal: AppSpacing.sm,
+                                    vertical: AppSpacing.xs,
+                                  ),
                                   materialTapTargetSize: .shrinkWrap,
                                   label: Text(
                                     "View All",
-                                    style: TextStyle(fontSize: 12, color: context.primary),
+                                    style: TextStyle(
+                                      fontSize: AppTypeScale.compact,
+                                      color: context.primary,
+                                    ),
                                   ),
                                   onPressed: () => context.router.navigate(
                                     LibraryRoute(status: ReadStatus.reading.value),
@@ -229,13 +236,16 @@ class DashboardScreen extends HookWidget {
                               enableSplash: false,
                               elevation: 0,
                               backgroundColor: Colors.transparent,
-                              shape: RoundedRectangleBorder(borderRadius: .circular(16)),
+                              shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.lg)),
                               padding: const .all(0),
                               children: [
                                 for (final fic in currentlyReading.take(5))
-                                  QuickUpdateSection(fic: fic, flat: true).paddingVertical(4),
+                                  QuickUpdateSection(
+                                    fic: fic,
+                                    flat: true,
+                                  ).paddingVertical(AppSpacing.xs),
                               ],
-                            ).paddingHorizontal(4),
+                            ).paddingHorizontal(AppSpacing.xs),
                           ),
                         ),
                       )
@@ -251,7 +261,11 @@ class DashboardScreen extends HookWidget {
                     avatar: const Icon(Icons.calendar_today_outlined, size: 14),
                     label: Text(
                       dateFilterLabel,
-                      style: TextStyle(fontSize: 12, color: context.primary, overflow: .visible),
+                      style: TextStyle(
+                        fontSize: AppTypeScale.compact,
+                        color: context.primary,
+                        overflow: .visible,
+                      ),
                     ),
                     onPressed: openDateFilter,
                     visualDensity: .compact,
@@ -260,13 +274,13 @@ class DashboardScreen extends HookWidget {
                   ),
                 ),
                 child: Column(
-                  spacing: 2,
+                  spacing: AppSpacing.xxs,
                   children: [
                     Row(
-                      spacing: 2,
+                      spacing: AppSpacing.xxs,
                       children: [
                         SizedBox(
-                          width: (context.width - 18) / 2,
+                          width: (context.width - (AppSpacing.lg + AppSpacing.xxs)) / 2,
                           child: FicsReadStat(
                             startDate: startDate,
                             endDate: endDate,
@@ -276,7 +290,7 @@ class DashboardScreen extends HookWidget {
                           ),
                         ),
                         SizedBox(
-                          width: (context.width - 18) / 2,
+                          width: (context.width - (AppSpacing.lg + AppSpacing.xxs)) / 2,
                           child: AuthorsReadStat(
                             startDate: startDate,
                             endDate: endDate,
@@ -290,7 +304,7 @@ class DashboardScreen extends HookWidget {
                     Row(
                       children: [
                         SizedBox(
-                          width: context.width - 16,
+                          width: context.width - AppSpacing.lg,
                           child: WordsReadStat(
                             startDate: startDate,
                             endDate: endDate,
@@ -302,10 +316,10 @@ class DashboardScreen extends HookWidget {
                       ],
                     ),
                   ],
-                ).paddingSymmetric(horizontal: 8, vertical: 8),
+                ).paddingSymmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
 
               // ── Discovery ─────────────────────────────────────────────────
               AppSection(
@@ -322,7 +336,7 @@ class DashboardScreen extends HookWidget {
                           DashboardRoute(start: start, end: end, preset: preset),
                         ),
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: AppSpacing.xs),
                       DashboardCategoryToggle(
                         label: "Recently Finished",
                         selected: discoveryCategory == "finished",
@@ -335,7 +349,7 @@ class DashboardScreen extends HookWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: AppSpacing.xs),
                     ],
                   ),
                 ),
@@ -347,7 +361,7 @@ class DashboardScreen extends HookWidget {
                         : ReadStatus.unread.value;
                     context.router.navigate(LibraryRoute(status: readStatus));
                   },
-                ).paddingOnly(top: 8),
+                ).paddingOnly(top: AppSpacing.sm),
               ),
               const SizedBox(height: 120),
             ],
