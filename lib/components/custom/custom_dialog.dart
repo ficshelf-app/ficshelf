@@ -14,6 +14,14 @@ class CustomDialog extends StatelessWidget {
   final IconData? primaryActionIcon;
   final String secondaryActionLabel;
   final VoidCallback onSecondaryAction;
+  final String? tertiaryActionLabel;
+  final VoidCallback? onTertiaryAction;
+  final IconData? tertiaryActionIcon;
+  final bool isTertiaryDestructive;
+  final IconData? primaryActionSecondaryIcon;
+  final String? primaryActionSecondaryTooltip;
+  final VoidCallback? onPrimaryActionSecondary;
+  final bool isPrimaryActionSecondaryDestructive;
   final bool isDestructive;
   final double maxWidth;
 
@@ -30,12 +38,21 @@ class CustomDialog extends StatelessWidget {
     this.primaryActionIcon,
     this.secondaryActionLabel = 'Cancel',
     required this.onSecondaryAction,
+    this.tertiaryActionLabel,
+    this.onTertiaryAction,
+    this.tertiaryActionIcon,
+    this.isTertiaryDestructive = false,
+    this.primaryActionSecondaryIcon,
+    this.primaryActionSecondaryTooltip,
+    this.onPrimaryActionSecondary,
+    this.isPrimaryActionSecondaryDestructive = false,
     this.isDestructive = false,
     this.maxWidth = 400,
   });
 
   @override
   Widget build(BuildContext context) {
+    const actionHeight = 48.0;
     final effectiveIconColor = iconColor ?? (isDestructive ? context.error : context.primary);
     final effectiveIconContainerColor =
         iconContainerColor ??
@@ -48,7 +65,10 @@ class CustomDialog extends StatelessWidget {
       insetPadding: const .symmetric(horizontal: 16),
       child: Container(
         padding: const .all(24),
-        constraints: BoxConstraints(maxWidth: maxWidth),
+        constraints: BoxConstraints(
+          maxWidth: maxWidth,
+          maxHeight: MediaQuery.of(context).size.height * 0.9,
+        ),
         decoration: BoxDecoration(
           color: context.surface,
           borderRadius: .circular(28),
@@ -64,65 +84,160 @@ class CustomDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: .min,
           children: [
-            Container(
-              padding: const .all(16),
-              decoration: BoxDecoration(color: effectiveIconContainerColor, shape: .circle),
-              child: Icon(icon, size: 32, color: effectiveIconColor),
-            ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack).fadeIn(),
-            const SizedBox(height: 24),
-            Text(
-              title,
-              style: context.headlineSmall?.copyWith(fontWeight: .bold, color: context.onSurface),
-              textAlign: .center,
-            ),
-            if (body != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                body!,
-                textAlign: .center,
-                style: context.bodyLarge?.copyWith(color: context.onSurfaceVariant, height: 1.5),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: .min,
+                  children: [
+                    Container(
+                      padding: const .all(16),
+                      decoration: BoxDecoration(color: effectiveIconContainerColor, shape: .circle),
+                      child: Icon(icon, size: 32, color: effectiveIconColor),
+                    ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack).fadeIn(),
+                    const SizedBox(height: 24),
+                    Text(
+                      title,
+                      style: context.headlineSmall?.copyWith(
+                        fontWeight: .bold,
+                        color: context.onSurface,
+                      ),
+                      textAlign: .center,
+                    ),
+                    if (body != null) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        body!,
+                        textAlign: .center,
+                        style: context.bodyLarge?.copyWith(
+                          color: context.onSurfaceVariant,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
+                    if (content != null) ...[const SizedBox(height: 24), content!],
+                  ],
+                ),
               ),
-            ],
-            if (content != null) ...[const SizedBox(height: 24), content!],
+            ),
             const SizedBox(height: 32),
-            Container(
-              width: .infinity,
-              decoration: BoxDecoration(
-                borderRadius: .circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: (isDestructive ? context.error : context.primary).alphaPercent(30),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
+            Row(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: .circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: (isDestructive ? context.error : context.primary).alphaPercent(30),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: primaryActionIcon != null
+                      ? FilledButton.icon(
+                          onPressed: onPrimaryAction,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: isDestructive ? context.error : context.primary,
+                            foregroundColor: isDestructive ? context.onError : context.onPrimary,
+                            minimumSize: const Size(0, actionHeight),
+                            padding: const .symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                            elevation: 0,
+                          ),
+                          icon: Icon(primaryActionIcon),
+                          label: Text(primaryActionLabel),
+                        )
+                      : FilledButton(
+                          onPressed: onPrimaryAction,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: isDestructive ? context.error : context.primary,
+                            foregroundColor: isDestructive ? context.onError : context.onPrimary,
+                            minimumSize: const Size(0, actionHeight),
+                            padding: const .symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                            elevation: 0,
+                          ),
+                          child: Text(primaryActionLabel),
+                        ),
+                ).expanded(),
+                if (primaryActionSecondaryIcon != null && onPrimaryActionSecondary != null) ...[
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: actionHeight,
+                    height: actionHeight,
+                    child:
+                        (primaryActionSecondaryTooltip != null
+                                ? Tooltip(
+                                    message: primaryActionSecondaryTooltip!,
+                                    child: FilledButton(
+                                      onPressed: onPrimaryActionSecondary,
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: isPrimaryActionSecondaryDestructive
+                                            ? context.error
+                                            : context.primaryContainer,
+                                        foregroundColor: isPrimaryActionSecondaryDestructive
+                                            ? context.onError
+                                            : context.onPrimaryContainer,
+                                        padding: .zero,
+                                        visualDensity: .compact,
+                                        shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                                        elevation: 0,
+                                      ),
+                                      child: Icon(primaryActionSecondaryIcon),
+                                    ),
+                                  )
+                                : FilledButton(
+                                    onPressed: onPrimaryActionSecondary,
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: isPrimaryActionSecondaryDestructive
+                                          ? context.error
+                                          : context.primaryContainer,
+                                      foregroundColor: isPrimaryActionSecondaryDestructive
+                                          ? context.onError
+                                          : context.onPrimaryContainer,
+                                      padding: .zero,
+                                      visualDensity: .compact,
+                                      shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                                      elevation: 0,
+                                    ),
+                                    child: Icon(primaryActionSecondaryIcon),
+                                  ))
+                            .paddingSymmetric(vertical: 4),
                   ),
                 ],
-              ),
-              child: primaryActionIcon != null
-                  ? FilledButton.icon(
-                      onPressed: onPrimaryAction,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: isDestructive ? context.error : context.primary,
-                        foregroundColor: isDestructive ? context.onError : context.onPrimary,
-                        padding: const .symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                        elevation: 0,
-                      ),
-                      icon: Icon(primaryActionIcon),
-                      label: Text(primaryActionLabel),
-                    )
-                  : FilledButton(
-                      onPressed: onPrimaryAction,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: isDestructive ? context.error : context.primary,
-                        foregroundColor: isDestructive ? context.onError : context.onPrimary,
-                        padding: const .symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                        elevation: 0,
-                      ),
-                      child: Text(primaryActionLabel),
-                    ),
+              ],
             ),
             const SizedBox(height: 12),
+            if (tertiaryActionLabel != null && onTertiaryAction != null) ...[
+              SizedBox(
+                width: .infinity,
+                child: tertiaryActionIcon != null
+                    ? TextButton.icon(
+                        onPressed: onTertiaryAction,
+                        style: TextButton.styleFrom(
+                          foregroundColor: isTertiaryDestructive
+                              ? context.error
+                              : context.onSurface,
+                          padding: const .symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                        ),
+                        icon: Icon(tertiaryActionIcon),
+                        label: Text(tertiaryActionLabel!),
+                      )
+                    : TextButton(
+                        onPressed: onTertiaryAction,
+                        style: TextButton.styleFrom(
+                          foregroundColor: isTertiaryDestructive
+                              ? context.error
+                              : context.onSurface,
+                          padding: const .symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                        ),
+                        child: Text(tertiaryActionLabel!),
+                      ),
+              ),
+              const SizedBox(height: 8),
+            ],
             SizedBox(
               width: .infinity,
               child: TextButton(

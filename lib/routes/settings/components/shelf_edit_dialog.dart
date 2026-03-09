@@ -7,6 +7,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 
+enum ShelfEditDialogAction { save, delete }
+
+class ShelfEditDialogResult {
+  final ShelfEditDialogAction action;
+  final String? name;
+  final String? description;
+  final String? icon;
+  final String? color;
+
+  const ShelfEditDialogResult({
+    required this.action,
+    this.name,
+    this.description,
+    this.icon,
+    this.color,
+  });
+}
+
 class ShelfEditDialog extends HookWidget {
   final Shelf? shelf;
 
@@ -131,14 +149,43 @@ class ShelfEditDialog extends HookWidget {
       primaryActionIcon: shelf == null ? Icons.add_rounded : Icons.save_rounded,
       onPrimaryAction: () {
         if (formKey.currentState!.validate()) {
-          Navigator.pop(context, {
-            'name': nameController.text,
-            'description': descriptionController.text.isEmpty ? null : descriptionController.text,
-            'icon': selectedIcon.value,
-            'color': selectedColor.value,
-          });
+          Navigator.pop(
+            context,
+            ShelfEditDialogResult(
+              action: .save,
+              name: nameController.text,
+              description: descriptionController.text.isEmpty ? null : descriptionController.text,
+              icon: selectedIcon.value,
+              color: selectedColor.value,
+            ),
+          );
         }
       },
+      primaryActionSecondaryIcon: shelf == null ? null : Icons.delete_forever_rounded,
+      primaryActionSecondaryTooltip: shelf == null ? null : 'Delete shelf',
+      isPrimaryActionSecondaryDestructive: true,
+      onPrimaryActionSecondary: shelf == null
+          ? null
+          : () async {
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (context) => CustomDialog(
+                  icon: Icons.delete_outline_rounded,
+                  title: 'Delete Shelf?',
+                  body:
+                      'Are you sure you want to delete "${shelf!.name}"? Fics on this shelf will not be deleted.',
+                  primaryActionLabel: 'Delete',
+                  primaryActionIcon: Icons.delete_forever_rounded,
+                  onPrimaryAction: () => Navigator.pop(context, true),
+                  onSecondaryAction: () => Navigator.pop(context, false),
+                  isDestructive: true,
+                ),
+              );
+
+              if (confirmed == true && context.mounted) {
+                Navigator.pop(context, const ShelfEditDialogResult(action: .delete));
+              }
+            },
       onSecondaryAction: () => Navigator.pop(context),
     );
   }

@@ -67,18 +67,18 @@ class ShelfSelectionSheet extends HookWidget {
       actions: [
         IconButton(
           onPressed: () async {
-            final result = await showDialog<Map<String, dynamic>>(
+            final result = await showDialog<ShelfEditDialogResult>(
               context: context,
               builder: (context) => const ShelfEditDialog(),
             );
 
-            if (result != null) {
+            if (result?.action == .save) {
               final newShelf = await shelfDao.createShelf(
                 ShelfCompanion(
-                  name: Value(result['name']),
-                  description: Value(result['description']),
-                  color: Value(result['color']),
-                  icon: Value(result['icon']),
+                  name: Value(result!.name!),
+                  description: Value(result.description),
+                  color: Value(result.color),
+                  icon: Value(result.icon),
                 ),
               );
 
