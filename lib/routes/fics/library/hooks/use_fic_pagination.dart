@@ -64,7 +64,6 @@ FicPaginationResult useFicPagination({
       debouncer.debounce(
         duration: const Duration(milliseconds: 150),
         onDebounce: () {
-          debugPrint("Refreshing fics due to param change");
           pagingController.refresh();
         },
       );
@@ -91,7 +90,6 @@ FicPaginationResult useFicPagination({
       debouncer.debounce(
         duration: const Duration(milliseconds: 150),
         onDebounce: () {
-          debugPrint("Refreshing fics due to fic table update");
           pagingController.refresh();
         },
       );
@@ -104,7 +102,6 @@ FicPaginationResult useFicPagination({
       debouncer.debounce(
         duration: const Duration(milliseconds: 150),
         onDebounce: () {
-          debugPrint("Refreshing fics due to fic_shelves table update");
           pagingController.refresh();
         },
       );
