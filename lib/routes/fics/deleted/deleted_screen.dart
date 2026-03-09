@@ -126,24 +126,22 @@ class DeletedScreen extends HookWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Deleted Fics')),
       body: deletedFics.connectionState == .waiting
-          ? const Center(child: CircularProgressIndicator())
+          ? const CircularProgressIndicator().toCenter()
           : fics.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisAlignment: .center,
-                children: [
-                  Icon(Icons.restore_from_trash_outlined, size: 64, color: context.outline)
-                      .animate(onPlay: (c) => c.repeat(reverse: true))
-                      .shimmer(duration: 1.5.seconds, color: context.primary.alphaPercent(16))
-                      .moveY(begin: -4, end: 4, duration: 2.seconds, curve: Curves.easeInOut),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No deleted fics found',
-                    style: context.titleLarge?.copyWith(color: context.onSurfaceVariant),
-                  ).animate().fadeIn(delay: 200.ms),
-                ],
-              ),
-            )
+          ? Column(
+              mainAxisAlignment: .center,
+              children: [
+                Icon(Icons.restore_from_trash_outlined, size: 64, color: context.outline)
+                    .animate(onPlay: (c) => c.repeat(reverse: true))
+                    .shimmer(duration: 1.5.seconds, color: context.primary.alphaPercent(16))
+                    .moveY(begin: -4, end: 4, duration: 2.seconds, curve: Curves.easeInOut),
+                const SizedBox(height: 16),
+                Text(
+                  'No deleted fics found',
+                  style: context.titleLarge?.copyWith(color: context.onSurfaceVariant),
+                ).animate().fadeIn(delay: 200.ms),
+              ],
+            ).toCenter()
           : Stack(
               children: [
                 ListView.builder(

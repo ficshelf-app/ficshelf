@@ -393,24 +393,22 @@ class LibraryScreen extends HookWidget {
                           ),
                         ],
                       ),
-                      child: Center(
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: context.primary,
-                            borderRadius: .circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: context.primary.alphaPercent(40),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Icon(Icons.keyboard_arrow_up_rounded, color: context.onPrimary),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: context.primary,
+                          borderRadius: .circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: context.primary.alphaPercent(40),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
-                      ),
+                        child: Icon(Icons.keyboard_arrow_up_rounded, color: context.onPrimary),
+                      ).toCenter(),
                     )
                     .onTap(() {
                       scrollController.animateTo(

@@ -96,12 +96,10 @@ class DiscoverySection extends HookWidget {
     }
 
     if (fics.isEmpty) {
-      return Center(
-        child: Text(
-          "No fics found in this category",
-          style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
-        ).paddingAll(24.0),
-      );
+      return Text(
+        "No fics found in this category",
+        style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
+      ).paddingAll(24).toCenter();
     }
 
     BorderRadius getItemRadius(int index) => getRadius(index, totalItems);

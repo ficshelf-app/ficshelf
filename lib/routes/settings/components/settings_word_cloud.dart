@@ -33,30 +33,25 @@ class SettingsWordCloud extends HookWidget {
               width: .infinity,
             ).paddingSymmetric(horizontal: 24).expanded()
           else if (tagsSnapshot.hasError)
-            Center(
-              child: Text("Error: ${tagsSnapshot.error}"),
-            ).paddingSymmetric(vertical: 48).expanded()
+            Text(
+              "Error: ${tagsSnapshot.error}",
+            ).toCenter().paddingSymmetric(vertical: 48).expanded()
           else if (!tagsSnapshot.hasData || tagsSnapshot.data!.isEmpty)
-            const Center(
-              child: Text("No tags found in your library."),
-            ).paddingSymmetric(vertical: 48).expanded()
+            const Text(
+              "No tags found in your library.",
+            ).toCenter().paddingSymmetric(vertical: 48).expanded()
           else
             InteractiveViewer(
               maxScale: 4.0,
               minScale: 0.5,
-              child: Center(
-                child: Padding(
-                  padding: const .all(16.0),
-                  child: FittedBox(
-                    fit: .scaleDown,
-                    child: Scatter(
-                      fillGaps: true,
-                      delegate: ArchimedeanSpiralScatterDelegate(ratio: 1.0),
-                      children: scatterItems,
-                    ),
-                  ),
+              child: FittedBox(
+                fit: .scaleDown,
+                child: Scatter(
+                  fillGaps: true,
+                  delegate: ArchimedeanSpiralScatterDelegate(ratio: 1.0),
+                  children: scatterItems,
                 ),
-              ),
+              ).paddingAll(16).toCenter(),
             ).expanded(),
         ],
       ),
@@ -80,9 +75,9 @@ class SettingsWordCloud extends HookWidget {
       context.secondary,
       context.tertiary,
       context.error,
-      context.primary.withValues(alpha: 0.7),
-      context.secondary.withValues(alpha: 0.7),
-      context.tertiary.withValues(alpha: 0.7),
+      context.primary.alphaPercent(70),
+      context.secondary.alphaPercent(70),
+      context.tertiary.alphaPercent(70),
     ];
     final random = Random();
 

@@ -62,14 +62,12 @@ class FilterSheet extends HookWidget {
                   FilterSection(
                     title: 'Rating',
                     icon: Icons.star_rounded,
-                    child: Center(
-                      child: StarRatingFormField(
-                        value: state.value.ratingMin ?? 0,
-                        size: 36,
-                        onChanged: (v) =>
-                            state.value = state.value.copyWith(ratingMin: v == 0 ? null : v),
-                      ),
-                    ),
+                    child: StarRatingFormField(
+                      value: state.value.ratingMin ?? 0,
+                      size: 36,
+                      onChanged: (v) =>
+                          state.value = state.value.copyWith(ratingMin: v == 0 ? null : v),
+                    ).toCenter(),
                   ),
                   FilterSection(
                     title: 'Word Count',

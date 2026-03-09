@@ -2,6 +2,7 @@ import 'package:ficshelf/components/branding_header.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/utils/settings.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:async';
@@ -113,31 +114,27 @@ class BiometricGate extends HookWidget {
             if (biometricsEnabled && !isAuthenticated.value)
               Positioned.fill(
                 child: Scaffold(
-                  body: Center(
-                    child: Column(
-                      mainAxisAlignment: .center,
-                      children: [
-                        const BrandingHeader(
-                          title: 'App Locked',
-                          subtitle: 'Please authenticate to open FicShelf',
-                        ),
-                        const SizedBox(height: 24),
-                        ElevatedButton.icon(
-                          onPressed: isAuthenticating.value ? null : authenticate,
-                          icon: isAuthenticating.value
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Icon(Icons.fingerprint),
-                          label: Text(
-                            isAuthenticating.value ? 'Authenticating...' : 'Authenticate',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  body: Column(
+                    mainAxisAlignment: .center,
+                    children: [
+                      const BrandingHeader(
+                        title: 'App Locked',
+                        subtitle: 'Please authenticate to open FicShelf',
+                      ),
+                      const SizedBox(height: 24),
+                      ElevatedButton.icon(
+                        onPressed: isAuthenticating.value ? null : authenticate,
+                        icon: isAuthenticating.value
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.fingerprint),
+                        label: Text(isAuthenticating.value ? 'Authenticating...' : 'Authenticate'),
+                      ),
+                    ],
+                  ).toCenter(),
                 ),
               ),
           ],

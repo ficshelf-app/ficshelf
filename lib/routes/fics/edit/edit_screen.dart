@@ -350,19 +350,17 @@ class EditScreen extends HookWidget {
               opacity: 0.66,
               child: ModalBarrier(dismissible: false, color: Colors.black),
             ),
-            const Center(
-              child: Column(
-                mainAxisSize: .min,
-                children: [
-                  BookTurningLoader(width: 160, height: 120),
-                  SizedBox(height: 16),
-                  Text(
-                    'Loading details...',
-                    style: TextStyle(color: Colors.white, fontWeight: .w500),
-                  ),
-                ],
-              ),
-            ),
+            const Column(
+              mainAxisSize: .min,
+              children: [
+                BookTurningLoader(width: 160, height: 120),
+                SizedBox(height: 16),
+                Text(
+                  'Loading details...',
+                  style: TextStyle(color: Colors.white, fontWeight: .w500),
+                ),
+              ],
+            ).toCenter(),
           ],
         ],
       ),

@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/custom/custom_dialog.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/user_service.dart';
@@ -19,7 +20,7 @@ class LogoutScreen extends HookWidget {
       return null;
     }, const []);
 
-    return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    return Scaffold(body: const CircularProgressIndicator().toCenter());
   }
 
   Future<void> _handleLogout(BuildContext context) async {

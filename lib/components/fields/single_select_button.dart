@@ -104,27 +104,25 @@ class SingleSelectButton extends HookWidget {
                         InkWell(
                           onTap: () => onChanged(entries[i].key),
                           borderRadius: .circular(8),
-                          child: Center(
-                            child: Row(
-                              mainAxisSize: .min,
-                              children: [
-                                if (effectiveSelected == entries[i].key && showSelectedIcon) ...[
-                                  Icon(Icons.check, size: 18, color: context.colorScheme.onPrimary),
-                                  const SizedBox(width: 8),
-                                ],
-                                Text(
-                                  entries[i].value,
-                                  style: (compact ? context.labelMedium : context.labelLarge)
-                                      ?.copyWith(
-                                        color: effectiveSelected == entries[i].key
-                                            ? context.colorScheme.onPrimary
-                                            : context.colorScheme.onSurface,
-                                      ),
-                                  overflow: .ellipsis,
-                                ),
+                          child: Row(
+                            mainAxisSize: .min,
+                            children: [
+                              if (effectiveSelected == entries[i].key && showSelectedIcon) ...[
+                                Icon(Icons.check, size: 18, color: context.colorScheme.onPrimary),
+                                const SizedBox(width: 8),
                               ],
-                            ),
-                          ),
+                              Text(
+                                entries[i].value,
+                                style: (compact ? context.labelMedium : context.labelLarge)
+                                    ?.copyWith(
+                                      color: effectiveSelected == entries[i].key
+                                          ? context.colorScheme.onPrimary
+                                          : context.colorScheme.onSurface,
+                                    ),
+                                overflow: .ellipsis,
+                              ),
+                            ],
+                          ).toCenter(),
                         ).expanded(),
                       if (showOverflow)
                         SizedBox(
@@ -178,15 +176,13 @@ class SingleSelectButton extends HookWidget {
                               );
                             },
                             borderRadius: .circular(8),
-                            child: Center(
-                              child: Icon(
-                                Icons.more_vert,
-                                size: compact ? 16 : 24,
-                                color: isOverflowSelected
-                                    ? context.colorScheme.onPrimary
-                                    : context.colorScheme.onSurface,
-                              ),
-                            ),
+                            child: Icon(
+                              Icons.more_vert,
+                              size: compact ? 16 : 24,
+                              color: isOverflowSelected
+                                  ? context.colorScheme.onPrimary
+                                  : context.colorScheme.onSurface,
+                            ).toCenter(),
                           ),
                         ),
                     ],

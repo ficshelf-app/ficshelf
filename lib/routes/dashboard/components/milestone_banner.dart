@@ -16,59 +16,54 @@ class MilestoneBanner extends StatelessWidget {
           margin: const .symmetric(horizontal: 8, vertical: 4),
           color: context.primaryContainer,
           shape: RoundedRectangleBorder(borderRadius: .circular(16)),
-          child: Padding(
-            padding: const .symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: context.primary.alphaPercent(15),
-                    borderRadius: .circular(12),
-                  ),
-                  child: Icon(milestone.icon, color: context.primary, size: 22),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: context.primary.alphaPercent(15),
+                  borderRadius: .circular(12),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: .start,
-                    mainAxisSize: .min,
+                child: Icon(milestone.icon, color: context.primary, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: .start,
+                mainAxisSize: .min,
+                children: [
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Icon(Icons.emoji_events_outlined, size: 13, color: context.primary),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Milestone Unlocked!',
-                            style: context.labelSmall?.copyWith(
-                              color: context.primary,
-                              fontWeight: .w600,
-                              letterSpacing: 0.3,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(milestone.title, style: context.titleSmall?.copyWith(fontWeight: .bold)),
+                      Icon(Icons.emoji_events_outlined, size: 13, color: context.primary),
+                      const SizedBox(width: 4),
                       Text(
-                        milestone.description,
-                        style: context.bodySmall?.copyWith(color: context.onPrimaryContainer),
+                        'Milestone Unlocked!',
+                        style: context.labelSmall?.copyWith(
+                          color: context.primary,
+                          fontWeight: .w600,
+                          letterSpacing: 0.3,
+                        ),
                       ),
                     ],
                   ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close, size: 18),
-                  onPressed: onDismiss,
-                  style: IconButton.styleFrom(
-                    foregroundColor: context.onPrimaryContainer,
-                    visualDensity: .compact,
+                  const SizedBox(height: 2),
+                  Text(milestone.title, style: context.titleSmall?.copyWith(fontWeight: .bold)),
+                  Text(
+                    milestone.description,
+                    style: context.bodySmall?.copyWith(color: context.onPrimaryContainer),
                   ),
+                ],
+              ).expanded(),
+              IconButton(
+                icon: const Icon(Icons.close, size: 18),
+                onPressed: onDismiss,
+                style: IconButton.styleFrom(
+                  foregroundColor: context.onPrimaryContainer,
+                  visualDensity: .compact,
                 ),
-              ],
-            ),
-          ),
+              ),
+            ],
+          ).paddingSymmetric(horizontal: 16, vertical: 14),
         )
         .animate()
         .fadeIn(duration: 350.ms, curve: Curves.easeOut)

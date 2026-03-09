@@ -73,16 +73,14 @@ class ShelfSelectionFormField extends HookWidget {
                 children: [
                   Icon(Icons.shelves, size: 18, color: context.onSurfaceVariant),
                   const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      selectedShelves.isEmpty
-                          ? 'Select shelves...'
-                          : '${selectedShelves.length} shelf${selectedShelves.length == 1 ? '' : 'ves'} selected',
-                      style: context.bodyMedium?.copyWith(
-                        color: selectedShelves.isEmpty ? context.outline : context.onSurface,
-                      ),
+                  Text(
+                    selectedShelves.isEmpty
+                        ? 'Select shelves...'
+                        : '${selectedShelves.length} shelf${selectedShelves.length == 1 ? '' : 'ves'} selected',
+                    style: context.bodyMedium?.copyWith(
+                      color: selectedShelves.isEmpty ? context.outline : context.onSurface,
                     ),
-                  ),
+                  ).expanded(),
                   Icon(Icons.arrow_drop_down_rounded, color: context.onSurfaceVariant),
                 ],
               ),
@@ -95,14 +93,10 @@ class ShelfSelectionFormField extends HookWidget {
                     return Container(
                       padding: const .symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color:
-                            color?.withAlpha((0.1 * 255).round()) ??
-                            context.surfaceContainerHighest,
+                        color: color?.alphaPercent(10) ?? context.surfaceContainerHighest,
                         borderRadius: .circular(4),
                         border: Border.all(
-                          color:
-                              color?.withAlpha((0.3 * 255).round()) ??
-                              context.outline.withAlpha((0.3 * 255).round()),
+                          color: color?.alphaPercent(30) ?? context.outline.alphaPercent(30),
                         ),
                       ),
                       child: Row(

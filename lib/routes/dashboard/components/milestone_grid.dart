@@ -96,55 +96,52 @@ class MilestoneGrid extends HookWidget {
           color: cardColor,
           borderRadius: radius,
           clipBehavior: .antiAlias,
-          child: Padding(
-            padding: const .all(12),
-            child: Column(
-              crossAxisAlignment: .start,
-              mainAxisAlignment: .spaceBetween,
-              children: [
-                Row(
-                  mainAxisAlignment: .spaceBetween,
-                  children: [
-                    Icon(tileIcon, size: 20, color: iconColor),
-                    if (isNew)
-                      Container(
-                        padding: const .symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: context.primary.alphaPercent(20),
-                          borderRadius: .circular(8),
-                        ),
-                        child: Text(
-                          'NEW',
-                          style: context.labelSmall?.copyWith(
-                            color: context.primary,
-                            fontWeight: .w700,
-                            fontSize: 9,
-                            letterSpacing: 0.5,
-                          ),
+          child: Column(
+            crossAxisAlignment: .start,
+            mainAxisAlignment: .spaceBetween,
+            children: [
+              Row(
+                mainAxisAlignment: .spaceBetween,
+                children: [
+                  Icon(tileIcon, size: 20, color: iconColor),
+                  if (isNew)
+                    Container(
+                      padding: const .symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: context.primary.alphaPercent(20),
+                        borderRadius: .circular(8),
+                      ),
+                      child: Text(
+                        'NEW',
+                        style: context.labelSmall?.copyWith(
+                          color: context.primary,
+                          fontWeight: .w700,
+                          fontSize: 9,
+                          letterSpacing: 0.5,
                         ),
                       ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: .start,
-                  children: [
-                    Text(
-                      titleText,
-                      style: context.labelMedium?.copyWith(fontWeight: .w600, color: titleColor),
-                      maxLines: 1,
-                      overflow: .ellipsis,
                     ),
-                    Text(
-                      descText,
-                      style: context.labelSmall?.copyWith(color: descColor, height: 1.3),
-                      maxLines: 2,
-                      overflow: .ellipsis,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+                ],
+              ),
+              Column(
+                crossAxisAlignment: .start,
+                children: [
+                  Text(
+                    titleText,
+                    style: context.labelMedium?.copyWith(fontWeight: .w600, color: titleColor),
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                  ),
+                  Text(
+                    descText,
+                    style: context.labelSmall?.copyWith(color: descColor, height: 1.3),
+                    maxLines: 2,
+                    overflow: .ellipsis,
+                  ),
+                ],
+              ),
+            ],
+          ).paddingAll(12),
         );
       },
     );

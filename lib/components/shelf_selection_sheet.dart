@@ -174,16 +174,14 @@ class _ShelvesGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Center(child: CircularProgressIndicator()).paddingSymmetric(vertical: 20);
+      return const CircularProgressIndicator().toCenter().paddingSymmetric(vertical: 20);
     }
 
     if (shelves.isEmpty) {
-      return Center(
-        child: Text(
-          searchQuery.isEmpty ? 'No shelves found.' : 'No matching shelves.',
-          style: context.textTheme.bodyMedium?.copyWith(color: context.colorScheme.outline),
-        ),
-      ).paddingSymmetric(vertical: 20);
+      return Text(
+        searchQuery.isEmpty ? 'No shelves found.' : 'No matching shelves.',
+        style: context.textTheme.bodyMedium?.copyWith(color: context.colorScheme.outline),
+      ).toCenter().paddingSymmetric(vertical: 20);
     }
 
     return Column(
@@ -244,58 +242,53 @@ class _ShelfSelectionCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: .circular(16),
-          child: Padding(
-            padding: const .all(12),
-            child: Row(
-              children: [
-                // Leading: Icon in colored circle
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(color: shelfColor.alphaPercent(20), shape: .circle),
-                  child: Icon(ShelfIcons.getIcon(shelf.icon), size: 20, color: shelfColor),
-                ),
-                const SizedBox(width: 12),
-                // Middle: Name, description, count
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: .start,
-                    children: [
-                      Text(
-                        shelf.name,
-                        style: context.labelLarge?.copyWith(
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                        ),
-                        maxLines: 1,
-                        overflow: .ellipsis,
-                      ),
-                      if (shelf.description != null && shelf.description!.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          shelf.description!,
-                          style: context.bodySmall?.copyWith(
-                            color: context.colorScheme.onSurfaceVariant,
-                          ),
-                          maxLines: 2,
-                          overflow: .ellipsis,
-                        ),
-                        const SizedBox(height: 2),
-                      ],
-                      Text(
-                        '$ficCount ${ficCount == 1 ? 'fic' : 'fics'}',
-                        style: context.labelSmall?.copyWith(color: context.colorScheme.outline),
-                      ),
-                    ],
+          child: Row(
+            children: [
+              // Leading: Icon in colored circle
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: shelfColor.alphaPercent(20), shape: .circle),
+                child: Icon(ShelfIcons.getIcon(shelf.icon), size: 20, color: shelfColor),
+              ),
+              const SizedBox(width: 12),
+              // Middle: Name, description, count
+              Column(
+                crossAxisAlignment: .start,
+                children: [
+                  Text(
+                    shelf.name,
+                    style: context.labelLarge?.copyWith(
+                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                    ),
+                    maxLines: 1,
+                    overflow: .ellipsis,
                   ),
-                ),
-                // Trailing: Checkmark
-                if (isSelected) ...[
-                  const SizedBox(width: 8),
-                  Icon(Icons.check_circle_rounded, color: shelfColor, size: 24),
+                  if (shelf.description != null && shelf.description!.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      shelf.description!,
+                      style: context.bodySmall?.copyWith(
+                        color: context.colorScheme.onSurfaceVariant,
+                      ),
+                      maxLines: 2,
+                      overflow: .ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                  ],
+                  Text(
+                    '$ficCount ${ficCount == 1 ? 'fic' : 'fics'}',
+                    style: context.labelSmall?.copyWith(color: context.colorScheme.outline),
+                  ),
                 ],
+              ).expanded(),
+              // Trailing: Checkmark
+              if (isSelected) ...[
+                const SizedBox(width: 8),
+                Icon(Icons.check_circle_rounded, color: shelfColor, size: 24),
               ],
-            ),
-          ),
+            ],
+          ).paddingAll(12),
         ),
       ),
     );
