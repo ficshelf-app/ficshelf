@@ -28,11 +28,11 @@ class MoreNavSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       _MoreNavItem(
-        label: 'Lucky',
-        subtitle: 'Open a random unread fic',
-        icon: Icons.casino_rounded,
-        onTap: onLuckyTap,
-        isLoading: isLuckyLoading,
+        label: 'Shelves',
+        subtitle: 'Organize your library',
+        icon: Icons.bookmarks_rounded,
+        onTap: onShelvesTap,
+        isSelected: activeIndex == 5,
       ),
       _MoreNavItem(
         label: 'Milestones',
@@ -42,18 +42,18 @@ class MoreNavSheet extends StatelessWidget {
         isSelected: activeIndex == 4,
       ),
       _MoreNavItem(
-        label: 'Shelves',
-        subtitle: 'Organize your library',
-        icon: Icons.bookmarks_rounded,
-        onTap: onShelvesTap,
-        isSelected: activeIndex == 5,
-      ),
-      _MoreNavItem(
         label: 'Deleted',
         subtitle: 'Restore removed fics',
         icon: Icons.delete_sweep_rounded,
         onTap: onDeletedTap,
         isSelected: activeIndex == 3,
+      ),
+      _MoreNavItem(
+        label: 'Feeling Lucky',
+        subtitle: 'Open a random unread fic',
+        icon: Icons.casino_rounded,
+        onTap: onLuckyTap,
+        isLoading: isLuckyLoading,
       ),
     ];
 
@@ -131,7 +131,9 @@ class MoreNavSheet extends StatelessWidget {
                               ),
                               child: Icon(
                                 Icons.settings_rounded,
-                                color: context.primary,
+                                color: isSettingsSelected
+                                    ? context.primary
+                                    : context.onSurfaceVariant,
                                 size: 22,
                               ).toCenter(),
                             ),
