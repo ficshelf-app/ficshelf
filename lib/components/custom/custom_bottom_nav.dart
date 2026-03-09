@@ -181,7 +181,7 @@ class CustomBottomNav extends HookWidget {
                 .onTap(onAdd ?? () {}),
           ],
         )
-        .paddingLTRB(24, 0, 24, MediaQuery.of(context).padding.bottom + 16)
+        .paddingLTRB(24, 0, 24, MediaQuery.of(context).padding.bottom + 12)
         .animate()
         .slideY(begin: 1, end: 0, duration: 800.ms, curve: Curves.easeOutExpo)
         .fadeIn();

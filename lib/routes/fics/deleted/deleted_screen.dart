@@ -24,7 +24,7 @@ class DeletedScreen extends HookWidget {
     final syncService = getIt<SyncService>();
     final userService = getIt<UserService>();
     final user = useValueListenable(userService.currentUser);
-    final dockBottomPadding = MediaQuery.of(context).padding.bottom + 104.0;
+    final dockBottomPadding = MediaQuery.of(context).padding.bottom + 12.0;
     final bottomContentPadding = dockBottomPadding + 84.0;
 
     final deletedFics = useStream(useMemoized(() => db.getDeleted().watch()));
@@ -154,7 +154,7 @@ class DeletedScreen extends HookWidget {
                     return Card(
                       margin: const .only(bottom: 8),
                       child: ListTile(
-                        title: Text(fic.title, maxLines: 2, overflow: .ellipsis),
+                        title: Text(fic.title, maxLines: 2, overflow: .ellipsis).bold(),
                         subtitle: Text('by ${fic.author}', maxLines: 1, overflow: .ellipsis),
                         trailing: Row(
                           mainAxisSize: .min,

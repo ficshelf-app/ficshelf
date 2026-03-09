@@ -23,7 +23,7 @@ class ShelvesScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final shelvesDao = getIt<ShelvesDao>();
-    final dockBottomPadding = MediaQuery.of(context).padding.bottom + 104.0;
+    final dockBottomPadding = MediaQuery.of(context).padding.bottom + 12.0;
     final bottomContentPadding = dockBottomPadding + 84.0;
     final browseDataSnapshot = useStream(
       useMemoized(() => shelvesDao.watchShelfBrowseData(), [shelvesDao]),
