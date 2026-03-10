@@ -179,7 +179,6 @@ class CustomDialog extends StatelessWidget {
                                             ? context.onError
                                             : context.onPrimaryContainer,
                                         padding: .zero,
-                                        visualDensity: .compact,
                                         shape: RoundedRectangleBorder(borderRadius: .circular(12)),
                                         elevation: 0,
                                       ),
@@ -196,7 +195,6 @@ class CustomDialog extends StatelessWidget {
                                           ? context.onError
                                           : context.onPrimaryContainer,
                                       padding: .zero,
-                                      visualDensity: .compact,
                                       shape: RoundedRectangleBorder(borderRadius: .circular(12)),
                                       elevation: 0,
                                     ),

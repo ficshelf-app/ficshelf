@@ -59,11 +59,7 @@ class DetailsScreen extends HookWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: isLoading
-            ? const CustomShimmer(height: 16, width: 120)
-            : Text(ficSnapshot.data!.title, style: context.titleMedium),
-      ),
+      appBar: AppBar(),
       body: Stack(
         children: [
           SingleChildScrollView(

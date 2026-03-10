@@ -14,6 +14,7 @@ import 'package:ficshelf/routes/fics/library/components/library_filter_bar.dart'
 import 'package:ficshelf/routes/fics/library/models/filter_state.dart';
 import 'package:ficshelf/routes/fics/library/hooks/use_fic_pagination.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
+import 'package:ficshelf/utils/is_web_desktop.dart';
 import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:ficshelf/components/shelf_selection_sheet.dart';
 import 'package:ficshelf/utils/date_preset.dart';
@@ -415,7 +416,7 @@ class LibraryScreen extends HookWidget {
                         curve: Curves.easeInOut,
                       );
                     })
-                    .paddingOnly(bottom: MyPlatform.isDesktop ? 76 : 102, right: 16),
+                    .paddingOnly(bottom: kIsWebDesktop ? 76 : 102, right: 16),
           ),
         ),
         floatingActionButtonLocation: .endFloat,

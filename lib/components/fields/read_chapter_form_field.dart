@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/utils/is_web_desktop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -78,58 +79,55 @@ class ReadChapterFormField extends HookWidget {
 
     return CustomInputWrapper(
       focusNode: focusNode,
-      child: SizedBox(
-        height: compact ? 32 : 48,
-        child: InputDecorator(
-          isFocused: focusNode.hasFocus,
-          decoration: const InputDecoration(
-            contentPadding: .zero,
-            isDense: true,
-            visualDensity: .compact,
-          ),
-          child: Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.remove, size: 18),
-                onPressed: localValue.value > 1 ? () => updateChapter(localValue.value - 1) : null,
-                padding: .zero,
-                constraints: MyPlatform.isDesktop ? null : const BoxConstraints(),
-                visualDensity: .compact,
-              ).paddingStart(4),
-              TapRegion(
-                onTapOutside: (_) {
-                  if (focusNode.hasFocus) focusNode.unfocus();
-                },
-                child: TextFormField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  textAlign: .center,
-                  style: context.bodyMedium,
-                  keyboardType: .number,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    isCollapsed: true,
-                    visualDensity: .compact,
-                    border: .none,
-                    enabledBorder: .none,
-                    focusedBorder: .none,
-                    contentPadding: compact ? .zero : const .symmetric(vertical: 14),
-                    filled: false,
-                  ),
-                  onFieldSubmitted: submitValue,
+      child: InputDecorator(
+        isFocused: focusNode.hasFocus,
+        decoration: const InputDecoration(
+          contentPadding: .zero,
+          isDense: true,
+          visualDensity: .compact,
+        ),
+        child: Row(
+          children: [
+            IconButton(
+              icon: const Icon(Icons.remove, size: 18),
+              onPressed: localValue.value > 1 ? () => updateChapter(localValue.value - 1) : null,
+              padding: .zero,
+              constraints: kIsWebDesktop ? null : const BoxConstraints(),
+              visualDensity: .compact,
+            ).paddingStart(4),
+            TapRegion(
+              onTapOutside: (_) {
+                if (focusNode.hasFocus) focusNode.unfocus();
+              },
+              child: TextFormField(
+                controller: controller,
+                focusNode: focusNode,
+                textAlign: .center,
+                style: context.bodyMedium,
+                keyboardType: .number,
+                decoration: InputDecoration(
+                  isDense: true,
+                  isCollapsed: true,
+                  visualDensity: .compact,
+                  border: .none,
+                  enabledBorder: .none,
+                  focusedBorder: .none,
+                  contentPadding: compact ? .zero : const .symmetric(vertical: 14),
+                  filled: false,
                 ),
-              ).expanded(),
-              IconButton(
-                icon: const Icon(Icons.add, size: 18),
-                onPressed: localValue.value < maxValue
-                    ? () => updateChapter(localValue.value + 1)
-                    : null,
-                padding: .zero,
-                constraints: MyPlatform.isDesktop ? null : const BoxConstraints(),
-                visualDensity: .compact,
-              ).paddingEnd(4),
-            ],
-          ),
+                onFieldSubmitted: submitValue,
+              ),
+            ).expanded(),
+            IconButton(
+              icon: const Icon(Icons.add, size: 18),
+              onPressed: localValue.value < maxValue
+                  ? () => updateChapter(localValue.value + 1)
+                  : null,
+              padding: .zero,
+              constraints: kIsWebDesktop ? null : const BoxConstraints(),
+              visualDensity: .compact,
+            ).paddingEnd(4),
+          ],
         ),
       ),
     );
