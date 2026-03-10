@@ -365,8 +365,7 @@ class _ShelfPreview extends StatelessWidget {
                       left: startX + (index * (coverWidth + gap)),
                       bottom: 16,
                       child: FicCover(
-                        title: fic.title,
-                        author: fic.author,
+                        fic: fic,
                         width: coverWidth,
                         height: coverHeight,
                         titleFontSize: AppTypeScale.caption,

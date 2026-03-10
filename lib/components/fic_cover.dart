@@ -1,10 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:auto_size_text/auto_size_text.dart';
+import 'package:ficshelf/database/database.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class FicCover extends StatelessWidget {
-  final String title;
-  final String author;
+  final Fic fic;
   final double width;
   final double height;
   final double titleFontSize;
@@ -12,8 +15,7 @@ class FicCover extends StatelessWidget {
 
   const FicCover({
     super.key,
-    required this.title,
-    required this.author,
+    required this.fic,
     this.width = 80,
     this.height = 120,
     this.titleFontSize = 10,
@@ -22,52 +24,445 @@ class FicCover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final seed = _stableHash(
+      [fic.title.trim(), fic.author.trim(), fic.source?.trim() ?? ''].join('|'),
+    );
+    final palette = _coverPalettes[seed % _coverPalettes.length];
+    final motif = _CoverMotif.values[(seed ~/ 7) % _CoverMotif.values.length];
+    final monogram = _buildMonogram(fic.title, fic.author);
+    final statusIcon = _buildStatusIcon();
+    final padding = math.max(8.0, width * .12);
+    final topInset = math.max(8.0, height * .08);
+    final emblemHeight = math.max(32.0, height * .34);
+    final statusSize = math.max(12.0, width * .16);
+    final titleMaxLines = width >= 120 ? 3 : 4;
+    final titleLineHeight = width < 100 ? 1.12 : 1.08;
+
     return Card(
       elevation: 3,
       margin: .zero,
       shape: RoundedRectangleBorder(borderRadius: .circular(8)),
+      clipBehavior: .antiAlias,
       child: Container(
         width: width,
         height: height,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: .topLeft,
-            end: .bottomRight,
-            colors: Theme.of(context).brightness == .light
-                ? [context.primary.darken(10), context.primary.darken(40)]
-                : [context.primary.darken(50), context.primary.darken(70)],
+            begin: .topCenter,
+            end: .bottomCenter,
+            colors: [palette.backgroundTop, palette.backgroundBottom],
           ),
-          borderRadius: .circular(5),
-        ),
-        child: Column(
-          mainAxisAlignment: .center,
-          children: [
-            AutoSizeText(
-              title,
-              textAlign: .center,
-              maxFontSize: titleFontSize,
-              minFontSize: titleFontSize / 2,
-              wrapWords: false,
-              style: const TextStyle(color: Colors.white, fontWeight: .bold),
-              maxLines: 3,
-              overflow: .ellipsis,
+          borderRadius: .circular(8),
+          border: Border.all(color: palette.accent.alphaPercent(18)),
+          boxShadow: [
+            BoxShadow(
+              color: palette.shadow.alphaPercent(22),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
             ),
-            if (author.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              AutoSizeText(
-                'by $author',
-                textAlign: .center,
-                maxFontSize: authorFontSize,
-                minFontSize: authorFontSize / 2,
-                wrapWords: false,
-                style: TextStyle(color: Colors.white.alphaPercent(80)),
-                maxLines: 2,
-                overflow: .ellipsis,
-              ),
-            ],
           ],
-        ).paddingAll(8.0),
+        ),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _BackdropPainter(palette: palette, seed: seed),
+              ),
+            ),
+            Positioned(
+              left: padding,
+              right: padding,
+              top: topInset,
+              height: emblemHeight,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: _EmblemPainter(palette: palette, motif: motif, seed: seed),
+                    ),
+                  ),
+                  Align(
+                    alignment: const Alignment(0, (_emblemVerticalCenter * 2) - 1),
+                    child: Text(
+                      monogram,
+                      textAlign: .center,
+                      style: GoogleFonts.fredoka(
+                        color: palette.text.alphaPercent(94),
+                        fontSize: math.max(titleFontSize * 1.2, width * .19),
+                        fontWeight: .w700,
+                        letterSpacing: width > 100 ? .8 : .35,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Positioned(
+              top: math.max(4.0, topInset - 6),
+              right: math.max(4.0, padding - 5),
+              child: Container(
+                width: statusSize,
+                height: statusSize,
+                alignment: .center,
+                decoration: BoxDecoration(
+                  shape: .circle,
+                  color: palette.plate.alphaPercent(12),
+                  border: Border.all(color: palette.accent.alphaPercent(24)),
+                ),
+                child: Icon(
+                  statusIcon,
+                  size: math.max(8.0, width * .09),
+                  color: palette.accent.alphaPercent(88),
+                ),
+              ),
+            ),
+            Positioned(
+              left: padding,
+              right: padding,
+              bottom: math.max(8.0, height * .09),
+              child: Column(
+                mainAxisSize: .min,
+                children: [
+                  Container(
+                    width: math.max(20.0, width * .32),
+                    height: math.max(1.2, height * .008),
+                    decoration: BoxDecoration(
+                      color: palette.accent.alphaPercent(70),
+                      borderRadius: .circular(999),
+                    ),
+                  ).paddingOnly(top: 4, bottom: 6),
+                  AutoSizeText(
+                    fic.title,
+                    textAlign: .center,
+                    maxFontSize: titleFontSize,
+                    minFontSize: _quantizeFontSize(titleFontSize * .58),
+                    stepGranularity: .5,
+                    wrapWords: false,
+                    style: GoogleFonts.lexend(
+                      color: palette.text,
+                      fontWeight: .w700,
+                      height: titleLineHeight,
+                      letterSpacing: width < 100 ? -.15 : -.25,
+                    ),
+                    maxLines: titleMaxLines,
+                    overflow: .ellipsis,
+                  ),
+                  if (fic.author.isNotEmpty)
+                    AutoSizeText(
+                      fic.author,
+                      textAlign: .center,
+                      maxFontSize: authorFontSize,
+                      minFontSize: _quantizeFontSize(authorFontSize * .72),
+                      stepGranularity: .5,
+                      wrapWords: false,
+                      style: GoogleFonts.manrope(
+                        color: palette.text.alphaPercent(76),
+                        fontWeight: .w500,
+                        letterSpacing: width < 100 ? .15 : .25,
+                        height: 1,
+                      ),
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                    ).paddingOnly(top: 6),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
+
+  IconData _buildStatusIcon() {
+    return switch (fic.status) {
+      .complete => Icons.done_rounded,
+      .ongoing => Icons.autorenew_rounded,
+    };
+  }
+}
+
+const _emblemVerticalCenter = .44;
+
+class _BackdropPainter extends CustomPainter {
+  final _CoverPalette palette;
+  final int seed;
+
+  const _BackdropPainter({required this.palette, required this.seed});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final glowPaint = Paint()
+      ..shader =
+          RadialGradient(
+            colors: [palette.accent.alphaPercent(26), palette.accent.alphaPercent(0)],
+          ).createShader(
+            .fromCircle(
+              center: Offset(size.width * .5, size.height * .18),
+              radius: size.width * .46,
+            ),
+          );
+    canvas.drawCircle(Offset(size.width * .5, size.height * .18), size.width * .46, glowPaint);
+
+    final dotPaint = Paint()..style = .fill;
+    for (int i = 0; i < 5; i++) {
+      final dx = size.width * (.16 + (_fraction(seed, i) * .68));
+      final dy = size.height * (.07 + (_fraction(seed, i + 17) * .3));
+      final radius = math.max(1.4, size.shortestSide * (.012 + (_fraction(seed, i + 31) * .01)));
+      dotPaint.color = (i.isEven ? palette.accent : palette.text).alphaPercent(24 + (i * 8));
+      canvas.drawCircle(Offset(dx, dy), radius, dotPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BackdropPainter oldDelegate) {
+    return oldDelegate.palette != palette || oldDelegate.seed != seed;
+  }
+}
+
+class _EmblemPainter extends CustomPainter {
+  final _CoverPalette palette;
+  final _CoverMotif motif;
+  final int seed;
+
+  const _EmblemPainter({required this.palette, required this.motif, required this.seed});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height * _emblemVerticalCenter);
+    final radius = math.min(size.width, size.height) * .28;
+    final strokeWidth = math.max(1.3, size.shortestSide * .028);
+    final accentStroke = Paint()
+      ..style = .stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = .round
+      ..color = palette.accent.alphaPercent(72);
+    final softStroke = Paint()
+      ..style = .stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = .round
+      ..color = palette.secondary.alphaPercent(58);
+    final fillPaint = Paint()
+      ..style = .fill
+      ..color = palette.plate.alphaPercent(14);
+
+    canvas.drawCircle(center, radius * 1.08, fillPaint);
+    canvas.drawCircle(center, radius * .78, Paint()..color = palette.text.alphaPercent(5));
+
+    switch (motif) {
+      case .orbit:
+        canvas.drawCircle(center, radius, accentStroke);
+        canvas.drawArc(
+          .fromCircle(center: center, radius: radius * 1.22),
+          math.pi * .16,
+          math.pi * 1.08,
+          false,
+          softStroke,
+        );
+        canvas.drawCircle(
+          Offset(center.dx + (radius * 1.08), center.dy - (radius * .18)),
+          strokeWidth * 1.25,
+          Paint()..color = palette.secondary,
+        );
+      case .frame:
+        final rect = RRect.fromRectAndRadius(
+          .fromCenter(center: center, width: radius * 2.16, height: radius * 1.68),
+          .circular(radius * .24),
+        );
+        canvas.drawRRect(rect, softStroke);
+        canvas.drawLine(
+          Offset(rect.left, rect.bottom),
+          Offset(rect.left + (radius * .28), rect.bottom + (radius * .28)),
+          softStroke,
+        );
+        canvas.drawLine(
+          Offset(rect.right, rect.bottom),
+          Offset(rect.right - (radius * .28), rect.bottom + (radius * .28)),
+          softStroke,
+        );
+      case .axis:
+        canvas.drawCircle(center, radius * .98, accentStroke);
+        canvas.drawLine(
+          Offset(center.dx - radius, center.dy),
+          Offset(center.dx + radius, center.dy),
+          accentStroke,
+        );
+        canvas.drawLine(
+          Offset(center.dx, center.dy - radius),
+          Offset(center.dx, center.dy + radius),
+          softStroke,
+        );
+        canvas.drawCircle(center, strokeWidth * 1.15, Paint()..color = palette.secondary);
+      case .lens:
+        _drawLens(canvas, center, radius, accentStroke, -.34);
+        _drawLens(canvas, center, radius, softStroke, .1);
+      case .hex:
+        final path = Path();
+        for (int i = 0; i < 6; i++) {
+          final angle = (math.pi / 3 * i) - math.pi / 2;
+          final point = Offset(
+            center.dx + math.cos(angle) * radius,
+            center.dy + math.sin(angle) * radius,
+          );
+          if (i == 0) {
+            path.moveTo(point.dx, point.dy);
+          } else {
+            path.lineTo(point.dx, point.dy);
+          }
+        }
+        path.close();
+        canvas.drawPath(path, accentStroke);
+      case .arch:
+        final Rect archRect = .fromCenter(
+          center: center.translate(0, radius * .1),
+          width: radius * 1.95,
+          height: radius * 1.6,
+        );
+        canvas.drawArc(archRect, math.pi, math.pi, false, accentStroke);
+        canvas.drawCircle(
+          center.translate(0, -radius * .22),
+          strokeWidth * 1.2,
+          Paint()..color = palette.secondary,
+        );
+        canvas.drawLine(
+          Offset(center.dx, center.dy - radius * .05),
+          Offset(center.dx, center.dy + radius * .7),
+          softStroke,
+        );
+    }
+  }
+
+  void _drawLens(Canvas canvas, Offset center, double radius, Paint paint, double verticalShift) {
+    final rect = Rect.fromCenter(
+      center: center.translate(0, radius * verticalShift),
+      width: radius * 1.9,
+      height: radius * .82,
+    );
+    final path = Path()
+      ..moveTo(rect.left, rect.center.dy)
+      ..quadraticBezierTo(rect.center.dx, rect.top, rect.right, rect.center.dy)
+      ..quadraticBezierTo(rect.center.dx, rect.bottom, rect.left, rect.center.dy);
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _EmblemPainter oldDelegate) {
+    return oldDelegate.palette != palette || oldDelegate.motif != motif || oldDelegate.seed != seed;
+  }
+}
+
+enum _CoverMotif { orbit, frame, axis, lens, hex, arch }
+
+class _CoverPalette {
+  final Color backgroundTop;
+  final Color backgroundBottom;
+  final Color accent;
+  final Color secondary;
+  final Color text;
+  final Color plate;
+  final Color shadow;
+
+  const _CoverPalette({
+    required this.backgroundTop,
+    required this.backgroundBottom,
+    required this.accent,
+    required this.secondary,
+    required this.text,
+    required this.plate,
+    required this.shadow,
+  });
+}
+
+const _coverPalettes = [
+  _CoverPalette(
+    backgroundTop: Color(0xFF274766),
+    backgroundBottom: Color(0xFF101A2A),
+    accent: Color(0xFFF6C177),
+    secondary: Color(0xFF9FD3C7),
+    text: Color(0xFFF8F4EE),
+    plate: Color(0xFFF6C177),
+    shadow: Color(0xFF0A1220),
+  ),
+  _CoverPalette(
+    backgroundTop: Color(0xFF47315A),
+    backgroundBottom: Color(0xFF1C1324),
+    accent: Color(0xFFF2A6C7),
+    secondary: Color(0xFFE8C07D),
+    text: Color(0xFFFFF7FC),
+    plate: Color(0xFFF2A6C7),
+    shadow: Color(0xFF120C19),
+  ),
+  _CoverPalette(
+    backgroundTop: Color(0xFF335449),
+    backgroundBottom: Color(0xFF13201B),
+    accent: Color(0xFFD8E57D),
+    secondary: Color(0xFF9ADBC5),
+    text: Color(0xFFF8FFF1),
+    plate: Color(0xFFD8E57D),
+    shadow: Color(0xFF0E1713),
+  ),
+  _CoverPalette(
+    backgroundTop: Color(0xFF5B3B33),
+    backgroundBottom: Color(0xFF231712),
+    accent: Color(0xFFF4B27A),
+    secondary: Color(0xFFF7D5A1),
+    text: Color(0xFFFFF8EE),
+    plate: Color(0xFFF4B27A),
+    shadow: Color(0xFF170F0C),
+  ),
+  _CoverPalette(
+    backgroundTop: Color(0xFF324260),
+    backgroundBottom: Color(0xFF171D31),
+    accent: Color(0xFFA9C4FF),
+    secondary: Color(0xFFF6C177),
+    text: Color(0xFFF9FBFD),
+    plate: Color(0xFFA9C4FF),
+    shadow: Color(0xFF0F1320),
+  ),
+  _CoverPalette(
+    backgroundTop: Color(0xFF234B55),
+    backgroundBottom: Color(0xFF102127),
+    accent: Color(0xFF8FD1C6),
+    secondary: Color(0xFFF2D6A2),
+    text: Color(0xFFF6FFFF),
+    plate: Color(0xFF8FD1C6),
+    shadow: Color(0xFF0C171B),
+  ),
+];
+
+String _buildMonogram(String title, String author) {
+  final titleWords = title
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((word) => word.isNotEmpty)
+      .take(2)
+      .toList();
+  if (titleWords.length >= 2) {
+    return '${titleWords.first[0]}${titleWords.last[0]}'.toUpperCase();
+  }
+  if (titleWords.isNotEmpty && titleWords.first.length >= 2) {
+    return titleWords.first.substring(0, 2).toUpperCase();
+  }
+
+  final fallback = author.trim();
+  if (fallback.length >= 2) return fallback.substring(0, 2).toUpperCase();
+  if (fallback.isNotEmpty) return fallback[0].toUpperCase();
+  return 'FS';
+}
+
+int _stableHash(String value) {
+  var hash = 0x811C9DC5;
+  for (final unit in value.codeUnits) {
+    hash ^= unit;
+    hash = (hash * 16777619) & 0x7fffffff;
+  }
+  return hash;
+}
+
+double _fraction(int seed, int salt) {
+  final value = (seed + (salt * 1103515245)) & 0x7fffffff;
+  return value / 0x7fffffff;
+}
+
+double _quantizeFontSize(double value) {
+  return math.max(.5, (value * 2).round() / 2);
 }

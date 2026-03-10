@@ -43,8 +43,7 @@ class LibraryItem extends StatelessWidget {
           crossAxisAlignment: .start,
           children: [
             FicCover(
-              title: fic.title,
-              author: fic.author,
+              fic: fic,
               width: 80,
               height: 120,
               titleFontSize: AppTypeScale.caption,
