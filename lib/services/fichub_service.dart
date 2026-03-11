@@ -6,6 +6,14 @@ import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:legalize/legalize.dart';
 
+class DownloadedFic {
+  final String path;
+  final Uint8List bytes;
+  final String fileName;
+
+  const DownloadedFic({required this.path, required this.bytes, required this.fileName});
+}
+
 @singleton
 class FicHubService {
   final Dio _dio;
@@ -34,7 +42,7 @@ class FicHubService {
     return Meta.fromJson(response.data["meta"]);
   }
 
-  Future<String?> downloadFic(Uri uri) async {
+  Future<DownloadedFic?> downloadFic(Uri uri) async {
     var metaResponse = await _dio.get(
       kIsWeb ? "http://localhost:8080/api/v0/epub" : "https://fichub.net/api/v0/epub",
       queryParameters: {"q": uri.toString()},
@@ -52,15 +60,15 @@ class FicHubService {
       ),
     );
 
-    final fun = kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs;
-
-    return fun(
-      name: legalizeFilename(
-        "${metaResponse.data["meta"]["title"]} - ${metaResponse.data["meta"]["author"]}",
-      ),
-      bytes: epubResponse.data,
-      fileExtension: 'epub',
-      mimeType: .epub,
+    final fileName = legalizeFilename(
+      "${metaResponse.data["meta"]["title"]} - ${metaResponse.data["meta"]["author"]}",
     );
+    final bytes = Uint8List.fromList(.from(epubResponse.data));
+    final fun = kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs;
+    final path = await fun(name: fileName, bytes: bytes, fileExtension: 'epub', mimeType: .epub);
+
+    if (path == null || path.isEmpty) return null;
+
+    return DownloadedFic(path: path, bytes: bytes, fileName: '$fileName.epub');
   }
 }

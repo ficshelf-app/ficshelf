@@ -45,6 +45,14 @@ class AppNotifications {
     required Color backgroundColor,
     SnackBarAction? action,
   }) {
+    final resolvedAction = action == null
+        ? null
+        : SnackBarAction(
+            label: action.label,
+            onPressed: action.onPressed,
+            textColor: color,
+            disabledTextColor: color.alphaPercent(45),
+          );
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
@@ -74,7 +82,7 @@ class AppNotifications {
         ),
         margin: const .only(left: AppSpacing.lg, right: AppSpacing.lg, bottom: AppSpacing.sm),
         duration: const Duration(seconds: 4),
-        action: action,
+        action: resolvedAction,
       ),
     );
   }

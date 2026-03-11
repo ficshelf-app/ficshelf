@@ -1,27 +1,29 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/database/shelves_dao.dart';
 import 'dart:convert';
 
-import 'package:ficshelf/utils/app_notifications.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/app_section.dart';
+import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/custom/floating_dock.dart';
+import 'package:ficshelf/components/custom_shimmer.dart';
+import 'package:ficshelf/components/read_progress_control.dart';
+import 'package:ficshelf/components/shelf_selection_sheet.dart';
+import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/database/shelves_dao.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/router.gr.dart';
+import 'package:ficshelf/routes/fics/details/components/details_header_section.dart';
+import 'package:ficshelf/routes/fics/details/components/details_metadata_section.dart';
+import 'package:ficshelf/routes/fics/details/components/details_review_section.dart';
+import 'package:ficshelf/routes/fics/details/components/details_summary_section.dart';
 import 'package:ficshelf/services/fichub_service.dart';
+import 'package:ficshelf/utils/app_notifications.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
+import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:ficshelf/components/app_section.dart';
-import 'package:ficshelf/components/app_section_header.dart';
-import 'package:ficshelf/components/custom_shimmer.dart';
-import 'package:ficshelf/components/read_progress_control.dart';
-import 'package:ficshelf/database/fics_dao.dart';
-import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/routes/fics/details/components/details_header_section.dart';
-import 'package:ficshelf/routes/fics/details/components/details_summary_section.dart';
-import 'package:ficshelf/routes/fics/details/components/details_review_section.dart';
-import 'package:ficshelf/routes/fics/details/components/details_metadata_section.dart';
-import 'package:ficshelf/router.gr.dart';
-import 'package:ficshelf/components/shelf_selection_sheet.dart';
-import 'package:ficshelf/utils/design_tokens.dart';
+import 'package:share_plus/share_plus.dart';
 
 @RoutePage()
 class DetailsScreen extends HookWidget {
@@ -43,8 +45,33 @@ class DetailsScreen extends HookWidget {
     final isLoading = ficSnapshot.isLoading && !ficSnapshot.hasData;
     final isPageReady = ficSnapshot.hasData && shelvesSnapshot.hasData && !ficSnapshot.isLoading;
     final shelves = shelvesSnapshot.data ?? [];
+    final fic = ficSnapshot.data;
     final source = ficSnapshot.data?.source;
     final canDownload = !isLoading && source != null && source.isNotEmpty;
+
+    Future<void> shareDownloadedFic(DownloadedFic download) async {
+      try {
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [
+              XFile.fromData(
+                download.bytes,
+                mimeType: 'application/epub+zip',
+                name: download.fileName,
+              ),
+            ],
+            fileNameOverrides: [download.fileName],
+          ),
+        );
+      } catch (e, stackTrace) {
+        getIt<ErrorReporter>().handle(
+          e,
+          stackTrace,
+          context: context.mounted ? context : null,
+          message: "Unable to share downloaded fic.",
+        );
+      }
+    }
 
     Future<void> manageShelves() async {
       final currentShelfIds = shelves.map((s) => s.id).toList();
@@ -78,7 +105,7 @@ class DetailsScreen extends HookWidget {
             children: [
               DetailsHeaderSection(
                 isLoading: isLoading,
-                fic: ficSnapshot.data,
+                fic: fic,
                 shelves: shelves,
                 manageShelves: manageShelves,
               ),
@@ -94,21 +121,21 @@ class DetailsScreen extends HookWidget {
                   shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
                   child: isLoading
                       ? const CustomShimmer(height: 100, width: .infinity).paddingAll(AppSpacing.md)
-                      : ReadProgressControl(fic: ficSnapshot.data!).paddingAll(AppSpacing.md),
+                      : ReadProgressControl(fic: fic!).paddingAll(AppSpacing.md),
                 ),
               ),
 
               const SizedBox(height: 16),
 
-              DetailsSummarySection(isLoading: isLoading, fic: ficSnapshot.data),
+              DetailsSummarySection(isLoading: isLoading, fic: fic),
 
               const SizedBox(height: 16),
 
-              DetailsReviewSection(isLoading: isLoading, fic: ficSnapshot.data, ficId: ficId),
+              DetailsReviewSection(isLoading: isLoading, fic: fic, ficId: ficId),
 
               const SizedBox(height: 16),
 
-              if (isLoading || (ficSnapshot.data?.tags.isNotEmpty ?? false))
+              if (isLoading || (fic?.tags.isNotEmpty ?? false))
                 AppSection(
                   header: const AppSectionHeader(title: "Tags"),
                   child: Card(
@@ -131,7 +158,7 @@ class DetailsScreen extends HookWidget {
                                 spacing: AppSpacing.xs,
                                 runSpacing: AppSpacing.xs,
                                 children: [
-                                  for (final tag in jsonDecode(ficSnapshot.data!.tags))
+                                  for (final tag in jsonDecode(fic!.tags))
                                     ActionChip(
                                       label: Text(
                                         tag,
@@ -160,7 +187,7 @@ class DetailsScreen extends HookWidget {
 
               const SizedBox(height: 16),
 
-              DetailsMetadataSection(isLoading: isLoading, fic: ficSnapshot.data),
+              DetailsMetadataSection(isLoading: isLoading, fic: fic),
             ],
           ),
         ),
@@ -175,11 +202,18 @@ class DetailsScreen extends HookWidget {
               onPressed: () async {
                 AppNotifications.showInfo(context, 'Starting download...');
 
-                final path = await ficHub.downloadFic(.parse(source));
+                final download = await ficHub.downloadFic(.parse(source));
 
                 if (context.mounted) {
-                  if (path != null && path.isNotEmpty) {
-                    AppNotifications.showSuccess(context, 'Fic saved to $path');
+                  if (download != null) {
+                    AppNotifications.showSuccess(
+                      context,
+                      'Fic saved to ${download.path}',
+                      action: SnackBarAction(
+                        label: 'Share',
+                        onPressed: () async => shareDownloadedFic(download),
+                      ),
+                    );
                   } else {
                     AppNotifications.showInfo(context, 'Download cancelled.');
                   }
