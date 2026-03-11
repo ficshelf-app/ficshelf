@@ -48,6 +48,7 @@ class EditScreen extends HookWidget {
     final updatedController = useTextEditingController();
     final wordsController = useTextEditingController();
     final wordsFocusNode = useFocusNode();
+    final sourceValue = useValueListenable(sourceController);
 
     final wordsFormatter = useMemoized(() => NumberFormat.decimalPattern());
 
@@ -81,6 +82,7 @@ class EditScreen extends HookWidget {
     final shelvesDao = getIt<ShelvesDao>();
 
     final isLoading = useState(false);
+    final hasSource = sourceValue.text.isNotEmpty;
 
     final db = getIt<FicsDao>();
     final haptics = getIt<HapticsService>();
@@ -240,6 +242,7 @@ class EditScreen extends HookWidget {
     }, [url, ficId]);
 
     return Scaffold(
+      extendBody: true,
       appBar: AppBar(
         title: Text(ficId != null ? "Edit Fic" : "Add Fic"),
         leading: IconButton(
@@ -257,7 +260,7 @@ class EditScreen extends HookWidget {
           Column(
             children: [
               SingleChildScrollView(
-                padding: const .only(bottom: 16),
+                padding: .only(bottom: MediaQuery.viewInsetsOf(context).bottom + 76),
                 child: Form(
                   key: formKey,
                   child: Column(
@@ -312,38 +315,19 @@ class EditScreen extends HookWidget {
                           updatedController: updatedController,
                           updatedDate: updatedDate,
                           tags: tags,
-                        ).paddingOnly(bottom: 16),
+                        ),
                         if (ficId != null)
                           EditDangerZone(
                             ficId: ficId!,
                             title: titleController.text,
                             author: authorController.text,
-                          ).paddingOnly(bottom: 16),
+                          ).paddingOnly(top: 16),
                       ],
                     ),
-                  ).paddingOnly(bottom: 72),
+                  ),
                 ),
               ).expanded(),
             ],
-          ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: FloatingDock(
-              children: [
-                if (sourceController.text.isNotEmpty)
-                  FloatingDockButton(
-                    label: 'Refresh from Source',
-                    icon: Icons.refresh_rounded,
-                    onPressed: () => loadFieldsFromUrl(sourceController.text),
-                    color: context.tertiary,
-                  ),
-                FloatingDockButton(
-                  label: 'Save',
-                  icon: Icons.save_rounded,
-                  onPressed: isLoading.value ? null : saveFic,
-                ),
-              ],
-            ).paddingAll(24.0),
           ),
           if (isLoading.value) ...[
             const Opacity(
@@ -362,6 +346,24 @@ class EditScreen extends HookWidget {
               ],
             ).toCenter(),
           ],
+        ],
+      ),
+      bottomNavigationBar: StickyActionBar(
+        actions: [
+          if (hasSource)
+            StickyActionBarAction(
+              label: 'Refresh Source',
+              icon: Icons.refresh_rounded,
+              onPressed: isLoading.value ? null : () => loadFieldsFromUrl(sourceValue.text),
+              variant: .tonal,
+              flex: 6,
+            ),
+          StickyActionBarAction(
+            label: 'Save',
+            icon: Icons.save_rounded,
+            onPressed: isLoading.value ? null : saveFic,
+            flex: hasSource ? 4 : 1,
+          ),
         ],
       ),
     );

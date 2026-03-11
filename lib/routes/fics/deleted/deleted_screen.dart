@@ -1,6 +1,5 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/components/custom/floating_dock.dart';
 import 'package:ficshelf/components/custom/custom_dialog.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
@@ -25,8 +24,6 @@ class DeletedScreen extends HookWidget {
     final syncService = getIt<SyncService>();
     final userService = getIt<UserService>();
     final user = useValueListenable(userService.currentUser);
-    final dockBottomPadding = MediaQuery.of(context).padding.bottom + AppSpacing.md;
-    final bottomContentPadding = dockBottomPadding + 84.0;
 
     final deletedFics = useStream(useMemoized(() => db.getDeleted().watch()));
 
@@ -143,15 +140,15 @@ class DeletedScreen extends HookWidget {
                 ).animate().fadeIn(delay: 200.ms),
               ],
             ).toCenter()
-          : Stack(
+          : Column(
               children: [
+                _TrashBatchActionsCard(
+                  count: fics.length,
+                  onRestoreAll: restoreAll,
+                  onClearAll: clearAll,
+                ).paddingAll(AppSpacing.lg),
                 ListView.builder(
-                  padding: .fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                    bottomContentPadding,
-                  ),
+                  padding: const .fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
                   itemCount: fics.length,
                   itemBuilder: (context, index) {
                     final fic = fics[index];
@@ -179,29 +176,90 @@ class DeletedScreen extends HookWidget {
                       ),
                     );
                   },
-                ),
-                Align(
-                  alignment: .bottomCenter,
-                  child: FloatingDock(
-                    children: [
-                      FloatingDockButton(
-                        label: 'Restore All',
-                        icon: Icons.settings_backup_restore_rounded,
-                        onPressed: restoreAll,
-                        color: context.primary,
-                      ),
-                      FloatingDockButton(
-                        label: 'Clear All',
-                        icon: Icons.delete_sweep_rounded,
-                        onPressed: clearAll,
-                        color: context.error,
-                        glowColor: context.error.alphaPercent(40),
-                      ),
-                    ],
-                  ).paddingLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, dockBottomPadding),
-                ),
+                ).expanded(),
               ],
             ),
+    );
+  }
+}
+
+class _TrashBatchActionsCard extends StatelessWidget {
+  final int count;
+  final VoidCallback onRestoreAll;
+  final VoidCallback onClearAll;
+
+  const _TrashBatchActionsCard({
+    required this.count,
+    required this.onRestoreAll,
+    required this.onClearAll,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: context.surfaceContainerLow,
+        borderRadius: .circular(AppRadius.lg),
+        border: Border.all(color: context.outline.alphaPercent(10)),
+      ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: context.error.alphaPercent(10),
+                  borderRadius: .circular(AppRadius.md),
+                ),
+                child: Icon(Icons.delete_sweep_rounded, color: context.error).toCenter(),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Column(
+                crossAxisAlignment: .start,
+                children: [
+                  Text('Batch Actions', style: context.titleMedium?.copyWith(fontWeight: .w700)),
+                  Text(
+                    '$count deleted ${count == 1 ? 'fic' : 'fics'}',
+                    style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
+                  ),
+                ],
+              ).expanded(),
+            ],
+          ).paddingOnly(bottom: AppSpacing.lg),
+          Row(
+            children: [
+              FilledButton.icon(
+                onPressed: onRestoreAll,
+                icon: const Icon(Icons.settings_backup_restore_rounded),
+                label: const Text('Restore All'),
+                style: FilledButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: .circular(AppRadius.md),
+                    side: BorderSide(color: context.outline.alphaPercent(10)),
+                  ),
+                ),
+              ).expanded(),
+              const SizedBox(width: AppSpacing.sm),
+              FilledButton.icon(
+                onPressed: onClearAll,
+                style: FilledButton.styleFrom(
+                  backgroundColor: context.error,
+                  foregroundColor: context.onError,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: .circular(AppRadius.md),
+                    side: BorderSide(color: context.outline.alphaPercent(10)),
+                  ),
+                ),
+                icon: const Icon(Icons.delete_sweep_rounded),
+                label: const Text('Clear All'),
+              ).expanded(),
+            ],
+          ),
+        ],
+      ).paddingAll(AppSpacing.lg),
     );
   }
 }

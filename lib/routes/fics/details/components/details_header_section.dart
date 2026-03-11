@@ -25,80 +25,102 @@ class DetailsHeaderSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        isLoading
-            ? const CustomShimmer(width: 140, height: 210, radius: 8).toCenter()
-            : FicCover(fic: fic!, width: 140, height: 210, titleFontSize: 16, authorFontSize: 12)
-                  .toCenter()
-                  .animate(onPlay: (controller) => controller.repeat(count: 3))
-                  .shimmer(
-                    delay: 3.seconds,
-                    duration: 2.seconds,
-                    color: context.primary.alphaPercent(8),
-                    angle: 45,
-                  ),
-        const SizedBox(height: 16),
-        if (!isLoading && fic != null) ...[
-          Text(
-            fic!.title,
-            style: context.titleLarge?.copyWith(fontWeight: .bold),
-            textAlign: .center,
-          ).paddingSymmetric(horizontal: 24),
-          InkWell(
-            onTap: () {
-              context.router.replace(LibraryRoute(q: fic!.author));
-            },
-            child: Text(
-              fic!.author,
-              style: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
-              textAlign: .center,
+    final shelfControls = shelves.isNotEmpty
+        ? Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: shelves.map((shelf) {
+              final color = ShelfColors.parseColor(shelf.color);
+              return ActionChip(
+                avatar: Icon(
+                  ShelfIcons.getIcon(shelf.icon),
+                  size: 16,
+                  color: color ?? context.primary,
+                ),
+                label: Text(
+                  shelf.name,
+                  style: context.bodyMedium?.copyWith(fontWeight: .w500, color: context.onSurface),
+                ),
+                onPressed: manageShelves,
+                backgroundColor: context.surface,
+                side: BorderSide(
+                  color: color?.alphaPercent(30) ?? context.outline.alphaPercent(30),
+                ),
+                shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+              );
+            }).toList(),
+          )
+        : ActionChip(
+            avatar: Icon(Icons.add_rounded, size: 16, color: context.primary),
+            label: Text(
+              'Add to Shelf',
+              style: context.bodyMedium?.copyWith(color: context.primary, fontWeight: .w500),
             ),
-          ),
-        ],
-        if (!isLoading && fic != null)
-          if (shelves.isNotEmpty)
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: .center,
-              children: shelves.map((shelf) {
-                final color = ShelfColors.parseColor(shelf.color);
-                return ActionChip(
-                  avatar: Icon(
-                    ShelfIcons.getIcon(shelf.icon),
-                    size: 16,
-                    color: color ?? context.primary,
+            onPressed: manageShelves,
+            backgroundColor: context.surfaceContainerLow,
+            side: BorderSide(color: context.primary.alphaPercent(20)),
+            shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+          );
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        Row(
+          crossAxisAlignment: .center,
+          children: [
+            isLoading
+                ? const CustomShimmer(width: 140, height: 210, radius: 8)
+                : FicCover(
+                        fic: fic!,
+                        width: 140,
+                        height: 210,
+                        titleFontSize: 16,
+                        authorFontSize: 12,
+                      )
+                      .animate(onPlay: (controller) => controller.repeat(count: 3))
+                      .shimmer(
+                        delay: 3.seconds,
+                        duration: 2.seconds,
+                        color: context.primary.alphaPercent(8),
+                        angle: 45,
+                      ),
+            const SizedBox(width: 20),
+            if (isLoading)
+              const Column(
+                crossAxisAlignment: .start,
+                children: [
+                  CustomShimmer(height: 28, width: 160, radius: 8),
+                  SizedBox(height: 10),
+                  CustomShimmer(height: 18, width: 110, radius: 8),
+                  SizedBox(height: 18),
+                  CustomShimmer(height: 36, width: 132, radius: 18),
+                ],
+              ).expanded()
+            else if (fic != null)
+              Column(
+                crossAxisAlignment: .start,
+                children: [
+                  Text(
+                    fic!.title,
+                    style: context.titleLarge?.copyWith(fontWeight: .bold, height: 1.05),
+                    maxLines: 3,
+                    overflow: .ellipsis,
                   ),
-                  label: Text(
-                    shelf.name,
-                    style: context.bodyMedium?.copyWith(
-                      fontWeight: .w500,
-                      color: context.onSurface,
+                  InkWell(
+                    onTap: () {
+                      context.router.replace(LibraryRoute(q: fic!.author));
+                    },
+                    child: Text(
+                      fic!.author,
+                      style: context.bodyLarge?.copyWith(color: context.onSurfaceVariant),
                     ),
-                  ),
-                  onPressed: manageShelves,
-                  backgroundColor: context.surface,
-                  side: BorderSide(
-                    color: color?.alphaPercent(30) ?? context.outline.alphaPercent(30),
-                  ),
-                  shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                );
-              }).toList(),
-            ).paddingOnly(top: 12, left: 24, right: 24)
-          else
-            ActionChip(
-              avatar: Icon(Icons.add_rounded, size: 16, color: context.primary),
-              label: Text(
-                'Add to Shelf',
-                style: context.bodyMedium?.copyWith(color: context.primary, fontWeight: .w500),
-              ),
-              onPressed: manageShelves,
-              backgroundColor: context.surfaceContainerLow,
-              side: BorderSide(color: context.primary.alphaPercent(20)),
-              shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-            ).paddingOnly(top: 12),
+                  ).paddingOnly(top: 10),
+                  shelfControls.paddingOnly(top: 18),
+                ],
+              ).expanded(),
+          ],
+        ),
       ],
-    ).paddingSymmetric(vertical: 24);
+    ).paddingSymmetric(horizontal: 24, vertical: 24);
   }
 }

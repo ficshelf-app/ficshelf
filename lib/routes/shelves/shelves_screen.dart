@@ -1,6 +1,5 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/components/custom/floating_dock.dart';
 import 'package:ficshelf/components/fic_cover.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/shelves_dao.dart';
@@ -24,8 +23,6 @@ class ShelvesScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final shelvesDao = getIt<ShelvesDao>();
-    final dockBottomPadding = MediaQuery.of(context).padding.bottom + AppSpacing.md;
-    final bottomContentPadding = dockBottomPadding + 84.0;
     final browseDataSnapshot = useStream(
       useMemoized(() => shelvesDao.watchShelfBrowseData(), [shelvesDao]),
     );
@@ -97,7 +94,6 @@ class ShelvesScreen extends HookWidget {
     } else {
       final shelves = browseDataSnapshot.data!;
       body = SingleChildScrollView(
-        padding: .only(bottom: bottomContentPadding),
         child: Column(
           crossAxisAlignment: .stretch,
           children: shelves.indexed.map((entry) {
@@ -117,26 +113,17 @@ class ShelvesScreen extends HookWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Shelves')),
-      body: Stack(
-        fit: .expand,
-        children: [
-          body,
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: FloatingDock(
-              children: [
-                FloatingDockButton(
-                  label: 'Add Shelf',
-                  icon: Icons.add_rounded,
-                  onPressed: () => openShelfDialog(),
-                  color: context.primary,
-                ),
-              ],
-            ).paddingLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, dockBottomPadding),
-          ),
+      appBar: AppBar(
+        title: const Text('Shelves'),
+        actions: [
+          IconButton.filledTonal(
+            onPressed: () => openShelfDialog(),
+            icon: const Icon(Icons.add_rounded),
+            tooltip: 'Add Shelf',
+          ).paddingOnly(right: AppSpacing.md),
         ],
       ),
+      body: body,
     );
   }
 }

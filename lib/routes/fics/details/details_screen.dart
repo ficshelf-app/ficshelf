@@ -42,6 +42,8 @@ class DetailsScreen extends HookWidget {
 
     final isLoading = ficSnapshot.isLoading && !ficSnapshot.hasData;
     final shelves = shelvesSnapshot.data ?? [];
+    final source = ficSnapshot.data?.source;
+    final canDownload = !isLoading && source != null && source.isNotEmpty;
 
     Future<void> manageShelves() async {
       final currentShelfIds = shelves.map((s) => s.id).toList();
@@ -59,148 +61,138 @@ class DetailsScreen extends HookWidget {
     }
 
     return Scaffold(
+      extendBody: true,
       appBar: AppBar(),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            child: Column(
-              crossAxisAlignment: .stretch,
-              children: AnimateList(
-                interval: 50.ms,
-                effects: [
-                  const FadeEffect(duration: Duration(milliseconds: 400)),
-                  const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
-                ],
-                children: [
-                  DetailsHeaderSection(
-                    isLoading: isLoading,
-                    fic: ficSnapshot.data,
-                    shelves: shelves,
-                    manageShelves: manageShelves,
-                  ),
-
-                  AppSection(
-                    header: const AppSectionHeader(
-                      title: "Reading Progress",
-                      subtitle: "Track your current position",
-                    ),
-                    child: Card(
-                      margin: const .symmetric(horizontal: AppSpacing.sm),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
-                      child: isLoading
-                          ? const CustomShimmer(
-                              height: 100,
-                              width: .infinity,
-                            ).paddingAll(AppSpacing.md)
-                          : ReadProgressControl(fic: ficSnapshot.data!).paddingAll(AppSpacing.md),
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  DetailsSummarySection(isLoading: isLoading, fic: ficSnapshot.data),
-
-                  const SizedBox(height: 16),
-
-                  DetailsReviewSection(isLoading: isLoading, fic: ficSnapshot.data, ficId: ficId),
-
-                  const SizedBox(height: 16),
-
-                  // Tags Section
-                  if (isLoading || (ficSnapshot.data?.tags.isNotEmpty ?? false))
-                    AppSection(
-                      header: const AppSectionHeader(title: "Tags"),
-                      child: Card(
-                        margin: const .symmetric(horizontal: AppSpacing.sm),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
-                        child: Column(
-                          crossAxisAlignment: .stretch,
-                          children: [
-                            isLoading
-                                ? const Wrap(
-                                    spacing: AppSpacing.xs,
-                                    children: [
-                                      CustomShimmer(height: 24, width: 80, radius: 16),
-                                      CustomShimmer(height: 24, width: 60, radius: 16),
-                                      CustomShimmer(height: 24, width: 100, radius: 16),
-                                    ],
-                                  )
-                                : Wrap(
-                                    spacing: AppSpacing.xs,
-                                    runSpacing: AppSpacing.xs,
-                                    children: [
-                                      for (final tag in jsonDecode(ficSnapshot.data!.tags))
-                                        ActionChip(
-                                          label: Text(
-                                            tag,
-                                            style: const TextStyle(fontSize: AppTypeScale.label),
-                                          ),
-                                          labelStyle: context.bodySmall?.copyWith(
-                                            color: context.primary,
-                                          ),
-                                          onPressed: () =>
-                                              context.router.navigate(LibraryRoute(q: tag)),
-                                          visualDensity: .compact,
-                                          materialTapTargetSize: .shrinkWrap,
-                                          side: .none,
-                                          padding: const .symmetric(
-                                            horizontal: AppSpacing.xs,
-                                            vertical: 0,
-                                          ),
-                                          backgroundColor: context.surface.alphaPercent(59),
-                                        ),
-                                    ],
-                                  ),
-                          ],
-                        ).paddingAll(AppSpacing.md),
-                      ),
-                    ),
-
-                  const SizedBox(height: 16),
-
-                  // Metadata Section
-                  DetailsMetadataSection(isLoading: isLoading, fic: ficSnapshot.data),
-
-                  const SizedBox(height: 120),
-                ],
+      body: SingleChildScrollView(
+        padding: .only(bottom: MediaQuery.viewInsetsOf(context).bottom + 76),
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: AnimateList(
+            interval: 50.ms,
+            effects: [
+              const FadeEffect(duration: Duration(milliseconds: 400)),
+              const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
+            ],
+            children: [
+              DetailsHeaderSection(
+                isLoading: isLoading,
+                fic: ficSnapshot.data,
+                shelves: shelves,
+                manageShelves: manageShelves,
               ),
-            ),
+
+              AppSection(
+                header: const AppSectionHeader(
+                  title: "Reading Progress",
+                  subtitle: "Track your current position",
+                ),
+                child: Card(
+                  margin: const .symmetric(horizontal: AppSpacing.sm),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
+                  child: isLoading
+                      ? const CustomShimmer(height: 100, width: .infinity).paddingAll(AppSpacing.md)
+                      : ReadProgressControl(fic: ficSnapshot.data!).paddingAll(AppSpacing.md),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              DetailsSummarySection(isLoading: isLoading, fic: ficSnapshot.data),
+
+              const SizedBox(height: 16),
+
+              DetailsReviewSection(isLoading: isLoading, fic: ficSnapshot.data, ficId: ficId),
+
+              const SizedBox(height: 16),
+
+              if (isLoading || (ficSnapshot.data?.tags.isNotEmpty ?? false))
+                AppSection(
+                  header: const AppSectionHeader(title: "Tags"),
+                  child: Card(
+                    margin: const .symmetric(horizontal: AppSpacing.sm),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
+                    child: Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        isLoading
+                            ? const Wrap(
+                                spacing: AppSpacing.xs,
+                                children: [
+                                  CustomShimmer(height: 24, width: 80, radius: 16),
+                                  CustomShimmer(height: 24, width: 60, radius: 16),
+                                  CustomShimmer(height: 24, width: 100, radius: 16),
+                                ],
+                              )
+                            : Wrap(
+                                spacing: AppSpacing.xs,
+                                runSpacing: AppSpacing.xs,
+                                children: [
+                                  for (final tag in jsonDecode(ficSnapshot.data!.tags))
+                                    ActionChip(
+                                      label: Text(
+                                        tag,
+                                        style: const TextStyle(fontSize: AppTypeScale.label),
+                                      ),
+                                      labelStyle: context.bodySmall?.copyWith(
+                                        color: context.primary,
+                                      ),
+                                      onPressed: () =>
+                                          context.router.navigate(LibraryRoute(q: tag)),
+                                      visualDensity: .compact,
+                                      materialTapTargetSize: .shrinkWrap,
+                                      side: .none,
+                                      padding: const .symmetric(
+                                        horizontal: AppSpacing.xs,
+                                        vertical: 0,
+                                      ),
+                                      backgroundColor: context.surface.alphaPercent(59),
+                                    ),
+                                ],
+                              ),
+                      ],
+                    ).paddingAll(AppSpacing.md),
+                  ),
+                ),
+
+              const SizedBox(height: 16),
+
+              DetailsMetadataSection(isLoading: isLoading, fic: ficSnapshot.data),
+            ],
           ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: FloatingDock(
-              children: [
-                FloatingDockButton(
-                  label: 'Download eBook',
-                  icon: Icons.download_rounded,
-                  onPressed: () async {
-                    AppNotifications.showInfo(context, 'Starting download...');
+        ),
+      ),
+      bottomNavigationBar: StickyActionBar(
+        actions: [
+          if (canDownload)
+            StickyActionBarAction(
+              label: 'Download eBook',
+              icon: Icons.download_rounded,
+              onPressed: () async {
+                AppNotifications.showInfo(context, 'Starting download...');
 
-                    final path = await ficHub.downloadFic(.parse(ficSnapshot.data!.source!));
+                final path = await ficHub.downloadFic(.parse(source));
 
-                    if (context.mounted) {
-                      if (path != null && path.isNotEmpty) {
-                        AppNotifications.showSuccess(context, 'Fic saved to $path');
-                      } else {
-                        AppNotifications.showInfo(context, 'Download cancelled.');
-                      }
-                    }
-                  },
-                  color: context.tertiary,
-                ),
-                FloatingDockButton(
-                  label: 'Edit',
-                  icon: Icons.edit_rounded,
-                  onPressed: () async {
-                    await context.router.push(EditRoute(ficId: ficId));
-                  },
-                  color: context.primary,
-                ),
-              ],
-            ).paddingAll(AppSpacing.xl),
+                if (context.mounted) {
+                  if (path != null && path.isNotEmpty) {
+                    AppNotifications.showSuccess(context, 'Fic saved to $path');
+                  } else {
+                    AppNotifications.showInfo(context, 'Download cancelled.');
+                  }
+                }
+              },
+              variant: .tonal,
+              flex: 6,
+            ),
+          StickyActionBarAction(
+            label: 'Edit',
+            icon: Icons.edit_rounded,
+            onPressed: () async {
+              await context.router.push(EditRoute(ficId: ficId));
+            },
+            flex: canDownload ? 4 : 1,
           ),
         ],
       ),

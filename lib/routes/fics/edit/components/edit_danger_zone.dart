@@ -7,6 +7,7 @@ import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/utils/app_notifications.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 
@@ -85,7 +86,7 @@ class EditDangerZone extends StatelessWidget {
                 backgroundColor: context.error,
                 foregroundColor: context.onError,
                 padding: const .all(16),
-                shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
               ),
             ).paddingHorizontal(12),
           ),

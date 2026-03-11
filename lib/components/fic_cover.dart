@@ -27,7 +27,8 @@ class FicCover extends StatelessWidget {
     final seed = _stableHash(
       [fic.title.trim(), fic.author.trim(), fic.source?.trim() ?? ''].join('|'),
     );
-    final palette = _coverPalettes[seed % _coverPalettes.length];
+    final palettes = _buildCoverPalettes(context);
+    final palette = palettes[seed % palettes.length];
     final motif = _CoverMotif.values[(seed ~/ 7) % _CoverMotif.values.length];
     final monogram = _buildMonogram(fic.title, fic.author);
     final statusIcon = _buildStatusIcon();
@@ -328,6 +329,62 @@ class _EmblemPainter extends CustomPainter {
           Offset(center.dx, center.dy + radius * .7),
           softStroke,
         );
+      case .diamond:
+        final diamondPath = Path()
+          ..moveTo(center.dx, center.dy - radius)
+          ..lineTo(center.dx + radius, center.dy)
+          ..lineTo(center.dx, center.dy + radius)
+          ..lineTo(center.dx - radius, center.dy)
+          ..close();
+        canvas.drawPath(diamondPath, accentStroke);
+        canvas.drawPath(
+          Path()
+            ..moveTo(center.dx, center.dy - (radius * .54))
+            ..lineTo(center.dx + (radius * .54), center.dy)
+            ..lineTo(center.dx, center.dy + (radius * .54))
+            ..lineTo(center.dx - (radius * .54), center.dy)
+            ..close(),
+          softStroke,
+        );
+      case .burst:
+        canvas.drawCircle(center, radius * .78, softStroke);
+        for (int i = 0; i < 8; i++) {
+          final angle = (math.pi * 2 / 8) * i;
+          final inner = Offset(
+            center.dx + math.cos(angle) * (radius * .96),
+            center.dy + math.sin(angle) * (radius * .96),
+          );
+          final outer = Offset(
+            center.dx + math.cos(angle) * (radius * 1.24),
+            center.dy + math.sin(angle) * (radius * 1.24),
+          );
+          canvas.drawLine(inner, outer, accentStroke);
+        }
+      case .halo:
+        canvas.drawArc(
+          .fromCircle(center: center, radius: radius * 1.12),
+          math.pi * .1,
+          math.pi * .8,
+          false,
+          accentStroke,
+        );
+        canvas.drawArc(
+          .fromCircle(center: center, radius: radius * .88),
+          math.pi * 1.12,
+          math.pi * .8,
+          false,
+          softStroke,
+        );
+        canvas.drawCircle(
+          Offset(center.dx - (radius * .98), center.dy + (radius * .18)),
+          strokeWidth,
+          Paint()..color = palette.secondary,
+        );
+        canvas.drawCircle(
+          Offset(center.dx + (radius * .98), center.dy - (radius * .18)),
+          strokeWidth,
+          Paint()..color = palette.accent,
+        );
     }
   }
 
@@ -350,7 +407,7 @@ class _EmblemPainter extends CustomPainter {
   }
 }
 
-enum _CoverMotif { orbit, frame, axis, lens, hex, arch }
+enum _CoverMotif { orbit, frame, axis, lens, hex, arch, diamond, burst, halo }
 
 class _CoverPalette {
   final Color backgroundTop;
@@ -427,7 +484,71 @@ const _coverPalettes = [
     plate: Color(0xFF8FD1C6),
     shadow: Color(0xFF0C171B),
   ),
+  _CoverPalette(
+    backgroundTop: Color(0xFF593744),
+    backgroundBottom: Color(0xFF1E1118),
+    accent: Color(0xFFFFB38A),
+    secondary: Color(0xFFFFDFC7),
+    text: Color(0xFFFFF8F2),
+    plate: Color(0xFFFFB38A),
+    shadow: Color(0xFF170C10),
+  ),
+  _CoverPalette(
+    backgroundTop: Color(0xFF294E4A),
+    backgroundBottom: Color(0xFF0F1D1B),
+    accent: Color(0xFF7FE0D1),
+    secondary: Color(0xFFE9F6B2),
+    text: Color(0xFFF5FFFC),
+    plate: Color(0xFF7FE0D1),
+    shadow: Color(0xFF091210),
+  ),
+  _CoverPalette(
+    backgroundTop: Color(0xFF5A4331),
+    backgroundBottom: Color(0xFF221810),
+    accent: Color(0xFFFFC775),
+    secondary: Color(0xFFF7E6B8),
+    text: Color(0xFFFFFAF1),
+    plate: Color(0xFFFFC775),
+    shadow: Color(0xFF181109),
+  ),
+  _CoverPalette(
+    backgroundTop: Color(0xFF3B435F),
+    backgroundBottom: Color(0xFF151926),
+    accent: Color(0xFFC3CEFF),
+    secondary: Color(0xFF8AE0FF),
+    text: Color(0xFFF8FAFF),
+    plate: Color(0xFFC3CEFF),
+    shadow: Color(0xFF0D1017),
+  ),
+  _CoverPalette(
+    backgroundTop: Color(0xFF4A3559),
+    backgroundBottom: Color(0xFF1A1220),
+    accent: Color(0xFFD8B4FF),
+    secondary: Color(0xFFFFD8A8),
+    text: Color(0xFFFCF7FF),
+    plate: Color(0xFFD8B4FF),
+    shadow: Color(0xFF120C16),
+  ),
 ];
+
+List<_CoverPalette> _buildCoverPalettes(BuildContext context) {
+  final accent = MediaQuery.of(context).platformBrightness == .dark
+      ? context.primaryContainer
+      : context.primary;
+
+  return [
+    _CoverPalette(
+      backgroundTop: Color.lerp(accent, Colors.black, .2)!,
+      backgroundBottom: Color.lerp(accent, const Color(0xFF09111B), .72)!,
+      accent: Color.lerp(accent, Colors.white, .4)!,
+      secondary: Color.lerp(accent, const Color(0xFFFFD89A), .45)!,
+      text: Color.lerp(Colors.white, const Color(0xFFF7F4EF), .4)!,
+      plate: Color.lerp(accent, Colors.white, .24)!,
+      shadow: Color.lerp(accent, Colors.black, .8)!,
+    ),
+    ..._coverPalettes,
+  ];
+}
 
 String _buildMonogram(String title, String author) {
   final titleWords = title
