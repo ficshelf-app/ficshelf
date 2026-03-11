@@ -77,57 +77,60 @@ class ReadChapterFormField extends HookWidget {
       }
     }
 
-    return CustomInputWrapper(
-      focusNode: focusNode,
-      child: InputDecorator(
-        isFocused: focusNode.hasFocus,
-        decoration: const InputDecoration(
-          contentPadding: .zero,
-          isDense: true,
-          visualDensity: .compact,
-        ),
-        child: Row(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.remove, size: 18),
-              onPressed: localValue.value > 1 ? () => updateChapter(localValue.value - 1) : null,
-              padding: .zero,
-              constraints: kIsWebDesktop ? null : const BoxConstraints(),
-              visualDensity: .compact,
-            ).paddingStart(4),
-            TapRegion(
-              onTapOutside: (_) {
-                if (focusNode.hasFocus) focusNode.unfocus();
-              },
-              child: TextFormField(
-                controller: controller,
-                focusNode: focusNode,
-                textAlign: .center,
-                style: context.bodyMedium,
-                keyboardType: .number,
-                decoration: InputDecoration(
-                  isDense: true,
-                  isCollapsed: true,
-                  visualDensity: .compact,
-                  border: .none,
-                  enabledBorder: .none,
-                  focusedBorder: .none,
-                  contentPadding: compact ? .zero : const .symmetric(vertical: 14),
-                  filled: false,
+    return ConstrainedBox(
+      constraints: compact ? const BoxConstraints(maxHeight: 32) : const BoxConstraints(),
+      child: CustomInputWrapper(
+        focusNode: focusNode,
+        child: InputDecorator(
+          isFocused: focusNode.hasFocus,
+          decoration: const InputDecoration(
+            contentPadding: .zero,
+            isDense: true,
+            visualDensity: .compact,
+          ),
+          child: Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.remove, size: 18),
+                onPressed: localValue.value > 1 ? () => updateChapter(localValue.value - 1) : null,
+                padding: .zero,
+                constraints: kIsWebDesktop ? null : const BoxConstraints(),
+                visualDensity: .compact,
+              ).paddingStart(4),
+              TapRegion(
+                onTapOutside: (_) {
+                  if (focusNode.hasFocus) focusNode.unfocus();
+                },
+                child: TextFormField(
+                  controller: controller,
+                  focusNode: focusNode,
+                  textAlign: .center,
+                  style: context.bodyMedium,
+                  keyboardType: .number,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    isCollapsed: true,
+                    visualDensity: .compact,
+                    border: .none,
+                    enabledBorder: .none,
+                    focusedBorder: .none,
+                    contentPadding: compact ? .zero : const .symmetric(vertical: 14),
+                    filled: false,
+                  ),
+                  onFieldSubmitted: submitValue,
                 ),
-                onFieldSubmitted: submitValue,
-              ),
-            ).expanded(),
-            IconButton(
-              icon: const Icon(Icons.add, size: 18),
-              onPressed: localValue.value < maxValue
-                  ? () => updateChapter(localValue.value + 1)
-                  : null,
-              padding: .zero,
-              constraints: kIsWebDesktop ? null : const BoxConstraints(),
-              visualDensity: .compact,
-            ).paddingEnd(4),
-          ],
+              ).expanded(),
+              IconButton(
+                icon: const Icon(Icons.add, size: 18),
+                onPressed: localValue.value < maxValue
+                    ? () => updateChapter(localValue.value + 1)
+                    : null,
+                padding: .zero,
+                constraints: kIsWebDesktop ? null : const BoxConstraints(),
+                visualDensity: .compact,
+              ).paddingEnd(4),
+            ],
+          ),
         ),
       ),
     );
