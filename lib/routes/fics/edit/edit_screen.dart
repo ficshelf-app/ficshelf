@@ -1,5 +1,7 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/components/custom/custom_dialog.dart';
 import 'package:ficshelf/database/shelves_dao.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'dart:convert';
 
 import 'package:ficshelf/utils/app_notifications.dart';
@@ -13,7 +15,6 @@ import 'package:ficshelf/routes/fics/edit/components/edit_details_section.dart';
 import 'package:ficshelf/routes/fics/edit/components/edit_progress_section.dart';
 import 'package:ficshelf/routes/fics/edit/components/edit_metadata_section.dart';
 import 'package:ficshelf/routes/fics/edit/components/edit_review_section.dart';
-import 'package:ficshelf/routes/fics/edit/components/edit_danger_zone.dart';
 import 'package:ficshelf/routes/fics/edit/components/edit_source_section.dart';
 import 'package:ficshelf/components/fields/shelf_selection_form_field.dart';
 import 'package:ficshelf/database/database.dart';
@@ -84,6 +85,7 @@ class EditScreen extends HookWidget {
 
     final isLoading = useState(false);
     final hasSource = sourceValue.text.isNotEmpty;
+    final isInitialLoadComplete = useState(ficId == null && url == null);
 
     final db = getIt<FicsDao>();
     final haptics = getIt<HapticsService>();
@@ -232,8 +234,10 @@ class EditScreen extends HookWidget {
 
         final shelves = await shelvesDao.getShelvesForFic(ficId!).get();
         selectedShelfIds.value = shelves.map((s) => s.id).toList();
+        isInitialLoadComplete.value = true;
       } else if (url != null) {
-        loadFieldsFromUrl(url!);
+        await loadFieldsFromUrl(url!);
+        isInitialLoadComplete.value = true;
       }
     }
 
@@ -327,12 +331,6 @@ class EditScreen extends HookWidget {
                           updatedDate: updatedDate,
                           tags: tags,
                         ),
-                        if (ficId != null)
-                          EditDangerZone(
-                            ficId: ficId!,
-                            title: titleController.text,
-                            author: authorController.text,
-                          ).paddingOnly(top: 16),
                       ],
                     ),
                   ),
@@ -359,22 +357,74 @@ class EditScreen extends HookWidget {
           ],
         ],
       ),
-      bottomNavigationBar: StickyActionBar(
+      bottomNavigationBar: AnimatedStickyActionBar(
+        visible: isInitialLoadComplete.value,
         actions: [
           if (hasSource)
             StickyActionBarAction(
-              label: 'Refresh Source',
+              label: 'Refresh from Source',
               icon: Icons.refresh_rounded,
               onPressed: isLoading.value ? null : () => loadFieldsFromUrl(sourceValue.text),
               variant: .tonal,
-              flex: 6,
+              flex: 4,
             ),
           StickyActionBarAction(
             label: 'Save',
             icon: Icons.save_rounded,
             onPressed: isLoading.value ? null : saveFic,
-            flex: hasSource ? 4 : 1,
+            flex: 2,
           ),
+          if (ficId != null)
+            StickyActionBarAction(
+              icon: Icons.delete_rounded,
+              onPressed: isLoading.value
+                  ? null
+                  : () async {
+                      final bool confirmDelete =
+                          await showDialog<bool>(
+                            context: context,
+                            builder: (context) => CustomDialog(
+                              icon: Icons.delete_outline_rounded,
+                              title: 'Delete Fic?',
+                              body:
+                                  'Are you sure you want to delete "${titleController.text}" by ${authorController.text}?\n\nYou can restore it later from Settings > Deleted Fics.',
+                              primaryActionLabel: 'Move to Trash',
+                              primaryActionIcon: Icons.delete_sweep_outlined,
+                              onPrimaryAction: () => Navigator.pop(context, true),
+                              onSecondaryAction: () => Navigator.pop(context, false),
+                              isDestructive: true,
+                            ),
+                          ) ??
+                          false;
+
+                      if (confirmDelete) {
+                        try {
+                          final db = getIt<FicsDao>();
+                          await db.deleteFic(ficId!);
+                          if (!context.mounted) return;
+                          AppNotifications.showSuccess(context, 'Fic deleted successfully!');
+
+                          context.router.popUntil(
+                            (route) =>
+                                route.settings.name != EditRoute.name &&
+                                route.settings.name != DetailsRoute.name,
+                          );
+                        } catch (e, stackTrace) {
+                          if (context.mounted) {
+                            final errorReporter = getIt<ErrorReporter>();
+                            errorReporter.handle(
+                              e,
+                              stackTrace,
+                              context: context,
+                              message: "Error deleting fic",
+                            );
+                          }
+                        }
+                      }
+                    },
+              variant: .destructive,
+              flex: 1,
+            ),
         ],
       ),
     );

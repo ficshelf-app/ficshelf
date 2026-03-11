@@ -41,6 +41,7 @@ class DetailsScreen extends HookWidget {
     );
 
     final isLoading = ficSnapshot.isLoading && !ficSnapshot.hasData;
+    final isPageReady = ficSnapshot.hasData && shelvesSnapshot.hasData && !ficSnapshot.isLoading;
     final shelves = shelvesSnapshot.data ?? [];
     final source = ficSnapshot.data?.source;
     final canDownload = !isLoading && source != null && source.isNotEmpty;
@@ -164,7 +165,8 @@ class DetailsScreen extends HookWidget {
           ),
         ),
       ),
-      bottomNavigationBar: StickyActionBar(
+      bottomNavigationBar: AnimatedStickyActionBar(
+        visible: isPageReady,
         actions: [
           if (canDownload)
             StickyActionBarAction(

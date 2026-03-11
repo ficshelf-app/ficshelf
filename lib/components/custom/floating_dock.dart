@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 enum StickyActionBarVariant { primary, tonal, destructive }
 
 class StickyActionBarAction {
-  final String label;
+  final String? label;
   final IconData icon;
   final VoidCallback? onPressed;
   final StickyActionBarVariant variant;
@@ -13,7 +14,7 @@ class StickyActionBarAction {
   final int flex;
 
   const StickyActionBarAction({
-    required this.label,
+    this.label,
     required this.icon,
     required this.onPressed,
     this.variant = StickyActionBarVariant.primary,
@@ -38,9 +39,7 @@ class StickyActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final visibleActions = actions.where((action) => action.label.isNotEmpty).toList();
-
-    if (visibleActions.isEmpty) {
+    if (actions.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -69,7 +68,7 @@ class StickyActionBar extends StatelessWidget {
                 ],
               ),
               child: Row(
-                children: visibleActions.indexed.expand((entry) {
+                children: actions.indexed.expand((entry) {
                   final index = entry.$1;
                   final action = entry.$2;
 
@@ -78,7 +77,7 @@ class StickyActionBar extends StatelessWidget {
                       flex: action.flex,
                       child: _StickyActionBarButton(action: action),
                     ),
-                    if (index < visibleActions.length - 1) SizedBox(width: spacing),
+                    if (index < actions.length - 1) SizedBox(width: spacing),
                   ];
                 }).toList(),
               ),
@@ -86,6 +85,34 @@ class StickyActionBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class AnimatedStickyActionBar extends StatelessWidget {
+  final bool visible;
+  final List<StickyActionBarAction> actions;
+  final double spacing;
+  final EdgeInsetsGeometry margin;
+  final double maxWidth;
+
+  const AnimatedStickyActionBar({
+    super.key,
+    required this.visible,
+    required this.actions,
+    this.spacing = AppSpacing.sm,
+    this.margin = const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+    this.maxWidth = 440,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      ignoring: !visible,
+      child: StickyActionBar(actions: actions, spacing: spacing, margin: margin, maxWidth: maxWidth)
+          .animate(target: visible ? 1 : 0)
+          .fadeIn(begin: 0, duration: 220.ms)
+          .slideY(begin: 1.2, end: 0, duration: 420.ms, curve: Curves.easeOutBack),
     );
   }
 }
@@ -107,13 +134,13 @@ class _StickyActionBarButton extends StatelessWidget {
     final backgroundColor = switch (action.variant) {
       .primary => accent,
       .tonal => accent,
-      .destructive => context.errorContainer,
+      .destructive => context.error,
     };
     final foregroundColor = switch (action.variant) {
       .primary =>
         ThemeData.estimateBrightnessForColor(accent) == .dark ? Colors.white : Colors.black,
       .tonal => context.onTertiary,
-      .destructive => context.error,
+      .destructive => context.onError,
     };
     final borderColor = switch (action.variant) {
       .primary => accent,
@@ -123,22 +150,37 @@ class _StickyActionBarButton extends StatelessWidget {
 
     return SizedBox(
       height: 50,
-      child: FilledButton.icon(
-        onPressed: action.onPressed,
-        style: FilledButton.styleFrom(
-          elevation: 0,
-          backgroundColor: backgroundColor,
-          foregroundColor: foregroundColor,
-          disabledBackgroundColor: context.onSurface.alphaPercent(8),
-          disabledForegroundColor: context.onSurface.alphaPercent(36),
-          side: BorderSide(color: borderColor),
-          padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-          shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
-          textStyle: const TextStyle(fontWeight: .w700),
-        ),
-        icon: Icon(action.icon, size: 18),
-        label: Text(action.label, maxLines: 1, overflow: .ellipsis),
-      ),
+      child: action.label?.isNotEmpty == true
+          ? FilledButton.icon(
+              onPressed: action.onPressed,
+              style: FilledButton.styleFrom(
+                elevation: 0,
+                backgroundColor: backgroundColor,
+                foregroundColor: foregroundColor,
+                disabledBackgroundColor: context.onSurface.alphaPercent(8),
+                disabledForegroundColor: context.onSurface.alphaPercent(36),
+                side: BorderSide(color: borderColor),
+                padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
+                textStyle: const TextStyle(fontWeight: .w700),
+              ),
+              icon: Icon(action.icon, size: 18),
+              label: Text(action.label!, maxLines: 1, overflow: .ellipsis),
+            )
+          : IconButton.filledTonal(
+              onPressed: action.onPressed,
+              icon: Icon(action.icon, size: 18),
+              style: IconButton.styleFrom(
+                elevation: 0,
+                backgroundColor: backgroundColor,
+                foregroundColor: foregroundColor,
+                disabledBackgroundColor: context.onSurface.alphaPercent(8),
+                disabledForegroundColor: context.onSurface.alphaPercent(36),
+                side: BorderSide(color: borderColor),
+                padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
+              ),
+            ),
     );
   }
 }
