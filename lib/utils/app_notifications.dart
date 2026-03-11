@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 
 class AppNotifications {
   static void showSuccess(BuildContext context, String message, {SnackBarAction? action}) {
@@ -59,6 +60,8 @@ class AppNotifications {
             Text(
               message,
               style: context.bodyMedium?.copyWith(color: color.alphaPercent(90), fontWeight: .w500),
+              maxLines: 2,
+              overflow: .ellipsis,
             ).expanded(),
           ],
         ),
@@ -69,7 +72,7 @@ class AppNotifications {
           borderRadius: .circular(16),
           side: BorderSide(color: color.alphaPercent(20)),
         ),
-        margin: const .fromLTRB(16, 0, 16, 12),
+        margin: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xxs),
         duration: const Duration(seconds: 4),
         action: action,
       ),

@@ -52,37 +52,41 @@ class StickyActionBar extends StatelessWidget {
     return SafeArea(
       bottom: true,
       minimum: margin.resolve(Directionality.of(context)),
-      child: Align(
-        alignment: .bottomCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: Container(
-            padding: const .all(AppSpacing.xs),
-            decoration: BoxDecoration(
-              color: context.surface.alphaPercent(94),
-              borderRadius: .circular(AppRadius.lg),
-              border: Border.all(color: context.outlineVariant.alphaPercent(50)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.alphaPercent(10),
-                  blurRadius: 24,
-                  offset: const Offset(0, 12),
-                ),
-              ],
-            ),
-            child: Row(
-              children: visibleActions.indexed.expand((entry) {
-                final index = entry.$1;
-                final action = entry.$2;
-
-                return [
-                  Expanded(
-                    flex: action.flex,
-                    child: _StickyActionBarButton(action: action),
+      child: SizedBox(
+        width: .infinity,
+        child: Align(
+          alignment: .bottomCenter,
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: Container(
+              padding: const .all(AppSpacing.xs),
+              decoration: BoxDecoration(
+                color: context.surface.alphaPercent(94),
+                borderRadius: .circular(AppRadius.lg),
+                border: Border.all(color: context.outlineVariant.alphaPercent(50)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.alphaPercent(10),
+                    blurRadius: 24,
+                    offset: const Offset(0, 12),
                   ),
-                  if (index < visibleActions.length - 1) SizedBox(width: spacing),
-                ];
-              }).toList(),
+                ],
+              ),
+              child: Row(
+                children: visibleActions.indexed.expand((entry) {
+                  final index = entry.$1;
+                  final action = entry.$2;
+
+                  return [
+                    Expanded(
+                      flex: action.flex,
+                      child: _StickyActionBarButton(action: action),
+                    ),
+                    if (index < visibleActions.length - 1) SizedBox(width: spacing),
+                  ];
+                }).toList(),
+              ),
             ),
           ),
         ),

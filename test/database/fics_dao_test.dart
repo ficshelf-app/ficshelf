@@ -770,6 +770,35 @@ void main() {
     });
   });
 
+  group('FicsDao - watchMilestoneStats', () {
+    test('counts finished fics on weekends', () async {
+      await dao.createFic(
+        FicsCompanion.insert(
+          title: 'Saturday Fic',
+          author: 'Author',
+          words: 1000,
+          status: .complete,
+          readStatus: .finished,
+          finishedAt: Value(DateTime(2024, 3, 9)),
+        ),
+      );
+      await dao.createFic(
+        FicsCompanion.insert(
+          title: 'Weekday Fic',
+          author: 'Author',
+          words: 1000,
+          status: .complete,
+          readStatus: .finished,
+          finishedAt: Value(DateTime(2024, 3, 11)),
+        ),
+      );
+
+      final stats = await dao.watchMilestoneStats().getSingle();
+
+      expect(stats.finishedOnWeekend, 1);
+    });
+  });
+
   group('FicsDao - deleteFic', () {
     test('soft-deletes fic', () async {
       final fic = await dao.createFic(
