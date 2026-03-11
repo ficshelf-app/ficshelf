@@ -449,7 +449,7 @@ const _motifLayouts = {
   _CoverMotif.axis: _CoverMotifLayout(centerY: .5),
   _CoverMotif.lens: _CoverMotifLayout(centerY: .5, radiusScale: .97),
   _CoverMotif.hex: _CoverMotifLayout(centerY: .5),
-  _CoverMotif.arch: _CoverMotifLayout(centerY: .4, radiusScale: .93),
+  _CoverMotif.arch: _CoverMotifLayout(centerY: .425, radiusScale: .93),
   _CoverMotif.diamond: _CoverMotifLayout(centerY: .5),
   _CoverMotif.burst: _CoverMotifLayout(centerY: .5),
   _CoverMotif.halo: _CoverMotifLayout(centerY: .5),
