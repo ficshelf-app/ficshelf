@@ -350,7 +350,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         COALESCE(SUM(CASE WHEN read_status = 'finished' AND chapters >= 100 THEN 1 ELSE 0 END), 0) AS finished_over_100_chapters,
         COALESCE(SUM(CASE WHEN read_status = 'finished' AND chapters >= 200 THEN 1 ELSE 0 END), 0) AS finished_over_200_chapters,
         COALESCE(SUM(CASE WHEN rating IS NOT NULL THEN 1 ELSE 0 END), 0)      AS rated_count,
-        COALESCE(SUM(CASE WHEN rating = 5         THEN 1 ELSE 0 END), 0)      AS top_rated_count,
+        COALESCE(SUM(CASE WHEN rating = 10        THEN 1 ELSE 0 END), 0)      AS top_rated_count,
         COALESCE(SUM(CASE WHEN review IS NOT NULL AND review != '' THEN 1 ELSE 0 END), 0) AS reviewed_count,
         COALESCE(SUM(CASE WHEN read_status = 'finished' AND source LIKE '%archiveofourown.org%' THEN 1 ELSE 0 END), 0) AS finished_ao3,
         COALESCE(SUM(CASE WHEN read_status = 'finished' AND source LIKE '%fanfiction.net%'      THEN 1 ELSE 0 END), 0) AS finished_ffn,
