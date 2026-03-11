@@ -11,7 +11,7 @@ class MoreNavSheet extends StatelessWidget {
   final VoidCallback onMilestonesTap;
   final VoidCallback onSettingsTap;
   final VoidCallback onShelvesTap;
-  final VoidCallback onDeletedTap;
+  final VoidCallback onTrashTap;
 
   const MoreNavSheet({
     super.key,
@@ -22,7 +22,7 @@ class MoreNavSheet extends StatelessWidget {
     required this.onMilestonesTap,
     required this.onSettingsTap,
     required this.onShelvesTap,
-    required this.onDeletedTap,
+    required this.onTrashTap,
   });
 
   @override
@@ -43,10 +43,10 @@ class MoreNavSheet extends StatelessWidget {
         isSelected: activeIndex == 4,
       ),
       _MoreNavItem(
-        label: 'Deleted',
+        label: 'Trash',
         subtitle: 'Restore removed fics',
         icon: Icons.delete_sweep_rounded,
-        onTap: onDeletedTap,
+        onTap: onTrashTap,
         isSelected: activeIndex == 3,
       ),
       _MoreNavItem(

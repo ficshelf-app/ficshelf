@@ -75,7 +75,7 @@ class LayoutScreen extends StatelessWidget {
               onMilestonesTap: () => selectTab(milestonesIndex),
               onSettingsTap: () => selectTab(settingsIndex),
               onShelvesTap: () => selectTab(shelvesIndex),
-              onDeletedTap: () => selectTab(deletedIndex),
+              onTrashTap: () => selectTab(deletedIndex),
             );
           },
         );
@@ -91,7 +91,7 @@ class LayoutScreen extends StatelessWidget {
         DashboardRoute(),
         LibraryRoute(),
         const SettingsRoute(),
-        const DeletedRoute(),
+        const TrashRoute(),
         const MilestonesRoute(),
         const ShelvesRoute(),
       ],

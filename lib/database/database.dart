@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:ficshelf/database/fics_dao.dart';
@@ -36,6 +38,65 @@ class Database extends _$Database {
         }
       },
     );
+  }
+
+  Future<Map<String, dynamic>> exportLibraryData() async {
+    final exportedFics = await select(
+      fics,
+    ).map((row) => row.toJson()..['tags'] = jsonDecode(row.tags) as List<dynamic>).get();
+    final exportedShelves = await shelvesDao.exportShelves();
+    final exportedAssignments = await shelvesDao.exportFicShelves();
+
+    return {
+      'type': 'ficshelf_backup',
+      'version': 2,
+      'exported_at': DateTime.now().toUtc().toIso8601String(),
+      'fics': exportedFics,
+      'shelves': exportedShelves,
+      'fic_shelves': exportedAssignments,
+    };
+  }
+
+  Future<void> importLibraryData(Object? data) async {
+    if (data is List) {
+      await ficsDao.importFics(_castJsonList(data));
+      return;
+    }
+
+    if (data is! Map) {
+      throw const FormatException('Invalid import file. Expected a backup object or fic list.');
+    }
+
+    final payload = data.map((key, value) => MapEntry(key.toString(), value));
+    final importedFics = _castJsonList(payload['fics']);
+    final importedShelves = _castJsonList(payload['shelves']);
+    final importedAssignments = _castJsonList(payload['fic_shelves']);
+
+    await transaction(() async {
+      await ficsDao.importFics(importedFics);
+      await shelvesDao.importShelves(importedShelves);
+      await shelvesDao.importFicShelves(importedAssignments);
+    });
+  }
+
+  List<Map<String, dynamic>> _castJsonList(Object? value) {
+    if (value == null) {
+      return const [];
+    }
+
+    if (value is! List) {
+      throw const FormatException('Invalid import file. Expected a list of JSON objects.');
+    }
+
+    return value
+        .map<Map<String, dynamic>>((item) {
+          if (item is! Map) {
+            throw const FormatException('Invalid import file. Expected each item to be an object.');
+          }
+
+          return item.map((key, value) => MapEntry(key.toString(), value));
+        })
+        .toList(growable: false);
   }
 
   static QueryExecutor _openConnection() {

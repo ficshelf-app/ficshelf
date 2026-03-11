@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/shelves_table.dart';
+import 'package:uuid/uuid.dart';
 import 'package:injectable/injectable.dart';
 
 part 'shelves_dao.g.dart';
@@ -234,5 +235,86 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
         }
       };
     }, isBroadcast: true);
+  }
+
+  Future<void> importShelves(List<Map<String, dynamic>> json) async {
+    if (json.isEmpty) {
+      return;
+    }
+
+    await batch((batch) {
+      batch.insertAll(
+        shelves,
+        json.map(
+          (map) => Shelf.fromJson({
+            ...map,
+            'id': map['id'] is String && Uuid.isValidUUID(fromString: map['id'])
+                ? map['id']
+                : const Uuid().v4(),
+            'created_at': map['created_at'] ?? DateTime.now().toUtc().toIso8601String(),
+            'modified_at': map['modified_at'] ?? DateTime.now().toUtc().toIso8601String(),
+          }),
+        ),
+        mode: .insertOrReplace,
+      );
+    });
+  }
+
+  Future<void> importFicShelves(List<Map<String, dynamic>> json) async {
+    if (json.isEmpty) {
+      return;
+    }
+
+    final assignments = json
+        .where(
+          (map) => _readAssignmentId(map, 'fic') != null && _readAssignmentId(map, 'shelf') != null,
+        )
+        .map(
+          (map) => FicShelf.fromJson({
+            ...map,
+            'ficId': _readAssignmentId(map, 'fic'),
+            'shelfId': _readAssignmentId(map, 'shelf'),
+            'modified_at': map['modified_at'] ?? DateTime.now().toUtc().toIso8601String(),
+          }),
+        )
+        .toList(growable: false);
+
+    if (assignments.isEmpty) {
+      return;
+    }
+
+    await batch((batch) {
+      batch.insertAll(ficShelves, assignments, mode: .insertOrReplace);
+    });
+  }
+
+  Future<List<Map<String, dynamic>>> exportShelves() {
+    return select(shelves).map((row) => row.toJson()).get();
+  }
+
+  Future<List<Map<String, dynamic>>> exportFicShelves() {
+    return select(ficShelves)
+        .map(
+          (row) => {
+            'fic_id': row.ficId,
+            'shelf_id': row.shelfId,
+            'modified_at': row.modifiedAt.toIso8601String(),
+          },
+        )
+        .get();
+  }
+
+  String? _readAssignmentId(Map<String, dynamic> map, String prefix) {
+    final snakeCase = map['${prefix}_id'];
+    if (snakeCase is String && snakeCase.isNotEmpty) {
+      return snakeCase;
+    }
+
+    final camelCase = map['${prefix}Id'];
+    if (camelCase is String && camelCase.isNotEmpty) {
+      return camelCase;
+    }
+
+    return null;
   }
 }

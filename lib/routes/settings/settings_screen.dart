@@ -7,6 +7,7 @@ import 'package:ficshelf/components/custom/custom_dialog.dart';
 import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/fields/password_form_field.dart';
+import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/routes/settings/components/settings_tile.dart';
 import 'package:ficshelf/routes/settings/components/settings_word_cloud.dart';
 import 'package:ficshelf/database/fics_dao.dart';
@@ -34,7 +35,8 @@ class SettingsScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final db = getIt<FicsDao>();
+    final database = getIt<Database>();
+    final ficsDao = getIt<FicsDao>();
     final auth = getIt<Auth>();
 
     final userService = getIt<UserService>();
@@ -56,7 +58,7 @@ class SettingsScreen extends HookWidget {
 
     final errorReporter = getIt<ErrorReporter>();
 
-    final ficCount = useStream(useMemoized(() => db.getFicCount().watchSingleOrNull()));
+    final ficCount = useStream(useMemoized(() => ficsDao.getFicCount().watchSingleOrNull()));
 
     final tapCount = useState(0);
 
@@ -71,9 +73,9 @@ class SettingsScreen extends HookWidget {
     }
 
     Future<void> exportData() async {
-      AppNotifications.showInfo(context, 'Exporting data...');
+      AppNotifications.showInfo(context, 'Exporting fics and shelves...');
       try {
-        final data = await db.exportFics();
+        final data = await database.exportLibraryData();
         final String jsonString = jsonEncode(data);
 
         final String fileName = legalizeFilename(
@@ -90,7 +92,7 @@ class SettingsScreen extends HookWidget {
 
         if (context.mounted) {
           if (path != null && path.isNotEmpty) {
-            AppNotifications.showSuccess(context, 'Data exported to $path');
+            AppNotifications.showSuccess(context, 'Library exported to $path');
           } else {
             AppNotifications.showInfo(context, 'Export cancelled.');
           }
@@ -117,18 +119,16 @@ class SettingsScreen extends HookWidget {
 
         if (result != null && result.files.single.bytes != null) {
           if (context.mounted) {
-            AppNotifications.showInfo(context, 'importing data...');
+            AppNotifications.showInfo(context, 'Importing fics and shelves...');
           }
 
           final String jsonString = utf8.decode(result.files.single.bytes!);
-          final List<Map<String, dynamic>> jsonList = jsonDecode(
-            jsonString,
-          ).cast<Map<String, dynamic>>();
+          final Object? decodedJson = jsonDecode(jsonString);
 
-          await db.importFics(jsonList);
+          await database.importLibraryData(decodedJson);
 
           if (context.mounted) {
-            AppNotifications.showSuccess(context, 'Data imported successfully!');
+            AppNotifications.showSuccess(context, 'Library imported successfully!');
 
             return true;
           }
@@ -274,7 +274,7 @@ class SettingsScreen extends HookWidget {
           if (user?.isOnline == true) {
             await syncService.deleteAllFics();
           } else {
-            await db.deleteAllFics();
+            await ficsDao.deleteAllFics();
           }
           if (context.mounted) {
             AppNotifications.showSuccess(context, 'All data deleted successfully!');
