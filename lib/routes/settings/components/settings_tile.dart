@@ -59,17 +59,21 @@ class SettingsTile extends StatelessWidget {
           ),
           title: Text(
             title,
-            style: context.bodyLarge?.copyWith(
+            style: context.titleMedium?.copyWith(
+              fontWeight: .w600,
+              height: 1.2,
               color: disabled ? context.onSurface.alphaPercent(38) : context.onSurface,
             ),
           ),
           subtitle: subtitle != null
               ? Text(
                   subtitle!,
-                  style: context.bodyMedium?.copyWith(
+                  style: context.bodySmall?.copyWith(
+                    fontWeight: .w400,
+                    height: 1.35,
                     color: disabled
                         ? context.onSurfaceVariant.alphaPercent(38)
-                        : context.onSurfaceVariant,
+                        : context.onSurfaceVariant.alphaPercent(90),
                   ),
                 )
               : null,
