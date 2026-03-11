@@ -29,6 +29,7 @@ import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 class LibraryScreen extends HookWidget {
   final String? q;
   final String? status;
+  final String? ficStatus;
   final String? sort;
   final String? order;
   final String? preset;
@@ -43,6 +44,7 @@ class LibraryScreen extends HookWidget {
     super.key,
     @QueryParam('q') this.q,
     @QueryParam('status') this.status,
+    @QueryParam('ficStatus') this.ficStatus,
     @QueryParam('sort') this.sort,
     @QueryParam('order') this.order,
     @QueryParam('preset') this.preset,
@@ -57,6 +59,7 @@ class LibraryScreen extends HookWidget {
   bool get isDefault =>
       q == null &&
       status == null &&
+      ficStatus == null &&
       sort == null &&
       order == null &&
       preset == null &&
@@ -82,6 +85,7 @@ class LibraryScreen extends HookWidget {
     final currentCriteria = SearchCriteria(
       query: q,
       readStatus: readStatus,
+      ficStatus: ficStatus,
       ratingMin: ratingMin,
       addedAtFrom: startDate,
       addedAtTo: endDate,
@@ -134,6 +138,7 @@ class LibraryScreen extends HookWidget {
     final activeFilterState = useMemoized(
       () => FilterState.initial(
         status: status,
+        ficStatus: ficStatus,
         rating: rating,
         preset: preset,
         start: start,
@@ -141,7 +146,7 @@ class LibraryScreen extends HookWidget {
         wMin: wordsMin,
         wMax: wordsMax,
       ),
-      [status, rating, preset, start, end, wordsMin, wordsMax],
+      [status, ficStatus, rating, preset, start, end, wordsMin, wordsMax],
     );
 
     final openFilters = useCallback(() async {
@@ -159,6 +164,7 @@ class LibraryScreen extends HookWidget {
         LibraryRoute(
           q: q,
           status: result.readStatus?.value,
+          ficStatus: result.ficStatus?.value,
           sort: sort,
           order: order,
           preset: result.datePreset,
@@ -199,6 +205,7 @@ class LibraryScreen extends HookWidget {
           LibraryRoute(
             q: q,
             status: status,
+            ficStatus: ficStatus,
             sort: result['sortField'] as String,
             order: result['sortAscending'] as bool ? 'asc' : 'desc',
             preset: preset,
@@ -211,7 +218,7 @@ class LibraryScreen extends HookWidget {
           ),
         );
       },
-      [sortField, sortDirection, q, status, preset, start, end, rating, shelf, wordsMin, wordsMax],
+      [sortField, sortDirection, q, status, ficStatus, preset, start, end, rating, shelf, wordsMin, wordsMax],
     );
 
     final openShelfFilter = useCallback(() async {
@@ -232,6 +239,7 @@ class LibraryScreen extends HookWidget {
         LibraryRoute(
           q: q,
           status: status,
+          ficStatus: ficStatus,
           sort: sort,
           order: order,
           preset: preset,

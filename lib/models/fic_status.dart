@@ -1,6 +1,6 @@
 enum FicStatus {
-  ongoing('ongoing', 'Ongoing'),
-  complete('complete', 'Completed');
+  ongoing('ongoing', 'On-Going'),
+  complete('complete', 'Complete');
 
   final String value;
   final String label;

@@ -1,6 +1,7 @@
 class SearchCriteria {
   final String? query;
   final String? readStatus;
+  final String? ficStatus;
   final int? ratingMin;
   final DateTime? addedAtFrom;
   final DateTime? addedAtTo;
@@ -11,6 +12,7 @@ class SearchCriteria {
   const SearchCriteria({
     this.query,
     this.readStatus,
+    this.ficStatus,
     this.ratingMin,
     this.addedAtFrom,
     this.addedAtTo,
@@ -22,6 +24,7 @@ class SearchCriteria {
   bool get isEmpty =>
       (query == null || query!.isEmpty) &&
       readStatus == null &&
+      ficStatus == null &&
       ratingMin == null &&
       addedAtFrom == null &&
       addedAtTo == null &&
@@ -32,6 +35,7 @@ class SearchCriteria {
   SearchCriteria copyWith({
     String? query,
     String? readStatus,
+    String? ficStatus,
     int? ratingMin,
     DateTime? addedAtFrom,
     DateTime? addedAtTo,
@@ -42,6 +46,7 @@ class SearchCriteria {
     return SearchCriteria(
       query: query ?? this.query,
       readStatus: readStatus ?? this.readStatus,
+      ficStatus: ficStatus ?? this.ficStatus,
       ratingMin: ratingMin ?? this.ratingMin,
       addedAtFrom: addedAtFrom ?? this.addedAtFrom,
       addedAtTo: addedAtTo ?? this.addedAtTo,
@@ -53,6 +58,6 @@ class SearchCriteria {
 
   @override
   String toString() {
-    return 'SearchCriteria(query: $query, readStatus: $readStatus, ratingMin: $ratingMin, addedAtFrom: $addedAtFrom, addedAtTo: $addedAtTo, shelfId: $shelfId, wordsMin: $wordsMin, wordsMax: $wordsMax)';
+    return 'SearchCriteria(query: $query, readStatus: $readStatus, ficStatus: $ficStatus, ratingMin: $ratingMin, addedAtFrom: $addedAtFrom, addedAtTo: $addedAtTo, shelfId: $shelfId, wordsMin: $wordsMin, wordsMax: $wordsMax)';
   }
 }

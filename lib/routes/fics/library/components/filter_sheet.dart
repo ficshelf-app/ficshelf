@@ -3,6 +3,7 @@ import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/components/fields/star_rating_form_field.dart';
 import 'package:ficshelf/components/filter/filter_section.dart';
+import 'package:ficshelf/models/fic_status.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/routes/fics/library/models/filter_state.dart';
 import 'package:ficshelf/utils/date_preset.dart';
@@ -57,6 +58,15 @@ class FilterSheet extends HookWidget {
                     child: _StatusGrid(
                       selectedStatus: state.value.readStatus,
                       onChanged: (status) => state.value = state.value.copyWith(readStatus: status),
+                    ),
+                  ),
+                  FilterSection(
+                    title: 'Fic Status',
+                    icon: Icons.pending_actions_rounded,
+                    child: _FicStatusGrid(
+                      selectedStatus: state.value.ficStatus,
+                      onChanged: (ficStatus) =>
+                          state.value = state.value.copyWith(ficStatus: ficStatus),
                     ),
                   ),
                   FilterSection(
@@ -252,6 +262,32 @@ class _DatePresetList extends StatelessWidget {
             },
           ).paddingOnly(top: 8).animate().fadeIn().slideY(begin: -0.2),
       ],
+    );
+  }
+}
+
+class _FicStatusGrid extends StatelessWidget {
+  final FicStatus? selectedStatus;
+  final ValueChanged<FicStatus?> onChanged;
+
+  const _FicStatusGrid({required this.selectedStatus, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final statuses = [null, FicStatus.ongoing, FicStatus.complete];
+    final labels = ['Any', FicStatus.ongoing.label, FicStatus.complete.label];
+
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: .generate(statuses.length, (i) {
+        final isSelected = selectedStatus == statuses[i];
+        return SelectionChip(
+          label: labels[i],
+          isSelected: isSelected,
+          onTap: () => onChanged(statuses[i]),
+        );
+      }),
     );
   }
 }

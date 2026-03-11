@@ -1,7 +1,9 @@
+import 'package:ficshelf/models/fic_status.dart';
 import 'package:ficshelf/models/read_status.dart';
 
 class FilterState {
   final ReadStatus? readStatus;
+  final FicStatus? ficStatus;
   final int? ratingMin;
   final String? datePreset;
   final DateTime? startDate;
@@ -11,6 +13,7 @@ class FilterState {
 
   const FilterState({
     this.readStatus,
+    this.ficStatus,
     this.ratingMin,
     this.datePreset,
     this.startDate,
@@ -21,6 +24,7 @@ class FilterState {
 
   factory FilterState.initial({
     String? status,
+    String? ficStatus,
     int? rating,
     String? preset,
     DateTime? start,
@@ -30,6 +34,7 @@ class FilterState {
   }) {
     return FilterState(
       readStatus: status != null ? ReadStatus.fromValue(status) : null,
+      ficStatus: ficStatus != null ? FicStatus.fromValue(ficStatus) : null,
       ratingMin: rating,
       datePreset: preset,
       startDate: start,
@@ -41,6 +46,7 @@ class FilterState {
 
   FilterState copyWith({
     ReadStatus? readStatus,
+    Object? ficStatus = _sentinel,
     int? ratingMin,
     String? datePreset,
     DateTime? startDate,
@@ -50,6 +56,7 @@ class FilterState {
   }) {
     return FilterState(
       readStatus: readStatus ?? this.readStatus,
+      ficStatus: ficStatus == _sentinel ? this.ficStatus : ficStatus as FicStatus?,
       ratingMin: ratingMin ?? this.ratingMin,
       datePreset: datePreset ?? this.datePreset,
       startDate: startDate ?? this.startDate,
@@ -61,6 +68,7 @@ class FilterState {
 
   bool get isActive =>
       readStatus != null ||
+      ficStatus != null ||
       (ratingMin != null && ratingMin! > 0) ||
       (datePreset != null && datePreset != 'all') ||
       wordsMin != null ||
@@ -69,6 +77,7 @@ class FilterState {
   int get activeCount {
     int count = 0;
     if (readStatus != null) count++;
+    if (ficStatus != null) count++;
     if (ratingMin != null && ratingMin! > 0) count++;
     if (datePreset != null && datePreset != 'all') count++;
     if (wordsMin != null || wordsMax != null) count++;
@@ -81,6 +90,7 @@ class FilterState {
       other is FilterState &&
           runtimeType == other.runtimeType &&
           readStatus == other.readStatus &&
+          ficStatus == other.ficStatus &&
           ratingMin == other.ratingMin &&
           datePreset == other.datePreset &&
           startDate == other.startDate &&
@@ -91,6 +101,7 @@ class FilterState {
   @override
   int get hashCode =>
       readStatus.hashCode ^
+      ficStatus.hashCode ^
       ratingMin.hashCode ^
       datePreset.hashCode ^
       startDate.hashCode ^
@@ -100,6 +111,8 @@ class FilterState {
 
   @override
   String toString() {
-    return 'FilterState(readStatus: $readStatus, ratingMin: $ratingMin, datePreset: $datePreset, startDate: $startDate, endDate: $endDate, wordsMin: $wordsMin, wordsMax: $wordsMax)';
+    return 'FilterState(readStatus: $readStatus, ficStatus: $ficStatus, ratingMin: $ratingMin, datePreset: $datePreset, startDate: $startDate, endDate: $endDate, wordsMin: $wordsMin, wordsMax: $wordsMax)';
   }
 }
+
+const Object _sentinel = Object();

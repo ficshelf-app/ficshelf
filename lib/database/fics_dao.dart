@@ -6,6 +6,7 @@ import 'package:drift/extensions/json1.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_table.dart';
 import 'package:ficshelf/database/shelves_table.dart';
+import 'package:ficshelf/models/fic_status.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/models/milestone.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
@@ -63,6 +64,10 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
 
     if (criteria.readStatus != null && criteria.readStatus != ReadStatus.all.value) {
       dbQuery.where(fics.readStatus.equals(criteria.readStatus!));
+    }
+
+    if (criteria.ficStatus != null) {
+      dbQuery.where(fics.status.equalsValue(FicStatus.fromValue(criteria.ficStatus)));
     }
 
     if (criteria.ratingMin != null && criteria.ratingMin! > 0) {

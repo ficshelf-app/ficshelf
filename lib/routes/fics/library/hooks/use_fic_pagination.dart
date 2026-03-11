@@ -78,6 +78,7 @@ FicPaginationResult useFicPagination({
     },
     [
       criteria.query,
+      criteria.ficStatus,
       criteria.readStatus,
       criteria.ratingMin,
       criteria.addedAtFrom,
