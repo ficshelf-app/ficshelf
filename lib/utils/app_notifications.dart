@@ -72,7 +72,7 @@ class AppNotifications {
           borderRadius: .circular(16),
           side: BorderSide(color: color.alphaPercent(20)),
         ),
-        margin: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xxs),
+        margin: const .only(left: AppSpacing.lg, right: AppSpacing.lg, bottom: AppSpacing.sm),
         duration: const Duration(seconds: 4),
         action: action,
       ),

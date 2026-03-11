@@ -32,12 +32,7 @@ class StickyActionBar extends StatelessWidget {
     super.key,
     required this.actions,
     this.spacing = AppSpacing.sm,
-    this.margin = const EdgeInsets.fromLTRB(
-      AppSpacing.md,
-      AppSpacing.xs,
-      AppSpacing.md,
-      AppSpacing.md,
-    ),
+    this.margin = const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
     this.maxWidth = 440,
   });
 
