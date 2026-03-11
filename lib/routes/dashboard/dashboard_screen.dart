@@ -22,6 +22,7 @@ import 'package:ficshelf/utils/date_preset.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:intl/intl.dart';
 
 @RoutePage()
 class DashboardScreen extends HookWidget {
@@ -54,7 +55,12 @@ class DashboardScreen extends HookWidget {
     ]);
     final previousEndDate = useMemoized(() => previousEndDateForPreset(datePreset), [datePreset]);
 
-    final dateFilterLabel = useMemoized(() => labelForPreset(datePreset), [datePreset]);
+    final dateFilterLabel = useMemoized(
+      () => datePreset == 'custom'
+          ? "${DateFormat.yMd().format(startDate)} - ${DateFormat.yMd().format(endDate)}"
+          : labelForPreset(datePreset),
+      [datePreset],
+    );
 
     final openDateFilter = useCallback(() async {
       final result = await showModalBottomSheet<Map<String, dynamic>?>(
@@ -106,40 +112,6 @@ class DashboardScreen extends HookWidget {
       return () => hideTimer?.cancel();
     }, [currentlyReadingSnapshot.hasData, currentlyReading.length]);
 
-    // ─── Milestones ───────────────────────────────────────────────────────────
-    final statsSnapshot = useStream(
-      useMemoized(() => db.watchMilestoneStats().watchSingleOrNull()),
-    );
-    final currentStats = statsSnapshot.data;
-
-    // Queue of milestone IDs to show as banners.
-    final pendingMilestoneIds = useState<List<String>>([]);
-
-    useEffect(() {
-      if (currentStats == null) return null;
-      final newlyUnlocked = milestoneService.checkUnlocked(currentStats);
-      if (newlyUnlocked.isNotEmpty) {
-        final existing = pendingMilestoneIds.value.toSet();
-        final toAdd = newlyUnlocked.where((id) => !existing.contains(id)).toList();
-        if (toAdd.isNotEmpty) {
-          pendingMilestoneIds.value = [...pendingMilestoneIds.value, ...toAdd];
-        }
-      }
-      return null;
-    }, [currentStats]);
-
-    final activeMilestoneId = pendingMilestoneIds.value.isNotEmpty
-        ? pendingMilestoneIds.value.first
-        : null;
-    final activeMilestone = activeMilestoneId != null
-        ? kAllMilestones.firstWhere((m) => m.id == activeMilestoneId)
-        : null;
-
-    final dismissMilestone = useCallback((String id) async {
-      await milestoneService.markSeen(id);
-      pendingMilestoneIds.value = pendingMilestoneIds.value.where((mid) => mid != id).toList();
-    }, [pendingMilestoneIds]);
-
     return Scaffold(
       appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Dashboard')),
       body: RefreshIndicator(
@@ -148,29 +120,7 @@ class DashboardScreen extends HookWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
             children: [
-              // ── Milestone Banner ──────────────────────────────────────────
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 350),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, animation) {
-                  return FadeTransition(
-                    opacity: animation,
-                    child: SizeTransition(
-                      sizeFactor: animation,
-                      alignment: Alignment.topCenter,
-                      child: child,
-                    ),
-                  );
-                },
-                child: activeMilestone != null
-                    ? MilestoneBanner(
-                        key: ValueKey('milestone_${activeMilestone.id}'),
-                        milestone: activeMilestone,
-                        onDismiss: () => dismissMilestone(activeMilestone.id),
-                      )
-                    : const SizedBox(key: ValueKey('milestone_hidden')),
-              ),
+              _DashboardMilestoneSection(db: db, milestoneService: milestoneService),
 
               // ── Quick Update ──────────────────────────────────────────────
               AnimatedSwitcher(
@@ -368,6 +318,98 @@ class DashboardScreen extends HookWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _DashboardMilestoneSection extends HookWidget {
+  final FicsDao db;
+  final MilestoneService milestoneService;
+
+  const _DashboardMilestoneSection({required this.db, required this.milestoneService});
+
+  @override
+  Widget build(BuildContext context) {
+    final stats = useStream(useMemoized(() => db.watchMilestoneStats().watchSingleOrNull())).data;
+    final pendingMilestoneIds = useState<List<String>>([]);
+
+    useEffect(() {
+      if (stats == null) return null;
+
+      final existingIds = pendingMilestoneIds.value.toSet();
+      final nextIds = milestoneService
+          .checkUnlocked(stats)
+          .where((id) => existingIds.add(id))
+          .toList();
+
+      if (nextIds.isNotEmpty) {
+        pendingMilestoneIds.value = [...pendingMilestoneIds.value, ...nextIds];
+      }
+
+      return null;
+    }, [stats]);
+
+    final activeMilestoneId = pendingMilestoneIds.value.isEmpty
+        ? null
+        : pendingMilestoneIds.value.first;
+    final hasMultipleMilestones = pendingMilestoneIds.value.length > 1;
+    final activeMilestone = activeMilestoneId == null
+        ? null
+        : kAllMilestones.firstWhere((milestone) => milestone.id == activeMilestoneId);
+
+    Future<void> dismissMilestone(String id) async {
+      await milestoneService.markSeen(id);
+      pendingMilestoneIds.value = pendingMilestoneIds.value.where((mid) => mid != id).toList();
+    }
+
+    Future<void> dismissAllMilestones() async {
+      final milestoneIds = pendingMilestoneIds.value;
+      if (milestoneIds.isEmpty) return;
+      await milestoneService.markSeenAll(milestoneIds);
+      pendingMilestoneIds.value = [];
+    }
+
+    return Column(
+      children: [
+        if (activeMilestone != null && hasMultipleMilestones)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              style: TextButton.styleFrom(
+                padding: const .symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs),
+                minimumSize: .zero,
+                tapTargetSize: .shrinkWrap,
+                visualDensity: .compact,
+                foregroundColor: context.primary,
+                textStyle: context.labelMedium?.copyWith(fontWeight: .w600),
+              ),
+              onPressed: dismissAllMilestones,
+              child: const Text('Dismiss all'),
+            ).paddingOnly(right: AppSpacing.sm, top: AppSpacing.xs),
+          ),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 350),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) {
+            return FadeTransition(
+              opacity: animation,
+              child: SizeTransition(
+                sizeFactor: animation,
+                alignment: Alignment.topCenter,
+                child: child,
+              ),
+            );
+          },
+          child: activeMilestone == null
+              ? const SizedBox(key: ValueKey('milestone_hidden'))
+              : MilestoneBanner(
+                  key: ValueKey('milestone_${activeMilestone.id}'),
+                  milestone: activeMilestone,
+                  onDismiss: () => dismissMilestone(activeMilestone.id),
+                ),
+        ),
+      ],
     );
   }
 }

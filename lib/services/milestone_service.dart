@@ -39,4 +39,9 @@ class MilestoneService {
     _seenIds.add(milestoneId);
     await _prefs.setStringList(_prefsKey, _seenIds.toList());
   }
+
+  Future<void> markSeenAll(List<String> milestoneIds) async {
+    _seenIds.addAll(milestoneIds);
+    await _prefs.setStringList(_prefsKey, _seenIds.toList());
+  }
 }

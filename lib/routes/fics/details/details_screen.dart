@@ -64,7 +64,7 @@ class DetailsScreen extends HookWidget {
       extendBody: true,
       appBar: AppBar(),
       body: SingleChildScrollView(
-        padding: .only(bottom: MediaQuery.viewInsetsOf(context).bottom + 76),
+        padding: .only(bottom: MediaQuery.paddingOf(context).bottom + 76),
         physics: const AlwaysScrollableScrollPhysics(),
         child: Column(
           crossAxisAlignment: .stretch,

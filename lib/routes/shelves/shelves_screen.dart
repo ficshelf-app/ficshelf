@@ -87,13 +87,16 @@ class ShelvesScreen extends HookWidget {
     } else if (!browseDataSnapshot.hasData) {
       body = const CircularProgressIndicator().toCenter();
     } else if (browseDataSnapshot.data!.isEmpty) {
-      body = _EmptyShelvesState().paddingSymmetric(
-        horizontal: AppSpacing.lg + AppSpacing.xs,
-        vertical: AppSpacing.xl,
+      body = _EmptyShelvesState().paddingLTRB(
+        AppSpacing.xl,
+        AppSpacing.xl,
+        AppSpacing.xl,
+        MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
       );
     } else {
       final shelves = browseDataSnapshot.data!;
       body = SingleChildScrollView(
+        padding: .only(bottom: MediaQuery.paddingOf(context).bottom),
         child: Column(
           crossAxisAlignment: .stretch,
           children: shelves.indexed.map((entry) {

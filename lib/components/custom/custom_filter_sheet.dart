@@ -2,7 +2,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 
 class CustomFilterSheet extends StatelessWidget {
-  final String title;
+  final String? title;
   final Widget child;
   final List<Widget>? actions;
   final double? maxHeight;
@@ -11,7 +11,7 @@ class CustomFilterSheet extends StatelessWidget {
 
   const CustomFilterSheet({
     super.key,
-    required this.title,
+    this.title,
     required this.child,
     this.actions,
     this.maxHeight,
@@ -44,10 +44,14 @@ class CustomFilterSheet extends StatelessWidget {
 
           Row(
             children: [
-              Text(
-                title,
-                style: context.headlineSmall?.copyWith(fontWeight: .bold, color: context.onSurface),
-              ).expanded(),
+              if (title != null)
+                Text(
+                  title!,
+                  style: context.headlineSmall?.copyWith(
+                    fontWeight: .bold,
+                    color: context.onSurface,
+                  ),
+                ).expanded(),
               if (actions != null) ...actions!,
             ],
           ).paddingLTRB(horizontalPadding, 8, horizontalPadding, 16),

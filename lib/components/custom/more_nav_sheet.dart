@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
@@ -57,115 +58,79 @@ class MoreNavSheet extends StatelessWidget {
       ),
     ];
 
-    return SafeArea(
-      top: false,
-      child: Container(
-        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.82),
-        decoration: BoxDecoration(
-          color: context.surface,
-          borderRadius: const .vertical(top: .circular(32)),
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .stretch,
-            children: [
-              Container(
-                width: 42,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.onSurfaceVariant.alphaPercent(24),
-                  borderRadius: .circular(999),
-                ),
-              ).paddingOnly(top: 12).toCenter(),
-              Text(
-                'More',
-                style: context.titleLarge?.copyWith(fontWeight: .w700),
-              ).paddingOnly(top: 20, left: 24, right: 24),
-              Text(
-                'Secondary destinations and account tools',
-                style: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
-              ).paddingOnly(top: 4, left: 24, right: 24, bottom: 8),
-              Container(
-                    decoration: BoxDecoration(
-                      color: context.surfaceContainerLow,
-                      borderRadius: .circular(16),
-                      border: Border.all(color: context.outline.alphaPercent(10)),
-                    ),
-                    child: Column(
-                      children: [
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            final crossAxisCount = constraints.maxWidth >= 520 ? 4 : 2;
-
-                            return GridView.builder(
-                              shrinkWrap: true,
-                              padding: .zero,
-                              physics: const NeverScrollableScrollPhysics(),
-                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: crossAxisCount,
-                                crossAxisSpacing: 12,
-                                mainAxisSpacing: 12,
-                                childAspectRatio: 1.05,
-                              ),
-                              itemCount: items.length,
-                              itemBuilder: (context, index) => _MoreNavCard(item: items[index]),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                        Material(
-                          color: isSettingsSelected
-                              ? context.primary.alphaPercent(10)
-                              : context.surface,
-                          borderRadius: .circular(12),
-                          clipBehavior: .antiAlias,
-                          child: ListTile(
-                            contentPadding: const .symmetric(horizontal: 18, vertical: 4),
-                            leading: Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: context.primary.alphaPercent(isSettingsSelected ? 18 : 10),
-                                shape: .circle,
-                              ),
-                              child: Icon(
-                                Icons.settings_rounded,
-                                color: isSettingsSelected
-                                    ? context.primary
-                                    : context.onSurfaceVariant,
-                                size: 22,
-                              ).toCenter(),
-                            ),
-                            title: Text(
-                              'Settings',
-                              style: context.titleSmall?.copyWith(
-                                fontWeight: .w700,
-                                color: isSettingsSelected ? context.primary : context.onSurface,
-                              ),
-                            ),
-                            subtitle: Text(
-                              'Sync, import, security',
-                              style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
-                            ),
-                            trailing: Icon(
-                              Icons.chevron_right_rounded,
-                              color: context.onSurfaceVariant,
-                            ),
-                            onTap: onSettingsTap,
-                          ),
-                        ),
-                      ],
-                    ).paddingAll(12),
-                  )
-                  .paddingHorizontal(12)
-                  .animate()
-                  .fadeIn(duration: 280.ms)
-                  .slideY(begin: 0.04, curve: Curves.easeOutQuad)
-                  .paddingOnly(bottom: 24),
-            ],
+    return CustomFilterSheet(
+      maxHeight: context.height * 0.82,
+      horizontalPadding: 12,
+      child: SingleChildScrollView(
+        child: Container(
+          decoration: BoxDecoration(
+            color: context.surfaceContainerLow,
+            borderRadius: .circular(16),
+            border: Border.all(color: context.outline.alphaPercent(10)),
           ),
-        ),
+          child: Column(
+            children: [
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final crossAxisCount = constraints.maxWidth >= 520 ? 4 : 2;
+                  final childAspectRatio = crossAxisCount == 4 ? 1.28 : 1.14;
+
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    padding: .zero,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                      childAspectRatio: childAspectRatio,
+                    ),
+                    itemCount: items.length,
+                    itemBuilder: (context, index) => _MoreNavCard(item: items[index]),
+                  );
+                },
+              ),
+              const SizedBox(height: 10),
+              Material(
+                color: isSettingsSelected ? context.primary.alphaPercent(10) : context.surface,
+                borderRadius: .circular(12),
+                clipBehavior: .antiAlias,
+                child: ListTile(
+                  dense: true,
+                  minTileHeight: 64,
+                  visualDensity: .compact,
+                  contentPadding: const .symmetric(horizontal: 16),
+                  leading: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: context.primary.alphaPercent(isSettingsSelected ? 18 : 10),
+                      shape: .circle,
+                    ),
+                    child: Icon(
+                      Icons.settings_rounded,
+                      color: isSettingsSelected ? context.primary : context.onSurfaceVariant,
+                      size: 20,
+                    ).toCenter(),
+                  ),
+                  title: Text(
+                    'Settings',
+                    style: context.titleSmall?.copyWith(
+                      fontWeight: .w700,
+                      color: isSettingsSelected ? context.primary : context.onSurface,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Sync, import, security',
+                    style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
+                  ),
+                  trailing: Icon(Icons.chevron_right_rounded, color: context.onSurfaceVariant),
+                  onTap: onSettingsTap,
+                ),
+              ),
+            ],
+          ).paddingAll(10),
+        ).animate().fadeIn(duration: 280.ms).slideY(begin: 0.04, curve: Curves.easeOutQuad),
       ),
     );
   }
@@ -188,20 +153,21 @@ class _MoreNavCard extends StatelessWidget {
         onTap: item.onTap,
         child: Column(
           crossAxisAlignment: .start,
+          mainAxisAlignment: .start,
           children: [
             Container(
-              width: 48,
-              height: 48,
+              width: 42,
+              height: 42,
               decoration: BoxDecoration(color: highlightColor.alphaPercent(10), shape: .circle),
               child: item.isLoading
                   ? SizedBox(
-                      width: 20,
-                      height: 20,
+                      width: 18,
+                      height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2, color: highlightColor),
                     ).toCenter()
-                  : Icon(item.icon, color: highlightColor, size: 24).toCenter(),
+                  : Icon(item.icon, color: highlightColor, size: 22).toCenter(),
             ),
-            const Spacer(),
+            const SizedBox(height: 12),
             Text(
               item.label,
               style: context.titleMedium?.copyWith(
@@ -209,7 +175,7 @@ class _MoreNavCard extends StatelessWidget {
                 color: item.isSelected ? context.primary : context.onSurface,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             Text(
               item.subtitle,
               style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
@@ -217,7 +183,7 @@ class _MoreNavCard extends StatelessWidget {
               overflow: .ellipsis,
             ),
           ],
-        ).paddingAll(18),
+        ).paddingAll(16),
       ),
     );
   }
