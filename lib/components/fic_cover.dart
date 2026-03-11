@@ -30,14 +30,19 @@ class FicCover extends StatelessWidget {
     final palettes = _buildCoverPalettes(context);
     final palette = palettes[seed % palettes.length];
     final motif = _CoverMotif.values[(seed ~/ 7) % _CoverMotif.values.length];
+    final motifLayout = _motifLayouts[motif]!;
     final monogram = _buildMonogram(fic.title, fic.author);
     final statusIcon = _buildStatusIcon();
     final padding = math.max(8.0, width * .12);
     final topInset = math.max(8.0, height * .08);
     final emblemHeight = math.max(32.0, height * .34);
+    final emblemWidth = math.max(24.0, width - (padding * 2));
     final statusSize = math.max(12.0, width * .16);
     final titleMaxLines = width >= 120 ? 3 : 4;
     final titleLineHeight = width < 100 ? 1.12 : 1.08;
+    final monogramFontSize = math.max(14.0, math.min(emblemWidth, emblemHeight) * .42);
+    final monogramFrameWidth = emblemWidth * .78;
+    final monogramFrameHeight = emblemHeight * .54;
 
     return Card(
       elevation: 3,
@@ -79,19 +84,32 @@ class FicCover extends StatelessWidget {
                 children: [
                   Positioned.fill(
                     child: CustomPaint(
-                      painter: _EmblemPainter(palette: palette, motif: motif, seed: seed),
+                      painter: _EmblemPainter(
+                        palette: palette,
+                        motif: motif,
+                        layout: motifLayout,
+                        seed: seed,
+                      ),
                     ),
                   ),
                   Align(
-                    alignment: const Alignment(0, (_emblemVerticalCenter * 2) - 1),
-                    child: Text(
-                      monogram,
-                      textAlign: .center,
-                      style: GoogleFonts.fredoka(
-                        color: palette.text.alphaPercent(94),
-                        fontSize: math.max(titleFontSize * 1.2, width * .19),
-                        fontWeight: .w700,
-                        letterSpacing: width > 100 ? .8 : .35,
+                    alignment: const Alignment(0, (_monogramVerticalCenter * 2) - 1),
+                    child: SizedBox(
+                      width: monogramFrameWidth,
+                      height: monogramFrameHeight,
+                      child: FittedBox(
+                        fit: .scaleDown,
+                        child: Text(
+                          monogram,
+                          textAlign: .center,
+                          style: GoogleFonts.fredoka(
+                            color: palette.text.alphaPercent(94),
+                            fontSize: monogramFontSize,
+                            fontWeight: .w700,
+                            height: 1,
+                            letterSpacing: width > 100 ? .8 : .35,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -182,7 +200,7 @@ class FicCover extends StatelessWidget {
   }
 }
 
-const _emblemVerticalCenter = .44;
+const _monogramVerticalCenter = .45;
 
 class _BackdropPainter extends CustomPainter {
   final _CoverPalette palette;
@@ -223,14 +241,20 @@ class _BackdropPainter extends CustomPainter {
 class _EmblemPainter extends CustomPainter {
   final _CoverPalette palette;
   final _CoverMotif motif;
+  final _CoverMotifLayout layout;
   final int seed;
 
-  const _EmblemPainter({required this.palette, required this.motif, required this.seed});
+  const _EmblemPainter({
+    required this.palette,
+    required this.motif,
+    required this.layout,
+    required this.seed,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height * _emblemVerticalCenter);
-    final radius = math.min(size.width, size.height) * .28;
+    final center = Offset(size.width / 2, size.height * layout.centerY);
+    final radius = math.min(size.width, size.height) * (.28 * layout.radiusScale);
     final strokeWidth = math.max(1.3, size.shortestSide * .028);
     final accentStroke = Paint()
       ..style = .stroke
@@ -403,11 +427,33 @@ class _EmblemPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _EmblemPainter oldDelegate) {
-    return oldDelegate.palette != palette || oldDelegate.motif != motif || oldDelegate.seed != seed;
+    return oldDelegate.palette != palette ||
+        oldDelegate.motif != motif ||
+        oldDelegate.layout != layout ||
+        oldDelegate.seed != seed;
   }
 }
 
 enum _CoverMotif { orbit, frame, axis, lens, hex, arch, diamond, burst, halo }
+
+class _CoverMotifLayout {
+  final double centerY;
+  final double radiusScale;
+
+  const _CoverMotifLayout({required this.centerY, this.radiusScale = 1});
+}
+
+const _motifLayouts = {
+  _CoverMotif.orbit: _CoverMotifLayout(centerY: .5),
+  _CoverMotif.frame: _CoverMotifLayout(centerY: .48, radiusScale: .94),
+  _CoverMotif.axis: _CoverMotifLayout(centerY: .5),
+  _CoverMotif.lens: _CoverMotifLayout(centerY: .5, radiusScale: .97),
+  _CoverMotif.hex: _CoverMotifLayout(centerY: .5),
+  _CoverMotif.arch: _CoverMotifLayout(centerY: .4, radiusScale: .93),
+  _CoverMotif.diamond: _CoverMotifLayout(centerY: .5),
+  _CoverMotif.burst: _CoverMotifLayout(centerY: .5),
+  _CoverMotif.halo: _CoverMotifLayout(centerY: .5),
+};
 
 class _CoverPalette {
   final Color backgroundTop;
