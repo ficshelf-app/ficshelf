@@ -88,7 +88,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No shelves yet'), findsOneWidget);
-    expect(find.byType(FloatingDock), findsOneWidget);
+    expect(find.byType(StickyActionBar), findsOneWidget);
     expect(find.text('Add Shelf'), findsOneWidget);
   });
 
