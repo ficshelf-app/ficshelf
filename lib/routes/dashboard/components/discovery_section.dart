@@ -20,8 +20,8 @@ class DiscoverySection extends HookWidget {
     final db = getIt<FicsDao>();
     final errorReporter = getIt<ErrorReporter>();
 
-    final finishedSnapshot = useStream(useMemoized(() => db.getRecentlyFinished(5).watch()));
-    final latestSnapshot = useStream(useMemoized(() => db.getLatestUnread(5).watch()));
+    final finishedSnapshot = useStream(useMemoized(() => db.queryRecentlyFinished(5).watch()));
+    final latestSnapshot = useStream(useMemoized(() => db.queryLatestUnread(5).watch()));
 
     if (finishedSnapshot.hasError) {
       errorReporter.handle(

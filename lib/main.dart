@@ -39,7 +39,7 @@ class FicShelfApp extends HookWidget {
       final sub = ShareHandlerPlatform.instance.sharedMediaStream.listen((SharedMedia media) async {
         final url = media.content;
         if (url != null) {
-          final fic = await db.getFicForSource(url).getSingleOrNull();
+          final fic = await db.queryFicForSource(url).getSingleOrNull();
           if (context.mounted) {
             if (fic != null) {
               router.push(EditRoute(ficId: fic.id));
@@ -54,7 +54,7 @@ class FicShelfApp extends HookWidget {
         if (initialMedia != null) {
           final url = initialMedia.content;
           if (url != null) {
-            final fic = await db.getFicForSource(url).getSingleOrNull();
+            final fic = await db.queryFicForSource(url).getSingleOrNull();
             if (fic != null) {
               router.push(EditRoute(ficId: fic.id));
             } else {

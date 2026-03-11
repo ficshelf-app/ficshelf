@@ -58,7 +58,7 @@ class SettingsScreen extends HookWidget {
 
     final errorReporter = getIt<ErrorReporter>();
 
-    final ficCount = useStream(useMemoized(() => ficsDao.getFicCount().watchSingleOrNull()));
+    final ficCount = useStream(useMemoized(() => ficsDao.queryFicCount().watchSingleOrNull()));
 
     final tapCount = useState(0);
 

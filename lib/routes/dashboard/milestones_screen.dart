@@ -22,7 +22,7 @@ class MilestonesScreen extends HookWidget {
     final db = getIt<FicsDao>();
     final milestoneService = useMemoized(() => getIt<MilestoneService>());
     final statsSnapshot = useStream(
-      useMemoized(() => db.watchMilestoneStats().watchSingleOrNull()),
+      useMemoized(() => db.queryMilestoneStats().watchSingleOrNull()),
     );
     final stats = statsSnapshot.data;
 

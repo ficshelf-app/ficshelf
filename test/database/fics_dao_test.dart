@@ -243,14 +243,14 @@ void main() {
         ),
       );
 
-      final result = await dao.getFic(created.id).get();
+      final result = await dao.queryFic(created.id).get();
 
       expect(result.isNotEmpty, true);
       expect(result.first.id, created.id);
     });
 
     test('returns empty when id does not exist', () async {
-      final result = await dao.getFic('non-existent-id').get();
+      final result = await dao.queryFic('non-existent-id').get();
 
       expect(result.isEmpty, true);
     });
@@ -288,20 +288,20 @@ void main() {
     });
 
     test('returns only reading status fics', () async {
-      final results = await dao.getCurrentlyReading(10).get();
+      final results = await dao.queryCurrentlyReading(10).get();
 
       expect(results.length, 2);
       expect(results.every((f) => f.readStatus == .reading), true);
     });
 
     test('respects limit parameter', () async {
-      final results = await dao.getCurrentlyReading(1).get();
+      final results = await dao.queryCurrentlyReading(1).get();
 
       expect(results.length, 1);
     });
 
     test('returns empty when no reading fics', () async {
-      final results = await dao.getCurrentlyReading(0).get();
+      final results = await dao.queryCurrentlyReading(0).get();
 
       expect(results.length, 0);
     });
@@ -332,14 +332,14 @@ void main() {
     });
 
     test('returns only finished status fics', () async {
-      final results = await dao.getRecentlyFinished(10).get();
+      final results = await dao.queryRecentlyFinished(10).get();
 
       expect(results.length, 2);
       expect(results.every((f) => f.readStatus == .finished), true);
     });
 
     test('orders by finishedAt descending', () async {
-      final results = await dao.getRecentlyFinished(10).get();
+      final results = await dao.queryRecentlyFinished(10).get();
 
       expect(results.first.title, 'Finished Recent');
       expect(results.last.title, 'Finished Old');
@@ -371,14 +371,14 @@ void main() {
     });
 
     test('returns only unread status fics', () async {
-      final results = await dao.getLatestUnread(10).get();
+      final results = await dao.queryLatestUnread(10).get();
 
       expect(results.length, 2);
       expect(results.every((f) => f.readStatus == .unread), true);
     });
 
     test('orders by addedAt descending', () async {
-      final results = await dao.getLatestUnread(10).get();
+      final results = await dao.queryLatestUnread(10).get();
 
       expect(results.first.title, 'Unread Newest');
       expect(results.last.title, 'Unread Oldest');
@@ -407,7 +407,7 @@ void main() {
       );
       await dao.deleteFic(fic1.id);
 
-      final results = await dao.getDeleted().get();
+      final results = await dao.queryDeleted().get();
 
       expect(results.length, 1);
       expect(results.first.id, fic1.id);
@@ -415,7 +415,7 @@ void main() {
     });
 
     test('returns empty when no deleted fics', () async {
-      final results = await dao.getDeleted().get();
+      final results = await dao.queryDeleted().get();
 
       expect(results.length, 0);
     });
@@ -456,20 +456,20 @@ void main() {
     });
 
     test('counts unique authors for all finished fics (no date filter)', () async {
-      final count = await dao.getUniqueAuthorCount().getSingle();
+      final count = await dao.queryUniqueAuthorCount().getSingle();
 
       expect(count, 2);
     });
 
     test('filters by startDate only', () async {
-      final count = await dao.getUniqueAuthorCount(startDate: DateTime(2024, 2, 1)).getSingle();
+      final count = await dao.queryUniqueAuthorCount(startDate: DateTime(2024, 2, 1)).getSingle();
 
       expect(count, 2);
     });
 
     test('filters by both startDate and endDate', () async {
       final count = await dao
-          .getUniqueAuthorCount(startDate: DateTime(2024, 2, 15), endDate: DateTime(2024, 2, 19))
+          .queryUniqueAuthorCount(startDate: DateTime(2024, 2, 15), endDate: DateTime(2024, 2, 19))
           .getSingle();
 
       expect(count, 1);
@@ -477,7 +477,7 @@ void main() {
 
     test('returns 0 when no matching fics', () async {
       final count = await dao
-          .getUniqueAuthorCount(startDate: DateTime(2025, 1, 1), endDate: DateTime(2025, 12, 31))
+          .queryUniqueAuthorCount(startDate: DateTime(2025, 1, 1), endDate: DateTime(2025, 12, 31))
           .getSingle();
 
       expect(count, 0);
@@ -509,13 +509,13 @@ void main() {
     });
 
     test('counts all finished fics (no date filter)', () async {
-      final count = await dao.getReadCount().getSingle();
+      final count = await dao.queryReadCount().getSingle();
 
       expect(count, 2);
     });
 
     test('filters by startDate', () async {
-      final count = await dao.getReadCount(startDate: DateTime(2024, 3, 1)).getSingle();
+      final count = await dao.queryReadCount(startDate: DateTime(2024, 3, 1)).getSingle();
 
       expect(count, 1);
     });
@@ -546,13 +546,13 @@ void main() {
     });
 
     test('sums words for all finished fics', () async {
-      final count = await dao.getWordsRead().getSingle();
+      final count = await dao.queryWordsRead().getSingle();
 
       expect(count, 35000);
     });
 
     test('filters by date range', () async {
-      final count = await dao.getWordsRead(startDate: DateTime(2024, 3, 1)).getSingle();
+      final count = await dao.queryWordsRead(startDate: DateTime(2024, 3, 1)).getSingle();
 
       expect(count, 25000);
     });
@@ -579,13 +579,13 @@ void main() {
         ),
       );
 
-      final count = await dao.getFicCount().getSingle();
+      final count = await dao.queryFicCount().getSingle();
 
       expect(count, 2);
     });
 
     test('returns 0 when database is empty', () async {
-      final count = await dao.getFicCount().getSingle();
+      final count = await dao.queryFicCount().getSingle();
 
       expect(count, 0);
     });
@@ -605,14 +605,14 @@ void main() {
         ),
       );
 
-      final result = await dao.getFicForSource(source).get();
+      final result = await dao.queryFicForSource(source).get();
 
       expect(result.isNotEmpty, true);
       expect(result.first!.source, source);
     });
 
     test('returns empty when source does not exist', () async {
-      final result = await dao.getFicForSource('https://nonexistent.com/fic').get();
+      final result = await dao.queryFicForSource('https://nonexistent.com/fic').get();
 
       expect(result.isEmpty, true);
     });
@@ -793,7 +793,7 @@ void main() {
         ),
       );
 
-      final stats = await dao.watchMilestoneStats().getSingle();
+      final stats = await dao.queryMilestoneStats().getSingle();
 
       expect(stats.finishedOnWeekend, 1);
     });
@@ -831,7 +831,7 @@ void main() {
 
       await dao.permanentlyDeleteFic(fic.id);
 
-      final result = await dao.getFic(fic.id).get();
+      final result = await dao.queryFic(fic.id).get();
       expect(result.isEmpty, true);
     });
   });

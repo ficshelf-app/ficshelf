@@ -26,7 +26,7 @@ class AuthorsReadStat extends HookWidget {
 
     final distinctAuthors = useStream(
       useMemoized(
-        () => db.getUniqueAuthorCount(startDate: startDate, endDate: endDate).watchSingleOrNull(),
+        () => db.queryUniqueAuthorCount(startDate: startDate, endDate: endDate).watchSingleOrNull(),
         [startDate, endDate],
       ),
     );
@@ -34,7 +34,7 @@ class AuthorsReadStat extends HookWidget {
     final previousDistinctAuthors = useStream(
       useMemoized(
         () => db
-            .getUniqueAuthorCount(startDate: previousStartDate, endDate: previousEndDate)
+            .queryUniqueAuthorCount(startDate: previousStartDate, endDate: previousEndDate)
             .watchSingleOrNull(),
         [previousStartDate, previousEndDate],
       ),

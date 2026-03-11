@@ -83,7 +83,7 @@ void main() {
       final importedFics = await db.select(db.fics).get();
       final importedShelves = await db.select(db.shelves).get();
       final importedAssignments = await db.select(db.ficShelves).get();
-      final ficShelves = await db.shelvesDao.getShelvesForFic(ficId).get();
+      final ficShelves = await db.shelvesDao.queryShelvesForFic(ficId).get();
 
       expect(importedFics, hasLength(1));
       expect(importedFics.first.id, ficId);

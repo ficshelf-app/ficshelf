@@ -24,7 +24,7 @@ class ShelvesScreen extends HookWidget {
   Widget build(BuildContext context) {
     final shelvesDao = getIt<ShelvesDao>();
     final browseDataSnapshot = useStream(
-      useMemoized(() => shelvesDao.watchShelfBrowseData(), [shelvesDao]),
+      useMemoized(() => shelvesDao.queryShelfBrowseData(), [shelvesDao]),
     );
 
     Future<void> openShelfDialog([Shelf? shelf]) async {

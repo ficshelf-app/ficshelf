@@ -199,7 +199,7 @@ class EditScreen extends HookWidget {
 
     void initializeFields() async {
       if (ficId != null) {
-        final fic = await db.getFic(ficId!).getSingleOrNull();
+        final fic = await db.queryFic(ficId!).getSingleOrNull();
 
         if (fic == null) {
           if (!context.mounted) return;
@@ -232,7 +232,7 @@ class EditScreen extends HookWidget {
         reviewController.text = fic.review ?? "";
         readChapter.value = fic.readChapter ?? 0;
 
-        final shelves = await shelvesDao.getShelvesForFic(ficId!).get();
+        final shelves = await shelvesDao.queryShelvesForFic(ficId!).get();
         selectedShelfIds.value = shelves.map((s) => s.id).toList();
         isInitialLoadComplete.value = true;
       } else if (url != null) {

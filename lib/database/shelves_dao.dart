@@ -99,7 +99,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
   }
 
   Future<void> setFicShelves(String ficId, List<String> shelfIds) async {
-    final currentShelves = await getShelvesForFic(ficId).get();
+    final currentShelves = await queryShelvesForFic(ficId).get();
     final currentIds = currentShelves.map((s) => s.id).toSet();
     final targetIds = shelfIds.toSet();
 
@@ -114,7 +114,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
     }
   }
 
-  Selectable<Shelf> getShelvesForFic(String ficId) {
+  Selectable<Shelf> queryShelvesForFic(String ficId) {
     final query = select(shelves).join([
       innerJoin(ficShelves, ficShelves.shelfId.equalsExp(shelves.id)),
     ])..where(ficShelves.ficId.equals(ficId));
@@ -138,7 +138,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
     });
   }
 
-  Future<List<ShelfBrowseStats>> getShelfBrowseStats() {
+  Selectable<ShelfBrowseStats> queryShelfStats() {
     return customSelect(
       '''
       SELECT
@@ -184,10 +184,10 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
         finishedCount: row.read<int>('finished_count'),
         abandonedCount: row.read<int>('abandoned_count'),
       );
-    }).get();
+    });
   }
 
-  Future<List<Fic>> getShelfPreviewFics(String shelfId, {int limit = 3}) {
+  Selectable<Fic> queryShelfPreviewFics(String shelfId, {int limit = 3}) {
     final query =
         select(db.fics).join([innerJoin(ficShelves, ficShelves.ficId.equalsExp(db.fics.id))])
           ..where(ficShelves.shelfId.equals(shelfId))
@@ -198,43 +198,18 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
           ])
           ..limit(limit);
 
-    return query.map((row) => row.readTable(db.fics)).get();
+    return query.map((row) => row.readTable(db.fics));
   }
 
-  Stream<List<ShelfBrowseData>> watchShelfBrowseData({int previewLimit = 3}) {
-    return Stream.multi((controller) {
-      Future<void> pending = Future.value();
-
-      Future<void> emit() {
-        pending = pending.then((_) async {
-          final stats = await getShelfBrowseStats();
-          final data = <ShelfBrowseData>[];
-
-          for (final stat in stats) {
-            final previewFics = await getShelfPreviewFics(stat.shelf.id, limit: previewLimit);
-            data.add(ShelfBrowseData(stats: stat, previewFics: previewFics));
-          }
-
-          controller.add(data);
-        });
-
-        return pending;
-      }
-
-      final subscriptions = <StreamSubscription<void>>[
-        db.tableUpdates(TableUpdateQuery.onTable(shelves)).listen((_) => emit()),
-        db.tableUpdates(TableUpdateQuery.onTable(ficShelves)).listen((_) => emit()),
-        db.tableUpdates(TableUpdateQuery.onTable(db.fics)).listen((_) => emit()),
-      ];
-
-      emit();
-
-      controller.onCancel = () async {
-        for (final subscription in subscriptions) {
-          await subscription.cancel();
-        }
-      };
-    }, isBroadcast: true);
+  Stream<List<ShelfBrowseData>> queryShelfBrowseData({int previewLimit = 3}) {
+    return queryShelfStats().watch().asyncMap((stats) {
+      return Future.wait(
+        stats.map((stat) async {
+          final previewFics = await queryShelfPreviewFics(stat.shelf.id, limit: previewLimit).get();
+          return ShelfBrowseData(stats: stat, previewFics: previewFics);
+        }),
+      );
+    });
   }
 
   Future<void> importShelves(List<Map<String, dynamic>> json) async {

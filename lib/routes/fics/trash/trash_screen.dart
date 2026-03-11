@@ -24,7 +24,7 @@ class TrashScreen extends HookWidget {
     final userService = getIt<UserService>();
     final user = useValueListenable(userService.currentUser);
 
-    final deletedFics = useStream(useMemoized(() => db.getDeleted().watch()));
+    final deletedFics = useStream(useMemoized(() => db.queryDeleted().watch()));
 
     Future<void> restoreFic(Fic fic) async {
       await db.restoreFic(fic.id);

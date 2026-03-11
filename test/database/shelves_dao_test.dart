@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/shelves_dao.dart';
@@ -73,16 +75,18 @@ void main() {
   group('ShelvesDao - deleteShelf', () {
     test('deletes shelf and removes fic assignments', () async {
       final shelf = await dao.createShelf(const ShelfCompanion(name: Value('To Delete')));
-      await db.into(db.fics).insert(
-        FicsCompanion.insert(
-          id: const Value('fic-1'),
-          title: 'Assigned Fic',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
+      await db
+          .into(db.fics)
+          .insert(
+            FicsCompanion.insert(
+              id: const Value('fic-1'),
+              title: 'Assigned Fic',
+              author: 'Author',
+              words: 1000,
+              status: .complete,
+              readStatus: .unread,
+            ),
+          );
       await dao.assignFicToShelf('fic-1', shelf.id);
 
       await dao.deleteShelf(shelf.id);
@@ -101,7 +105,7 @@ void main() {
 
       await dao.assignFicToShelf(ficId, shelf.id);
 
-      final shelves = await dao.getShelvesForFic(ficId).get();
+      final shelves = await dao.queryShelvesForFic(ficId).get();
       expect(shelves.length, 1);
       expect(shelves.first.id, shelf.id);
     });
@@ -112,8 +116,8 @@ void main() {
       await dao.assignFicToShelf('fic-1', shelf.id);
       await dao.assignFicToShelf('fic-2', shelf.id);
 
-      expect((await dao.getShelvesForFic('fic-1').get()).length, 1);
-      expect((await dao.getShelvesForFic('fic-2').get()).length, 1);
+      expect((await dao.queryShelvesForFic('fic-1').get()).length, 1);
+      expect((await dao.queryShelvesForFic('fic-2').get()).length, 1);
     });
   });
 
@@ -125,7 +129,7 @@ void main() {
       await dao.assignFicToShelf(ficId, shelf.id);
       await dao.removeFicFromShelf(ficId, shelf.id);
 
-      final shelves = await dao.getShelvesForFic(ficId).get();
+      final shelves = await dao.queryShelvesForFic(ficId).get();
       expect(shelves.isEmpty, true);
     });
   });
@@ -139,7 +143,7 @@ void main() {
       await dao.assignFicToShelf(ficId, shelf1.id);
       await dao.assignFicToShelf(ficId, shelf2.id);
 
-      final shelves = await dao.getShelvesForFic(ficId).get();
+      final shelves = await dao.queryShelvesForFic(ficId).get();
       expect(shelves.length, 2);
       expect(shelves.any((s) => s.id == shelf1.id), true);
       expect(shelves.any((s) => s.id == shelf2.id), true);
@@ -208,7 +212,7 @@ void main() {
     test('returns zeroed stats for empty shelves', () async {
       final shelf = await dao.createShelf(const ShelfCompanion(name: Value('Empty Shelf')));
 
-      final results = await dao.getShelfBrowseStats();
+      final results = await dao.queryShelfStats().get();
       final stats = results.firstWhere((result) => result.shelf.id == shelf.id);
 
       expect(stats.ficCount, 0);
@@ -221,31 +225,35 @@ void main() {
 
     test('excludes deleted fics from counts and totals', () async {
       final shelf = await dao.createShelf(const ShelfCompanion(name: Value('Browse Shelf')));
-      await db.into(db.fics).insert(
-        FicsCompanion.insert(
-          id: const Value('active-fic'),
-          title: 'Active',
-          author: 'Author',
-          words: 1500,
-          status: .complete,
-          readStatus: .finished,
-        ),
-      );
-      await db.into(db.fics).insert(
-        FicsCompanion.insert(
-          id: const Value('deleted-fic'),
-          title: 'Deleted',
-          author: 'Author',
-          words: 9000,
-          status: .complete,
-          readStatus: .unread,
-          isDeleted: const Value(true),
-        ),
-      );
+      await db
+          .into(db.fics)
+          .insert(
+            FicsCompanion.insert(
+              id: const Value('active-fic'),
+              title: 'Active',
+              author: 'Author',
+              words: 1500,
+              status: .complete,
+              readStatus: .finished,
+            ),
+          );
+      await db
+          .into(db.fics)
+          .insert(
+            FicsCompanion.insert(
+              id: const Value('deleted-fic'),
+              title: 'Deleted',
+              author: 'Author',
+              words: 9000,
+              status: .complete,
+              readStatus: .unread,
+              isDeleted: const Value(true),
+            ),
+          );
       await dao.assignFicToShelf('active-fic', shelf.id);
       await dao.assignFicToShelf('deleted-fic', shelf.id);
 
-      final results = await dao.getShelfBrowseStats();
+      final results = await dao.queryShelfStats().get();
       final stats = results.firstWhere((result) => result.shelf.id == shelf.id);
 
       expect(stats.ficCount, 1);
@@ -256,53 +264,61 @@ void main() {
 
     test('reports correct per-status counts across shelves', () async {
       final shelf = await dao.createShelf(const ShelfCompanion(name: Value('Status Shelf')));
-      await db.into(db.fics).insert(
-        FicsCompanion.insert(
-          id: const Value('unread-fic'),
-          title: 'Unread',
-          author: 'Author',
-          words: 100,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-      await db.into(db.fics).insert(
-        FicsCompanion.insert(
-          id: const Value('reading-fic'),
-          title: 'Reading',
-          author: 'Author',
-          words: 200,
-          status: .ongoing,
-          readStatus: .reading,
-        ),
-      );
-      await db.into(db.fics).insert(
-        FicsCompanion.insert(
-          id: const Value('finished-fic'),
-          title: 'Finished',
-          author: 'Author',
-          words: 300,
-          status: .complete,
-          readStatus: .finished,
-        ),
-      );
-      await db.into(db.fics).insert(
-        FicsCompanion.insert(
-          id: const Value('abandoned-fic'),
-          title: 'Abandoned',
-          author: 'Author',
-          words: 400,
-          status: .ongoing,
-          readStatus: .abandoned,
-        ),
-      );
+      await db
+          .into(db.fics)
+          .insert(
+            FicsCompanion.insert(
+              id: const Value('unread-fic'),
+              title: 'Unread',
+              author: 'Author',
+              words: 100,
+              status: .complete,
+              readStatus: .unread,
+            ),
+          );
+      await db
+          .into(db.fics)
+          .insert(
+            FicsCompanion.insert(
+              id: const Value('reading-fic'),
+              title: 'Reading',
+              author: 'Author',
+              words: 200,
+              status: .ongoing,
+              readStatus: .reading,
+            ),
+          );
+      await db
+          .into(db.fics)
+          .insert(
+            FicsCompanion.insert(
+              id: const Value('finished-fic'),
+              title: 'Finished',
+              author: 'Author',
+              words: 300,
+              status: .complete,
+              readStatus: .finished,
+            ),
+          );
+      await db
+          .into(db.fics)
+          .insert(
+            FicsCompanion.insert(
+              id: const Value('abandoned-fic'),
+              title: 'Abandoned',
+              author: 'Author',
+              words: 400,
+              status: .ongoing,
+              readStatus: .abandoned,
+            ),
+          );
 
       await dao.assignFicToShelf('unread-fic', shelf.id);
       await dao.assignFicToShelf('reading-fic', shelf.id);
       await dao.assignFicToShelf('finished-fic', shelf.id);
       await dao.assignFicToShelf('abandoned-fic', shelf.id);
 
-      final results = await dao.getShelfBrowseStats();
+      final results = await dao.queryShelfStats().get();
       final stats = results.firstWhere((result) => result.shelf.id == shelf.id);
 
       expect(stats.ficCount, 4);
@@ -344,38 +360,84 @@ void main() {
         await db.into(db.fics).insert(fic);
       }
 
-      await db.into(db.ficShelves).insert(
-        FicShelfCompanion(
-          ficId: const Value('fic-1'),
-          shelfId: Value(shelf.id),
-          modifiedAt: Value(now.subtract(const Duration(hours: 4))),
-        ),
-      );
-      await db.into(db.ficShelves).insert(
-        FicShelfCompanion(
-          ficId: const Value('fic-2'),
-          shelfId: Value(shelf.id),
-          modifiedAt: Value(now.subtract(const Duration(hours: 1))),
-        ),
-      );
-      await db.into(db.ficShelves).insert(
-        FicShelfCompanion(
-          ficId: const Value('fic-3'),
-          shelfId: Value(shelf.id),
-          modifiedAt: Value(now.subtract(const Duration(hours: 2))),
-        ),
-      );
-      await db.into(db.ficShelves).insert(
-        FicShelfCompanion(
-          ficId: const Value('fic-4'),
-          shelfId: Value(shelf.id),
-          modifiedAt: Value(now.subtract(const Duration(hours: 3))),
-        ),
-      );
+      await db
+          .into(db.ficShelves)
+          .insert(
+            FicShelfCompanion(
+              ficId: const Value('fic-1'),
+              shelfId: Value(shelf.id),
+              modifiedAt: Value(now.subtract(const Duration(hours: 4))),
+            ),
+          );
+      await db
+          .into(db.ficShelves)
+          .insert(
+            FicShelfCompanion(
+              ficId: const Value('fic-2'),
+              shelfId: Value(shelf.id),
+              modifiedAt: Value(now.subtract(const Duration(hours: 1))),
+            ),
+          );
+      await db
+          .into(db.ficShelves)
+          .insert(
+            FicShelfCompanion(
+              ficId: const Value('fic-3'),
+              shelfId: Value(shelf.id),
+              modifiedAt: Value(now.subtract(const Duration(hours: 2))),
+            ),
+          );
+      await db
+          .into(db.ficShelves)
+          .insert(
+            FicShelfCompanion(
+              ficId: const Value('fic-4'),
+              shelfId: Value(shelf.id),
+              modifiedAt: Value(now.subtract(const Duration(hours: 3))),
+            ),
+          );
 
-      final preview = await dao.getShelfPreviewFics(shelf.id);
+      final preview = await dao.queryShelfPreviewFics(shelf.id).get();
 
       expect(preview.map((fic) => fic.id).toList(), ['fic-2', 'fic-3', 'fic-4']);
+    });
+  });
+
+  group('ShelvesDao - watchShelfBrowseData', () {
+    test('updates when shelf assignments change', () async {
+      final shelf = await dao.createShelf(const ShelfCompanion(name: Value('Watched Shelf')));
+      final stream = StreamIterator(dao.queryShelfBrowseData(previewLimit: 1));
+
+      expect(await stream.moveNext(), isTrue);
+      expect(stream.current.single.stats.ficCount, 0);
+      expect(stream.current.single.previewFics, isEmpty);
+
+      await db
+          .into(db.fics)
+          .insert(
+            FicsCompanion.insert(
+              id: const Value('watched-fic'),
+              title: 'Watched Fic',
+              author: 'Author',
+              words: 500,
+              status: .complete,
+              readStatus: .reading,
+            ),
+          );
+      await dao.assignFicToShelf('watched-fic', shelf.id);
+
+      var receivedUpdatedBrowseData = false;
+      while (await stream.moveNext()) {
+        final browseData = stream.current.singleWhere((entry) => entry.stats.shelf.id == shelf.id);
+        if (browseData.stats.ficCount == 1 && browseData.previewFics.single.id == 'watched-fic') {
+          expect(browseData.stats.readingCount, 1);
+          receivedUpdatedBrowseData = true;
+          break;
+        }
+      }
+
+      expect(receivedUpdatedBrowseData, isTrue);
+      await stream.cancel();
     });
   });
 }

@@ -6,7 +6,6 @@ import 'package:drift/extensions/json1.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_table.dart';
 import 'package:ficshelf/database/shelves_table.dart';
-import 'package:ficshelf/models/fic_status.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/models/milestone.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
@@ -67,7 +66,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     }
 
     if (criteria.ficStatus != null) {
-      dbQuery.where(fics.status.equalsValue(FicStatus.fromValue(criteria.ficStatus)));
+      dbQuery.where(fics.status.equalsValue(.fromValue(criteria.ficStatus)));
     }
 
     if (criteria.ratingMin != null && criteria.ratingMin! > 0) {
@@ -93,20 +92,20 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     return dbQuery.map((row) => row.readTable(fics));
   }
 
-  Selectable<Fic> getFic(String id) {
+  Selectable<Fic> queryFic(String id) {
     return (select(fics)
       ..where((fics) => fics.id.equals(id))
       ..limit(1));
   }
 
-  Selectable<Fic> getCurrentlyReading(int limit) {
+  Selectable<Fic> queryCurrentlyReading(int limit) {
     return (select(fics)
       ..where((fics) => fics.isDeleted.equals(false))
       ..where((fics) => fics.readStatus.equals(ReadStatus.reading.value))
       ..limit(limit));
   }
 
-  Selectable<Fic> getRecentlyFinished(int limit) {
+  Selectable<Fic> queryRecentlyFinished(int limit) {
     return (select(fics)
       ..where((fics) => fics.isDeleted.equals(false))
       ..where((fics) => fics.readStatus.equals(ReadStatus.finished.value))
@@ -114,7 +113,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       ..limit(limit));
   }
 
-  Selectable<Fic> getLatestUnread(int limit) {
+  Selectable<Fic> queryLatestUnread(int limit) {
     return (select(fics)
       ..where((fics) => fics.isDeleted.equals(false))
       ..where((fics) => fics.readStatus.equals(ReadStatus.unread.value))
@@ -122,11 +121,11 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       ..limit(limit));
   }
 
-  Selectable<Fic> getDeleted() {
+  Selectable<Fic> queryDeleted() {
     return (select(fics)..where((fics) => fics.isDeleted.equals(true)));
   }
 
-  Selectable<int> _getAggregateCount({
+  Selectable<int> _queryAggregateCount({
     required Expression<int> aggregate,
     DateTime? startDate,
     DateTime? endDate,
@@ -147,23 +146,27 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     return query.map((row) => row.read(aggregate) ?? 0);
   }
 
-  Selectable<int> getUniqueAuthorCount({DateTime? startDate, DateTime? endDate}) {
-    return _getAggregateCount(
+  Selectable<int> queryUniqueAuthorCount({DateTime? startDate, DateTime? endDate}) {
+    return _queryAggregateCount(
       aggregate: fics.author.count(distinct: true),
       startDate: startDate,
       endDate: endDate,
     );
   }
 
-  Selectable<int> getReadCount({DateTime? startDate, DateTime? endDate}) {
-    return _getAggregateCount(aggregate: fics.id.count(), startDate: startDate, endDate: endDate);
+  Selectable<int> queryReadCount({DateTime? startDate, DateTime? endDate}) {
+    return _queryAggregateCount(aggregate: fics.id.count(), startDate: startDate, endDate: endDate);
   }
 
-  Selectable<int> getWordsRead({DateTime? startDate, DateTime? endDate}) {
-    return _getAggregateCount(aggregate: fics.words.sum(), startDate: startDate, endDate: endDate);
+  Selectable<int> queryWordsRead({DateTime? startDate, DateTime? endDate}) {
+    return _queryAggregateCount(
+      aggregate: fics.words.sum(),
+      startDate: startDate,
+      endDate: endDate,
+    );
   }
 
-  Selectable<int> getFicCount() {
+  Selectable<int> queryFicCount() {
     final ficCount = fics.id.count();
 
     final query = selectOnly(fics)..addColumns([ficCount]);
@@ -171,7 +174,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     return query.map((row) => row.read(ficCount) ?? 0);
   }
 
-  Selectable<Fic?> getFicForSource(String source) {
+  Selectable<Fic?> queryFicForSource(String source) {
     return (select(fics)
       ..where((fics) => fics.isDeleted.equals(false))
       ..where((fics) => fics.source.equals(source)));
@@ -336,7 +339,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
 
   /// Returns a single-row stream with every stat needed to evaluate all milestones.
   /// Uses one SQL round-trip rather than N separate watches.
-  Selectable<MilestoneStats> watchMilestoneStats() {
+  Selectable<MilestoneStats> queryMilestoneStats() {
     // Drift stores SQLite DateTime columns as Unix timestamps, so date
     // functions must opt into unixepoch and localtime to reflect user dates.
     return customSelect(

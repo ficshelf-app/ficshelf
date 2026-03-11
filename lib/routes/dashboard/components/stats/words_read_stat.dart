@@ -26,7 +26,7 @@ class WordsReadStat extends HookWidget {
 
     final totalWordsSnapshot = useStream(
       useMemoized(
-        () => db.getWordsRead(startDate: startDate, endDate: endDate).watchSingleOrNull(),
+        () => db.queryWordsRead(startDate: startDate, endDate: endDate).watchSingleOrNull(),
         [startDate, endDate],
       ),
     );
@@ -34,7 +34,7 @@ class WordsReadStat extends HookWidget {
     final previousTotalWordsSnapshot = useStream(
       useMemoized(
         () => db
-            .getWordsRead(startDate: previousStartDate, endDate: previousEndDate)
+            .queryWordsRead(startDate: previousStartDate, endDate: previousEndDate)
             .watchSingleOrNull(),
         [previousStartDate, previousEndDate],
       ),

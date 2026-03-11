@@ -93,7 +93,7 @@ class DashboardScreen extends HookWidget {
     }, [startDate, endDate, datePreset, category]);
 
     final currentlyReadingSnapshot = useStream(
-      useMemoized(() => db.getCurrentlyReading(6).watch()),
+      useMemoized(() => db.queryCurrentlyReading(6).watch()),
     );
     final currentlyReading = currentlyReadingSnapshot.data ?? const [];
     final showQuickUpdate = useState(false);
@@ -330,7 +330,7 @@ class _DashboardMilestoneSection extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stats = useStream(useMemoized(() => db.watchMilestoneStats().watchSingleOrNull())).data;
+    final stats = useStream(useMemoized(() => db.queryMilestoneStats().watchSingleOrNull())).data;
     final pendingMilestoneIds = useState<List<String>>([]);
 
     useEffect(() {

@@ -35,9 +35,9 @@ class DetailsScreen extends HookWidget {
     final ficHub = getIt<FicHubService>();
     final shelvesDao = getIt<ShelvesDao>();
 
-    final ficSnapshot = useStream(useMemoized(() => db.getFic(ficId).watchSingle(), [ficId]));
+    final ficSnapshot = useStream(useMemoized(() => db.queryFic(ficId).watchSingle(), [ficId]));
     final shelvesSnapshot = useStream(
-      useMemoized(() => shelvesDao.getShelvesForFic(ficId).watch(), [ficId]),
+      useMemoized(() => shelvesDao.queryShelvesForFic(ficId).watch(), [ficId]),
     );
 
     final isLoading = ficSnapshot.isLoading && !ficSnapshot.hasData;

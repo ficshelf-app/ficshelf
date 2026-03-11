@@ -26,7 +26,7 @@ class FicsReadStat extends HookWidget {
 
     final totalSnapshot = useStream(
       useMemoized(
-        () => db.getReadCount(startDate: startDate, endDate: endDate).watchSingleOrNull(),
+        () => db.queryReadCount(startDate: startDate, endDate: endDate).watchSingleOrNull(),
         [startDate, endDate],
       ),
     );
@@ -34,7 +34,7 @@ class FicsReadStat extends HookWidget {
     final previousTotalSnapshot = useStream(
       useMemoized(
         () => db
-            .getReadCount(startDate: previousStartDate, endDate: previousEndDate)
+            .queryReadCount(startDate: previousStartDate, endDate: previousEndDate)
             .watchSingleOrNull(),
         [previousStartDate, previousEndDate],
       ),
