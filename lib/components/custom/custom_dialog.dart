@@ -165,42 +165,40 @@ class CustomDialog extends StatelessWidget {
                   SizedBox(
                     width: actionHeight,
                     height: actionHeight,
-                    child:
-                        (primaryActionSecondaryTooltip != null
-                                ? Tooltip(
-                                    message: primaryActionSecondaryTooltip!,
-                                    child: FilledButton(
-                                      onPressed: onPrimaryActionSecondary,
-                                      style: FilledButton.styleFrom(
-                                        backgroundColor: isPrimaryActionSecondaryDestructive
-                                            ? context.error
-                                            : context.primaryContainer,
-                                        foregroundColor: isPrimaryActionSecondaryDestructive
-                                            ? context.onError
-                                            : context.onPrimaryContainer,
-                                        padding: .zero,
-                                        shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                                        elevation: 0,
-                                      ),
-                                      child: Icon(primaryActionSecondaryIcon),
-                                    ),
-                                  )
-                                : FilledButton(
-                                    onPressed: onPrimaryActionSecondary,
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: isPrimaryActionSecondaryDestructive
-                                          ? context.error
-                                          : context.primaryContainer,
-                                      foregroundColor: isPrimaryActionSecondaryDestructive
-                                          ? context.onError
-                                          : context.onPrimaryContainer,
-                                      padding: .zero,
-                                      shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                                      elevation: 0,
-                                    ),
-                                    child: Icon(primaryActionSecondaryIcon),
-                                  ))
-                            .paddingSymmetric(vertical: 4),
+                    child: primaryActionSecondaryTooltip != null
+                        ? Tooltip(
+                            message: primaryActionSecondaryTooltip!,
+                            child: FilledButton(
+                              onPressed: onPrimaryActionSecondary,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: isPrimaryActionSecondaryDestructive
+                                    ? context.error
+                                    : context.primaryContainer,
+                                foregroundColor: isPrimaryActionSecondaryDestructive
+                                    ? context.onError
+                                    : context.onPrimaryContainer,
+                                padding: const .symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                                elevation: 0,
+                              ),
+                              child: Icon(primaryActionSecondaryIcon),
+                            ),
+                          )
+                        : FilledButton(
+                            onPressed: onPrimaryActionSecondary,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: isPrimaryActionSecondaryDestructive
+                                  ? context.error
+                                  : context.primaryContainer,
+                              foregroundColor: isPrimaryActionSecondaryDestructive
+                                  ? context.onError
+                                  : context.onPrimaryContainer,
+                              padding: const .symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                              elevation: 0,
+                            ),
+                            child: Icon(primaryActionSecondaryIcon),
+                          ),
                   ),
                 ],
               ],
