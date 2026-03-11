@@ -14,6 +14,7 @@ import 'package:ficshelf/routes/fics/edit/components/edit_progress_section.dart'
 import 'package:ficshelf/routes/fics/edit/components/edit_metadata_section.dart';
 import 'package:ficshelf/routes/fics/edit/components/edit_review_section.dart';
 import 'package:ficshelf/routes/fics/edit/components/edit_danger_zone.dart';
+import 'package:ficshelf/routes/fics/edit/components/edit_source_section.dart';
 import 'package:ficshelf/components/fields/shelf_selection_form_field.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
@@ -272,6 +273,17 @@ class EditScreen extends HookWidget {
                         const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
                       ],
                       children: [
+                        EditSourceSection(
+                          sourceController: sourceController,
+                        ).paddingOnly(bottom: 16),
+                        Row(
+                          spacing: 12,
+                          children: [
+                            const Divider().expanded(),
+                            Text('Manual Editing', style: Theme.of(context).textTheme.labelMedium),
+                            const Divider().expanded(),
+                          ],
+                        ).paddingSymmetric(horizontal: 12).paddingOnly(bottom: 16),
                         EditDetailsSection(
                           titleController: titleController,
                           authorController: authorController,
@@ -308,7 +320,6 @@ class EditScreen extends HookWidget {
                           reviewController: reviewController,
                         ).paddingOnly(bottom: 16),
                         EditMetadataSection(
-                          sourceController: sourceController,
                           status: status,
                           createdController: createdController,
                           createdDate: createdDate,

@@ -8,7 +8,6 @@ import 'package:ficshelf/routes/fics/edit/components/tag_list_form_field.dart';
 import 'package:flutter/material.dart';
 
 class EditMetadataSection extends StatelessWidget {
-  final TextEditingController sourceController;
   final ValueNotifier<FicStatus> status;
   final TextEditingController createdController;
   final ValueNotifier<DateTime?> createdDate;
@@ -18,7 +17,6 @@ class EditMetadataSection extends StatelessWidget {
 
   const EditMetadataSection({
     super.key,
-    required this.sourceController,
     required this.status,
     required this.createdController,
     required this.createdDate,
@@ -31,28 +29,12 @@ class EditMetadataSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppSection(
       header: const AppSectionHeader(
-        title: "Content & Source",
-        subtitle: "URL, stats, and metadata",
+        title: "Content Metadata",
+        subtitle: "Status, dates, and tags",
       ),
       child: Column(
         spacing: 12,
         children: [
-          ClearableTextFormField(
-            controller: sourceController,
-            labelText: 'Source URL',
-            helperText: 'e.g., https://archiveofourown.org/works/...',
-            validator: (value) {
-              if (value == null || value.isEmpty) return null;
-              if (!value.startsWith('http://') && !value.startsWith('https://')) {
-                return 'URL must start with http:// or https://';
-              }
-              final uri = Uri.tryParse(value);
-              if (uri == null || !uri.hasAbsolutePath) {
-                return 'Please enter a valid URL';
-              }
-              return null;
-            },
-          ),
           SingleSelectButton(
             label: 'Fic Status',
             showLabel: false,
