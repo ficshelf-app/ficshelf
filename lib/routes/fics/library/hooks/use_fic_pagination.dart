@@ -65,8 +65,14 @@ FicPaginationResult useFicPagination({
     );
   }
 
+  final hasSeenInitialCriteria = useRef(false);
+
   useEffect(
     () {
+      if (!hasSeenInitialCriteria.value) {
+        hasSeenInitialCriteria.value = true;
+        return null;
+      }
       scheduleRefresh();
       return null;
     },
