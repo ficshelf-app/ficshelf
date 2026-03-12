@@ -1,96 +1,108 @@
+import 'dart:async';
+
 import 'package:ficshelf/models/app_user.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/annotations.dart';
+import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:mockito/mockito.dart';
 
-import '../helpers/test_helpers.dart';
+import '../support/test_harness.dart';
 
-@GenerateMocks([AutoSyncService, UserService])
-import 'connection_service_test.mocks.dart';
+class FakeAutoSyncService extends Mock implements AutoSyncService {
+  int startCalls = 0;
+  int stopCalls = 0;
+
+  @override
+  Future<void> start() async {
+    startCalls++;
+  }
+
+  @override
+  void stop() {
+    stopCalls++;
+  }
+}
+
+class FakeUserService extends Mock implements UserService {
+  @override
+  final ValueNotifier<AppUser?> currentUser = ValueNotifier<AppUser?>(null);
+}
+
+class FakeConnectivityAdapter implements ConnectivityAdapter {
+  FakeConnectivityAdapter(this.currentStatus);
+
+  final StreamController<InternetStatus> controller = StreamController<InternetStatus>.broadcast();
+  InternetStatus currentStatus;
+
+  @override
+  Stream<InternetStatus> get onStatusChange => controller.stream;
+
+  @override
+  Future<InternetStatus> getCurrentStatus() async => currentStatus;
+
+  Future<void> emit(InternetStatus status) async {
+    currentStatus = status;
+    controller.add(status);
+    await Future<void>.delayed(.zero);
+  }
+
+  Future<void> dispose() async {
+    await controller.close();
+  }
+}
 
 void main() {
+  late FakeAutoSyncService autoSyncService;
+  late FakeUserService userService;
+  late FakeConnectivityAdapter connectivity;
   late ConnectionService service;
-  late MockAutoSyncService mockAutoSyncService;
-  late MockUserService mockUserService;
-  late ValueNotifier<AppUser?> currentUserNotifier;
 
   setUp(() {
-    mockAutoSyncService = MockAutoSyncService();
-    mockUserService = MockUserService();
-
-    // Stub the currentUser getter to return a real ValueNotifier
-    currentUserNotifier = ValueNotifier<AppUser?>(null);
-    when(mockUserService.currentUser).thenReturn(currentUserNotifier);
+    autoSyncService = FakeAutoSyncService();
+    userService = FakeUserService();
+    connectivity = FakeConnectivityAdapter(.disconnected);
+    service = ConnectionService(autoSyncService, userService, connectivityAdapter: connectivity);
   });
 
-  group('ConnectionService - initialize', () {
-    test('creates service and initializes connection monitoring', () async {
-      currentUserNotifier.value = createTestAppUser(type: .online);
-
-      // Note: This test is simplified as ConnectionService uses real InternetConnection
-      // In production, you'd want to abstract the InternetConnection dependency
-      service = ConnectionService(mockAutoSyncService, mockUserService);
-
-      // Verify service was created
-      expect(service.isConnected, isA<ValueNotifier<bool>>());
-    });
-
-    test('sets initial connection status', () async {
-      currentUserNotifier.value = createTestAppUser(type: .online);
-
-      service = ConnectionService(mockAutoSyncService, mockUserService);
-
-      // isConnected should be initialized (actual value depends on network)
-      expect(service.isConnected.value, isA<bool>());
-    });
+  tearDown(() async {
+    service.dispose();
+    userService.currentUser.dispose();
+    await connectivity.dispose();
   });
 
-  group('ConnectionService - AutoSync coordination', () {
-    test('should control AutoSyncService based on connection and user type', () {
-      // This tests the coordination logic - actual connection monitoring
-      // would require mocking InternetConnection which is used directly by the service
-      currentUserNotifier.value = createTestAppUser(type: .online);
+  group('ConnectionService connectivity coordination', () {
+    test('initializes from current adapter status', () async {
+      connectivity.currentStatus = .connected;
 
-      service = ConnectionService(mockAutoSyncService, mockUserService);
+      await service.initialize();
 
-      // Service should have been created
-      expect(service, isNotNull);
+      expect(service.isConnected.value, true);
     });
 
-    test('should not control AutoSyncService when user is offline', () {
-      currentUserNotifier.value = createTestAppUser(type: .offline);
+    test('starts and stops autosync for online users on connectivity changes', () async {
+      userService.currentUser.value = createTestAppUser(type: .online);
+      await service.initialize();
 
-      service = ConnectionService(mockAutoSyncService, mockUserService);
+      await connectivity.emit(.connected);
+      expect(autoSyncService.startCalls, 1);
 
-      // Service should be created but not control AutoSync for offline users
-      expect(service, isNotNull);
-    });
-  });
-
-  group('ConnectionService - dispose', () {
-    test('cleans up resources', () {
-      currentUserNotifier.value = createTestAppUser(type: .online);
-
-      service = ConnectionService(mockAutoSyncService, mockUserService);
-      service.dispose();
-
-      // Should complete without throwing
-      expect(service, isNotNull);
+      await connectivity.emit(.disconnected);
+      expect(autoSyncService.stopCalls, 1);
     });
 
-    test('can be called multiple times safely', () {
-      currentUserNotifier.value = createTestAppUser(type: .online);
+    test('ignores connectivity changes for offline users and after dispose', () async {
+      userService.currentUser.value = createTestAppUser(type: .offline);
+      await service.initialize();
 
-      service = ConnectionService(mockAutoSyncService, mockUserService);
-      service.dispose();
-      service.dispose();
+      await connectivity.emit(.connected);
+      expect(autoSyncService.startCalls, 0);
 
-      // Should complete without throwing
-      expect(service, isNotNull);
+      service.dispose();
+      await connectivity.emit(.disconnected);
+      expect(autoSyncService.stopCalls, 0);
     });
   });
 }

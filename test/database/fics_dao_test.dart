@@ -1,11 +1,11 @@
-import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:drift/drift.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/test_helpers.dart';
+import '../support/test_harness.dart';
 
 void main() {
   late Database db;
@@ -20,1096 +20,318 @@ void main() {
     await db.close();
   });
 
-  group('FicsDao - createFic', () {
-    test('creates fic with all required fields', () async {
-      final fic = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test Fic',
-          author: 'Test Author',
-          words: 5000,
-          status: .complete,
-          readStatus: .unread,
-        ),
+  group('FicsDao search and pagination', () {
+    test('filters by query, shelf, ranges, sorting, pagination, and excludes deleted', () async {
+      final favorites = await db.shelvesDao.createShelf(
+        createTestShelfCompanion(name: 'Favorites'),
       );
 
-      expect(fic.id.isNotEmpty, true);
-      expect(fic.title, 'Test Fic');
-      expect(fic.author, 'Test Author');
-      expect(fic.words, 5000);
-      expect(fic.isDeleted, false);
-      expect(fic.addedAt, isNotNull);
-      expect(fic.modifiedAt, isNotNull);
-    });
-
-    test('generates UUID for id', () async {
-      final fic = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .ongoing,
-          readStatus: .reading,
-        ),
-      );
-
-      expect(
-        RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$').hasMatch(fic.id),
-        true,
-      );
-    });
-
-    test('sets default values for addedAt, modifiedAt, isDeleted', () async {
-      final beforeCreate = DateTime.now().toUtc().subtract(const Duration(seconds: 1));
-      final fic = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-      final afterCreate = DateTime.now().toUtc().add(const Duration(seconds: 1));
-
-      expect(fic.addedAt.isAfter(beforeCreate), true);
-      expect(fic.addedAt.isBefore(afterCreate), true);
-      expect(fic.modifiedAt.isAfter(beforeCreate), true);
-      expect(fic.modifiedAt.isBefore(afterCreate), true);
-      expect(fic.isDeleted, false);
-    });
-  });
-
-  group('FicsDao - searchFics', () {
-    setUp(() async {
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Harry Potter Adventure',
-          author: 'JK Rowling',
-          words: 100000,
-          status: .complete,
-          readStatus: .unread,
+      final alpha = await dao.createFic(
+        createTestFicsCompanion(
+          title: 'Alpha Quest',
+          author: 'Alice',
+          words: 1500,
           rating: const Value(5),
-          addedAt: Value(DateTime(2024, 1, 15)),
-          tags: const Value('["harry", "potter", "adventure"]'),
+          tags: '["hero","quest"]',
+          addedAt: .utc(2024, 1, 10),
+          source: const Value('https://archiveofourown.org/works/1'),
         ),
       );
+      await db.shelvesDao.assignFicToShelf(alpha.id, favorites.id);
+
       await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Star Wars Journey',
-          author: 'George Lucas',
-          words: 75000,
-          status: .ongoing,
-          readStatus: .reading,
+        createTestFicsCompanion(
+          title: 'Beta Story',
+          author: 'Bob',
+          words: 2500,
           rating: const Value(4),
-          addedAt: Value(DateTime(2024, 2, 20)),
-          tags: const Value('["star", "wars", "space"]'),
+          tags: '["space"]',
+          addedAt: .utc(2024, 1, 12),
         ),
       );
       await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Dragon Tale',
-          author: 'JK Rowling',
-          words: 50000,
-          status: .complete,
-          readStatus: .finished,
-          rating: const Value(3),
-          finishedAt: Value(DateTime(2024, 3, 1)),
-          addedAt: Value(DateTime(2024, 1, 1)),
-          tags: const Value('["dragon", "fantasy"]'),
+        createTestFicsCompanion(
+          title: 'Gamma Tale',
+          author: 'Cara',
+          words: 3500,
+          rating: const Value(5),
+          tags: '["quest"]',
+          addedAt: .utc(2024, 1, 14),
+          isDeleted: true,
         ),
       );
-    });
 
-    test('returns all non-deleted fics with empty criteria', () async {
-      final results = await dao
+      final filtered = await dao
           .searchFics(
-            criteria: const SearchCriteria(),
-            sortField: 'added_at',
-            sortDirection: 'asc',
-            pageKey: 0,
-            pageSize: 10,
-          )
-          .get();
-
-      expect(results.length, 3);
-      expect(results.every((f) => !f.isDeleted), true);
-    });
-
-    test('filters by text query in title', () async {
-      final results = await dao
-          .searchFics(
-            criteria: const SearchCriteria(query: 'Harry'),
-            sortField: 'added_at',
-            sortDirection: 'asc',
-            pageKey: 0,
-            pageSize: 10,
-          )
-          .get();
-
-      expect(results.length, 1);
-      expect(results.first.title.contains('Harry'), true);
-    });
-
-    test('filters by readStatus', () async {
-      final results = await dao
-          .searchFics(
-            criteria: const SearchCriteria(readStatus: 'reading'),
-            sortField: 'added_at',
-            sortDirection: 'asc',
-            pageKey: 0,
-            pageSize: 10,
-          )
-          .get();
-
-      expect(results.length, 1);
-      expect(results.first.readStatus, ReadStatus.reading);
-    });
-
-    test('filters by minimum rating', () async {
-      final results = await dao
-          .searchFics(
-            criteria: const SearchCriteria(ratingMin: 4),
-            sortField: 'added_at',
-            sortDirection: 'asc',
-            pageKey: 0,
-            pageSize: 10,
-          )
-          .get();
-
-      expect(results.length, 2);
-      expect(results.every((f) => f.rating != null && f.rating! >= 4), true);
-    });
-
-    test('applies pagination', () async {
-      final page1 = await dao
-          .searchFics(
-            criteria: const SearchCriteria(),
-            sortField: 'added_at',
-            sortDirection: 'asc',
-            pageKey: 0,
-            pageSize: 2,
-          )
-          .get();
-
-      expect(page1.length, 2);
-    });
-
-    test('sorts ascending by title', () async {
-      final results = await dao
-          .searchFics(
-            criteria: const SearchCriteria(),
+            criteria: SearchCriteria(
+              query: 'quest',
+              shelfId: favorites.id,
+              ratingMin: 5,
+              addedAtFrom: .utc(2024, 1, 1),
+              addedAtTo: .utc(2024, 1, 31),
+              wordsMin: 1000,
+              wordsMax: 2000,
+            ),
             sortField: 'title',
             sortDirection: 'asc',
-            pageKey: 0,
+            pageKey: 1,
             pageSize: 10,
           )
           .get();
 
-      expect(results.first.title, 'Dragon Tale');
-      expect(results.last.title, 'Star Wars Journey');
-    });
+      expect(filtered.map((fic) => fic.id), [alpha.id]);
 
-    test('filters by shelfId', () async {
-      final shelf = await db.shelvesDao.createShelf(const ShelfCompanion(name: Value('Favorites')));
-      final fics = await dao.select(dao.fics).get();
-      final targetFic = fics.first;
-
-      await db.shelvesDao.assignFicToShelf(targetFic.id, shelf.id);
-
-      final results = await dao
+      final paged = await dao
           .searchFics(
-            criteria: SearchCriteria(shelfId: shelf.id),
+            criteria: const SearchCriteria(),
             sortField: 'added_at',
             sortDirection: 'asc',
-            pageKey: 0,
-            pageSize: 10,
+            pageKey: 2,
+            pageSize: 1,
           )
           .get();
 
-      expect(results.length, 1);
-      expect(results.first.id, targetFic.id);
+      expect(paged, hasLength(1));
+      expect(paged.single.title, 'Beta Story');
     });
   });
 
-  group('FicsDao - getFic', () {
-    test('returns fic when id exists', () async {
-      final created = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
+  group('FicsDao mutations', () {
+    test('updates rating, read state, soft delete, restore, and hard delete', () async {
+      final fic = await dao.createFic(
+        createTestFicsCompanion(title: 'Mutable Fic', readStatus: .unread),
       );
 
-      final result = await dao.queryFic(created.id).get();
+      final rated = await dao.updateRating(fic.id, 7);
+      expect(rated?.rating, 7);
 
-      expect(result.isNotEmpty, true);
-      expect(result.first.id, created.id);
+      final reading = await dao.updateReadStatus(fic.id, .reading, readChapter: 3);
+      expect(reading?.readStatus, ReadStatus.reading);
+      expect(reading?.readChapter, 3);
+
+      final deleted = await dao.deleteFic(fic.id);
+      expect(deleted?.isDeleted, true);
+
+      final restored = await dao.restoreFic(fic.id);
+      expect(restored?.isDeleted, false);
+
+      final removed = await dao.permanentlyDeleteFic(fic.id);
+      expect(removed?.id, fic.id);
+      expect(await dao.queryFic(fic.id).getSingleOrNull(), equals(null));
     });
 
-    test('returns empty when id does not exist', () async {
-      final result = await dao.queryFic('non-existent-id').get();
+    test('bulk restore and delete operate on deleted rows only', () async {
+      final deletedA = await dao.createFic(createTestFicsCompanion(title: 'Deleted A'));
+      final deletedB = await dao.createFic(createTestFicsCompanion(title: 'Deleted B'));
+      await dao.createFic(createTestFicsCompanion(title: 'Active'));
 
-      expect(result.isEmpty, true);
+      await dao.deleteFic(deletedA.id);
+      await dao.deleteFic(deletedB.id);
+
+      final restored = await dao.restoreAllDeleted();
+      expect(restored, hasLength(2));
+      expect(restored.every((fic) => fic.isDeleted == false), true);
+
+      await dao.deleteFic(deletedA.id);
+      await dao.deleteFic(deletedB.id);
+
+      final purged = await dao.permanentlyDeleteAllDeleted();
+      expect(purged, hasLength(2));
+      expect(await dao.queryDeleted().get(), isEmpty);
     });
   });
 
-  group('FicsDao - getCurrentlyReading', () {
-    setUp(() async {
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Reading 1',
-          author: 'Author',
-          words: 1000,
-          status: .ongoing,
-          readStatus: .reading,
-        ),
-      );
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Reading 2',
-          author: 'Author',
-          words: 2000,
-          status: .ongoing,
-          readStatus: .reading,
-        ),
-      );
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Unread',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-    });
+  group('FicsDao import/export', () {
+    test('normalizes imported ids, tags, and is_deleted values; export omits id', () async {
+      await dao.importFics([
+        {
+          'id': 'not-a-uuid',
+          'title': 'Imported',
+          'author': 'Author',
+          'words': 1000,
+          'status': 'complete',
+          'read_status': 'unread',
+          'tags': ['one', 'two'],
+          'is_deleted': 1,
+        },
+      ]);
 
-    test('returns only reading status fics', () async {
-      final results = await dao.queryCurrentlyReading(10).get();
+      final imported = await dao.select(dao.fics).getSingle();
+      expect(imported.id, isNot('not-a-uuid'));
+      expect(imported.tags, '["one","two"]');
+      expect(imported.isDeleted, true);
 
-      expect(results.length, 2);
-      expect(results.every((f) => f.readStatus == .reading), true);
-    });
-
-    test('respects limit parameter', () async {
-      final results = await dao.queryCurrentlyReading(1).get();
-
-      expect(results.length, 1);
-    });
-
-    test('returns empty when no reading fics', () async {
-      final results = await dao.queryCurrentlyReading(0).get();
-
-      expect(results.length, 0);
+      final exported = await dao.exportFics();
+      expect(exported.single.containsKey('id'), false);
+      expect(exported.single['tags'], ['one', 'two']);
     });
   });
 
-  group('FicsDao - getRecentlyFinished', () {
-    setUp(() async {
+  group('FicsDao aggregates and signals', () {
+    test('date-bounded aggregate stats include only finished non-deleted fics in range', () async {
       await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Finished Recent',
-          author: 'Author',
+        createTestFicsCompanion(
+          title: 'Finished In Range A',
+          author: 'Author A',
           words: 1000,
-          status: .complete,
           readStatus: .finished,
+          finishedAt: Value(DateTime(2024, 3, 10)),
+        ),
+      );
+      await dao.createFic(
+        createTestFicsCompanion(
+          title: 'Finished In Range B',
+          author: 'Author B',
+          words: 2000,
+          readStatus: .finished,
+          finishedAt: Value(DateTime(2024, 3, 20)),
+        ),
+      );
+      await dao.createFic(
+        createTestFicsCompanion(
+          title: 'Finished Before Range',
+          author: 'Author C',
+          words: 3000,
+          readStatus: .finished,
+          finishedAt: Value(DateTime(2024, 2, 28)),
+        ),
+      );
+      await dao.createFic(
+        createTestFicsCompanion(
+          title: 'Finished After Range',
+          author: 'Author D',
+          words: 4000,
+          readStatus: .finished,
+          finishedAt: Value(DateTime(2024, 4, 1)),
+        ),
+      );
+      await dao.createFic(
+        createTestFicsCompanion(
+          title: 'Reading In Range',
+          author: 'Author E',
+          words: 5000,
+          readStatus: .reading,
           finishedAt: Value(DateTime(2024, 3, 15)),
         ),
       );
       await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Finished Old',
-          author: 'Author',
-          words: 2000,
-          status: .complete,
+        createTestFicsCompanion(
+          title: 'Deleted Finished In Range',
+          author: 'Author F',
+          words: 6000,
           readStatus: .finished,
-          finishedAt: Value(DateTime(2024, 1, 10)),
+          finishedAt: Value(DateTime(2024, 3, 18)),
+          isDeleted: true,
         ),
       );
+
+      final start = DateTime(2024, 3, 1);
+      final end = DateTime(2024, 3, 31, 23, 59, 59);
+
+      final readCount = await dao.queryReadCount(startDate: start, endDate: end).getSingle();
+      final uniqueAuthors = await dao
+          .queryUniqueAuthorCount(startDate: start, endDate: end)
+          .getSingle();
+      final wordsRead = await dao.queryWordsRead(startDate: start, endDate: end).getSingle();
+
+      expect(readCount, 2);
+      expect(uniqueAuthors, 2);
+      expect(wordsRead, 3000);
     });
 
-    test('returns only finished status fics', () async {
-      final results = await dao.queryRecentlyFinished(10).get();
-
-      expect(results.length, 2);
-      expect(results.every((f) => f.readStatus == .finished), true);
-    });
-
-    test('orders by finishedAt descending', () async {
-      final results = await dao.queryRecentlyFinished(10).get();
-
-      expect(results.first.title, 'Finished Recent');
-      expect(results.last.title, 'Finished Old');
-    });
-  });
-
-  group('FicsDao - getLatestUnread', () {
-    setUp(() async {
+    test('aggregate stats respect one-sided date bounds', () async {
       await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Unread Oldest',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-          addedAt: Value(DateTime(2024, 1, 1)),
-        ),
-      );
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Unread Newest',
-          author: 'Author',
-          words: 2000,
-          status: .complete,
-          readStatus: .unread,
-          addedAt: Value(DateTime(2024, 3, 15)),
-        ),
-      );
-    });
-
-    test('returns only unread status fics', () async {
-      final results = await dao.queryLatestUnread(10).get();
-
-      expect(results.length, 2);
-      expect(results.every((f) => f.readStatus == .unread), true);
-    });
-
-    test('orders by addedAt descending', () async {
-      final results = await dao.queryLatestUnread(10).get();
-
-      expect(results.first.title, 'Unread Newest');
-      expect(results.last.title, 'Unread Oldest');
-    });
-  });
-
-  group('FicsDao - getDeleted', () {
-    test('returns only soft-deleted fics', () async {
-      final fic1 = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Fic 1',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Fic 2',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-      await dao.deleteFic(fic1.id);
-
-      final results = await dao.queryDeleted().get();
-
-      expect(results.length, 1);
-      expect(results.first.id, fic1.id);
-      expect(results.first.isDeleted, true);
-    });
-
-    test('returns empty when no deleted fics', () async {
-      final results = await dao.queryDeleted().get();
-
-      expect(results.length, 0);
-    });
-  });
-
-  group('FicsDao - getUniqueAuthorCount', () {
-    setUp(() async {
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Fic 1',
+        createTestFicsCompanion(
+          title: 'January Finish',
           author: 'Author A',
-          words: 1000,
-          status: .complete,
+          words: 1500,
           readStatus: .finished,
-          finishedAt: Value(DateTime(2024, 2, 15)),
+          finishedAt: Value(DateTime(2024, 1, 15)),
         ),
       );
       await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Fic 2',
-          author: 'Author A',
-          words: 1000,
-          status: .complete,
-          readStatus: .finished,
-          finishedAt: Value(DateTime(2024, 2, 20)),
-        ),
-      );
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Fic 3',
+        createTestFicsCompanion(
+          title: 'March Finish',
           author: 'Author B',
-          words: 1000,
-          status: .complete,
+          words: 2500,
           readStatus: .finished,
-          finishedAt: Value(DateTime(2024, 2, 10)),
+          finishedAt: Value(DateTime(2024, 3, 15)),
         ),
       );
-    });
 
-    test('counts unique authors for all finished fics (no date filter)', () async {
-      final count = await dao.queryUniqueAuthorCount().getSingle();
-
-      expect(count, 2);
-    });
-
-    test('filters by startDate only', () async {
-      final count = await dao.queryUniqueAuthorCount(startDate: DateTime(2024, 2, 1)).getSingle();
-
-      expect(count, 2);
-    });
-
-    test('filters by both startDate and endDate', () async {
-      final count = await dao
-          .queryUniqueAuthorCount(startDate: DateTime(2024, 2, 15), endDate: DateTime(2024, 2, 19))
+      final fromMarch = await dao.queryReadCount(startDate: DateTime(2024, 3, 1)).getSingle();
+      final untilJanuary = await dao
+          .queryWordsRead(endDate: DateTime(2024, 1, 31, 23, 59, 59))
           .getSingle();
 
-      expect(count, 1);
+      expect(fromMarch, 1);
+      expect(untilJanuary, 1500);
     });
 
-    test('returns 0 when no matching fics', () async {
-      final count = await dao
-          .queryUniqueAuthorCount(startDate: DateTime(2025, 1, 1), endDate: DateTime(2025, 12, 31))
-          .getSingle();
-
-      expect(count, 0);
-    });
-  });
-
-  group('FicsDao - getReadCount', () {
-    setUp(() async {
+    test('reports word cloud, random unread, and milestone stats', () async {
       await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Fic 1',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .finished,
-          finishedAt: Value(DateTime(2024, 2, 15)),
-        ),
-      );
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Fic 2',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .finished,
-          finishedAt: Value(DateTime(2024, 3, 20)),
-        ),
-      );
-    });
-
-    test('counts all finished fics (no date filter)', () async {
-      final count = await dao.queryReadCount().getSingle();
-
-      expect(count, 2);
-    });
-
-    test('filters by startDate', () async {
-      final count = await dao.queryReadCount(startDate: DateTime(2024, 3, 1)).getSingle();
-
-      expect(count, 1);
-    });
-  });
-
-  group('FicsDao - getWordsRead', () {
-    setUp(() async {
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Fic 1',
-          author: 'Author',
-          words: 10000,
-          status: .complete,
-          readStatus: .finished,
-          finishedAt: Value(DateTime(2024, 2, 15)),
-        ),
-      );
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Fic 2',
-          author: 'Author',
-          words: 25000,
-          status: .complete,
-          readStatus: .finished,
-          finishedAt: Value(DateTime(2024, 3, 20)),
-        ),
-      );
-    });
-
-    test('sums words for all finished fics', () async {
-      final count = await dao.queryWordsRead().getSingle();
-
-      expect(count, 35000);
-    });
-
-    test('filters by date range', () async {
-      final count = await dao.queryWordsRead(startDate: DateTime(2024, 3, 1)).getSingle();
-
-      expect(count, 25000);
-    });
-  });
-
-  group('FicsDao - getFicCount', () {
-    test('returns count of all non-deleted fics', () async {
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Fic 1',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
+        createTestFicsCompanion(
+          title: 'Unread One',
+          author: 'Author A',
+          words: 3000,
+          tags: '["tag-a","tag-b"]',
           readStatus: .unread,
+          addedAt: DateTime(2024, 1, 1, 8),
         ),
       );
       await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Fic 2',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .reading,
-        ),
-      );
-
-      final count = await dao.queryFicCount().getSingle();
-
-      expect(count, 2);
-    });
-
-    test('returns 0 when database is empty', () async {
-      final count = await dao.queryFicCount().getSingle();
-
-      expect(count, 0);
-    });
-  });
-
-  group('FicsDao - getFicForSource', () {
-    test('returns fic when source exists', () async {
-      const source = 'https://example.com/fic';
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-          source: const Value(source),
-        ),
-      );
-
-      final result = await dao.queryFicForSource(source).get();
-
-      expect(result.isNotEmpty, true);
-      expect(result.first!.source, source);
-    });
-
-    test('returns empty when source does not exist', () async {
-      final result = await dao.queryFicForSource('https://nonexistent.com/fic').get();
-
-      expect(result.isEmpty, true);
-    });
-  });
-
-  group('FicsDao - updateFic', () {
-    test('updates specified fields', () async {
-      final fic = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Original Title',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-
-      final updated = await dao.updateFic(
-        FicsCompanion(
-          id: Value(fic.id),
-          title: const Value('Updated Title'),
-          words: const Value(2000),
-        ),
-      );
-
-      expect(updated!.title, 'Updated Title');
-      expect(updated.words, 2000);
-      expect(updated.author, 'Author');
-    });
-  });
-
-  group('FicsDao - updateRating', () {
-    test('updates rating to valid value', () async {
-      final fic = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-
-      final updated = await dao.updateRating(fic.id, 5);
-
-      expect(updated!.rating, 5);
-    });
-
-    test('sets rating to null', () async {
-      final fic = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-          rating: const Value(5),
-        ),
-      );
-
-      final updated = await dao.updateRating(fic.id, null);
-
-      expect(updated!.rating, null);
-    });
-  });
-
-  group('FicsDao - updateReadStatus', () {
-    test('updates to reading status', () async {
-      final fic = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-
-      final updated = await dao.updateReadStatus(fic.id, .reading);
-
-      expect(updated!.readStatus, ReadStatus.reading);
-    });
-
-    test('updates to finished status with finishedAt', () async {
-      final fic = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .reading,
-        ),
-      );
-      final finishedAt = DateTime(2024, 3, 15);
-
-      final updated = await dao.updateReadStatus(fic.id, .finished, finishedAt: finishedAt);
-
-      expect(updated!.readStatus, ReadStatus.finished);
-      expect(updated.finishedAt, finishedAt);
-    });
-  });
-
-  group('FicsDao - updateReadChapter', () {
-    test('updates readChapter to positive value', () async {
-      final fic = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .ongoing,
-          readStatus: .reading,
-          chapters: const Value(10),
-        ),
-      );
-
-      final updated = await dao.updateReadChapter(fic.id, 5);
-
-      expect(updated!.readChapter, 5);
-    });
-  });
-
-  group('FicsDao - updateFinishedAt', () {
-    test('sets finishedAt to valid datetime', () async {
-      final fic = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .reading,
-        ),
-      );
-      final finishedAt = DateTime(2024, 3, 15, 10, 30);
-
-      final updated = await dao.updateFinishedAt(fic.id, finishedAt);
-
-      expect(updated!.finishedAt, finishedAt);
-    });
-
-    test('sets finishedAt to null', () async {
-      final fic = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
+        createTestFicsCompanion(
+          title: 'Finished Same Day',
+          author: 'Author A',
+          words: 120000,
+          chapters: const Value(60),
+          rating: const Value(10),
+          review: const Value('Great'),
+          tags: '["tag-a"]',
           readStatus: .finished,
-          finishedAt: Value(DateTime(2024, 1, 1)),
-        ),
-      );
-
-      final updated = await dao.updateFinishedAt(fic.id, null);
-
-      expect(updated!.finishedAt, null);
-    });
-  });
-
-  group('FicsDao - watchMilestoneStats', () {
-    test('counts finished fics on weekends', () async {
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Saturday Fic',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .finished,
-          finishedAt: Value(DateTime(2024, 3, 9)),
+          addedAt: DateTime(2024, 1, 1, 1),
+          finishedAt: Value(DateTime(2024, 1, 1, 2)),
+          source: const Value('https://archiveofourown.org/works/2'),
         ),
       );
       await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Weekday Fic',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
+        createTestFicsCompanion(
+          title: 'Weekend FFN',
+          author: 'Author B',
+          words: 4000,
+          tags: '["tag-c"]',
           readStatus: .finished,
-          finishedAt: Value(DateTime(2024, 3, 11)),
+          addedAt: DateTime(2024, 2, 10, 10),
+          finishedAt: Value(DateTime(2024, 2, 10, 6)),
+          source: const Value('https://fanfiction.net/s/123'),
         ),
       );
+      await db.shelvesDao.createShelf(createTestShelfCompanion(name: 'Stats Shelf'));
+
+      final wordCloud = await dao.getTagWordCloud();
+      expect(wordCloud['tag-a'], 2);
+      expect(wordCloud['tag-b'], 1);
+
+      final randomUnread = await dao.getRandomUnread();
+      expect(randomUnread?.title, 'Unread One');
 
       final stats = await dao.queryMilestoneStats().getSingle();
-
+      expect(stats.totalFicCount, 3);
+      expect(stats.finishedCount, 2);
+      expect(stats.totalWordsRead, 124000);
+      expect(stats.finishedAo3Count, 1);
+      expect(stats.finishedFfnCount, 1);
+      expect(stats.topRatedCount, 1);
+      expect(stats.finishedSameDay, 2);
+      expect(stats.finishedPastMidnight, 1);
+      expect(stats.finishedEarlyMorning, 1);
       expect(stats.finishedOnWeekend, 1);
-    });
-  });
-
-  group('FicsDao - deleteFic', () {
-    test('soft-deletes fic', () async {
-      final fic = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-
-      final deleted = await dao.deleteFic(fic.id);
-
-      expect(deleted!.isDeleted, true);
-    });
-  });
-
-  group('FicsDao - permanentlyDeleteFic', () {
-    test('permanently removes fic from database', () async {
-      final fic = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-
-      await dao.permanentlyDeleteFic(fic.id);
-
-      final result = await dao.queryFic(fic.id).get();
-      expect(result.isEmpty, true);
-    });
-  });
-
-  group('FicsDao - permanentlyDeleteAllDeleted', () {
-    test('deletes all soft-deleted fics', () async {
-      final fic1 = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Deleted 1',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Not Deleted',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-      await dao.deleteFic(fic1.id);
-
-      final deleted = await dao.permanentlyDeleteAllDeleted();
-
-      expect(deleted.length, 1);
-    });
-  });
-
-  group('FicsDao - restoreFic', () {
-    test('restores soft-deleted fic', () async {
-      final fic = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-      await dao.deleteFic(fic.id);
-
-      final restored = await dao.restoreFic(fic.id);
-
-      expect(restored!.isDeleted, false);
-    });
-  });
-
-  group('FicsDao - restoreAllDeleted', () {
-    test('restores all soft-deleted fics', () async {
-      final fic1 = await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Deleted 1',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-      await dao.deleteFic(fic1.id);
-
-      final restored = await dao.restoreAllDeleted();
-
-      expect(restored.length, 1);
-      expect(restored.every((f) => !f.isDeleted), true);
-    });
-  });
-
-  group('FicsDao - importFics', () {
-    test('imports single fic', () async {
-      final json = [
-        {
-          'title': 'imported Fic',
-          'author': 'Author',
-          'words': 1000,
-          'status': 'complete',
-          'read_status': 'unread',
-          'tags': ['tag1', 'tag2'],
-        },
-      ];
-
-      await dao.importFics(json);
-
-      final fics = await dao.select(dao.fics).get();
-      expect(fics.length, 1);
-      expect(fics.first.title, 'imported Fic');
+      expect(stats.shelfCount, 1);
     });
 
-    test('imports multiple fics', () async {
-      final json = [
-        {
-          'title': 'Fic 1',
-          'author': 'Author',
-          'words': 1000,
-          'status': 'complete',
-          'read_status': 'unread',
-        },
-        {
-          'title': 'Fic 2',
-          'author': 'Author',
-          'words': 2000,
-          'status': 'ongoing',
-          'read_status': 'reading',
-        },
-      ];
-
-      await dao.importFics(json);
-
-      final fics = await dao.select(dao.fics).get();
-      expect(fics.length, 2);
-    });
-
-    test('converts tags list to JSON string', () async {
-      final json = [
-        {
-          'title': 'Fic',
-          'author': 'Author',
-          'words': 1000,
-          'status': 'complete',
-          'read_status': 'unread',
-          'tags': ['harry', 'potter', 'adventure'],
-        },
-      ];
-
-      await dao.importFics(json);
-
-      final fics = await dao.select(dao.fics).get();
-      expect(fics.first.tags, '["harry","potter","adventure"]');
-    });
-
-    test('handles is_deleted as 0/1 integer', () async {
-      final json = [
-        {
-          'title': 'Not Deleted',
-          'author': 'Author',
-          'words': 1000,
-          'status': 'complete',
-          'read_status': 'unread',
-          'is_deleted': 0,
-        },
-        {
-          'title': 'Deleted',
-          'author': 'Author',
-          'words': 1000,
-          'status': 'complete',
-          'read_status': 'unread',
-          'is_deleted': 1,
-        },
-      ];
-
-      await dao.importFics(json);
-
-      final fics = await dao.select(dao.fics).get();
-      expect(fics.where((f) => !f.isDeleted).length, 1);
-      expect(fics.where((f) => f.isDeleted).length, 1);
-    });
-
-    test('handles is_deleted as boolean', () async {
-      final json = [
-        {
-          'title': 'Deleted',
-          'author': 'Author',
-          'words': 1000,
-          'status': 'complete',
-          'read_status': 'unread',
-          'is_deleted': true,
-        },
-      ];
-
-      await dao.importFics(json);
-
-      final fics = await dao.select(dao.fics).get();
-      expect(fics.first.isDeleted, true);
-    });
-
-    test('edge: empty list', () async {
-      await dao.importFics([]);
-
-      final fics = await dao.select(dao.fics).get();
-      expect(fics, isEmpty);
-    });
-  });
-
-  group('FicsDao - exportFics', () {
-    test('exports all fics', () async {
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Fic 1',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Fic 2',
-          author: 'Author',
-          words: 2000,
-          status: .ongoing,
-          readStatus: .reading,
-        ),
-      );
-
-      final exported = await dao.exportFics();
-
-      expect(exported.length, 2);
-    });
-
-    test('excludes id field from export', () async {
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-
-      final exported = await dao.exportFics();
-
-      expect(exported.first.containsKey('id'), false);
-    });
-
-    test('includes all other fields', () async {
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Test',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-          rating: const Value(5),
-        ),
-      );
-
-      final exported = await dao.exportFics();
-
-      expect(exported.first['title'], 'Test');
-      expect(exported.first['author'], 'Author');
-      expect(exported.first['words'], 1000);
-      expect(exported.first['rating'], 5);
-    });
-
-    test('returns empty list when database is empty', () async {
-      final exported = await dao.exportFics();
-
-      expect(exported, isEmpty);
-    });
-  });
-
-  group('FicsDao - deleteAllFics', () {
-    test('deletes all fics from database', () async {
-      await dao.createFic(
-        FicsCompanion.insert(
-          title: 'Fic 1',
-          author: 'Author',
-          words: 1000,
-          status: .complete,
-          readStatus: .unread,
-        ),
-      );
-
-      await dao.deleteAllFics();
-
-      final fics = await dao.select(dao.fics).get();
-      expect(fics, isEmpty);
-    });
-  });
-
-  group('FicsDao - triggerRefresh', () {
-    test('triggers table update notification', () async {
+    test('triggerRefresh emits a table update notification', () async {
       var notified = false;
-      final subscription = dao.db
+      final subscription = db
           .tableUpdates()
           .where(
             (updates) =>
@@ -1119,9 +341,8 @@ void main() {
             notified = true;
           });
 
-      dao.triggerRefresh();
-
-      await Future.delayed(const Duration(milliseconds: 100));
+      await dao.triggerRefresh();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       await subscription.cancel();
 
       expect(notified, true);

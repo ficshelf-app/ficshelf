@@ -14,11 +14,34 @@ class DownloadedFic {
   const DownloadedFic({required this.path, required this.bytes, required this.fileName});
 }
 
+abstract class FicFileSaver {
+  Future<String?> save({
+    required String name,
+    required Uint8List bytes,
+    required String fileExtension,
+  });
+}
+
+class PlatformFicFileSaver implements FicFileSaver {
+  @override
+  Future<String?> save({
+    required String name,
+    required Uint8List bytes,
+    required String fileExtension,
+  }) {
+    final save = kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs;
+    return save(name: name, bytes: bytes, fileExtension: fileExtension, mimeType: .epub);
+  }
+}
+
 @singleton
 class FicHubService {
   final Dio _dio;
+  final FicFileSaver _fileSaver;
 
-  FicHubService() : _dio = Dio() {
+  FicHubService({Dio? dio, FicFileSaver? fileSaver})
+    : _dio = dio ?? Dio(),
+      _fileSaver = fileSaver ?? PlatformFicFileSaver() {
     _dio.interceptors.add(
       RetryInterceptor(
         dio: _dio,
@@ -64,8 +87,7 @@ class FicHubService {
       "${metaResponse.data["meta"]["title"]} - ${metaResponse.data["meta"]["author"]}",
     );
     final bytes = Uint8List.fromList(.from(epubResponse.data));
-    final fun = kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs;
-    final path = await fun(name: fileName, bytes: bytes, fileExtension: 'epub', mimeType: .epub);
+    final path = await _fileSaver.save(name: fileName, bytes: bytes, fileExtension: 'epub');
 
     if (path == null || path.isEmpty) return null;
 

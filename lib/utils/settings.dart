@@ -8,10 +8,10 @@ class Settings {
   final biometricsEnabled = ValueNotifier(false);
   final biometricsAvailable = ValueNotifier(false);
 
-  final localAuth = LocalAuthentication();
+  final LocalAuthentication localAuth;
   late SharedPreferences _settingsPrefs;
 
-  Settings();
+  Settings({LocalAuthentication? localAuth}) : localAuth = localAuth ?? LocalAuthentication();
 
   @factoryMethod
   static Future<Settings> create() async {
