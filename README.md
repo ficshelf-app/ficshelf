@@ -78,6 +78,51 @@ Follow these steps to build and run FicShelf locally.
 
 ---
 
+## ☁️ Deploying Web To Cloudflare Pages
+
+FicShelf's web build is a static Flutter bundle, so the cleanest Cloudflare setup is a **Direct Upload** deployment of `build/web`.
+
+### Prerequisites
+
+- [Wrangler](https://developers.cloudflare.com/pages/get-started/direct-upload/)
+- A Cloudflare Pages project
+- Cloudflare credentials available through `wrangler login` or:
+  ```bash
+  export CLOUDFLARE_ACCOUNT_ID=your_account_id
+  export CLOUDFLARE_API_TOKEN=your_pages_api_token
+  ```
+
+### Build and deploy
+
+1. Build the web app:
+   ```bash
+   flutter build web --release
+   ```
+
+2. Deploy the generated bundle:
+   ```bash
+   npx wrangler pages deploy build/web --project-name your-pages-project
+   ```
+
+3. Or use the included helper script to build and deploy in one step:
+   ```bash
+   ./tool/deploy_cloudflare_pages.sh your-pages-project
+   ```
+
+To create a preview deployment for a branch alias instead of production:
+
+```bash
+./tool/deploy_cloudflare_pages.sh your-pages-project preview-branch
+```
+
+The repo also includes [`web/_redirects`](/home/user/Documents/ficshelf/web/_redirects) so Cloudflare Pages rewrites unknown paths back to `index.html`, which keeps Flutter routes like `/library/123` working after refreshes and direct visits.
+
+### Web environment note
+
+This app currently bundles `.env` into the Flutter asset set. On web, that means the values are client-visible. Only put public browser-safe values there, such as your Supabase URL and anon key. Never place server secrets in the web build.
+
+---
+
 ## 📁 Project Structure
 
 ```text
