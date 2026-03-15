@@ -202,21 +202,30 @@ class DetailsScreen extends HookWidget {
               onPressed: () async {
                 AppNotifications.showInfo(context, 'Starting download...');
 
-                final download = await ficHub.downloadFic(.parse(source));
+                try {
+                  final download = await ficHub.downloadFic(.parse(source));
 
-                if (context.mounted) {
-                  if (download != null) {
-                    AppNotifications.showSuccess(
-                      context,
-                      'Fic saved to ${download.path}',
-                      action: SnackBarAction(
-                        label: 'Share',
-                        onPressed: () async => shareDownloadedFic(download),
-                      ),
-                    );
-                  } else {
-                    AppNotifications.showInfo(context, 'Download cancelled.');
+                  if (context.mounted) {
+                    if (download != null) {
+                      AppNotifications.showSuccess(
+                        context,
+                        'Fic saved to ${download.path}',
+                        action: SnackBarAction(
+                          label: 'Share',
+                          onPressed: () async => shareDownloadedFic(download),
+                        ),
+                      );
+                    } else {
+                      AppNotifications.showInfo(context, 'Download cancelled.');
+                    }
                   }
+                } catch (e, stackTrace) {
+                  getIt<ErrorReporter>().handle(
+                    e,
+                    stackTrace,
+                    context: context.mounted ? context : null,
+                    message: 'Failed to download fic.\n$e',
+                  );
                 }
               },
               variant: .tonal,

@@ -56,6 +56,9 @@ class MetadataService {
     );
   }
 
+  @factoryMethod
+  static MetadataService create() => MetadataService();
+
   Future<Meta> fetchFicMetadata(Uri uri) async {
     var response = await _dio.get(
       kIsWeb ? "http://localhost:8080/api/v0/meta" : "https://fichub.net/api/v0/meta",
@@ -72,6 +75,8 @@ class MetadataService {
       queryParameters: {"q": uri.toString()},
       options: Options(followRedirects: true, receiveTimeout: const Duration(seconds: 300)),
     );
+
+    if (metaResponse.data["err"] != 0) throw Exception("${metaResponse.data["msg"]}");
 
     final epubResponse = await _dio.get(
       kIsWeb
