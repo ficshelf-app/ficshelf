@@ -10,6 +10,7 @@ class SupabaseShelf {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime modifiedAt;
+  final bool isDeleted;
 
   SupabaseShelf({
     required this.id,
@@ -21,6 +22,7 @@ class SupabaseShelf {
     this.createdAt,
     this.updatedAt,
     required this.modifiedAt,
+    required this.isDeleted,
   });
 
   factory SupabaseShelf.fromJson(Map<String, dynamic> json) {
@@ -31,9 +33,14 @@ class SupabaseShelf {
       color: json['color'] as String?,
       description: json['description'] as String?,
       icon: json['icon'] as String?,
-      createdAt: json['created_at'] != null ? DateTime.parse(json['created_at'] as String) : null,
-      updatedAt: json['updated_at'] != null ? DateTime.parse(json['updated_at'] as String) : null,
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'] as String)
+          : null,
+      updatedAt: json['updated_at'] != null
+          ? DateTime.parse(json['updated_at'] as String)
+          : null,
       modifiedAt: .parse(json['modified_at'] as String),
+      isDeleted: json['is_deleted'] as bool? ?? false,
     );
   }
 
@@ -45,9 +52,10 @@ class SupabaseShelf {
       'color': color,
       'description': description,
       'icon': icon,
-      'created_at': createdAt?.toIso8601String(),
-      'updated_at': updatedAt?.toIso8601String(),
-      'modified_at': modifiedAt.toIso8601String(),
+      'created_at': createdAt?.toUtc().toIso8601String(),
+      'updated_at': updatedAt?.toUtc().toIso8601String(),
+      'modified_at': modifiedAt.toUtc().toIso8601String(),
+      'is_deleted': isDeleted,
     };
   }
 
@@ -62,6 +70,7 @@ class SupabaseShelf {
       createdAt: shelf.createdAt,
       updatedAt: shelf.updatedAt,
       modifiedAt: shelf.modifiedAt,
+      isDeleted: shelf.isDeleted,
     );
   }
 
@@ -72,9 +81,10 @@ class SupabaseShelf {
       color: color,
       description: description,
       icon: icon,
-      createdAt: createdAt ?? DateTime.now().toUtc(),
+      createdAt: createdAt ?? modifiedAt,
       updatedAt: updatedAt,
       modifiedAt: modifiedAt,
+      isDeleted: isDeleted,
     );
   }
 }

@@ -214,6 +214,7 @@ Shelf createTestShelf({
   DateTime? createdAt,
   DateTime? updatedAt,
   DateTime? modifiedAt,
+  bool? isDeleted,
 }) {
   final now = DateTime.now().toUtc();
   return Shelf(
@@ -225,6 +226,7 @@ Shelf createTestShelf({
     createdAt: createdAt ?? now,
     updatedAt: updatedAt,
     modifiedAt: modifiedAt ?? now,
+    isDeleted: isDeleted ?? false,
   );
 }
 
@@ -237,6 +239,7 @@ ShelfCompanion createTestShelfCompanion({
   Value<DateTime>? createdAt,
   Value<DateTime?>? updatedAt,
   Value<DateTime>? modifiedAt,
+  bool? isDeleted,
 }) {
   return ShelfCompanion(
     id: id ?? const Value.absent(),
@@ -247,6 +250,7 @@ ShelfCompanion createTestShelfCompanion({
     createdAt: createdAt ?? const Value.absent(),
     updatedAt: updatedAt ?? const Value.absent(),
     modifiedAt: modifiedAt ?? const Value.absent(),
+    isDeleted: isDeleted != null ? Value(isDeleted) : const Value(false),
   );
 }
 

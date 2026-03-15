@@ -240,13 +240,30 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   }
 
   Future<Fic?> permanentlyDeleteFic(String id) {
-    return (delete(
-      fics,
-    )..where((fics) => fics.id.equals(id))).goAndReturn().then((deleted) => deleted.firstOrNull);
+    return transaction(() async {
+      await (delete(ficShelves)..where((t) => t.ficId.equals(id))).go();
+
+      return (delete(
+        fics,
+      )..where((fics) => fics.id.equals(id))).goAndReturn().then((deleted) => deleted.firstOrNull);
+    });
   }
 
   Future<List<Fic>> permanentlyDeleteAllDeleted() {
-    return (delete(fics)..where((fics) => fics.isDeleted.equals(true))).goAndReturn();
+    return transaction(() async {
+      final deletedIds =
+          await (selectOnly(fics)
+                ..addColumns([fics.id])
+                ..where(fics.isDeleted.equals(true)))
+              .map((row) => row.read(fics.id))
+              .get();
+
+      if (deletedIds.isNotEmpty) {
+        await (delete(ficShelves)..where((t) => t.ficId.isIn(deletedIds.nonNulls))).go();
+      }
+
+      return (delete(fics)..where((fics) => fics.isDeleted.equals(true))).goAndReturn();
+    });
   }
 
   Future<Fic?> restoreFic(String id) async {
@@ -301,7 +318,14 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   }
 
   Future<void> deleteAllFics() async {
-    await delete(fics).go();
+    await transaction(() async {
+      await delete(ficShelves).go();
+      await delete(fics).go();
+    });
+  }
+
+  Future<List<Fic>> getAllFicsForSync() {
+    return select(fics).get();
   }
 
   Future<Map<String, int>> getTagWordCloud() async {

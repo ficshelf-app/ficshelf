@@ -23,7 +23,7 @@ class Database extends _$Database {
   static Database create() => Database();
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -35,6 +35,10 @@ class Database extends _$Database {
         if (from < 2) {
           // We added the icon column in v2
           await m.addColumn(shelves, shelves.icon);
+        }
+        if (from < 3) {
+          await m.addColumn(shelves, shelves.isDeleted);
+          await m.addColumn(ficShelves, ficShelves.isDeleted);
         }
       },
     );

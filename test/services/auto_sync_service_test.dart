@@ -13,6 +13,10 @@ import '../support/test_harness.dart';
 class RecordingSyncService extends Mock implements SyncService {
   final List<String> syncCalls = [];
   Object? error;
+  bool applyingRemoteChanges = false;
+
+  @override
+  bool get isApplyingRemoteChanges => applyingRemoteChanges;
 
   @override
   Future<int> sync(String userId) async {
@@ -90,19 +94,39 @@ void main() {
   });
 
   group('AutoSyncService triggers', () {
-    test('fic and shelf table updates trigger sync', () async {
+    test('fic, shelf, and assignment table updates trigger sync', () async {
       userService.currentUser.value = createTestAppUser(type: .online, id: 'user-3');
       await service.start();
       syncService.syncCalls.clear();
 
       await db.ficsDao.createFic(createTestFicsCompanion(title: 'Updated Fic'));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 450));
       expect(syncService.syncCalls, ['user-3']);
 
       syncService.syncCalls.clear();
-      await db.shelvesDao.createShelf(createTestShelfCompanion(name: 'Updated Shelf'));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      final shelf = await db.shelvesDao.createShelf(
+        createTestShelfCompanion(name: 'Updated Shelf'),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 450));
       expect(syncService.syncCalls, ['user-3']);
+
+      syncService.syncCalls.clear();
+      final fic = await db.ficsDao.createFic(createTestFicsCompanion(title: 'Assigned Fic'));
+      await db.shelvesDao.assignFicToShelf(fic.id, shelf.id);
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+      expect(syncService.syncCalls, ['user-3']);
+    });
+
+    test('ignores local update notifications while remote changes are being applied', () async {
+      userService.currentUser.value = createTestAppUser(type: .online, id: 'user-5');
+      await service.start();
+      syncService.syncCalls.clear();
+      syncService.applyingRemoteChanges = true;
+
+      await db.ficsDao.createFic(createTestFicsCompanion(title: 'Remote Winner'));
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+
+      expect(syncService.syncCalls, isEmpty);
     });
 
     test('logs sync errors without throwing', () async {

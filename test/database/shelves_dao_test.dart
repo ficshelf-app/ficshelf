@@ -19,7 +19,7 @@ void main() {
   });
 
   group('ShelvesDao CRUD and assignments', () {
-    test('creates, updates, counts, and deletes shelves with assignment cleanup', () async {
+    test('creates, updates, counts, and tombstones deletes with assignment cleanup', () async {
       final shelf = await dao.createShelf(
         createTestShelfCompanion(
           name: 'Favorites',
@@ -41,7 +41,11 @@ void main() {
       final deleted = await dao.deleteShelf(shelf.id);
       expect(deleted?.id, shelf.id);
       expect(await dao.getAllShelves().get(), isEmpty);
-      expect(await db.select(db.ficShelves).get(), isEmpty);
+
+      final allShelves = await dao.getAllShelvesForSync();
+      final allAssignments = await dao.getAllFicShelvesForSync();
+      expect(allShelves.single.isDeleted, true);
+      expect(allAssignments.single.isDeleted, true);
     });
 
     test('setFicShelves diffs target assignments and is idempotent', () async {
@@ -56,7 +60,7 @@ void main() {
 
       final assigned = await dao.queryShelvesForFic(fic.id).get();
       expect(assigned.map((shelf) => shelf.id).toSet(), {shelfB.id, shelfC.id});
-      expect(await db.select(db.ficShelves).get(), hasLength(2));
+      expect(await dao.getAllFicShelvesForSync(), hasLength(3));
     });
   });
 

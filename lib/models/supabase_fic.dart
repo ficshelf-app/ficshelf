@@ -61,8 +61,12 @@ class SupabaseFic {
       rating: json['rating'] as int?,
       review: json['review'] as String?,
       tags: json['tags'] as String,
-      createdAt: json['created_at'] != null ? DateTime.parse(json['created_at'] as String) : null,
-      updatedAt: json['updated_at'] != null ? DateTime.parse(json['updated_at'] as String) : null,
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'] as String)
+          : null,
+      updatedAt: json['updated_at'] != null
+          ? DateTime.parse(json['updated_at'] as String)
+          : null,
       addedAt: .parse(json['added_at'] as String),
       finishedAt: json['finished_at'] != null
           ? DateTime.parse(json['finished_at'] as String)
@@ -88,11 +92,11 @@ class SupabaseFic {
       'rating': rating,
       'review': review,
       'tags': tags,
-      'created_at': createdAt?.toIso8601String(),
-      'updated_at': updatedAt?.toIso8601String(),
-      'added_at': addedAt.toIso8601String(),
-      'finished_at': finishedAt?.toIso8601String(),
-      'modified_at': modifiedAt.toIso8601String(),
+      'created_at': createdAt?.toUtc().toIso8601String(),
+      'updated_at': updatedAt?.toUtc().toIso8601String(),
+      'added_at': addedAt.toUtc().toIso8601String(),
+      'finished_at': finishedAt?.toUtc().toIso8601String(),
+      'modified_at': modifiedAt.toUtc().toIso8601String(),
       'is_deleted': isDeleted,
     };
   }

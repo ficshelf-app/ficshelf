@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/models/milestone.dart';
@@ -94,23 +92,9 @@ class DashboardScreen extends HookWidget {
 
     final currentlyReadingSnapshot = useStream(
       useMemoized(() => db.queryCurrentlyReading(6).watch()),
+      initialData: const [],
     );
     final currentlyReading = currentlyReadingSnapshot.data ?? const [];
-    final showQuickUpdate = useState(false);
-
-    useEffect(() {
-      Timer? hideTimer;
-
-      if (currentlyReadingSnapshot.hasData && currentlyReading.isNotEmpty) {
-        showQuickUpdate.value = true;
-      } else if (currentlyReadingSnapshot.hasData && currentlyReading.isEmpty) {
-        hideTimer = Timer(const Duration(milliseconds: 250), () {
-          showQuickUpdate.value = false;
-        });
-      }
-
-      return () => hideTimer?.cancel();
-    }, [currentlyReadingSnapshot.hasData, currentlyReading.length]);
 
     return Scaffold(
       appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Dashboard')),
@@ -143,7 +127,7 @@ class DashboardScreen extends HookWidget {
                     ),
                   );
                 },
-                child: showQuickUpdate.value && currentlyReadingSnapshot.hasData
+                child: currentlyReading.isNotEmpty
                     ? AppSection(
                         key: const ValueKey('quick-update-visible'),
                         header: AppSectionHeader(
@@ -191,6 +175,7 @@ class DashboardScreen extends HookWidget {
                               children: [
                                 for (final fic in currentlyReading.take(5))
                                   QuickUpdateSection(
+                                    key: ValueKey(fic.id),
                                     fic: fic,
                                     flat: true,
                                   ).paddingVertical(AppSpacing.xs),

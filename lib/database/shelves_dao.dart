@@ -49,11 +49,13 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
   ShelvesDao(super.attachedDatabase);
 
   Selectable<Shelf> getAllShelves() {
-    return select(shelves);
+    return select(shelves)..where((t) => t.isDeleted.equals(false));
   }
 
   Selectable<Shelf> getShelfById(String id) {
-    return (select(shelves)..where((t) => t.id.equals(id)));
+    return (select(shelves)
+      ..where((t) => t.id.equals(id))
+      ..where((t) => t.isDeleted.equals(false)));
   }
 
   Future<Shelf> createShelf(Insertable<Shelf> shelf) {
@@ -68,16 +70,22 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
 
   Future<Shelf?> deleteShelf(String id) async {
     return transaction(() async {
-      final shelf = await getShelfById(id).getSingleOrNull();
+      final shelf = await (select(shelves)..where((t) => t.id.equals(id))).getSingleOrNull();
 
       if (shelf == null) {
         return null;
       }
 
-      await (delete(ficShelves)..where((t) => t.shelfId.equals(id))).go();
-      await (delete(shelves)..where((t) => t.id.equals(id))).go();
+      final deletedAt = DateTime.now().toUtc();
 
-      return shelf;
+      await (update(shelves)..where((t) => t.id.equals(id))).write(
+        ShelfCompanion(isDeleted: const Value(true), modifiedAt: Value(deletedAt)),
+      );
+      await (update(ficShelves)..where((t) => t.shelfId.equals(id))).write(
+        FicShelfCompanion(isDeleted: const Value(true), modifiedAt: Value(deletedAt)),
+      );
+
+      return shelf.copyWith(isDeleted: true, modifiedAt: deletedAt);
     });
   }
 
@@ -87,15 +95,21 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
         ficId: Value(ficId),
         shelfId: Value(shelfId),
         modifiedAt: Value(DateTime.now().toUtc()),
+        isDeleted: const Value(false),
       ),
     );
   }
 
   Future<void> removeFicFromShelf(String ficId, String shelfId) {
-    return (delete(ficShelves)
+    return (update(ficShelves)
           ..where((t) => t.ficId.equals(ficId))
           ..where((t) => t.shelfId.equals(shelfId)))
-        .go();
+        .write(
+          FicShelfCompanion(
+            isDeleted: const Value(true),
+            modifiedAt: Value(DateTime.now().toUtc()),
+          ),
+        );
   }
 
   Future<void> setFicShelves(String ficId, List<String> shelfIds) async {
@@ -115,21 +129,31 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
   }
 
   Selectable<Shelf> queryShelvesForFic(String ficId) {
-    final query = select(shelves).join([
-      innerJoin(ficShelves, ficShelves.shelfId.equalsExp(shelves.id)),
-    ])..where(ficShelves.ficId.equals(ficId));
+    final query =
+        select(shelves).join([innerJoin(ficShelves, ficShelves.shelfId.equalsExp(shelves.id))])
+          ..where(ficShelves.ficId.equals(ficId))
+          ..where(ficShelves.isDeleted.equals(false))
+          ..where(shelves.isDeleted.equals(false));
 
     return query.map((row) => row.readTable(shelves));
   }
 
   Selectable<ShelfWithCount> getAllShelvesWithFicCount() {
-    final countColumn = ficShelves.ficId.count();
+    final countColumn = db.fics.id.count();
 
-    final query = select(
-      shelves,
-    ).join([leftOuterJoin(ficShelves, ficShelves.shelfId.equalsExp(shelves.id))]);
+    final query = select(shelves).join([
+      leftOuterJoin(
+        ficShelves,
+        ficShelves.shelfId.equalsExp(shelves.id) & ficShelves.isDeleted.equals(false),
+      ),
+      leftOuterJoin(
+        db.fics,
+        db.fics.id.equalsExp(ficShelves.ficId) & db.fics.isDeleted.equals(false),
+      ),
+    ]);
 
     query.addColumns([countColumn]);
+    query.where(shelves.isDeleted.equals(false));
     query.groupBy([shelves.id]);
 
     return query.map((row) {
@@ -159,6 +183,8 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
       FROM shelves s
       LEFT JOIN fic_shelves fs ON fs.shelf_id = s.id
       LEFT JOIN fics f ON f.id = fs.fic_id AND f.is_deleted = 0
+      WHERE s.is_deleted = 0
+        AND (fs.fic_id IS NULL OR fs.is_deleted = 0)
       GROUP BY s.id
       ORDER BY s.name COLLATE NOCASE
       ''',
@@ -173,6 +199,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
         createdAt: row.read<DateTime>('created_at'),
         updatedAt: row.readNullable<DateTime>('updated_at'),
         modifiedAt: row.read<DateTime>('modified_at'),
+        isDeleted: false,
       );
 
       return ShelfBrowseStats(
@@ -191,6 +218,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
     final query =
         select(db.fics).join([innerJoin(ficShelves, ficShelves.ficId.equalsExp(db.fics.id))])
           ..where(ficShelves.shelfId.equals(shelfId))
+          ..where(ficShelves.isDeleted.equals(false))
           ..where(db.fics.isDeleted.equals(false))
           ..orderBy([
             OrderingTerm(expression: ficShelves.modifiedAt, mode: .desc),
@@ -228,6 +256,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
                 : const Uuid().v4(),
             'created_at': map['created_at'] ?? DateTime.now().toUtc().toIso8601String(),
             'modified_at': map['modified_at'] ?? DateTime.now().toUtc().toIso8601String(),
+            'is_deleted': map['is_deleted'] ?? false,
           }),
         ),
         mode: .insertOrReplace,
@@ -250,6 +279,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
             'ficId': _readAssignmentId(map, 'fic'),
             'shelfId': _readAssignmentId(map, 'shelf'),
             'modified_at': map['modified_at'] ?? DateTime.now().toUtc().toIso8601String(),
+            'is_deleted': map['is_deleted'] ?? false,
           }),
         )
         .toList(growable: false);
@@ -274,9 +304,22 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
             'fic_id': row.ficId,
             'shelf_id': row.shelfId,
             'modified_at': row.modifiedAt.toIso8601String(),
+            'is_deleted': row.isDeleted,
           },
         )
         .get();
+  }
+
+  Future<List<Shelf>> getAllShelvesForSync() {
+    return select(shelves).get();
+  }
+
+  Future<List<FicShelf>> getAllFicShelvesForSync() {
+    return select(ficShelves).get();
+  }
+
+  Future<void> deleteAssignmentsForFic(String ficId) {
+    return (delete(ficShelves)..where((t) => t.ficId.equals(ficId))).go();
   }
 
   String? _readAssignmentId(Map<String, dynamic> map, String prefix) {
