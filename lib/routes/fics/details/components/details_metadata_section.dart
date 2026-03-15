@@ -4,6 +4,7 @@ import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/custom_shimmer.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/utils/app_notifications.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -16,110 +17,283 @@ class DetailsMetadataSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final numberFormatter = NumberFormat.decimalPattern();
+
     return AppSection(
-      header: const AppSectionHeader(title: "Metadata", subtitle: "Additional info"),
+      header: const AppSectionHeader(title: "More Details", subtitle: "Additional info"),
       child: Card(
-        margin: const .symmetric(horizontal: 8),
+        margin: const .symmetric(horizontal: AppSpacing.sm),
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
         child: Column(
           crossAxisAlignment: .stretch,
           children: [
             if (isLoading)
               const Column(
                 crossAxisAlignment: .stretch,
-                spacing: 8,
+                spacing: AppSpacing.sm,
                 children: [
-                  CustomShimmer(height: 14, width: 150),
-                  CustomShimmer(height: 14, width: 120),
-                  CustomShimmer(height: 14, width: 180),
+                  CustomShimmer(height: 96, width: .infinity, radius: AppRadius.lg),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: CustomShimmer(height: 88, width: .infinity, radius: AppRadius.lg),
+                      ),
+                      SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: CustomShimmer(height: 88, width: .infinity, radius: AppRadius.lg),
+                      ),
+                    ],
+                  ),
+                  CustomShimmer(height: 48, width: .infinity, radius: AppRadius.lg),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: CustomShimmer(height: 76, width: .infinity, radius: AppRadius.lg),
+                      ),
+                      SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: CustomShimmer(height: 76, width: .infinity, radius: AppRadius.lg),
+                      ),
+                    ],
+                  ),
+                  CustomShimmer(height: 76, width: .infinity, radius: AppRadius.lg),
                 ],
               )
             else
               Column(
                 crossAxisAlignment: .stretch,
                 children: [
-                  _MetadataRow(
-                    label: "Words",
-                    value: NumberFormat.decimalPattern().format(fic!.words),
+                  Row(
+                    children: [
+                      _MetadataStatCard(
+                        label: "Words",
+                        value: numberFormatter.format(fic!.words),
+                        icon: Icons.notes_rounded,
+                      ).expanded(),
+                      const SizedBox(width: AppSpacing.sm),
+                      _MetadataStatCard(
+                        label: "Chapters",
+                        value: fic!.chapters?.toString() ?? "Unknown",
+                        icon: Icons.format_list_numbered_rounded,
+                      ).expanded(),
+                    ],
                   ),
-                  if (fic!.chapters != null)
-                    _MetadataRow(label: "Chapters", value: fic!.chapters.toString()),
-                  _MetadataRow(label: "Status", value: fic!.status.label),
-                  _MetadataRow(
-                    label: "Added",
-                    value: DateFormat.yMMMd().format(fic!.addedAt.toLocal()),
+                  const SizedBox(height: AppSpacing.sm),
+                  _MetadataHeroStat(
+                    label: "Status",
+                    value: fic!.status.label,
+                    icon: switch (fic!.status) {
+                      .complete => Icons.done_rounded,
+                      .ongoing => Icons.autorenew_rounded,
+                    },
                   ),
-                  if (fic!.createdAt != null)
-                    _MetadataRow(
-                      label: "Created",
-                      value: DateFormat.yMMMd().format(fic!.createdAt!.toLocal()),
-                    ),
-                  if (fic!.updatedAt != null)
-                    _MetadataRow(
-                      label: "Updated",
-                      value: DateFormat.yMMMd().format(fic!.updatedAt!.toLocal()),
-                    ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    children: [
+                      _MetadataDateCard(
+                        label: "Created",
+                        value: _formatDate(fic!.createdAt),
+                      ).expanded(),
+                      const SizedBox(width: AppSpacing.sm),
+                      _MetadataDateCard(
+                        label: "Updated",
+                        value: _formatDate(fic!.updatedAt),
+                      ).expanded(),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  _MetadataDateCard(label: "Added", value: _formatDate(fic!.addedAt), isWide: true),
                   if (fic!.source != null)
-                    Row(
-                      children: [
-                        Text(
-                          "Source: ",
-                          style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
+                    InkWell(
+                      onTap: !fic!.source!.startsWith("http")
+                          ? null
+                          : () async {
+                              final Uri uri = .parse(fic!.source!);
+                              if (!await launchUrl(uri)) {
+                                if (!context.mounted) return;
+                                AppNotifications.showError(
+                                  context,
+                                  'Could not launch ${fic!.source}',
+                                );
+                              }
+                            },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: context.surface.alphaPercent(72),
+                          borderRadius: .circular(AppRadius.lg),
+                          border: Border.all(color: context.outline.alphaPercent(8)),
                         ),
-                        Flexible(
-                          child: InkWell(
-                            onTap: !fic!.source!.startsWith("http")
-                                ? null
-                                : () async {
-                                    final Uri uri = .parse(fic!.source!);
-                                    if (!await launchUrl(uri)) {
-                                      if (!context.mounted) return;
-                                      AppNotifications.showError(
-                                        context,
-                                        'Could not launch ${fic!.source}',
-                                      );
-                                    }
-                                  },
-                            child: Text(
-                              fic!.source!,
-                              overflow: .ellipsis,
-                              style: context.bodySmall?.copyWith(
-                                color: fic!.source!.startsWith("http")
-                                    ? context.primary
-                                    : context.onSurfaceVariant,
-                                decoration: fic!.source!.startsWith("http")
-                                    ? TextDecoration.underline
-                                    : null,
+                        child: Row(
+                          crossAxisAlignment: .center,
+                          children: [
+                            Container(
+                              padding: const .all(AppSpacing.xs + AppSpacing.xxs),
+                              decoration: BoxDecoration(
+                                color: context.primary.alphaPercent(8),
+                                borderRadius: .circular(AppRadius.round),
                               ),
+                              child: Icon(Icons.link_rounded, size: 16, color: context.primary),
                             ),
-                          ),
-                        ),
-                      ],
-                    ).paddingOnly(top: 12),
+                            const SizedBox(width: AppSpacing.sm),
+                            Column(
+                              crossAxisAlignment: .start,
+                              children: [
+                                Text(
+                                  "Source",
+                                  style: context.labelMedium?.copyWith(
+                                    color: context.onSurfaceVariant,
+                                    fontWeight: .w600,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.xxs),
+                                Text(
+                                  fic!.source!,
+                                  overflow: .ellipsis,
+                                  maxLines: 2,
+                                  style: context.bodySmall?.copyWith(
+                                    color: fic!.source!.startsWith("http")
+                                        ? context.primary
+                                        : context.onSurface,
+                                    decoration: fic!.source!.startsWith("http")
+                                        ? TextDecoration.underline
+                                        : null,
+                                  ),
+                                ),
+                              ],
+                            ).expanded(),
+                          ],
+                        ).paddingAll(AppSpacing.md),
+                      ).paddingOnly(top: AppSpacing.sm),
+                    ),
                 ],
               ),
           ],
-        ).paddingAll(12),
+        ).paddingAll(AppSpacing.md),
       ),
+    );
+  }
+
+  String _formatDate(DateTime? value) {
+    if (value == null) return "Unknown";
+    return DateFormat.yMMMd().format(value.toLocal());
+  }
+}
+
+class _MetadataHeroStat extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData icon;
+
+  const _MetadataHeroStat({required this.label, required this.value, required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: context.surface.alphaPercent(72),
+        borderRadius: .circular(AppRadius.lg),
+        border: Border.all(color: context.outline.alphaPercent(8)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const .all(AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: context.primary.alphaPercent(12),
+              borderRadius: .circular(AppRadius.round),
+            ),
+            child: Icon(icon, color: context.primary, size: 18),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Column(
+            crossAxisAlignment: .start,
+            children: [
+              Text(
+                label,
+                style: context.labelMedium?.copyWith(
+                  color: context.onSurfaceVariant,
+                  fontWeight: .w600,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(value, style: context.titleMedium?.copyWith(fontWeight: .w800)),
+            ],
+          ).expanded(),
+        ],
+      ).paddingAll(AppSpacing.md),
     );
   }
 }
 
-class _MetadataRow extends StatelessWidget {
+class _MetadataStatCard extends StatelessWidget {
   final String label;
   final String value;
+  final IconData icon;
 
-  const _MetadataRow({required this.label, required this.value});
+  const _MetadataStatCard({required this.label, required this.value, required this.icon});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: .spaceBetween,
-      children: [
-        Text(label, style: context.bodySmall?.copyWith(color: context.onSurfaceVariant)),
-        Text(value, style: context.bodySmall?.copyWith(fontWeight: .bold)),
-      ],
-    ).paddingSymmetric(vertical: 4);
+    return Container(
+      decoration: BoxDecoration(
+        color: context.surface.alphaPercent(72),
+        borderRadius: .circular(AppRadius.lg),
+        border: Border.all(color: context.outline.alphaPercent(8)),
+      ),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Icon(icon, size: 18, color: context.onSurfaceVariant),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            label,
+            style: context.labelMedium?.copyWith(
+              color: context.onSurfaceVariant,
+              fontWeight: .w600,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          FittedBox(
+            fit: .scaleDown,
+            alignment: .centerLeft,
+            child: Text(value, style: context.titleLarge?.copyWith(fontWeight: .w800)),
+          ),
+        ],
+      ).paddingAll(AppSpacing.md),
+    );
+  }
+}
+
+class _MetadataDateCard extends StatelessWidget {
+  final String label;
+  final String value;
+  final bool isWide;
+
+  const _MetadataDateCard({required this.label, required this.value, this.isWide = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: context.surface.alphaPercent(72),
+        borderRadius: .circular(AppRadius.lg),
+        border: Border.all(color: context.outline.alphaPercent(8)),
+      ),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Text(
+            label,
+            style: context.labelMedium?.copyWith(
+              color: context.onSurfaceVariant,
+              fontWeight: .w600,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(value, style: context.titleMedium?.copyWith(fontWeight: .w700)),
+        ],
+      ).paddingAll(AppSpacing.md),
+    );
   }
 }

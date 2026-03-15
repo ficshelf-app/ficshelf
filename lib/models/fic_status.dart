@@ -1,5 +1,5 @@
 enum FicStatus {
-  ongoing('ongoing', 'On-Going'),
+  ongoing('ongoing', 'Ongoing'),
   complete('complete', 'Complete');
 
   final String value;
