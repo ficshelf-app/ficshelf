@@ -16,7 +16,7 @@ import 'package:ficshelf/routes/fics/details/components/details_header_section.d
 import 'package:ficshelf/routes/fics/details/components/details_metadata_section.dart';
 import 'package:ficshelf/routes/fics/details/components/details_review_section.dart';
 import 'package:ficshelf/routes/fics/details/components/details_summary_section.dart';
-import 'package:ficshelf/services/fichub_service.dart';
+import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
@@ -34,7 +34,7 @@ class DetailsScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
-    final ficHub = getIt<FicHubService>();
+    final ficHub = getIt<MetadataService>();
     final shelvesDao = getIt<ShelvesDao>();
 
     final ficSnapshot = useStream(useMemoized(() => db.queryFic(ficId).watchSingle(), [ficId]));

@@ -13,7 +13,7 @@ import 'package:ficshelf/routes/fics/edit/edit_screen.dart';
 import 'package:ficshelf/routes/fics/library/library_screen.dart';
 import 'package:ficshelf/routes/fics/trash/trash_screen.dart';
 import 'package:ficshelf/routes/shelves/shelves_screen.dart';
-import 'package:ficshelf/services/fichub_service.dart';
+import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/services/haptics_service.dart';
 import 'package:ficshelf/services/milestone_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
@@ -62,7 +62,7 @@ class RecordingHapticsService extends HapticsService {
   }
 }
 
-class FakeFicHubService extends FicHubService {
+class FakeFicHubService extends MetadataService {
   final Future<Meta> Function(Uri uri) _onFetchMetadata;
 
   FakeFicHubService({required Future<Meta> Function(Uri uri) onFetchMetadata})
@@ -151,12 +151,12 @@ Future<WidgetRouteDeps> registerWidgetRouteDeps() async {
   getIt.registerSingleton<ErrorReporter>(ErrorReporter());
   getIt.registerSingleton<HapticsService>(HapticsService());
   getIt.registerSingleton<MilestoneService>(milestoneService);
-  getIt.registerSingleton<FicHubService>(FicHubService(fileSaver: NoopFileSaver()));
+  getIt.registerSingleton<MetadataService>(MetadataService(fileSaver: NoopFileSaver()));
 
   return WidgetRouteDeps(db: db, milestoneService: milestoneService);
 }
 
-Future<BasicRouteDeps> registerBasicRouteDeps({FicHubService? ficHubService}) async {
+Future<BasicRouteDeps> registerBasicRouteDeps({MetadataService? ficHubService}) async {
   await resetTestDependencies();
   final db = createInMemoryDatabase();
   final haptics = RecordingHapticsService();
@@ -166,7 +166,7 @@ Future<BasicRouteDeps> registerBasicRouteDeps({FicHubService? ficHubService}) as
   getIt.registerSingleton(db.shelvesDao);
   getIt.registerSingleton<ErrorReporter>(ErrorReporter());
   getIt.registerSingleton<HapticsService>(haptics);
-  getIt.registerSingleton<FicHubService>(
+  getIt.registerSingleton<MetadataService>(
     ficHubService ??
         FakeFicHubService(
           onFetchMetadata: (_) async => throw Exception('Unexpected FicHub metadata fetch'),

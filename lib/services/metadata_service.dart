@@ -35,13 +35,14 @@ class PlatformFicFileSaver implements FicFileSaver {
 }
 
 @singleton
-class FicHubService {
+class MetadataService {
   final Dio _dio;
   final FicFileSaver _fileSaver;
 
-  FicHubService({Dio? dio, FicFileSaver? fileSaver})
+  MetadataService({Dio? dio, FicFileSaver? fileSaver})
     : _dio = dio ?? Dio(),
       _fileSaver = fileSaver ?? PlatformFicFileSaver() {
+    _dio.options.headers["User-Agent"] = "FicShelf/1.0.0 +admin@ficshelf.app";
     _dio.interceptors.add(
       RetryInterceptor(
         dio: _dio,
@@ -57,12 +58,12 @@ class FicHubService {
 
   Future<Meta> fetchFicMetadata(Uri uri) async {
     var response = await _dio.get(
-      kIsWeb ? "http://localhost:8080/api/v0/epub" : "https://fichub.net/api/v0/epub",
+      kIsWeb ? "http://localhost:8080/api/v0/meta" : "https://fichub.net/api/v0/meta",
       queryParameters: {"q": uri.toString()},
       options: Options(followRedirects: true, receiveTimeout: const Duration(seconds: 300)),
     );
 
-    return Meta.fromJson(response.data["meta"]);
+    return Meta.fromJson(response.data);
   }
 
   Future<DownloadedFic?> downloadFic(Uri uri) async {

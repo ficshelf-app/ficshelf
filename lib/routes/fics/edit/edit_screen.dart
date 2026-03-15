@@ -22,7 +22,7 @@ import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/fic_status.dart';
 import 'package:ficshelf/models/read_status.dart';
-import 'package:ficshelf/services/fichub_service.dart';
+import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/services/haptics_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
@@ -80,7 +80,7 @@ class EditScreen extends HookWidget {
     final tags = useState<List<String>>(const []);
     final selectedShelfIds = useState<List<String>>(const []);
     final readChapter = useState<int>(0);
-    final ficHub = getIt<FicHubService>();
+    final ficHub = getIt<MetadataService>();
     final shelvesDao = getIt<ShelvesDao>();
 
     final isLoading = useState(false);

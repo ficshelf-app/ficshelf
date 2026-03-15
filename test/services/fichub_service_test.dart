@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:ficshelf/services/fichub_service.dart';
+import 'package:ficshelf/services/metadata_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 
@@ -62,7 +62,7 @@ void main() {
 
   group('FicHubService', () {
     test('fetchFicMetadata maps meta payloads', () async {
-      final service = FicHubService(
+      final service = MetadataService(
         dio: FakeDio((path, {queryParameters, options}) async {
           return Response(
             requestOptions: RequestOptions(path: path),
@@ -93,7 +93,7 @@ void main() {
     });
 
     test('downloadFic saves sanitized file names and returns a downloaded fic', () async {
-      final service = FicHubService(
+      final service = MetadataService(
         dio: FakeDio((path, {queryParameters, options}) async {
           if (path.contains('/api/v0/epub')) {
             return Response(
@@ -125,7 +125,7 @@ void main() {
     });
 
     test('downloadFic returns null when saving is cancelled', () async {
-      final service = FicHubService(
+      final service = MetadataService(
         dio: FakeDio((path, {queryParameters, options}) async {
           if (path.contains('/api/v0/epub')) {
             return Response(
