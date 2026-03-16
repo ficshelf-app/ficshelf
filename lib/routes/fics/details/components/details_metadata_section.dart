@@ -105,25 +105,25 @@ class DetailsMetadataSection extends StatelessWidget {
                   const SizedBox(height: AppSpacing.sm),
                   _MetadataDateCard(label: "Added", value: _formatDate(fic!.addedAt), isWide: true),
                   if (fic!.source != null)
-                    InkWell(
-                      onTap: !fic!.source!.startsWith("http")
-                          ? null
-                          : () async {
-                              final Uri uri = .parse(fic!.source!);
-                              if (!await launchUrl(uri)) {
-                                if (!context.mounted) return;
-                                AppNotifications.showError(
-                                  context,
-                                  'Could not launch ${fic!.source}',
-                                );
-                              }
-                            },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: context.surface.alphaPercent(72),
-                          borderRadius: .circular(AppRadius.lg),
-                          border: Border.all(color: context.outline.alphaPercent(8)),
-                        ),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: context.surface.alphaPercent(72),
+                        borderRadius: .circular(AppRadius.lg),
+                        border: Border.all(color: context.outline.alphaPercent(8)),
+                      ),
+                      child: InkWell(
+                        onTap: !fic!.source!.startsWith("http")
+                            ? null
+                            : () async {
+                                final Uri uri = .parse(fic!.source!);
+                                if (!await launchUrl(uri)) {
+                                  if (!context.mounted) return;
+                                  AppNotifications.showError(
+                                    context,
+                                    'Could not launch ${fic!.source}',
+                                  );
+                                }
+                              },
                         child: Row(
                           crossAxisAlignment: .center,
                           children: [
