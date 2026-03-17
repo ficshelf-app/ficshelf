@@ -88,6 +88,8 @@ class DetailsScreen extends HookWidget {
       }
     }
 
+    final tags = useMemoized(() => fic == null ? [] : jsonDecode(fic.tags), [fic?.tags]);
+
     return Scaffold(
       extendBody: true,
       appBar: AppBar(),
@@ -135,7 +137,7 @@ class DetailsScreen extends HookWidget {
 
               const SizedBox(height: 16),
 
-              if (isLoading || (fic?.tags.isNotEmpty ?? false))
+              if (isLoading || (tags.isNotEmpty == true))
                 AppSection(
                   header: const AppSectionHeader(title: "Tags"),
                   child: Card(
