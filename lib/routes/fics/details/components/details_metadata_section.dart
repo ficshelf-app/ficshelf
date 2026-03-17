@@ -111,6 +111,7 @@ class DetailsMetadataSection extends StatelessWidget {
                         borderRadius: .circular(AppRadius.lg),
                         border: Border.all(color: context.outline.alphaPercent(8)),
                       ),
+                      clipBehavior: .antiAlias,
                       child: InkWell(
                         onTap: !fic!.source!.startsWith("http")
                             ? null
