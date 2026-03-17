@@ -112,60 +112,58 @@ class DetailsMetadataSection extends StatelessWidget {
                         border: Border.all(color: context.outline.alphaPercent(8)),
                       ),
                       clipBehavior: .antiAlias,
-                      child: InkWell(
-                        onTap: !fic!.source!.startsWith("http")
-                            ? null
-                            : () async {
-                                final Uri uri = .parse(fic!.source!);
-                                if (!await launchUrl(uri)) {
-                                  if (!context.mounted) return;
-                                  AppNotifications.showError(
-                                    context,
-                                    'Could not launch ${fic!.source}',
-                                  );
-                                }
-                              },
-                        child: Row(
-                          crossAxisAlignment: .center,
-                          children: [
-                            Container(
-                              padding: const .all(AppSpacing.xs + AppSpacing.xxs),
-                              decoration: BoxDecoration(
-                                color: context.primary.alphaPercent(8),
-                                borderRadius: .circular(AppRadius.round),
+                      child:
+                          Row(
+                            crossAxisAlignment: .center,
+                            children: [
+                              Container(
+                                padding: const .all(AppSpacing.xs + AppSpacing.xxs),
+                                decoration: BoxDecoration(
+                                  color: context.primary.alphaPercent(8),
+                                  borderRadius: .circular(AppRadius.round),
+                                ),
+                                child: Icon(Icons.link_rounded, size: 16, color: context.primary),
                               ),
-                              child: Icon(Icons.link_rounded, size: 16, color: context.primary),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Column(
-                              crossAxisAlignment: .start,
-                              children: [
-                                Text(
-                                  "Source",
-                                  style: context.labelMedium?.copyWith(
-                                    color: context.onSurfaceVariant,
-                                    fontWeight: .w600,
+                              const SizedBox(width: AppSpacing.sm),
+                              Column(
+                                crossAxisAlignment: .start,
+                                children: [
+                                  Text(
+                                    "Source",
+                                    style: context.labelMedium?.copyWith(
+                                      color: context.onSurfaceVariant,
+                                      fontWeight: .w600,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: AppSpacing.xxs),
-                                Text(
-                                  fic!.source!,
-                                  overflow: .ellipsis,
-                                  maxLines: 2,
-                                  style: context.bodySmall?.copyWith(
-                                    color: fic!.source!.startsWith("http")
-                                        ? context.primary
-                                        : context.onSurface,
-                                    decoration: fic!.source!.startsWith("http")
-                                        ? TextDecoration.underline
-                                        : null,
+                                  const SizedBox(height: AppSpacing.xxs),
+                                  Text(
+                                    fic!.source!,
+                                    overflow: .ellipsis,
+                                    maxLines: 2,
+                                    style: context.bodySmall?.copyWith(
+                                      color: fic!.source!.startsWith("http")
+                                          ? context.primary
+                                          : context.onSurface,
+                                      decoration: fic!.source!.startsWith("http")
+                                          ? TextDecoration.underline
+                                          : null,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ).expanded(),
-                          ],
-                        ).paddingAll(AppSpacing.md),
-                      ),
+                                ],
+                              ).expanded(),
+                            ],
+                          ).paddingAll(AppSpacing.md).onTap(() async {
+                            if (fic?.source?.startsWith("http") != true) return;
+
+                            final Uri uri = .parse(fic!.source!);
+                            if (!await launchUrl(uri)) {
+                              if (!context.mounted) return;
+                              AppNotifications.showError(
+                                context,
+                                'Could not launch ${fic!.source}',
+                              );
+                            }
+                          }),
                     ).paddingOnly(top: AppSpacing.sm),
                 ],
               ),
