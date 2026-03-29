@@ -16,6 +16,9 @@ class FakeDio extends Mock implements Dio {
   handler;
 
   @override
+  BaseOptions get options => BaseOptions();
+
+  @override
   Interceptors get interceptors => Interceptors();
 
   @override
@@ -67,17 +70,15 @@ void main() {
           return Response(
             requestOptions: RequestOptions(path: path),
             data: {
-              'meta': {
-                'title': 'Example Fic',
-                'author': 'Author',
-                'source': 'https://archiveofourown.org/works/1',
-                'words': 1234,
-                'created': '2024-01-01T00:00:00.000',
-                'updated': '2024-01-02T00:00:00.000',
-                'rawExtendedMeta': {
-                  'fandom': ['Fandom'],
-                  'character': ['Hero'],
-                },
+              'title': 'Example Fic',
+              'author': 'Author',
+              'source': 'https://archiveofourown.org/works/1',
+              'words': 1234,
+              'created': '2024-01-01T00:00:00.000',
+              'updated': '2024-01-02T00:00:00.000',
+              'rawExtendedMeta': {
+                'fandom': ['Fandom'],
+                'character': ['Hero'],
               },
             },
           );
@@ -92,13 +93,14 @@ void main() {
       expect(meta.tags, containsAll(['Fandom', 'Hero']));
     });
 
-    test('downloadFic saves sanitized file names and returns a downloaded fic', () async {
+    test('downloadFic returns a sanitized downloaded fic without saving it', () async {
       final service = MetadataService(
         dio: FakeDio((path, {queryParameters, options}) async {
           if (path.contains('/api/v0/epub')) {
             return Response(
               requestOptions: RequestOptions(path: path),
               data: {
+                'err': 0,
                 'epub_url': '/download/123.epub',
                 'meta': {'title': 'Bad/Title', 'author': 'Bad:Author'},
               },
@@ -112,43 +114,51 @@ void main() {
         }),
         fileSaver: fileSaver,
       );
-      fileSaver.result = '/tmp/downloaded.epub';
 
       final downloaded = await service.downloadFic(.parse('https://archiveofourown.org/works/2'));
 
-      expect(downloaded, isNotNull);
-      expect(downloaded!.path, '/tmp/downloaded.epub');
       expect(downloaded.fileName.endsWith('.epub'), true);
-      expect(fileSaver.lastName?.contains('/'), false);
-      expect(fileSaver.lastName?.contains(':'), false);
+      expect(downloaded.fileName.contains('/'), false);
+      expect(downloaded.fileName.contains(':'), false);
+      expect(downloaded.bytes, Uint8List.fromList([1, 2, 3, 4]));
+      expect(fileSaver.lastName, isNull);
+      expect(fileSaver.lastBytes, isNull);
+    });
+
+    test('saveDownloadedFic writes the downloaded fic with the expected file name', () async {
+      final service = MetadataService(fileSaver: fileSaver);
+      fileSaver.result = '/tmp/downloaded.epub';
+
+      final path = await service.saveDownloadedFic(
+        DownloadedFic(bytes: Uint8List.fromList([1, 2, 3, 4]), fileName: 'Bad Title - Author.epub'),
+      );
+
+      expect(path, '/tmp/downloaded.epub');
+      expect(fileSaver.lastName, 'Bad Title - Author.epub');
       expect(fileSaver.lastBytes, Uint8List.fromList([1, 2, 3, 4]));
     });
 
-    test('downloadFic returns null when saving is cancelled', () async {
-      final service = MetadataService(
-        dio: FakeDio((path, {queryParameters, options}) async {
-          if (path.contains('/api/v0/epub')) {
-            return Response(
-              requestOptions: RequestOptions(path: path),
-              data: {
-                'epub_url': '/download/456.epub',
-                'meta': {'title': 'Title', 'author': 'Author'},
-              },
-            );
-          }
+    test('saveDownloadedFic returns null when saving is cancelled', () async {
+      final service = MetadataService(fileSaver: fileSaver);
 
-          return Response(
-            requestOptions: RequestOptions(path: path),
-            data: [9, 8, 7],
-          );
-        }),
-        fileSaver: fileSaver,
+      final path = await service.saveDownloadedFic(
+        DownloadedFic(bytes: Uint8List.fromList([9, 8, 7]), fileName: 'Title - Author.epub'),
       );
+
+      expect(path, isNull);
+      expect(fileSaver.lastName, 'Title - Author.epub');
+      expect(fileSaver.lastBytes, Uint8List.fromList([9, 8, 7]));
+    });
+
+    test('saveDownloadedFic preserves an empty save result when saving is cancelled', () async {
+      final service = MetadataService(fileSaver: fileSaver);
       fileSaver.result = '';
 
-      final downloaded = await service.downloadFic(.parse('https://archiveofourown.org/works/3'));
+      final path = await service.saveDownloadedFic(
+        DownloadedFic(bytes: Uint8List.fromList([9, 8, 7]), fileName: 'Title - Author.epub'),
+      );
 
-      expect(downloaded, isNull);
+      expect(path, '');
     });
   });
 }

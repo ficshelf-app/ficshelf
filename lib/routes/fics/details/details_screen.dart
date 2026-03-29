@@ -36,6 +36,7 @@ class DetailsScreen extends HookWidget {
     final db = getIt<FicsDao>();
     final ficHub = getIt<MetadataService>();
     final shelvesDao = getIt<ShelvesDao>();
+    final errorReporter = getIt<ErrorReporter>();
 
     final ficSnapshot = useStream(useMemoized(() => db.queryFic(ficId).watchSingle(), [ficId]));
     final shelvesSnapshot = useStream(
@@ -64,11 +65,32 @@ class DetailsScreen extends HookWidget {
           ),
         );
       } catch (e, stackTrace) {
-        getIt<ErrorReporter>().handle(
+        errorReporter.handle(
           e,
           stackTrace,
           context: context.mounted ? context : null,
           message: "Unable to share downloaded fic.",
+        );
+      }
+    }
+
+    Future<void> saveDownloadedFic(DownloadedFic download) async {
+      try {
+        final path = await ficHub.saveDownloadedFic(download);
+
+        if (!context.mounted) return;
+
+        if (path != null && path.isNotEmpty) {
+          AppNotifications.showSuccess(context, 'Fic saved to $path');
+        } else {
+          AppNotifications.showInfo(context, 'Save cancelled.');
+        }
+      } catch (e, stackTrace) {
+        errorReporter.handle(
+          e,
+          stackTrace,
+          context: context.mounted ? context : null,
+          message: "Unable to save downloaded fic.",
         );
       }
     }
@@ -202,27 +224,27 @@ class DetailsScreen extends HookWidget {
               label: 'Download eBook',
               icon: Icons.download_rounded,
               onPressed: () async {
-                AppNotifications.showInfo(context, 'Starting download...');
+                AppNotifications.showInfo(context, 'Download in progress...', persist: true);
 
                 try {
                   final download = await ficHub.downloadFic(.parse(source));
 
                   if (context.mounted) {
-                    if (download != null) {
-                      AppNotifications.showSuccess(
-                        context,
-                        'Fic saved to ${download.path}',
-                        action: SnackBarAction(
-                          label: 'Share',
-                          onPressed: () async => shareDownloadedFic(download),
-                        ),
-                      );
-                    } else {
-                      AppNotifications.showInfo(context, 'Download cancelled.');
-                    }
+                    AppNotifications.showSuccess(
+                      context,
+                      'Download ready',
+                      primaryAction: AppNotificationAction(
+                        label: 'Save',
+                        onPressed: () => saveDownloadedFic(download),
+                      ),
+                      secondaryAction: AppNotificationAction(
+                        label: 'Share',
+                        onPressed: () => shareDownloadedFic(download),
+                      ),
+                    );
                   }
                 } catch (e, stackTrace) {
-                  getIt<ErrorReporter>().handle(
+                  errorReporter.handle(
                     e,
                     stackTrace,
                     context: context.mounted ? context : null,

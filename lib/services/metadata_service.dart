@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:dio_smart_retry/dio_smart_retry.dart';
 import 'package:ficshelf/models/meta.dart';
@@ -7,11 +9,10 @@ import 'package:injectable/injectable.dart';
 import 'package:legalize/legalize.dart';
 
 class DownloadedFic {
-  final String path;
   final Uint8List bytes;
   final String fileName;
 
-  const DownloadedFic({required this.path, required this.bytes, required this.fileName});
+  const DownloadedFic({required this.bytes, required this.fileName});
 }
 
 abstract class FicFileSaver {
@@ -69,7 +70,7 @@ class MetadataService {
     return Meta.fromJson(response.data);
   }
 
-  Future<DownloadedFic?> downloadFic(Uri uri) async {
+  Future<DownloadedFic> downloadFic(Uri uri) async {
     var metaResponse = await _dio.get(
       kIsWeb ? "http://localhost:8080/api/v0/epub" : "https://fichub.net/api/v0/epub",
       queryParameters: {"q": uri.toString()},
@@ -93,10 +94,19 @@ class MetadataService {
       "${metaResponse.data["meta"]["title"]} - ${metaResponse.data["meta"]["author"]}",
     );
     final bytes = Uint8List.fromList(.from(epubResponse.data));
-    final path = await _fileSaver.save(name: fileName, bytes: bytes, fileExtension: 'epub');
 
-    if (path == null || path.isEmpty) return null;
+    return DownloadedFic(bytes: bytes, fileName: '$fileName.epub');
+  }
 
-    return DownloadedFic(path: path, bytes: bytes, fileName: '$fileName.epub');
+  Future<String?> saveDownloadedFic(DownloadedFic download) async {
+    final extensionIndex = download.fileName.lastIndexOf('.');
+    final name = extensionIndex == -1
+        ? download.fileName
+        : download.fileName.substring(0, extensionIndex);
+    final fileExtension = extensionIndex == -1
+        ? 'epub'
+        : download.fileName.substring(extensionIndex + 1);
+
+    return _fileSaver.save(name: name, bytes: download.bytes, fileExtension: fileExtension);
   }
 }

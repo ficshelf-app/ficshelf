@@ -181,9 +181,8 @@ class EditScreen extends HookWidget {
           AppNotifications.showError(
             context,
             'Error fetching fic metadata',
-            action: SnackBarAction(
+            primaryAction: AppNotificationAction(
               label: 'Enter Manually',
-              textColor: Colors.white,
               onPressed: () {
                 if (context.mounted) {
                   sourceController.text = url;
