@@ -84,7 +84,7 @@ class AppNotifications {
     final hasActions = primaryAction != null || secondaryAction != null;
     final resolvedPrimaryAction = primaryAction;
     final resolvedSecondaryAction = secondaryAction;
-    final primaryForegroundColor = ThemeData.estimateBrightnessForColor(color) == Brightness.dark
+    final primaryForegroundColor = ThemeData.estimateBrightnessForColor(color) == .dark
         ? Colors.white
         : Colors.black;
 

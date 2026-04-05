@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:drift/drift.dart';
 import 'package:ficshelf/components/custom_shimmer.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -131,7 +129,7 @@ void main() {
     testWidgets('shows save and share actions after a successful download', (tester) async {
       final metadataService = RecordingDownloadMetadataService(
         downloadedFic: DownloadedFic(
-          bytes: Uint8List.fromList([1, 2, 3, 4]),
+          bytes: .fromList([1, 2, 3, 4]),
           fileName: 'Detailed Fic - Author.epub',
         ),
       );
@@ -165,7 +163,7 @@ void main() {
     testWidgets('save action persists a downloaded fic and shows the saved path', (tester) async {
       final metadataService = RecordingDownloadMetadataService(
         downloadedFic: DownloadedFic(
-          bytes: Uint8List.fromList([9, 8, 7]),
+          bytes: .fromList([9, 8, 7]),
           fileName: 'Saved Fic - Author.epub',
         ),
         saveResult: '/tmp/saved-fic.epub',

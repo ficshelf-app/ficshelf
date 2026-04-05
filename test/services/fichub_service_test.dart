@@ -130,7 +130,7 @@ void main() {
       fileSaver.result = '/tmp/downloaded.epub';
 
       final path = await service.saveDownloadedFic(
-        DownloadedFic(bytes: Uint8List.fromList([1, 2, 3, 4]), fileName: 'Bad Title - Author.epub'),
+        DownloadedFic(bytes: .fromList([1, 2, 3, 4]), fileName: 'Bad Title - Author.epub'),
       );
 
       expect(path, '/tmp/downloaded.epub');
@@ -142,7 +142,7 @@ void main() {
       final service = MetadataService(fileSaver: fileSaver);
 
       final path = await service.saveDownloadedFic(
-        DownloadedFic(bytes: Uint8List.fromList([9, 8, 7]), fileName: 'Title - Author.epub'),
+        DownloadedFic(bytes: .fromList([9, 8, 7]), fileName: 'Title - Author.epub'),
       );
 
       expect(path, isNull);
@@ -155,7 +155,7 @@ void main() {
       fileSaver.result = '';
 
       final path = await service.saveDownloadedFic(
-        DownloadedFic(bytes: Uint8List.fromList([9, 8, 7]), fileName: 'Title - Author.epub'),
+        DownloadedFic(bytes: .fromList([9, 8, 7]), fileName: 'Title - Author.epub'),
       );
 
       expect(path, '');
