@@ -2,8 +2,6 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
-/// A reusable section widget for filter/sort/shelf selection sheets.
-/// Provides a consistent layout with a title, icon, and child content.
 class FilterSection extends StatelessWidget {
   final String title;
   final IconData icon;
@@ -48,8 +46,6 @@ class FilterSection extends StatelessWidget {
   }
 }
 
-/// A reusable selection chip widget for filter/sort/shelf selection.
-/// Provides consistent styling for selectable options.
 class SelectionChip extends StatelessWidget {
   final String label;
   final bool isSelected;

@@ -135,8 +135,9 @@ class LibraryFilterBar extends HookWidget implements PreferredSizeWidget {
                   ],
                   children: [
                     ActionChip(
-                      padding: const .symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                      key: const Key("library-shelves"),
                       materialTapTargetSize: .shrinkWrap,
+                      visualDensity: .compact,
                       backgroundColor: shelf != null ? activeShelfColor?.alphaPercent(15) : null,
                       side: shelf != null
                           ? BorderSide(
@@ -162,14 +163,12 @@ class LibraryFilterBar extends HookWidget implements PreferredSizeWidget {
                       onPressed: openShelfFilter,
                     ).animate(target: shelf != null ? 1 : 0).shake(hz: 3, rotation: 0.01),
                     Badge(
+                      key: const Key("library-filter"),
                       isLabelVisible: activeFilterState.isActive,
                       label: Text(activeFilterState.activeCount.toString()),
                       child: ActionChip(
-                        padding: const .symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: AppSpacing.xs,
-                        ),
                         materialTapTargetSize: .shrinkWrap,
+                        visualDensity: .compact,
                         avatar: Icon(
                           activeFilterState.isActive ? Icons.filter_alt : Icons.filter_alt_outlined,
                           size: 14,
@@ -192,19 +191,21 @@ class LibraryFilterBar extends HookWidget implements PreferredSizeWidget {
               ).expanded(),
               const SizedBox(width: AppSpacing.sm),
               ActionChip(
+                key: const Key("library-sort"),
                 materialTapTargetSize: .shrinkWrap,
+                visualDensity: .compact,
                 avatar: const Icon(Icons.sort, size: 14),
                 label: const Text(
                   'Sort',
                   style: TextStyle(fontSize: AppTypeScale.compact, overflow: .visible),
                 ),
-                padding: const .symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                 onPressed: openSortOptions,
               ),
               if (!isDefault) ...[
                 const SizedBox(width: AppSpacing.xs),
                 ActionChip(
                   materialTapTargetSize: .shrinkWrap,
+                  visualDensity: .compact,
                   avatar: const Icon(Icons.filter_alt_off_outlined, size: 14),
                   label: const SizedBox.shrink(),
                   padding: EdgeInsets.zero,

@@ -62,76 +62,69 @@ class MoreNavSheet extends StatelessWidget {
       maxHeight: context.height * 0.82,
       horizontalPadding: 12,
       child: SingleChildScrollView(
-        child: Container(
-          decoration: BoxDecoration(
-            color: context.surfaceContainerLow,
-            borderRadius: .circular(16),
-            border: Border.all(color: context.outline.alphaPercent(10)),
-          ),
-          child: Column(
-            children: [
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final crossAxisCount = constraints.maxWidth >= 520 ? 4 : 2;
-                  final childAspectRatio = crossAxisCount == 4 ? 1.28 : 1.14;
+        child: Column(
+          children: [
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final crossAxisCount = constraints.maxWidth >= 520 ? 4 : 2;
+                final childAspectRatio = crossAxisCount == 4 ? 1.28 : 1.14;
 
-                  return GridView.builder(
-                    shrinkWrap: true,
-                    padding: .zero,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: crossAxisCount,
-                      crossAxisSpacing: 10,
-                      mainAxisSpacing: 10,
-                      childAspectRatio: childAspectRatio,
-                    ),
-                    itemCount: items.length,
-                    itemBuilder: (context, index) => _MoreNavCard(item: items[index]),
-                  );
-                },
-              ),
-              const SizedBox(height: 10),
-              Material(
-                color: isSettingsSelected ? context.primary.alphaPercent(10) : context.surface,
-                borderRadius: .circular(12),
-                clipBehavior: .antiAlias,
-                child: ListTile(
-                  dense: true,
-                  minTileHeight: 64,
-                  visualDensity: .compact,
-                  contentPadding: const .symmetric(horizontal: 16),
-                  leading: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: context.primary.alphaPercent(isSettingsSelected ? 18 : 10),
-                      shape: .circle,
-                    ),
-                    child: Icon(
-                      Icons.settings_rounded,
-                      color: isSettingsSelected ? context.primary : context.onSurfaceVariant,
-                      size: 20,
-                    ).toCenter(),
+                return GridView.builder(
+                  shrinkWrap: true,
+                  padding: .zero,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: crossAxisCount,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                    childAspectRatio: childAspectRatio,
                   ),
-                  title: Text(
-                    'Settings',
-                    style: context.titleSmall?.copyWith(
-                      fontWeight: .w700,
-                      color: isSettingsSelected ? context.primary : context.onSurface,
-                    ),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) => _MoreNavCard(item: items[index]),
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+            Material(
+              color: isSettingsSelected ? context.primary.alphaPercent(10) : context.surfaceContainerLow,
+              borderRadius: .circular(12),
+              clipBehavior: .antiAlias,
+              child: ListTile(
+                dense: true,
+                minTileHeight: 64,
+                visualDensity: .compact,
+                contentPadding: const .symmetric(horizontal: 16),
+                leading: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: context.primary.alphaPercent(isSettingsSelected ? 18 : 10),
+                    shape: .circle,
                   ),
-                  subtitle: Text(
-                    'Sync, import, security',
-                    style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
-                  ),
-                  trailing: Icon(Icons.chevron_right_rounded, color: context.onSurfaceVariant),
-                  onTap: onSettingsTap,
+                  child: Icon(
+                    Icons.settings_rounded,
+                    color: isSettingsSelected ? context.primary : context.onSurfaceVariant,
+                    size: 20,
+                  ).toCenter(),
                 ),
+                title: Text(
+                  'Settings',
+                  style: context.titleSmall?.copyWith(
+                    fontWeight: .w700,
+                    color: isSettingsSelected ? context.primary : context.onSurface,
+                  ),
+                ),
+                subtitle: Text(
+                  'Sync, import, security',
+                  style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
+                ),
+                trailing: Icon(Icons.chevron_right_rounded, color: context.onSurfaceVariant),
+                onTap: onSettingsTap,
               ),
-            ],
-          ).paddingAll(10),
-        ).animate().fadeIn(duration: 280.ms).slideY(begin: 0.04, curve: Curves.easeOutQuad),
-      ),
+            ),
+          ],
+        ).paddingHorizontal(10),
+      ).animate().fadeIn(duration: 280.ms).slideY(begin: 0.04, curve: Curves.easeOutQuad),
     );
   }
 }
@@ -146,7 +139,7 @@ class _MoreNavCard extends StatelessWidget {
     final highlightColor = item.isSelected ? context.primary : context.onSurfaceVariant;
 
     return Material(
-      color: item.isSelected ? context.primary.alphaPercent(10) : context.surface,
+      color: item.isSelected ? context.primary.alphaPercent(10) : context.surfaceContainerLow,
       borderRadius: .circular(16),
       clipBehavior: .antiAlias,
       child: InkWell(

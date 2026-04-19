@@ -378,7 +378,7 @@ class SettingsScreen extends HookWidget {
                           padding: const .only(left: 8, right: 1),
                           leading: const Icon(Icons.calendar_today),
                           isRight: false,
-                          title: 'Registered On',
+                          title: 'Registered',
                           subtitle: user?.createdAt != null
                               ? DateFormat.yMMMd().format(user!.createdAt.toLocal())
                               : 'N/A',
@@ -472,21 +472,22 @@ class SettingsScreen extends HookWidget {
                   children: [
                     Row(
                       children: [
+                        if (user?.isOnline == true)
+                          SettingsTile(
+                            isTop: true,
+                            isBottom: true,
+                            isRight: false,
+                            padding: const .only(left: 8, right: 1),
+                            leading: Icon(Icons.delete_sweep, color: context.error),
+                            title: 'Delete All Data',
+                            subtitle: 'Delete all fics',
+                            onTap: deleteAllData,
+                          ).expanded(),
                         SettingsTile(
                           isTop: true,
                           isBottom: true,
-                          isRight: false,
-                          padding: const .only(left: 8, right: 1),
-                          leading: Icon(Icons.delete_sweep, color: context.error),
-                          title: 'Delete All Data',
-                          subtitle: 'Delete all fics',
-                          onTap: deleteAllData,
-                        ).expanded(),
-                        SettingsTile(
-                          isTop: true,
-                          isBottom: true,
-                          isLeft: false,
-                          padding: const .only(left: 1, right: 5),
+                          isLeft: user?.isOnline != true,
+                          padding: .only(left: user?.isOnline != true ? 8 : 1, right: 8),
                           leading: Icon(Icons.person_remove, color: context.error),
                           title: 'Delete Account',
                           subtitle: 'Delete account',

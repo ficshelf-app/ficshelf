@@ -136,6 +136,7 @@ class CustomBottomNav extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Container(
+                  key: const Key("add-fab"),
                   width: 72,
                   height: 72,
                   decoration: BoxDecoration(

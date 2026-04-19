@@ -11,7 +11,6 @@ import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:intl/intl.dart';
 
 @RoutePage()
 class MilestonesScreen extends HookWidget {
@@ -44,7 +43,6 @@ class MilestonesScreen extends HookWidget {
       [stats],
     );
     final lockedCount = kAllMilestones.length - unlockedCount;
-    final wordsReadLabel = NumberFormat.compact().format(stats?.totalWordsRead ?? 0);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Milestones')),
@@ -62,94 +60,36 @@ class MilestonesScreen extends HookWidget {
                 const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
               ],
               children: [
-                AppSection(
-                  header: const AppSectionHeader(
-                    title: 'Milestones',
-                    subtitle: 'Track the reading achievements you have unlocked',
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: context.surfaceContainerLow,
-                          borderRadius: .circular(AppRadius.lg),
-                          border: Border.all(color: context.outline.alphaPercent(10)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: .stretch,
-                          children: [
-                            Row(
-                              spacing: AppSpacing.sm,
-                              children: [
-                                _MilestoneSummaryTile(
-                                  label: 'Unlocked',
-                                  value: '$unlockedCount',
-                                  icon: Icons.workspace_premium_rounded,
-                                  tone: context.primary,
-                                ).expanded(),
-                                _MilestoneSummaryTile(
-                                  label: 'New',
-                                  value: '$newCount',
-                                  icon: Icons.fiber_new_rounded,
-                                  tone: context.tertiary,
-                                ).expanded(),
-                                _MilestoneSummaryTile(
-                                  label: 'Locked',
-                                  value: '$lockedCount',
-                                  icon: Icons.lock_outline_rounded,
-                                  tone: context.onSurfaceVariant,
-                                ).expanded(),
-                              ],
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            Container(
-                              decoration: BoxDecoration(
-                                color: context.surface,
-                                borderRadius: .circular(AppRadius.md),
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 40,
-                                    height: 40,
-                                    decoration: BoxDecoration(
-                                      color: context.primary.alphaPercent(10),
-                                      shape: .circle,
-                                    ),
-                                    child: Icon(
-                                      Icons.menu_book_rounded,
-                                      color: context.primary,
-                                      size: 20,
-                                    ).toCenter(),
-                                  ),
-                                  const SizedBox(width: AppSpacing.md),
-                                  Column(
-                                    crossAxisAlignment: .start,
-                                    children: [
-                                      Text(
-                                        'Words read toward milestones',
-                                        style: context.titleSmall?.copyWith(fontWeight: .w700),
-                                      ),
-                                      Text(
-                                        '$wordsReadLabel words tracked',
-                                        style: context.bodySmall?.copyWith(
-                                          color: context.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ],
-                                  ).expanded(),
-                                ],
-                              ).paddingAll(AppSpacing.md),
-                            ),
-                          ],
-                        ).paddingAll(AppSpacing.md),
-                      ).paddingHorizontal(AppSpacing.md),
-                    ],
-                  ),
+                Column(
+                  children: [
+                    Row(
+                      spacing: AppSpacing.sm,
+                      children: [
+                        _MilestoneSummaryTile(
+                          label: 'Unlocked',
+                          value: '$unlockedCount',
+                          icon: Icons.workspace_premium_rounded,
+                          tone: context.primary,
+                        ).expanded(),
+                        _MilestoneSummaryTile(
+                          label: 'New',
+                          value: '$newCount',
+                          icon: Icons.fiber_new_rounded,
+                          tone: context.tertiary,
+                        ).expanded(),
+                        _MilestoneSummaryTile(
+                          label: 'Locked',
+                          value: '$lockedCount',
+                          icon: Icons.lock_outline_rounded,
+                          tone: context.onSurfaceVariant,
+                        ).expanded(),
+                      ],
+                    ).paddingHorizontal(AppSpacing.md),
+                  ],
                 ),
                 AppSection(
                   header: AppSectionHeader(
-                    title: 'Achievement Grid',
+                    title: 'Milestones',
                     subtitle: newCount > 0
                         ? '$newCount new milestone${newCount == 1 ? '' : 's'} waiting for you'
                         : 'Everything you have unlocked and what comes next',
@@ -185,7 +125,10 @@ class _MilestoneSummaryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(color: context.surface, borderRadius: .circular(AppRadius.md)),
+      decoration: BoxDecoration(
+        color: context.surfaceContainerLow,
+        borderRadius: .circular(AppRadius.md),
+      ),
       child: Column(
         crossAxisAlignment: .start,
         children: [

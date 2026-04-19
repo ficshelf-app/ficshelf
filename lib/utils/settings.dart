@@ -24,7 +24,10 @@ class Settings {
     _settingsPrefs = await SharedPreferences.getInstance();
 
     biometricsEnabled.value = _settingsPrefs.getBool('biometricsEnabled') ?? false;
-    biometricsAvailable.value = !kIsWeb && await localAuth.canCheckBiometrics;
+    biometricsAvailable.value =
+        !kIsWeb &&
+        await localAuth.canCheckBiometrics &&
+        (await localAuth.getAvailableBiometrics()).isNotEmpty;
 
     biometricsEnabled.addListener(_enabledListener);
   }

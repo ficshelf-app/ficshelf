@@ -2,7 +2,6 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
-import 'package:ficshelf/components/filter/filter_section.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/shelves_dao.dart';
 import 'package:ficshelf/injector.dart';
@@ -114,16 +113,12 @@ class ShelfSelectionSheet extends HookWidget {
                 crossAxisAlignment: .stretch,
                 spacing: AppSpacing.md,
                 children: [
-                  FilterSection(
-                    title: 'Shelves',
-                    icon: Icons.bookmark_rounded,
-                    child: _ShelvesGrid(
-                      shelves: filteredShelves,
-                      selectedIds: selectedIds.value,
-                      isLoading: shelvesSnapshot.isLoading,
-                      searchQuery: searchQuery.value,
-                      onToggleShelf: toggleShelf,
-                    ),
+                  _ShelvesGrid(
+                    shelves: filteredShelves,
+                    selectedIds: selectedIds.value,
+                    isLoading: shelvesSnapshot.isLoading,
+                    searchQuery: searchQuery.value,
+                    onToggleShelf: toggleShelf,
                   ),
                 ],
               ),
@@ -148,7 +143,7 @@ class ShelfSelectionSheet extends HookWidget {
                 shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.lg)),
                 textStyle: context.titleMedium?.copyWith(fontWeight: .bold),
               ),
-              child: Text(allowMultiple ? 'Select Shelves' : 'Select Shelf'),
+              child: const Text('Save Selection'),
             ),
           ),
         ],
@@ -247,7 +242,6 @@ class _ShelfSelectionCard extends StatelessWidget {
           borderRadius: .circular(AppRadius.lg),
           child: Row(
             children: [
-              // Leading: Icon in colored circle
               Container(
                 width: 40,
                 height: 40,
@@ -255,7 +249,7 @@ class _ShelfSelectionCard extends StatelessWidget {
                 child: Icon(ShelfIcons.getIcon(shelf.icon), size: 20, color: shelfColor),
               ),
               const SizedBox(width: AppSpacing.md),
-              // Middle: Name, description, count
+
               Column(
                 crossAxisAlignment: .start,
                 children: [
@@ -285,7 +279,7 @@ class _ShelfSelectionCard extends StatelessWidget {
                   ),
                 ],
               ).expanded(),
-              // Trailing: Checkmark
+
               if (isSelected) ...[
                 const SizedBox(width: AppSpacing.sm),
                 Icon(Icons.check_circle_rounded, color: shelfColor, size: 24),
