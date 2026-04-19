@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:date_picker_plus/date_picker_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
@@ -29,11 +30,14 @@ class DateFormField extends HookWidget {
     );
 
     Future<void> selectDate() async {
-      final DateTime? picked = await showDatePicker(
+      final DateTime? picked = await showDatePickerDialog(
         context: context,
-        initialDate: selectedDate.value,
-        firstDate: DateTime(2000),
-        lastDate: DateTime(2101),
+        displayedDate: selectedDate.value,
+        minDate: DateTime(2000),
+        maxDate: DateTime(2101),
+        selectedDate: selectedDate.value,
+        padding: const .symmetric(horizontal: 16),
+        width: .infinity,
       );
 
       if (picked != null && picked != selectedDate.value) {

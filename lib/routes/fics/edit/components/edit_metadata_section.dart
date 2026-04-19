@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:date_picker_plus/date_picker_plus.dart';
 import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
@@ -54,11 +55,13 @@ class EditMetadataSection extends StatelessWidget {
                 readOnly: true,
                 onClear: () => createdDate.value = null,
                 onTap: () async {
-                  DateTime? pickedDate = await showDatePicker(
+                  DateTime? pickedDate = await showDatePickerDialog(
                     context: context,
-                    initialDate: createdDate.value ?? DateTime.now().toUtc(),
-                    firstDate: DateTime(1970),
-                    lastDate: DateTime.now().toUtc(),
+                    selectedDate: createdDate.value ?? DateTime.now().toUtc(),
+                    minDate: DateTime(1970),
+                    maxDate: DateTime.now().toUtc(),
+                    width: .infinity,
+                    padding: const .symmetric(horizontal: 16),
                   );
                   if (pickedDate != null) {
                     pickedDate = pickedDate.toUtc();
@@ -73,11 +76,13 @@ class EditMetadataSection extends StatelessWidget {
                 readOnly: true,
                 onClear: () => updatedDate.value = null,
                 onTap: () async {
-                  DateTime? pickedDate = await showDatePicker(
+                  DateTime? pickedDate = await showDatePickerDialog(
                     context: context,
-                    initialDate: updatedDate.value ?? DateTime.now().toUtc(),
-                    firstDate: DateTime(1970),
-                    lastDate: DateTime.now().toUtc(),
+                    selectedDate: updatedDate.value ?? DateTime.now().toUtc(),
+                    minDate: DateTime(1970),
+                    maxDate: DateTime.now().toUtc(),
+                    width: .infinity,
+                    padding: const .symmetric(horizontal: 16),
                   );
                   if (pickedDate != null) {
                     pickedDate = pickedDate.toUtc();

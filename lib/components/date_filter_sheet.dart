@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:date_picker_plus/date_picker_plus.dart';
 import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:ficshelf/utils/date_preset.dart';
@@ -89,19 +90,15 @@ class DateFilterSheet extends HookWidget {
                   labelText: 'Date Range',
                   readOnly: true,
                   onTap: () async {
-                    final pickedRange = await showDateRangePicker(
+                    final pickedRange = await showRangePickerDialog(
                       context: context,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime.now().add(const Duration(days: 365)),
-                      initialDateRange: startDate.value != null && endDate.value != null
+                      minDate: DateTime(2000),
+                      maxDate: DateTime.now().add(const Duration(days: 365)),
+                      padding: const .symmetric(horizontal: 16),
+                      width: .infinity,
+                      selectedRange: startDate.value != null && endDate.value != null
                           ? DateTimeRange(start: startDate.value!, end: endDate.value!)
                           : null,
-                      builder: (context, child) {
-                        return Theme(
-                          data: Theme.of(context).copyWith(colorScheme: context.colorScheme),
-                          child: child!,
-                        );
-                      },
                     );
                     if (pickedRange != null && context.mounted) {
                       Navigator.of(context).pop({

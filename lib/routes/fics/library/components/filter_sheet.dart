@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:date_picker_plus/date_picker_plus.dart';
 import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/components/fields/star_rating_form_field.dart';
@@ -199,7 +200,7 @@ class _WordCountGrid extends StatelessWidget {
   }
 }
 
-class _DatePresetList extends StatelessWidget {
+class _DatePresetList extends HookWidget {
   final String selectedPreset;
   final void Function(String preset, DateTime? start, DateTime? end) onChanged;
   final TextEditingController dateRangeController;
@@ -213,6 +214,7 @@ class _DatePresetList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final presets = ['all', 'month', 'year', 'last_month', 'last_year', 'custom'];
+    final selectedRange = useState<DateTimeRange?>(null);
 
     return Wrap(
       spacing: 6,
@@ -225,18 +227,16 @@ class _DatePresetList extends StatelessWidget {
             isSelected: isSelected,
             onTap: () async {
               if (p == 'custom') {
-                final pickedRange = await showDateRangePicker(
+                final pickedRange = await showRangePickerDialog(
                   context: context,
-                  firstDate: DateTime(2000),
-                  lastDate: DateTime.now().add(const Duration(days: 365)),
-                  builder: (context, child) {
-                    return Theme(
-                      data: Theme.of(context).copyWith(colorScheme: context.colorScheme),
-                      child: child!,
-                    );
-                  },
+                  minDate: DateTime(2000),
+                  maxDate: DateTime.now().add(const Duration(days: 365)),
+                  selectedRange: selectedRange.value,
+                  width: .infinity,
+                  padding: const .symmetric(horizontal: 16),
                 );
                 if (pickedRange != null) {
+                  selectedRange.value = pickedRange;
                   onChanged('custom', pickedRange.start, pickedRange.end);
                 }
               } else {
@@ -251,12 +251,16 @@ class _DatePresetList extends StatelessWidget {
             labelText: 'Date Range',
             readOnly: true,
             onTap: () async {
-              final pickedRange = await showDateRangePicker(
+              final pickedRange = await showRangePickerDialog(
                 context: context,
-                firstDate: DateTime(2000),
-                lastDate: DateTime.now().add(const Duration(days: 365)),
+                minDate: DateTime(2000),
+                maxDate: DateTime.now().add(const Duration(days: 365)),
+                selectedRange: selectedRange.value,
+                width: .infinity,
+                padding: const .symmetric(horizontal: 16),
               );
               if (pickedRange != null) {
+                selectedRange.value = pickedRange;
                 onChanged('custom', pickedRange.start, pickedRange.end);
               }
             },

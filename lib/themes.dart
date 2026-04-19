@@ -1,3 +1,4 @@
+import 'package:date_picker_plus/date_picker_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:system_theme/system_theme.dart';
@@ -57,6 +58,36 @@ class Themes {
       _lightTheme.colorScheme,
       usePrimaryFloatingLabel: true,
     ),
+    extensions: [
+      DatePickerPlusTheme(
+        headerTheme: HeaderTheme(
+          leadingDateTextStyle: GoogleFonts.inter(fontSize: 18, fontWeight: .w600),
+        ),
+        daysPickerTheme: DaysPickerTheme(
+          enabledCellsTextStyle: GoogleFonts.inter(fontSize: 16),
+          selectedCellTextStyle: GoogleFonts.inter(
+            fontSize: 16,
+            fontWeight: .w600,
+            color: _lightTheme.colorScheme.onPrimary,
+          ),
+          currentDateTextStyle: GoogleFonts.inter(fontSize: 16),
+        ),
+        rangePickerTheme: RangePickerTheme(
+          enabledCellsTextStyle: GoogleFonts.inter(fontSize: 16),
+          selectedCellsTextStyle: GoogleFonts.inter(
+            fontSize: 16,
+            fontWeight: .w600,
+            color: _lightTheme.colorScheme.onPrimaryContainer,
+          ),
+          currentDateTextStyle: GoogleFonts.inter(fontSize: 16),
+          selectedEdgeCellTextStyle: GoogleFonts.inter(
+            fontSize: 16,
+            fontWeight: .w600,
+            color: _lightTheme.colorScheme.onPrimary,
+          ),
+        ),
+      ),
+    ],
   );
 
   static final _darkTheme = ThemeData(
@@ -82,5 +113,35 @@ class Themes {
       _darkTheme.colorScheme,
       usePrimaryFloatingLabel: false,
     ),
+    extensions: [
+      DatePickerPlusTheme(
+        headerTheme: HeaderTheme(
+          leadingDateTextStyle: GoogleFonts.inter(fontSize: 18, fontWeight: .w600),
+        ),
+        daysPickerTheme: DaysPickerTheme(
+          enabledCellsTextStyle: GoogleFonts.inter(fontSize: 16),
+          selectedCellTextStyle: GoogleFonts.inter(
+            fontSize: 16,
+            fontWeight: .w600,
+            color: _darkTheme.colorScheme.onPrimary,
+          ),
+          currentDateTextStyle: GoogleFonts.inter(fontSize: 16),
+        ),
+        rangePickerTheme: RangePickerTheme(
+          enabledCellsTextStyle: GoogleFonts.inter(fontSize: 16),
+          selectedCellsTextStyle: GoogleFonts.inter(
+            fontSize: 16,
+            fontWeight: .w600,
+            color: _darkTheme.colorScheme.onPrimaryContainer,
+          ),
+          currentDateTextStyle: GoogleFonts.inter(fontSize: 16),
+          selectedEdgeCellTextStyle: GoogleFonts.inter(
+            fontSize: 16,
+            fontWeight: .w600,
+            color: _darkTheme.colorScheme.onPrimary,
+          ),
+        ),
+      ),
+    ],
   );
 }
