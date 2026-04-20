@@ -3,7 +3,6 @@ import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/branding_header.dart';
 import 'package:ficshelf/components/fields/password_form_field.dart';
-import 'package:ficshelf/hooks/auth_action_hook.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
@@ -15,6 +14,7 @@ import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/shelves_dao.dart';
 import 'package:drift/drift.dart' hide Column;
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 @RoutePage()
 class RegisterScreen extends HookWidget {
@@ -38,33 +38,12 @@ class RegisterScreen extends HookWidget {
 
     final isConfirmPasswordVisible = useState(false);
     final formKey = useMemoized(() => GlobalKey<FormState>());
-    final isLoading = useState(false);
-    final authAction = useAuthAction(
-      () => auth.signUp(email: emailController.text.trim(), password: passwordController.text),
-      onSuccess: () async {
-        if (!context.mounted) return;
-        AppNotifications.showSuccess(context, 'Registration successful!');
-
-        try {
-          await userService.loginWithSupabaseUser();
-          await shelvesDao.createShelf(
-            const ShelfCompanion(
-              name: Value('Favorites'),
-              color: Value('red'),
-              icon: Value('favorite'),
-            ),
-          );
-        } catch (e, stackTrace) {
-          errorReporter.log(e, stackTrace);
-        }
-
-        if (!context.mounted) return;
-        context.router.replace(DashboardRoute());
-      },
-    );
+    final isOfflineLoading = useState(false);
+    final isAuthLoading = useState(false);
+    final authErrorMessage = useState<String?>(null);
 
     Future<void> loginAsOffline() async {
-      isLoading.value = true;
+      isOfflineLoading.value = true;
       try {
         await userService.loginAsOfflineUser();
         await shelvesDao.createShelf(
@@ -80,15 +59,62 @@ class RegisterScreen extends HookWidget {
         if (!context.mounted) return;
         errorReporter.handle(e, stackTrace, context: context, message: 'Error logging in offline');
       } finally {
-        isLoading.value = false;
+        isOfflineLoading.value = false;
       }
     }
 
-    void submit() {
-      if (formKey.currentState!.validate()) {
-        authAction.run();
-      }
-    }
+    final submit = useCallback(
+      () async {
+        if (formKey.currentState!.validate()) {
+          authErrorMessage.value = null;
+          isAuthLoading.value = true;
+          try {
+            await auth.signUp(
+              email: emailController.text.trim(),
+              password: passwordController.text,
+            );
+            if (!context.mounted) return;
+            AppNotifications.showSuccess(context, 'Registration successful!');
+
+            try {
+              await userService.loginWithSupabaseUser();
+              await shelvesDao.createShelf(
+                const ShelfCompanion(
+                  name: Value('Favorites'),
+                  color: Value('red'),
+                  icon: Value('favorite'),
+                ),
+              );
+            } catch (e, stackTrace) {
+              errorReporter.log(e, stackTrace);
+            }
+
+            if (!context.mounted) return;
+            context.router.replace(DashboardRoute());
+          } on AuthException catch (e) {
+            authErrorMessage.value = e.message;
+          } catch (_) {
+            authErrorMessage.value = 'An unexpected error occurred.';
+          } finally {
+            isAuthLoading.value = false;
+          }
+        }
+      },
+      [
+        auth,
+        authErrorMessage,
+        context,
+        emailController,
+        errorReporter,
+        formKey,
+        isAuthLoading,
+        passwordController,
+        shelvesDao,
+        userService,
+      ],
+    );
+
+    final isSubmitting = isAuthLoading.value || isOfflineLoading.value;
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -174,17 +200,17 @@ class RegisterScreen extends HookWidget {
                   ),
                   const SizedBox(height: 16),
 
-                  if (authAction.errorMessage.value != null)
+                  if (authErrorMessage.value != null)
                     Text(
-                      authAction.errorMessage.value!,
+                      authErrorMessage.value!,
                       style: TextStyle(color: context.error, fontWeight: .bold),
                       textAlign: .center,
                     ).paddingOnly(bottom: 16.0),
 
                   FilledButton(
                     style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
-                    onPressed: (authAction.isLoading.value || isLoading.value) ? null : submit,
-                    child: authAction.isLoading.value
+                    onPressed: isSubmitting ? null : submit,
+                    child: isSubmitting
                         ? const SizedBox(
                             height: 20,
                             width: 20,
@@ -200,7 +226,7 @@ class RegisterScreen extends HookWidget {
                       'Use Offline Account',
                       style: TextStyle(fontSize: AppTypeScale.button),
                     ),
-                    onPressed: isLoading.value ? null : loginAsOffline,
+                    onPressed: isSubmitting ? null : loginAsOffline,
                   ),
 
                   const SizedBox(height: 24),

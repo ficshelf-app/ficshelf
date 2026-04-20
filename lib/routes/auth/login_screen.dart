@@ -3,7 +3,6 @@ import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/branding_header.dart';
 import 'package:ficshelf/components/fields/password_form_field.dart';
-import 'package:ficshelf/hooks/auth_action_hook.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
@@ -18,6 +17,7 @@ import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/shelves_dao.dart';
 import 'package:drift/drift.dart' hide Column;
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 @RoutePage()
 class LoginScreen extends HookWidget {
@@ -40,45 +40,13 @@ class LoginScreen extends HookWidget {
     final passwordController = useTextEditingController();
     final emailFocusNode = useFocusNode();
     final formKey = useMemoized(() => GlobalKey<FormState>());
-    final isLoading = useState(false);
-    final authAction = useAuthAction(
-      () => auth.signInWithPassword(
-        email: emailController.text.trim(),
-        password: passwordController.text,
-      ),
-      onSuccess: () async {
-        if (!context.mounted) return;
-        AppNotifications.showSuccess(context, 'Login successful!');
-
-        try {
-          await userService.loginWithSupabaseUser();
-        } catch (e, stackTrace) {
-          errorReporter.log(e, stackTrace);
-        }
-
-        if (!context.mounted) return;
-
-        // Sync happens automatically on user change in AutoSyncService.
-        // We wait for the next frame to ensure the listener is added after sync might have started.
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          void onSyncChanged() {
-            if (syncService.isSyncing.value == false) {
-              syncService.isSyncing.removeListener(onSyncChanged);
-              isLoading.value = false;
-              if (context.mounted) {
-                context.router.replace(DashboardRoute());
-              }
-            }
-          }
-
-          syncService.isSyncing.addListener(onSyncChanged);
-          onSyncChanged(); // Check immediately in case it's already done or didn't start.
-        });
-      },
-    );
+    final isOfflineLoading = useState(false);
+    final isAuthLoading = useState(false);
+    final isWaitingForSync = useState(false);
+    final authErrorMessage = useState<String?>(null);
 
     Future<void> loginAsOffline() async {
-      isLoading.value = true;
+      isOfflineLoading.value = true;
       try {
         await userService.loginAsOfflineUser();
         await shelvesDao.createShelf(
@@ -94,16 +62,71 @@ class LoginScreen extends HookWidget {
         if (!context.mounted) return;
         errorReporter.handle(e, stackTrace, context: context, message: 'Error logging in offline');
       } finally {
-        isLoading.value = false;
+        isOfflineLoading.value = false;
       }
     }
 
-    void submit() {
-      if (formKey.currentState!.validate()) {
-        isLoading.value = true;
-        authAction.run();
-      }
-    }
+    final submit = useCallback(
+      () async {
+        if (formKey.currentState!.validate()) {
+          authErrorMessage.value = null;
+          isAuthLoading.value = true;
+          try {
+            await auth.signInWithPassword(
+              email: emailController.text.trim(),
+              password: passwordController.text,
+            );
+            if (!context.mounted) return;
+            AppNotifications.showSuccess(context, 'Login successful!');
+
+            try {
+              await userService.loginWithSupabaseUser();
+            } catch (e, stackTrace) {
+              errorReporter.log(e, stackTrace);
+            }
+
+            if (!context.mounted) return;
+            isWaitingForSync.value = true;
+
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              void onSyncChanged() {
+                if (syncService.isSyncing.value == false) {
+                  syncService.isSyncing.removeListener(onSyncChanged);
+                  isWaitingForSync.value = false;
+                  if (context.mounted) {
+                    context.router.replace(DashboardRoute());
+                  }
+                }
+              }
+
+              syncService.isSyncing.addListener(onSyncChanged);
+              onSyncChanged();
+            });
+          } on AuthException catch (e) {
+            authErrorMessage.value = e.message;
+          } catch (_) {
+            authErrorMessage.value = 'An unexpected error occurred.';
+          } finally {
+            isAuthLoading.value = false;
+          }
+        }
+      },
+      [
+        auth,
+        authErrorMessage,
+        context,
+        emailController,
+        errorReporter,
+        formKey,
+        isAuthLoading,
+        isWaitingForSync,
+        passwordController,
+        syncService.isSyncing,
+        userService,
+      ],
+    );
+
+    final isSubmitting = isAuthLoading.value || isWaitingForSync.value || isOfflineLoading.value;
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -173,17 +196,17 @@ class LoginScreen extends HookWidget {
 
                   const SizedBox(height: 16),
 
-                  if (authAction.errorMessage.value != null)
+                  if (authErrorMessage.value != null)
                     Text(
-                      authAction.errorMessage.value!,
+                      authErrorMessage.value!,
                       style: TextStyle(color: context.error, fontWeight: .bold),
                       textAlign: .center,
                     ).paddingOnly(bottom: 16.0),
 
                   FilledButton(
                         style: FilledButton.styleFrom(padding: const .symmetric(vertical: 16)),
-                        onPressed: (authAction.isLoading.value || isLoading.value) ? null : submit,
-                        child: authAction.isLoading.value || isLoading.value
+                        onPressed: isSubmitting ? null : submit,
+                        child: isSubmitting
                             ? const SizedBox(
                                 height: 20,
                                 width: 20,
@@ -202,7 +225,7 @@ class LoginScreen extends HookWidget {
                       'Use Offline Account',
                       style: TextStyle(fontSize: AppTypeScale.button),
                     ),
-                    onPressed: isLoading.value ? null : loginAsOffline,
+                    onPressed: isSubmitting ? null : loginAsOffline,
                   ).animate().fadeIn(delay: 800.ms, duration: 600.ms),
                   const SizedBox(height: 24),
 
