@@ -1,6 +1,5 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/components/custom/custom_dialog.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
@@ -9,6 +8,7 @@ import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
+import 'package:ficshelf/utils/run_confirmed_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -34,88 +34,66 @@ class TrashScreen extends HookWidget {
     }
 
     Future<void> permanentlyDeleteFic(Fic fic) async {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => CustomDialog(
-          icon: Icons.delete_forever_rounded,
-          title: 'Permanently Delete?',
-          body:
-              'Are you sure you want to permanently delete "${fic.title}" by ${fic.author}?\n\nThis action cannot be undone.',
-          primaryActionLabel: 'Delete Permanently',
-          primaryActionIcon: Icons.delete_forever_outlined,
-          onPrimaryAction: () => Navigator.of(context).pop(true),
-          onSecondaryAction: () => Navigator.of(context).pop(false),
-          isDestructive: true,
-        ),
+      await runConfirmedAction(
+        context,
+        icon: Icons.delete_forever_rounded,
+        title: 'Permanently Delete?',
+        body:
+            'Are you sure you want to permanently delete "${fic.title}" by ${fic.author}?\n\nThis action cannot be undone.',
+        confirmLabel: 'Delete Permanently',
+        confirmIcon: Icons.delete_forever_outlined,
+        isDestructive: true,
+        action: () async {
+          await haptics.heavy();
+          if (user?.isOnline == true) {
+            await syncService.permanentlyDeleteFic(fic.id);
+          } else {
+            await db.permanentlyDeleteFic(fic.id);
+          }
+        },
+        successMessage: 'Permanently deleted "${fic.title}"',
+        errorMessage: 'Error permanently deleting "${fic.title}"',
       );
-
-      if (confirmed == true && context.mounted) {
-        await haptics.heavy();
-        if (user?.isOnline == true) {
-          await syncService.permanentlyDeleteFic(fic.id);
-        } else {
-          await db.permanentlyDeleteFic(fic.id);
-        }
-
-        if (context.mounted) {
-          AppNotifications.showSuccess(context, 'Permanently deleted "${fic.title}"');
-        }
-      }
     }
 
     Future<void> restoreAll() async {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => CustomDialog(
-          icon: Icons.settings_backup_restore_rounded,
-          title: 'Restore All Fics?',
-          body: 'Are you sure you want to restore all fics from the trash?',
-          primaryActionLabel: 'Restore All',
-          primaryActionIcon: Icons.restore_rounded,
-          onPrimaryAction: () => Navigator.of(context).pop(true),
-          onSecondaryAction: () => Navigator.of(context).pop(false),
-          isDestructive: false,
-        ),
+      await runConfirmedAction(
+        context,
+        icon: Icons.settings_backup_restore_rounded,
+        title: 'Restore All Fics?',
+        body: 'Are you sure you want to restore all fics from the trash?',
+        confirmLabel: 'Restore All',
+        confirmIcon: Icons.restore_rounded,
+        action: () async {
+          await db.restoreAllDeleted();
+          await haptics.medium();
+        },
+        successMessage: 'All deleted fics restored',
+        errorMessage: 'Error restoring deleted fics',
       );
-
-      if (confirmed == true) {
-        await db.restoreAllDeleted();
-        await haptics.medium();
-
-        if (context.mounted) {
-          AppNotifications.showSuccess(context, 'All deleted fics restored');
-        }
-      }
     }
 
     Future<void> clearAll() async {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => CustomDialog(
-          icon: Icons.delete_sweep_rounded,
-          title: 'Clear All Deleted?',
-          body:
-              'This will permanently delete ${deletedFics.data?.length ?? 0} fics. This action cannot be undone.',
-          primaryActionLabel: 'Clear Everything',
-          primaryActionIcon: Icons.auto_delete_outlined,
-          onPrimaryAction: () => Navigator.of(context).pop(true),
-          onSecondaryAction: () => Navigator.of(context).pop(false),
-          isDestructive: true,
-        ),
+      await runConfirmedAction(
+        context,
+        icon: Icons.delete_sweep_rounded,
+        title: 'Clear All Deleted?',
+        body:
+            'This will permanently delete ${deletedFics.data?.length ?? 0} fics. This action cannot be undone.',
+        confirmLabel: 'Clear Everything',
+        confirmIcon: Icons.auto_delete_outlined,
+        isDestructive: true,
+        action: () async {
+          await haptics.heavy();
+          if (user?.isOnline == true) {
+            await syncService.permanentlyDeleteAllDeleted();
+          } else {
+            await db.permanentlyDeleteAllDeleted();
+          }
+        },
+        successMessage: 'All deleted fics cleared',
+        errorMessage: 'Error clearing deleted fics',
       );
-
-      if (confirmed == true && context.mounted) {
-        await haptics.heavy();
-        if (user?.isOnline == true) {
-          await syncService.permanentlyDeleteAllDeleted();
-        } else {
-          await db.permanentlyDeleteAllDeleted();
-        }
-
-        if (context.mounted) {
-          AppNotifications.showSuccess(context, 'All deleted fics cleared');
-        }
-      }
     }
 
     final fics = deletedFics.data ?? [];

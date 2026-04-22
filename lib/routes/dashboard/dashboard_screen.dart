@@ -2,15 +2,13 @@ import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/models/milestone.dart';
 import 'package:ficshelf/models/read_status.dart';
-import 'package:ficshelf/routes/dashboard/components/stats/authors_read_stat.dart';
+import 'package:ficshelf/routes/dashboard/components/stats/aggregate_stat_card.dart';
 import 'package:ficshelf/routes/dashboard/components/dashboard_category_toggle.dart';
 import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/routes/dashboard/components/discovery_section.dart';
 import 'package:ficshelf/routes/dashboard/components/milestone_banner.dart';
 import 'package:ficshelf/routes/dashboard/components/quick_update_section.dart';
-import 'package:ficshelf/routes/dashboard/components/stats/fics_read_stat.dart';
-import 'package:ficshelf/routes/dashboard/components/stats/words_read_stat.dart';
 import 'package:ficshelf/components/date_filter_sheet.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -216,22 +214,38 @@ class DashboardScreen extends HookWidget {
                       children: [
                         SizedBox(
                           width: (context.width - (AppSpacing.lg + AppSpacing.xxs)) / 2,
-                          child: FicsReadStat(
+                          child: AggregateStatCard(
+                            title: 'Fics Read',
+                            icon: Icons.menu_book,
+                            query: (db, {DateTime? startDate, DateTime? endDate}) =>
+                                db.queryReadCount(startDate: startDate, endDate: endDate),
                             startDate: startDate,
                             endDate: endDate,
                             previousStartDate: previousStartDate,
                             previousEndDate: previousEndDate,
                             periodDescription: labelForPresetPrevious(datePreset),
+                            isTop: true,
+                            isBottom: false,
+                            isLeft: true,
+                            isRight: false,
                           ),
                         ),
                         SizedBox(
                           width: (context.width - (AppSpacing.lg + AppSpacing.xxs)) / 2,
-                          child: AuthorsReadStat(
+                          child: AggregateStatCard(
+                            title: 'Authors Read',
+                            icon: Icons.people,
+                            query: (db, {DateTime? startDate, DateTime? endDate}) =>
+                                db.queryUniqueAuthorCount(startDate: startDate, endDate: endDate),
                             startDate: startDate,
                             endDate: endDate,
                             previousStartDate: previousStartDate,
                             previousEndDate: previousEndDate,
                             periodDescription: labelForPresetPrevious(datePreset),
+                            isTop: true,
+                            isBottom: false,
+                            isLeft: false,
+                            isRight: true,
                           ),
                         ),
                       ],
@@ -240,12 +254,20 @@ class DashboardScreen extends HookWidget {
                       children: [
                         SizedBox(
                           width: context.width - AppSpacing.lg,
-                          child: WordsReadStat(
+                          child: AggregateStatCard(
+                            title: 'Words Read',
+                            icon: Icons.font_download,
+                            query: (db, {DateTime? startDate, DateTime? endDate}) =>
+                                db.queryWordsRead(startDate: startDate, endDate: endDate),
                             startDate: startDate,
                             endDate: endDate,
                             previousStartDate: previousStartDate,
                             previousEndDate: previousEndDate,
                             periodDescription: labelForPresetPrevious(datePreset),
+                            isTop: false,
+                            isBottom: true,
+                            isLeft: true,
+                            isRight: true,
                           ),
                         ),
                       ],

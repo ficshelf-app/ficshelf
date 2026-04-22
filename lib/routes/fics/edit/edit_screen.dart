@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/components/custom/custom_dialog.dart';
 import 'package:ficshelf/database/shelves_dao.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'dart:convert';
@@ -16,6 +15,7 @@ import 'package:ficshelf/routes/fics/edit/components/edit_progress_section.dart'
 import 'package:ficshelf/routes/fics/edit/components/edit_metadata_section.dart';
 import 'package:ficshelf/routes/fics/edit/components/edit_review_section.dart';
 import 'package:ficshelf/routes/fics/edit/components/edit_source_section.dart';
+import 'package:ficshelf/routes/fics/edit/models/fic_draft.dart';
 import 'package:ficshelf/components/fields/shelf_selection_form_field.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
@@ -25,6 +25,7 @@ import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/services/haptics_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/utils/run_confirmed_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -156,24 +157,36 @@ class EditScreen extends HookWidget {
       isLoading.value = true;
       try {
         final meta = await ficHub.fetchFicMetadata(.parse(url));
-        titleController.text = meta.title;
-        authorController.text = meta.author;
-        chaptersController.text = meta.chapters?.toString() ?? "1";
-
-        createdDate.value = meta.created;
-        createdController.text = meta.created?.toIso8601String().substring(0, 10) ?? "";
-
-        sourceController.text = meta.source;
-        status.value = .fromValue(meta.status);
-        descriptionController.text =
-            meta.description?.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), "") ?? "";
-
-        updatedDate.value = meta.updated;
-        updatedController.text = meta.updated?.toIso8601String().substring(0, 10) ?? "";
-
-        tags.value = meta.tags;
-
-        wordsController.text = wordsFormatter.format(meta.words);
+        final draft = FicDraft.fromMeta(
+          meta,
+          readStatus: selectedReadState.value,
+          finishedDate: finishedDate.value,
+          rating: rating.value,
+          review: reviewController.text,
+          readChapter: readChapter.value,
+          selectedShelfIds: selectedShelfIds.value,
+        );
+        draft.applyToControllers(
+          titleController: titleController,
+          authorController: authorController,
+          chaptersController: chaptersController,
+          createdController: createdController,
+          sourceController: sourceController,
+          descriptionController: descriptionController,
+          updatedController: updatedController,
+          wordsController: wordsController,
+          reviewController: reviewController,
+          createdDateState: createdDate,
+          updatedDateState: updatedDate,
+          finishedDateState: finishedDate,
+          statusState: status,
+          readStatusState: selectedReadState,
+          ratingState: rating,
+          tagsState: tags,
+          readChapterState: readChapter,
+          selectedShelfIdsState: selectedShelfIds,
+          wordsFormatter: wordsFormatter,
+        );
       } catch (e, stackTrace) {
         errorReporter.log(e, stackTrace);
 
@@ -181,7 +194,7 @@ class EditScreen extends HookWidget {
           AppNotifications.showError(
             context,
             'Error fetching fic metadata',
-            primaryAction: AppNotificationAction(
+            secondaryAction: AppNotificationAction(
               label: 'Enter Manually',
               onPressed: () {
                 if (context.mounted) {
@@ -207,32 +220,32 @@ class EditScreen extends HookWidget {
           return;
         }
 
-        titleController.text = fic.title;
-        authorController.text = fic.author;
-        chaptersController.text = fic.chapters?.toString() ?? "1";
-
-        createdDate.value = fic.createdAt;
-        createdController.text = fic.createdAt?.toIso8601String().substring(0, 10) ?? "";
-
-        sourceController.text = fic.source ?? "";
-        status.value = fic.status;
-        descriptionController.text =
-            fic.description?.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), "") ?? "";
-
-        updatedDate.value = fic.updatedAt;
-        updatedController.text = fic.updatedAt?.toIso8601String().substring(0, 10) ?? "";
-
-        tags.value = (jsonDecode(fic.tags) as List<dynamic>).cast<String>();
-
-        wordsController.text = wordsFormatter.format(fic.words);
-        selectedReadState.value = fic.readStatus;
-        finishedDate.value = fic.finishedAt ?? .now();
-        rating.value = fic.rating ?? 0;
-        reviewController.text = fic.review ?? "";
-        readChapter.value = fic.readChapter ?? 0;
-
         final shelves = await shelvesDao.queryShelvesForFic(ficId!).get();
-        selectedShelfIds.value = shelves.map((s) => s.id).toList();
+        final draft = FicDraft.fromFic(
+          fic,
+          selectedShelfIds: shelves.map((s) => s.id).toList(growable: false),
+        );
+        draft.applyToControllers(
+          titleController: titleController,
+          authorController: authorController,
+          chaptersController: chaptersController,
+          createdController: createdController,
+          sourceController: sourceController,
+          descriptionController: descriptionController,
+          updatedController: updatedController,
+          wordsController: wordsController,
+          reviewController: reviewController,
+          createdDateState: createdDate,
+          updatedDateState: updatedDate,
+          finishedDateState: finishedDate,
+          statusState: status,
+          readStatusState: selectedReadState,
+          ratingState: rating,
+          tagsState: tags,
+          readChapterState: readChapter,
+          selectedShelfIdsState: selectedShelfIds,
+          wordsFormatter: wordsFormatter,
+        );
         isInitialLoadComplete.value = true;
       } else if (url != null) {
         await loadFieldsFromUrl(url!);
@@ -379,47 +392,27 @@ class EditScreen extends HookWidget {
               onPressed: isLoading.value
                   ? null
                   : () async {
-                      final bool confirmDelete =
-                          await showDialog<bool>(
-                            context: context,
-                            builder: (context) => CustomDialog(
-                              icon: Icons.delete_outline_rounded,
-                              title: 'Delete Fic?',
-                              body:
-                                  'Are you sure you want to delete "${titleController.text}" by ${authorController.text}?\n\nYou can restore it later from Settings > Deleted Fics.',
-                              primaryActionLabel: 'Move to Trash',
-                              primaryActionIcon: Icons.delete_sweep_outlined,
-                              onPrimaryAction: () => Navigator.pop(context, true),
-                              onSecondaryAction: () => Navigator.pop(context, false),
-                              isDestructive: true,
-                            ),
-                          ) ??
-                          false;
+                      final didDelete = await runConfirmedAction(
+                        context,
+                        icon: Icons.delete_outline_rounded,
+                        title: 'Delete Fic?',
+                        body:
+                            'Are you sure you want to delete "${titleController.text}" by ${authorController.text}?\n\nYou can restore it later from Settings > Deleted Fics.',
+                        confirmLabel: 'Move to Trash',
+                        confirmIcon: Icons.delete_sweep_outlined,
+                        isDestructive: true,
+                        action: () => db.deleteFic(ficId!),
+                        successMessage: 'Fic deleted successfully!',
+                        errorMessage: 'Error deleting fic',
+                        errorReporter: errorReporter,
+                      );
 
-                      if (confirmDelete) {
-                        try {
-                          final db = getIt<FicsDao>();
-                          await db.deleteFic(ficId!);
-                          if (!context.mounted) return;
-                          AppNotifications.showSuccess(context, 'Fic deleted successfully!');
-
-                          context.router.popUntil(
-                            (route) =>
-                                route.settings.name != EditRoute.name &&
-                                route.settings.name != DetailsRoute.name,
-                          );
-                        } catch (e, stackTrace) {
-                          if (context.mounted) {
-                            final errorReporter = getIt<ErrorReporter>();
-                            errorReporter.handle(
-                              e,
-                              stackTrace,
-                              context: context,
-                              message: "Error deleting fic",
-                            );
-                          }
-                        }
-                      }
+                      if (!didDelete || !context.mounted) return;
+                      context.router.popUntil(
+                        (route) =>
+                            route.settings.name != EditRoute.name &&
+                            route.settings.name != DetailsRoute.name,
+                      );
                     },
               variant: .destructive,
               flex: 1,

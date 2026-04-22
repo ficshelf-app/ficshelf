@@ -18,6 +18,7 @@ import 'package:ficshelf/services/connection_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/utils/run_confirmed_action.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart';
@@ -224,67 +225,48 @@ class SettingsScreen extends HookWidget {
     }
 
     Future<void> deleteAccount() async {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => CustomDialog(
-          icon: Icons.person_remove_rounded,
-          title: 'Delete Account?',
-          body:
-              'This action is irreversible and will delete all your fic data. Are you absolutely sure?',
-          primaryActionLabel: 'Delete Permanently',
-          primaryActionIcon: Icons.delete_forever_rounded,
-          onPrimaryAction: () => Navigator.pop(context, true),
-          onSecondaryAction: () => Navigator.pop(context, false),
-          isDestructive: true,
-        ),
-      );
-
-      if (confirmed == true && context.mounted) {
-        try {
+      final didDelete = await runConfirmedAction(
+        context,
+        icon: Icons.person_remove_rounded,
+        title: 'Delete Account?',
+        body:
+            'This action is irreversible and will delete all your fic data. Are you absolutely sure?',
+        confirmLabel: 'Delete Permanently',
+        confirmIcon: Icons.delete_forever_rounded,
+        isDestructive: true,
+        action: () async {
           await Supabase.instance.client.rpc('delete_user');
           await auth.signOut();
-          if (context.mounted) {
-            context.router.replaceAll([const LoginRoute()]);
-          }
-        } catch (e) {
-          if (context.mounted) {
-            AppNotifications.showError(context, 'Error deleting account: $e');
-          }
-        }
+        },
+        errorMessage: 'Error deleting account',
+        errorReporter: errorReporter,
+      );
+
+      if (didDelete && context.mounted) {
+        context.router.replaceAll([const LoginRoute()]);
       }
     }
 
     Future<void> deleteAllData() async {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => CustomDialog(
-          icon: Icons.auto_delete_rounded,
-          title: 'Delete All Data?',
-          body: 'This will permanently remove all fics from your library. This cannot be undone.',
-          primaryActionLabel: 'Delete All',
-          primaryActionIcon: Icons.delete_sweep_rounded,
-          onPrimaryAction: () => Navigator.pop(context, true),
-          onSecondaryAction: () => Navigator.pop(context, false),
-          isDestructive: true,
-        ),
-      );
-
-      if (confirmed == true && context.mounted) {
-        try {
+      await runConfirmedAction(
+        context,
+        icon: Icons.auto_delete_rounded,
+        title: 'Delete All Data?',
+        body: 'This will permanently remove all fics from your library. This cannot be undone.',
+        confirmLabel: 'Delete All',
+        confirmIcon: Icons.delete_sweep_rounded,
+        isDestructive: true,
+        action: () async {
           if (user?.isOnline == true) {
             await syncService.deleteAllFics();
           } else {
             await ficsDao.deleteAllFics();
           }
-          if (context.mounted) {
-            AppNotifications.showSuccess(context, 'All data deleted successfully!');
-          }
-        } catch (e) {
-          if (context.mounted) {
-            AppNotifications.showError(context, 'Error deleting all data: $e');
-          }
-        }
-      }
+        },
+        successMessage: 'All data deleted successfully!',
+        errorMessage: 'Error deleting all data',
+        errorReporter: errorReporter,
+      );
     }
 
     return Scaffold(
