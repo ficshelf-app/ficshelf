@@ -15,6 +15,7 @@ import 'package:ficshelf/routes/fics/library/models/filter_state.dart';
 import 'package:ficshelf/routes/fics/library/hooks/use_fic_pagination.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
 import 'package:ficshelf/utils/is_web_desktop.dart';
+import 'package:ficshelf/utils/library_search_focus.dart';
 import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:ficshelf/components/shelf_selection_sheet.dart';
 import 'package:ficshelf/utils/date_preset.dart';
@@ -111,6 +112,15 @@ class LibraryScreen extends HookWidget {
       searchController.text = q ?? "";
       return null;
     }, [q]);
+
+    useEffect(() {
+      void listener() {
+        searchFocusNode.requestFocus();
+      }
+
+      librarySearchFocusRequests.addListener(listener);
+      return () => librarySearchFocusRequests.removeListener(listener);
+    }, [searchFocusNode]);
 
     useEffect(() {
       void listener() {
@@ -218,7 +228,20 @@ class LibraryScreen extends HookWidget {
           ),
         );
       },
-      [sortField, sortDirection, q, status, ficStatus, preset, start, end, rating, shelf, wordsMin, wordsMax],
+      [
+        sortField,
+        sortDirection,
+        q,
+        status,
+        ficStatus,
+        preset,
+        start,
+        end,
+        rating,
+        shelf,
+        wordsMin,
+        wordsMax,
+      ],
     );
 
     final openShelfFilter = useCallback(() async {

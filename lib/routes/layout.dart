@@ -5,6 +5,7 @@ import 'package:ficshelf/components/custom/more_nav_sheet.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
+import 'package:ficshelf/utils/library_search_focus.dart';
 import 'package:flutter/material.dart';
 
 @RoutePage()
@@ -98,7 +99,14 @@ class LayoutScreen extends StatelessWidget {
       bottomNavigationBuilder: (_, tabsRouter) {
         return CustomBottomNav(
           currentIndex: tabsRouter.activeIndex,
-          onTap: tabsRouter.setActiveIndex,
+          onTap: (index) {
+            if (index == libraryIndex && tabsRouter.activeIndex == libraryIndex) {
+              requestLibrarySearchFocus();
+              return;
+            }
+
+            tabsRouter.setActiveIndex(index);
+          },
           onMoreTap: () => _showMoreSheet(context, tabsRouter),
           onAdd: () {
             showDialog(
