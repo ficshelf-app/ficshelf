@@ -279,7 +279,7 @@ class DashboardScreen extends HookWidget {
 
               // ── Discovery ─────────────────────────────────────────────────
               AppSection(
-                header: AppSectionHeader(
+                header: const AppSectionHeader(
                   title: "Discovery",
                   subtitle: "See how your library's changed",
                 ),

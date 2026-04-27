@@ -52,7 +52,7 @@ class CustomFilterSheet extends StatelessWidget {
                     color: context.onSurface,
                   ),
                 ).expanded(),
-              if (actions != null) ...actions!,
+              ...?actions,
             ],
           ).paddingLTRB(horizontalPadding, 8, horizontalPadding, 16),
 
