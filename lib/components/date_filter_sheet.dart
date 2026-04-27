@@ -78,11 +78,14 @@ class DateFilterSheet extends HookWidget {
           mainAxisSize: .min,
           children: [
             for (final p in ['all', 'month', 'year', 'last_month', 'last_year', 'custom']) ...[
-              RadioListTile<String>(
-                title: Text(labelForPreset(p)),
-                value: p,
-                contentPadding: EdgeInsets.zero,
-                shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+              Material(
+                color: Colors.transparent,
+                child: RadioListTile<String>(
+                  title: Text(labelForPreset(p)),
+                  value: p,
+                  contentPadding: EdgeInsets.zero,
+                  shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                ),
               ),
               if (p == 'custom' && preset.value == 'custom')
                 ClearableTextFormField(
