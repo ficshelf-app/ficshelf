@@ -106,14 +106,13 @@ class DetailsMetadataSection extends StatelessWidget {
                   _MetadataDateCard(label: "Added", value: _formatDate(fic!.addedAt), isWide: true),
                   if (fic!.source != null)
                     Container(
-                      decoration: BoxDecoration(
-                        color: context.surface.alphaPercent(72),
-                        borderRadius: .circular(AppRadius.lg),
-                        border: Border.all(color: context.outline.alphaPercent(8)),
-                      ),
-                      clipBehavior: .antiAlias,
-                      child:
-                          Row(
+                          decoration: BoxDecoration(
+                            color: context.surface.alphaPercent(72),
+                            borderRadius: .circular(AppRadius.lg),
+                            border: Border.all(color: context.outline.alphaPercent(8)),
+                          ),
+                          clipBehavior: .antiAlias,
+                          child: Row(
                             crossAxisAlignment: .center,
                             children: [
                               Container(
@@ -152,19 +151,18 @@ class DetailsMetadataSection extends StatelessWidget {
                                 ],
                               ).expanded(),
                             ],
-                          ).paddingAll(AppSpacing.md).onTap(() async {
-                            if (fic?.source?.startsWith("http") != true) return;
+                          ).paddingAll(AppSpacing.md),
+                        )
+                        .onTap(() async {
+                          if (fic?.source?.startsWith("http") != true) return;
 
-                            final Uri uri = .parse(fic!.source!);
-                            if (!await launchUrl(uri)) {
-                              if (!context.mounted) return;
-                              AppNotifications.showError(
-                                context,
-                                'Could not launch ${fic!.source}',
-                              );
-                            }
-                          }),
-                    ).paddingOnly(top: AppSpacing.sm),
+                          final Uri uri = .parse(fic!.source!);
+                          if (!await launchUrl(uri)) {
+                            if (!context.mounted) return;
+                            AppNotifications.showError(context, 'Could not launch ${fic!.source}');
+                          }
+                        })
+                        .paddingOnly(top: AppSpacing.sm),
                 ],
               ),
           ],

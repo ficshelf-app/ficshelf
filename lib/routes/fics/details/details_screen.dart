@@ -135,18 +135,10 @@ class DetailsScreen extends HookWidget {
               ),
 
               AppSection(
-                header: const AppSectionHeader(
-                  title: "Reading Progress",
-                  subtitle: "Track your current position",
-                ),
-                child: Card(
-                  margin: const .symmetric(horizontal: AppSpacing.sm),
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
-                  child: isLoading
-                      ? const CustomShimmer(height: 100, width: .infinity).paddingAll(AppSpacing.md)
-                      : ReadProgressControl(fic: fic!).paddingAll(AppSpacing.md),
-                ),
+                header: const AppSectionHeader(title: "Reading Progress"),
+                child: isLoading
+                    ? const CustomShimmer(height: 32, width: .infinity).paddingHorizontal(AppSpacing.md)
+                    : ReadProgressControl(fic: fic!).paddingHorizontal(AppSpacing.md),
               ),
 
               const SizedBox(height: 16),
