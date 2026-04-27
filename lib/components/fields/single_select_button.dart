@@ -9,7 +9,6 @@ class SingleSelectButton extends HookWidget {
   final String? selected;
   final Map<String, String> options;
   final ValueChanged<String?> onChanged;
-  final ButtonStyle? style;
   final bool showSelectedIcon;
   final bool compact;
   final bool showLabel;
@@ -20,7 +19,6 @@ class SingleSelectButton extends HookWidget {
     required this.selected,
     required this.options,
     required this.onChanged,
-    this.style,
     this.showSelectedIcon = false,
     this.hiddenOptions,
     this.compact = false,

@@ -3,7 +3,6 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/models/milestone.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/aggregate_stat_card.dart';
-import 'package:ficshelf/routes/dashboard/components/dashboard_category_toggle.dart';
 import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/routes/dashboard/components/discovery_section.dart';
@@ -283,35 +282,19 @@ class DashboardScreen extends HookWidget {
                 header: AppSectionHeader(
                   title: "Discovery",
                   subtitle: "See how your library's changed",
-                  action: Row(
-                    mainAxisSize: .min,
-                    children: [
-                      DashboardCategoryToggle(
-                        label: "Just Added",
-                        selected: discoveryCategory == "latest",
-                        onTap: () => context.router.navigate(
-                          DashboardRoute(start: start, end: end, preset: preset),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      DashboardCategoryToggle(
-                        label: "Recently Finished",
-                        selected: discoveryCategory == "finished",
-                        onTap: () => context.router.navigate(
-                          DashboardRoute(
-                            start: start,
-                            end: end,
-                            preset: preset,
-                            category: "finished",
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                    ],
-                  ),
                 ),
                 child: DiscoverySection(
                   category: discoveryCategory,
+                  onCategoryChanged: (value) {
+                    context.router.navigate(
+                      DashboardRoute(
+                        start: start,
+                        end: end,
+                        preset: preset,
+                        category: value == "finished" ? "finished" : null,
+                      ),
+                    );
+                  },
                   onSeeAll: () {
                     final readStatus = discoveryCategory == "finished"
                         ? ReadStatus.finished.value

@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/custom_shimmer.dart';
+import 'package:ficshelf/components/fields/single_select_button.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
@@ -11,9 +12,15 @@ import 'package:ficshelf/router.gr.dart';
 
 class DiscoverySection extends HookWidget {
   final String category;
+  final ValueChanged<String?> onCategoryChanged;
   final VoidCallback? onSeeAll;
 
-  const DiscoverySection({super.key, required this.category, this.onSeeAll});
+  const DiscoverySection({
+    super.key,
+    required this.category,
+    required this.onCategoryChanged,
+    this.onSeeAll,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -76,9 +83,21 @@ class DiscoverySection extends HookWidget {
       return .circular(AppRadius.cornerJoin);
     }
 
+    Widget categorySwitcher() {
+      return SingleSelectButton(
+        label: "Discovery Category",
+        selected: category,
+        options: const {"latest": "Just Added", "finished": "Recently Finished"},
+        onChanged: onCategoryChanged,
+        showLabel: false,
+      ).paddingHorizontal(AppSpacing.sm);
+    }
+
     if (isLoading) {
       return Column(
         children: [
+          categorySwitcher(),
+          const SizedBox(height: AppSpacing.sm),
           for (int i = 0; i < 3; i++) ...[
             Material(
               color: context.surfaceContainerLow,
@@ -97,16 +116,23 @@ class DiscoverySection extends HookWidget {
     }
 
     if (fics.isEmpty) {
-      return Text(
-        "No fics found in this category",
-        style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
-      ).paddingAll(AppSpacing.xl).toCenter();
+      return Column(
+        children: [
+          categorySwitcher(),
+          Text(
+            "No fics found in this category",
+            style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
+          ).paddingAll(AppSpacing.xl).toCenter(),
+        ],
+      );
     }
 
     BorderRadius getItemRadius(int index) => getRadius(index, totalItems);
 
     return Column(
       children: [
+        categorySwitcher(),
+        const SizedBox(height: AppSpacing.sm),
         for (int i = 0; i < fics.length; i++) ...[
           Material(
             color: context.surfaceContainerLow,
