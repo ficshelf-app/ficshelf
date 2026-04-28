@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/custom_shimmer.dart';
 import 'package:flutter/material.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class LibraryItemShimmer extends StatelessWidget {
   final bool first;
@@ -67,3 +68,9 @@ class LibraryItemShimmer extends StatelessWidget {
     ).paddingSymmetric(horizontal: 8, vertical: 1.5);
   }
 }
+
+@widgetbook.UseCase(name: 'Default', type: LibraryItemShimmer)
+Widget buildLibraryItemShimmerUseCase(BuildContext context) {
+  return const LibraryItemShimmer();
+}
+

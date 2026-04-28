@@ -5,6 +5,9 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:ficshelf/models/fic_status.dart';
+import 'package:ficshelf/models/read_status.dart';
 
 class FicCover extends StatelessWidget {
   final Fic fic;
@@ -633,3 +636,27 @@ double _fraction(int seed, int salt) {
 double _quantizeFontSize(double value) {
   return math.max(.5, (value * 2).round() / 2);
 }
+
+@widgetbook.UseCase(name: 'Default', type: FicCover)
+Widget buildFicCoverUseCase(BuildContext context) {
+  return Center(
+    child: FicCover(
+      fic: Fic(
+        id: '1',
+        title: 'Manacled',
+        author: 'SenLinYu',
+        words: 370000,
+        source: 'https://archiveofourown.org',
+        status: FicStatus.complete,
+        readStatus: ReadStatus.finished,
+        tags: '[]',
+        isDeleted: false,
+        addedAt: DateTime.now().toUtc(),
+        modifiedAt: DateTime.now().toUtc(),
+      ),
+      width: 120,
+      height: 180,
+    ),
+  );
+}
+

@@ -6,6 +6,9 @@ import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:intl/intl.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:ficshelf/models/fic_status.dart';
+import 'package:ficshelf/models/read_status.dart';
 
 class LibraryItem extends StatelessWidget {
   final Fic fic;
@@ -136,3 +139,24 @@ class LibraryItem extends StatelessWidget {
     ).paddingSymmetric(horizontal: 8, vertical: 1.5);
   }
 }
+
+@widgetbook.UseCase(name: 'Default', type: LibraryItem)
+Widget buildLibraryItemUseCase(BuildContext context) {
+  return LibraryItem(
+    fic: Fic(
+      id: '1',
+      title: 'The debt of time',
+      author: 'ShayaLonnie',
+      words: 700000,
+      description: 'When Hermione finds herself in 1971, she has no idea how she got there '
+          'or how she is going to get back. She only knows that she has to survive.',
+      status: FicStatus.complete,
+      readStatus: ReadStatus.reading,
+      tags: '[]',
+      isDeleted: false,
+      addedAt: DateTime.now().toUtc(),
+      modifiedAt: DateTime.now().toUtc(),
+    ),
+  );
+}
+

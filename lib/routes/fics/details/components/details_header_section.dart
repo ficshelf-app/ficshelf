@@ -8,6 +8,9 @@ import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:ficshelf/utils/shelf_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:ficshelf/models/fic_status.dart';
+import 'package:ficshelf/models/read_status.dart';
 
 class DetailsHeaderSection extends StatelessWidget {
   final bool isLoading;
@@ -123,4 +126,48 @@ class DetailsHeaderSection extends StatelessWidget {
       ],
     ).paddingSymmetric(horizontal: 24, vertical: 24);
   }
+}
+
+@widgetbook.UseCase(name: 'Default', type: DetailsHeaderSection)
+Widget buildDetailsHeaderSectionUseCase(BuildContext context) {
+  return DetailsHeaderSection(
+    isLoading: false,
+    fic: Fic(
+      id: '1',
+      title: 'Manacled',
+      author: 'SenLinYu',
+      words: 370000,
+      source: 'https://archiveofourown.org',
+      status: FicStatus.complete,
+      readStatus: ReadStatus.finished,
+      tags: '[]',
+      isDeleted: false,
+      addedAt: DateTime.now().toUtc(),
+      modifiedAt: DateTime.now().toUtc(),
+    ),
+    shelves: [
+      Shelf(
+        id: '1',
+        name: 'Dark',
+        color: 'FF333333',
+        createdAt: DateTime.now(),
+        modifiedAt: DateTime.now(),
+        isDeleted: false,
+      ),
+      Shelf(
+        id: '2',
+        name: 'Favorites',
+        color: 'FFFF0000',
+        createdAt: DateTime.now(),
+        modifiedAt: DateTime.now(),
+        isDeleted: false,
+      ),
+    ],
+    manageShelves: () {},
+  );
+}
+
+@widgetbook.UseCase(name: 'Loading', type: DetailsHeaderSection)
+Widget buildDetailsHeaderSectionLoadingUseCase(BuildContext context) {
+  return DetailsHeaderSection(isLoading: true, fic: null, shelves: [], manageShelves: () {});
 }

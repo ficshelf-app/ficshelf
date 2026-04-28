@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class BookTurningLoader extends StatefulWidget {
   final double width;
@@ -229,3 +230,9 @@ class _BookLoaderPainter extends CustomPainter {
         oldDelegate.borderRadius != borderRadius;
   }
 }
+
+@widgetbook.UseCase(name: 'Default', type: BookTurningLoader)
+Widget buildBookTurningLoaderUseCase(BuildContext context) {
+  return const Center(child: BookTurningLoader());
+}
+

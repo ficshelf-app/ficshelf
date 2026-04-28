@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class ReadChapterFormField extends HookWidget {
   final int value;
@@ -136,3 +137,33 @@ class ReadChapterFormField extends HookWidget {
     );
   }
 }
+
+@widgetbook.UseCase(name: 'Default', type: ReadChapterFormField)
+Widget buildReadChapterFormFieldUseCase(BuildContext context) {
+  return HookBuilder(
+    builder: (context) {
+      final value = useState(5);
+      return ReadChapterFormField(
+        value: value.value,
+        maxValue: 10,
+        onChanged: (val) => value.value = val,
+      );
+    },
+  );
+}
+
+@widgetbook.UseCase(name: 'Compact', type: ReadChapterFormField)
+Widget buildReadChapterFormFieldCompactUseCase(BuildContext context) {
+  return HookBuilder(
+    builder: (context) {
+      final value = useState(5);
+      return ReadChapterFormField(
+        value: value.value,
+        maxValue: 10,
+        compact: true,
+        onChanged: (val) => value.value = val,
+      );
+    },
+  );
+}
+

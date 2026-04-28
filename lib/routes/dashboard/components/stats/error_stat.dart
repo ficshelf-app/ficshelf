@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class ErrorStat extends StatelessWidget {
   final String title;
@@ -31,3 +32,9 @@ class ErrorStat extends StatelessWidget {
     );
   }
 }
+
+@widgetbook.UseCase(name: 'Default', type: ErrorStat)
+Widget buildErrorStatUseCase(BuildContext context) {
+  return const ErrorStat(title: 'Failed to load chapters');
+}
+

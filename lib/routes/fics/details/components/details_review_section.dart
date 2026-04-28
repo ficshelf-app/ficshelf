@@ -8,6 +8,9 @@ import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:ficshelf/models/fic_status.dart';
+import 'package:ficshelf/models/read_status.dart';
 
 class DetailsReviewSection extends StatelessWidget {
   final bool isLoading;
@@ -72,3 +75,48 @@ class DetailsReviewSection extends StatelessWidget {
     );
   }
 }
+
+@widgetbook.UseCase(name: 'Default', type: DetailsReviewSection)
+Widget buildDetailsReviewSectionUseCase(BuildContext context) {
+  return DetailsReviewSection(
+    isLoading: false,
+    fic: Fic(
+      id: '1',
+      title: 'Sample',
+      author: 'Author',
+      words: 1000,
+      status: FicStatus.complete,
+      readStatus: ReadStatus.finished,
+      rating: 9,
+      review: 'An absolutely stunning piece of literature. A must-read for everyone.',
+      tags: '[]',
+      isDeleted: false,
+      addedAt: DateTime.now().toUtc(),
+      modifiedAt: DateTime.now().toUtc(),
+    ),
+    ficId: '1',
+  );
+}
+
+@widgetbook.UseCase(name: 'No Review', type: DetailsReviewSection)
+Widget buildDetailsReviewSectionNoReviewUseCase(BuildContext context) {
+  return DetailsReviewSection(
+    isLoading: false,
+    fic: Fic(
+      id: '1',
+      title: 'Sample',
+      author: 'Author',
+      words: 1000,
+      status: FicStatus.complete,
+      readStatus: ReadStatus.finished,
+      rating: 0,
+      review: null,
+      tags: '[]',
+      isDeleted: false,
+      addedAt: DateTime.now().toUtc(),
+      modifiedAt: DateTime.now().toUtc(),
+    ),
+    ficId: '1',
+  );
+}
+

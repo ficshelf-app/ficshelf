@@ -8,6 +8,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class StatCard extends HookWidget {
   final String title;
@@ -146,3 +147,18 @@ class StatCard extends HookWidget {
     );
   }
 }
+
+@widgetbook.UseCase(name: 'Default', type: StatCard)
+Widget buildStatCardUseCase(BuildContext context) {
+  return const Padding(
+    padding: EdgeInsets.all(16.0),
+    child: StatCard(
+      title: 'Total Fics',
+      icon: Icons.library_books,
+      snapshot: AsyncSnapshot.withData(ConnectionState.done, 124),
+      previousSnapshot: AsyncSnapshot.withData(ConnectionState.done, 100),
+      periodDescription: 'last month',
+    ),
+  );
+}
+
