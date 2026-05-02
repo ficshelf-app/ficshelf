@@ -52,5 +52,6 @@ conductor/
 *.config.dart
 *.mocks.dart
 *.gr.dart
+*.freezed.dart
 
 .wrangler

@@ -10,6 +10,11 @@ class FakeLocalAuthentication extends LocalAuthentication {
 
   @override
   Future<bool> get canCheckBiometrics async => available;
+
+  @override
+  Future<List<BiometricType>> getAvailableBiometrics() async {
+    return available ? [BiometricType.fingerprint] : [];
+  }
 }
 
 void main() {

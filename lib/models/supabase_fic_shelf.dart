@@ -1,39 +1,24 @@
 import 'package:ficshelf/database/database.dart';
+import 'package:ficshelf/models/json_converters.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class SupabaseFicShelf {
-  final String ficId;
-  final String shelfId;
-  final String userId;
-  final DateTime modifiedAt;
-  final bool isDeleted;
+part 'supabase_fic_shelf.freezed.dart';
+part 'supabase_fic_shelf.g.dart';
 
-  SupabaseFicShelf({
-    required this.ficId,
-    required this.shelfId,
-    required this.userId,
-    required this.modifiedAt,
-    required this.isDeleted,
-  });
+@freezed
+abstract class SupabaseFicShelf with _$SupabaseFicShelf {
+  const SupabaseFicShelf._();
 
-  factory SupabaseFicShelf.fromJson(Map<String, dynamic> json) {
-    return SupabaseFicShelf(
-      ficId: json['fic_id'] as String,
-      shelfId: json['shelf_id'] as String,
-      userId: json['user_id'] as String,
-      modifiedAt: .parse(json['modified_at'] as String),
-      isDeleted: json['is_deleted'] as bool? ?? false,
-    );
-  }
+  const factory SupabaseFicShelf({
+    @JsonKey(name: 'fic_id') required String ficId,
+    @JsonKey(name: 'shelf_id') required String shelfId,
+    @JsonKey(name: 'user_id') required String userId,
+    @JsonKey(name: 'modified_at', fromJson: dateTimeFromJson, toJson: dateTimeToJson)
+    required DateTime modifiedAt,
+    @JsonKey(name: 'is_deleted', defaultValue: false) required bool isDeleted,
+  }) = _SupabaseFicShelf;
 
-  Map<String, dynamic> toJson() {
-    return {
-      'fic_id': ficId,
-      'shelf_id': shelfId,
-      'user_id': userId,
-      'modified_at': modifiedAt.toUtc().toIso8601String(),
-      'is_deleted': isDeleted,
-    };
-  }
+  factory SupabaseFicShelf.fromJson(Map<String, dynamic> json) => _$SupabaseFicShelfFromJson(json);
 
   static SupabaseFicShelf fromFicShelf(FicShelf ficShelf, String userId) {
     return SupabaseFicShelf(
@@ -46,11 +31,6 @@ class SupabaseFicShelf {
   }
 
   FicShelf toFicShelf() {
-    return FicShelf(
-      ficId: ficId,
-      shelfId: shelfId,
-      modifiedAt: modifiedAt,
-      isDeleted: isDeleted,
-    );
+    return FicShelf(ficId: ficId, shelfId: shelfId, modifiedAt: modifiedAt, isDeleted: isDeleted);
   }
 }

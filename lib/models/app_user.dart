@@ -1,29 +1,24 @@
+import 'package:ficshelf/models/json_converters.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'app_user.freezed.dart';
+part 'app_user.g.dart';
+
 enum UserType { online, offline }
 
-class AppUser {
-  final String id;
-  final String email;
-  final String? name;
-  final DateTime createdAt;
-  final UserType type;
+@freezed
+abstract class AppUser with _$AppUser {
+  const AppUser._();
 
-  AppUser({
-    required this.id,
-    required this.email,
-    this.name,
-    required this.createdAt,
-    required this.type,
-  });
+  const factory AppUser({
+    required String id,
+    required String email,
+    String? name,
+    @JsonKey(fromJson: dateTimeFromJson, toJson: dateTimeToJson) required DateTime createdAt,
+    required UserType type,
+  }) = _AppUser;
 
-  AppUser copyWith({String? id, String? email, String? name, DateTime? createdAt, UserType? type}) {
-    return AppUser(
-      id: id ?? this.id,
-      email: email ?? this.email,
-      name: name ?? this.name,
-      createdAt: createdAt ?? this.createdAt,
-      type: type ?? this.type,
-    );
-  }
+  factory AppUser.fromJson(Map<String, dynamic> json) => _$AppUserFromJson(json);
 
   bool get isOnline => type == .online;
   bool get isOffline => type == .offline;
@@ -42,7 +37,7 @@ class AppUser {
     return AppUser(
       id: supabaseUser.id,
       email: supabaseUser.email ?? '',
-      name: supabaseUser.userMetadata?['name'],
+      name: supabaseUser.userMetadata?['name'] as String?,
       createdAt: DateTime.tryParse(supabaseUser.createdAt) ?? DateTime.now(),
       type: .online,
     );
