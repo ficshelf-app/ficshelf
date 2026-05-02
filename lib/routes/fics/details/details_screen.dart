@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
@@ -6,6 +7,7 @@ import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/custom/floating_dock.dart';
 import 'package:ficshelf/components/custom_shimmer.dart';
+import 'package:ficshelf/components/fic_cover.dart';
 import 'package:ficshelf/components/read_progress_control.dart';
 import 'package:ficshelf/components/shelf_selection_sheet.dart';
 import 'package:ficshelf/database/fics_dao.dart';
@@ -16,10 +18,14 @@ import 'package:ficshelf/routes/fics/details/components/details_header_section.d
 import 'package:ficshelf/routes/fics/details/components/details_metadata_section.dart';
 import 'package:ficshelf/routes/fics/details/components/details_review_section.dart';
 import 'package:ficshelf/routes/fics/details/components/details_summary_section.dart';
+import 'package:ficshelf/routes/settings/components/integration_settings_dialogs.dart';
+import 'package:ficshelf/services/bookfusion_service.dart';
+import 'package:ficshelf/services/kindle_email_service.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/utils/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -35,6 +41,9 @@ class DetailsScreen extends HookWidget {
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
     final ficHub = getIt<MetadataService>();
+    final settings = getIt<Settings>();
+    final bookFusionService = getIt<BookFusionService>();
+    final kindleEmailService = getIt<KindleEmailService>();
     final shelvesDao = getIt<ShelvesDao>();
     final errorReporter = getIt<ErrorReporter>();
 
@@ -49,6 +58,8 @@ class DetailsScreen extends HookWidget {
     final fic = ficSnapshot.data;
     final source = ficSnapshot.data?.source;
     final canDownload = !isLoading && source != null && source.isNotEmpty;
+    final bookFusionSettings = useValueListenable(settings.bookFusion);
+    final kindleEmailSettings = useValueListenable(settings.kindleEmail);
 
     Future<void> shareDownloadedFic(DownloadedFic download) async {
       try {
@@ -72,6 +83,126 @@ class DetailsScreen extends HookWidget {
           message: "Unable to share downloaded fic.",
         );
       }
+    }
+
+    Future<void> uploadDownloadedFicToBookFusion(DownloadedFic download) async {
+      final activeFic = fic;
+      if (activeFic == null) return;
+
+      try {
+        AppNotifications.showInfo(context, 'Uploading to BookFusion...', persist: true);
+
+        Uint8List? coverBytes;
+        try {
+          coverBytes = await renderFicCoverPng(context, activeFic);
+        } catch (e, stackTrace) {
+          errorReporter.log(e, stackTrace);
+        }
+
+        final result = await bookFusionService.uploadFic(
+          download,
+          activeFic,
+          coverBytes: coverBytes,
+        );
+
+        if (!context.mounted) return;
+
+        final uploadState = result.alreadyExisted ? 'Updated' : 'Uploaded';
+        final coverState = result.coverUploaded ? '' : ' without cover';
+        AppNotifications.showSuccess(context, '$uploadState in BookFusion$coverState.');
+      } catch (e, stackTrace) {
+        errorReporter.handle(
+          e,
+          stackTrace,
+          context: context.mounted ? context : null,
+          message: 'Unable to upload to BookFusion.',
+        );
+      }
+    }
+
+    Future<void> sendDownloadedFicToKindle(DownloadedFic download) async {
+      final activeFic = fic;
+      if (activeFic == null) return;
+
+      try {
+        AppNotifications.showInfo(context, 'Sending to Kindle...', persist: true);
+        await kindleEmailService.sendFic(download, activeFic);
+
+        if (!context.mounted) return;
+        AppNotifications.showSuccess(context, 'Fic sent to Kindle.');
+      } catch (e, stackTrace) {
+        errorReporter.handle(
+          e,
+          stackTrace,
+          context: context.mounted ? context : null,
+          message: 'Unable to send to Kindle.',
+        );
+      }
+    }
+
+    Future<void> showShareDestinations(DownloadedFic download) async {
+      await showModalBottomSheet<void>(
+        context: context,
+        useSafeArea: true,
+        showDragHandle: true,
+        builder: (sheetContext) {
+          return Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            children: [
+              Text(
+                'Share eBook',
+                style: sheetContext.titleLarge?.copyWith(fontWeight: .bold),
+              ).paddingSymmetric(horizontal: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.sm),
+              ListTile(
+                leading: const Icon(Icons.ios_share_rounded),
+                title: const Text('System Share'),
+                subtitle: const Text('Open the built-in share sheet'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  shareDownloadedFic(download);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.cloud_upload_rounded),
+                title: const Text('BookFusion'),
+                subtitle: Text(bookFusionSettings.hasApiKey ? 'Upload EPUB' : 'Configure API key'),
+                trailing: bookFusionSettings.hasApiKey ? null : const Icon(Icons.settings_rounded),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  if (bookFusionSettings.hasApiKey) {
+                    uploadDownloadedFicToBookFusion(download);
+                  } else {
+                    showBookFusionSettingsDialog(context, settings);
+                  }
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.tablet_mac_rounded),
+                title: const Text('Kindle'),
+                subtitle: Text(
+                  kindleEmailSettings.isConfigured
+                      ? 'Email EPUB to ${kindleEmailSettings.kindleEmail}'
+                      : 'Configure SMTP settings',
+                ),
+                trailing: kindleEmailSettings.isConfigured
+                    ? null
+                    : const Icon(Icons.settings_rounded),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  if (kindleEmailSettings.isConfigured) {
+                    sendDownloadedFicToKindle(download);
+                  } else {
+                    showKindleEmailSettingsDialog(context, settings);
+                  }
+                },
+              ),
+              SizedBox(height: MediaQuery.paddingOf(sheetContext).bottom + AppSpacing.lg),
+            ],
+          );
+        },
+      );
     }
 
     Future<void> saveDownloadedFic(DownloadedFic download) async {
@@ -137,7 +268,10 @@ class DetailsScreen extends HookWidget {
               AppSection(
                 header: const AppSectionHeader(title: "Reading Progress"),
                 child: isLoading
-                    ? const CustomShimmer(height: 32, width: .infinity).paddingHorizontal(AppSpacing.md)
+                    ? const CustomShimmer(
+                        height: 32,
+                        width: .infinity,
+                      ).paddingHorizontal(AppSpacing.md)
                     : ReadProgressControl(fic: fic!).paddingHorizontal(AppSpacing.md),
               ),
 
@@ -231,7 +365,7 @@ class DetailsScreen extends HookWidget {
                       ),
                       secondaryAction: AppNotificationAction(
                         label: 'Share',
-                        onPressed: () => shareDownloadedFic(download),
+                        onPressed: () => showShareDestinations(download),
                       ),
                     );
                   }

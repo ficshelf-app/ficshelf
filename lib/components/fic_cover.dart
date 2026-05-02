@@ -1,13 +1,65 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'dart:math' as math;
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:ficshelf/models/fic_status.dart';
 import 'package:ficshelf/models/read_status.dart';
+
+Future<Uint8List?> renderFicCoverPng(
+  BuildContext context,
+  Fic fic, {
+  double width = 360,
+  double height = 540,
+}) async {
+  final overlay = Overlay.maybeOf(context);
+  if (overlay == null) return null;
+
+  final boundaryKey = GlobalKey();
+  final entry = OverlayEntry(
+    builder: (context) => Positioned(
+      left: -width - 100,
+      top: -height - 100,
+      width: width,
+      height: height,
+      child: Material(
+        type: .transparency,
+        child: RepaintBoundary(
+          key: boundaryKey,
+          child: FicCover(
+            fic: fic,
+            width: width,
+            height: height,
+            titleFontSize: 64,
+            authorFontSize: 42,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  overlay.insert(entry);
+  try {
+    await WidgetsBinding.instance.endOfFrame;
+    await WidgetsBinding.instance.endOfFrame;
+    final boundary = boundaryKey.currentContext?.findRenderObject();
+    if (boundary is! RenderRepaintBoundary) return null;
+
+    final image = await boundary.toImage(pixelRatio: 1);
+    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+
+    return byteData?.buffer.asUint8List();
+  } finally {
+    entry.remove();
+  }
+}
 
 class FicCover extends StatelessWidget {
   final Fic fic;
@@ -659,4 +711,3 @@ Widget buildFicCoverUseCase(BuildContext context) {
     ),
   );
 }
-

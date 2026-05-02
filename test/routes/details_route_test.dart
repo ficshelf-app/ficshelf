@@ -157,6 +157,18 @@ void main() {
       expect(find.widgetWithText(FilledButton, 'Save'), findsOneWidget);
       expect(find.widgetWithText(TextButton, 'Share'), findsOneWidget);
 
+      final shareButton = tester.widget<TextButton>(find.widgetWithText(TextButton, 'Share'));
+      shareButton.onPressed!.call();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Share eBook'), findsOneWidget);
+      expect(find.text('System Share'), findsOneWidget);
+      expect(find.text('BookFusion'), findsOneWidget);
+      expect(find.text('Kindle'), findsOneWidget);
+      expect(find.text('Configure API key'), findsOneWidget);
+      expect(find.text('Configure SMTP settings'), findsOneWidget);
+
       await tester.pump(const Duration(seconds: 9));
     });
 

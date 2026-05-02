@@ -47,6 +47,9 @@ dependencies:
   widgetbook_annotation: ^3.11.0
   freezed_annotation: ^3.1.0
   json_annotation: ^4.11.0
+  flutter_secure_storage: ^10.0.0
+  mailer: ^7.1.0
+  crypto: ^3.0.7
 
 dev_dependencies:
   flutter_test:

@@ -12,8 +12,10 @@ import 'package:ficshelf/services/milestone_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/utils/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -21,6 +23,37 @@ import 'package:uuid/uuid.dart';
 Database createInMemoryDatabase() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   return Database(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+}
+
+class TestSecureSettingsStore implements SecureSettingsStore {
+  final Map<String, String> values = {};
+
+  @override
+  Future<void> delete(String key) async {
+    values.remove(key);
+  }
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async {
+    values[key] = value;
+  }
+}
+
+class TestLocalAuthentication extends LocalAuthentication {
+  TestLocalAuthentication(this.available);
+
+  final bool available;
+
+  @override
+  Future<bool> get canCheckBiometrics async => available;
+
+  @override
+  Future<List<BiometricType>> getAvailableBiometrics() async {
+    return available ? [BiometricType.fingerprint] : [];
+  }
 }
 
 Future<void> resetTestPreferences([Map<String, Object> initialValues = const {}]) async {
@@ -59,6 +92,11 @@ Future<TestAppHarness> registerTestAppHarness({AppUser? currentUser}) async {
 
   final database = createInMemoryDatabase();
   final errorReporter = ErrorReporter();
+  final settings = Settings(
+    localAuth: TestLocalAuthentication(false),
+    secureStore: TestSecureSettingsStore(),
+  );
+  await settings.initialize();
   final milestoneService = await MilestoneService.create();
   final supabase = SupabaseClient(
     'https://test.supabase.co',
@@ -81,6 +119,7 @@ Future<TestAppHarness> registerTestAppHarness({AppUser? currentUser}) async {
   getIt.registerSingleton(database.ficsDao);
   getIt.registerSingleton(database.shelvesDao);
   getIt.registerSingleton<ErrorReporter>(errorReporter);
+  getIt.registerSingleton<Settings>(settings);
   getIt.registerSingleton<MilestoneService>(milestoneService);
   getIt.registerSingleton<SupabaseClient>(supabase);
   getIt.registerSingleton<Auth>(supabase.auth);

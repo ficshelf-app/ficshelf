@@ -8,6 +8,7 @@ import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/fields/password_form_field.dart';
 import 'package:ficshelf/database/database.dart';
+import 'package:ficshelf/routes/settings/components/integration_settings_dialogs.dart';
 import 'package:ficshelf/routes/settings/components/settings_tile.dart';
 import 'package:ficshelf/routes/settings/components/settings_word_cloud.dart';
 import 'package:ficshelf/database/fics_dao.dart';
@@ -46,6 +47,8 @@ class SettingsScreen extends HookWidget {
     final settings = getIt<Settings>();
     final biometricsEnabled = useValueListenable(settings.biometricsEnabled);
     final biometricAvailable = useValueListenable(settings.biometricsAvailable);
+    final bookFusion = useValueListenable(settings.bookFusion);
+    final kindleEmail = useValueListenable(settings.kindleEmail);
 
     final syncService = getIt<SyncService>();
     final isSyncing = useValueListenable(syncService.isSyncing);
@@ -440,6 +443,48 @@ class SettingsScreen extends HookWidget {
                       onTap: () async {
                         context.router.replaceAll([const LogoutRoute()]);
                       },
+                    ),
+                  ],
+                ),
+              ),
+
+              AppSection(
+                header: const AppSectionHeader(
+                  title: "Integrations",
+                  subtitle: "Reading apps and share destinations",
+                ),
+                child: Column(
+                  children: [
+                    SettingsTile(
+                      isTop: true,
+                      leading: const Icon(Icons.cloud_upload_rounded),
+                      title: 'BookFusion',
+                      subtitle: bookFusion.hasApiKey ? 'API key saved' : 'Add API key',
+                      trailing: Icon(
+                        bookFusion.hasApiKey
+                            ? Icons.check_circle_rounded
+                            : Icons.chevron_right_rounded,
+                        color: bookFusion.hasApiKey ? context.primary : context.onSurfaceVariant,
+                      ),
+                      onTap: () => showBookFusionSettingsDialog(context, settings),
+                    ),
+                    const SizedBox(height: 2),
+                    SettingsTile(
+                      isBottom: true,
+                      leading: const Icon(Icons.tablet_mac_rounded),
+                      title: 'Kindle Email',
+                      subtitle: kindleEmail.isConfigured
+                          ? '${kindleEmail.kindleEmail} via ${kindleEmail.smtpHost}'
+                          : 'Add custom SMTP settings',
+                      trailing: Icon(
+                        kindleEmail.isConfigured
+                            ? Icons.check_circle_rounded
+                            : Icons.chevron_right_rounded,
+                        color: kindleEmail.isConfigured
+                            ? context.primary
+                            : context.onSurfaceVariant,
+                      ),
+                      onTap: () => showKindleEmailSettingsDialog(context, settings),
                     ),
                   ],
                 ),

@@ -13,11 +13,14 @@ import 'package:ficshelf/routes/fics/edit/edit_screen.dart';
 import 'package:ficshelf/routes/fics/library/library_screen.dart';
 import 'package:ficshelf/routes/fics/trash/trash_screen.dart';
 import 'package:ficshelf/routes/shelves/shelves_screen.dart';
+import 'package:ficshelf/services/bookfusion_service.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/services/haptics_service.dart';
+import 'package:ficshelf/services/kindle_email_service.dart';
 import 'package:ficshelf/services/milestone_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/utils/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -32,6 +35,23 @@ class NoopFileSaver implements FicFileSaver {
     required String fileExtension,
   }) async {
     return null;
+  }
+}
+
+class MemorySecureSettingsStore implements SecureSettingsStore {
+  final Map<String, String> values = {};
+
+  @override
+  Future<void> delete(String key) async {
+    values.remove(key);
+  }
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async {
+    values[key] = value;
   }
 }
 
@@ -144,6 +164,11 @@ Future<WidgetRouteDeps> registerWidgetRouteDeps() async {
   await resetTestDependencies();
   final db = createInMemoryDatabase();
   final milestoneService = await MilestoneService.create();
+  final settings = Settings(
+    localAuth: TestLocalAuthentication(false),
+    secureStore: MemorySecureSettingsStore(),
+  );
+  await settings.initialize();
 
   getIt.registerSingleton<Database>(db);
   getIt.registerSingleton(db.ficsDao);
@@ -152,6 +177,9 @@ Future<WidgetRouteDeps> registerWidgetRouteDeps() async {
   getIt.registerSingleton<HapticsService>(HapticsService());
   getIt.registerSingleton<MilestoneService>(milestoneService);
   getIt.registerSingleton<MetadataService>(MetadataService(fileSaver: NoopFileSaver()));
+  getIt.registerSingleton<Settings>(settings);
+  getIt.registerSingleton<BookFusionService>(BookFusionService(settings: settings));
+  getIt.registerSingleton<KindleEmailService>(KindleEmailService(settings: settings));
 
   return WidgetRouteDeps(db: db, milestoneService: milestoneService);
 }
@@ -160,6 +188,11 @@ Future<BasicRouteDeps> registerBasicRouteDeps({MetadataService? ficHubService}) 
   await resetTestDependencies();
   final db = createInMemoryDatabase();
   final haptics = RecordingHapticsService();
+  final settings = Settings(
+    localAuth: TestLocalAuthentication(false),
+    secureStore: MemorySecureSettingsStore(),
+  );
+  await settings.initialize();
 
   getIt.registerSingleton<Database>(db);
   getIt.registerSingleton(db.ficsDao);
@@ -172,6 +205,9 @@ Future<BasicRouteDeps> registerBasicRouteDeps({MetadataService? ficHubService}) 
           onFetchMetadata: (_) async => throw Exception('Unexpected FicHub metadata fetch'),
         ),
   );
+  getIt.registerSingleton<Settings>(settings);
+  getIt.registerSingleton<BookFusionService>(BookFusionService(settings: settings));
+  getIt.registerSingleton<KindleEmailService>(KindleEmailService(settings: settings));
 
   return BasicRouteDeps(db: db, haptics: haptics);
 }
