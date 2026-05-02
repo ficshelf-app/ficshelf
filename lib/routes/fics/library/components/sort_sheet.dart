@@ -1,4 +1,3 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:ficshelf/components/filter/filter_section.dart';
 import 'package:flutter/material.dart';
@@ -32,79 +31,37 @@ class SortSheet extends HookWidget {
     return CustomFilterSheet(
       title: 'Sort',
       horizontalPadding: 12,
-      child: Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .stretch,
-        children: [
-          Flexible(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: .stretch,
-                spacing: 12,
-                children: [
-                  FilterSection(
-                    title: 'Sort By',
-                    icon: Icons.sort_rounded,
-                    child: Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: sortOptions.entries.map((e) {
-                        final isSelected = localField.value == e.key;
-                        return SelectionChip(
-                          label: e.value,
-                          isSelected: isSelected,
-                          onTap: () => localField.value = e.key,
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                  FilterSection(
-                    title: 'Order',
-                    icon: Icons.unfold_more_rounded,
-                    child: Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        SelectionChip(
-                          label: 'Ascending',
-                          isSelected: localAscending.value,
-                          onTap: () => localAscending.value = true,
-                        ),
-                        SelectionChip(
-                          label: 'Descending',
-                          isSelected: !localAscending.value,
-                          onTap: () => localAscending.value = false,
-                        ),
-                      ],
-                    ),
-                  ),
+      footer: FilterSheetPrimaryAction(label: 'Apply Sort', onPressed: apply),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: .stretch,
+          spacing: 12,
+          children: [
+            FilterSection(
+              title: 'Sort By',
+              icon: Icons.sort_rounded,
+              child: SelectionChipGroup<String>(
+                selected: localField.value,
+                options: sortOptions.entries.map((e) {
+                  return SelectionChipOption(value: e.key, label: e.value);
+                }),
+                onChanged: (value) => localField.value = value,
+              ),
+            ),
+            FilterSection(
+              title: 'Order',
+              icon: Icons.unfold_more_rounded,
+              child: SelectionChipGroup<bool>(
+                selected: localAscending.value,
+                options: const [
+                  SelectionChipOption(value: true, label: 'Ascending'),
+                  SelectionChipOption(value: false, label: 'Descending'),
                 ],
+                onChanged: (value) => localAscending.value = value,
               ),
             ),
-          ),
-          const SizedBox(height: 24),
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: .circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: context.primary.alphaPercent(30),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: FilledButton(
-              onPressed: apply,
-              style: FilledButton.styleFrom(
-                padding: const .symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: .circular(16)),
-                textStyle: context.titleMedium?.copyWith(fontWeight: .bold),
-              ),
-              child: const Text('Apply Sort'),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -123,4 +80,3 @@ Widget buildSortSheetUseCase(BuildContext context) {
     },
   );
 }
-

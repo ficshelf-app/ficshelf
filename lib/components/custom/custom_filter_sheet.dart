@@ -1,9 +1,11 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 
 class CustomFilterSheet extends StatelessWidget {
   final String? title;
   final Widget child;
+  final Widget? footer;
   final List<Widget>? actions;
   final double? maxHeight;
   final double horizontalPadding;
@@ -13,6 +15,7 @@ class CustomFilterSheet extends StatelessWidget {
     super.key,
     this.title,
     required this.child,
+    this.footer,
     this.actions,
     this.maxHeight,
     this.horizontalPadding = 24.0,
@@ -56,8 +59,48 @@ class CustomFilterSheet extends StatelessWidget {
             ],
           ).paddingLTRB(horizontalPadding, 8, horizontalPadding, 16),
 
-          Flexible(child: child.paddingLTRB(horizontalPadding, 0, horizontalPadding, 24)),
+          Flexible(
+            child: child.paddingLTRB(
+              horizontalPadding,
+              0,
+              horizontalPadding,
+              footer == null ? 24 : 0,
+            ),
+          ),
+          if (footer != null) footer!.paddingLTRB(horizontalPadding, 16, horizontalPadding, 24),
         ],
+      ),
+    );
+  }
+}
+
+class FilterSheetPrimaryAction extends StatelessWidget {
+  final String label;
+  final VoidCallback onPressed;
+
+  const FilterSheetPrimaryAction({super.key, required this.label, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: .circular(AppRadius.lg),
+        boxShadow: [
+          BoxShadow(
+            color: context.primary.alphaPercent(30),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: FilledButton(
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          padding: const .symmetric(vertical: AppSpacing.lg),
+          shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.lg)),
+          textStyle: context.titleMedium?.copyWith(fontWeight: .bold),
+        ),
+        child: Text(label),
       ),
     );
   }

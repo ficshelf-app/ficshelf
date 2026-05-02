@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/app_state_view.dart';
 import 'package:ficshelf/components/fic_cover.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/shelves_dao.dart';
@@ -79,20 +80,26 @@ class ShelvesScreen extends HookWidget {
     Widget body;
 
     if (browseDataSnapshot.hasError) {
-      body = Text(
-        'Unable to load shelves right now.',
-        style: context.bodyLarge?.copyWith(color: context.error),
-        textAlign: .center,
-      ).paddingAll(AppSpacing.xl).toCenter();
+      body = AppStateView(
+        icon: Icons.error_outline_rounded,
+        iconColor: context.error,
+        title: 'Unable to load shelves',
+        message: 'Unable to load shelves right now.',
+      );
     } else if (!browseDataSnapshot.hasData) {
       body = const CircularProgressIndicator().toCenter();
     } else if (browseDataSnapshot.data!.isEmpty) {
-      body = _EmptyShelvesState().paddingLTRB(
-        AppSpacing.xl,
-        AppSpacing.xl,
-        AppSpacing.xl,
-        MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
-      );
+      body =
+          const AppStateView(
+            icon: Icons.shelves,
+            title: 'No shelves yet',
+            message: 'Create a shelf to group fics into favorites, moods, or reading projects.',
+          ).paddingLTRB(
+            AppSpacing.xl,
+            AppSpacing.xl,
+            AppSpacing.xl,
+            MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
+          );
     } else {
       final shelves = browseDataSnapshot.data!;
       body = SingleChildScrollView(
@@ -369,39 +376,6 @@ class _ShelfPreview extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _EmptyShelvesState extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.surfaceContainerLow,
-        borderRadius: .circular(AppRadius.xl + AppSpacing.xs),
-        border: Border.all(color: context.outline.alphaPercent(10)),
-      ),
-      child: Column(
-        mainAxisAlignment: .center,
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(color: context.primary.alphaPercent(10), shape: .circle),
-            child: Icon(Icons.shelves, color: context.primary, size: 32),
-          ),
-          Text(
-            'No shelves yet',
-            style: context.headlineSmall?.copyWith(fontWeight: .w800),
-          ).paddingOnly(top: AppSpacing.lg + AppSpacing.xxs),
-          Text(
-            'Create a shelf to group fics into favorites, moods, or reading projects.',
-            textAlign: .center,
-            style: context.bodyLarge?.copyWith(color: context.onSurfaceVariant, height: 1.45),
-          ).paddingOnly(top: AppSpacing.sm).paddingHorizontal(AppSpacing.lg + AppSpacing.xs),
-        ],
-      ).paddingAll(AppSpacing.xl + AppSpacing.xs),
     );
   }
 }

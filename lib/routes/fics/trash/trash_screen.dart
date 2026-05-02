@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/components/app_state_view.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
@@ -103,7 +104,12 @@ class TrashScreen extends HookWidget {
       body: deletedFics.connectionState == .waiting
           ? const CircularProgressIndicator().toCenter()
           : fics.isEmpty
-          ? _EmptyDeletedState().paddingLTRB(
+          ? const AppStateView(
+              icon: Icons.restore_from_trash_rounded,
+              title: 'Trash is empty',
+              message:
+                  'Deleted fics will appear here until you restore them or clear them permanently.',
+            ).paddingLTRB(
               AppSpacing.xl,
               AppSpacing.xl,
               AppSpacing.xl,
@@ -148,39 +154,6 @@ class TrashScreen extends HookWidget {
                 ).expanded(),
               ],
             ),
-    );
-  }
-}
-
-class _EmptyDeletedState extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.surfaceContainerLow,
-        borderRadius: .circular(AppRadius.xl + AppSpacing.xs),
-        border: Border.all(color: context.outline.alphaPercent(10)),
-      ),
-      child: Column(
-        mainAxisAlignment: .center,
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(color: context.primary.alphaPercent(10), shape: .circle),
-            child: Icon(Icons.restore_from_trash_rounded, color: context.primary, size: 32),
-          ),
-          Text(
-            'Trash is empty',
-            style: context.headlineSmall?.copyWith(fontWeight: .w800),
-          ).paddingOnly(top: AppSpacing.lg + AppSpacing.xxs),
-          Text(
-            'Deleted fics will appear here until you restore them or clear them permanently.',
-            textAlign: .center,
-            style: context.bodyLarge?.copyWith(color: context.onSurfaceVariant, height: 1.45),
-          ).paddingOnly(top: AppSpacing.sm).paddingHorizontal(AppSpacing.lg + AppSpacing.xs),
-        ],
-      ).paddingAll(AppSpacing.xl + AppSpacing.xs),
     );
   }
 }

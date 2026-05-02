@@ -102,6 +102,54 @@ class SelectionChip extends StatelessWidget {
   }
 }
 
+class SelectionChipOption<T> {
+  final T value;
+  final String label;
+  final Widget? leading;
+  final Widget? trailing;
+
+  const SelectionChipOption({
+    required this.value,
+    required this.label,
+    this.leading,
+    this.trailing,
+  });
+}
+
+class SelectionChipGroup<T> extends StatelessWidget {
+  final Iterable<SelectionChipOption<T>> options;
+  final T selected;
+  final ValueChanged<T> onChanged;
+  final double spacing;
+  final double runSpacing;
+
+  const SelectionChipGroup({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onChanged,
+    this.spacing = 6,
+    this.runSpacing = 6,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: spacing,
+      runSpacing: runSpacing,
+      children: options.map((option) {
+        return SelectionChip(
+          label: option.label,
+          leading: option.leading,
+          trailing: option.trailing,
+          isSelected: selected == option.value,
+          onTap: () => onChanged(option.value),
+        );
+      }).toList(),
+    );
+  }
+}
+
 @widgetbook.UseCase(name: 'Default', type: FilterSection)
 Widget buildFilterSectionUseCase(BuildContext context) {
   return FilterSection(
@@ -129,4 +177,3 @@ Widget buildSelectionChipUseCase(BuildContext context) {
     ],
   );
 }
-

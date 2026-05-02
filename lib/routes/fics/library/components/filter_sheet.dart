@@ -43,95 +43,67 @@ class FilterSheet extends HookWidget {
           child: const Text('Clear All'),
         ),
       ],
-      child: Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .stretch,
-        children: [
-          Flexible(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: .stretch,
-                spacing: 8,
-                children: [
-                  FilterSection(
-                    title: 'Read Status',
-                    icon: Icons.auto_stories_rounded,
-                    child: _StatusGrid(
-                      selectedStatus: state.value.readStatus,
-                      onChanged: (status) => state.value = state.value.copyWith(readStatus: status),
-                    ),
-                  ),
-                  FilterSection(
-                    title: 'Fic Status',
-                    icon: Icons.pending_actions_rounded,
-                    child: _FicStatusGrid(
-                      selectedStatus: state.value.ficStatus,
-                      onChanged: (ficStatus) =>
-                          state.value = state.value.copyWith(ficStatus: ficStatus),
-                    ),
-                  ),
-                  FilterSection(
-                    title: 'Rating',
-                    icon: Icons.star_rounded,
-                    child: StarRatingFormField(
-                      value: state.value.ratingMin ?? 0,
-                      size: 36,
-                      onChanged: (v) =>
-                          state.value = state.value.copyWith(ratingMin: v == 0 ? null : v),
-                    ).toCenter(),
-                  ),
-                  FilterSection(
-                    title: 'Word Count',
-                    icon: Icons.reorder_rounded,
-                    child: _WordCountGrid(
-                      wordsMin: state.value.wordsMin,
-                      wordsMax: state.value.wordsMax,
-                      onChanged: (min, max) =>
-                          state.value = state.value.copyWith(wordsMin: min, wordsMax: max),
-                    ),
-                  ),
-                  FilterSection(
-                    title: 'Date Added',
-                    icon: Icons.calendar_today_rounded,
-                    child: _DatePresetList(
-                      selectedPreset: state.value.datePreset ?? 'all',
-                      onChanged: (preset, start, end) {
-                        state.value = state.value.copyWith(
-                          datePreset: preset,
-                          startDate: start,
-                          endDate: end,
-                        );
-                      },
-                      dateRangeController: dateRangeController,
-                    ),
-                  ),
-                ],
+      footer: FilterSheetPrimaryAction(
+        label: 'Apply Filters',
+        onPressed: () => Navigator.pop(context, state.value),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: .stretch,
+          spacing: 8,
+          children: [
+            FilterSection(
+              title: 'Read Status',
+              icon: Icons.auto_stories_rounded,
+              child: _StatusGrid(
+                selectedStatus: state.value.readStatus,
+                onChanged: (status) => state.value = state.value.copyWith(readStatus: status),
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: .circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: context.primary.alphaPercent(30),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: FilledButton(
-              onPressed: () => Navigator.pop(context, state.value),
-              style: FilledButton.styleFrom(
-                padding: const .symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: .circular(16)),
-                textStyle: context.titleMedium?.copyWith(fontWeight: .bold),
+            FilterSection(
+              title: 'Fic Status',
+              icon: Icons.pending_actions_rounded,
+              child: _FicStatusGrid(
+                selectedStatus: state.value.ficStatus,
+                onChanged: (ficStatus) => state.value = state.value.copyWith(ficStatus: ficStatus),
               ),
-              child: const Text('Apply Filters'),
             ),
-          ),
-        ],
+            FilterSection(
+              title: 'Rating',
+              icon: Icons.star_rounded,
+              child: StarRatingFormField(
+                value: state.value.ratingMin ?? 0,
+                size: 36,
+                onChanged: (v) => state.value = state.value.copyWith(ratingMin: v == 0 ? null : v),
+              ).toCenter(),
+            ),
+            FilterSection(
+              title: 'Word Count',
+              icon: Icons.reorder_rounded,
+              child: _WordCountGrid(
+                wordsMin: state.value.wordsMin,
+                wordsMax: state.value.wordsMax,
+                onChanged: (min, max) =>
+                    state.value = state.value.copyWith(wordsMin: min, wordsMax: max),
+              ),
+            ),
+            FilterSection(
+              title: 'Date Added',
+              icon: Icons.calendar_today_rounded,
+              child: _DatePresetList(
+                selectedPreset: state.value.datePreset ?? 'all',
+                onChanged: (preset, start, end) {
+                  state.value = state.value.copyWith(
+                    datePreset: preset,
+                    startDate: start,
+                    endDate: end,
+                  );
+                },
+                dateRangeController: dateRangeController,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -153,17 +125,10 @@ class _StatusGrid extends StatelessWidget {
       ReadStatus.abandoned,
     ];
 
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: statuses.map((status) {
-        final isSelected = (selectedStatus == null && status == .all) || selectedStatus == status;
-        return SelectionChip(
-          label: status.label,
-          isSelected: isSelected,
-          onTap: () => onChanged(status == .all ? null : status),
-        );
-      }).toList(),
+    return SelectionChipGroup<ReadStatus>(
+      selected: selectedStatus ?? ReadStatus.all,
+      options: statuses.map((status) => SelectionChipOption(value: status, label: status.label)),
+      onChanged: (status) => onChanged(status == .all ? null : status),
     );
   }
 }
@@ -185,17 +150,10 @@ class _WordCountGrid extends StatelessWidget {
       (50000, null, '50k+'),
     ];
 
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: ranges.map((range) {
-        final isSelected = wordsMin == range.$1 && wordsMax == range.$2;
-        return SelectionChip(
-          label: range.$3,
-          isSelected: isSelected,
-          onTap: () => onChanged(range.$1, range.$2),
-        );
-      }).toList(),
+    return SelectionChipGroup<(int?, int?, String)>(
+      selected: ranges.firstWhere((range) => wordsMin == range.$1 && wordsMax == range.$2),
+      options: ranges.map((range) => SelectionChipOption(value: range, label: range.$3)),
+      onChanged: (range) => onChanged(range.$1, range.$2),
     );
   }
 }
@@ -216,35 +174,33 @@ class _DatePresetList extends HookWidget {
     final presets = ['all', 'month', 'year', 'last_month', 'last_year', 'custom'];
     final selectedRange = useState<DateTimeRange?>(null);
 
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
+    return Column(
+      crossAxisAlignment: .stretch,
       children: [
-        ...presets.map((p) {
-          final isSelected = selectedPreset == p;
-          return SelectionChip(
-            label: labelForPreset(p),
-            isSelected: isSelected,
-            onTap: () async {
-              if (p == 'custom') {
-                final pickedRange = await showRangePickerDialog(
-                  context: context,
-                  minDate: DateTime(2000),
-                  maxDate: DateTime.now().add(const Duration(days: 365)),
-                  selectedRange: selectedRange.value,
-                  width: .infinity,
-                  padding: const .symmetric(horizontal: 16),
-                );
-                if (pickedRange != null) {
-                  selectedRange.value = pickedRange;
-                  onChanged('custom', pickedRange.start, pickedRange.end);
-                }
-              } else {
-                onChanged(p, null, null);
+        SelectionChipGroup<String>(
+          selected: selectedPreset,
+          options: presets.map((preset) {
+            return SelectionChipOption(value: preset, label: labelForPreset(preset));
+          }),
+          onChanged: (p) async {
+            if (p == 'custom') {
+              final pickedRange = await showRangePickerDialog(
+                context: context,
+                minDate: DateTime(2000),
+                maxDate: DateTime.now().add(const Duration(days: 365)),
+                selectedRange: selectedRange.value,
+                width: .infinity,
+                padding: const .symmetric(horizontal: 16),
+              );
+              if (pickedRange != null) {
+                selectedRange.value = pickedRange;
+                onChanged('custom', pickedRange.start, pickedRange.end);
               }
-            },
-          );
-        }),
+            } else {
+              onChanged(p, null, null);
+            }
+          },
+        ),
         if (selectedPreset == 'custom')
           ClearableTextFormField(
             controller: dateRangeController,
@@ -278,20 +234,14 @@ class _FicStatusGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statuses = [null, FicStatus.ongoing, FicStatus.complete];
-    final labels = ['Any', FicStatus.ongoing.label, FicStatus.complete.label];
-
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: .generate(statuses.length, (i) {
-        final isSelected = selectedStatus == statuses[i];
-        return SelectionChip(
-          label: labels[i],
-          isSelected: isSelected,
-          onTap: () => onChanged(statuses[i]),
-        );
-      }),
+    return SelectionChipGroup<FicStatus?>(
+      selected: selectedStatus,
+      options: [
+        const SelectionChipOption(value: null, label: 'Any'),
+        SelectionChipOption(value: FicStatus.ongoing, label: FicStatus.ongoing.label),
+        SelectionChipOption(value: FicStatus.complete, label: FicStatus.complete.label),
+      ],
+      onChanged: onChanged,
     );
   }
 }
