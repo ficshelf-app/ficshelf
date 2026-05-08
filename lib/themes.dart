@@ -1,4 +1,5 @@
 import 'package:date_picker_plus/date_picker_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:system_theme/system_theme.dart';
@@ -37,7 +38,7 @@ class Themes {
 
   static final _lightTheme = ThemeData(
     useMaterial3: true,
-    colorSchemeSeed: SystemTheme.accentColor.accent,
+    colorSchemeSeed: kIsWeb ? SystemTheme.fallbackColor : SystemTheme.accentColor.accent,
     brightness: .light,
     inputDecorationTheme: const InputDecorationTheme(filled: true),
     pageTransitionsTheme: const PageTransitionsTheme(
@@ -92,7 +93,7 @@ class Themes {
 
   static final _darkTheme = ThemeData(
     useMaterial3: true,
-    colorSchemeSeed: SystemTheme.accentColor.accent,
+    colorSchemeSeed: kIsWeb ? SystemTheme.fallbackColor : SystemTheme.accentColor.accent,
     brightness: .dark,
     inputDecorationTheme: const InputDecorationTheme(filled: true),
     pageTransitionsTheme: const PageTransitionsTheme(

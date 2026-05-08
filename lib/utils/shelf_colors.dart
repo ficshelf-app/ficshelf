@@ -10,6 +10,7 @@ class ShelfColors {
     'purple': Colors.purple,
     'pink': Colors.pink,
     'grey': Colors.grey,
+    'pine': Color(0xFF285C56),
   };
 
   static Color? parseColor(String? colorName) {

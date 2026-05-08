@@ -15,14 +15,31 @@ import 'package:system_theme/system_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: ".env");
+  await dotenv.load(fileName: ".env", isOptional: true);
   await Supabase.initialize(
-    url: dotenv.env['SUPABASE_URL']!,
-    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
+    url: _requiredEnv('SUPABASE_URL'),
+    anonKey: _requiredEnv('SUPABASE_ANON_KEY'),
   );
+  SystemTheme.fallbackColor = const Color(0xFF285C56);
   await SystemTheme.accentColor.load();
   await configureDependencies();
   runApp(const FicShelfApp());
+}
+
+String _requiredEnv(String name) {
+  final value = switch (name) {
+    'SUPABASE_URL' => const String.fromEnvironment('SUPABASE_URL'),
+    'SUPABASE_ANON_KEY' => const String.fromEnvironment('SUPABASE_ANON_KEY'),
+    _ => '',
+  };
+  final resolvedValue = value.isNotEmpty ? value : dotenv.maybeGet(name);
+  if (resolvedValue == null || resolvedValue.trim().isEmpty) {
+    throw StateError(
+      'Missing required environment value: $name. '
+      'Provide it in .env or with --dart-define=$name=...',
+    );
+  }
+  return resolvedValue;
 }
 
 class FicShelfApp extends HookWidget {
