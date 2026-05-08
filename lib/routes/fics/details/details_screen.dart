@@ -107,9 +107,9 @@ class DetailsScreen extends HookWidget {
 
         if (!context.mounted) return;
 
-        final uploadState = result.alreadyExisted ? 'Updated' : 'Uploaded';
+        final uploadState = result.alreadyExisted ? 'Updated in' : 'Uploaded to';
         final coverState = result.coverUploaded ? '' : ' without cover';
-        AppNotifications.showSuccess(context, '$uploadState in BookFusion$coverState.');
+        AppNotifications.showSuccess(context, '$uploadState BookFusion$coverState.');
       } catch (e, stackTrace) {
         errorReporter.handle(
           e,

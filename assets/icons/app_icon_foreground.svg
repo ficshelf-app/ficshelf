@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432" role="img" aria-labelledby="title desc">
+  <title id="title">FicShelf app icon foreground</title>
+  <desc id="desc">A quiet shelf mark with grouped fic spines and a warm bookmark accent, designed as the foreground layer for the FicShelf app icon.</desc>
+  <g fill="#FFF6E6">
+    <path
+      fill-rule="evenodd"
+      d="
+        M 102 148
+        C 102 136.954 110.954 128 122 128
+        L 152 128
+        C 163.046 128 172 136.954 172 148
+        L 172 310
+        L 102 310
+        Z
+
+        M 126 159
+        L 126 179
+        L 148 179
+        L 148 159
+        Z
+
+        M 126 202
+        L 126 231
+        L 148 231
+        L 148 202
+        Z
+      "
+    />
+    <path
+      fill-rule="evenodd"
+      d="
+        M 178 107
+        C 178 95.954 186.954 87 198 87
+        L 234 87
+        C 245.046 87 254 95.954 254 107
+        L 254 310
+        L 178 310
+        Z
+
+        M 208 120
+        L 208 138
+        L 232 138
+        L 232 120
+        Z
+
+        M 208 166
+        L 208 236
+        L 232 236
+        L 232 166
+        Z
+      "
+    />
+    <path
+      fill-rule="evenodd"
+      d="
+        M 260 146
+        C 260 134.954 268.954 126 280 126
+        L 310 126
+        C 321.046 126 330 134.954 330 146
+        L 330 310
+        L 260 310
+        Z
+
+        M 284 157
+        L 284 177
+        L 306 177
+        L 306 157
+        Z
+
+        M 284 200
+        L 284 229
+        L 306 229
+        L 306 200
+        Z
+      "
+    />
+    <path d="M 94 300 L 338 300 C 346.837 300 354 307.163 354 316 L 354 318 C 354 326.837 346.837 334 338 334 L 94 334 C 85.163 334 78 326.837 78 318 L 78 316 C 78 307.163 85.163 300 94 300 Z" />
+  </g>
+  <path fill="#E6A257" d="M 188 87 L 216 87 L 216 171 L 202 159 L 188 171 Z" />
+</svg>
