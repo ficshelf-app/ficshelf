@@ -72,9 +72,5 @@ class BrandingHeader extends StatelessWidget {
 
 @widgetbook.UseCase(name: 'Default', type: BrandingHeader)
 Widget buildBrandingHeaderUseCase(BuildContext context) {
-  return const BrandingHeader(
-    title: 'Welcome back',
-    subtitle: 'Track your reading journey',
-  );
+  return const BrandingHeader(title: 'Welcome back', subtitle: 'Track your reading journey');
 }
-

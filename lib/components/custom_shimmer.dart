@@ -41,4 +41,3 @@ class CustomShimmer extends StatelessWidget {
 Widget buildCustomShimmerUseCase(BuildContext context) {
   return const CustomShimmer(width: 200, height: 100);
 }
-

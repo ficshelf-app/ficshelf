@@ -87,7 +87,9 @@ class MoreNavSheet extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Material(
-              color: isSettingsSelected ? context.primary.alphaPercent(10) : context.surfaceContainerLow,
+              color: isSettingsSelected
+                  ? context.primary.alphaPercent(10)
+                  : context.surfaceContainerLow,
               borderRadius: .circular(12),
               clipBehavior: .antiAlias,
               child: ListTile(
@@ -242,4 +244,3 @@ Widget buildMoreNavSheetLuckyLoadingUseCase(BuildContext context) {
     onTrashTap: () {},
   );
 }
-

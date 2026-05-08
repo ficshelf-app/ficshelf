@@ -196,11 +196,7 @@ Widget buildStickyActionBarUseCase(BuildContext context) {
         onPressed: () {},
         variant: StickyActionBarVariant.tonal,
       ),
-      StickyActionBarAction(
-        label: 'Edit',
-        icon: Icons.edit_rounded,
-        onPressed: () {},
-      ),
+      StickyActionBarAction(label: 'Edit', icon: Icons.edit_rounded, onPressed: () {}),
     ],
   );
 }
@@ -224,4 +220,3 @@ Widget buildStickyActionBarDestructiveUseCase(BuildContext context) {
     ],
   );
 }
-

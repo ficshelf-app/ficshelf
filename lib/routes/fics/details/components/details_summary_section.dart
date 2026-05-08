@@ -89,7 +89,8 @@ Widget buildDetailsSummarySectionUseCase(BuildContext context) {
       words: 1000,
       status: FicStatus.complete,
       readStatus: ReadStatus.finished,
-      description: 'Hermione Granger is a prisoner of war. Lord Voldemort has won. '
+      description:
+          'Hermione Granger is a prisoner of war. Lord Voldemort has won. '
           'She is given to High Reeve Draco Malfoy as a prize. '
           'But there is a secret she carries, a secret that could change everything.',
       tags: '[]',
@@ -99,4 +100,3 @@ Widget buildDetailsSummarySectionUseCase(BuildContext context) {
     ),
   );
 }
-

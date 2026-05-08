@@ -24,7 +24,10 @@ class AppSection extends StatelessWidget {
 @widgetbook.UseCase(name: 'Default', type: AppSection)
 Widget buildAppSectionUseCase(BuildContext context) {
   return AppSection(
-    header: const Text('Section Header', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+    header: const Text(
+      'Section Header',
+      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+    ),
     child: Container(
       color: Colors.blue.withAlpha(50),
       height: 100,
@@ -33,4 +36,3 @@ Widget buildAppSectionUseCase(BuildContext context) {
     ),
   );
 }
-

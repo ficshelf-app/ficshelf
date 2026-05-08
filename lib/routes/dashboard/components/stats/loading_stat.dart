@@ -41,4 +41,3 @@ class LoadingStat extends StatelessWidget {
 Widget buildLoadingStatUseCase(BuildContext context) {
   return const LoadingStat(title: 'Loading chapters', icon: Icons.downloading);
 }
-

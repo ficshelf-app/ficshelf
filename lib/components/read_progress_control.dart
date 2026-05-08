@@ -166,4 +166,3 @@ Widget buildReadProgressControlFinishedUseCase(BuildContext context) {
     ),
   );
 }
-

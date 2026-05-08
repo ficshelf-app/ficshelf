@@ -166,4 +166,3 @@ Widget buildReadChapterFormFieldCompactUseCase(BuildContext context) {
     },
   );
 }
-

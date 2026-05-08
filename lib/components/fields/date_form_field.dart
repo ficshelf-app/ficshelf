@@ -106,19 +106,11 @@ class DateFormField extends HookWidget {
 Widget buildDateFormFieldUseCase(BuildContext context) {
   return const Padding(
     padding: EdgeInsets.all(16.0),
-    child: DateFormField(
-      label: 'Published Date',
-    ),
+    child: DateFormField(label: 'Published Date'),
   );
 }
 
 @widgetbook.UseCase(name: 'Compact', type: DateFormField)
 Widget buildDateFormFieldCompactUseCase(BuildContext context) {
-  return const Padding(
-    padding: EdgeInsets.all(16.0),
-    child: DateFormField(
-      useCompact: true,
-    ),
-  );
+  return const Padding(padding: EdgeInsets.all(16.0), child: DateFormField(useCompact: true));
 }
-

@@ -86,4 +86,3 @@ Widget buildQuickUpdateSectionUseCase(BuildContext context) {
     ),
   );
 }
-

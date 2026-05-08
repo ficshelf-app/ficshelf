@@ -75,9 +75,5 @@ class MilestoneBanner extends StatelessWidget {
 
 @widgetbook.UseCase(name: 'Default', type: MilestoneBanner)
 Widget buildMilestoneBannerUseCase(BuildContext context) {
-  return MilestoneBanner(
-    milestone: kAllMilestones.first,
-    onDismiss: () {},
-  );
+  return MilestoneBanner(milestone: kAllMilestones.first, onDismiss: () {});
 }
-

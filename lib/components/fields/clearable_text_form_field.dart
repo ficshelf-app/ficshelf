@@ -149,4 +149,3 @@ Widget buildClearableTextFormFieldUseCase(BuildContext context) {
     ),
   );
 }
-

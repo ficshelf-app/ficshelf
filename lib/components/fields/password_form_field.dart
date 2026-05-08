@@ -59,4 +59,3 @@ Widget buildPasswordFormFieldUseCase(BuildContext context) {
     ),
   );
 }
-

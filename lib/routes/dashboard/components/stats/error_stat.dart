@@ -37,4 +37,3 @@ class ErrorStat extends StatelessWidget {
 Widget buildErrorStatUseCase(BuildContext context) {
   return const ErrorStat(title: 'Failed to load chapters');
 }
-

@@ -73,4 +73,3 @@ class LibraryItemShimmer extends StatelessWidget {
 Widget buildLibraryItemShimmerUseCase(BuildContext context) {
   return const LibraryItemShimmer();
 }
-

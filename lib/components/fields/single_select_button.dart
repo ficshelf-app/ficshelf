@@ -214,4 +214,3 @@ Widget buildSingleSelectButtonUseCase(BuildContext context) {
     },
   );
 }
-

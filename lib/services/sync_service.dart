@@ -29,12 +29,7 @@ class SyncService {
   String? _pendingUserId;
   int _remoteApplyDepth = 0;
 
-  SyncService(
-    this._ficsDao,
-    this._shelvesDao,
-    this._supabase,
-    this._errorReporter,
-  );
+  SyncService(this._ficsDao, this._shelvesDao, this._supabase, this._errorReporter);
 
   bool get isApplyingRemoteChanges => _remoteApplyDepth > 0;
 
@@ -158,10 +153,7 @@ class SyncService {
       shelfPlan.winners,
     );
     final normalizedRemoteAssignments = _normalizeAssignments(
-      _mapBy(
-        remoteAssignments,
-        (assignment) => _FicShelfKey.fromAssignment(assignment),
-      ),
+      _mapBy(remoteAssignments, (assignment) => _FicShelfKey.fromAssignment(assignment)),
       ficPlan.winners,
       shelfPlan.winners,
     );
@@ -180,10 +172,7 @@ class SyncService {
     await _pushLocalShelves(shelfPlan.pushLocal, userId);
     await _pushLocalAssignments(
       assignmentPlan.pushLocal
-          .where(
-            (assignment) =>
-                _parentsExist(assignment, ficPlan.winners, shelfPlan.winners),
-          )
+          .where((assignment) => _parentsExist(assignment, ficPlan.winners, shelfPlan.winners))
           .toList(growable: false),
       userId,
     );
@@ -253,30 +242,17 @@ class SyncService {
   }
 
   Future<List<Fic>> _fetchRemoteFics(String userId) async {
-    final response = await _supabase
-        .from('fics')
-        .select()
-        .eq('user_id', userId);
-    return response
-        .map((json) => SupabaseFic.fromJson(json).toFic())
-        .toList(growable: false);
+    final response = await _supabase.from('fics').select().eq('user_id', userId);
+    return response.map((json) => SupabaseFic.fromJson(json).toFic()).toList(growable: false);
   }
 
   Future<List<Shelf>> _fetchRemoteShelves(String userId) async {
-    final response = await _supabase
-        .from('shelves')
-        .select()
-        .eq('user_id', userId);
-    return response
-        .map((json) => SupabaseShelf.fromJson(json).toShelf())
-        .toList(growable: false);
+    final response = await _supabase.from('shelves').select().eq('user_id', userId);
+    return response.map((json) => SupabaseShelf.fromJson(json).toShelf()).toList(growable: false);
   }
 
   Future<List<FicShelf>> _fetchRemoteAssignments(String userId) async {
-    final response = await _supabase
-        .from('fic_shelves')
-        .select()
-        .eq('user_id', userId);
+    final response = await _supabase.from('fic_shelves').select().eq('user_id', userId);
     return response
         .map((json) => SupabaseFicShelf.fromJson(json).toFicShelf())
         .toList(growable: false);
@@ -289,9 +265,7 @@ class SyncService {
 
     await _supabase
         .from('fics')
-        .upsert(
-          fics.map((fic) => SupabaseFic.fromFic(fic, userId).toJson()).toList(),
-        );
+        .upsert(fics.map((fic) => SupabaseFic.fromFic(fic, userId).toJson()).toList());
   }
 
   Future<void> _pushLocalShelves(List<Shelf> shelves, String userId) async {
@@ -301,17 +275,10 @@ class SyncService {
 
     await _supabase
         .from('shelves')
-        .upsert(
-          shelves
-              .map((shelf) => SupabaseShelf.fromShelf(shelf, userId).toJson())
-              .toList(),
-        );
+        .upsert(shelves.map((shelf) => SupabaseShelf.fromShelf(shelf, userId).toJson()).toList());
   }
 
-  Future<void> _pushLocalAssignments(
-    List<FicShelf> assignments,
-    String userId,
-  ) async {
+  Future<void> _pushLocalAssignments(List<FicShelf> assignments, String userId) async {
     if (assignments.isEmpty) {
       return;
     }
@@ -320,10 +287,7 @@ class SyncService {
         .from('fic_shelves')
         .upsert(
           assignments
-              .map(
-                (assignment) =>
-                    SupabaseFicShelf.fromFicShelf(assignment, userId).toJson(),
-              )
+              .map((assignment) => SupabaseFicShelf.fromFicShelf(assignment, userId).toJson())
               .toList(),
         );
   }
@@ -339,10 +303,7 @@ class SyncService {
 
   Future<void> deleteAllFics() async {
     await _ficsDao.deleteAllFics();
-    await _supabase
-        .from('fics')
-        .delete()
-        .eq('user_id', _supabase.auth.currentUser!.id);
+    await _supabase.from('fics').delete().eq('user_id', _supabase.auth.currentUser!.id);
   }
 
   Future<void> permanentlyDeleteFic(String ficId) async {
@@ -408,11 +369,7 @@ class SyncService {
       }
     }
 
-    return _SyncPlan(
-      pushLocal: pushLocal,
-      applyRemote: applyRemote,
-      winners: winners,
-    );
+    return _SyncPlan(pushLocal: pushLocal, applyRemote: applyRemote, winners: winners);
   }
 
   Map<_FicShelfKey, FicShelf> _normalizeAssignments(
@@ -437,8 +394,7 @@ class SyncService {
 
     final fic = finalFics[assignment.ficId];
     final shelf = finalShelves[assignment.shelfId];
-    final parentsActive =
-        fic != null && !fic.isDeleted && shelf != null && !shelf.isDeleted;
+    final parentsActive = fic != null && !fic.isDeleted && shelf != null && !shelf.isDeleted;
 
     if (parentsActive) {
       return assignment;
@@ -452,9 +408,7 @@ class SyncService {
           }
           return latest;
         });
-    final tombstoneAt =
-        parentModifiedAt != null &&
-            parentModifiedAt.isAfter(assignment.modifiedAt)
+    final tombstoneAt = parentModifiedAt != null && parentModifiedAt.isAfter(assignment.modifiedAt)
         ? parentModifiedAt
         : assignment.modifiedAt;
 
@@ -466,8 +420,7 @@ class SyncService {
     Map<String, Fic> finalFics,
     Map<String, Shelf> finalShelves,
   ) {
-    return finalFics.containsKey(assignment.ficId) &&
-        finalShelves.containsKey(assignment.shelfId);
+    return finalFics.containsKey(assignment.ficId) && finalShelves.containsKey(assignment.shelfId);
   }
 
   bool _ficsEqual(Fic left, Fic right) {
@@ -525,11 +478,7 @@ class _SyncPlan<K, T> {
   final List<T> applyRemote;
   final Map<K, T> winners;
 
-  const _SyncPlan({
-    required this.pushLocal,
-    required this.applyRemote,
-    required this.winners,
-  });
+  const _SyncPlan({required this.pushLocal, required this.applyRemote, required this.winners});
 
   int get changeCount => pushLocal.length + applyRemote.length;
 }
@@ -546,9 +495,7 @@ class _FicShelfKey {
 
   @override
   bool operator ==(Object other) {
-    return other is _FicShelfKey &&
-        other.ficId == ficId &&
-        other.shelfId == shelfId;
+    return other is _FicShelfKey && other.ficId == ficId && other.shelfId == shelfId;
   }
 
   @override

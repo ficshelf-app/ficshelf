@@ -59,10 +59,7 @@ class AppSectionHeader extends StatelessWidget {
 
 @widgetbook.UseCase(name: 'Default', type: AppSectionHeader)
 Widget buildAppSectionHeaderUseCase(BuildContext context) {
-  return const AppSectionHeader(
-    title: 'Recently Added',
-    subtitle: 'Your latest discoveries',
-  );
+  return const AppSectionHeader(title: 'Recently Added', subtitle: 'Your latest discoveries');
 }
 
 @widgetbook.UseCase(name: 'With Action', type: AppSectionHeader)
@@ -74,4 +71,3 @@ Widget buildAppSectionHeaderWithActionUseCase(BuildContext context) {
     onActionPressed: () {},
   );
 }
-

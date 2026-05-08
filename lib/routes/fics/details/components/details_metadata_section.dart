@@ -203,7 +203,6 @@ Widget buildDetailsMetadataSectionUseCase(BuildContext context) {
   );
 }
 
-
 class _MetadataHeroStat extends StatelessWidget {
   final String label;
   final String value;

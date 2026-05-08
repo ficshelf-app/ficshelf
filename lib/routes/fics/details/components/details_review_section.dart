@@ -119,4 +119,3 @@ Widget buildDetailsReviewSectionNoReviewUseCase(BuildContext context) {
     ficId: '1',
   );
 }
-

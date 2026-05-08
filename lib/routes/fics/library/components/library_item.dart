@@ -148,7 +148,8 @@ Widget buildLibraryItemUseCase(BuildContext context) {
       title: 'The debt of time',
       author: 'ShayaLonnie',
       words: 700000,
-      description: 'When Hermione finds herself in 1971, she has no idea how she got there '
+      description:
+          'When Hermione finds herself in 1971, she has no idea how she got there '
           'or how she is going to get back. She only knows that she has to survive.',
       status: FicStatus.complete,
       readStatus: ReadStatus.reading,
@@ -159,4 +160,3 @@ Widget buildLibraryItemUseCase(BuildContext context) {
     ),
   );
 }
-

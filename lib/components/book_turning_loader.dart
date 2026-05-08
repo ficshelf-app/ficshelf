@@ -235,4 +235,3 @@ class _BookLoaderPainter extends CustomPainter {
 Widget buildBookTurningLoaderUseCase(BuildContext context) {
   return const Center(child: BookTurningLoader());
 }
-

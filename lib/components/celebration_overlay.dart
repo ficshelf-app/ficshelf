@@ -106,4 +106,3 @@ Future<void> showCelebrationOverlay(BuildContext context) async {
 Widget buildCelebrationOverlayUseCase(BuildContext context) {
   return const CelebrationOverlay();
 }
-

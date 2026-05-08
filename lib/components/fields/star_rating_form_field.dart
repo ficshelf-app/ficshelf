@@ -63,4 +63,3 @@ class StarRatingFormField extends StatelessWidget {
 Widget buildStarRatingFormFieldUseCase(BuildContext context) {
   return const StarRatingFormField(value: 6);
 }
-

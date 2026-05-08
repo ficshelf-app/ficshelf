@@ -267,4 +267,3 @@ Widget buildCustomDialogUseCase(BuildContext context) {
     isDestructive: true,
   );
 }
-

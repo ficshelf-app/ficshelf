@@ -115,7 +115,10 @@ class StatCard extends HookWidget {
               curve: Curves.easeOut,
               builder: (context, value, child) => Text(
                 NumberFormat.decimalPattern().format(value.toInt()),
-                style: GoogleFonts.inter(fontSize: context.headlineSmall?.fontSize, fontWeight: .w800),
+                style: GoogleFonts.inter(
+                  fontSize: context.headlineSmall?.fontSize,
+                  fontWeight: .w800,
+                ),
               ),
             ),
           ],
@@ -161,4 +164,3 @@ Widget buildStatCardUseCase(BuildContext context) {
     ),
   );
 }
-
