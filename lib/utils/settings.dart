@@ -27,6 +27,30 @@ class FlutterSecureSettingsStore implements SecureSettingsStore {
   Future<void> write(String key, String value) => _storage.write(key: key, value: value);
 }
 
+class SharedPreferencesSecureSettingsStore implements SecureSettingsStore {
+  const SharedPreferencesSecureSettingsStore();
+
+  String _storageKey(String key) => 'secure.$key';
+
+  @override
+  Future<void> delete(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_storageKey(key));
+  }
+
+  @override
+  Future<String?> read(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_storageKey(key));
+  }
+
+  @override
+  Future<void> write(String key, String value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_storageKey(key), value);
+  }
+}
+
 @singleton
 class Settings {
   final biometricsEnabled = ValueNotifier(false);
@@ -40,7 +64,11 @@ class Settings {
 
   Settings({LocalAuthentication? localAuth, SecureSettingsStore? secureStore})
     : localAuth = localAuth ?? LocalAuthentication(),
-      _secureStore = secureStore ?? const FlutterSecureSettingsStore();
+      _secureStore =
+          secureStore ??
+          (kIsWeb
+              ? const SharedPreferencesSecureSettingsStore()
+              : const FlutterSecureSettingsStore());
 
   @factoryMethod
   static Future<Settings> create() async {

@@ -55,6 +55,20 @@ void main() {
       settings.dispose();
     });
 
+    test('shared preferences secure store persists values with secure prefix', () async {
+      const secureStore = SharedPreferencesSecureSettingsStore();
+
+      await secureStore.write('token', 'secret');
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('secure.token'), 'secret');
+      expect(await secureStore.read('token'), 'secret');
+
+      await secureStore.delete('token');
+
+      expect(await secureStore.read('token'), null);
+    });
+
     test('saves and clears BookFusion API key in secure storage', () async {
       final secureStore = TestSecureSettingsStore();
       final settings = Settings(
