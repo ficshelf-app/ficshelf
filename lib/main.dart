@@ -20,7 +20,7 @@ void main() async {
     url: _requiredEnv('SUPABASE_URL'),
     anonKey: _requiredEnv('SUPABASE_ANON_KEY'),
   );
-  SystemTheme.fallbackColor = const Color(0xFF285C56);
+  SystemTheme.fallbackColor = const Color(0xFF00306B);
   await SystemTheme.accentColor.load();
   await configureDependencies();
   runApp(const FicShelfApp());
