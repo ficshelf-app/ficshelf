@@ -19,6 +19,26 @@ class LibraryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final semanticColors = context.semanticColors;
+
+    AppSemanticColorRole statusRole() {
+      return switch (fic.readStatus) {
+        ReadStatus.reading => semanticColors.reading,
+        ReadStatus.finished => semanticColors.finished,
+        ReadStatus.abandoned => semanticColors.abandoned,
+        _ => AppSemanticColorRole(
+          color: context.onSurfaceVariant,
+          onColor: context.surface,
+          container: context.onSurface.alphaPercent(5),
+          onContainer: context.onSurface,
+        ),
+      };
+    }
+
+    final statusColors = statusRole();
+    final isTonalStatus =
+        fic.readStatus == .reading || fic.readStatus == .finished || fic.readStatus == .abandoned;
+
     return Material(
       color: context.surfaceContainerLow,
       borderRadius: first
@@ -66,7 +86,7 @@ class LibraryItem extends StatelessWidget {
                   ),
                   Text(
                     fic.author,
-                    style: context.bodySmall?.copyWith(color: context.primary),
+                    style: context.bodySmall?.copyWith(color: semanticColors.metadata.color),
                     maxLines: 1,
                     overflow: .ellipsis,
                   ),
@@ -95,21 +115,12 @@ class LibraryItem extends StatelessWidget {
                       Container(
                         padding: const .symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: switch (fic.readStatus) {
-                            .unread => context.onSurface.alphaPercent(5),
-                            .reading => context.primaryContainer,
-                            .finished => context.inversePrimary.alphaPercent(45),
-                            _ => context.onSurface.alphaPercent(5),
-                          },
+                          color: statusColors.container,
                           borderRadius: .circular(4),
-                          boxShadow: fic.readStatus != .unread && fic.readStatus != .abandoned
+                          boxShadow: isTonalStatus
                               ? [
                                   BoxShadow(
-                                    color:
-                                        (fic.readStatus == .reading
-                                                ? context.primary
-                                                : context.inversePrimary)
-                                            .alphaPercent(50),
+                                    color: statusColors.color.alphaPercent(32),
                                     blurRadius: 8,
                                     offset: const Offset(0, 2),
                                   ),
@@ -121,10 +132,7 @@ class LibraryItem extends StatelessWidget {
                           style: context.bodySmall?.copyWith(
                             fontSize: AppTypeScale.micro,
                             fontWeight: .bold,
-                            color: switch (fic.readStatus) {
-                              .reading => context.onPrimaryContainer,
-                              _ => null,
-                            },
+                            color: statusColors.onContainer,
                           ),
                         ),
                       ),

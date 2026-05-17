@@ -21,6 +21,7 @@ class DetailsSummarySection extends StatelessWidget {
     if (!isLoading && (fic?.description?.isEmpty ?? true)) {
       return const SizedBox.shrink();
     }
+    final metadataTone = context.semanticColors.metadata;
 
     return AppSection(
       header: AppSectionHeader(
@@ -32,7 +33,7 @@ class DetailsSummarySection extends StatelessWidget {
                 materialTapTargetSize: .shrinkWrap,
                 label: Text(
                   "View All",
-                  style: TextStyle(fontSize: AppTypeScale.compact, color: context.primary),
+                  style: TextStyle(fontSize: AppTypeScale.compact, color: metadataTone.color),
                 ),
                 onPressed: () {
                   showModalBottomSheet(

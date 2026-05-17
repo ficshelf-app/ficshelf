@@ -26,6 +26,7 @@ class DiscoverySection extends HookWidget {
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
     final errorReporter = getIt<ErrorReporter>();
+    final semanticColors = context.semanticColors;
 
     final finishedSnapshot = useStream(useMemoized(() => db.queryRecentlyFinished(5).watch()));
     final latestSnapshot = useStream(useMemoized(() => db.queryLatestUnread(5).watch()));
@@ -148,7 +149,7 @@ class DiscoverySection extends HookWidget {
               ),
               subtitle: Text(
                 fics[i].author,
-                style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
+                style: context.bodySmall?.copyWith(color: semanticColors.metadata.color),
                 maxLines: 1,
                 overflow: .ellipsis,
               ),
@@ -166,9 +167,16 @@ class DiscoverySection extends HookWidget {
               dense: true,
               title: Text(
                 "View All",
-                style: context.bodySmall?.copyWith(color: context.primary, fontWeight: .w600),
+                style: context.bodySmall?.copyWith(
+                  color: semanticColors.metadata.color,
+                  fontWeight: .w600,
+                ),
               ),
-              trailing: Icon(Icons.arrow_forward_rounded, size: 16, color: context.primary),
+              trailing: Icon(
+                Icons.arrow_forward_rounded,
+                size: 16,
+                color: semanticColors.metadata.color,
+              ),
               onTap: onSeeAll,
             ),
           ).paddingHorizontal(AppSpacing.sm),

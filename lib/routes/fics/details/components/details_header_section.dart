@@ -4,6 +4,7 @@ import 'package:ficshelf/components/custom_shimmer.dart';
 import 'package:ficshelf/components/fic_cover.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/router.gr.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:ficshelf/utils/shelf_icons.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +29,7 @@ class DetailsHeaderSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final shelfTone = context.semanticColors.shelf;
     final shelfControls = shelves.isNotEmpty
         ? Wrap(
             spacing: 8,
@@ -38,7 +40,7 @@ class DetailsHeaderSection extends StatelessWidget {
                 avatar: Icon(
                   ShelfIcons.getIcon(shelf.icon),
                   size: 16,
-                  color: color ?? context.primary,
+                  color: color ?? shelfTone.color,
                 ),
                 label: Text(
                   shelf.name,
@@ -54,14 +56,14 @@ class DetailsHeaderSection extends StatelessWidget {
             }).toList(),
           )
         : ActionChip(
-            avatar: Icon(Icons.add_rounded, size: 16, color: context.primary),
+            avatar: Icon(Icons.add_rounded, size: 16, color: shelfTone.color),
             label: Text(
               'Add to Shelf',
-              style: context.bodyMedium?.copyWith(color: context.primary, fontWeight: .w500),
+              style: context.bodyMedium?.copyWith(color: shelfTone.color, fontWeight: .w500),
             ),
             onPressed: manageShelves,
             backgroundColor: context.surfaceContainerLow,
-            side: BorderSide(color: context.primary.alphaPercent(20)),
+            side: BorderSide(color: shelfTone.color.alphaPercent(24)),
             shape: RoundedRectangleBorder(borderRadius: .circular(12)),
           );
 

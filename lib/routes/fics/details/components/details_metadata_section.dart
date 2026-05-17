@@ -21,6 +21,7 @@ class DetailsMetadataSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final numberFormatter = NumberFormat.decimalPattern();
+    final metadataTone = context.semanticColors.metadata;
 
     return AppSection(
       header: const AppSectionHeader(title: "More Details", subtitle: "Additional info"),
@@ -121,10 +122,14 @@ class DetailsMetadataSection extends StatelessWidget {
                               Container(
                                 padding: const .all(AppSpacing.xs + AppSpacing.xxs),
                                 decoration: BoxDecoration(
-                                  color: context.primary.alphaPercent(8),
+                                  color: metadataTone.container.alphaPercent(40),
                                   borderRadius: .circular(AppRadius.round),
                                 ),
-                                child: Icon(Icons.link_rounded, size: 16, color: context.primary),
+                                child: Icon(
+                                  Icons.link_rounded,
+                                  size: 16,
+                                  color: metadataTone.color,
+                                ),
                               ),
                               const SizedBox(width: AppSpacing.sm),
                               Column(
@@ -144,7 +149,7 @@ class DetailsMetadataSection extends StatelessWidget {
                                     maxLines: 2,
                                     style: context.bodySmall?.copyWith(
                                       color: fic!.source!.startsWith("http")
-                                          ? context.primary
+                                          ? metadataTone.color
                                           : context.onSurface,
                                       decoration: fic!.source!.startsWith("http")
                                           ? TextDecoration.underline
@@ -212,6 +217,8 @@ class _MetadataHeroStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final metadataTone = context.semanticColors.metadata;
+
     return Container(
       decoration: BoxDecoration(
         color: context.surface.alphaPercent(72),
@@ -223,10 +230,10 @@ class _MetadataHeroStat extends StatelessWidget {
           Container(
             padding: const .all(AppSpacing.sm),
             decoration: BoxDecoration(
-              color: context.primary.alphaPercent(12),
+              color: metadataTone.container.alphaPercent(45),
               borderRadius: .circular(AppRadius.round),
             ),
-            child: Icon(icon, color: context.primary, size: 18),
+            child: Icon(icon, color: metadataTone.color, size: 18),
           ),
           const SizedBox(width: AppSpacing.md),
           Column(

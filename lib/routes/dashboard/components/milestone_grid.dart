@@ -14,6 +14,7 @@ class MilestoneGrid extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final milestoneService = useMemoized(() => getIt<MilestoneService>());
+    final milestoneTone = context.semanticColors.milestone;
 
     return GridView.builder(
       shrinkWrap: true,
@@ -57,7 +58,7 @@ class MilestoneGrid extends HookWidget {
         if (mystery) {
           cardColor = context.surfaceContainerLow;
         } else if (unlocked) {
-          cardColor = context.primaryContainer.alphaPercent(isNew ? 100 : 70);
+          cardColor = milestoneTone.container.alphaPercent(isNew ? 100 : 70);
         } else {
           cardColor = context.surfaceContainerLow;
         }
@@ -75,7 +76,7 @@ class MilestoneGrid extends HookWidget {
         if (mystery) {
           iconColor = context.onSurfaceVariant.alphaPercent(25);
         } else if (unlocked) {
-          iconColor = context.primary;
+          iconColor = milestoneTone.color;
         } else {
           iconColor = context.onSurfaceVariant.alphaPercent(40);
         }
@@ -87,7 +88,7 @@ class MilestoneGrid extends HookWidget {
         if (mystery) {
           titleColor = context.onSurfaceVariant.alphaPercent(30);
         } else if (unlocked) {
-          titleColor = context.onPrimaryContainer;
+          titleColor = milestoneTone.onContainer;
         } else {
           titleColor = context.onSurfaceVariant.alphaPercent(60);
         }
@@ -96,7 +97,7 @@ class MilestoneGrid extends HookWidget {
         if (mystery) {
           descColor = context.onSurfaceVariant.alphaPercent(20);
         } else if (unlocked) {
-          descColor = context.onPrimaryContainer.alphaPercent(80);
+          descColor = milestoneTone.onContainer.alphaPercent(80);
         } else {
           descColor = context.onSurfaceVariant.alphaPercent(40);
         }
@@ -117,13 +118,13 @@ class MilestoneGrid extends HookWidget {
                     Container(
                       padding: const .symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: context.primary.alphaPercent(20),
+                        color: milestoneTone.color.alphaPercent(20),
                         borderRadius: .circular(AppRadius.sm),
                       ),
                       child: Text(
                         'NEW',
                         style: context.labelSmall?.copyWith(
-                          color: context.primary,
+                          color: milestoneTone.color,
                           fontWeight: .w700,
                           fontSize: AppTypeScale.micro,
                           letterSpacing: 0.5,

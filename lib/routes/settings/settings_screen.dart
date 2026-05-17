@@ -18,6 +18,7 @@ import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:ficshelf/utils/run_confirmed_action.dart';
 import 'package:file_picker/file_picker.dart';
@@ -63,6 +64,7 @@ class SettingsScreen extends HookWidget {
     final errorReporter = getIt<ErrorReporter>();
 
     final ficCount = useStream(useMemoized(() => ficsDao.queryFicCount().watchSingleOrNull()));
+    final configuredTone = context.semanticColors.finished;
 
     final tapCount = useState(0);
 
@@ -464,7 +466,9 @@ class SettingsScreen extends HookWidget {
                         bookFusion.hasApiKey
                             ? Icons.check_circle_rounded
                             : Icons.chevron_right_rounded,
-                        color: bookFusion.hasApiKey ? context.primary : context.onSurfaceVariant,
+                        color: bookFusion.hasApiKey
+                            ? configuredTone.color
+                            : context.onSurfaceVariant,
                       ),
                       onTap: () => showBookFusionSettingsDialog(context, settings),
                     ),
@@ -481,7 +485,7 @@ class SettingsScreen extends HookWidget {
                             ? Icons.check_circle_rounded
                             : Icons.chevron_right_rounded,
                         color: kindleEmail.isConfigured
-                            ? context.primary
+                            ? configuredTone.color
                             : context.onSurfaceVariant,
                       ),
                       onTap: () => showKindleEmailSettingsDialog(context, settings),

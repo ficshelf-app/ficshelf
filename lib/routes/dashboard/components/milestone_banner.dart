@@ -13,10 +13,12 @@ class MilestoneBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final milestoneTone = context.semanticColors.milestone;
+
     return Card(
           elevation: 0,
           margin: const .symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-          color: context.primaryContainer,
+          color: milestoneTone.container,
           shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.lg)),
           child: Row(
             children: [
@@ -24,10 +26,10 @@ class MilestoneBanner extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: context.primary.alphaPercent(15),
+                  color: milestoneTone.color.alphaPercent(15),
                   borderRadius: .circular(AppRadius.md),
                 ),
-                child: Icon(milestone.icon, color: context.primary, size: 22),
+                child: Icon(milestone.icon, color: milestoneTone.color, size: 22),
               ),
               const SizedBox(width: AppSpacing.md),
               Column(
@@ -36,12 +38,12 @@ class MilestoneBanner extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.emoji_events_outlined, size: 13, color: context.primary),
+                      Icon(Icons.emoji_events_outlined, size: 13, color: milestoneTone.color),
                       const SizedBox(width: AppSpacing.xs),
                       Text(
                         'Milestone Unlocked!',
                         style: context.labelSmall?.copyWith(
-                          color: context.primary,
+                          color: milestoneTone.color,
                           fontWeight: .w600,
                           letterSpacing: 0.3,
                         ),
@@ -52,7 +54,7 @@ class MilestoneBanner extends StatelessWidget {
                   Text(milestone.title, style: context.titleSmall?.copyWith(fontWeight: .bold)),
                   Text(
                     milestone.description,
-                    style: context.bodySmall?.copyWith(color: context.onPrimaryContainer),
+                    style: context.bodySmall?.copyWith(color: milestoneTone.onContainer),
                   ),
                 ],
               ).expanded(),
@@ -60,7 +62,7 @@ class MilestoneBanner extends StatelessWidget {
                 icon: const Icon(Icons.close, size: 18),
                 onPressed: onDismiss,
                 style: IconButton.styleFrom(
-                  foregroundColor: context.onPrimaryContainer,
+                  foregroundColor: milestoneTone.onContainer,
                   visualDensity: .compact,
                 ),
               ),

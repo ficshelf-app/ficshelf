@@ -44,6 +44,7 @@ class DashboardScreen extends HookWidget {
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
     final milestoneService = useMemoized(() => getIt<MilestoneService>());
+    final readingTone = context.semanticColors.reading;
 
     final previousStartDate = useMemoized(() => previousStartDateForPreset(datePreset), [
       datePreset,
@@ -142,7 +143,7 @@ class DashboardScreen extends HookWidget {
                                     "View All",
                                     style: TextStyle(
                                       fontSize: AppTypeScale.compact,
-                                      color: context.primary,
+                                      color: readingTone.color,
                                     ),
                                   ),
                                   onPressed: () => context.router.navigate(

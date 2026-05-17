@@ -315,7 +315,7 @@ class DetailsScreen extends HookWidget {
                                         style: const TextStyle(fontSize: AppTypeScale.label),
                                       ),
                                       labelStyle: context.bodySmall?.copyWith(
-                                        color: context.primary,
+                                        color: context.semanticColors.metadata.color,
                                       ),
                                       onPressed: () =>
                                           context.router.navigate(LibraryRoute(q: tag)),

@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -12,6 +13,8 @@ class FilterSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sectionTone = context.semanticColors.metadata;
+
     return Container(
       padding: const .all(12),
       decoration: BoxDecoration(
@@ -27,10 +30,10 @@ class FilterSection extends StatelessWidget {
               Container(
                 padding: const .all(6),
                 decoration: BoxDecoration(
-                  color: context.primaryContainer.alphaPercent(40),
+                  color: sectionTone.container.alphaPercent(50),
                   shape: .circle,
                 ),
-                child: Icon(icon, size: 16, color: context.primary),
+                child: Icon(icon, size: 16, color: sectionTone.color),
               ),
               const SizedBox(width: 10),
               Text(

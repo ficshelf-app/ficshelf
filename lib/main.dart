@@ -12,9 +12,14 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:share_handler/share_handler.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:system_theme/system_theme.dart';
+import 'package:marionette_flutter/marionette_flutter.dart';
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  if (kDebugMode) {
+    MarionetteBinding.ensureInitialized();
+  } else {
+    WidgetsFlutterBinding.ensureInitialized();
+  }
   await dotenv.load(fileName: ".env", isOptional: true);
   await Supabase.initialize(
     url: _requiredEnv('SUPABASE_URL'),
