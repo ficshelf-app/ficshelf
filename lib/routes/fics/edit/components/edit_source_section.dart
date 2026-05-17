@@ -2,12 +2,13 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
+import 'package:ficshelf/routes/fics/edit/hooks/use_fic_form_controller.dart';
 import 'package:flutter/material.dart';
 
 class EditSourceSection extends StatelessWidget {
-  final TextEditingController sourceController;
+  final FicFormController form;
 
-  const EditSourceSection({super.key, required this.sourceController});
+  const EditSourceSection({super.key, required this.form});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +21,7 @@ class EditSourceSection extends StatelessWidget {
         spacing: 12,
         children: [
           ClearableTextFormField(
-            controller: sourceController,
+            controller: form.sourceController,
             labelText: 'Source URL',
             helperText: 'e.g., https://archiveofourown.org/works/...',
             validator: (value) {

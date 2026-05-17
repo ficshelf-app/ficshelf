@@ -1,17 +1,13 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:date_picker_plus/date_picker_plus.dart';
+import 'package:ficshelf/components/date_preset_selector.dart';
 import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
-import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/components/fields/star_rating_form_field.dart';
 import 'package:ficshelf/components/filter/filter_section.dart';
 import 'package:ficshelf/models/fic_status.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/routes/fics/library/models/filter_state.dart';
-import 'package:ficshelf/utils/date_preset.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:intl/intl.dart';
 
 class FilterSheet extends HookWidget {
   final FilterState initialState;
@@ -21,17 +17,6 @@ class FilterSheet extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final state = useState<FilterState>(initialState);
-    final dateRangeController = useTextEditingController();
-
-    useEffect(() {
-      if (state.value.startDate != null && state.value.endDate != null) {
-        dateRangeController.text =
-            '${DateFormat("MM/dd/yy").format(state.value.startDate!)} - ${DateFormat("MM/dd/yy").format(state.value.endDate!)}';
-      } else {
-        dateRangeController.text = '';
-      }
-      return null;
-    }, [state.value.startDate, state.value.endDate]);
 
     return CustomFilterSheet(
       title: 'Filters',
@@ -90,16 +75,20 @@ class FilterSheet extends HookWidget {
             FilterSection(
               title: 'Date Added',
               icon: Icons.calendar_today_rounded,
-              child: _DatePresetList(
+              child: DatePresetSelector(
                 selectedPreset: state.value.datePreset ?? 'all',
-                onChanged: (preset, start, end) {
+                startDate: state.value.startDate,
+                endDate: state.value.endDate,
+                style: .chips,
+                openRangeOnCustomSelect: true,
+                dateFormatPattern: 'MM/dd/yy',
+                onChanged: (selection) {
                   state.value = state.value.copyWith(
-                    datePreset: preset,
-                    startDate: start,
-                    endDate: end,
+                    datePreset: selection.preset,
+                    startDate: selection.startDate,
+                    endDate: selection.endDate,
                   );
                 },
-                dateRangeController: dateRangeController,
               ),
             ),
           ],
@@ -154,74 +143,6 @@ class _WordCountGrid extends StatelessWidget {
       selected: ranges.firstWhere((range) => wordsMin == range.$1 && wordsMax == range.$2),
       options: ranges.map((range) => SelectionChipOption(value: range, label: range.$3)),
       onChanged: (range) => onChanged(range.$1, range.$2),
-    );
-  }
-}
-
-class _DatePresetList extends HookWidget {
-  final String selectedPreset;
-  final void Function(String preset, DateTime? start, DateTime? end) onChanged;
-  final TextEditingController dateRangeController;
-
-  const _DatePresetList({
-    required this.selectedPreset,
-    required this.onChanged,
-    required this.dateRangeController,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final presets = ['all', 'month', 'year', 'last_month', 'last_year', 'custom'];
-    final selectedRange = useState<DateTimeRange?>(null);
-
-    return Column(
-      crossAxisAlignment: .stretch,
-      children: [
-        SelectionChipGroup<String>(
-          selected: selectedPreset,
-          options: presets.map((preset) {
-            return SelectionChipOption(value: preset, label: labelForPreset(preset));
-          }),
-          onChanged: (p) async {
-            if (p == 'custom') {
-              final pickedRange = await showRangePickerDialog(
-                context: context,
-                minDate: DateTime(2000),
-                maxDate: DateTime.now().add(const Duration(days: 365)),
-                selectedRange: selectedRange.value,
-                width: .infinity,
-                padding: const .symmetric(horizontal: 16),
-              );
-              if (pickedRange != null) {
-                selectedRange.value = pickedRange;
-                onChanged('custom', pickedRange.start, pickedRange.end);
-              }
-            } else {
-              onChanged(p, null, null);
-            }
-          },
-        ),
-        if (selectedPreset == 'custom')
-          ClearableTextFormField(
-            controller: dateRangeController,
-            labelText: 'Date Range',
-            readOnly: true,
-            onTap: () async {
-              final pickedRange = await showRangePickerDialog(
-                context: context,
-                minDate: DateTime(2000),
-                maxDate: DateTime.now().add(const Duration(days: 365)),
-                selectedRange: selectedRange.value,
-                width: .infinity,
-                padding: const .symmetric(horizontal: 16),
-              );
-              if (pickedRange != null) {
-                selectedRange.value = pickedRange;
-                onChanged('custom', pickedRange.start, pickedRange.end);
-              }
-            },
-          ).paddingOnly(top: 8).animate().fadeIn().slideY(begin: -0.2),
-      ],
     );
   }
 }

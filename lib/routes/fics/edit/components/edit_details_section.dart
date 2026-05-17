@@ -2,26 +2,14 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
+import 'package:ficshelf/routes/fics/edit/hooks/use_fic_form_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class EditDetailsSection extends StatelessWidget {
-  final TextEditingController titleController;
-  final TextEditingController authorController;
-  final TextEditingController descriptionController;
-  final TextEditingController wordsController;
-  final TextEditingController chaptersController;
-  final FocusNode wordsFocusNode;
+  final FicFormController form;
 
-  const EditDetailsSection({
-    super.key,
-    required this.titleController,
-    required this.authorController,
-    required this.descriptionController,
-    required this.wordsController,
-    required this.chaptersController,
-    required this.wordsFocusNode,
-  });
+  const EditDetailsSection({super.key, required this.form});
 
   @override
   Widget build(BuildContext context) {
@@ -31,21 +19,21 @@ class EditDetailsSection extends StatelessWidget {
         spacing: 6,
         children: [
           ClearableTextFormField(
-            controller: titleController,
+            controller: form.titleController,
             labelText: 'Title',
             helperText: 'e.g., The Adventures of Sherlock Holmes',
             required: true,
             validator: (value) => value!.isEmpty ? 'Please enter a title' : null,
           ),
           ClearableTextFormField(
-            controller: authorController,
+            controller: form.authorController,
             labelText: 'Author',
             helperText: 'e.g., Arthur Conan Doyle',
             required: true,
             validator: (value) => value!.isEmpty ? 'Please enter an author' : null,
           ),
           ClearableTextFormField(
-            controller: descriptionController,
+            controller: form.descriptionController,
             labelText: 'Description',
             helperText: 'A brief summary of the fanfiction',
             maxLines: 5,
@@ -54,8 +42,8 @@ class EditDetailsSection extends StatelessWidget {
             spacing: 6,
             children: [
               ClearableTextFormField(
-                controller: wordsController,
-                focusNode: wordsFocusNode,
+                controller: form.wordsController,
+                focusNode: form.wordsFocusNode,
                 labelText: 'Words',
                 required: true,
                 helperText: 'Number of words in the fic',
@@ -72,7 +60,7 @@ class EditDetailsSection extends StatelessWidget {
                 },
               ).expanded(flex: 6),
               ClearableTextFormField(
-                controller: chaptersController,
+                controller: form.chaptersController,
                 labelText: 'Chapters',
                 helperText: 'Number of chapters',
                 keyboardType: .number,

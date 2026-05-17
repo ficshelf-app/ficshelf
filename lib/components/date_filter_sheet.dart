@@ -1,11 +1,7 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:date_picker_plus/date_picker_plus.dart';
-import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
+import 'package:ficshelf/components/date_preset_selector.dart';
 import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
-import 'package:ficshelf/utils/date_preset.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:intl/intl.dart';
 
 class DateFilterSheet extends HookWidget {
   final DateTime? initialStartDate;
@@ -25,97 +21,33 @@ class DateFilterSheet extends HookWidget {
     final endDate = useState<DateTime?>(initialEndDate);
     final preset = useState<String>(initialPreset);
 
-    final dateRangeController = useTextEditingController();
-
-    useEffect(() {
-      if (startDate.value != null && endDate.value != null) {
-        dateRangeController.text =
-            '${DateFormat("MM/dd/yyyy").format(startDate.value!)} - ${DateFormat("MM/dd/yyyy").format(endDate.value!)}';
-      } else {
-        dateRangeController.text = '';
-      }
-      return null;
-    }, [startDate.value, endDate.value]);
-
-    void handlePreset(String p) {
-      if (p == 'custom') {
-        preset.value = p;
-        return;
-      }
-
-      final Map<String, dynamic> result;
-
-      switch (p) {
-        case 'all':
-          result = {'preset': 'all'};
-          break;
-        case 'month':
-          result = {'preset': 'month'};
-          break;
-        case 'year':
-          result = {'preset': 'year'};
-          break;
-        case 'last_month':
-          result = {'preset': 'last_month'};
-          break;
-        case 'last_year':
-          result = {'preset': 'last_year'};
-          break;
-        default:
-          return;
-      }
-      Navigator.of(context).pop(result);
-    }
-
     return CustomFilterSheet(
       title: 'Filter by Date',
-      child: RadioGroup<String>(
-        groupValue: preset.value,
-        onChanged: (v) {
-          if (v != null) handlePreset(v);
-        },
-        child: Column(
-          mainAxisSize: .min,
-          children: [
-            for (final p in ['all', 'month', 'year', 'last_month', 'last_year', 'custom']) ...[
-              Material(
-                color: Colors.transparent,
-                child: RadioListTile<String>(
-                  title: Text(labelForPreset(p)),
-                  value: p,
-                  contentPadding: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                ),
-              ),
-              if (p == 'custom' && preset.value == 'custom')
-                ClearableTextFormField(
-                  controller: dateRangeController,
-                  labelText: 'Date Range',
-                  readOnly: true,
-                  onTap: () async {
-                    final pickedRange = await showRangePickerDialog(
-                      context: context,
-                      minDate: DateTime(2000),
-                      maxDate: DateTime.now().add(const Duration(days: 365)),
-                      padding: const .symmetric(horizontal: 16),
-                      width: .infinity,
-                      selectedRange: startDate.value != null && endDate.value != null
-                          ? DateTimeRange(start: startDate.value!, end: endDate.value!)
-                          : null,
-                    );
-                    if (pickedRange != null && context.mounted) {
-                      Navigator.of(context).pop({
-                        'startDate': pickedRange.start,
-                        'endDate': pickedRange.end,
-                        'preset': 'custom',
-                      });
-                    }
-                  },
-                ).paddingOnly(top: 8, bottom: 16),
-            ],
-            const SizedBox(height: 16),
-          ],
-        ),
+      child: Column(
+        mainAxisSize: .min,
+        children: [
+          DatePresetSelector(
+            selectedPreset: preset.value,
+            startDate: startDate.value,
+            endDate: endDate.value,
+            style: .radios,
+            onChanged: (selection) {
+              preset.value = selection.preset;
+              startDate.value = selection.startDate;
+              endDate.value = selection.endDate;
+
+              if (selection.preset != 'custom' ||
+                  (selection.startDate != null && selection.endDate != null)) {
+                Navigator.of(context).pop({
+                  'preset': selection.preset,
+                  if (selection.startDate != null) 'startDate': selection.startDate,
+                  if (selection.endDate != null) 'endDate': selection.endDate,
+                });
+              }
+            },
+          ),
+          const SizedBox(height: 16),
+        ],
       ),
     );
   }

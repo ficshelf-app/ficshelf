@@ -6,25 +6,13 @@ import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/components/fields/single_select_button.dart';
 import 'package:ficshelf/models/fic_status.dart';
 import 'package:ficshelf/routes/fics/edit/components/tag_list_form_field.dart';
+import 'package:ficshelf/routes/fics/edit/hooks/use_fic_form_controller.dart';
 import 'package:flutter/material.dart';
 
 class EditMetadataSection extends StatelessWidget {
-  final ValueNotifier<FicStatus> status;
-  final TextEditingController createdController;
-  final ValueNotifier<DateTime?> createdDate;
-  final TextEditingController updatedController;
-  final ValueNotifier<DateTime?> updatedDate;
-  final ValueNotifier<List<String>> tags;
+  final FicFormController form;
 
-  const EditMetadataSection({
-    super.key,
-    required this.status,
-    required this.createdController,
-    required this.createdDate,
-    required this.updatedController,
-    required this.updatedDate,
-    required this.tags,
-  });
+  const EditMetadataSection({super.key, required this.form});
 
   @override
   Widget build(BuildContext context) {
@@ -39,25 +27,25 @@ class EditMetadataSection extends StatelessWidget {
           SingleSelectButton(
             label: 'Fic Status',
             showLabel: false,
-            selected: status.value.value,
+            selected: form.status.value.value,
             options: {
               FicStatus.ongoing.value: FicStatus.ongoing.label,
               FicStatus.complete.value: FicStatus.complete.label,
             },
-            onChanged: (value) => status.value = .fromValue(value!),
+            onChanged: (value) => form.status.value = .fromValue(value!),
           ).paddingOnly(bottom: 12),
           Row(
             spacing: 12,
             children: [
               ClearableTextFormField(
-                controller: createdController,
+                controller: form.createdController,
                 labelText: 'Created',
                 readOnly: true,
-                onClear: () => createdDate.value = null,
+                onClear: () => form.createdDate.value = null,
                 onTap: () async {
                   DateTime? pickedDate = await showDatePickerDialog(
                     context: context,
-                    selectedDate: createdDate.value ?? DateTime.now().toUtc(),
+                    selectedDate: form.createdDate.value ?? DateTime.now().toUtc(),
                     minDate: DateTime(1970),
                     maxDate: DateTime.now().toUtc(),
                     width: .infinity,
@@ -65,20 +53,20 @@ class EditMetadataSection extends StatelessWidget {
                   );
                   if (pickedDate != null) {
                     pickedDate = pickedDate.toUtc();
-                    createdDate.value = pickedDate;
-                    createdController.text = pickedDate.toIso8601String().substring(0, 10);
+                    form.createdDate.value = pickedDate;
+                    form.createdController.text = pickedDate.toIso8601String().substring(0, 10);
                   }
                 },
               ).expanded(),
               ClearableTextFormField(
-                controller: updatedController,
+                controller: form.updatedController,
                 labelText: 'Updated',
                 readOnly: true,
-                onClear: () => updatedDate.value = null,
+                onClear: () => form.updatedDate.value = null,
                 onTap: () async {
                   DateTime? pickedDate = await showDatePickerDialog(
                     context: context,
-                    selectedDate: updatedDate.value ?? DateTime.now().toUtc(),
+                    selectedDate: form.updatedDate.value ?? DateTime.now().toUtc(),
                     minDate: DateTime(1970),
                     maxDate: DateTime.now().toUtc(),
                     width: .infinity,
@@ -86,16 +74,16 @@ class EditMetadataSection extends StatelessWidget {
                   );
                   if (pickedDate != null) {
                     pickedDate = pickedDate.toUtc();
-                    updatedDate.value = pickedDate;
-                    updatedController.text = pickedDate.toIso8601String().substring(0, 10);
+                    form.updatedDate.value = pickedDate;
+                    form.updatedController.text = pickedDate.toIso8601String().substring(0, 10);
                   }
                 },
               ).expanded(),
             ],
           ),
           TagListFormField(
-            initialTags: tags.value,
-            onChanged: (value) => tags.value = value,
+            initialTags: form.tags.value,
+            onChanged: (value) => form.tags.value = value,
             helperText: 'e.g., Angst, F/M, Ship, etc.',
             labelText: 'Tags',
           ),

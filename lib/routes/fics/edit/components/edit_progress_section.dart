@@ -5,21 +5,13 @@ import 'package:ficshelf/components/fields/date_form_field.dart';
 import 'package:ficshelf/components/fields/read_chapter_form_field.dart';
 import 'package:ficshelf/components/fields/single_select_button.dart';
 import 'package:ficshelf/models/read_status.dart';
+import 'package:ficshelf/routes/fics/edit/hooks/use_fic_form_controller.dart';
 import 'package:flutter/material.dart';
 
 class EditProgressSection extends StatelessWidget {
-  final ValueNotifier<ReadStatus> selectedReadState;
-  final ValueNotifier<int> readChapter;
-  final ValueNotifier<DateTime?> finishedDate;
-  final int maxChapters;
+  final FicFormController form;
 
-  const EditProgressSection({
-    super.key,
-    required this.selectedReadState,
-    required this.readChapter,
-    required this.finishedDate,
-    required this.maxChapters,
-  });
+  const EditProgressSection({super.key, required this.form});
 
   @override
   Widget build(BuildContext context) {
@@ -31,25 +23,25 @@ class EditProgressSection extends StatelessWidget {
           SingleSelectButton(
             label: 'Reading Status',
             showLabel: false,
-            selected: selectedReadState.value.value,
+            selected: form.readStatus.value.value,
             options: {
               ReadStatus.unread.value: ReadStatus.unread.label,
               ReadStatus.reading.value: ReadStatus.reading.label,
               ReadStatus.finished.value: ReadStatus.finished.label,
             },
             hiddenOptions: {ReadStatus.abandoned.value: ReadStatus.abandoned.label},
-            onChanged: (value) => selectedReadState.value = .fromValue(value!),
+            onChanged: (value) => form.readStatus.value = .fromValue(value!),
           ),
-          if (selectedReadState.value == .reading || selectedReadState.value == .abandoned)
+          if (form.readStatus.value == .reading || form.readStatus.value == .abandoned)
             ReadChapterFormField(
-              value: readChapter.value,
-              maxValue: maxChapters,
-              onChanged: (value) => readChapter.value = value,
+              value: form.readChapter.value,
+              maxValue: form.maxChapters,
+              onChanged: (value) => form.readChapter.value = value,
             ),
-          if (selectedReadState.value == .finished)
+          if (form.readStatus.value == .finished)
             DateFormField(
-              initialDate: finishedDate.value,
-              onDateSelected: (updated) => finishedDate.value = updated,
+              initialDate: form.finishedDate.value,
+              onDateSelected: (updated) => form.finishedDate.value = updated,
             ),
         ],
       ).paddingSymmetric(horizontal: 12),

@@ -3,13 +3,13 @@ import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/components/fields/star_rating_form_field.dart';
+import 'package:ficshelf/routes/fics/edit/hooks/use_fic_form_controller.dart';
 import 'package:flutter/material.dart';
 
 class EditReviewSection extends StatelessWidget {
-  final ValueNotifier<int> rating;
-  final TextEditingController reviewController;
+  final FicFormController form;
 
-  const EditReviewSection({super.key, required this.rating, required this.reviewController});
+  const EditReviewSection({super.key, required this.form});
 
   @override
   Widget build(BuildContext context) {
@@ -19,12 +19,12 @@ class EditReviewSection extends StatelessWidget {
         spacing: 12,
         children: [
           StarRatingFormField(
-            value: rating.value,
-            onChanged: (v) => rating.value = v,
+            value: form.rating.value,
+            onChanged: (v) => form.rating.value = v,
             size: 40,
           ).toCenter(),
           ClearableTextFormField(
-            controller: reviewController,
+            controller: form.reviewController,
             labelText: 'Review',
             helperText: 'Your thoughts on this fic',
             maxLines: 5,
