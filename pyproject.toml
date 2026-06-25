@@ -1,0 +1,20 @@
+[project]
+name = "ficfetch"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "crawlee[all]",
+    "cloakbrowser",
+    "pydantic",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx"]
+
+[tool.setuptools]
+packages = ["ficfetch"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
