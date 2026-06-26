@@ -56,6 +56,7 @@ class Settings {
   final biometricsEnabled = ValueNotifier(false);
   final biometricsAvailable = ValueNotifier(false);
   final bookFusion = ValueNotifier(BookFusionSettings.empty);
+  final ao3 = ValueNotifier(Ao3Settings.empty);
   final kindleEmail = ValueNotifier(KindleEmailSettings.empty);
 
   final LocalAuthentication localAuth;
@@ -108,6 +109,23 @@ class Settings {
     bookFusion.value = BookFusionSettings.empty;
   }
 
+  Future<String?> readAo3Session() => _secureStore.read(_ao3Session);
+
+  Future<void> saveAo3Session(String value) async {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) {
+      await clearAo3Session();
+      return;
+    }
+    await _secureStore.write(_ao3Session, trimmed);
+    ao3.value = const Ao3Settings(hasSession: true);
+  }
+
+  Future<void> clearAo3Session() async {
+    await _secureStore.delete(_ao3Session);
+    ao3.value = Ao3Settings.empty;
+  }
+
   Future<String?> readKindlePassword() => _secureStore.read(_kindleSmtpPassword);
 
   Future<void> saveKindleEmailSettings(KindleEmailSettings settings, {String? password}) async {
@@ -147,10 +165,12 @@ class Settings {
   Future<void> _loadIntegrationSettings() async {
     final hasBookFusionApiKey =
         (await _secureStore.read(_bookFusionApiKey))?.trim().isNotEmpty == true;
+    final hasAo3Session = (await _secureStore.read(_ao3Session))?.trim().isNotEmpty == true;
     final hasKindlePassword =
         (await _secureStore.read(_kindleSmtpPassword))?.trim().isNotEmpty == true;
 
     bookFusion.value = BookFusionSettings(hasApiKey: hasBookFusionApiKey);
+    ao3.value = Ao3Settings(hasSession: hasAo3Session);
     kindleEmail.value = KindleEmailSettings(
       senderEmail: _settingsPrefs.getString(_kindleSenderEmail) ?? '',
       smtpHost: _settingsPrefs.getString(_kindleSmtpHost) ?? '',
@@ -167,6 +187,7 @@ class Settings {
 }
 
 const _bookFusionApiKey = 'bookFusionApiKey';
+const _ao3Session = 'ao3Session';
 const _kindleSmtpPassword = 'kindleSmtpPassword';
 const _kindleSenderEmail = 'kindleSenderEmail';
 const _kindleSmtpHost = 'kindleSmtpHost';

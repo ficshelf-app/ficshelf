@@ -26,58 +26,30 @@ class Meta {
   });
 
   factory Meta.fromJson(Map<String, dynamic> json) => Meta(
-    author: json["author"],
-    authorUrl: json["authorUrl"],
-    chapters: json["chapters"],
-    created: .parse(json["created"]),
-    description: json["description"],
-    source: json["source"],
-    status: json["status"],
-    tags: parseTags(json),
-    title: json["title"],
-    updated: .parse(json["updated"]),
-    words: json["words"],
+    author: json["author"] as String,
+    authorUrl: null,
+    chapters: (json["chapter_count"] as num?)?.toInt(),
+    created: _parseDate(json["created_date"]),
+    description: json["description"] as String?,
+    source: json["url"] as String,
+    status: _normalizeStatus(json["status"] as String?),
+    tags: (json["tags"] as List<dynamic>?)?.cast<String>() ?? const [],
+    title: json["title"] as String,
+    updated: _parseDate(json["updated_date"]),
+    words: (json["word_count"] as num?)?.toInt() ?? 0,
   );
 
-  static List<String> parseTags(Map<String, dynamic> json) {
-    if (Uri.parse(json["source"]).host.endsWith("fanfiction.net")) {
-      final characters = json["rawExtendedMeta"]?["characters"];
+  static DateTime? _parseDate(String? value) =>
+      value == null || value.isEmpty ? null : .parse(value);
 
-      if (characters is! String) return [];
-
-      final pattern = RegExp(r'\[([^\]]+)\]|([^,\]\s][^,\]]*[^,\]\s]?)');
-
-      return [
-        ?json["rawExtendedMeta"]?["raw_fandom"],
-        ...?((json["rawExtendedMeta"]?["genres"] as String?)?.split("/")),
-        ...pattern.allMatches(characters).map((match) {
-          if (match.group(1) != null) {
-            return match.group(1)!.replaceAll(', ', '/');
-          }
-          if (match.group(2) != null) {
-            return match.group(2)!.trim();
-          }
-
-          return null;
-        }).whereType<String>(),
-      ];
-    }
-
-    if (Uri.parse(json["source"]).host.endsWith("archiveofourown.org")) {
-      return [
-        ...?json["rawExtendedMeta"]?["fandom"],
-        ...?json["rawExtendedMeta"]?["freeform"],
-        ...?json["rawExtendedMeta"]?["relationship"],
-        ...?json["rawExtendedMeta"]?["character"],
-        ...?json["rawExtendedMeta"]?["category"],
-      ];
-    }
-
-    if (Uri.parse(json["source"]).host.endsWith("siye.co.uk")) {
-      return ["Harry Potter", "Harry Potter/Ginny Weasley"];
-    }
-
-    return [];
+  static String? _normalizeStatus(String? value) {
+    if (value == null || value.trim().isEmpty) return null;
+    final lower = value.trim().toLowerCase();
+    return lower == 'completed'
+        ? 'complete'
+        : lower == 'ongoing'
+        ? 'ongoing'
+        : lower;
   }
 
   Map<String, dynamic> toJson() => {

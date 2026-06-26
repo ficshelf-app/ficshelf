@@ -10,80 +10,97 @@ import '../support/test_harness.dart';
 
 void main() {
   group('Meta', () {
-    test('parses FanFiction.net tags from fandom, genres, and characters', () {
+    test('fromJson maps FicFetch fields when every field is present', () {
       final meta = Meta.fromJson({
+        'title': 'Example Fic',
         'author': 'Author',
-        'source': 'https://www.fanfiction.net/s/123',
-        'title': 'FFN Fic',
-        'words': 1000,
-        'created': '2024-01-01T00:00:00.000',
-        'updated': '2024-01-02T00:00:00.000',
-        'rawExtendedMeta': {
-          'raw_fandom': 'Harry Potter',
-          'genres': 'Adventure/Romance',
-          'characters': 'Harry Potter, [Ginny Weasley, Hermione Granger], Ron Weasley',
-        },
+        'url': 'https://archiveofourown.org/works/1',
+        'word_count': 1234,
+        'chapter_count': 12,
+        'created_date': '2024-01-01',
+        'updated_date': '2024-01-02',
+        'status': 'Completed',
+        'tags': ['Fandom', 'Trope', 'Hero'],
+        'description': 'Summary',
       });
 
-      expect(
-        meta.tags,
-        containsAll([
-          'Harry Potter',
-          'Adventure',
-          'Romance',
-          'Harry Potter',
-          'Ginny Weasley/Hermione Granger',
-          'Ron Weasley',
-        ]),
-      );
+      expect(meta.title, 'Example Fic');
+      expect(meta.author, 'Author');
+      expect(meta.authorUrl, isNull);
+      expect(meta.source, 'https://archiveofourown.org/works/1');
+      expect(meta.words, 1234);
+      expect(meta.chapters, 12);
+      expect(meta.created, DateTime.parse('2024-01-01'));
+      expect(meta.updated, DateTime.parse('2024-01-02'));
+      expect(meta.status, 'complete');
+      expect(meta.tags, ['Fandom', 'Trope', 'Hero']);
+      expect(meta.description, 'Summary');
     });
 
-    test('parses AO3 and SIYE tags and round-trips scalar fields', () {
-      final ao3 = Meta.fromJson({
-        'author': 'AO3 Author',
-        'authorUrl': 'https://archiveofourown.org/users/test',
-        'chapters': 12,
-        'created': '2024-02-01T00:00:00.000',
-        'description': 'Summary',
-        'source': 'https://archiveofourown.org/works/1',
-        'status': 'complete',
-        'title': 'AO3 Fic',
-        'updated': '2024-02-02T00:00:00.000',
-        'words': 2500,
-        'rawExtendedMeta': {
-          'fandom': ['Fandom'],
-          'freeform': ['Trope'],
-          'relationship': ['A/B'],
-          'character': ['Hero'],
-          'category': ['M/M'],
-        },
-      });
-      final siye = Meta.fromJson({
-        'author': 'SIYE Author',
-        'source': 'https://www.siye.co.uk/viewstory.php?sid=1',
-        'title': 'SIYE Fic',
-        'words': 500,
-        'created': '2024-02-03T00:00:00.000',
-        'updated': '2024-02-04T00:00:00.000',
+    test('fromJson defaults word_count to 0 and tolerates nullables', () {
+      final meta = Meta.fromJson({
+        'title': 'Minimal',
+        'author': 'Anonymous',
+        'url': 'https://www.fanfiction.net/s/5782108/1/',
+        'word_count': null,
+        'chapter_count': null,
+        'created_date': null,
+        'updated_date': null,
+        'status': 'Ongoing',
+        'tags': [],
+        'description': null,
       });
 
-      expect(ao3.tags, ['Fandom', 'Trope', 'A/B', 'Hero', 'M/M']);
-      expect(siye.tags, ['Harry Potter', 'Harry Potter/Ginny Weasley']);
-      expect(ao3.toJson()['title'], 'AO3 Fic');
-      expect(ao3.toJson()['authorUrl'], 'https://archiveofourown.org/users/test');
+      expect(meta.words, 0);
+      expect(meta.chapters, isNull);
+      expect(meta.created, isNull);
+      expect(meta.updated, isNull);
+      expect(meta.status, 'ongoing');
+      expect(meta.tags, isEmpty);
+      expect(meta.description, isNull);
+    });
+
+    test('toJson round-trips scalar fields', () {
+      final meta = Meta.fromJson({
+        'title': 'Round',
+        'author': 'Author',
+        'url': 'https://archiveofourown.org/works/2',
+        'word_count': 10,
+        'chapter_count': 1,
+        'created_date': '2024-02-05',
+        'updated_date': '2024-02-06',
+        'status': 'Completed',
+        'tags': ['Fandom'],
+        'description': 'Desc',
+      });
+
+      final json = meta.toJson();
+      expect(json['title'], 'Round');
+      expect(json['author'], 'Author');
+      expect(json['authorUrl'], isNull);
+      expect(json['source'], 'https://archiveofourown.org/works/2');
+      expect(json['words'], 10);
+      expect(json['chapters'], 1);
+      expect(json['tags'], ['Fandom']);
+      expect(json['status'], 'complete');
     });
 
     test('returns empty tags for unsupported hosts', () {
       final meta = Meta.fromJson({
+        'title': 'Other',
         'author': 'Author',
-        'source': 'https://example.com/story',
-        'title': 'Other Fic',
-        'words': 10,
-        'created': '2024-02-05T00:00:00.000',
-        'updated': '2024-02-06T00:00:00.000',
+        'url': 'https://example.com/story',
+        'word_count': 10,
+        'chapter_count': null,
+        'created_date': null,
+        'updated_date': null,
+        'status': null,
+        'tags': [],
+        'description': null,
       });
 
       expect(meta.tags, isEmpty);
+      expect(meta.status, isNull);
     });
   });
 

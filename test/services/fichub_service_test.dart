@@ -1,7 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/metadata_service.dart';
+import 'package:ficshelf/utils/settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 
@@ -56,34 +58,56 @@ class RecordingFileSaver implements FicFileSaver {
   }
 }
 
+class _NoSessionSettings extends Mock implements Settings {
+  @override
+  Future<String?> readAo3Session() async => null;
+}
+
+class _StaticSessionSettings extends Mock implements Settings {
+  final String value;
+  _StaticSessionSettings(this.value);
+
+  @override
+  Future<String?> readAo3Session() async => value;
+}
+
 void main() {
   late RecordingFileSaver fileSaver;
 
   setUp(() {
     fileSaver = RecordingFileSaver();
+    getIt.registerSingleton<Settings>(_NoSessionSettings());
+  });
+
+  tearDown(() async {
+    await getIt.reset();
   });
 
   group('FicHubService', () {
-    test('fetchFicMetadata maps meta payloads', () async {
+    test('fetchFicMetadata maps FicFetch payloads', () async {
+      final settings = _NoSessionSettings();
       final service = MetadataService(
         dio: FakeDio((path, {queryParameters, options}) async {
+          expect(path, 'http://localhost:8000/metadata');
+          expect(queryParameters, {'url': 'https://archiveofourown.org/works/1'});
           return Response(
             requestOptions: RequestOptions(path: path),
             data: {
               'title': 'Example Fic',
               'author': 'Author',
-              'source': 'https://archiveofourown.org/works/1',
-              'words': 1234,
-              'created': '2024-01-01T00:00:00.000',
-              'updated': '2024-01-02T00:00:00.000',
-              'rawExtendedMeta': {
-                'fandom': ['Fandom'],
-                'character': ['Hero'],
-              },
+              'url': 'https://archiveofourown.org/works/1',
+              'word_count': 1234,
+              'chapter_count': 12,
+              'created_date': '2024-01-01',
+              'updated_date': '2024-01-02',
+              'status': 'Completed',
+              'tags': ['Fandom', 'Hero'],
+              'description': 'Summary',
             },
           );
         }),
         fileSaver: fileSaver,
+        settings: settings,
       );
 
       final meta = await service.fetchFicMetadata(.parse('https://archiveofourown.org/works/1'));
@@ -91,6 +115,70 @@ void main() {
       expect(meta.title, 'Example Fic');
       expect(meta.author, 'Author');
       expect(meta.tags, containsAll(['Fandom', 'Hero']));
+      expect(meta.source, 'https://archiveofourown.org/works/1');
+      expect(meta.words, 1234);
+    });
+
+    test('fetchFicMetadata forwards AO3 session as X-AO3-Session header', () async {
+      String? capturedHeader;
+      final settings = _StaticSessionSettings('my-session');
+      final service = MetadataService(
+        dio: FakeDio((path, {queryParameters, options}) async {
+          capturedHeader = options?.headers?['X-AO3-Session'];
+          return Response(
+            requestOptions: RequestOptions(path: path),
+            data: {
+              'title': 'Restricted',
+              'author': 'Author',
+              'url': 'https://archiveofourown.org/works/42',
+              'word_count': 1,
+              'chapter_count': 1,
+              'created_date': null,
+              'updated_date': null,
+              'status': null,
+              'tags': [],
+              'description': null,
+            },
+          );
+        }),
+        fileSaver: fileSaver,
+        settings: settings,
+      );
+
+      await service.fetchFicMetadata(.parse('https://archiveofourown.org/works/42'));
+
+      expect(capturedHeader, 'my-session');
+    });
+
+    test('fetchFicMetadata omits X-AO3-Session header when no session', () async {
+      bool? headerPresent;
+      final settings = _NoSessionSettings();
+      final service = MetadataService(
+        dio: FakeDio((path, {queryParameters, options}) async {
+          headerPresent = options?.headers?.containsKey('X-AO3-Session') ?? false;
+          return Response(
+            requestOptions: RequestOptions(path: path),
+            data: {
+              'title': 'Open',
+              'author': 'Author',
+              'url': 'https://archiveofourown.org/works/7',
+              'word_count': 1,
+              'chapter_count': 1,
+              'created_date': null,
+              'updated_date': null,
+              'status': null,
+              'tags': [],
+              'description': null,
+            },
+          );
+        }),
+        fileSaver: fileSaver,
+        settings: settings,
+      );
+
+      await service.fetchFicMetadata(.parse('https://archiveofourown.org/works/7'));
+
+      expect(headerPresent, false);
     });
 
     test('downloadFic returns a sanitized downloaded fic without saving it', () async {

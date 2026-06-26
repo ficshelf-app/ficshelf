@@ -1,8 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:dio_smart_retry/dio_smart_retry.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/meta.dart';
+import 'package:ficshelf/utils/settings.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:injectable/injectable.dart';
 import 'package:legalize/legalize.dart';
 
@@ -37,10 +40,16 @@ class PlatformFicFileSaver implements FicFileSaver {
 class MetadataService {
   final Dio _dio;
   final FicFileSaver _fileSaver;
+  final Settings _settings;
+  final String _ficfetchBaseUrl;
 
-  MetadataService({Dio? dio, FicFileSaver? fileSaver})
+  MetadataService({Dio? dio, FicFileSaver? fileSaver, Settings? settings})
     : _dio = dio ?? Dio(),
-      _fileSaver = fileSaver ?? PlatformFicFileSaver() {
+      _fileSaver = fileSaver ?? PlatformFicFileSaver(),
+      _settings = settings ?? getIt<Settings>(),
+      _ficfetchBaseUrl = dotenv.isInitialized
+          ? (dotenv.maybeGet('FICFETCH_URL') ?? 'http://localhost:8000')
+          : 'http://localhost:8000' {
     _dio.options.headers["User-Agent"] = "FicShelf/1.0.0 +admin@ficshelf.app";
     _dio.interceptors.add(
       RetryInterceptor(
@@ -56,15 +65,21 @@ class MetadataService {
   }
 
   @factoryMethod
-  static MetadataService create() => MetadataService();
+  static MetadataService create(Settings settings) => MetadataService(settings: settings);
 
   Future<Meta> fetchFicMetadata(Uri uri) async {
-    var response = await _dio.get(
-      kIsWeb ? "http://localhost:8080/api/v0/meta" : "https://fichub.net/api/v0/meta",
-      queryParameters: {"q": uri.toString()},
-      options: Options(followRedirects: true, receiveTimeout: const Duration(seconds: 300)),
+    final ao3Session = await _settings.readAo3Session();
+    final response = await _dio.get(
+      '$_ficfetchBaseUrl/metadata',
+      queryParameters: {'url': uri.toString()},
+      options: Options(
+        headers: {
+          if (ao3Session != null && ao3Session.trim().isNotEmpty)
+            'X-AO3-Session': ao3Session.trim(),
+        },
+        receiveTimeout: const Duration(seconds: 60),
+      ),
     );
-
     return Meta.fromJson(response.data);
   }
 

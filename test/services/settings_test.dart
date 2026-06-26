@@ -123,5 +123,31 @@ void main() {
       expect(await settings.readKindlePassword(), null);
       settings.dispose();
     });
+
+    test('saves, reads, and clears the AO3 session token', () async {
+      final secureStore = TestSecureSettingsStore();
+      final settings = Settings(
+        localAuth: FakeLocalAuthentication(false),
+        secureStore: secureStore,
+      );
+      await settings.initialize();
+
+      expect(await settings.readAo3Session(), isNull);
+      expect(settings.ao3.value.hasSession, false);
+
+      await settings.saveAo3Session('  my-session-value  ');
+      expect(await settings.readAo3Session(), 'my-session-value');
+      expect(settings.ao3.value.hasSession, true);
+
+      await settings.saveAo3Session('   ');
+      expect(await settings.readAo3Session(), isNull);
+      expect(settings.ao3.value.hasSession, false);
+
+      await settings.saveAo3Session('again');
+      await settings.clearAo3Session();
+      expect(await settings.readAo3Session(), isNull);
+      expect(settings.ao3.value.hasSession, false);
+      settings.dispose();
+    });
   });
 }

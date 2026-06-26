@@ -202,6 +202,59 @@ Future<void> showKindleEmailSettingsDialog(BuildContext context, Settings settin
   );
 }
 
+Future<void> showAo3SessionSettingsDialog(BuildContext context, Settings settings) async {
+  await showDialog<void>(
+    context: context,
+    builder: (context) => HookBuilder(
+      builder: (context) {
+        final controller = useTextEditingController();
+        final formKey = useMemoized(GlobalKey<FormState>.new);
+
+        return CustomDialog(
+          icon: Icons.key_rounded,
+          title: 'AO3 Session',
+          body: settings.ao3.value.hasSession
+              ? 'A session token is saved. Enter a new token to replace it.'
+              : 'Enter your AO3 session token to fetch restricted works.',
+          content: Form(
+            key: formKey,
+            child: PasswordFormField(
+              controller: controller,
+              labelText: 'Session Token',
+              validator: (value) =>
+                  (value?.trim().isEmpty ?? true) ? 'Enter an AO3 session token' : null,
+            ),
+          ),
+          primaryActionLabel: 'Save',
+          primaryActionIcon: Icons.check_rounded,
+          onPrimaryAction: () async {
+            if (!formKey.currentState!.validate()) return;
+            await settings.saveAo3Session(controller.text);
+            if (context.mounted) {
+              Navigator.pop(context);
+              AppNotifications.showSuccess(context, 'AO3 session token saved.');
+            }
+          },
+          secondaryActionLabel: 'Cancel',
+          onSecondaryAction: () => Navigator.pop(context),
+          tertiaryActionLabel: settings.ao3.value.hasSession ? 'Clear Session' : null,
+          tertiaryActionIcon: Icons.delete_outline_rounded,
+          isTertiaryDestructive: true,
+          onTertiaryAction: settings.ao3.value.hasSession
+              ? () async {
+                  await settings.clearAo3Session();
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                    AppNotifications.showInfo(context, 'AO3 session token cleared.');
+                  }
+                }
+              : null,
+        );
+      },
+    ),
+  );
+}
+
 String? _requiredEmail(String? value) {
   final trimmed = value?.trim() ?? '';
   if (trimmed.isEmpty) return 'Enter an email address';

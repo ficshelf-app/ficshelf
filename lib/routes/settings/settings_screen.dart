@@ -49,6 +49,7 @@ class SettingsScreen extends HookWidget {
     final biometricsEnabled = useValueListenable(settings.biometricsEnabled);
     final biometricAvailable = useValueListenable(settings.biometricsAvailable);
     final bookFusion = useValueListenable(settings.bookFusion);
+    final ao3 = useValueListenable(settings.ao3);
     final kindleEmail = useValueListenable(settings.kindleEmail);
 
     final syncService = getIt<SyncService>();
@@ -471,6 +472,17 @@ class SettingsScreen extends HookWidget {
                             : context.onSurfaceVariant,
                       ),
                       onTap: () => showBookFusionSettingsDialog(context, settings),
+                    ),
+                    const SizedBox(height: 2),
+                    SettingsTile(
+                      leading: const Icon(Icons.key_rounded),
+                      title: 'AO3 Session',
+                      subtitle: ao3.hasSession ? 'Session token saved' : 'Add session token',
+                      trailing: Icon(
+                        ao3.hasSession ? Icons.check_circle_rounded : Icons.chevron_right_rounded,
+                        color: ao3.hasSession ? configuredTone.color : context.onSurfaceVariant,
+                      ),
+                      onTap: () => showAo3SessionSettingsDialog(context, settings),
                     ),
                     const SizedBox(height: 2),
                     SettingsTile(
