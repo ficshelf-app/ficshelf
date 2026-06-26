@@ -36,113 +36,52 @@ class Themes {
     );
   }
 
-  static final _lightTheme = ThemeData(
-    useMaterial3: true,
-    colorSchemeSeed: kIsWeb ? SystemTheme.fallbackColor : SystemTheme.accentColor.accent,
-    brightness: .light,
-    inputDecorationTheme: const InputDecorationTheme(filled: true),
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: <TargetPlatform, PageTransitionsBuilder>{
-        .android: PredictiveBackPageTransitionsBuilder(),
-      },
-    ),
-  );
+  static ThemeData get lightTheme => _buildTheme(.light, usePrimaryFloatingLabel: true);
+  static ThemeData get darkTheme => _buildTheme(.dark, usePrimaryFloatingLabel: false);
 
-  static ThemeData get lightTheme => _lightTheme.copyWith(
-    textTheme: GoogleFonts.interTextTheme(_lightTheme.textTheme),
-    appBarTheme: AppBarTheme(
-      backgroundColor: _lightTheme.colorScheme.surface,
-      surfaceTintColor: _lightTheme.colorScheme.surface,
-      scrolledUnderElevation: 3,
-    ),
-    inputDecorationTheme: _inputDecorationTheme(
-      _lightTheme.colorScheme,
-      usePrimaryFloatingLabel: true,
-    ),
-    extensions: [
-      DatePickerPlusTheme(
-        headerTheme: HeaderTheme(
-          leadingDateTextStyle: GoogleFonts.inter(fontSize: 18, fontWeight: .w600),
-        ),
-        daysPickerTheme: DaysPickerTheme(
-          enabledCellsTextStyle: GoogleFonts.inter(fontSize: 16),
-          selectedCellTextStyle: GoogleFonts.inter(
-            fontSize: 16,
-            fontWeight: .w600,
-            color: _lightTheme.colorScheme.onPrimary,
-          ),
-          currentDateTextStyle: GoogleFonts.inter(fontSize: 16),
-        ),
-        rangePickerTheme: RangePickerTheme(
-          enabledCellsTextStyle: GoogleFonts.inter(fontSize: 16),
-          selectedCellsTextStyle: GoogleFonts.inter(
-            fontSize: 16,
-            fontWeight: .w600,
-            color: _lightTheme.colorScheme.onPrimaryContainer,
-          ),
-          currentDateTextStyle: GoogleFonts.inter(fontSize: 16),
-          selectedEdgeCellTextStyle: GoogleFonts.inter(
-            fontSize: 16,
-            fontWeight: .w600,
-            color: _lightTheme.colorScheme.onPrimary,
-          ),
-        ),
+  static ThemeData _buildTheme(Brightness brightness, {required bool usePrimaryFloatingLabel}) {
+    final base = ThemeData(
+      useMaterial3: true,
+      colorSchemeSeed: kIsWeb ? SystemTheme.fallbackColor : SystemTheme.accentColor.accent,
+      brightness: brightness,
+      inputDecorationTheme: const InputDecorationTheme(filled: true),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: <TargetPlatform, PageTransitionsBuilder>{
+          .android: PredictiveBackPageTransitionsBuilder(),
+        },
       ),
-    ],
-  );
+    );
 
-  static final _darkTheme = ThemeData(
-    useMaterial3: true,
-    colorSchemeSeed: kIsWeb ? SystemTheme.fallbackColor : SystemTheme.accentColor.accent,
-    brightness: .dark,
-    inputDecorationTheme: const InputDecorationTheme(filled: true),
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: <TargetPlatform, PageTransitionsBuilder>{
-        .android: PredictiveBackPageTransitionsBuilder(),
-      },
-    ),
-  );
+    final cs = base.colorScheme;
+    final onPrimary = cs.onPrimary;
+    final onPrimaryContainer = cs.onPrimaryContainer;
 
-  static ThemeData get darkTheme => _darkTheme.copyWith(
-    textTheme: GoogleFonts.interTextTheme(_darkTheme.textTheme),
-    appBarTheme: AppBarTheme(
-      backgroundColor: _darkTheme.colorScheme.surface,
-      surfaceTintColor: _darkTheme.colorScheme.surface,
-      scrolledUnderElevation: 3,
-    ),
-    inputDecorationTheme: _inputDecorationTheme(
-      _darkTheme.colorScheme,
-      usePrimaryFloatingLabel: false,
-    ),
-    extensions: [
-      DatePickerPlusTheme(
-        headerTheme: HeaderTheme(
-          leadingDateTextStyle: GoogleFonts.inter(fontSize: 18, fontWeight: .w600),
-        ),
-        daysPickerTheme: DaysPickerTheme(
-          enabledCellsTextStyle: GoogleFonts.inter(fontSize: 16),
-          selectedCellTextStyle: GoogleFonts.inter(
-            fontSize: 16,
-            fontWeight: .w600,
-            color: _darkTheme.colorScheme.onPrimary,
-          ),
-          currentDateTextStyle: GoogleFonts.inter(fontSize: 16),
-        ),
-        rangePickerTheme: RangePickerTheme(
-          enabledCellsTextStyle: GoogleFonts.inter(fontSize: 16),
-          selectedCellsTextStyle: GoogleFonts.inter(
-            fontSize: 16,
-            fontWeight: .w600,
-            color: _darkTheme.colorScheme.onPrimaryContainer,
-          ),
-          currentDateTextStyle: GoogleFonts.inter(fontSize: 16),
-          selectedEdgeCellTextStyle: GoogleFonts.inter(
-            fontSize: 16,
-            fontWeight: .w600,
-            color: _darkTheme.colorScheme.onPrimary,
-          ),
-        ),
+    return base.copyWith(
+      textTheme: GoogleFonts.interTextTheme(base.textTheme),
+      appBarTheme: AppBarTheme(
+        backgroundColor: cs.surface,
+        surfaceTintColor: cs.surface,
+        scrolledUnderElevation: 3,
       ),
-    ],
-  );
+      inputDecorationTheme: _inputDecorationTheme(cs, usePrimaryFloatingLabel: usePrimaryFloatingLabel),
+      extensions: [
+        DatePickerPlusTheme(
+          headerTheme: HeaderTheme(
+            leadingDateTextStyle: GoogleFonts.inter(fontSize: 18, fontWeight: .w600),
+          ),
+          daysPickerTheme: DaysPickerTheme(
+            enabledCellsTextStyle: GoogleFonts.inter(fontSize: 16),
+            selectedCellTextStyle: GoogleFonts.inter(fontSize: 16, fontWeight: .w600, color: onPrimary),
+            currentDateTextStyle: GoogleFonts.inter(fontSize: 16),
+          ),
+          rangePickerTheme: RangePickerTheme(
+            enabledCellsTextStyle: GoogleFonts.inter(fontSize: 16),
+            selectedCellsTextStyle: GoogleFonts.inter(fontSize: 16, fontWeight: .w600, color: onPrimaryContainer),
+            currentDateTextStyle: GoogleFonts.inter(fontSize: 16),
+            selectedEdgeCellTextStyle: GoogleFonts.inter(fontSize: 16, fontWeight: .w600, color: onPrimary),
+          ),
+        ),
+      ],
+    );
+  }
 }
