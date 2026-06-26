@@ -42,8 +42,7 @@ dependencies:
   flutter_scatter: ^0.2.0
   share_plus: ^12.0.1
   date_picker_plus: ^7.0.0
-  widgetbook: ^3.22.0
-  widgetbook_annotation: ^3.11.0
+
   freezed_annotation: ^3.1.0
   json_annotation: ^4.11.0
   flutter_secure_storage: ^10.0.0
@@ -68,7 +67,7 @@ dev_dependencies:
       ref: bugfix/selecting-with-filter-on-empty-table
   injectable_generator: ^2.11.1
   dot_shorthand_converter: ^0.0.4
-  widgetbook_generator: ^3.22.0
+
   freezed: ^3.2.5
   json_serializable: ^6.13.2
 

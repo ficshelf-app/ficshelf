@@ -1,7 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class BrandingHeader extends StatelessWidget {
   final String? title;
@@ -68,9 +67,4 @@ class BrandingHeader extends StatelessWidget {
       ],
     );
   }
-}
-
-@widgetbook.UseCase(name: 'Default', type: BrandingHeader)
-Widget buildBrandingHeaderUseCase(BuildContext context) {
-  return const BrandingHeader(title: 'Welcome back', subtitle: 'Track your reading journey');
 }

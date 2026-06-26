@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class AppSection extends StatelessWidget {
   final Widget header;
@@ -19,20 +18,4 @@ class AppSection extends StatelessWidget {
       ],
     );
   }
-}
-
-@widgetbook.UseCase(name: 'Default', type: AppSection)
-Widget buildAppSectionUseCase(BuildContext context) {
-  return AppSection(
-    header: const Text(
-      'Section Header',
-      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-    ),
-    child: Container(
-      color: Colors.blue.withAlpha(50),
-      height: 100,
-      width: double.infinity,
-      child: const Center(child: Text('Section Content')),
-    ),
-  );
 }

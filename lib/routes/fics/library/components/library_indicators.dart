@@ -1,6 +1,5 @@
 import 'package:ficshelf/components/app_state_view.dart';
 import 'package:flutter/material.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class LibraryErrorIndicator extends StatelessWidget {
   final String error;
@@ -24,11 +23,6 @@ class LibraryErrorIndicator extends StatelessWidget {
   }
 }
 
-@widgetbook.UseCase(name: 'Error', type: LibraryErrorIndicator)
-Widget buildLibraryErrorIndicatorUseCase(BuildContext context) {
-  return LibraryErrorIndicator(error: 'Failed to fetch fics from the database.', onRetry: () {});
-}
-
 class LibraryNoResultsIndicator extends StatelessWidget {
   final VoidCallback onClearFilters;
 
@@ -49,11 +43,6 @@ class LibraryNoResultsIndicator extends StatelessWidget {
   }
 }
 
-@widgetbook.UseCase(name: 'No Results', type: LibraryNoResultsIndicator)
-Widget buildLibraryNoResultsIndicatorUseCase(BuildContext context) {
-  return LibraryNoResultsIndicator(onClearFilters: () {});
-}
-
 class LibraryEmptyIndicator extends StatelessWidget {
   const LibraryEmptyIndicator({super.key});
 
@@ -65,9 +54,4 @@ class LibraryEmptyIndicator extends StatelessWidget {
       message: 'No fics in your list yet. Start by adding your favorite stories!',
     );
   }
-}
-
-@widgetbook.UseCase(name: 'Empty', type: LibraryEmptyIndicator)
-Widget buildLibraryEmptyIndicatorUseCase(BuildContext context) {
-  return const LibraryEmptyIndicator();
 }

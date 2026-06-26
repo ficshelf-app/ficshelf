@@ -9,8 +9,6 @@ import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
-import 'package:ficshelf/models/fic_status.dart';
 
 class ReadProgressControl extends StatelessWidget {
   final Fic fic;
@@ -125,43 +123,4 @@ class ReadProgressControl extends StatelessWidget {
   }
 }
 
-@widgetbook.UseCase(name: 'Reading', type: ReadProgressControl)
-Widget buildReadProgressControlReadingUseCase(BuildContext context) {
-  return ReadProgressControl(
-    fic: Fic(
-      id: '1',
-      title: 'Sample',
-      author: 'Author',
-      words: 1000,
-      chapters: 10,
-      readChapter: 5,
-      status: FicStatus.complete,
-      readStatus: ReadStatus.reading,
-      tags: '[]',
-      isDeleted: false,
-      addedAt: DateTime.now().toUtc(),
-      modifiedAt: DateTime.now().toUtc(),
-    ),
-  );
-}
 
-@widgetbook.UseCase(name: 'Finished', type: ReadProgressControl)
-Widget buildReadProgressControlFinishedUseCase(BuildContext context) {
-  return ReadProgressControl(
-    fic: Fic(
-      id: '1',
-      title: 'Sample',
-      author: 'Author',
-      words: 1000,
-      chapters: 10,
-      readChapter: 10,
-      status: FicStatus.complete,
-      readStatus: ReadStatus.finished,
-      finishedAt: DateTime.now(),
-      tags: '[]',
-      isDeleted: false,
-      addedAt: DateTime.now().toUtc(),
-      modifiedAt: DateTime.now().toUtc(),
-    ),
-  );
-}

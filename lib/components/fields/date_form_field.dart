@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
 import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class DateFormField extends HookWidget {
   const DateFormField({
@@ -100,17 +99,4 @@ class DateFormField extends HookWidget {
       ),
     );
   }
-}
-
-@widgetbook.UseCase(name: 'Default', type: DateFormField)
-Widget buildDateFormFieldUseCase(BuildContext context) {
-  return const Padding(
-    padding: EdgeInsets.all(16.0),
-    child: DateFormField(label: 'Published Date'),
-  );
-}
-
-@widgetbook.UseCase(name: 'Compact', type: DateFormField)
-Widget buildDateFormFieldCompactUseCase(BuildContext context) {
-  return const Padding(padding: EdgeInsets.all(16.0), child: DateFormField(useCompact: true));
 }

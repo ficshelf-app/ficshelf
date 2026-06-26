@@ -8,9 +8,6 @@ import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
-import 'package:ficshelf/models/fic_status.dart';
-import 'package:ficshelf/models/read_status.dart';
 
 class DetailsMetadataSection extends StatelessWidget {
   final bool isLoading;
@@ -183,29 +180,6 @@ class DetailsMetadataSection extends StatelessWidget {
     if (value == null) return "Unknown";
     return DateFormat.yMMMd().format(value.toLocal());
   }
-}
-
-@widgetbook.UseCase(name: 'Default', type: DetailsMetadataSection)
-Widget buildDetailsMetadataSectionUseCase(BuildContext context) {
-  return DetailsMetadataSection(
-    isLoading: false,
-    fic: Fic(
-      id: '1',
-      title: 'Manacled',
-      author: 'SenLinYu',
-      words: 370000,
-      chapters: 77,
-      source: 'https://archiveofourown.org/works/14454174',
-      status: FicStatus.complete,
-      readStatus: ReadStatus.finished,
-      tags: '[]',
-      isDeleted: false,
-      createdAt: DateTime(2018, 5, 25),
-      updatedAt: DateTime(2019, 8, 19),
-      addedAt: DateTime.now().subtract(const Duration(days: 30)),
-      modifiedAt: DateTime.now().toUtc(),
-    ),
-  );
 }
 
 class _MetadataHeroStat extends StatelessWidget {

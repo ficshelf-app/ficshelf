@@ -6,9 +6,6 @@ import 'package:ficshelf/components/custom_shimmer.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
-import 'package:ficshelf/models/fic_status.dart';
-import 'package:ficshelf/models/read_status.dart';
 
 class DetailsSummarySection extends StatelessWidget {
   final bool isLoading;
@@ -77,27 +74,4 @@ class DetailsSummarySection extends StatelessWidget {
       ),
     );
   }
-}
-
-@widgetbook.UseCase(name: 'Default', type: DetailsSummarySection)
-Widget buildDetailsSummarySectionUseCase(BuildContext context) {
-  return DetailsSummarySection(
-    isLoading: false,
-    fic: Fic(
-      id: '1',
-      title: 'Sample',
-      author: 'Author',
-      words: 1000,
-      status: FicStatus.complete,
-      readStatus: ReadStatus.finished,
-      description:
-          'Hermione Granger is a prisoner of war. Lord Voldemort has won. '
-          'She is given to High Reeve Draco Malfoy as a prize. '
-          'But there is a secret she carries, a secret that could change everything.',
-      tags: '[]',
-      isDeleted: false,
-      addedAt: DateTime.now().toUtc(),
-      modifiedAt: DateTime.now().toUtc(),
-    ),
-  );
 }

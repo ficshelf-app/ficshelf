@@ -4,7 +4,6 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class CelebrationOverlay extends HookWidget {
   const CelebrationOverlay({super.key, this.onDismiss});
@@ -62,9 +61,4 @@ Future<void> showCelebrationOverlay(BuildContext context) async {
       },
     ),
   );
-}
-
-@widgetbook.UseCase(name: 'Default', type: CelebrationOverlay)
-Widget buildCelebrationOverlayUseCase(BuildContext context) {
-  return const CelebrationOverlay();
 }

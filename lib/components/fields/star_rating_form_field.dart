@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class StarRatingFormField extends StatelessWidget {
   final int value;
@@ -57,9 +56,4 @@ class StarRatingFormField extends StatelessWidget {
       }),
     );
   }
-}
-
-@widgetbook.UseCase(name: 'Default', type: StarRatingFormField)
-Widget buildStarRatingFormFieldUseCase(BuildContext context) {
-  return const StarRatingFormField(value: 6);
 }

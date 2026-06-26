@@ -2,7 +2,6 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class MoreNavSheet extends StatelessWidget {
   final int activeIndex;
@@ -201,46 +200,4 @@ class _MoreNavItem {
     this.isLoading = false,
     this.isSelected = false,
   });
-}
-
-@widgetbook.UseCase(name: 'Default', type: MoreNavSheet)
-Widget buildMoreNavSheetUseCase(BuildContext context) {
-  return MoreNavSheet(
-    activeIndex: 0,
-    isSettingsSelected: false,
-    isLuckyLoading: false,
-    onLuckyTap: () {},
-    onMilestonesTap: () {},
-    onSettingsTap: () {},
-    onShelvesTap: () {},
-    onTrashTap: () {},
-  );
-}
-
-@widgetbook.UseCase(name: 'Settings Selected', type: MoreNavSheet)
-Widget buildMoreNavSheetSettingsSelectedUseCase(BuildContext context) {
-  return MoreNavSheet(
-    activeIndex: 10, // Something else
-    isSettingsSelected: true,
-    isLuckyLoading: false,
-    onLuckyTap: () {},
-    onMilestonesTap: () {},
-    onSettingsTap: () {},
-    onShelvesTap: () {},
-    onTrashTap: () {},
-  );
-}
-
-@widgetbook.UseCase(name: 'Lucky Loading', type: MoreNavSheet)
-Widget buildMoreNavSheetLuckyLoadingUseCase(BuildContext context) {
-  return MoreNavSheet(
-    activeIndex: 0,
-    isSettingsSelected: false,
-    isLuckyLoading: true,
-    onLuckyTap: () {},
-    onMilestonesTap: () {},
-    onSettingsTap: () {},
-    onShelvesTap: () {},
-    onTrashTap: () {},
-  );
 }

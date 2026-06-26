@@ -3,7 +3,6 @@ import 'package:ficshelf/models/milestone.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class MilestoneBanner extends StatelessWidget {
   final Milestone milestone;
@@ -73,9 +72,4 @@ class MilestoneBanner extends StatelessWidget {
         .fadeIn(duration: 350.ms, curve: Curves.easeOut)
         .slideY(begin: -0.08, end: 0, duration: 350.ms, curve: Curves.easeOutCubic);
   }
-}
-
-@widgetbook.UseCase(name: 'Default', type: MilestoneBanner)
-Widget buildMilestoneBannerUseCase(BuildContext context) {
-  return MilestoneBanner(milestone: kAllMilestones.first, onDismiss: () {});
 }

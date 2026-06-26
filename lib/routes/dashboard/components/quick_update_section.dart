@@ -6,9 +6,6 @@ import 'package:ficshelf/database/database.dart';
 import 'package:flutter/material.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
-import 'package:ficshelf/models/fic_status.dart';
-import 'package:ficshelf/models/read_status.dart';
 
 class QuickUpdateSection extends StatelessWidget {
   final Fic fic;
@@ -65,24 +62,4 @@ class QuickUpdateSection extends StatelessWidget {
       ),
     ).paddingAll(AppSpacing.xs);
   }
-}
-
-@widgetbook.UseCase(name: 'Default', type: QuickUpdateSection)
-Widget buildQuickUpdateSectionUseCase(BuildContext context) {
-  return QuickUpdateSection(
-    fic: Fic(
-      id: '1',
-      title: 'Manacled',
-      author: 'SenLinYu',
-      words: 370000,
-      chapters: 77,
-      readChapter: 42,
-      status: FicStatus.complete,
-      readStatus: ReadStatus.reading,
-      tags: '[]',
-      isDeleted: false,
-      addedAt: DateTime.now().toUtc(),
-      modifiedAt: DateTime.now().toUtc(),
-    ),
-  );
 }

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class ClearableTextFormField extends HookWidget {
   final TextEditingController controller;
@@ -131,21 +130,4 @@ class ClearableTextFormField extends HookWidget {
       ],
     );
   }
-}
-
-@widgetbook.UseCase(name: 'Default', type: ClearableTextFormField)
-Widget buildClearableTextFormFieldUseCase(BuildContext context) {
-  return Padding(
-    padding: const EdgeInsets.all(16.0),
-    child: HookBuilder(
-      builder: (context) {
-        final controller = useTextEditingController(text: 'Initial text');
-        return ClearableTextFormField(
-          controller: controller,
-          labelText: 'Search Field',
-          helperText: 'Type to see the clear button',
-        );
-      },
-    ),
-  );
 }

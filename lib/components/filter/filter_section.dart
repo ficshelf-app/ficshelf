@@ -2,7 +2,6 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class FilterSection extends StatelessWidget {
   final String title;
@@ -151,32 +150,4 @@ class SelectionChipGroup<T> extends StatelessWidget {
       }).toList(),
     );
   }
-}
-
-@widgetbook.UseCase(name: 'Default', type: FilterSection)
-Widget buildFilterSectionUseCase(BuildContext context) {
-  return FilterSection(
-    title: 'Sort By',
-    icon: Icons.sort,
-    child: Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        SelectionChip(label: 'Title', isSelected: true, onTap: () {}),
-        SelectionChip(label: 'Date Added', isSelected: false, onTap: () {}),
-      ],
-    ),
-  );
-}
-
-@widgetbook.UseCase(name: 'Default', type: SelectionChip)
-Widget buildSelectionChipUseCase(BuildContext context) {
-  return Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      SelectionChip(label: 'Selected', isSelected: true, onTap: () {}),
-      const SizedBox(width: 16),
-      SelectionChip(label: 'Unselected', isSelected: false, onTap: () {}),
-    ],
-  );
 }

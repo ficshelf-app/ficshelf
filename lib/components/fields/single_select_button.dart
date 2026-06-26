@@ -3,7 +3,6 @@ import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class SingleSelectButton extends HookWidget {
   final String? label;
@@ -194,23 +193,4 @@ class SingleSelectButton extends HookWidget {
       ],
     );
   }
-}
-
-@widgetbook.UseCase(name: 'Default', type: SingleSelectButton)
-Widget buildSingleSelectButtonUseCase(BuildContext context) {
-  return HookBuilder(
-    builder: (context) {
-      final selected = useState<String?>('latest');
-      return SingleSelectButton(
-        label: 'Sort Category',
-        selected: selected.value,
-        options: const {
-          'latest': 'Just Added',
-          'finished': 'Recently Finished',
-          'popular': 'Popular',
-        },
-        onChanged: (val) => selected.value = val,
-      );
-    },
-  );
 }

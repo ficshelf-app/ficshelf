@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 enum StickyActionBarVariant { primary, tonal, destructive }
 
@@ -184,39 +183,4 @@ class _StickyActionBarButton extends StatelessWidget {
             ),
     );
   }
-}
-
-@widgetbook.UseCase(name: 'Default', type: StickyActionBar)
-Widget buildStickyActionBarUseCase(BuildContext context) {
-  return StickyActionBar(
-    actions: [
-      StickyActionBarAction(
-        label: 'Share',
-        icon: Icons.share_rounded,
-        onPressed: () {},
-        variant: StickyActionBarVariant.tonal,
-      ),
-      StickyActionBarAction(label: 'Edit', icon: Icons.edit_rounded, onPressed: () {}),
-    ],
-  );
-}
-
-@widgetbook.UseCase(name: 'Destructive', type: StickyActionBar)
-Widget buildStickyActionBarDestructiveUseCase(BuildContext context) {
-  return StickyActionBar(
-    actions: [
-      StickyActionBarAction(
-        label: 'Cancel',
-        icon: Icons.close,
-        onPressed: () {},
-        variant: StickyActionBarVariant.tonal,
-      ),
-      StickyActionBarAction(
-        label: 'Delete Forever',
-        icon: Icons.delete_forever_rounded,
-        onPressed: () {},
-        variant: StickyActionBarVariant.destructive,
-      ),
-    ],
-  );
 }

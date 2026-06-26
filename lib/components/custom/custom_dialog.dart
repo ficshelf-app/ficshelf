@@ -1,7 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class CustomDialog extends StatelessWidget {
   final IconData icon;
@@ -252,18 +251,4 @@ class CustomDialog extends StatelessWidget {
       ),
     );
   }
-}
-
-@widgetbook.UseCase(name: 'Default', type: CustomDialog)
-Widget buildCustomDialogUseCase(BuildContext context) {
-  return CustomDialog(
-    icon: Icons.warning_rounded,
-    title: 'Are you sure?',
-    body: 'This action cannot be undone and will permanently delete this item.',
-    primaryActionLabel: 'Delete',
-    onPrimaryAction: () {},
-    secondaryActionLabel: 'Cancel',
-    onSecondaryAction: () {},
-    isDestructive: true,
-  );
 }

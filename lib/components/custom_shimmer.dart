@@ -1,7 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 class CustomShimmer extends StatelessWidget {
   const CustomShimmer({super.key, required this.height, required this.width, this.radius});
@@ -35,9 +34,4 @@ class CustomShimmer extends StatelessWidget {
       radius: radius ?? 8,
     );
   }
-}
-
-@widgetbook.UseCase(name: 'Default', type: CustomShimmer)
-Widget buildCustomShimmerUseCase(BuildContext context) {
-  return const CustomShimmer(width: 200, height: 100);
 }
