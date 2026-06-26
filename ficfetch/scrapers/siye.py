@@ -18,7 +18,7 @@ def _extract_sid(canonical_url: str) -> str:
     return m.group(1)
 
 
-def _story_labels(metatable):
+def _story_labels(metatable) -> dict[str, str]:
     labels: dict[str, str] = {}
     for b in metatable.find_all("b"):
         text = b.get_text(strip=True)
@@ -96,10 +96,10 @@ def parse_siye(story_html: str, author_html: str, canonical_url: str) -> FicMeta
                 elif key == "Completed":
                     completed = value
 
-        if completed is None:
-            m = re.search(r"Completed:\s*(\w+)", text)
-            if m:
-                completed = m.group(1)
+            if completed is None:
+                m = re.search(r"Completed:\s*(\w+)", text)
+                if m:
+                    completed = m.group(1)
 
     if not chapter_count:
         chapter_links = story_soup.find_all(

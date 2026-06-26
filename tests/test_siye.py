@@ -29,8 +29,10 @@ def test_parse_siye():
 def test_fetch_siye(monkeypatch):
     story_html = STORY.read_text(encoding="utf-8")
     author_html = AUTHOR.read_text(encoding="utf-8")
+    crawled = []
 
     async def fake_crawl(url, headers=None):
+        crawled.append(url)
         if "viewuser.php" in url:
             return BeautifulSoup(author_html, "lxml")
         return BeautifulSoup(story_html, "lxml")
@@ -40,3 +42,5 @@ def test_fetch_siye(monkeypatch):
     meta = asyncio.run(fetch_siye("https://siye.co.uk/viewstory.php?sid=130812"))
     assert meta.title == "What the Room Required"
     assert meta.url == "https://siye.co.uk/viewstory.php?sid=130812"
+    assert any("viewstory.php?sid=130812" in u for u in crawled)
+    assert any("viewuser.php" in u for u in crawled)
