@@ -8,15 +8,8 @@ import 'package:injectable/injectable.dart';
 
 part 'shelves_dao.g.dart';
 
-/// Data class for a shelf with its associated fic count
-class ShelfWithCount {
-  final Shelf shelf;
-  final int ficCount;
-
-  ShelfWithCount({required this.shelf, required this.ficCount});
-}
-
-class ShelfBrowseStats {
+// ponytail: formerly ShelfWithCount, ShelfBrowseStats, ShelfBrowseData; collapsed into one class + record
+class ShelfWithStats {
   final Shelf shelf;
   final int ficCount;
   final int totalWords;
@@ -25,23 +18,18 @@ class ShelfBrowseStats {
   final int finishedCount;
   final int abandonedCount;
 
-  const ShelfBrowseStats({
+  const ShelfWithStats({
     required this.shelf,
     required this.ficCount,
-    required this.totalWords,
-    required this.unreadCount,
-    required this.readingCount,
-    required this.finishedCount,
-    required this.abandonedCount,
+    this.totalWords = 0,
+    this.unreadCount = 0,
+    this.readingCount = 0,
+    this.finishedCount = 0,
+    this.abandonedCount = 0,
   });
 }
 
-class ShelfBrowseData {
-  final ShelfBrowseStats stats;
-  final List<Fic> previewFics;
-
-  const ShelfBrowseData({required this.stats, required this.previewFics});
-}
+typedef ShelfBrowseData = ({ShelfWithStats stats, List<Fic> previewFics});
 
 @singleton
 @DriftAccessor(tables: [Shelves, FicShelves])
@@ -138,7 +126,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
     return query.map((row) => row.readTable(shelves));
   }
 
-  Selectable<ShelfWithCount> getAllShelvesWithFicCount() {
+  Selectable<ShelfWithStats> getAllShelvesWithFicCount() {
     final countColumn = db.fics.id.count();
 
     final query = select(shelves).join([
@@ -158,11 +146,11 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
 
     return query.map((row) {
       final count = row.read(countColumn) ?? 0;
-      return ShelfWithCount(shelf: row.readTable(shelves), ficCount: count);
+      return ShelfWithStats(shelf: row.readTable(shelves), ficCount: count);
     });
   }
 
-  Selectable<ShelfBrowseStats> queryShelfStats() {
+  Selectable<ShelfWithStats> queryShelfStats() {
     return customSelect(
       '''
       SELECT
@@ -202,7 +190,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
         isDeleted: false,
       );
 
-      return ShelfBrowseStats(
+      return ShelfWithStats(
         shelf: shelf,
         ficCount: row.read<int>('fic_count'),
         totalWords: row.read<int>('total_words'),
@@ -234,7 +222,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
       return Future.wait(
         stats.map((stat) async {
           final previewFics = await queryShelfPreviewFics(stat.shelf.id, limit: previewLimit).get();
-          return ShelfBrowseData(stats: stat, previewFics: previewFics);
+          return (stats: stat, previewFics: previewFics);
         }),
       );
     });

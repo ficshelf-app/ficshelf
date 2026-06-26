@@ -40,7 +40,7 @@ class ShelfSelectionSheet extends HookWidget {
     }, []);
 
     final filteredShelves = useMemoized(() {
-      if (!shelvesSnapshot.hasData) return <ShelfWithCount>[];
+      if (!shelvesSnapshot.hasData) return <ShelfWithStats>[];
       final query = searchQuery.value.toLowerCase();
       if (query.isEmpty) return shelvesSnapshot.data!;
       return shelvesSnapshot.data!
@@ -157,7 +157,7 @@ class ShelfSelectionSheet extends HookWidget {
 }
 
 class _ShelvesGrid extends StatelessWidget {
-  final List<ShelfWithCount> shelves;
+  final List<ShelfWithStats> shelves;
   final Set<String> selectedIds;
   final bool isLoading;
   final String searchQuery;
