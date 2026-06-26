@@ -83,12 +83,14 @@ def parse_ao3(html: str, canonical_url: str) -> FicMetadata:
     )
 
 
+def validate_session_token(token: str) -> bool:
+    return bool(_TOKEN_RE.match(token))
+
+
 async def fetch_ao3(url: str, session_token: str | None = None) -> FicMetadata:
     canonical_url, _ = normalize_url(url)
     headers = {}
     if session_token is not None:
-        if not _TOKEN_RE.match(session_token):
-            raise ValueError("Invalid AO3 session token")
         headers["Cookie"] = f"_otwarchive_session={session_token}"
     soup = await crawl_one_bs4(canonical_url, headers=headers)
     return parse_ao3(str(soup), canonical_url)

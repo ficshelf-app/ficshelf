@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 
+from ficfetch.exceptions import AuthRequiredError
 from ficfetch.main import _FETCHERS, app
 from ficfetch.normalize import Site
 
@@ -14,6 +15,27 @@ def test_metadata_missing_url():
 def test_metadata_unsupported_url():
     response = client.get("/metadata?url=https://example.com/story/123")
     assert response.status_code == 400
+
+
+def test_metadata_invalid_ao3_session():
+    response = client.get(
+        "/metadata?url=https://archiveofourown.org/works/12345",
+        headers={"X-AO3-Session": "bad token!"},
+    )
+    assert response.status_code == 400
+
+
+def test_metadata_restricted_ao3_requires_auth():
+    async def fake_fetch(url, session_token=None):
+        raise AuthRequiredError("AO3 work requires authentication")
+
+    original = _FETCHERS[Site.AO3]
+    _FETCHERS[Site.AO3] = fake_fetch
+    try:
+        response = client.get("/metadata?url=https://archiveofourown.org/works/12345")
+        assert response.status_code == 401
+    finally:
+        _FETCHERS[Site.AO3] = original
 
 
 def test_metadata_happy_path():

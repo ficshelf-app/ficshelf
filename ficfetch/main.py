@@ -4,13 +4,12 @@ from fastapi import FastAPI, Header, HTTPException, Query
 
 from ficfetch.exceptions import (
     AuthRequiredError,
-    BotBlockedError,
     ParseError,
     StoryNotFoundError,
     UnsupportedUrlError,
 )
 from ficfetch.normalize import Site, normalize_url
-from ficfetch.scrapers.ao3 import fetch_ao3
+from ficfetch.scrapers.ao3 import fetch_ao3, validate_session_token
 from ficfetch.scrapers.fanfiction_net import fetch_fanfiction_net
 from ficfetch.scrapers.siye import fetch_siye
 
@@ -38,9 +37,7 @@ async def metadata(
         raise HTTPException(status_code=400, detail=str(exc))
 
     if x_ao3_session is not None and site == Site.AO3:
-        from ficfetch.scrapers.ao3 import _TOKEN_RE
-
-        if not _TOKEN_RE.match(x_ao3_session):
+        if not validate_session_token(x_ao3_session):
             raise HTTPException(status_code=400, detail="Invalid AO3 session token")
 
     fetcher = _FETCHERS[site]
@@ -60,9 +57,6 @@ async def metadata(
     except ParseError as exc:
         logger.error("Parse error for %s: %s", canonical_url, exc)
         raise HTTPException(status_code=422, detail=str(exc))
-    except BotBlockedError as exc:
-        logger.error("Bot blocked for %s: %s", canonical_url, exc)
-        raise HTTPException(status_code=503, detail=str(exc))
     except Exception as exc:
         logger.exception("Fetch failed for %s", canonical_url)
         raise HTTPException(status_code=503, detail=f"Fetch failed: {exc}")

@@ -60,11 +60,3 @@ def test_fetch_ao3(monkeypatch):
     assert captured["headers"].get("Cookie") == "_otwarchive_session=secret"
 
 
-def test_fetch_ao3_rejects_bad_token():
-    with pytest.raises(ValueError):
-        asyncio.run(
-            fetch_ao3(
-                "https://archiveofourown.org/works/16957743",
-                session_token="bad token!",
-            )
-        )

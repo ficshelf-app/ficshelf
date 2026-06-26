@@ -12,7 +12,3 @@ class StoryNotFoundError(Exception):
 
 class ParseError(Exception):
     """Response received but could not be parsed into metadata."""
-
-
-class BotBlockedError(Exception):
-    """Fetcher was blocked by the target site."""
