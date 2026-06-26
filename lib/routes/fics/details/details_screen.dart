@@ -20,7 +20,6 @@ import 'package:ficshelf/routes/fics/details/components/details_review_section.d
 import 'package:ficshelf/routes/fics/details/components/details_summary_section.dart';
 import 'package:ficshelf/routes/settings/components/integration_settings_dialogs.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';
-import 'package:ficshelf/services/kindle_email_service.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
@@ -43,7 +42,6 @@ class DetailsScreen extends HookWidget {
     final ficHub = getIt<MetadataService>();
     final settings = getIt<Settings>();
     final bookFusionService = getIt<BookFusionService>();
-    final kindleEmailService = getIt<KindleEmailService>();
     final shelvesDao = getIt<ShelvesDao>();
     final errorReporter = getIt<ErrorReporter>();
 
@@ -59,7 +57,6 @@ class DetailsScreen extends HookWidget {
     final source = ficSnapshot.data?.source;
     final canDownload = !isLoading && source != null && source.isNotEmpty;
     final bookFusionSettings = useValueListenable(settings.bookFusion);
-    final kindleEmailSettings = useValueListenable(settings.kindleEmail);
 
     Future<void> shareDownloadedFic(DownloadedFic download) async {
       try {
@@ -120,26 +117,6 @@ class DetailsScreen extends HookWidget {
       }
     }
 
-    Future<void> sendDownloadedFicToKindle(DownloadedFic download) async {
-      final activeFic = fic;
-      if (activeFic == null) return;
-
-      try {
-        AppNotifications.showInfo(context, 'Sending to Kindle...', persist: true);
-        await kindleEmailService.sendFic(download, activeFic);
-
-        if (!context.mounted) return;
-        AppNotifications.showSuccess(context, 'Fic sent to Kindle.');
-      } catch (e, stackTrace) {
-        errorReporter.handle(
-          e,
-          stackTrace,
-          context: context.mounted ? context : null,
-          message: 'Unable to send to Kindle.',
-        );
-      }
-    }
-
     Future<void> showShareDestinations(DownloadedFic download) async {
       await showModalBottomSheet<void>(
         context: context,
@@ -175,26 +152,6 @@ class DetailsScreen extends HookWidget {
                     uploadDownloadedFicToBookFusion(download);
                   } else {
                     showBookFusionSettingsDialog(context, settings);
-                  }
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.tablet_mac_rounded),
-                title: const Text('Kindle'),
-                subtitle: Text(
-                  kindleEmailSettings.isConfigured
-                      ? 'Email EPUB to ${kindleEmailSettings.kindleEmail}'
-                      : 'Configure SMTP settings',
-                ),
-                trailing: kindleEmailSettings.isConfigured
-                    ? null
-                    : const Icon(Icons.settings_rounded),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  if (kindleEmailSettings.isConfigured) {
-                    sendDownloadedFicToKindle(download);
-                  } else {
-                    showKindleEmailSettingsDialog(context, settings);
                   }
                 },
               ),

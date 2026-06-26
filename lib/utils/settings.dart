@@ -57,7 +57,6 @@ class Settings {
   final biometricsAvailable = ValueNotifier(false);
   final bookFusion = ValueNotifier(BookFusionSettings.empty);
   final ao3 = ValueNotifier(Ao3Settings.empty);
-  final kindleEmail = ValueNotifier(KindleEmailSettings.empty);
 
   final LocalAuthentication localAuth;
   final SecureSettingsStore _secureStore;
@@ -126,38 +125,6 @@ class Settings {
     ao3.value = Ao3Settings.empty;
   }
 
-  Future<String?> readKindlePassword() => _secureStore.read(_kindleSmtpPassword);
-
-  Future<void> saveKindleEmailSettings(KindleEmailSettings settings, {String? password}) async {
-    await _settingsPrefs.setString(_kindleSenderEmail, settings.senderEmail.trim());
-    await _settingsPrefs.setString(_kindleSmtpHost, settings.smtpHost.trim());
-    await _settingsPrefs.setInt(_kindleSmtpPort, settings.smtpPort);
-    await _settingsPrefs.setString(_kindleSmtpSecurity, settings.smtpSecurity.name);
-    await _settingsPrefs.setString(_kindleRecipientEmail, settings.kindleEmail.trim());
-
-    final trimmedPassword = password?.trim();
-    if (trimmedPassword != null && trimmedPassword.isNotEmpty) {
-      await _secureStore.write(_kindleSmtpPassword, trimmedPassword);
-    }
-
-    kindleEmail.value = settings.copyWith(
-      senderEmail: settings.senderEmail.trim(),
-      smtpHost: settings.smtpHost.trim(),
-      kindleEmail: settings.kindleEmail.trim(),
-      hasPassword: (trimmedPassword?.isNotEmpty == true) || settings.hasPassword,
-    );
-  }
-
-  Future<void> clearKindleEmailSettings() async {
-    await _settingsPrefs.remove(_kindleSenderEmail);
-    await _settingsPrefs.remove(_kindleSmtpHost);
-    await _settingsPrefs.remove(_kindleSmtpPort);
-    await _settingsPrefs.remove(_kindleSmtpSecurity);
-    await _settingsPrefs.remove(_kindleRecipientEmail);
-    await _secureStore.delete(_kindleSmtpPassword);
-    kindleEmail.value = KindleEmailSettings.empty;
-  }
-
   void _enabledListener() {
     _settingsPrefs.setBool('biometricsEnabled', biometricsEnabled.value);
   }
@@ -166,19 +133,9 @@ class Settings {
     final hasBookFusionApiKey =
         (await _secureStore.read(_bookFusionApiKey))?.trim().isNotEmpty == true;
     final hasAo3Session = (await _secureStore.read(_ao3Session))?.trim().isNotEmpty == true;
-    final hasKindlePassword =
-        (await _secureStore.read(_kindleSmtpPassword))?.trim().isNotEmpty == true;
 
     bookFusion.value = BookFusionSettings(hasApiKey: hasBookFusionApiKey);
     ao3.value = Ao3Settings(hasSession: hasAo3Session);
-    kindleEmail.value = KindleEmailSettings(
-      senderEmail: _settingsPrefs.getString(_kindleSenderEmail) ?? '',
-      smtpHost: _settingsPrefs.getString(_kindleSmtpHost) ?? '',
-      smtpPort: _settingsPrefs.getInt(_kindleSmtpPort) ?? 587,
-      smtpSecurity: SmtpSecurity.fromName(_settingsPrefs.getString(_kindleSmtpSecurity)),
-      kindleEmail: _settingsPrefs.getString(_kindleRecipientEmail) ?? '',
-      hasPassword: hasKindlePassword,
-    );
   }
 
   void dispose() {
@@ -188,9 +145,3 @@ class Settings {
 
 const _bookFusionApiKey = 'bookFusionApiKey';
 const _ao3Session = 'ao3Session';
-const _kindleSmtpPassword = 'kindleSmtpPassword';
-const _kindleSenderEmail = 'kindleSenderEmail';
-const _kindleSmtpHost = 'kindleSmtpHost';
-const _kindleSmtpPort = 'kindleSmtpPort';
-const _kindleSmtpSecurity = 'kindleSmtpSecurity';
-const _kindleRecipientEmail = 'kindleRecipientEmail';

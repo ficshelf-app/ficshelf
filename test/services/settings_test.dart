@@ -89,41 +89,6 @@ void main() {
       settings.dispose();
     });
 
-    test('saves and clears Kindle settings across preferences and secure storage', () async {
-      final secureStore = TestSecureSettingsStore();
-      final settings = Settings(
-        localAuth: FakeLocalAuthentication(false),
-        secureStore: secureStore,
-      );
-      await settings.initialize();
-
-      await settings.saveKindleEmailSettings(
-        const KindleEmailSettings(
-          senderEmail: ' sender@example.com ',
-          smtpHost: ' smtp.example.com ',
-          smtpPort: 465,
-          smtpSecurity: .ssl,
-          kindleEmail: ' kindle@example.com ',
-          hasPassword: false,
-        ),
-        password: ' secret ',
-      );
-
-      expect(settings.kindleEmail.value.senderEmail, 'sender@example.com');
-      expect(settings.kindleEmail.value.smtpHost, 'smtp.example.com');
-      expect(settings.kindleEmail.value.smtpPort, 465);
-      expect(settings.kindleEmail.value.smtpSecurity, SmtpSecurity.ssl);
-      expect(settings.kindleEmail.value.kindleEmail, 'kindle@example.com');
-      expect(settings.kindleEmail.value.hasPassword, true);
-      expect(await settings.readKindlePassword(), 'secret');
-
-      await settings.clearKindleEmailSettings();
-
-      expect(settings.kindleEmail.value.isConfigured, false);
-      expect(await settings.readKindlePassword(), null);
-      settings.dispose();
-    });
-
     test('saves, reads, and clears the AO3 session token', () async {
       final secureStore = TestSecureSettingsStore();
       final settings = Settings(

@@ -15,7 +15,6 @@ import 'package:ficshelf/routes/fics/trash/trash_screen.dart';
 import 'package:ficshelf/routes/shelves/shelves_screen.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';
 import 'package:ficshelf/services/metadata_service.dart';
-import 'package:ficshelf/services/kindle_email_service.dart';
 import 'package:ficshelf/services/milestone_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
@@ -143,7 +142,6 @@ Future<WidgetRouteDeps> registerWidgetRouteDeps() async {
   getIt.registerSingleton<MetadataService>(MetadataService(fileSaver: noopFileSave));
   getIt.registerSingleton<Settings>(settings);
   getIt.registerSingleton<BookFusionService>(BookFusionService(settings: settings));
-  getIt.registerSingleton<KindleEmailService>(KindleEmailService(settings: settings));
 
   return WidgetRouteDeps(db: db, milestoneService: milestoneService);
 }
@@ -169,7 +167,6 @@ Future<BasicRouteDeps> registerBasicRouteDeps({MetadataService? ficHubService}) 
   );
   getIt.registerSingleton<Settings>(settings);
   getIt.registerSingleton<BookFusionService>(BookFusionService(settings: settings));
-  getIt.registerSingleton<KindleEmailService>(KindleEmailService(settings: settings));
 
   return BasicRouteDeps(db: db);
 }

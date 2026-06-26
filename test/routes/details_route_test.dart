@@ -165,9 +165,7 @@ void main() {
       expect(find.text('Share eBook'), findsOneWidget);
       expect(find.text('System Share'), findsOneWidget);
       expect(find.text('BookFusion'), findsOneWidget);
-      expect(find.text('Kindle'), findsOneWidget);
       expect(find.text('Configure API key'), findsOneWidget);
-      expect(find.text('Configure SMTP settings'), findsOneWidget);
 
       await tester.pump(const Duration(seconds: 9));
     });

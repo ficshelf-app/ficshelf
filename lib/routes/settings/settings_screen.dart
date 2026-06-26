@@ -50,7 +50,6 @@ class SettingsScreen extends HookWidget {
     final biometricAvailable = useValueListenable(settings.biometricsAvailable);
     final bookFusion = useValueListenable(settings.bookFusion);
     final ao3 = useValueListenable(settings.ao3);
-    final kindleEmail = useValueListenable(settings.kindleEmail);
 
     final syncService = getIt<SyncService>();
     final isSyncing = useValueListenable(syncService.isSyncing);
@@ -475,6 +474,7 @@ class SettingsScreen extends HookWidget {
                     ),
                     const SizedBox(height: 2),
                     SettingsTile(
+                      isBottom: true,
                       leading: const Icon(Icons.key_rounded),
                       title: 'AO3 Session',
                       subtitle: ao3.hasSession ? 'Session token saved' : 'Add session token',
@@ -483,24 +483,6 @@ class SettingsScreen extends HookWidget {
                         color: ao3.hasSession ? configuredTone.color : context.onSurfaceVariant,
                       ),
                       onTap: () => showAo3SessionSettingsDialog(context, settings),
-                    ),
-                    const SizedBox(height: 2),
-                    SettingsTile(
-                      isBottom: true,
-                      leading: const Icon(Icons.tablet_mac_rounded),
-                      title: 'Kindle Email',
-                      subtitle: kindleEmail.isConfigured
-                          ? '${kindleEmail.kindleEmail} via ${kindleEmail.smtpHost}'
-                          : 'Add custom SMTP settings',
-                      trailing: Icon(
-                        kindleEmail.isConfigured
-                            ? Icons.check_circle_rounded
-                            : Icons.chevron_right_rounded,
-                        color: kindleEmail.isConfigured
-                            ? configuredTone.color
-                            : context.onSurfaceVariant,
-                      ),
-                      onTap: () => showKindleEmailSettingsDialog(context, settings),
                     ),
                   ],
                 ),
