@@ -56,7 +56,7 @@ class DetailsScreen extends HookWidget {
     final fic = ficSnapshot.data;
     final source = ficSnapshot.data?.source;
     final canDownload = !isLoading && source != null && source.isNotEmpty;
-    final bookFusionSettings = useValueListenable(settings.bookFusion);
+    final bookFusionEnabled = useValueListenable(settings.bookFusion);
 
     Future<void> shareDownloadedFic(DownloadedFic download) async {
       try {
@@ -144,11 +144,11 @@ class DetailsScreen extends HookWidget {
               ListTile(
                 leading: const Icon(Icons.cloud_upload_rounded),
                 title: const Text('BookFusion'),
-                subtitle: Text(bookFusionSettings.hasApiKey ? 'Upload EPUB' : 'Configure API key'),
-                trailing: bookFusionSettings.hasApiKey ? null : const Icon(Icons.settings_rounded),
+                subtitle: Text(bookFusionEnabled ? 'Upload EPUB' : 'Configure API key'),
+                trailing: bookFusionEnabled ? null : const Icon(Icons.settings_rounded),
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  if (bookFusionSettings.hasApiKey) {
+                  if (bookFusionEnabled) {
                     uploadDownloadedFicToBookFusion(download);
                   } else {
                     showBookFusionSettingsDialog(context, settings);

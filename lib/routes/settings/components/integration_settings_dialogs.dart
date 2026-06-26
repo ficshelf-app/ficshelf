@@ -16,7 +16,7 @@ Future<void> showBookFusionSettingsDialog(BuildContext context, Settings setting
         return CustomDialog(
           icon: Icons.cloud_upload_rounded,
           title: 'BookFusion',
-          body: settings.bookFusion.value.hasApiKey
+          body: settings.bookFusion.value
               ? 'An API key is saved. Enter a new key to replace it.'
               : 'Enter your BookFusion API key to upload EPUBs.',
           content: Form(
@@ -44,10 +44,10 @@ Future<void> showBookFusionSettingsDialog(BuildContext context, Settings setting
           },
           secondaryActionLabel: 'Cancel',
           onSecondaryAction: () => Navigator.pop(context),
-          tertiaryActionLabel: settings.bookFusion.value.hasApiKey ? 'Clear API Key' : null,
+          tertiaryActionLabel: settings.bookFusion.value ? 'Clear API Key' : null,
           tertiaryActionIcon: Icons.delete_outline_rounded,
           isTertiaryDestructive: true,
-          onTertiaryAction: settings.bookFusion.value.hasApiKey
+          onTertiaryAction: settings.bookFusion.value
               ? () async {
                   await settings.clearBookFusionApiKey();
                   if (context.mounted) {
@@ -73,7 +73,7 @@ Future<void> showAo3SessionSettingsDialog(BuildContext context, Settings setting
         return CustomDialog(
           icon: Icons.key_rounded,
           title: 'AO3 Session',
-          body: settings.ao3.value.hasSession
+          body: settings.ao3.value
               ? 'A session token is saved. Enter a new token to replace it.'
               : 'Enter your AO3 session token to fetch restricted works.',
           content: Form(
@@ -97,10 +97,10 @@ Future<void> showAo3SessionSettingsDialog(BuildContext context, Settings setting
           },
           secondaryActionLabel: 'Cancel',
           onSecondaryAction: () => Navigator.pop(context),
-          tertiaryActionLabel: settings.ao3.value.hasSession ? 'Clear Session' : null,
+          tertiaryActionLabel: settings.ao3.value ? 'Clear Session' : null,
           tertiaryActionIcon: Icons.delete_outline_rounded,
           isTertiaryDestructive: true,
-          onTertiaryAction: settings.ao3.value.hasSession
+          onTertiaryAction: settings.ao3.value
               ? () async {
                   await settings.clearAo3Session();
                   if (context.mounted) {
@@ -114,5 +114,3 @@ Future<void> showAo3SessionSettingsDialog(BuildContext context, Settings setting
     ),
   );
 }
-
-

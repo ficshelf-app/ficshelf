@@ -4,8 +4,6 @@ import 'package:injectable/injectable.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:ficshelf/models/integration_settings.dart';
-
 abstract class SecureSettingsStore {
   Future<String?> read(String key);
   Future<void> write(String key, String value);
@@ -55,8 +53,8 @@ class SharedPreferencesSecureSettingsStore implements SecureSettingsStore {
 class Settings {
   final biometricsEnabled = ValueNotifier(false);
   final biometricsAvailable = ValueNotifier(false);
-  final bookFusion = ValueNotifier(BookFusionSettings.empty);
-  final ao3 = ValueNotifier(Ao3Settings.empty);
+  final bookFusion = ValueNotifier(false);
+  final ao3 = ValueNotifier(false);
 
   final LocalAuthentication localAuth;
   final SecureSettingsStore _secureStore;
@@ -100,12 +98,12 @@ class Settings {
     }
 
     await _secureStore.write(_bookFusionApiKey, trimmedApiKey);
-    bookFusion.value = const BookFusionSettings(hasApiKey: true);
+    bookFusion.value = true;
   }
 
   Future<void> clearBookFusionApiKey() async {
     await _secureStore.delete(_bookFusionApiKey);
-    bookFusion.value = BookFusionSettings.empty;
+    bookFusion.value = false;
   }
 
   Future<String?> readAo3Session() => _secureStore.read(_ao3Session);
@@ -117,12 +115,12 @@ class Settings {
       return;
     }
     await _secureStore.write(_ao3Session, trimmed);
-    ao3.value = const Ao3Settings(hasSession: true);
+    ao3.value = true;
   }
 
   Future<void> clearAo3Session() async {
     await _secureStore.delete(_ao3Session);
-    ao3.value = Ao3Settings.empty;
+    ao3.value = false;
   }
 
   void _enabledListener() {
@@ -134,8 +132,8 @@ class Settings {
         (await _secureStore.read(_bookFusionApiKey))?.trim().isNotEmpty == true;
     final hasAo3Session = (await _secureStore.read(_ao3Session))?.trim().isNotEmpty == true;
 
-    bookFusion.value = BookFusionSettings(hasApiKey: hasBookFusionApiKey);
-    ao3.value = Ao3Settings(hasSession: hasAo3Session);
+    bookFusion.value = hasBookFusionApiKey;
+    ao3.value = hasAo3Session;
   }
 
   void dispose() {
