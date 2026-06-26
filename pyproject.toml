@@ -5,7 +5,6 @@ requires-python = ">=3.10"
 dependencies = [
     "fastapi",
     "uvicorn[standard]",
-    "crawlee[all]",
     "cloakbrowser",
     "pydantic",
 ]

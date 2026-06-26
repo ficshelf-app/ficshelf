@@ -1,0 +1,16 @@
+.git
+.gitignore
+.venv
+.venv/
+.pytest_cache
+.superpowers
+docs
+research
+storage
+tests
+*.md
+*.pyc
+__pycache__
+**/__pycache__
+*.egg-info
+.DS_Store
