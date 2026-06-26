@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:ficshelf/components/custom_shimmer.dart';
 import 'package:ficshelf/models/meta.dart';
+import 'package:ficshelf/utils/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,6 +82,7 @@ void main() {
     testWidgets('loads metadata from a source url and exposes refresh action', (tester) async {
       final deps = await registerBasicRouteDeps(
         ficHubService: FakeFicHubService(
+          settings: Settings(),
           onFetchMetadata: (_) async => Meta(
             author: 'Fetched Author',
             chapters: 9,
@@ -113,6 +115,7 @@ void main() {
     testWidgets('shows manual entry fallback when metadata loading fails', (tester) async {
       final deps = await registerBasicRouteDeps(
         ficHubService: FakeFicHubService(
+          settings: Settings(),
           onFetchMetadata: (_) async => throw Exception('fetch failed'),
         ),
       );

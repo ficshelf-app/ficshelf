@@ -86,7 +86,8 @@ void main() {
     test('fetchFicMetadata maps FicFetch payloads', () async {
       final settings = _NoSessionSettings();
       final service = MetadataService(
-        dio: FakeDio((path, {queryParameters, options}) async {
+        settings,
+        FakeDio((path, {queryParameters, options}) async {
           expect(path, 'http://localhost:8000/metadata');
           expect(queryParameters, {'url': 'https://archiveofourown.org/works/1'});
           return Response(
@@ -105,8 +106,7 @@ void main() {
             },
           );
         }),
-        fileSaver: fileSaver.call,
-        settings: settings,
+        fileSaver.call,
       );
 
       final meta = await service.fetchFicMetadata(.parse('https://archiveofourown.org/works/1'));
@@ -122,7 +122,8 @@ void main() {
       String? capturedHeader;
       final settings = _StaticSessionSettings('my-session');
       final service = MetadataService(
-        dio: FakeDio((path, {queryParameters, options}) async {
+        settings,
+        FakeDio((path, {queryParameters, options}) async {
           capturedHeader = options?.headers?['X-AO3-Session'];
           return Response(
             requestOptions: RequestOptions(path: path),
@@ -140,8 +141,7 @@ void main() {
             },
           );
         }),
-        fileSaver: fileSaver.call,
-        settings: settings,
+        fileSaver.call,
       );
 
       await service.fetchFicMetadata(.parse('https://archiveofourown.org/works/42'));
@@ -153,7 +153,8 @@ void main() {
       bool? headerPresent;
       final settings = _NoSessionSettings();
       final service = MetadataService(
-        dio: FakeDio((path, {queryParameters, options}) async {
+        settings,
+        FakeDio((path, {queryParameters, options}) async {
           headerPresent = options?.headers?.containsKey('X-AO3-Session') ?? false;
           return Response(
             requestOptions: RequestOptions(path: path),
@@ -171,8 +172,7 @@ void main() {
             },
           );
         }),
-        fileSaver: fileSaver.call,
-        settings: settings,
+        fileSaver.call,
       );
 
       await service.fetchFicMetadata(.parse('https://archiveofourown.org/works/7'));
@@ -182,7 +182,8 @@ void main() {
 
     test('downloadFic returns a sanitized downloaded fic without saving it', () async {
       final service = MetadataService(
-        dio: FakeDio((path, {queryParameters, options}) async {
+        getIt<Settings>(),
+        FakeDio((path, {queryParameters, options}) async {
           if (path.contains('/api/v0/epub')) {
             return Response(
               requestOptions: RequestOptions(path: path),
@@ -199,7 +200,7 @@ void main() {
             data: [1, 2, 3, 4],
           );
         }),
-        fileSaver: fileSaver.call,
+        fileSaver.call,
       );
 
       final downloaded = await service.downloadFic(.parse('https://archiveofourown.org/works/2'));
@@ -213,7 +214,7 @@ void main() {
     });
 
     test('saveDownloadedFic writes the downloaded fic with the expected file name', () async {
-      final service = MetadataService(fileSaver: fileSaver.call);
+      final service = MetadataService(getIt<Settings>(), Dio(), fileSaver.call);
       fileSaver.result = '/tmp/downloaded.epub';
 
       final path = await service.saveDownloadedFic(
@@ -226,7 +227,7 @@ void main() {
     });
 
     test('saveDownloadedFic returns null when saving is cancelled', () async {
-      final service = MetadataService(fileSaver: fileSaver.call);
+      final service = MetadataService(getIt<Settings>(), Dio(), fileSaver.call);
 
       final path = await service.saveDownloadedFic(
         DownloadedFic(bytes: .fromList([9, 8, 7]), fileName: 'Title - Author.epub'),
@@ -238,7 +239,7 @@ void main() {
     });
 
     test('saveDownloadedFic preserves an empty save result when saving is cancelled', () async {
-      final service = MetadataService(fileSaver: fileSaver.call);
+      final service = MetadataService(getIt<Settings>(), Dio(), fileSaver.call);
       fileSaver.result = '';
 
       final path = await service.saveDownloadedFic(

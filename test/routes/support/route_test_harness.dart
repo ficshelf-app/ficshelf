@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/injector.dart';
@@ -51,9 +52,9 @@ class MemorySecureSettingsStore implements SecureSettingsStore {
 class FakeFicHubService extends MetadataService {
   final Future<Meta> Function(Uri uri) _onFetchMetadata;
 
-  FakeFicHubService({required Future<Meta> Function(Uri uri) onFetchMetadata})
+  FakeFicHubService({required Settings settings, required Future<Meta> Function(Uri uri) onFetchMetadata, Dio? dio})
     : _onFetchMetadata = onFetchMetadata,
-      super();
+      super(settings, dio ?? Dio());
 
   @override
   Future<Meta> fetchFicMetadata(Uri uri) => _onFetchMetadata(uri);
@@ -139,8 +140,8 @@ Future<WidgetRouteDeps> registerWidgetRouteDeps() async {
   getIt.registerSingleton(db.shelvesDao);
   getIt.registerSingleton<ErrorReporter>(ErrorReporter());
   getIt.registerSingleton<MilestoneService>(milestoneService);
-  getIt.registerSingleton<MetadataService>(MetadataService(fileSaver: noopFileSave));
   getIt.registerSingleton<Settings>(settings);
+  getIt.registerSingleton<MetadataService>(MetadataService(settings, Dio(), noopFileSave));
   getIt.registerSingleton<BookFusionService>(BookFusionService(settings: settings));
 
   return WidgetRouteDeps(db: db, milestoneService: milestoneService);
@@ -162,6 +163,7 @@ Future<BasicRouteDeps> registerBasicRouteDeps({MetadataService? ficHubService}) 
   getIt.registerSingleton<MetadataService>(
     ficHubService ??
         FakeFicHubService(
+          settings: settings,
           onFetchMetadata: (_) async => throw Exception('Unexpected FicHub metadata fetch'),
         ),
   );

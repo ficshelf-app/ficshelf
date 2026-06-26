@@ -1,6 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:dio_smart_retry/dio_smart_retry.dart';
-import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/meta.dart';
 import 'package:ficshelf/utils/settings.dart';
 import 'package:file_saver/file_saver.dart';
@@ -39,29 +37,8 @@ class MetadataService {
   final Settings _settings;
   final String _ficfetchBaseUrl;
 
-  MetadataService({Dio? dio, FicFileSaver? fileSaver, Settings? settings})
-    : _dio = dio ?? Dio(),
-      _fileSaver = fileSaver ?? platformFileSave,
-      _settings = settings ?? getIt<Settings>(),
-      _ficfetchBaseUrl = dotenv.isInitialized
-          ? (dotenv.maybeGet('FICFETCH_URL') ?? 'http://localhost:8000')
-          : 'http://localhost:8000' {
-    _dio.options.headers["User-Agent"] = "FicShelf/1.0.0 +admin@ficshelf.app";
-    _dio.interceptors.add(
-      RetryInterceptor(
-        dio: _dio,
-        retries: 3,
-        retryDelays: [
-          const Duration(seconds: 1),
-          const Duration(seconds: 2),
-          const Duration(seconds: 3),
-        ],
-      ),
-    );
-  }
-
-  @factoryMethod
-  static MetadataService create(Settings settings) => MetadataService(settings: settings);
+  MetadataService(this._settings, this._dio, [this._fileSaver = platformFileSave])
+    : _ficfetchBaseUrl = dotenv.env['FICFETCH_BASE_URL'] ?? 'http://localhost:8000';
 
   Future<Meta> fetchFicMetadata(Uri uri) async {
     final ao3Session = await _settings.readAo3Session();
