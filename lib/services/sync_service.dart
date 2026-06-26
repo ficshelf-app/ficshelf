@@ -23,6 +23,9 @@ class SyncService {
   final isSyncing = ValueNotifier(false);
   final lastSyncAt = ValueNotifier<DateTime?>(null);
 
+  // ponytail: cache SharedPreferences instance, reused by _getLastSyncAt / _setLastSyncAt
+  Future<SharedPreferences>? _prefs;
+
   static const String _lastSyncAtKey = 'last_sync_at';
 
   Future<int>? _inFlightSync;
@@ -50,13 +53,13 @@ class SyncService {
   }
 
   Future<DateTime?> _getLastSyncAt() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await (_prefs ??= SharedPreferences.getInstance());
     final savedTime = prefs.getString(_lastSyncAtKey);
     return savedTime == null ? null : DateTime.parse(savedTime);
   }
 
   Future<void> _setLastSyncAt(DateTime? time) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await (_prefs ??= SharedPreferences.getInstance());
     if (time == null) {
       await prefs.remove(_lastSyncAtKey);
       return;
