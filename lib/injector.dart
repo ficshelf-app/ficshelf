@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+import 'package:dio_smart_retry/dio_smart_retry.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -15,6 +17,22 @@ Future<void> configureDependencies() =>
     (getIt
           ..registerFactory<SupabaseClient>(() => Supabase.instance.client)
           ..registerFactory<Auth>(() => Supabase.instance.client.auth)
+          ..registerFactory<Dio>(() {
+            final dio = Dio();
+            dio.options.headers["User-Agent"] = "FicShelf/1.0.0 +admin@ficshelf.app";
+            dio.interceptors.add(
+              RetryInterceptor(
+                dio: dio,
+                retries: 3,
+                retryDelays: [
+                  const Duration(seconds: 1),
+                  const Duration(seconds: 2),
+                  const Duration(seconds: 3),
+                ],
+              ),
+            );
+            return dio;
+          })
           ..registerSingleton<AppRouter>(AppRouter()))
         .init()
         .allReady();

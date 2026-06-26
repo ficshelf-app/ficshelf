@@ -30,9 +30,6 @@ class BookFusionService {
     : _dio = dio ?? Dio(),
       _settings = settings;
 
-  @factoryMethod
-  static BookFusionService create(Settings settings) => BookFusionService(settings: settings);
-
   Future<BookFusionUploadResult> uploadFic(
     DownloadedFic download,
     Fic fic, {
