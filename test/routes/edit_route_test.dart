@@ -43,7 +43,6 @@ void main() {
       expect(saved.author, 'Manual Author');
       expect(saved.words, 12345);
       expect(saved.chapters, 12);
-      expect(deps.haptics.mediumCount, 1);
     });
 
     testWidgets('loads an existing fic and saves edits', (tester) async {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:ficshelf/components/custom/custom_filter_sheet.dart';
@@ -11,7 +12,6 @@ import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 class ShelfSelectionSheet extends HookWidget {
@@ -33,7 +33,11 @@ class ShelfSelectionSheet extends HookWidget {
     final selectedIds = useState<Set<String>>(initialSelectedShelfIds.toSet());
     final searchQuery = useState('');
     final searchController = useTextEditingController();
-    final debouncer = useMemoized(() => Debouncer(), []);
+    final debounceTimer = useRef<Timer?>(null);
+
+    useEffect(() {
+      return () => debounceTimer.value?.cancel();
+    }, []);
 
     final filteredShelves = useMemoized(() {
       if (!shelvesSnapshot.hasData) return <ShelfWithCount>[];
@@ -99,10 +103,10 @@ class ShelfSelectionSheet extends HookWidget {
             labelText: 'Search Shelves',
             prefixIcon: const Icon(Icons.search_rounded),
             onChanged: (value) {
-              debouncer.debounce(
-                duration: const Duration(milliseconds: 300),
-                onDebounce: () => searchQuery.value = value,
-              );
+              debounceTimer.value?.cancel();
+              debounceTimer.value = Timer(const Duration(milliseconds: 300), () {
+                searchQuery.value = value;
+              });
             },
             onClear: () => searchQuery.value = '',
           ).paddingSymmetric(horizontal: AppSpacing.xs),

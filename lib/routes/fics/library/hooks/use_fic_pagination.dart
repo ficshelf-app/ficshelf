@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
-import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:drift/drift.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
@@ -57,12 +56,10 @@ FicPaginationResult useFicPagination({
     ),
   );
 
-  final debouncer = useMemoized(() => Debouncer(), []);
+  final debounceTimer = useRef<Timer?>(null);
   void scheduleRefresh() {
-    debouncer.debounce(
-      duration: const Duration(milliseconds: 150),
-      onDebounce: pagingController.refresh,
-    );
+    debounceTimer.value?.cancel();
+    debounceTimer.value = Timer(const Duration(milliseconds: 150), pagingController.refresh);
   }
 
   final hasSeenInitialCriteria = useRef(false);
@@ -92,7 +89,9 @@ FicPaginationResult useFicPagination({
   );
 
   useEffect(() => pagingController.dispose, [pagingController]);
-  useEffect(() => debouncer.cancel, [debouncer]);
+  useEffect(() {
+    return () => debounceTimer.value?.cancel();
+  }, []);
 
   useEffect(() {
     final subscriptions = [

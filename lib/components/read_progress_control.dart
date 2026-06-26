@@ -7,8 +7,8 @@ import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/read_status.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
-import 'package:ficshelf/services/haptics_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:ficshelf/models/fic_status.dart';
 
@@ -21,7 +21,6 @@ class ReadProgressControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
-    final haptics = getIt<HapticsService>();
     final errorReporter = getIt<ErrorReporter>();
 
     return Column(
@@ -56,12 +55,12 @@ class ReadProgressControl extends StatelessWidget {
               );
 
               if (isFinishing) {
-                await haptics.heavy();
+                await HapticFeedback.heavyImpact();
                 if (context.mounted) {
                   await showCelebrationOverlay(context);
                 }
               } else {
-                await haptics.medium();
+                await HapticFeedback.mediumImpact();
               }
             } catch (e, stackTrace) {
               if (context.mounted) {
@@ -84,7 +83,7 @@ class ReadProgressControl extends StatelessWidget {
             onChanged: (newValue) async {
               try {
                 await db.updateReadChapter(fic.id, newValue);
-                await haptics.light();
+                await HapticFeedback.lightImpact();
               } catch (e, stackTrace) {
                 if (context.mounted) {
                   errorReporter.handle(
@@ -107,7 +106,7 @@ class ReadProgressControl extends StatelessWidget {
             onDateSelected: (updated) async {
               try {
                 await db.updateFinishedAt(fic.id, updated);
-                await haptics.light();
+                await HapticFeedback.lightImpact();
               } catch (e, stackTrace) {
                 if (context.mounted) {
                   errorReporter.handle(

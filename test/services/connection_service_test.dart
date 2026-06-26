@@ -31,51 +31,49 @@ class FakeUserService extends Mock implements UserService {
   final ValueNotifier<AppUser?> currentUser = ValueNotifier<AppUser?>(null);
 }
 
-class FakeConnectivityAdapter implements ConnectivityAdapter {
-  FakeConnectivityAdapter(this.currentStatus);
+/// A controllable [InternetConnection] for testing.
+class TestInternetConnection extends InternetConnection {
+  final StreamController<InternetStatus> _controller = StreamController<InternetStatus>.broadcast();
+  InternetStatus _currentStatus = .disconnected;
 
-  final StreamController<InternetStatus> controller = StreamController<InternetStatus>.broadcast();
-  InternetStatus currentStatus;
+  TestInternetConnection()
+    : super.createInstance(
+        customCheckOptions: [InternetCheckOption(uri: Uri.parse('http://127.0.0.1:1'))],
+      );
 
-  @override
-  Stream<InternetStatus> get onStatusChange => controller.stream;
-
-  @override
-  Future<InternetStatus> getCurrentStatus() async => currentStatus;
-
-  Future<void> emit(InternetStatus status) async {
-    currentStatus = status;
-    controller.add(status);
-    await Future<void>.delayed(.zero);
+  void emit(InternetStatus status) {
+    _currentStatus = status;
+    _controller.add(status);
   }
 
-  Future<void> dispose() async {
-    await controller.close();
-  }
+  @override
+  Stream<InternetStatus> get onStatusChange => _controller.stream;
+
+  @override
+  Future<InternetStatus> get internetStatus async => _currentStatus;
 }
 
 void main() {
   late FakeAutoSyncService autoSyncService;
   late FakeUserService userService;
-  late FakeConnectivityAdapter connectivity;
+  late TestInternetConnection connection;
   late ConnectionService service;
 
   setUp(() {
     autoSyncService = FakeAutoSyncService();
     userService = FakeUserService();
-    connectivity = FakeConnectivityAdapter(.disconnected);
-    service = ConnectionService(autoSyncService, userService, connectivityAdapter: connectivity);
+    connection = TestInternetConnection();
+    service = ConnectionService(autoSyncService, userService, connection: connection);
   });
 
   tearDown(() async {
     service.dispose();
     userService.currentUser.dispose();
-    await connectivity.dispose();
   });
 
   group('ConnectionService connectivity coordination', () {
-    test('initializes from current adapter status', () async {
-      connectivity.currentStatus = .connected;
+    test('initializes from current connection status', () async {
+      connection.emit(.connected);
 
       await service.initialize();
 
@@ -86,10 +84,12 @@ void main() {
       userService.currentUser.value = createTestAppUser(type: .online);
       await service.initialize();
 
-      await connectivity.emit(.connected);
+      connection.emit(.connected);
+      await Future<void>.delayed(.zero);
       expect(autoSyncService.startCalls, 1);
 
-      await connectivity.emit(.disconnected);
+      connection.emit(.disconnected);
+      await Future<void>.delayed(.zero);
       expect(autoSyncService.stopCalls, 1);
     });
 
@@ -97,11 +97,13 @@ void main() {
       userService.currentUser.value = createTestAppUser(type: .offline);
       await service.initialize();
 
-      await connectivity.emit(.connected);
+      connection.emit(.connected);
+      await Future<void>.delayed(.zero);
       expect(autoSyncService.startCalls, 0);
 
       service.dispose();
-      await connectivity.emit(.disconnected);
+      connection.emit(.disconnected);
+      await Future<void>.delayed(.zero);
       expect(autoSyncService.stopCalls, 0);
     });
   });

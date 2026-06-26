@@ -1,7 +1,7 @@
+import 'dart:async';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/utils/is_web_desktop.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ficshelf/components/custom/custom_input_wrapper.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -27,7 +27,7 @@ class ReadChapterFormField extends HookWidget {
     useListenable(focusNode);
 
     final localValue = useState(value);
-    final debouncer = useMemoized(() => Debouncer(), []);
+    final debounceTimer = useRef<Timer?>(null);
 
     useEffect(() {
       if (focusNode.hasFocus) {
@@ -46,18 +46,20 @@ class ReadChapterFormField extends HookWidget {
       return null;
     }, [value]);
 
+    useEffect(() {
+      return () => debounceTimer.value?.cancel();
+    }, []);
+
     void updateChapter(int newValue) {
       final clampedValue = newValue.clamp(1, maxValue);
       if (clampedValue == localValue.value) return;
 
       localValue.value = clampedValue;
 
-      debouncer.debounce(
-        duration: const Duration(milliseconds: 300),
-        onDebounce: () {
-          if (context.mounted) onChanged(clampedValue);
-        },
-      );
+      debounceTimer.value?.cancel();
+      debounceTimer.value = Timer(const Duration(milliseconds: 300), () {
+        if (context.mounted) onChanged(clampedValue);
+      });
     }
 
     void submitValue(String? text) {

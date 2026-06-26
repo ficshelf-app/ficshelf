@@ -15,7 +15,6 @@ import 'package:ficshelf/routes/fics/trash/trash_screen.dart';
 import 'package:ficshelf/routes/shelves/shelves_screen.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';
 import 'package:ficshelf/services/metadata_service.dart';
-import 'package:ficshelf/services/haptics_service.dart';
 import 'package:ficshelf/services/kindle_email_service.dart';
 import 'package:ficshelf/services/milestone_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
@@ -27,16 +26,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/test_harness.dart';
 
-class NoopFileSaver implements FicFileSaver {
-  @override
-  Future<String?> save({
-    required String name,
-    required Uint8List bytes,
-    required String fileExtension,
-  }) async {
-    return null;
-  }
-}
+Future<String?> noopFileSave({
+  required String name,
+  required Uint8List bytes,
+  required String fileExtension,
+}) async => null;
 
 class MemorySecureSettingsStore implements SecureSettingsStore {
   final Map<String, String> values = {};
@@ -52,33 +46,6 @@ class MemorySecureSettingsStore implements SecureSettingsStore {
   @override
   Future<void> write(String key, String value) async {
     values[key] = value;
-  }
-}
-
-class RecordingHapticsService extends HapticsService {
-  int lightCount = 0;
-  int mediumCount = 0;
-  int heavyCount = 0;
-  int selectionCount = 0;
-
-  @override
-  Future<void> light() async {
-    lightCount++;
-  }
-
-  @override
-  Future<void> medium() async {
-    mediumCount++;
-  }
-
-  @override
-  Future<void> heavy() async {
-    heavyCount++;
-  }
-
-  @override
-  Future<void> selection() async {
-    selectionCount++;
   }
 }
 
@@ -136,9 +103,8 @@ class WidgetRouteDeps {
 
 class BasicRouteDeps {
   final Database db;
-  final RecordingHapticsService haptics;
 
-  const BasicRouteDeps({required this.db, required this.haptics});
+  const BasicRouteDeps({required this.db});
 
   Future<void> dispose() async {
     await resetTestDependencies();
@@ -150,10 +116,9 @@ class BasicRouteDeps {
 
 class TrashRouteDeps {
   final TestAppHarness harness;
-  final RecordingHapticsService haptics;
   final RecordingSyncService syncService;
 
-  const TrashRouteDeps({required this.harness, required this.haptics, required this.syncService});
+  const TrashRouteDeps({required this.harness, required this.syncService});
 
   Future<void> dispose() async {
     await harness.dispose();
@@ -174,9 +139,8 @@ Future<WidgetRouteDeps> registerWidgetRouteDeps() async {
   getIt.registerSingleton(db.ficsDao);
   getIt.registerSingleton(db.shelvesDao);
   getIt.registerSingleton<ErrorReporter>(ErrorReporter());
-  getIt.registerSingleton<HapticsService>(HapticsService());
   getIt.registerSingleton<MilestoneService>(milestoneService);
-  getIt.registerSingleton<MetadataService>(MetadataService(fileSaver: NoopFileSaver()));
+  getIt.registerSingleton<MetadataService>(MetadataService(fileSaver: noopFileSave));
   getIt.registerSingleton<Settings>(settings);
   getIt.registerSingleton<BookFusionService>(BookFusionService(settings: settings));
   getIt.registerSingleton<KindleEmailService>(KindleEmailService(settings: settings));
@@ -187,7 +151,6 @@ Future<WidgetRouteDeps> registerWidgetRouteDeps() async {
 Future<BasicRouteDeps> registerBasicRouteDeps({MetadataService? ficHubService}) async {
   await resetTestDependencies();
   final db = createInMemoryDatabase();
-  final haptics = RecordingHapticsService();
   final settings = Settings(
     localAuth: TestLocalAuthentication(false),
     secureStore: MemorySecureSettingsStore(),
@@ -198,7 +161,6 @@ Future<BasicRouteDeps> registerBasicRouteDeps({MetadataService? ficHubService}) 
   getIt.registerSingleton(db.ficsDao);
   getIt.registerSingleton(db.shelvesDao);
   getIt.registerSingleton<ErrorReporter>(ErrorReporter());
-  getIt.registerSingleton<HapticsService>(haptics);
   getIt.registerSingleton<MetadataService>(
     ficHubService ??
         FakeFicHubService(
@@ -209,19 +171,17 @@ Future<BasicRouteDeps> registerBasicRouteDeps({MetadataService? ficHubService}) 
   getIt.registerSingleton<BookFusionService>(BookFusionService(settings: settings));
   getIt.registerSingleton<KindleEmailService>(KindleEmailService(settings: settings));
 
-  return BasicRouteDeps(db: db, haptics: haptics);
+  return BasicRouteDeps(db: db);
 }
 
 Future<TrashRouteDeps> registerTrashRouteDeps({required AppUser currentUser}) async {
   final harness = await registerTestAppHarness(currentUser: currentUser);
-  final haptics = RecordingHapticsService();
   final syncService = RecordingSyncService(harness.database);
 
   getIt.unregister<SyncService>();
   getIt.registerSingleton<SyncService>(syncService);
-  getIt.registerSingleton<HapticsService>(haptics);
 
-  return TrashRouteDeps(harness: harness, haptics: haptics, syncService: syncService);
+  return TrashRouteDeps(harness: harness, syncService: syncService);
 }
 
 Future<void> pumpRoute(

@@ -46,7 +46,6 @@ void main() {
 
       final fic = await deps.harness.database.ficsDao.queryFic('deleted-1').getSingle();
       expect(fic.isDeleted, false);
-      expect(deps.haptics.mediumCount, 1);
     });
 
     testWidgets('permanently deletes a fic through SyncService for online users', (tester) async {
@@ -66,7 +65,6 @@ void main() {
 
       expect(deps.syncService.permanentlyDeleteFicCalls, 1);
       expect(await deps.harness.database.ficsDao.queryFic('deleted-2').getSingleOrNull(), null);
-      expect(deps.haptics.heavyCount, 1);
     });
 
     testWidgets('restores all deleted fics in a batch', (tester) async {
@@ -89,7 +87,6 @@ void main() {
 
       final deleted = await deps.harness.database.ficsDao.queryDeleted().get();
       expect(deleted, isEmpty);
-      expect(deps.haptics.mediumCount, 1);
     });
 
     testWidgets('clears all deleted fics through SyncService for online users', (tester) async {
@@ -112,7 +109,6 @@ void main() {
 
       expect(deps.syncService.permanentlyDeleteAllDeletedCalls, 1);
       expect(await deps.harness.database.ficsDao.queryDeleted().get(), isEmpty);
-      expect(deps.haptics.heavyCount, 1);
     });
   });
 }

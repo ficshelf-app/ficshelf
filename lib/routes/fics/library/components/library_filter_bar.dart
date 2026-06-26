@@ -1,7 +1,7 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/routes/fics/library/models/filter_state.dart';
@@ -69,7 +69,12 @@ class LibraryFilterBar extends HookWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final debouncer = useMemoized(() => Debouncer(), []);
+    final debounceTimer = useRef<Timer?>(null);
+
+    useEffect(() {
+      return () => debounceTimer.value?.cancel();
+    }, []);
+
     return Container(
       padding: const .only(left: AppSpacing.sm, right: AppSpacing.sm, bottom: AppSpacing.sm),
       child: Column(
@@ -102,9 +107,9 @@ class LibraryFilterBar extends HookWidget implements PreferredSizeWidget {
               ),
               onTapOutside: (_) => searchFocusNode.unfocus(),
               onChanged: (value) {
-                debouncer.debounce(
-                  duration: const Duration(milliseconds: 500),
-                  onDebounce: () => context.router.navigate(
+                debounceTimer.value?.cancel();
+                debounceTimer.value = Timer(const Duration(milliseconds: 500), () {
+                  context.router.navigate(
                     LibraryRoute(
                       q: value,
                       status: status,
@@ -118,8 +123,8 @@ class LibraryFilterBar extends HookWidget implements PreferredSizeWidget {
                       wordsMin: wordsMin,
                       wordsMax: wordsMax,
                     ),
-                  ),
-                );
+                  );
+                });
               },
             ),
           ),

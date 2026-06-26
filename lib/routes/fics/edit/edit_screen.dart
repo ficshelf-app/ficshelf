@@ -15,12 +15,12 @@ import 'package:ficshelf/routes/fics/edit/components/edit_progress_section.dart'
 import 'package:ficshelf/routes/fics/edit/components/edit_review_section.dart';
 import 'package:ficshelf/routes/fics/edit/components/edit_source_section.dart';
 import 'package:ficshelf/routes/fics/edit/hooks/use_fic_form_controller.dart';
-import 'package:ficshelf/services/haptics_service.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:ficshelf/utils/run_confirmed_action.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
@@ -43,7 +43,6 @@ class EditScreen extends HookWidget {
     final isInitialLoadComplete = useState(ficId == null && url == null);
 
     final db = getIt<FicsDao>();
-    final haptics = getIt<HapticsService>();
     final errorReporter = getIt<ErrorReporter>();
 
     Future<void> saveFic() async {
@@ -70,7 +69,7 @@ class EditScreen extends HookWidget {
 
           // Save shelf assignments
           await shelvesDao.setFicShelves(savedFicId, form.selectedShelfIds.value);
-          await haptics.medium();
+          await HapticFeedback.mediumImpact();
 
           if (!context.mounted) return;
 
@@ -144,7 +143,7 @@ class EditScreen extends HookWidget {
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () async {
-            await haptics.selection();
+            await HapticFeedback.selectionClick();
             if (context.mounted) {
               context.router.maybePop();
             }

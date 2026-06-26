@@ -4,13 +4,13 @@ import 'package:ficshelf/components/app_state_view.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/services/haptics_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/utils/app_notifications.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
 import 'package:ficshelf/utils/run_confirmed_action.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 @RoutePage()
@@ -20,7 +20,6 @@ class TrashScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
-    final haptics = getIt<HapticsService>();
     final syncService = getIt<SyncService>();
     final userService = getIt<UserService>();
     final user = useValueListenable(userService.currentUser);
@@ -29,7 +28,7 @@ class TrashScreen extends HookWidget {
 
     Future<void> restoreFic(Fic fic) async {
       await db.restoreFic(fic.id);
-      await haptics.medium();
+      await HapticFeedback.mediumImpact();
       if (!context.mounted) return;
       AppNotifications.showSuccess(context, 'Restored "${fic.title}"');
     }
@@ -45,7 +44,6 @@ class TrashScreen extends HookWidget {
         confirmIcon: Icons.delete_forever_outlined,
         isDestructive: true,
         action: () async {
-          await haptics.heavy();
           if (user?.isOnline == true) {
             await syncService.permanentlyDeleteFic(fic.id);
           } else {
@@ -67,7 +65,7 @@ class TrashScreen extends HookWidget {
         confirmIcon: Icons.restore_rounded,
         action: () async {
           await db.restoreAllDeleted();
-          await haptics.medium();
+          await HapticFeedback.mediumImpact();
         },
         successMessage: 'All deleted fics restored',
         errorMessage: 'Error restoring deleted fics',
@@ -85,7 +83,6 @@ class TrashScreen extends HookWidget {
         confirmIcon: Icons.auto_delete_outlined,
         isDestructive: true,
         action: () async {
-          await haptics.heavy();
           if (user?.isOnline == true) {
             await syncService.permanentlyDeleteAllDeleted();
           } else {

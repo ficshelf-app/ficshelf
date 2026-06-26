@@ -41,13 +41,12 @@ class FakeDio extends Mock implements Dio {
   }
 }
 
-class RecordingFileSaver implements FicFileSaver {
+class RecordingFileSaver {
   String? lastName;
   Uint8List? lastBytes;
   String? result;
 
-  @override
-  Future<String?> save({
+  Future<String?> call({
     required String name,
     required Uint8List bytes,
     required String fileExtension,
@@ -106,7 +105,7 @@ void main() {
             },
           );
         }),
-        fileSaver: fileSaver,
+        fileSaver: fileSaver.call,
         settings: settings,
       );
 
@@ -141,7 +140,7 @@ void main() {
             },
           );
         }),
-        fileSaver: fileSaver,
+        fileSaver: fileSaver.call,
         settings: settings,
       );
 
@@ -172,7 +171,7 @@ void main() {
             },
           );
         }),
-        fileSaver: fileSaver,
+        fileSaver: fileSaver.call,
         settings: settings,
       );
 
@@ -200,7 +199,7 @@ void main() {
             data: [1, 2, 3, 4],
           );
         }),
-        fileSaver: fileSaver,
+        fileSaver: fileSaver.call,
       );
 
       final downloaded = await service.downloadFic(.parse('https://archiveofourown.org/works/2'));
@@ -214,7 +213,7 @@ void main() {
     });
 
     test('saveDownloadedFic writes the downloaded fic with the expected file name', () async {
-      final service = MetadataService(fileSaver: fileSaver);
+      final service = MetadataService(fileSaver: fileSaver.call);
       fileSaver.result = '/tmp/downloaded.epub';
 
       final path = await service.saveDownloadedFic(
@@ -227,7 +226,7 @@ void main() {
     });
 
     test('saveDownloadedFic returns null when saving is cancelled', () async {
-      final service = MetadataService(fileSaver: fileSaver);
+      final service = MetadataService(fileSaver: fileSaver.call);
 
       final path = await service.saveDownloadedFic(
         DownloadedFic(bytes: .fromList([9, 8, 7]), fileName: 'Title - Author.epub'),
@@ -239,7 +238,7 @@ void main() {
     });
 
     test('saveDownloadedFic preserves an empty save result when saving is cancelled', () async {
-      final service = MetadataService(fileSaver: fileSaver);
+      final service = MetadataService(fileSaver: fileSaver.call);
       fileSaver.result = '';
 
       final path = await service.saveDownloadedFic(

@@ -16,24 +16,20 @@ class DownloadedFic {
   const DownloadedFic({required this.bytes, required this.fileName});
 }
 
-abstract class FicFileSaver {
-  Future<String?> save({
-    required String name,
-    required Uint8List bytes,
-    required String fileExtension,
-  });
-}
+typedef FicFileSaver =
+    Future<String?> Function({
+      required String name,
+      required Uint8List bytes,
+      required String fileExtension,
+    });
 
-class PlatformFicFileSaver implements FicFileSaver {
-  @override
-  Future<String?> save({
-    required String name,
-    required Uint8List bytes,
-    required String fileExtension,
-  }) {
-    final save = kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs;
-    return save(name: name, bytes: bytes, fileExtension: fileExtension, mimeType: .epub);
-  }
+Future<String?> platformFileSave({
+  required String name,
+  required Uint8List bytes,
+  required String fileExtension,
+}) {
+  final save = kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs;
+  return save(name: name, bytes: bytes, fileExtension: fileExtension, mimeType: .epub);
 }
 
 @singleton
@@ -45,7 +41,7 @@ class MetadataService {
 
   MetadataService({Dio? dio, FicFileSaver? fileSaver, Settings? settings})
     : _dio = dio ?? Dio(),
-      _fileSaver = fileSaver ?? PlatformFicFileSaver(),
+      _fileSaver = fileSaver ?? platformFileSave,
       _settings = settings ?? getIt<Settings>(),
       _ficfetchBaseUrl = dotenv.isInitialized
           ? (dotenv.maybeGet('FICFETCH_URL') ?? 'http://localhost:8000')
@@ -120,6 +116,6 @@ class MetadataService {
         ? 'epub'
         : download.fileName.substring(extensionIndex + 1);
 
-    return _fileSaver.save(name: name, bytes: download.bytes, fileExtension: fileExtension);
+    return _fileSaver(name: name, bytes: download.bytes, fileExtension: fileExtension);
   }
 }
