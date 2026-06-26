@@ -3,7 +3,7 @@ from __future__ import annotations
 from bs4 import BeautifulSoup
 
 from ficfetch.models import FicMetadata
-from ficfetch.normalize import Site
+from ficfetch.normalize import Site, normalize_url
 from ficfetch.scrapers.common import iso_date, parse_int
 from ficfetch.scrapers.fetch import crawl_one_bs4
 
@@ -46,7 +46,7 @@ def parse_ao3(html: str, canonical_url: str) -> FicMetadata:
 
     tags = [a.get_text(strip=True) for a in soup.find_all("a", class_="tag")]
 
-    desc_el = soup.find("blockquote", class_="userstuff")
+    desc_el = soup.select_one("div.summary blockquote.userstuff")
     description = desc_el.get_text(" ", strip=True) if desc_el else None
 
     status = "Completed" if completed else "Ongoing"
@@ -67,8 +67,6 @@ def parse_ao3(html: str, canonical_url: str) -> FicMetadata:
 
 
 async def fetch_ao3(url: str, session_token: str | None = None) -> FicMetadata:
-    from ficfetch.normalize import normalize_url
-
     canonical_url, _ = normalize_url(url)
     headers = {}
     if session_token:

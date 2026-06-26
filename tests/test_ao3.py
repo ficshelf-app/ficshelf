@@ -1,4 +1,7 @@
+import asyncio
 from pathlib import Path
+
+from bs4 import BeautifulSoup
 
 from ficfetch.scrapers.ao3 import fetch_ao3, parse_ao3
 
@@ -17,19 +20,19 @@ def test_parse_ao3():
     assert meta.site == "ao3"
     assert meta.status == "Completed"
     assert "Harry Potter/Ginny Weasley" in meta.tags
+    assert "It’s always been the three of us" in (meta.description or "")
 
 
 def test_fetch_ao3(monkeypatch):
     html = FIXTURE.read_text(encoding="utf-8")
+    captured = {}
 
     async def fake_crawl(url, headers=None):
-        from bs4 import BeautifulSoup
-
+        captured["url"] = url
+        captured["headers"] = headers
         return BeautifulSoup(html, "lxml")
 
     monkeypatch.setattr("ficfetch.scrapers.ao3.crawl_one_bs4", fake_crawl)
-
-    import asyncio
 
     meta = asyncio.run(
         fetch_ao3(
@@ -39,3 +42,4 @@ def test_fetch_ao3(monkeypatch):
     )
     assert meta.title == "for as long as you need us"
     assert meta.url == "https://archiveofourown.org/works/16957743"
+    assert captured["headers"].get("Cookie") == "_otwarchive_session=secret"
