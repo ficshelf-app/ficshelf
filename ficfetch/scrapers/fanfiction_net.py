@@ -4,6 +4,7 @@ import re
 
 from bs4 import BeautifulSoup
 
+from ficfetch.exceptions import ParseError, StoryNotFoundError
 from ficfetch.models import FicMetadata
 from ficfetch.normalize import Site
 from ficfetch.scrapers.common import iso_from_timestamp, parse_int
@@ -21,7 +22,7 @@ def parse_fanfiction_net(html: str, canonical_url: str) -> FicMetadata:
     soup = BeautifulSoup(html, "lxml")
     profile = soup.find("div", id="profile_top")
     if not profile:
-        raise ValueError("FanFiction.net profile_top not found")
+        raise StoryNotFoundError("FanFiction.net profile_top not found")
 
     title_el = profile.find("b", class_="xcontrast_txt")
     title = title_el.get_text(strip=True) if title_el else ""

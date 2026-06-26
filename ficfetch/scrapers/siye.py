@@ -5,6 +5,7 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
+from ficfetch.exceptions import ParseError, StoryNotFoundError
 from ficfetch.models import FicMetadata
 from ficfetch.normalize import Site
 from ficfetch.scrapers.common import iso_date, parse_int
@@ -14,7 +15,7 @@ from ficfetch.scrapers.fetch import crawl_one_bs4
 def _extract_sid(canonical_url: str) -> str:
     m = re.search(r"sid=(\d+)", canonical_url)
     if not m:
-        raise ValueError("SIYE canonical URL missing sid")
+        raise StoryNotFoundError("SIYE canonical URL missing sid")
     return m.group(1)
 
 
@@ -41,7 +42,7 @@ def parse_siye(story_html: str, author_html: str, canonical_url: str) -> FicMeta
     story_soup = BeautifulSoup(story_html, "lxml")
     metatable = story_soup.find("table", {"width": "95%"})
     if not metatable:
-        raise ValueError("SIYE metadata table not found")
+        raise StoryNotFoundError("SIYE metadata table not found")
 
     title_el = metatable.find("h3")
     title = ""
@@ -141,7 +142,7 @@ async def fetch_siye(url: str) -> FicMetadata:
     story_soup = await crawl_one_bs4(canonical_url)
     author_a = story_soup.find("a", href=re.compile(r"^viewuser\.php\?uid="))
     if not author_a:
-        raise ValueError("SIYE author link not found")
+        raise StoryNotFoundError("SIYE author link not found")
     author_url = urljoin(canonical_url, author_a["href"])
     author_soup = await crawl_one_bs4(author_url)
     return parse_siye(str(story_soup), str(author_soup), canonical_url)

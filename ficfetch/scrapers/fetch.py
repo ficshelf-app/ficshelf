@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from datetime import timedelta
+
+from bs4 import BeautifulSoup
 from crawlee import Request
 from crawlee.crawlers import BeautifulSoupCrawler, BeautifulSoupCrawlingContext
 from crawlee.crawlers import PlaywrightCrawler, PlaywrightCrawlingContext
@@ -9,9 +12,12 @@ from cloakbrowser.download import ensure_binary
 from typing_extensions import override
 
 
-async def crawl_one_bs4(url: str, headers: dict | None = None):
+async def crawl_one_bs4(url: str, headers: dict | None = None) -> BeautifulSoup:
     result: dict = {}
-    crawler = BeautifulSoupCrawler(max_requests_per_crawl=1)
+    crawler = BeautifulSoupCrawler(
+        max_requests_per_crawl=1,
+        request_handler_timeout=timedelta(seconds=15),
+    )
 
     @crawler.router.default_handler
     async def handler(context: BeautifulSoupCrawlingContext) -> None:
@@ -52,6 +58,8 @@ async def crawl_one_playwright(url: str) -> str:
     result: dict = {}
     crawler = PlaywrightCrawler(
         max_requests_per_crawl=1,
+        navigation_timeout=timedelta(seconds=30),
+        request_handler_timeout=timedelta(seconds=30),
         browser_pool=BrowserPool(plugins=[CloakBrowserPlugin()]),
     )
 
