@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from ficfetch.normalize import Site
+
 
 class FicMetadata(BaseModel):
     title: str
@@ -12,6 +14,6 @@ class FicMetadata(BaseModel):
     tags: list[str]
     created_date: str | None
     updated_date: str | None
-    site: Literal["ao3", "fanfiction_net", "siye"]
+    site: Site
     status: Literal["Completed", "Ongoing"]
     description: str | None = None

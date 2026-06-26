@@ -1,9 +1,12 @@
 import logging
+import urllib.parse
 
 from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 
 from ficfetch.exceptions import (
     AuthRequiredError,
+    FetchError,
     ParseError,
     StoryNotFoundError,
     UnsupportedUrlError,
@@ -14,6 +17,16 @@ from ficfetch.scrapers.fanfiction_net import fetch_fanfiction_net
 from ficfetch.scrapers.siye import fetch_siye
 
 app = FastAPI(title="FicFetch")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://ficshelf.app",
+        "https://www.ficshelf.app",
+    ],
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_methods=["GET"],
+    allow_headers=["X-AO3-Session"],
+)
 logger = logging.getLogger("ficfetch")
 
 _FETCHERS = {
@@ -37,6 +50,7 @@ async def metadata(
         raise HTTPException(status_code=400, detail=str(exc))
 
     if x_ao3_session is not None and site == Site.AO3:
+        x_ao3_session = urllib.parse.unquote(x_ao3_session)
         if not validate_session_token(x_ao3_session):
             raise HTTPException(status_code=400, detail="Invalid AO3 session token")
 
@@ -45,9 +59,6 @@ async def metadata(
         if site == Site.AO3:
             return await fetcher(canonical_url, session_token=x_ao3_session)
         return await fetcher(canonical_url)
-    except UnsupportedUrlError as exc:
-        logger.warning("Unsupported URL: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc))
     except AuthRequiredError as exc:
         logger.warning("Auth required for %s: %s", canonical_url, exc)
         raise HTTPException(status_code=401, detail=str(exc))
@@ -57,6 +68,9 @@ async def metadata(
     except ParseError as exc:
         logger.error("Parse error for %s: %s", canonical_url, exc)
         raise HTTPException(status_code=422, detail=str(exc))
+    except FetchError as exc:
+        logger.warning("Fetch failed for %s: %s", canonical_url, exc)
+        raise HTTPException(status_code=503, detail=f"Upstream fetch failed: {exc}")
     except Exception as exc:
-        logger.exception("Fetch failed for %s", canonical_url)
-        raise HTTPException(status_code=503, detail=f"Fetch failed: {exc}")
+        logger.exception("Unexpected error fetching %s", canonical_url)
+        raise HTTPException(status_code=503, detail=f"Upstream fetch failed for {canonical_url}: {type(exc).__name__}")

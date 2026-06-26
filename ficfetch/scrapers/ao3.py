@@ -6,12 +6,12 @@ from bs4 import BeautifulSoup
 
 from ficfetch.exceptions import AuthRequiredError, ParseError, StoryNotFoundError
 from ficfetch.models import FicMetadata
-from ficfetch.normalize import Site, normalize_url
+from ficfetch.normalize import Site
 from ficfetch.scrapers.common import iso_date, parse_int
 from ficfetch.scrapers.fetch import crawl_one_bs4
 
 
-_TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+_TOKEN_RE = re.compile(r"^[A-Za-z0-9_+/=\-]+$")
 
 
 def parse_ao3(html: str, canonical_url: str) -> FicMetadata:
@@ -88,9 +88,8 @@ def validate_session_token(token: str) -> bool:
 
 
 async def fetch_ao3(url: str, session_token: str | None = None) -> FicMetadata:
-    canonical_url, _ = normalize_url(url)
     headers = {}
     if session_token is not None:
         headers["Cookie"] = f"_otwarchive_session={session_token}"
-    soup = await crawl_one_bs4(canonical_url, headers=headers)
-    return parse_ao3(str(soup), canonical_url)
+    soup = await crawl_one_bs4(f"{url}?view_adult=true", headers=headers)
+    return parse_ao3(str(soup), url)

@@ -101,7 +101,5 @@ def parse_fanfiction_net(html: str, canonical_url: str) -> FicMetadata:
 
 
 async def fetch_fanfiction_net(url: str) -> FicMetadata:
-    from ficfetch.normalize import normalize_url
-    canonical_url, _ = normalize_url(url)
-    html = await crawl_one_playwright(canonical_url)
-    return parse_fanfiction_net(html, canonical_url)
+    html = await crawl_one_playwright(url)
+    return parse_fanfiction_net(html, url)

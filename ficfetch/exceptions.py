@@ -12,3 +12,7 @@ class StoryNotFoundError(Exception):
 
 class ParseError(Exception):
     """Response received but could not be parsed into metadata."""
+
+
+class FetchError(Exception):
+    """Upstream fetch failed before a response was received (timeout, block, transport error)."""

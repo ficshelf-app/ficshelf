@@ -136,13 +136,10 @@ def parse_siye(story_html: str, author_html: str, canonical_url: str) -> FicMeta
 
 
 async def fetch_siye(url: str) -> FicMetadata:
-    from ficfetch.normalize import normalize_url
-
-    canonical_url, _ = normalize_url(url)
-    story_soup = await crawl_one_bs4(canonical_url)
+    story_soup = await crawl_one_bs4(url)
     author_a = story_soup.find("a", href=re.compile(r"^viewuser\.php\?uid="))
     if not author_a:
         raise StoryNotFoundError("SIYE author link not found")
-    author_url = urljoin(canonical_url, author_a["href"])
+    author_url = urljoin(url, author_a["href"])
     author_soup = await crawl_one_bs4(author_url)
-    return parse_siye(str(story_soup), str(author_soup), canonical_url)
+    return parse_siye(str(story_soup), str(author_soup), url)

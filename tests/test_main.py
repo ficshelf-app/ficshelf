@@ -25,6 +25,31 @@ def test_metadata_invalid_ao3_session():
     assert response.status_code == 400
 
 
+def test_metadata_ao3_session_accepts_base64():
+    captured = {}
+
+    async def fake_fetch(url, session_token=None):
+        captured["session_token"] = session_token
+        return {
+            "title": "x", "author": "y", "url": url, "word_count": 0,
+            "chapter_count": 0, "tags": [], "created_date": None,
+            "updated_date": None, "site": "ao3", "status": "Completed",
+            "description": None,
+        }
+
+    original = _FETCHERS[Site.AO3]
+    _FETCHERS[Site.AO3] = fake_fetch
+    try:
+        response = client.get(
+            "/metadata?url=https://archiveofourown.org/works/12345",
+            headers={"X-AO3-Session": "abc%2Bdef%2Fghi%3Djkl"},
+        )
+        assert response.status_code == 200
+        assert captured["session_token"] == "abc+def/ghi=jkl"
+    finally:
+        _FETCHERS[Site.AO3] = original
+
+
 def test_metadata_restricted_ao3_requires_auth():
     async def fake_fetch(url, session_token=None):
         raise AuthRequiredError("AO3 work requires authentication")
