@@ -22,6 +22,7 @@ app.add_middleware(
     allow_origins=[
         "https://ficshelf.app",
         "https://www.ficshelf.app",
+	"https://*.ficshelf.pages.dev",
     ],
     allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
     allow_methods=["GET"],
