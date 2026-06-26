@@ -8,7 +8,7 @@ ENV PIP_NO_CACHE_DIR=1 \
 RUN apt-get update && apt-get install -y --no-install-recommends \
         fonts-noto-color-emoji fonts-freefont-ttf fonts-unifont \
         fonts-ipafont-gothic fonts-wqy-zenhei fonts-tlwg-loma-otf \
-        libnss3 libnssutil3 libsmime3 \
+        libnss3 \
         libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
         libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
         libgbm1 libxkbcommon0 libpango-1.0-0 libcairo2 libasound2 \
@@ -31,7 +31,7 @@ ENV PYTHONUNBUFFERED=1 \
 RUN apt-get update && apt-get install -y --no-install-recommends \
         fonts-noto-color-emoji fonts-freefont-ttf fonts-unifont \
         fonts-ipafont-gothic fonts-wqy-zenhei fonts-tlwg-loma-otf \
-        libnss3 libnssutil3 libsmime3 \
+        libnss3 \
         libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
         libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
         libgbm1 libxkbcommon0 libpango-1.0-0 libcairo2 libasound2 \
@@ -46,7 +46,7 @@ COPY ficfetch /app/ficfetch
 WORKDIR /app
 EXPOSE 8000
 
-HEALTHCHECK --interval=30s --timeout=5s --start_period=60s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
     CMD curl -fsS -o /dev/null http://127.0.0.1:8000/openapi.json || exit 1
 
 CMD ["uvicorn", "ficfetch.main:app", "--host", "0.0.0.0", "--port", "8000"]
