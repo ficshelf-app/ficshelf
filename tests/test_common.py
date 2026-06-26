@@ -1,5 +1,3 @@
-import pytest
-from datetime import datetime, timezone
 from ficfetch.scrapers.common import parse_int, iso_date, iso_from_timestamp
 
 
