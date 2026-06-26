@@ -15,16 +15,22 @@ import 'package:ficshelf/routes/fics/library/models/filter_state.dart';
 import 'package:ficshelf/routes/fics/library/hooks/use_fic_pagination.dart';
 import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
 import 'package:ficshelf/utils/is_web_desktop.dart';
-import 'package:ficshelf/utils/library_search_focus.dart';
 import 'package:ficshelf/utils/shelf_colors.dart';
 import 'package:ficshelf/components/shelf_selection_sheet.dart';
 import 'package:ficshelf/utils/date_preset.dart';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+
+// ponytail: shared notifier for tab-tap→search-focus, inline with its listener owner
+final librarySearchFocusRequests = ValueNotifier(0);
+
+void requestLibrarySearchFocus() {
+  librarySearchFocusRequests.value++;
+}
 
 @RoutePage()
 class LibraryScreen extends HookWidget {
