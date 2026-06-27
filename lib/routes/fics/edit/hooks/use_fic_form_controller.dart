@@ -57,7 +57,7 @@ class FicFormController {
   bool get hasSource => sourceController.text.isNotEmpty;
 
   // ponytail: max safe int for chapter unbounded slider, dart:math.maxInt if polyfill needed
-  static const _maxInt = 0x7FFFFFFFFFFFFFFF;
+  static const _maxInt = -1 >>> 1;
 
   int get maxChapters => int.tryParse(chaptersController.text) ?? _maxInt;
 
