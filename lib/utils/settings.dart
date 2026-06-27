@@ -53,6 +53,7 @@ class SharedPreferencesSecureSettingsStore implements SecureSettingsStore {
 class Settings {
   final biometricsEnabled = ValueNotifier(false);
   final biometricsAvailable = ValueNotifier(false);
+  final isUnlocked = ValueNotifier(false);
   final hasBookFusionApiKey = ValueNotifier(false);
   final hasAo3SessionToken = ValueNotifier(false);
 
@@ -84,6 +85,8 @@ class Settings {
         await localAuth.canCheckBiometrics &&
         (await localAuth.getAvailableBiometrics()).isNotEmpty;
     await _loadIntegrationSettings();
+
+    isUnlocked.value = !biometricsAvailable.value && !biometricsEnabled.value;
 
     biometricsEnabled.addListener(_enabledListener);
   }

@@ -117,18 +117,18 @@ class SettingsScreen extends HookWidget {
 
     Future<bool> importData() async {
       try {
-        FilePickerResult? result = await FilePicker.platform.pickFiles(
+        FilePickerResult? result = await FilePicker.pickFiles(
           type: .custom,
           allowedExtensions: ['json'],
-          withData: true,
         );
 
-        if (result != null && result.files.single.bytes != null) {
+        if (result != null) {
+          final bytes = await result.files.single.readAsBytes();
           if (context.mounted) {
             AppNotifications.showInfo(context, 'Importing fics and shelves...');
           }
 
-          final String jsonString = utf8.decode(result.files.single.bytes!);
+          final String jsonString = utf8.decode(bytes);
           final Object? decodedJson = jsonDecode(jsonString);
 
           await database.importLibraryData(decodedJson);
@@ -479,7 +479,9 @@ class SettingsScreen extends HookWidget {
                       title: 'AO3 Session',
                       subtitle: hasAo3SessionToken ? 'Session token saved' : 'Add session token',
                       trailing: Icon(
-                        hasAo3SessionToken ? Icons.check_circle_rounded : Icons.chevron_right_rounded,
+                        hasAo3SessionToken
+                            ? Icons.check_circle_rounded
+                            : Icons.chevron_right_rounded,
                         color: hasAo3SessionToken ? configuredTone.color : context.onSurfaceVariant,
                       ),
                       onTap: () => showAo3SessionSettingsDialog(context, settings),

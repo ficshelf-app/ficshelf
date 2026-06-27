@@ -8,21 +8,6 @@ import 'package:flutter/services.dart';
 import 'dart:async';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
-class BiometricGateScope extends InheritedWidget {
-  final bool isUnlocked;
-
-  const BiometricGateScope({super.key, required this.isUnlocked, required super.child});
-
-  static bool of(BuildContext context) {
-    return context.dependOnInheritedWidgetOfExactType<BiometricGateScope>()?.isUnlocked ?? true;
-  }
-
-  @override
-  bool updateShouldNotify(BiometricGateScope oldWidget) {
-    return isUnlocked != oldWidget.isUnlocked;
-  }
-}
-
 class BiometricGate extends HookWidget {
   final Widget child;
 
@@ -34,7 +19,6 @@ class BiometricGate extends HookWidget {
     final biometricsEnabled = useValueListenable(settings.biometricsEnabled);
     final errorReporter = getIt<ErrorReporter>();
 
-    final isAuthenticated = useState(false);
     final isAuthenticating = useState(false);
     final lastActiveTime = useRef(DateTime.now());
 
@@ -45,11 +29,11 @@ class BiometricGate extends HookWidget {
     }
 
     void checkInactivity() {
-      if (!biometricsEnabled || !isAuthenticated.value) return;
+      if (!biometricsEnabled || !settings.isUnlocked.value) return;
 
       final now = DateTime.now();
       if (now.difference(lastActiveTime.value) >= inactivityTimeout) {
-        isAuthenticated.value = false;
+        settings.isUnlocked.value = false;
       }
     }
 
@@ -62,7 +46,7 @@ class BiometricGate extends HookWidget {
           biometricOnly: true,
         );
         if (didAuthenticate) {
-          isAuthenticated.value = true;
+          settings.isUnlocked.value = true;
         }
       } on PlatformException catch (e, stack) {
         if (context.mounted) {
@@ -74,16 +58,16 @@ class BiometricGate extends HookWidget {
     }
 
     useEffect(() {
-      if (biometricsEnabled && !isAuthenticated.value) {
+      if (biometricsEnabled && !settings.isUnlocked.value) {
         authenticate();
       }
       return null;
-    }, [biometricsEnabled, isAuthenticated.value]);
+    }, [biometricsEnabled, settings.isUnlocked.value]);
 
     useOnAppLifecycleStateChange((previous, current) {
       if (current == .resumed) {
         checkInactivity();
-        if (biometricsEnabled && !isAuthenticated.value) {
+        if (biometricsEnabled && !settings.isUnlocked.value) {
           authenticate();
         }
       } else if (current == .inactive || current == .paused) {
@@ -101,44 +85,39 @@ class BiometricGate extends HookWidget {
       return timer.cancel;
     }, [biometricsEnabled]);
 
-    final bool isUnlocked = !biometricsEnabled || isAuthenticated.value;
-
-    return BiometricGateScope(
-      isUnlocked: isUnlocked,
-      child: Listener(
-        onPointerDown: (_) => resetInactivityTimer(),
-        behavior: .translucent,
-        child: Stack(
-          children: [
-            child,
-            if (biometricsEnabled && !isAuthenticated.value)
-              Positioned.fill(
-                child: Scaffold(
-                  body: Column(
-                    mainAxisAlignment: .center,
-                    children: [
-                      const BrandingHeader(
-                        title: 'App Locked',
-                        subtitle: 'Please authenticate to open FicShelf',
-                      ),
-                      const SizedBox(height: 24),
-                      ElevatedButton.icon(
-                        onPressed: isAuthenticating.value ? null : authenticate,
-                        icon: isAuthenticating.value
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Icon(Icons.fingerprint),
-                        label: Text(isAuthenticating.value ? 'Authenticating...' : 'Authenticate'),
-                      ),
-                    ],
-                  ).toCenter(),
-                ),
+    return Listener(
+      onPointerDown: (_) => resetInactivityTimer(),
+      behavior: .translucent,
+      child: Stack(
+        children: [
+          child,
+          if (biometricsEnabled && !settings.isUnlocked.value)
+            Positioned.fill(
+              child: Scaffold(
+                body: Column(
+                  mainAxisAlignment: .center,
+                  children: [
+                    const BrandingHeader(
+                      title: 'App Locked',
+                      subtitle: 'Please authenticate to open FicShelf',
+                    ),
+                    const SizedBox(height: 24),
+                    ElevatedButton.icon(
+                      onPressed: isAuthenticating.value ? null : authenticate,
+                      icon: isAuthenticating.value
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.fingerprint),
+                      label: Text(isAuthenticating.value ? 'Authenticating...' : 'Authenticate'),
+                    ),
+                  ],
+                ).toCenter(),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
