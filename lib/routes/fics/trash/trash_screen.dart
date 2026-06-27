@@ -112,20 +112,22 @@ class TrashScreen extends HookWidget {
               AppSpacing.xl,
               MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
             )
-          : Column(
-              children: [
-                _TrashBatchActionsCard(
-                  count: fics.length,
-                  onRestoreAll: restoreAll,
-                  onClearAll: clearAll,
-                ).paddingAll(AppSpacing.lg),
-                ListView.builder(
-                  padding: const .fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
-                  itemCount: fics.length,
-                  itemBuilder: (context, index) {
-                    final fic = fics[index];
-                    return Card(
-                      margin: const .only(bottom: AppSpacing.sm),
+          : SingleChildScrollView(
+              padding: .only(bottom: MediaQuery.paddingOf(context).bottom),
+              child: Column(
+                children: [
+                  _TrashBatchActionsCard(
+                    count: fics.length,
+                    onRestoreAll: restoreAll,
+                    onClearAll: clearAll,
+                  ).paddingAll(AppSpacing.lg),
+                  for (final fic in fics)
+                    Card(
+                      margin: const .only(
+                        bottom: AppSpacing.sm,
+                        left: AppSpacing.lg,
+                        right: AppSpacing.lg,
+                      ),
                       child: ListTile(
                         title: Text(fic.title, maxLines: 2, overflow: .ellipsis).bold(),
                         subtitle: Text('by ${fic.author}', maxLines: 1, overflow: .ellipsis),
@@ -146,10 +148,9 @@ class TrashScreen extends HookWidget {
                           ],
                         ),
                       ),
-                    );
-                  },
-                ).expanded(),
-              ],
+                    ),
+                ],
+              ),
             ),
     );
   }
