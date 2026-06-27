@@ -35,10 +35,10 @@ class MetadataService {
   final Dio _dio;
   final FicFileSaver _fileSaver;
   final Settings _settings;
-  final String _ficfetchBaseUrl;
+  final String _ficfetchUrl;
 
   MetadataService(this._settings, this._dio, [this._fileSaver = platformFileSave])
-    : _ficfetchBaseUrl = dotenv.env['FICFETCH_BASE_URL'] ?? 'http://localhost:8000';
+    : _ficfetchUrl = dotenv.env['FICFETCH_URL'] ?? 'http://localhost:8000';
 
   @factoryMethod
   static MetadataService create(Settings settings, Dio dio) => MetadataService(settings, dio);
@@ -46,7 +46,7 @@ class MetadataService {
   Future<Meta> fetchFicMetadata(Uri uri) async {
     final ao3Session = await _settings.readAo3Session();
     final response = await _dio.get(
-      '$_ficfetchBaseUrl/metadata',
+      '$_ficfetchUrl/metadata',
       queryParameters: {'url': uri.toString()},
       options: Options(
         headers: {
