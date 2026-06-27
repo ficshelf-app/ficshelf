@@ -1,8 +1,9 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/error_stat.dart';
 import 'package:ficshelf/routes/dashboard/components/stats/loading_stat.dart';
-import 'package:ficshelf/routes/auth/biometric_gate.dart';
 import 'package:ficshelf/utils/design_tokens.dart';
+import 'package:ficshelf/utils/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -41,7 +42,8 @@ class StatCard extends HookWidget {
     final animationStartValue = previousAnimatedValue.value ?? 0;
     int? previousValue = previousSnapshot?.data;
 
-    final isUnlocked = BiometricGateScope.of(context);
+    // ponytail: formerly BiometricGateScope.of(context); animated value reset should skip when biometrics gate is on
+    final isUnlocked = !useValueListenable(getIt<Settings>().biometricsEnabled);
 
     useEffect(() {
       if (isUnlocked) {
