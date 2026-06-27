@@ -8,6 +8,21 @@ import 'package:flutter/services.dart';
 import 'dart:async';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
+class BiometricGateScope extends InheritedWidget {
+  final bool isUnlocked;
+
+  const BiometricGateScope({super.key, required this.isUnlocked, required super.child});
+
+  static bool of(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<BiometricGateScope>()?.isUnlocked ?? true;
+  }
+
+  @override
+  bool updateShouldNotify(BiometricGateScope oldWidget) {
+    return isUnlocked != oldWidget.isUnlocked;
+  }
+}
+
 class BiometricGate extends HookWidget {
   final Widget child;
 
@@ -86,7 +101,11 @@ class BiometricGate extends HookWidget {
       return timer.cancel;
     }, [biometricsEnabled]);
 
-    return Listener(
+    final bool isUnlocked = !biometricsEnabled || isAuthenticated.value;
+
+    return BiometricGateScope(
+      isUnlocked: isUnlocked,
+      child: Listener(
         onPointerDown: (_) => resetInactivityTimer(),
         behavior: .translucent,
         child: Stack(
@@ -120,6 +139,7 @@ class BiometricGate extends HookWidget {
               ),
           ],
         ),
+      ),
     );
   }
 }
