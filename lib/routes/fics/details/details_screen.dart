@@ -56,7 +56,7 @@ class DetailsScreen extends HookWidget {
     final fic = ficSnapshot.data;
     final source = ficSnapshot.data?.source;
     final canDownload = !isLoading && source != null && source.isNotEmpty;
-    final bookFusionEnabled = useValueListenable(settings.bookFusion);
+    final bookFusionEnabled = useValueListenable(settings.hasBookFusionApiKey);
 
     Future<void> shareDownloadedFic(DownloadedFic download) async {
       try {

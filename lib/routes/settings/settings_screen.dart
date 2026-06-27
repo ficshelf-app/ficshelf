@@ -48,8 +48,8 @@ class SettingsScreen extends HookWidget {
     final settings = getIt<Settings>();
     final biometricsEnabled = useValueListenable(settings.biometricsEnabled);
     final biometricAvailable = useValueListenable(settings.biometricsAvailable);
-    final bookFusion = useValueListenable(settings.bookFusion);
-    final ao3 = useValueListenable(settings.ao3);
+    final hasBookFusionApiKey = useValueListenable(settings.hasBookFusionApiKey);
+    final hasAo3SessionToken = useValueListenable(settings.hasAo3SessionToken);
 
     final syncService = getIt<SyncService>();
     final isSyncing = useValueListenable(syncService.isSyncing);
@@ -461,12 +461,12 @@ class SettingsScreen extends HookWidget {
                       isTop: true,
                       leading: const Icon(Icons.cloud_upload_rounded),
                       title: 'BookFusion',
-                      subtitle: bookFusion.hasApiKey ? 'API key saved' : 'Add API key',
+                      subtitle: hasBookFusionApiKey ? 'API key saved' : 'Add API key',
                       trailing: Icon(
-                        bookFusion.hasApiKey
+                        hasBookFusionApiKey
                             ? Icons.check_circle_rounded
                             : Icons.chevron_right_rounded,
-                        color: bookFusion.hasApiKey
+                        color: hasBookFusionApiKey
                             ? configuredTone.color
                             : context.onSurfaceVariant,
                       ),
@@ -477,10 +477,10 @@ class SettingsScreen extends HookWidget {
                       isBottom: true,
                       leading: const Icon(Icons.key_rounded),
                       title: 'AO3 Session',
-                      subtitle: ao3.hasSession ? 'Session token saved' : 'Add session token',
+                      subtitle: hasAo3SessionToken ? 'Session token saved' : 'Add session token',
                       trailing: Icon(
-                        ao3.hasSession ? Icons.check_circle_rounded : Icons.chevron_right_rounded,
-                        color: ao3.hasSession ? configuredTone.color : context.onSurfaceVariant,
+                        hasAo3SessionToken ? Icons.check_circle_rounded : Icons.chevron_right_rounded,
+                        color: hasAo3SessionToken ? configuredTone.color : context.onSurfaceVariant,
                       ),
                       onTap: () => showAo3SessionSettingsDialog(context, settings),
                     ),

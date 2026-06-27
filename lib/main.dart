@@ -37,7 +37,7 @@ String _requiredEnv(String name) {
     'SUPABASE_ANON_KEY' => const String.fromEnvironment('SUPABASE_ANON_KEY'),
     _ => '',
   };
-  final resolvedValue = value.isNotEmpty ? value : dotenv.maybeGet(name);
+  final resolvedValue = value.isNotEmpty ? value : dotenv.env[name];
   if (resolvedValue == null || resolvedValue.trim().isEmpty) {
     throw StateError(
       'Missing required environment value: $name. '

@@ -53,8 +53,8 @@ class SharedPreferencesSecureSettingsStore implements SecureSettingsStore {
 class Settings {
   final biometricsEnabled = ValueNotifier(false);
   final biometricsAvailable = ValueNotifier(false);
-  final bookFusion = ValueNotifier(false);
-  final ao3 = ValueNotifier(false);
+  final hasBookFusionApiKey = ValueNotifier(false);
+  final hasAo3SessionToken = ValueNotifier(false);
 
   final LocalAuthentication localAuth;
   final SecureSettingsStore _secureStore;
@@ -98,12 +98,12 @@ class Settings {
     }
 
     await _secureStore.write(_bookFusionApiKey, trimmedApiKey);
-    bookFusion.value = true;
+    hasBookFusionApiKey.value = true;
   }
 
   Future<void> clearBookFusionApiKey() async {
     await _secureStore.delete(_bookFusionApiKey);
-    bookFusion.value = false;
+    hasBookFusionApiKey.value = false;
   }
 
   Future<String?> readAo3Session() => _secureStore.read(_ao3Session);
@@ -115,12 +115,12 @@ class Settings {
       return;
     }
     await _secureStore.write(_ao3Session, trimmed);
-    ao3.value = true;
+    hasAo3SessionToken.value = true;
   }
 
   Future<void> clearAo3Session() async {
     await _secureStore.delete(_ao3Session);
-    ao3.value = false;
+    hasAo3SessionToken.value = false;
   }
 
   void _enabledListener() {
@@ -132,8 +132,8 @@ class Settings {
         (await _secureStore.read(_bookFusionApiKey))?.trim().isNotEmpty == true;
     final hasAo3Session = (await _secureStore.read(_ao3Session))?.trim().isNotEmpty == true;
 
-    bookFusion.value = hasBookFusionApiKey;
-    ao3.value = hasAo3Session;
+    this.hasBookFusionApiKey.value = hasBookFusionApiKey;
+    hasAo3SessionToken.value = hasAo3Session;
   }
 
   void dispose() {
