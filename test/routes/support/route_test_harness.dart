@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:auto_route/auto_route.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
+import 'package:ficshelf/components/custom_shimmer.dart';
 import 'package:ficshelf/database/database.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/app_user.dart';
@@ -21,10 +22,24 @@ import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/utils/error_reporter.dart';
 import 'package:ficshelf/utils/settings.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/test_harness.dart';
+
+// ponytail: shared setUp/tearDown for all 6 route test files
+void setUpRouteTestDefaults() {
+  setUp(() async {
+    await resetTestPreferences();
+    CustomShimmer.disableShimmer = true;
+    Animate.defaultDuration = .zero;
+  });
+  tearDown(() {
+    CustomShimmer.disableShimmer = false;
+    Animate.defaultDuration = const Duration(milliseconds: 300);
+  });
+}
 
 Future<String?> noopFileSave({
   required String name,

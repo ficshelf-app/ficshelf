@@ -1,9 +1,7 @@
 import 'package:drift/drift.dart';
-import 'package:ficshelf/components/custom_shimmer.dart';
 import 'package:ficshelf/models/meta.dart';
 import 'package:ficshelf/utils/settings.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_harness.dart';
@@ -11,17 +9,7 @@ import 'support/route_test_harness.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  setUp(() async {
-    await resetTestPreferences();
-    CustomShimmer.disableShimmer = true;
-    Animate.defaultDuration = .zero;
-  });
-
-  tearDown(() {
-    CustomShimmer.disableShimmer = false;
-    Animate.defaultDuration = const Duration(milliseconds: 300);
-  });
+  setUpRouteTestDefaults();
 
   group('EditScreen', () {
     testWidgets('creates a new fic from manual input', (tester) async {
