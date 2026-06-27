@@ -78,12 +78,12 @@ void main() {
 
       await settings.saveBookFusionApiKey(' api-key ');
 
-      expect(settings.bookFusion.value.hasApiKey, true);
+      expect(settings.bookFusion.value, true);
       expect(await settings.readBookFusionApiKey(), 'api-key');
 
       await settings.clearBookFusionApiKey();
 
-      expect(settings.bookFusion.value.hasApiKey, false);
+      expect(settings.bookFusion.value, false);
       expect(await settings.readBookFusionApiKey(), null);
       settings.dispose();
     });
@@ -97,20 +97,20 @@ void main() {
       await settings.initialize();
 
       expect(await settings.readAo3Session(), isNull);
-      expect(settings.ao3.value.hasSession, false);
+      expect(settings.ao3.value, false);
 
       await settings.saveAo3Session('  my-session-value  ');
       expect(await settings.readAo3Session(), 'my-session-value');
-      expect(settings.ao3.value.hasSession, true);
+      expect(settings.ao3.value, true);
 
       await settings.saveAo3Session('   ');
       expect(await settings.readAo3Session(), isNull);
-      expect(settings.ao3.value.hasSession, false);
+      expect(settings.ao3.value, false);
 
       await settings.saveAo3Session('again');
       await settings.clearAo3Session();
       expect(await settings.readAo3Session(), isNull);
-      expect(settings.ao3.value.hasSession, false);
+      expect(settings.ao3.value, false);
       settings.dispose();
     });
   });
