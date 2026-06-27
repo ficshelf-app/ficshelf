@@ -14,7 +14,7 @@ class ConnectionService {
   final InternetConnection _connection;
   final isConnected = ValueNotifier(false);
 
-  ConnectionService(this._autoSyncService, this._userService, {InternetConnection? connection})
+  ConnectionService(this._autoSyncService, this._userService, [InternetConnection? connection])
     : _connection =
           connection ??
           InternetConnection.createInstance(

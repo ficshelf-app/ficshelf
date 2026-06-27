@@ -63,7 +63,7 @@ void main() {
     autoSyncService = FakeAutoSyncService();
     userService = FakeUserService();
     connection = TestInternetConnection();
-    service = ConnectionService(autoSyncService, userService, connection: connection);
+    service = ConnectionService(autoSyncService, userService, connection);
   });
 
   tearDown(() async {

@@ -157,7 +157,7 @@ Future<WidgetRouteDeps> registerWidgetRouteDeps() async {
   getIt.registerSingleton<MilestoneService>(milestoneService);
   getIt.registerSingleton<Settings>(settings);
   getIt.registerSingleton<MetadataService>(MetadataService(settings, Dio(), noopFileSave));
-  getIt.registerSingleton<BookFusionService>(BookFusionService(settings: settings));
+  getIt.registerSingleton<BookFusionService>(BookFusionService(Dio(), settings));
 
   return WidgetRouteDeps(db: db, milestoneService: milestoneService);
 }
@@ -183,7 +183,7 @@ Future<BasicRouteDeps> registerBasicRouteDeps({MetadataService? ficHubService}) 
         ),
   );
   getIt.registerSingleton<Settings>(settings);
-  getIt.registerSingleton<BookFusionService>(BookFusionService(settings: settings));
+  getIt.registerSingleton<BookFusionService>(BookFusionService(Dio(), settings));
 
   return BasicRouteDeps(db: db);
 }

@@ -95,7 +95,7 @@ void main() {
       await settings.saveBookFusionApiKey('bookfusion-key');
       final adapter = RecordingDioAdapter();
       final dio = Dio()..httpClientAdapter = adapter;
-      final service = BookFusionService(dio: dio, settings: settings);
+      final service = BookFusionService(dio, settings);
 
       final result = await service.uploadFic(
         DownloadedFic(bytes: Uint8List.fromList([1, 2, 3]), fileName: 'Fic.epub'),
@@ -130,7 +130,7 @@ void main() {
       await settings.saveBookFusionApiKey('bookfusion-key');
       final adapter = RecordingDioAdapter()..missingUploadStatus = 500;
       final dio = Dio()..httpClientAdapter = adapter;
-      final service = BookFusionService(dio: dio, settings: settings);
+      final service = BookFusionService(dio, settings);
 
       final result = await service.uploadFic(
         DownloadedFic(bytes: Uint8List.fromList([1, 2, 3]), fileName: 'Fic.epub'),
@@ -150,7 +150,7 @@ void main() {
       await settings.saveBookFusionApiKey('bookfusion-key');
       final adapter = RecordingDioAdapter()..existingUpload = true;
       final dio = Dio()..httpClientAdapter = adapter;
-      final service = BookFusionService(dio: dio, settings: settings);
+      final service = BookFusionService(dio, settings);
 
       final result = await service.uploadFic(
         DownloadedFic(bytes: Uint8List.fromList([1, 2, 3]), fileName: 'Fic.epub'),
@@ -168,7 +168,7 @@ void main() {
         secureStore: TestSecureSettingsStore(),
       );
       await settings.initialize();
-      final service = BookFusionService(settings: settings);
+      final service = BookFusionService(Dio(), settings);
 
       await expectLater(
         service.uploadFic(

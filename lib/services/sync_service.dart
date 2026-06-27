@@ -148,7 +148,7 @@ class SyncService {
 
     final localAssignmentsByKey = _mapBy(
       localAssignments,
-      (assignment) => _FicShelfKey.fromAssignment(assignment),
+      (assignment) => (ficId: assignment.ficId, shelfId: assignment.shelfId),
     );
     final normalizedLocalAssignments = _normalizeAssignments(
       localAssignmentsByKey,
@@ -156,7 +156,10 @@ class SyncService {
       shelfPlan.winners,
     );
     final normalizedRemoteAssignments = _normalizeAssignments(
-      _mapBy(remoteAssignments, (assignment) => _FicShelfKey.fromAssignment(assignment)),
+      _mapBy(
+        remoteAssignments,
+        (assignment) => (ficId: assignment.ficId, shelfId: assignment.shelfId),
+      ),
       ficPlan.winners,
       shelfPlan.winners,
     );
@@ -175,7 +178,11 @@ class SyncService {
     await _pushLocalShelves(shelfPlan.pushLocal, userId);
     await _pushLocalAssignments(
       assignmentPlan.pushLocal
-          .where((assignment) => _parentsExist(assignment, ficPlan.winners, shelfPlan.winners))
+          .where(
+            (assignment) =>
+                ficPlan.winners.containsKey(assignment.ficId) &&
+                shelfPlan.winners.containsKey(assignment.shelfId),
+          )
           .toList(growable: false),
       userId,
     );
@@ -418,14 +425,6 @@ class SyncService {
     return assignment.copyWith(isDeleted: true, modifiedAt: tombstoneAt);
   }
 
-  bool _parentsExist(
-    FicShelf assignment,
-    Map<String, Fic> finalFics,
-    Map<String, Shelf> finalShelves,
-  ) {
-    return finalFics.containsKey(assignment.ficId) && finalShelves.containsKey(assignment.shelfId);
-  }
-
   bool _ficsEqual(Fic left, Fic right) {
     return left.id == right.id &&
         left.title == right.title &&
@@ -486,21 +485,4 @@ class _SyncPlan<K, T> {
   int get changeCount => pushLocal.length + applyRemote.length;
 }
 
-class _FicShelfKey {
-  final String ficId;
-  final String shelfId;
-
-  const _FicShelfKey({required this.ficId, required this.shelfId});
-
-  factory _FicShelfKey.fromAssignment(FicShelf assignment) {
-    return _FicShelfKey(ficId: assignment.ficId, shelfId: assignment.shelfId);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is _FicShelfKey && other.ficId == ficId && other.shelfId == shelfId;
-  }
-
-  @override
-  int get hashCode => Object.hash(ficId, shelfId);
-}
+typedef _FicShelfKey = ({String ficId, String shelfId});

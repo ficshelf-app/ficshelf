@@ -26,9 +26,7 @@ class BookFusionService {
   final Dio _dio;
   final Settings _settings;
 
-  BookFusionService({Dio? dio, required Settings settings})
-    : _dio = dio ?? Dio(),
-      _settings = settings;
+  BookFusionService(Dio dio, Settings settings) : _dio = dio, _settings = settings;
 
   Future<BookFusionUploadResult> uploadFic(
     DownloadedFic download,
@@ -50,9 +48,9 @@ class BookFusionService {
         data: FormData.fromMap({'filename': download.fileName, 'digest': digest}),
         options: authOptions,
       );
-      final initData = _asMap(initResponse.data);
+      final initData = initResponse.data as Map<String, dynamic>;
       final uploadUrl = initData['url']?.toString();
-      final params = _asMap(initData['params']);
+      final params = initData['params'] as Map<String, dynamic>;
       final key = params['key']?.toString();
 
       if (uploadUrl == null || uploadUrl.isEmpty || key == null || key.isEmpty) {
@@ -92,7 +90,7 @@ class BookFusionService {
   Future<Map<String, dynamic>?> _findExistingUpload(String digest, Options options) async {
     try {
       final response = await _dio.get('$_baseUrl/uploads/$digest', options: options);
-      return _asMap(response.data);
+      return response.data as Map<String, dynamic>;
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) return null;
       if (e.response?.statusCode == 500) return null;
@@ -156,12 +154,6 @@ class BookFusionService {
   Options _authenticatedOptions(String apiKey) {
     final credentials = base64Encode(utf8.encode('$apiKey:'));
     return Options(headers: {'Authorization': 'Basic $credentials'});
-  }
-
-  Map<String, dynamic> _asMap(Object? value) {
-    if (value is Map<String, dynamic>) return value;
-    if (value is Map) return value.map((key, value) => MapEntry(key.toString(), value));
-    throw const FormatException('Expected a JSON object.');
   }
 
   List<String> _decodeTags(String tags) {
