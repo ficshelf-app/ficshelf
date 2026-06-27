@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:ficshelf/database/database.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/models/app_user.dart';
 import 'package:ficshelf/models/fic_status.dart';
@@ -61,6 +62,7 @@ Future<void> resetTestPreferences([Map<String, Object> initialValues = const {}]
 }
 
 Future<void> resetTestDependencies() async {
+  await dotenv.load(isOptional: true);
   await getIt.reset();
 }
 

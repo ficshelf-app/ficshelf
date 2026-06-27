@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/utils/settings.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 
@@ -73,7 +74,8 @@ class _StaticSessionSettings extends Mock implements Settings {
 void main() {
   late RecordingFileSaver fileSaver;
 
-  setUp(() {
+  setUp(() async {
+    await dotenv.load(isOptional: true);
     fileSaver = RecordingFileSaver();
     getIt.registerSingleton<Settings>(_NoSessionSettings());
   });
