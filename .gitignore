@@ -46,7 +46,6 @@ app.*.map.json
 .env
 .agent/
 .trae/
-conductor/
 
 *.g.dart
 *.config.dart
