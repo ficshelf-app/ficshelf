@@ -189,7 +189,7 @@ Future<FicMetadata> fetchSiye(Client client, String url) async {
   if (storyResp.statusCode != 200) {
     throw FetchError('SIYE returned status ${storyResp.statusCode}');
   }
-  final storyHtml = storyResp.body;
+  final storyHtml = decodeBody(storyResp);
 
   // Extract author link from story page
   final storyDoc = html_parser.parse(storyHtml);
@@ -207,5 +207,5 @@ Future<FicMetadata> fetchSiye(Client client, String url) async {
     );
   }
 
-  return parseSiye(storyHtml, authorResp.body, url);
+  return parseSiye(storyHtml, decodeBody(authorResp), url);
 }
