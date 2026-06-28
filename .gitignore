@@ -1,7 +1,6 @@
-__pycache__/
-*.pyc
-*.pyo
-*.egg-info/
-.env
-.venv/
-storage/
+.dart_tool/
+.packages
+build/
+pubspec.lock
+**/*.g.dart
+

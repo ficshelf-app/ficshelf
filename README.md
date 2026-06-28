@@ -1,146 +1,116 @@
 # FicFetch
 
-A small FastAPI service that fetches fanfiction metadata from AO3,
-FanFiction.net, and SIYE.
+A Dart library for scraping fanfiction metadata from **AO3** (Archive of Our Own),
+**FanFiction.net**, and **SIYE** (Sink Into Your Eyes).
 
-## Run
+Designed for use in Flutter — native clients use `IOClient`, web clients inject a
+custom proxy-based `http.Client` to overcome CORS limitations.
 
-```bash
-python -m pip install -e ".[dev]"
-uvicorn ficfetch.main:app --reload
+## Install
+
+```yaml
+# pubspec.yaml
+dependencies:
+  ficfetch:
+    git:
+      url: https://github.com/your-org/ficfetch.git
+```
+
+Or from a local path:
+
+```yaml
+dependencies:
+  ficfetch:
+    path: ../ficfetch
 ```
 
 ## Usage
 
-```bash
-curl "http://127.0.0.1:8000/metadata?url=https://archiveofourown.org/works/16957743"
-```
+```dart
+import 'package:http/http.dart' show IOClient;
+import 'package:ficfetch/ficfetch.dart';
 
-For restricted AO3 works, pass your session cookie:
+void main() async {
+  final client = FicfetchClient(IOClient());
 
-```bash
-curl -H "X-AO3-Session: <your_session_value>" \
-  "http://127.0.0.1:8000/metadata?url=https://archiveofourown.org/works/12345"
-```
+  final meta = await client.fetchMetadata(
+    'https://archiveofourown.org/works/16957743',
+  );
+  print(meta.title);  // "for as long as you need us"
+  print(meta.author); // "ballerinaroy"
 
-All sites fetch through CloakBrowser. The first run downloads a patched
-Chromium binary.
-
-## Responses and errors
-
-A successful call returns `200 OK` with JSON metadata:
-
-```json
-{
-  "title": "...",
-  "author": "...",
-  "url": "...",
-  "word_count": 1234,
-  "chapter_count": 1,
-  "tags": [...],
-  "created_date": "YYYY-MM-DD",
-  "updated_date": "YYYY-MM-DD",
-  "site": "ao3|fanfiction_net|siye",
-  "status": "Completed|Ongoing",
-  "description": "..."
+  // For restricted AO3 works, pass a session token:
+  final restricted = await client.fetchMetadata(
+    'https://archiveofourown.org/works/12345',
+    ao3SessionToken: 'your_otwarchive_session_value',
+  );
 }
 ```
 
-Error responses:
+### Web usage (behind CORS)
 
-| Status | Meaning |
-|--------|---------|
-| `400` | Missing URL, unsupported/malformed URL, or invalid `X-AO3-Session` token. |
-| `401` | AO3 work requires authentication (restricted work or invalid session). |
-| `404` | Story not found on the target site. |
-| `422` | Page fetched but metadata could not be parsed. |
-| `503` | Fetch blocked by the target site or another fetch failure. |
+On web, same-origin policy prevents direct fetches to fanfiction sites.
+Create a proxy-backed client instead:
 
-## Consume from other projects
+```dart
+import 'package:ficfetch/ficfetch.dart';
 
-The API is a single `GET /metadata` endpoint. Any HTTP client works. The
-examples below assume the server is running at `http://127.0.0.1:8000`.
+// Your custom client that routes through a proxy server
+final proxyClient = MyProxyClient('https://my-proxy.example.com');
+final client = FicfetchClient(proxyClient);
 
-### Python (stdlib only)
-
-```python
-import json
-import urllib.error
-import urllib.parse
-import urllib.request
-
-FICFETCH_URL = "http://127.0.0.1:8000/metadata"
-STORY_URL = "https://archiveofourown.org/works/16957743"
-
-def fetch_metadata(story_url: str, ao3_session: str | None = None) -> dict:
-    headers = {}
-    if ao3_session:
-        headers["X-AO3-Session"] = ao3_session
-    full = f"{FICFETCH_URL}?url={urllib.parse.quote(story_url, safe='')}"
-    req = urllib.request.Request(full, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            return json.loads(resp.read())
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
-        # 400/401/404/422/503 — see table above for meaning.
-        raise RuntimeError(f"FicFetch {exc.code}: {detail}") from exc
-
-meta = fetch_metadata(STORY_URL)
-print(meta["title"], meta["author"], meta["word_count"])
-
-# Restricted AO3 work:
-meta = fetch_metadata(
-    "https://archiveofourown.org/works/12345",
-    ao3_session="<your _otwarchive_session cookie value>",
-)
+final meta = await client.fetchMetadata(
+  'https://archiveofourown.org/works/16957743',
+);
 ```
 
-### Python with httpx
+Any `http.Client` implementation works — the library only calls `get(Uri)` and
+reads the response body.
 
-```python
-import httpx
+## Supported sites
 
-resp = httpx.get(
-    "http://127.0.0.1:8000/metadata",
-    params={"url": "https://www.fanfiction.net/s/5782108/1/"},
-    timeout=60,
-)
-resp.raise_for_status()
-meta = resp.json()
+| Site | URL pattern | Canonical form |
+|------|-------------|----------------|
+| AO3 | `archiveofourown.org/works/<id>` (also `.com`, `.net`, `.gay`, `ao3.org`) | `https://archiveofourown.org/works/<id>` |
+| FanFiction.net | `fanfiction.net/s/<id>/…` (also `m.` and `www.`) | `https://www.fanfiction.net/s/<id>/1/<slug>` |
+| SIYE | `siye.co.uk/viewstory.php?sid=<id>` | `https://siye.co.uk/viewstory.php?sid=<id>` |
+
+## Response model
+
+```dart
+class FicMetadata {
+  String title;
+  String author;
+  String url;
+  int? wordCount;
+  int? chapterCount;
+  List<String> tags;
+  String? createdDate;   // ISO 8601 "yyyy-MM-dd"
+  String? updatedDate;
+  Site site;              // ao3 | fanfictionNet | siye
+  String status;          // "Completed" | "Ongoing"
+  String? description;
+
+  Map<String, dynamic> toJson();  // JSON-serializable
+}
 ```
 
-### cURL
+## Exceptions
+
+| Exception | Meaning |
+|-----------|---------|
+| `UnsupportedUrlError` | URL host not recognized or missing required identifiers |
+| `AuthRequiredError` | AO3 work requires authentication (restricted or invalid session) |
+| `StoryNotFoundError` | Story not found on the target site |
+| `ParseError` | Page fetched but metadata could not be parsed |
+| `FetchError` | Upstream fetch failed (timeout, block, transport error) |
+
+## Testing
 
 ```bash
-curl "http://127.0.0.1:8000/metadata?url=https://siye.co.uk/viewstory.php?sid=130812"
+dart pub get
+dart test
 ```
 
-### Response schema
+Fixture HTML files in `test/fixtures/` enable parser tests without network access.
 
-`200 OK` returns a JSON object with these fields:
-
-| Field | Type | Notes |
-|-------|------|-------|
-| `title` | string | |
-| `author` | string | `"Anonymous"` if AO3 has no author link. |
-| `url` | string | Canonical URL on the source site. |
-| `word_count` | integer \| null | `null` when the site does not expose it. |
-| `chapter_count` | integer \| null | |
-| `tags` | string[] | Flat list from all tag categories the site provides. |
-| `created_date` | string \| null | ISO 8601 (`YYYY-MM-DD`). |
-| `updated_date` | string \| null | ISO 8601. |
-| `site` | `"ao3"` \| `"fanfiction_net"` \| `"siye"` | |
-| `status` | `"Completed"` \| `"Ongoing"` | |
-| `description` | string \| null | |
-
-Dates are always ISO 8601 (`YYYY-MM-DD`) when present. Treat `word_count` and
-`chapter_count` as nullable; the spec docs note which sites omit them.
-
-### Timeout and retries
-
-The server enforces a 15s navigation timeout for AO3 and SIYE fetches, and
-30s for FanFiction.net. Recommend a client-side timeout of at least 60s to
-absorb slow targets. `503` indicates the target blocked or failed the
-fetch; retry with backoff is reasonable for `503` only. Do not retry
-`400`/`401`/`404`/`422` — they are deterministic.
