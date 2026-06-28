@@ -3,23 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:curl_impersonate_dart/curl_impersonate_dart.dart';
+import 'package:ficfetch/ficfetch.dart' show normalizeUrl, UnsupportedUrlError;
 
 void main(List<String> args) {
   final port = int.tryParse(args.elementAtOrNull(0) ?? '') ?? 8080;
   final host = args.elementAtOrNull(1) ?? '0.0.0.0';
   _run(host, port);
 }
-
-/// Domains the proxy will forward requests to.
-const _allowedHosts = {
-  // AO3
-  'archiveofourown.org', 'archiveofourown.com', 'archiveofourown.net',
-  'archiveofourown.gay', 'archive.transformativeworks.org', 'ao3.org',
-  // FanFiction.net
-  'fanfiction.net', 'www.fanfiction.net', 'm.fanfiction.net',
-  // SIYE
-  'siye.co.uk', 'www.siye.co.uk',
-};
 
 Future<void> _run(String host, int port) async {
   final client = CurlImpersonateClient(
@@ -47,16 +37,13 @@ Future<void> _fetch(HttpRequest req, CurlImpersonateClient client) async {
     return;
   }
 
-  final target = Uri.parse(rawUrl);
-  final host = target.host.toLowerCase();
-
-  if (!_allowedHosts.contains(host)) {
-    _json(req, 400, {'error': 'Unsupported host: $host'});
-    return;
-  }
-
-  if (target.scheme != 'https' && target.scheme != 'http') {
-    _json(req, 400, {'error': 'Only http/https URLs are supported'});
+  // Let the library validate the URL — single source of truth for
+  // supported domains and canonicalization.
+  final Uri target;
+  try {
+    target = Uri.parse(normalizeUrl(rawUrl).canonicalUrl);
+  } on UnsupportedUrlError catch (e) {
+    _json(req, 400, {'error': e.message});
     return;
   }
 
@@ -64,7 +51,7 @@ Future<void> _fetch(HttpRequest req, CurlImpersonateClient client) async {
   // Browsers strip Origin, Referer, Cookie, and User-Agent from
   // JavaScript-initiated requests (forbidden headers), so the proxy
   // must reconstruct them based on the target domain.
-  final origin = '${target.scheme}://$host';
+  final origin = '${target.scheme}://${target.host}';
   final headers = <String, String>{
     'Accept':
         'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
@@ -87,7 +74,7 @@ Future<void> _fetch(HttpRequest req, CurlImpersonateClient client) async {
     res.statusCode = upstream.statusCode;
     res.headers.contentType = ContentType.html;
     _cors(req);
-    res.write(upstream.body);
+    res.add(upstream.bodyBytes);
     unawaited(res.close());
   } on Exception catch (e) {
     _json(req, 502, {'error': 'Upstream fetch failed: $e'});

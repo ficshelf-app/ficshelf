@@ -153,5 +153,5 @@ Future<FicMetadata> fetchFfn(Client client, String url) async {
       'FanFiction.net returned status ${response.statusCode}',
     );
   }
-  return parseFfn(response.body, url);
+  return parseFfn(decodeBody(response), url);
 }
