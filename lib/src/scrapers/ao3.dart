@@ -117,8 +117,8 @@ Future<FicMetadata> fetchAo3(
         'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
     'Accept-Language': 'en-US,en;q=0.9',
     'Content-Type': 'text/html; charset=UTF-8',
-    'Referer': 'https://archiveofourown.org/',
-    'Origin': 'https://archiveofourown.org',
+    'Referer': 'https://archiveofourown.gay/',
+    'Origin': 'https://archiveofourown.gay',
     // Note: User-Agent is NOT set — the CurlImpersonateClient browser
     // profile provides the matching UA string automatically.
   };
