@@ -1,12 +1,15 @@
 FROM dart:3.12 AS build
 WORKDIR /app
 
-# Flutter SDK needed to resolve curl_impersonate_dart dependency
+# Flutter SDK needed to resolve curl_impersonate_dart (which depends on Flutter)
 RUN git clone --depth 1 --branch stable https://github.com/flutter/flutter.git /flutter
 ENV PATH="/flutter/bin:$PATH"
 
+# Pre-cache Flutter engine so 'flutter pub get' completes
+RUN flutter config --no-analytics && flutter precache --universal
+
 COPY pubspec.yaml ./
-RUN dart pub get
+RUN flutter pub get
 COPY lib/ lib/
 COPY bin/ bin/
 RUN dart compile exe bin/server.dart -o /app/server
