@@ -1,13 +1,19 @@
 name: ficfetch
 description: A Dart library for scraping fanfiction metadata from AO3, FanFiction.net, and SIYE.
 version: 0.1.0
+publish_to: none
 environment:
   sdk: ^3.8.0
 
 dependencies:
+  flutter:
+    sdk: flutter
   http: ^1.2.0
   html: ^0.15.0
   json_annotation: ^4.12.0
+  curl_impersonate_dart:
+    git:
+      url: https://github.com/ficshelf-app/curl_impersonate_dart
 
 dev_dependencies:
   test: ^1.24.0
@@ -17,4 +23,3 @@ dev_dependencies:
 
 executables:
   ficfetch-server: server
-  lints: ^3.0.0

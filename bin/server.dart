@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:curl_impersonate_dart/curl_impersonate_dart.dart';
 import 'package:ficfetch/ficfetch.dart';
-import 'package:http/io_client.dart' show IOClient;
 
 void main(List<String> args) {
   final port = int.tryParse(args.elementAtOrNull(0) ?? '') ?? 8080;
@@ -11,7 +11,7 @@ void main(List<String> args) {
 }
 
 Future<void> _run(String host, int port) async {
-  final client = FicfetchClient(IOClient());
+  final client = FicfetchClient(CurlImpersonateClient(defaultImpersonate: BrowserProfile.chromeAndroid));
   final server = await HttpServer.bind(host, port);
   stderr.writeln('ficfetch proxy listening on http://$host:$port');
 

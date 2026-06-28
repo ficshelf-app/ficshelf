@@ -1,5 +1,10 @@
 FROM dart:3.12 AS build
 WORKDIR /app
+
+# Flutter SDK needed to resolve curl_impersonate_dart dependency
+RUN git clone --depth 1 --branch stable https://github.com/flutter/flutter.git /flutter
+ENV PATH="/flutter/bin:$PATH"
+
 COPY pubspec.yaml ./
 RUN dart pub get
 COPY lib/ lib/
