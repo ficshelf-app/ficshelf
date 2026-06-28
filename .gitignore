@@ -2,5 +2,4 @@
 .packages
 build/
 pubspec.lock
-**/*.g.dart
 
