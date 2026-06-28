@@ -112,13 +112,22 @@ Future<FicMetadata> fetchAo3(
   String url, {
   String? sessionToken,
 }) async {
-  final headers = <String, String>{};
+  final headers = <String, String>{
+    'Accept':
+        'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.9',
+    'Referer': 'https://archiveofourown.org/',
+    'Origin': 'https://archiveofourown.org',
+    // Note: User-Agent is NOT set — the CurlImpersonateClient browser
+    // profile provides the matching UA string automatically.
+  };
   if (sessionToken != null) {
     headers['Cookie'] = '_otwarchive_session=$sessionToken';
   }
+
   final response = await client.get(
     Uri.parse('$url?view_adult=true'),
-    headers: headers.isNotEmpty ? headers : null,
+    headers: headers,
   );
   if (response.statusCode != 200) {
     throw FetchError('AO3 returned status ${response.statusCode}');

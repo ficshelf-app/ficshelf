@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:http/http.dart';
+
 /// Strips non-digit characters and parses an integer.
 int? parseInt(String? text) {
   if (text == null || text.isEmpty) return null;
@@ -28,6 +32,16 @@ String? isoDate(String? dateStr) {
   }
 
   return null;
+}
+
+/// Decodes response body bytes, replacing invalid UTF-8 sequences with U+FFFD.
+///
+/// Some sites (e.g. SIYE) declare `charset=utf-8` but serve mixed-encoding
+/// content with isolated invalid byte sequences. `allowMalformed: true`
+/// keeps valid UTF-8 intact while replacing only the bad bytes, avoiding
+/// both crashes and garbled text from falling back to latin1.
+String decodeBody(Response response) {
+  return utf8.decode(response.bodyBytes, allowMalformed: true);
 }
 
 /// Converts a Unix epoch timestamp string to a UTC ISO date string.
