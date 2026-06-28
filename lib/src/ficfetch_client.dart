@@ -48,15 +48,8 @@ class FicfetchClient {
     final (:canonicalUrl, :site) = normalizeUrl(url);
 
     // Validate AO3 session token format if provided
-    if (ao3SessionToken != null) {
-      if (site != Site.ao3) {
-        throw UnsupportedUrlError(
-          'Session token only supported for AO3 URLs',
-        );
-      }
-      if (!validateSessionToken(ao3SessionToken)) {
-        throw UnsupportedUrlError('Invalid AO3 session token');
-      }
+    if (site == Site.ao3 && ao3SessionToken != null && !validateSessionToken(ao3SessionToken)) {
+      throw UnsupportedUrlError('Invalid AO3 session token');
     }
 
     switch (site) {
