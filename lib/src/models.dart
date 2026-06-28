@@ -17,7 +17,6 @@ enum Site {
 class FicMetadata {
   final String title;
   final String author;
-  final String url;
   final String source;
   final int? wordCount;
   final int? chapterCount;
@@ -31,7 +30,6 @@ class FicMetadata {
   const FicMetadata({
     required this.title,
     required this.author,
-    required this.url,
     required this.source,
     this.wordCount,
     this.chapterCount,

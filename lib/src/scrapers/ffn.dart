@@ -127,7 +127,6 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
   return FicMetadata(
     title: title,
     author: author,
-    url: canonicalUrl,
     source: canonicalUrl,
     wordCount: wordCount,
     chapterCount: chapterCount,

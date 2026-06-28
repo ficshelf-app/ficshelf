@@ -9,7 +9,6 @@ part of 'models.dart';
 FicMetadata _$FicMetadataFromJson(Map<String, dynamic> json) => FicMetadata(
   title: json['title'] as String,
   author: json['author'] as String,
-  url: json['url'] as String,
   source: json['source'] as String,
   wordCount: (json['wordCount'] as num?)?.toInt(),
   chapterCount: (json['chapterCount'] as num?)?.toInt(),
@@ -25,7 +24,6 @@ Map<String, dynamic> _$FicMetadataToJson(FicMetadata instance) =>
     <String, dynamic>{
       'title': instance.title,
       'author': instance.author,
-      'url': instance.url,
       'source': instance.source,
       'wordCount': instance.wordCount,
       'chapterCount': instance.chapterCount,
