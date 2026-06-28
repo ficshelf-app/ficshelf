@@ -29,7 +29,7 @@ const _ao3Hosts = {
       throw UnsupportedUrlError('Invalid AO3 URL: missing work id');
     }
     return (
-      canonicalUrl: 'https://archiveofourown.gay/works/${m.group(1)}',
+      canonicalUrl: 'https://archiveofourown.org/works/${m.group(1)}',
       site: Site.ao3,
     );
   }

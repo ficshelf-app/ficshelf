@@ -93,6 +93,7 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
     title: title,
     author: author,
     url: canonicalUrl,
+    source: canonicalUrl,
     wordCount: wordCount,
     chapterCount: chapterCount,
     tags: tags,
@@ -116,8 +117,8 @@ Future<FicMetadata> fetchAo3(
     'Accept':
         'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
     'Accept-Language': 'en-US,en;q=0.9',
-    'Referer': 'https://archiveofourown.gay/',
-    'Origin': 'https://archiveofourown.gay',
+    'Referer': 'https://archiveofourown.org/',
+    'Origin': 'https://archiveofourown.org',
   };
   if (sessionToken != null) {
     headers['Cookie'] = '_otwarchive_session=$sessionToken';

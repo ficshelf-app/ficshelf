@@ -179,6 +179,7 @@ FicMetadata parseSiye(
     title: title.isNotEmpty ? title : titleA?.text.trim() ?? '',
     author: author,
     url: canonicalUrl,
+    source: canonicalUrl,
     wordCount: wordCount,
     chapterCount: chapterCount,
     tags: tags,

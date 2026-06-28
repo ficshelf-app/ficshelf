@@ -18,6 +18,7 @@ class FicMetadata {
   final String title;
   final String author;
   final String url;
+  final String source;
   final int? wordCount;
   final int? chapterCount;
   final List<String> tags;
@@ -31,6 +32,7 @@ class FicMetadata {
     required this.title,
     required this.author,
     required this.url,
+    required this.source,
     this.wordCount,
     this.chapterCount,
     required this.tags,

@@ -18,7 +18,7 @@ class _StubClient extends BaseClient {
     String body;
     int statusCode = 200;
 
-    if (url.contains('archiveofourown.gay')) {
+    if (url.contains('archiveofourown.org')) {
       body = _fixture('ao3_16957743.html');
     } else if (url.contains('fanfiction.net')) {
       body = _fixture('ffn_5782108.html');
