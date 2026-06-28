@@ -1,0 +1,3 @@
+api.ficshelf.app {
+	reverse_proxy ficfetch:8080
+}
