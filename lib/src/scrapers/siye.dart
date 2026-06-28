@@ -102,13 +102,22 @@ FicMetadata parseSiye(
   String? completed;
 
   if (titleA != null) {
-    final row = titleA.parent;
+    final cell = titleA.parent;
     Element? desc;
-    if (row != null) {
-      desc = row.querySelector('div.desc');
+    if (cell != null) {
+      desc = cell.querySelector('div.desc');
+      // Check next sibling within the same row
       if (desc == null) {
-        final nxt = row.nextElementSibling;
+        final nxt = cell.nextElementSibling;
         if (nxt != null) desc = nxt.querySelector('div.desc');
+      }
+      // Some stories split the title link and div.desc across two <tr> rows
+      if (desc == null) {
+        final parentRow = cell.parent;
+        if (parentRow != null) {
+          final nextRow = parentRow.nextElementSibling;
+          if (nextRow != null) desc = nextRow.querySelector('div.desc');
+        }
       }
     }
 
