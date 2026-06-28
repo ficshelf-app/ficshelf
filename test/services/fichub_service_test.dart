@@ -71,10 +71,10 @@ void main() {
 
   group('MetadataService', () {
     test('fetchFicMetadata maps FicMetadata payloads to Meta', () async {
-      final fakeResult = FicMetadata(
+      final fakeResult = const FicMetadata(
         title: 'Example Fic',
         author: 'Author',
-        url: 'https://archiveofourown.org/works/1',
+        source: 'https://archiveofourown.org/works/1',
         wordCount: 1234,
         chapterCount: 12,
         createdDate: '2024-01-01',
@@ -105,10 +105,10 @@ void main() {
     });
 
     test('fetchFicMetadata forwards AO3 session token to ficfetch', () async {
-      final fakeResult = FicMetadata(
+      final fakeResult = const FicMetadata(
         title: 'Restricted',
         author: 'Author',
-        url: 'https://archiveofourown.org/works/42',
+        source: 'https://archiveofourown.org/works/42',
         wordCount: 1,
         chapterCount: 1,
         status: 'Ongoing',
@@ -130,10 +130,10 @@ void main() {
     });
 
     test('fetchFicMetadata passes null session when no AO3 session', () async {
-      final fakeResult = FicMetadata(
+      final fakeResult = const FicMetadata(
         title: 'Open',
         author: 'Author',
-        url: 'https://archiveofourown.org/works/7',
+        source: 'https://archiveofourown.org/works/7',
         wordCount: 1,
         chapterCount: 1,
         status: 'Ongoing',

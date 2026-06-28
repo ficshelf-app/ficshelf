@@ -1,14 +1,16 @@
-/// Web implementation: returns a [FicfetchProxyClient] that routes requests
-/// through the proxy at [proxyUrl].
+/// Web / Wasm implementation: returns a [FicfetchProxyClient] that routes
+/// requests through the proxy at [proxyBase] using [BrowserClient].
 ///
 /// Never imports `curl_impersonate_dart` or `dart:ffi`.
+import 'package:ficfetch/ficfetch.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:http/browser_client.dart' show BrowserClient;
 import 'package:http/http.dart' as http;
-
-import 'ficfetch_proxy_client.dart';
 
 http.Client createFicfetchHttpClient() {
   return FicfetchProxyClient(
-    dotenv.env['FICFETCH_PROXY_URL'] ?? 'https://api.ficshelf.app',
+    inner: BrowserClient(),
+    proxyBase:
+        dotenv.env['FICFETCH_PROXY_URL'] ?? 'https://api.ficshelf.app',
   );
 }

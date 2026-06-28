@@ -117,7 +117,7 @@ class Settings {
       await clearAo3Session();
       return;
     }
-    await _secureStore.write(_ao3Session, trimmed);
+    await _secureStore.write(_ao3Session, Uri.decodeComponent(trimmed));
     hasAo3SessionToken.value = true;
   }
 

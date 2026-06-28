@@ -439,7 +439,7 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: b68b2c7ffbc8a72a022797e10ffc4bd8803a56e1
+      resolved-ref: c4ed12f05a44e4b2f33528fceaee79439639ff3d
       url: "https://github.com/ficshelf-app/ficfetch"
     source: git
     version: "0.1.0"

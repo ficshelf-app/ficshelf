@@ -90,7 +90,9 @@ class EditScreen extends HookWidget {
       try {
         final meta = await ficHub.fetchFicMetadata(.parse(url));
         form.applyMeta(meta);
-      } on UnsupportedUrlError {
+      } on UnsupportedUrlError catch (e, stackTrace) {
+        errorReporter.log(e, stackTrace);
+
         if (context.mounted) {
           AppNotifications.showError(
             context,
@@ -112,8 +114,9 @@ class EditScreen extends HookWidget {
             ),
           );
         }
-      } on StoryNotFoundError {
+      } on StoryNotFoundError catch (e, stackTrace) {
         if (context.mounted) {
+          errorReporter.log(e, stackTrace);
           AppNotifications.showError(context, 'Story not found. Check the URL and try again.');
         }
       } catch (e, stackTrace) {
