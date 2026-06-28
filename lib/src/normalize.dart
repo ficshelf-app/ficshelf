@@ -6,6 +6,8 @@ const _ao3Hosts = {
   'archiveofourown.com',
   'archiveofourown.net',
   'archiveofourown.gay',
+  'archive.transformativeworks.org',
+  'www.archive.transformativeworks.org',
   'ao3.org',
   'www.ao3.org',
 };
