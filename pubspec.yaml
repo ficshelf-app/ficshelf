@@ -20,7 +20,7 @@ dependencies:
   file_saver: ^0.4.0
   fade_shimmer: ^2.4.0
   system_theme: ^3.3.0
-  supabase_flutter: ^2.15.0
+  supabase_flutter: 2.14.2
   local_auth: ^3.0.1
   shared_preferences: ^2.5.5
   flutter_native_splash: ^2.4.8
