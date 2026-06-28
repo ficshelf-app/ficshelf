@@ -14,6 +14,14 @@ const ffnGenres = {
   'Supernatural', 'Suspense', 'Tragedy', 'Western',
 };
 
+const _headers = <String, String>{
+  'Accept':
+      'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+  'Accept-Language': 'en-US,en;q=0.9',
+  'Referer': 'https://www.fanfiction.net/',
+  'Origin': 'https://www.fanfiction.net',
+};
+
 /// Parses FanFiction.net HTML into [FicMetadata].
 ///
 /// This is a pure synchronous function that works on raw HTML strings.
@@ -132,8 +140,13 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
 }
 
 /// Fetches a FanFiction.net story page via [client] and parses it.
+///
+/// Sends browser-like headers to help bypass Cloudflare and rate-limiting.
 Future<FicMetadata> fetchFfn(Client client, String url) async {
-  final response = await client.get(Uri.parse(url));
+  final response = await client.get(
+    Uri.parse(url),
+    headers: _headers,
+  );
   if (response.statusCode != 200) {
     throw FetchError(
       'FanFiction.net returned status ${response.statusCode}',
