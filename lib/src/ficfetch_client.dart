@@ -4,7 +4,7 @@ import 'exceptions.dart';
 import 'models.dart';
 import 'normalize.dart';
 import 'scrapers/ao3.dart';
-import 'scrapers/fanfiction_net.dart';
+import 'scrapers/ffn.dart';
 import 'scrapers/siye.dart';
 
 /// Main entry point for scraping fanfiction metadata.
@@ -66,7 +66,7 @@ class FicfetchClient {
           canonicalUrl,
           sessionToken: ao3SessionToken,
         );
-      case Site.fanfictionNet:
+      case Site.ffn:
         return fetchFfn(_httpClient, canonicalUrl);
       case Site.siye:
         return fetchSiye(_httpClient, canonicalUrl);

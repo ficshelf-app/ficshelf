@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 import 'package:ficfetch/src/models.dart';
-import 'package:ficfetch/src/scrapers/fanfiction_net.dart';
+import 'package:ficfetch/src/scrapers/ffn.dart';
 
 String _fixture(String name) =>
     File('test/fixtures/$name').readAsStringSync();
@@ -19,7 +19,7 @@ void main() {
     expect(meta.chapterCount, 122);
     expect(meta.createdDate, '2010-02-28');
     expect(meta.updatedDate, '2015-03-14');
-    expect(meta.site, Site.fanfictionNet);
+    expect(meta.site, Site.ffn);
     expect(meta.status, 'Completed');
     expect(meta.tags, contains('Drama'));
     expect(meta.tags, contains('Humor'));

@@ -6,8 +6,8 @@ enum Site {
   @JsonValue('ao3')
   ao3,
 
-  @JsonValue('fanfiction_net')
-  fanfictionNet,
+  @JsonValue('ffn')
+  ffn,
 
   @JsonValue('siye')
   siye,

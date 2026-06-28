@@ -133,7 +133,7 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     tags: tags,
     createdDate: created,
     updatedDate: updated,
-    site: Site.fanfictionNet,
+    site: Site.ffn,
     status: status,
     description: description?.isNotEmpty == true ? description : null,
   );

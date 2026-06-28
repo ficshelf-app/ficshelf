@@ -29,6 +29,6 @@ export 'src/models.dart';
 export 'src/normalize.dart';
 export 'src/scrapers/ao3.dart' show parseAo3, fetchAo3, validateSessionToken;
 export 'src/scrapers/common.dart';
-export 'src/scrapers/fanfiction_net.dart'
+export 'src/scrapers/ffn.dart'
     show parseFfn, fetchFfn, ffnGenres;
 export 'src/scrapers/siye.dart' show parseSiye, fetchSiye;

@@ -60,7 +60,7 @@ void main() {
       'https://www.fanfiction.net/s/5782108/1/',
     );
     expect(meta.title, 'Harry Potter and the Methods of Rationality');
-    expect(meta.site, Site.fanfictionNet);
+    expect(meta.site, Site.ffn);
   });
 
   test('fetches SIYE metadata', () async {

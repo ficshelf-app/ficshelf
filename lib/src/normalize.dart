@@ -49,7 +49,7 @@ const _ao3Hosts = {
     return (
       canonicalUrl:
           'https://www.fanfiction.net/s/${m.group(1)}/1/$slug',
-      site: Site.fanfictionNet,
+      site: Site.ffn,
     );
   }
 

@@ -40,7 +40,7 @@ void main() {
         canonicalUrl,
         'https://www.fanfiction.net/s/5782108/1/Harry-Potter-and-the-Methods-of-Rationality',
       );
-      expect(site, Site.fanfictionNet);
+      expect(site, Site.ffn);
     });
   });
 
