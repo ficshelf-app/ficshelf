@@ -40,12 +40,30 @@ class FicfetchProxyClient extends BaseClient {
     final targetUrl = Uri.encodeComponent(request.url.toString());
 
     // Rewrite the request to go through the proxy's /fetch endpoint.
-    // The proxy forwards Accept, Accept-Language, Referer, Origin, and Cookie
-    // headers to the target fanfiction site.
     final proxyUri = Uri.parse('$_proxyBase/fetch?url=$targetUrl');
 
-    // Copy headers from the original request so the proxy can forward them.
-    final headers = Map<String, String>.from(request.headers);
+    // Extract the AO3 session token from the Cookie header (set by the
+    // library's fetchAo3). Browsers strip the Cookie header from JS-initiated
+    // requests, so we repackage it as X-AO3-Session which is not forbidden.
+    // The proxy server converts it back to a Cookie header when forwarding
+    // to the target.
+    final headers = <String, String>{};
+    final cookie = request.headers['cookie'];
+    if (cookie != null) {
+      final token = _extractAo3Session(cookie);
+      if (token != null) {
+        headers['x-ao3-session'] = token;
+      }
+    }
+
+    // Only forward headers that browsers allow JS to set.
+    // Origin, Referer, Cookie, and User-Agent are browser-controlled
+    // (forbidden headers) — the proxy generates them server-side instead.
+    for (final name in ['accept', 'accept-language']) {
+      final value = request.headers[name];
+      if (value != null) headers[name] = value;
+    }
+
     headers['host'] = proxyUri.host;
 
     final proxyRequest = Request(request.method, proxyUri)
@@ -53,4 +71,12 @@ class FicfetchProxyClient extends BaseClient {
 
     return _inner.send(proxyRequest);
   }
+}
+
+/// Extracts the AO3 session token from a Cookie header value.
+///
+/// The library sets `Cookie: _otwarchive_session=<token>`.
+String? _extractAo3Session(String cookie) {
+  final m = RegExp(r'_otwarchive_session=([^;]+)').firstMatch(cookie);
+  return m?.group(1);
 }

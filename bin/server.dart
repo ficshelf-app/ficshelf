@@ -60,15 +60,25 @@ Future<void> _fetch(HttpRequest req, CurlImpersonateClient client) async {
     return;
   }
 
-  // Forward relevant headers so the target sees browser-impersonation headers
-  // set by the library's fetch functions.
-  final headers = <String, String>{};
-  for (final name in [
-    'accept', 'accept-language', 'referer', 'origin', 'cookie',
-    'user-agent',
-  ]) {
-    final value = req.headers.value(name);
-    if (value != null) headers[name] = value;
+  // Build browser-impersonation headers server-side.
+  // Browsers strip Origin, Referer, Cookie, and User-Agent from
+  // JavaScript-initiated requests (forbidden headers), so the proxy
+  // must reconstruct them based on the target domain.
+  final origin = '${target.scheme}://$host';
+  final headers = <String, String>{
+    'Accept':
+        'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.9',
+    'Origin': origin,
+    'Referer': '$origin/',
+    // User-Agent is set automatically by CurlImpersonateClient's
+    // impersonation profile (chromeAndroid → Chrome 131 Android UA).
+  };
+
+  // Forward the AO3 session cookie if the client sent one.
+  final session = req.headers.value('x-ao3-session');
+  if (session != null) {
+    headers['Cookie'] = '_otwarchive_session=$session';
   }
 
   try {
@@ -112,6 +122,6 @@ void _cors(HttpRequest req) {
   res.headers
     ..set('access-control-allow-origin', origin)
     ..set('access-control-allow-methods', 'GET, OPTIONS')
-    ..set('access-control-allow-headers', 'Accept, Accept-Language, Referer, Origin, Cookie, X-AO3-Session')
+    ..set('access-control-allow-headers', 'X-AO3-Session')
     ..set('access-control-max-age', '86400');
 }
