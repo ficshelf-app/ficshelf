@@ -16,14 +16,14 @@ class FicfetchProxyClient extends BaseClient {
 
   /// Creates a proxy client that routes requests through [proxyUrl].
   ///
-  /// The proxy is expected to implement a `GET /fetch?url=<encoded>` endpoint
+  /// The proxy is expected to implement a `GET /metadata?url=<encoded>` endpoint
   /// that forwards the request and returns the raw response body.
   FicfetchProxyClient(this._proxyUrl);
 
   @override
   Future<StreamedResponse> send(BaseRequest request) async {
     final proxyUri = Uri.parse(
-      '$_proxyUrl/fetch',
+      '$_proxyUrl/metadata',
     ).replace(queryParameters: {'url': request.url.toString()});
 
     final proxyRequest = Request('GET', proxyUri);
