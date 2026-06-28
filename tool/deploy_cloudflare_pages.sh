@@ -35,7 +35,7 @@ Missing .env and Supabase environment variables.
 Create .env or set:
   SUPABASE_URL
   SUPABASE_ANON_KEY
-  FICFETCH_URL
+  FICFETCH_PROXY_URL
 EOF
     exit 1
   fi
@@ -43,7 +43,7 @@ EOF
   {
     printf 'SUPABASE_URL=%s\n' "${SUPABASE_URL}"
     printf 'SUPABASE_ANON_KEY=%s\n' "${SUPABASE_ANON_KEY}"
-    printf 'FICFETCH_URL=%s\n' "${FICFETCH_URL}"
+    printf 'FICFETCH_PROXY_URL=%s\n' "${FICFETCH_PROXY_URL}"
   } > .env
 fi
 
@@ -57,8 +57,8 @@ if [[ -n "${SUPABASE_ANON_KEY:-}" ]]; then
   build_args+=(--dart-define "SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}")
 fi
 
-if [[ -n "${FICFETCH_URL:-}" ]]; then
-  build_args+=(--dart-define "FICFETCH_URL=${FICFETCH_URL}")
+if [[ -n "${FICFETCH_PROXY_URL:-}" ]]; then
+  build_args+=(--dart-define "FICFETCH_PROXY_URL=${FICFETCH_PROXY_URL}")
 fi
 
 flutter build "${build_args[@]}"

@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart';
-import 'package:dio/dio.dart';
+import 'package:ficfetch/ficfetch.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/utils/settings.dart';
@@ -17,7 +19,15 @@ class RecordingDownloadMetadataService extends MetadataService {
   int saveCalls = 0;
   DownloadedFic? lastSavedDownload;
 
-  RecordingDownloadMetadataService({required this.downloadedFic, this.saveResult, required Settings settings, required Dio dio}) : super(settings, dio);
+  RecordingDownloadMetadataService({
+    required this.downloadedFic,
+    this.saveResult,
+    required Settings settings,
+  }) : super(
+         settings,
+         FicfetchClient(MockClient((_) async => http.Response('', 500))),
+         MockClient((_) async => http.Response('', 500)),
+       );
 
   @override
   Future<DownloadedFic> downloadFic(Uri uri) async {
@@ -119,7 +129,6 @@ void main() {
     testWidgets('shows save and share actions after a successful download', (tester) async {
       final metadataService = RecordingDownloadMetadataService(
         settings: Settings(),
-        dio: Dio(),
         downloadedFic: DownloadedFic(
           bytes: .fromList([1, 2, 3, 4]),
           fileName: 'Detailed Fic - Author.epub',
@@ -165,7 +174,6 @@ void main() {
     testWidgets('save action persists a downloaded fic and shows the saved path', (tester) async {
       final metadataService = RecordingDownloadMetadataService(
         settings: Settings(),
-        dio: Dio(),
         downloadedFic: DownloadedFic(
           bytes: .fromList([9, 8, 7]),
           fileName: 'Saved Fic - Author.epub',

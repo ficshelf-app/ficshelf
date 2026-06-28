@@ -1,5 +1,5 @@
 PODS:
-  - file_saver (0.0.1):
+  - curl_impersonate_dart (0.1.0):
     - Flutter
   - Flutter (1.0.0)
   - share_handler_ios (0.0.14):
@@ -12,14 +12,14 @@ PODS:
   - share_handler_ios_models (0.0.9)
 
 DEPENDENCIES:
-  - file_saver (from `.symlinks/plugins/file_saver/ios`)
+  - curl_impersonate_dart (from `.symlinks/plugins/curl_impersonate_dart/ios`)
   - Flutter (from `Flutter`)
   - share_handler_ios (from `.symlinks/plugins/share_handler_ios/ios`)
   - share_handler_ios_models (from `.symlinks/plugins/share_handler_ios/ios/Models`)
 
 EXTERNAL SOURCES:
-  file_saver:
-    :path: ".symlinks/plugins/file_saver/ios"
+  curl_impersonate_dart:
+    :path: ".symlinks/plugins/curl_impersonate_dart/ios"
   Flutter:
     :path: Flutter
   share_handler_ios:
@@ -28,11 +28,11 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/share_handler_ios/ios/Models"
 
 SPEC CHECKSUMS:
-  file_saver: 6cdbcddd690cb02b0c1a0c225b37cd805c2bf8b6
+  curl_impersonate_dart: 45328c90e8e3fc2d708a26dbb63287e4302cf0ef
   Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
   share_handler_ios: e2244e990f826b2c8eaa291ac3831569438ba0fb
   share_handler_ios_models: fc638c9b4330dc7f082586c92aee9dfa0b87b871
 
-PODFILE CHECKSUM: 9a3db6e88aa4b359b20026dcc237eced56757945
+PODFILE CHECKSUM: 18238cc656e4709736e426c3aa563199b69df005
 
 COCOAPODS: 1.16.2

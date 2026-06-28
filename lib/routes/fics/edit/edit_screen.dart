@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:drift/drift.dart' hide Column;
+import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/components/app_section.dart';
 import 'package:ficshelf/components/app_section_header.dart';
 import 'package:ficshelf/components/custom/floating_dock.dart';
@@ -89,13 +90,39 @@ class EditScreen extends HookWidget {
       try {
         final meta = await ficHub.fetchFicMetadata(.parse(url));
         form.applyMeta(meta);
+      } on UnsupportedUrlError {
+        if (context.mounted) {
+          AppNotifications.showError(
+            context,
+            'This URL isn\'t supported yet. Currently supports AO3, FanFiction.net, and SIYE.',
+          );
+        }
+      } on AuthRequiredError {
+        if (context.mounted) {
+          AppNotifications.showError(
+            context,
+            'This AO3 work requires login. Add your session token in Settings.',
+            secondaryAction: AppNotificationAction(
+              label: 'Enter Manually',
+              onPressed: () {
+                if (context.mounted) {
+                  form.sourceController.text = url;
+                }
+              },
+            ),
+          );
+        }
+      } on StoryNotFoundError {
+        if (context.mounted) {
+          AppNotifications.showError(context, 'Story not found. Check the URL and try again.');
+        }
       } catch (e, stackTrace) {
         errorReporter.log(e, stackTrace);
 
         if (context.mounted) {
           AppNotifications.showError(
             context,
-            'Error fetching fic metadata',
+            'Error fetching fic metadata. Try entering details manually.',
             secondaryAction: AppNotificationAction(
               label: 'Enter Manually',
               onPressed: () {

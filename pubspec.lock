@@ -305,6 +305,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.2"
+  curl_impersonate_dart:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: HEAD
+      resolved-ref: "304438f6db2881ff709ff8a61e57b8520915f8d9"
+      url: "https://github.com/ficshelf-app/curl_impersonate_dart"
+    source: git
+    version: "0.1.0"
   dart_jsonwebtoken:
     dependency: transitive
     description:
@@ -425,6 +434,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.1.2"
+  ficfetch:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: HEAD
+      resolved-ref: d6467d20bd63e6f5a733ff6e79a6df0d276fcc72
+      url: "https://github.com/ficshelf-app/ficfetch"
+    source: git
+    version: "0.1.0"
   file:
     dependency: transitive
     description:
@@ -697,7 +715,7 @@ packages:
     source: hosted
     version: "0.15.6"
   http:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: http
       sha256: "87721a4a50b19c7f1d49001e51409bddc46303966ce89a65af4f4e6004896412"

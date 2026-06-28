@@ -1,9 +1,11 @@
-import 'package:dio/dio.dart';
+import 'dart:convert';
+
+import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/models/meta.dart';
 import 'package:ficshelf/utils/settings.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
 import 'package:legalize/legalize.dart';
 
@@ -32,57 +34,60 @@ Future<String?> platformFileSave({
 
 @singleton
 class MetadataService {
-  final Dio _dio;
+  final FicfetchClient _ficfetch;
+  final http.Client _httpClient;
   final FicFileSaver _fileSaver;
   final Settings _settings;
-  final String _ficfetchUrl;
 
-  MetadataService(this._settings, this._dio, [this._fileSaver = platformFileSave])
-    : _ficfetchUrl = dotenv.env['FICFETCH_URL'] ?? 'http://localhost:8000';
+  MetadataService(
+    this._settings,
+    this._ficfetch,
+    this._httpClient, [
+    this._fileSaver = platformFileSave,
+  ]);
 
   @factoryMethod
-  static MetadataService create(Settings settings, Dio dio) => MetadataService(settings, dio);
+  static MetadataService create(
+    Settings settings,
+    FicfetchClient ficfetch,
+    http.Client httpClient,
+  ) => MetadataService(settings, ficfetch, httpClient);
 
   Future<Meta> fetchFicMetadata(Uri uri) async {
     final ao3Session = await _settings.readAo3Session();
-    final response = await _dio.get(
-      '$_ficfetchUrl/metadata',
-      queryParameters: {'url': uri.toString()},
-      options: Options(
-        headers: {
-          if (ao3Session != null && ao3Session.trim().isNotEmpty)
-            'X-AO3-Session': ao3Session.trim(),
-        },
-        receiveTimeout: const Duration(seconds: 60),
-      ),
+    final metadata = await _ficfetch.fetchMetadata(
+      uri.toString(),
+      ao3SessionToken: (ao3Session != null && ao3Session.trim().isNotEmpty)
+          ? ao3Session.trim()
+          : null,
     );
-    return Meta.fromJson(response.data);
+    return Meta.fromFicMetadata(metadata);
   }
 
   Future<DownloadedFic> downloadFic(Uri uri) async {
-    var metaResponse = await _dio.get(
-      kIsWeb ? "http://localhost:8080/api/v0/epub" : "https://fichub.net/api/v0/epub",
-      queryParameters: {"q": uri.toString()},
-      options: Options(followRedirects: true, receiveTimeout: const Duration(seconds: 300)),
+    final metaResponse = await _httpClient.get(
+      .parse(
+        kIsWeb
+            ? "http://localhost:8080/api/v0/epub?q=${Uri.encodeQueryComponent(uri.toString())}"
+            : "https://fichub.net/api/v0/epub?q=${Uri.encodeQueryComponent(uri.toString())}",
+      ),
     );
 
-    if (metaResponse.data["err"] != 0) throw Exception("${metaResponse.data["msg"]}");
+    final metaData = jsonDecode(metaResponse.body) as Map<String, dynamic>;
+    if (metaData["err"] != 0) throw Exception("${metaData["msg"]}");
 
-    final epubResponse = await _dio.get(
-      kIsWeb
-          ? "http://localhost:8080${metaResponse.data["epub_url"]}"
-          : "https://fichub.net${metaResponse.data["epub_url"]}",
-      options: Options(
-        responseType: .bytes,
-        followRedirects: true,
-        receiveTimeout: const Duration(seconds: 300),
+    final epubResponse = await _httpClient.get(
+      .parse(
+        kIsWeb
+            ? "http://localhost:8080${metaData["epub_url"]}"
+            : "https://fichub.net${metaData["epub_url"]}",
       ),
     );
 
     final fileName = legalizeFilename(
-      "${metaResponse.data["meta"]["title"]} - ${metaResponse.data["meta"]["author"]}",
+      "${metaData["meta"]["title"]} - ${metaData["meta"]["author"]}",
     );
-    final bytes = Uint8List.fromList(.from(epubResponse.data));
+    final bytes = Uint8List.fromList(epubResponse.bodyBytes);
 
     return DownloadedFic(bytes: bytes, fileName: '$fileName.epub');
   }

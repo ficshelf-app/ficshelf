@@ -1,3 +1,5 @@
+import 'package:ficfetch/ficfetch.dart';
+
 class Meta {
   final String author;
   final String? authorUrl;
@@ -37,6 +39,20 @@ class Meta {
     title: json["title"] as String,
     updated: _parseDate(json["updated_date"]),
     words: (json["word_count"] as num?)?.toInt() ?? 0,
+  );
+
+  factory Meta.fromFicMetadata(FicMetadata m) => Meta(
+    author: m.author,
+    authorUrl: null,
+    chapters: m.chapterCount,
+    created: _parseDate(m.createdDate),
+    description: m.description,
+    source: m.url,
+    status: _normalizeStatus(m.status),
+    tags: m.tags,
+    title: m.title,
+    updated: _parseDate(m.updatedDate),
+    words: m.wordCount ?? 0,
   );
 
   static DateTime? _parseDate(String? value) =>

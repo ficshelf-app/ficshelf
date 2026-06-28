@@ -2,6 +2,9 @@ import 'dart:typed_data';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:dio/dio.dart';
+import 'package:ficfetch/ficfetch.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:drift/drift.dart';
 import 'package:ficshelf/components/custom_shimmer.dart';
 import 'package:ficshelf/database/database.dart';
@@ -67,9 +70,19 @@ class MemorySecureSettingsStore implements SecureSettingsStore {
 class FakeFicHubService extends MetadataService {
   final Future<Meta> Function(Uri uri) _onFetchMetadata;
 
-  FakeFicHubService({required Settings settings, required Future<Meta> Function(Uri uri) onFetchMetadata, Dio? dio})
-    : _onFetchMetadata = onFetchMetadata,
-      super(settings, dio ?? Dio());
+  FakeFicHubService({
+    required Settings settings,
+    required Future<Meta> Function(Uri uri) onFetchMetadata,
+    FicfetchClient? ficfetch,
+    http.Client? httpClient,
+    FicFileSaver? fileSaver,
+  }) : _onFetchMetadata = onFetchMetadata,
+       super(
+         settings,
+         ficfetch ?? FicfetchClient(MockClient((_) async => http.Response('', 500))),
+         httpClient ?? MockClient((_) async => http.Response('', 500)),
+         fileSaver ?? platformFileSave,
+       );
 
   @override
   Future<Meta> fetchFicMetadata(Uri uri) => _onFetchMetadata(uri);
@@ -156,7 +169,14 @@ Future<WidgetRouteDeps> registerWidgetRouteDeps() async {
   getIt.registerSingleton<ErrorReporter>(ErrorReporter());
   getIt.registerSingleton<MilestoneService>(milestoneService);
   getIt.registerSingleton<Settings>(settings);
-  getIt.registerSingleton<MetadataService>(MetadataService(settings, Dio(), noopFileSave));
+  getIt.registerSingleton<MetadataService>(
+    MetadataService(
+      settings,
+      FicfetchClient(MockClient((_) async => http.Response('', 500))),
+      MockClient((_) async => http.Response('', 500)),
+      noopFileSave,
+    ),
+  );
   getIt.registerSingleton<BookFusionService>(BookFusionService(Dio(), settings));
 
   return WidgetRouteDeps(db: db, milestoneService: milestoneService);
