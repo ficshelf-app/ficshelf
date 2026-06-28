@@ -32,3 +32,4 @@ export 'src/scrapers/common.dart';
 export 'src/scrapers/ffn.dart'
     show parseFfn, fetchFfn, ffnGenres;
 export 'src/scrapers/siye.dart' show parseSiye, fetchSiye;
+export 'src/proxy_client.dart' show FicfetchProxyClient;

@@ -1,8 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:curl_impersonate_dart/curl_impersonate_dart.dart';
-import 'package:ficfetch/ficfetch.dart';
 
 void main(List<String> args) {
   final port = int.tryParse(args.elementAtOrNull(0) ?? '') ?? 8080;
@@ -10,8 +10,21 @@ void main(List<String> args) {
   _run(host, port);
 }
 
+/// Domains the proxy will forward requests to.
+const _allowedHosts = {
+  // AO3
+  'archiveofourown.org', 'archiveofourown.com', 'archiveofourown.net',
+  'archiveofourown.gay', 'archive.transformativeworks.org', 'ao3.org',
+  // FanFiction.net
+  'fanfiction.net', 'www.fanfiction.net', 'm.fanfiction.net',
+  // SIYE
+  'siye.co.uk', 'www.siye.co.uk',
+};
+
 Future<void> _run(String host, int port) async {
-  final client = FicfetchClient(CurlImpersonateClient(defaultImpersonate: BrowserProfile.chromeAndroid));
+  final client = CurlImpersonateClient(
+    defaultImpersonate: BrowserProfile.chromeAndroid,
+  );
   final server = await HttpServer.bind(host, port);
   stderr.writeln('ficfetch proxy listening on http://$host:$port');
 
@@ -19,50 +32,63 @@ Future<void> _run(String host, int port) async {
     if (req.method == 'OPTIONS') {
       _cors(req);
       req.response.close();
-    } else if (req.method == 'GET' && req.uri.path == '/metadata') {
-      await _metadata(req, client);
+    } else if (req.method == 'GET' && req.uri.path == '/fetch') {
+      await _fetch(req, client);
     } else {
       _json(req, 404, {'error': 'Not found'});
     }
   }
 }
 
-Future<void> _metadata(HttpRequest req, FicfetchClient client) async {
-  final url = req.uri.queryParameters['url'];
-  if (url == null || url.isEmpty) {
+Future<void> _fetch(HttpRequest req, CurlImpersonateClient client) async {
+  final rawUrl = req.uri.queryParameters['url'];
+  if (rawUrl == null || rawUrl.isEmpty) {
     _json(req, 400, {'error': 'Missing "url" query parameter'});
     return;
   }
 
-  final session = req.headers.value('x-ao3-session');
+  final target = Uri.parse(rawUrl);
+  final host = target.host.toLowerCase();
+
+  if (!_allowedHosts.contains(host)) {
+    _json(req, 400, {'error': 'Unsupported host: $host'});
+    return;
+  }
+
+  if (target.scheme != 'https' && target.scheme != 'http') {
+    _json(req, 400, {'error': 'Only http/https URLs are supported'});
+    return;
+  }
+
+  // Forward relevant headers so the target sees browser-impersonation headers
+  // set by the library's fetch functions.
+  final headers = <String, String>{};
+  for (final name in [
+    'accept', 'accept-language', 'referer', 'origin', 'cookie',
+    'user-agent',
+  ]) {
+    final value = req.headers.value(name);
+    if (value != null) headers[name] = value;
+  }
 
   try {
-    final meta = await client.fetchMetadata(url, ao3SessionToken: session);
-    _json(req, 200, meta.toJson(), cache: true);
-  } on UnsupportedUrlError catch (e) {
-    _json(req, 400, {'error': e.message});
-  } on AuthRequiredError catch (e) {
-    _json(req, 401, {'error': e.message});
-  } on StoryNotFoundError catch (e) {
-    _json(req, 404, {'error': e.message});
-  } on ParseError catch (e) {
-    _json(req, 422, {'error': e.message});
-  } on FetchError catch (e) {
-    _json(req, 503, {'error': e.message});
-  } catch (e) {
-    stderr.writeln('Unexpected error: $e');
-    _json(req, 503, {'error': 'Unexpected error'});
+    final upstream = await client.get(target, headers: headers);
+    final res = req.response;
+    res.statusCode = upstream.statusCode;
+    res.headers.contentType = ContentType.html;
+    _cors(req);
+    res.write(upstream.body);
+    unawaited(res.close());
+  } on Exception catch (e) {
+    _json(req, 502, {'error': 'Upstream fetch failed: $e'});
   }
 }
 
-void _json(HttpRequest req, int status, Object body, {bool cache = false}) {
+void _json(HttpRequest req, int status, Object body) {
   final res = req.response;
   res.statusCode = status;
   res.headers.contentType = ContentType.json;
   _cors(req);
-  if (cache) {
-    res.headers.set('cache-control', 'public, max-age=300');
-  }
   res.write(jsonEncode(body));
   res.close();
 }
@@ -86,6 +112,6 @@ void _cors(HttpRequest req) {
   res.headers
     ..set('access-control-allow-origin', origin)
     ..set('access-control-allow-methods', 'GET, OPTIONS')
-    ..set('access-control-allow-headers', 'X-AO3-Session')
+    ..set('access-control-allow-headers', 'Accept, Accept-Language, Referer, Origin, Cookie, X-AO3-Session')
     ..set('access-control-max-age', '86400');
 }
