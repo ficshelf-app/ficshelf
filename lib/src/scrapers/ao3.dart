@@ -118,8 +118,6 @@ Future<FicMetadata> fetchAo3(
     'Accept-Language': 'en-US,en;q=0.9',
     'Referer': 'https://archiveofourown.gay/',
     'Origin': 'https://archiveofourown.gay',
-    // Note: User-Agent is NOT set — the CurlImpersonateClient browser
-    // profile provides the matching UA string automatically.
   };
   if (sessionToken != null) {
     headers['Cookie'] = '_otwarchive_session=$sessionToken';
@@ -127,33 +125,9 @@ Future<FicMetadata> fetchAo3(
 
   final targetUrl = '$url?view_adult=true';
 
-  // DEBUG
-  // ignore: avoid_print
-  print('[ficfetch] AO3 GET $targetUrl');
-  for (final entry in headers.entries) {
-    final value = entry.key == 'Cookie'
-        ? '${entry.value.substring(0, (entry.value.length / 4).ceil())}...'
-        : entry.value;
-    // ignore: avoid_print
-    print('[ficfetch]   ${entry.key}: $value');
-  }
-
   final response = await client.get(Uri.parse(targetUrl), headers: headers);
 
-  // ignore: avoid_print
-  print('[ficfetch] AO3 responded ${response.statusCode}');
-  print('[ficfetch]   response headers:');
-  response.headers.forEach((k, v) {
-    // ignore: avoid_print
-    print('[ficfetch]     $k: $v');
-  });
-
   if (response.statusCode != 200) {
-    final body = decodeBody(response);
-    final preview = body.length > 1500 ? body.substring(0, 1500) : body;
-    // ignore: avoid_print
-    print('[ficfetch]   body preview (${body.length} bytes):');
-    print(preview);
     throw FetchError('AO3 returned status ${response.statusCode}');
   }
   return parseAo3(decodeBody(response), url);

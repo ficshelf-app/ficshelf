@@ -10,7 +10,7 @@ void main() {
       final (:canonicalUrl, :site) = normalizeUrl(
         'https://archiveofourown.org/works/16957743',
       );
-      expect(canonicalUrl, 'https://archiveofourown.org/works/16957743');
+      expect(canonicalUrl, 'https://archiveofourown.gay/works/16957743');
       expect(site, Site.ao3);
     });
 
@@ -18,7 +18,7 @@ void main() {
       final (:canonicalUrl, :site) = normalizeUrl(
         'https://archiveofourown.com/works/16957743',
       );
-      expect(canonicalUrl, 'https://archiveofourown.org/works/16957743');
+      expect(canonicalUrl, 'https://archiveofourown.gay/works/16957743');
       expect(site, Site.ao3);
     });
 
@@ -26,7 +26,7 @@ void main() {
       final (:canonicalUrl, :site) = normalizeUrl(
         'https://ao3.org/works/16957743',
       );
-      expect(canonicalUrl, 'https://archiveofourown.org/works/16957743');
+      expect(canonicalUrl, 'https://archiveofourown.gay/works/16957743');
       expect(site, Site.ao3);
     });
   });
