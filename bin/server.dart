@@ -3,7 +3,22 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:curl_impersonate_dart/curl_impersonate_dart.dart';
-import 'package:ficfetch/ficfetch.dart' show normalizeUrl, UnsupportedUrlError;
+
+const _allowedHosts = {
+  'archiveofourown.org',
+  'archiveofourown.com',
+  'archiveofourown.net',
+  'archiveofourown.gay',
+  'archive.transformativeworks.org',
+  'www.archive.transformativeworks.org',
+  'ao3.org',
+  'www.ao3.org',
+  'fanfiction.net',
+  'www.fanfiction.net',
+  'm.fanfiction.net',
+  'siye.co.uk',
+  'www.siye.co.uk',
+};
 
 void main(List<String> args) {
   final port = int.tryParse(args.elementAtOrNull(0) ?? '') ?? 8080;
@@ -37,13 +52,13 @@ Future<void> _fetch(HttpRequest req, CurlImpersonateClient client) async {
     return;
   }
 
-  // Let the library validate the URL — single source of truth for
-  // supported domains and canonicalization.
-  final Uri target;
-  try {
-    target = Uri.parse(normalizeUrl(rawUrl).canonicalUrl);
-  } on UnsupportedUrlError catch (e) {
-    _json(req, 400, {'error': e.message});
+  // Validate hostname only — any path on a supported host is allowed
+  // (story pages, author pages, search, anything the user needs).
+  final target = Uri.parse(rawUrl);
+  var host = target.host.toLowerCase();
+  if (host.startsWith('www.')) host = host.substring(4);
+  if (!_allowedHosts.contains(host)) {
+    _json(req, 400, {'error': 'Unsupported URL host: ${target.host}'});
     return;
   }
 
@@ -62,11 +77,14 @@ Future<void> _fetch(HttpRequest req, CurlImpersonateClient client) async {
     // impersonation profile (chromeAndroid → Chrome 131 Android UA).
   };
 
-  // Forward the AO3 session cookie if the client sent one.
+  // Reconstruct cookies that the client repackaged as X- headers
+  // (browsers strip the Cookie header from JS-initiated requests).
+  final cookies = <String>[];
   final session = req.headers.value('x-ao3-session');
-  if (session != null) {
-    headers['Cookie'] = '_otwarchive_session=$session';
-  }
+  if (session != null) cookies.add('_otwarchive_session=$session');
+  final tos = req.headers.value('x-ao3-accepted-tos');
+  if (tos != null) cookies.add('accepted_tos=$tos');
+  if (cookies.isNotEmpty) headers['Cookie'] = cookies.join('; ');
 
   try {
     final upstream = await client.get(target, headers: headers);
@@ -98,7 +116,8 @@ void _cors(HttpRequest req) {
   if (uri == null) return;
 
   final host = uri.host;
-  final allowed = host == 'localhost' ||
+  final allowed =
+      host == 'localhost' ||
       host == '127.0.0.1' ||
       host == 'ficshelf.app' ||
       host.endsWith('.ficshelf.app');
