@@ -109,6 +109,6 @@ void _cors(HttpRequest req) {
   res.headers
     ..set('access-control-allow-origin', origin)
     ..set('access-control-allow-methods', 'GET, OPTIONS')
-    ..set('access-control-allow-headers', 'X-AO3-Session')
+    ..set('access-control-allow-headers', 'X-AO3-Session, X-AO3-Accepted-TOS')
     ..set('access-control-max-age', '86400');
 }
