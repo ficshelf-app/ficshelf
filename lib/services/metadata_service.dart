@@ -39,6 +39,9 @@ class MetadataService {
   final FicFileSaver _fileSaver;
   final Settings _settings;
 
+  DownloadedFic? _cachedDownload;
+  Uri? _cachedUri;
+
   MetadataService(
     this._settings,
     this._ficfetch,
@@ -65,6 +68,10 @@ class MetadataService {
   }
 
   Future<DownloadedFic> downloadFic(Uri uri) async {
+    if (uri == _cachedUri && _cachedDownload != null) {
+      return _cachedDownload!;
+    }
+
     final metaResponse = await _httpClient.get(
       .parse(
         kIsWeb
@@ -89,7 +96,10 @@ class MetadataService {
     );
     final bytes = Uint8List.fromList(epubResponse.bodyBytes);
 
-    return DownloadedFic(bytes: bytes, fileName: '$fileName.epub');
+    final download = DownloadedFic(bytes: bytes, fileName: '$fileName.epub');
+    _cachedDownload = download;
+    _cachedUri = uri;
+    return download;
   }
 
   Future<String?> saveDownloadedFic(DownloadedFic download) async {
