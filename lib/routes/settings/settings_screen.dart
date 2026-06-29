@@ -230,6 +230,11 @@ class SettingsScreen extends HookWidget {
     }
 
     Future<void> deleteAccount() async {
+      if (user?.isOffline == true) {
+        context.router.replaceAll([const LogoutRoute()]);
+        return;
+      }
+
       final didDelete = await runConfirmedAction(
         context,
         icon: Icons.person_remove_rounded,
@@ -242,6 +247,7 @@ class SettingsScreen extends HookWidget {
         action: () async {
           await Supabase.instance.client.rpc('delete_user');
           await auth.signOut();
+
         },
         errorMessage: 'Error deleting account',
         errorReporter: errorReporter,
@@ -518,7 +524,7 @@ class SettingsScreen extends HookWidget {
                           leading: Icon(Icons.person_remove, color: context.error),
                           title: 'Delete Account',
                           subtitle: 'Delete account',
-                          disabled: !isConnected,
+                          disabled: user?.isOnline == true && !isConnected,
                           onTap: deleteAccount,
                         ).expanded(),
                       ],
