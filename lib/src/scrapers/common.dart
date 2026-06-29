@@ -11,7 +11,8 @@ int? parseInt(String? text) {
 
 /// Converts a date string to ISO 8601 format (`yyyy-MM-dd`).
 ///
-/// Supports input formats: `yyyy-MM-dd`, `yyyy.MM.dd`, `MM/dd/yyyy`.
+/// Supports input formats: `yyyy-MM-dd`, `yyyy.MM.dd`, `MM/dd/yyyy`,
+/// `d MMM yyyy` (e.g. "12 Nov 2018").
 String? isoDate(String? dateStr) {
   if (dateStr == null || dateStr.isEmpty) return null;
   final s = dateStr.trim();
@@ -29,6 +30,31 @@ String? isoDate(String? dateStr) {
   final slashMatch = RegExp(r'^(\d{2})/(\d{2})/(\d{4})$').firstMatch(s);
   if (slashMatch != null) {
     return '${slashMatch.group(3)}-${slashMatch.group(1)}-${slashMatch.group(2)}';
+  }
+
+  // d MMM yyyy (e.g. "12 Nov 2018")
+  final monMatch = RegExp(
+    r'^(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})$',
+  ).firstMatch(s);
+  if (monMatch != null) {
+    const months = {
+      'Jan': '01',
+      'Feb': '02',
+      'Mar': '03',
+      'Apr': '04',
+      'May': '05',
+      'Jun': '06',
+      'Jul': '07',
+      'Aug': '08',
+      'Sep': '09',
+      'Oct': '10',
+      'Nov': '11',
+      'Dec': '12',
+    };
+    final m = months[monMatch.group(2)];
+    if (m != null) {
+      return '${monMatch.group(3)}-$m-${monMatch.group(1)!.padLeft(2, '0')}';
+    }
   }
 
   return null;

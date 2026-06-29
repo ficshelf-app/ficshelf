@@ -30,16 +30,30 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
     throw AuthRequiredError('AO3 work requires authentication');
   }
 
+  // --- Adult content warning detection ---
+  // When AO3 shows the "proceed to adult content" interstitial, the full
+  // work-page markup isn't present. Instead, the work blurb inside
+  // <li class="work blurb group"> contains all the metadata we need.
+  final isAdultWarning = doc.querySelector('p.caution.notice') != null;
+
   // --- Title ---
-  final titleEl = doc.querySelector('h2.title.heading');
-  final title = titleEl?.text.trim() ?? '';
+  String title;
+  if (isAdultWarning) {
+    final blurbTitle = doc.querySelector('li.work.blurb h4.heading a');
+    title = blurbTitle?.text.trim() ?? '';
+  } else {
+    final titleEl = doc.querySelector('h2.title.heading');
+    title = titleEl?.text.trim() ?? '';
+  }
 
   // --- Author ---
   final authorEl = doc.querySelector('a[rel="author"]');
   final author = authorEl?.text.trim() ?? 'Anonymous';
 
   // --- Story not found ---
-  if (titleEl == null && doc.querySelector('dl.stats') == null) {
+  if (!isAdultWarning &&
+      title.isEmpty &&
+      doc.querySelector('dl.stats') == null) {
     throw StoryNotFoundError('AO3 work not found');
   }
   if (title.isEmpty) {
@@ -66,8 +80,7 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
       } else if (label.startsWith('Chapters')) {
         final parts = value.split('/');
         chapterCount = parseInt(parts[0]);
-        completed = parts.length == 2 &&
-            parts[0].trim() == parts[1].trim();
+        completed = parts.length == 2 && parts[0].trim() == parts[1].trim();
       } else if (label.startsWith('Published')) {
         created = isoDate(value);
         updated ??= created;
@@ -79,14 +92,24 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
     }
   }
 
+  // On the adult warning page, dl.stats doesn't include dates.
+  // Fall back to the blurb's p.datetime for the publication date.
+  if (isAdultWarning && created == null) {
+    final dateTimeEl = doc.querySelector('li.work.blurb p.datetime');
+    if (dateTimeEl != null) {
+      created = isoDate(dateTimeEl.text.trim());
+      updated ??= created;
+    }
+  }
+
   // --- Tags ---
-  final tags = doc
-      .querySelectorAll('a.tag')
-      .map((a) => a.text.trim())
-      .toList();
+  final tags = doc.querySelectorAll('a.tag').map((a) => a.text.trim()).toList();
 
   // --- Description ---
-  final descEl = doc.querySelector('div.summary blockquote.userstuff');
+  // Try the full-work-page selector first, then the blurb selector.
+  final descEl =
+      doc.querySelector('div.summary blockquote.userstuff') ??
+      doc.querySelector('li.work.blurb blockquote.userstuff.summary');
   final description = descEl?.text.trim();
 
   return FicMetadata(
@@ -118,9 +141,11 @@ Future<FicMetadata> fetchAo3(
     'Accept-Language': 'en-US,en;q=0.9',
     'Referer': 'https://archiveofourown.org/',
     'Origin': 'https://archiveofourown.org',
+    'Cookie': 'accepted_tos=20241119',
   };
   if (sessionToken != null) {
-    headers['Cookie'] = '_otwarchive_session=$sessionToken';
+    headers['Cookie'] =
+        'accepted_tos=20241119; _otwarchive_session=$sessionToken';
   }
 
   final targetUrl = '$url?view_adult=true';

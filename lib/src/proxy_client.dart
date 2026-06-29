@@ -27,13 +27,11 @@ class FicfetchProxyClient extends BaseClient {
   ///
   /// [proxyBase] is the root URL of the proxy server, e.g.
   /// `https://api.ficshelf.app`.
-  FicfetchProxyClient({
-    required Client inner,
-    required String proxyBase,
-  })  : _inner = inner,
-        _proxyBase = proxyBase.endsWith('/')
-            ? proxyBase.substring(0, proxyBase.length - 1)
-            : proxyBase;
+  FicfetchProxyClient({required Client inner, required String proxyBase})
+    : _inner = inner,
+      _proxyBase = proxyBase.endsWith('/')
+          ? proxyBase.substring(0, proxyBase.length - 1)
+          : proxyBase;
 
   @override
   Future<StreamedResponse> send(BaseRequest request) async {
@@ -50,9 +48,13 @@ class FicfetchProxyClient extends BaseClient {
     final headers = <String, String>{};
     final cookie = request.headers['cookie'];
     if (cookie != null) {
-      final token = _extractAo3Session(cookie);
+      final token = _extractCookie(cookie, '_otwarchive_session');
       if (token != null) {
         headers['x-ao3-session'] = token;
+      }
+      final tos = _extractCookie(cookie, 'accepted_tos');
+      if (tos != null) {
+        headers['x-ao3-accepted-tos'] = tos;
       }
     }
 
@@ -73,10 +75,8 @@ class FicfetchProxyClient extends BaseClient {
   }
 }
 
-/// Extracts the AO3 session token from a Cookie header value.
-///
-/// The library sets `Cookie: _otwarchive_session=<token>`.
-String? _extractAo3Session(String cookie) {
-  final m = RegExp(r'_otwarchive_session=([^;]+)').firstMatch(cookie);
+/// Extracts a named cookie value from a Cookie header string.
+String? _extractCookie(String cookie, String name) {
+  final m = RegExp('$name=([^;]+)').firstMatch(cookie);
   return m?.group(1);
 }
