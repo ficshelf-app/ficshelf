@@ -6,5 +6,5 @@ import 'package:curl_impersonate_dart/curl_impersonate_dart.dart';
 import 'package:http/http.dart' as http;
 
 http.Client createFicfetchHttpClient() {
-  return CurlImpersonateClient(defaultImpersonate: BrowserProfile.chromeAndroid);
+  return CurlImpersonateClient(defaultImpersonate: BrowserProfile.chrome146);
 }

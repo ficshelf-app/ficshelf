@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:dio_smart_retry/dio_smart_retry.dart';
 import 'package:ficfetch/ficfetch.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
@@ -38,7 +39,9 @@ Future<void> configureDependencies() =>
             return dio;
           })
           ..registerFactory<http.Client>(createFicfetchHttpClient)
-          ..registerSingleton<FicfetchClient>(FicfetchClient(getIt<http.Client>()))
+          ..registerSingleton<FicfetchClient>(
+            FicfetchClient(getIt<http.Client>(), proxyClient: kIsWeb ? null : getIt<http.Client>()),
+          )
           ..registerSingleton<AppRouter>(AppRouter()))
         .init()
         .allReady();
