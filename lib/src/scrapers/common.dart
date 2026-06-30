@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:http/http.dart';
 
@@ -79,4 +80,48 @@ String? isoFromTimestamp(String? ts) {
   return '${dt.year.toString().padLeft(4, '0')}-'
       '${dt.month.toString().padLeft(2, '0')}-'
       '${dt.day.toString().padLeft(2, '0')}';
+}
+
+/// Detects Cloudflare interstitial / challenge pages.
+///
+/// Cloudflare returns 403 (or occasionally 503) with a body containing
+/// signature text like "Just a moment..." or challenge scripts.
+/// This check avoids treating a genuine 403 (e.g. AO3 login wall)
+/// as a Cloudflare block.
+bool isCloudflareBlock(Response response) {
+  if (response.statusCode != 403 && response.statusCode != 503) return false;
+  final body = decodeBody(response);
+  return body.contains('Just a moment...') ||
+      body.contains('cf-browser-verify') ||
+      body.contains('Checking your browser') ||
+      body.contains('_cf_chl_opt') ||
+      body.contains('challenge-platform') ||
+      body.contains('/cdn-cgi/l/challenge-platform');
+}
+
+/// Retries a fetch with exponential backoff + jitter on Cloudflare blocks.
+///
+/// If the response is a Cloudflare interstitial (403/503 with challenge
+/// text), waits with backoff then retries. Non-Cloudflare responses
+/// (including genuine 403s) are returned immediately without retry.
+///
+/// [maxRetries] defaults to 3 (4 total attempts).
+/// [baseDelay] defaults to 1 second. Delays: ~1s, ~2s, ~4s + jitter.
+Future<Response> retryWithBackoff(
+  Future<Response> Function() fetchFn, {
+  int maxRetries = 3,
+  Duration baseDelay = const Duration(seconds: 1),
+}) async {
+  final rng = Random();
+  Response? lastResponse;
+  for (var attempt = 0; attempt <= maxRetries; attempt++) {
+    lastResponse = await fetchFn();
+    if (!isCloudflareBlock(lastResponse)) return lastResponse;
+    if (attempt < maxRetries) {
+      final delay = baseDelay * (1 << attempt);
+      final jitter = Duration(milliseconds: rng.nextInt(1000));
+      await Future.delayed(delay + jitter);
+    }
+  }
+  return lastResponse!;
 }

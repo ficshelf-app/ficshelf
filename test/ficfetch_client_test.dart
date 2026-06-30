@@ -78,14 +78,13 @@ void main() {
     );
   });
 
-  test('rejects AO3 session token on non-AO3 URL', () async {
-    expect(
-      () => client.fetchMetadata(
-        'https://www.fanfiction.net/s/5782108/1/',
-        ao3SessionToken: 'abc123',
-      ),
-      throwsA(isA<UnsupportedUrlError>()),
+  test('ignores AO3 session token on non-AO3 URL', () async {
+    // Session tokens are silently ignored for non-AO3 sites.
+    final meta = await client.fetchMetadata(
+      'https://www.fanfiction.net/s/5782108/1/',
+      ao3SessionToken: 'abc123',
     );
+    expect(meta.site, Site.ffn);
   });
 
   test('rejects invalid AO3 session token format', () async {

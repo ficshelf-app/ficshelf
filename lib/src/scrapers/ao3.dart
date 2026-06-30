@@ -150,7 +150,9 @@ Future<FicMetadata> fetchAo3(
 
   final targetUrl = '$url?view_adult=true';
 
-  final response = await client.get(Uri.parse(targetUrl), headers: headers);
+  final response = await retryWithBackoff(
+    () => client.get(Uri.parse(targetUrl), headers: headers),
+  );
 
   if (response.statusCode != 200) {
     throw FetchError('AO3 returned status ${response.statusCode}');

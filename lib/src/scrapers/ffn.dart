@@ -143,9 +143,8 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
 ///
 /// Sends browser-like headers to help bypass Cloudflare and rate-limiting.
 Future<FicMetadata> fetchFfn(Client client, String url) async {
-  final response = await client.get(
-    Uri.parse(url),
-    headers: _headers,
+  final response = await retryWithBackoff(
+    () => client.get(Uri.parse(url), headers: _headers),
   );
   if (response.statusCode != 200) {
     throw FetchError(

@@ -13,13 +13,19 @@ import 'scrapers/siye.dart';
 /// to use [IOClient] while web clients can use a custom proxy-based client
 /// to overcome CORS limitations.
 ///
+/// Optionally accepts a [proxyClient] for automatic fallback. When the
+/// primary [httpClient] encounters a [FetchError] (e.g. Cloudflare 403),
+/// the client retries once through the proxy.
+///
 /// ```dart
 /// // Native (Flutter/Dart VM)
 /// final client = FicfetchClient(IOClient());
 ///
-/// // Web (via proxy)
-/// final proxyClient = ProxyClient('https://my-proxy.example.com');
-/// final client = FicfetchClient(proxyClient);
+/// // Native with proxy fallback for Cloudflare bypass
+/// final client = FicfetchClient(
+///   IOClient(),
+///   proxyClient: CurlImpersonateClient(),
+/// );
 ///
 /// final meta = await client.fetchMetadata(
 ///   'https://archiveofourown.org/works/16957743',
@@ -27,9 +33,14 @@ import 'scrapers/siye.dart';
 /// ```
 class FicfetchClient {
   final Client _httpClient;
+  final Client? _proxyClient;
 
   /// Creates a new [FicfetchClient] that uses [httpClient] for all requests.
-  FicfetchClient(this._httpClient);
+  ///
+  /// If [proxyClient] is provided, it is used as a fallback when the
+  /// primary client encounters a [FetchError] (e.g. a Cloudflare block).
+  FicfetchClient(this._httpClient, {Client? proxyClient})
+      : _proxyClient = proxyClient;
 
   /// Fetches metadata for the fanfiction at [url].
   ///
@@ -40,29 +51,40 @@ class FicfetchClient {
   /// Throws [AuthRequiredError] if the story requires authentication.
   /// Throws [StoryNotFoundError] if the story does not exist.
   /// Throws [ParseError] if the response cannot be parsed into metadata.
-  /// Throws [FetchError] if the upstream fetch fails.
+  /// Throws [FetchError] if the upstream fetch fails (including after
+  ///   proxy fallback, if configured).
   Future<FicMetadata> fetchMetadata(
     String url, {
     String? ao3SessionToken,
   }) async {
+    try {
+      return await _dispatch(_httpClient, url, ao3SessionToken);
+    } on FetchError {
+      if (_proxyClient == null) rethrow;
+      return await _dispatch(_proxyClient, url, ao3SessionToken);
+    }
+  }
+
+  /// Routes a URL to the correct scraper using the given [client].
+  Future<FicMetadata> _dispatch(
+    Client client,
+    String url,
+    String? sessionToken,
+  ) async {
     final (:canonicalUrl, :site) = normalizeUrl(url);
 
     // Validate AO3 session token format if provided
-    if (site == Site.ao3 && ao3SessionToken != null && !validateSessionToken(ao3SessionToken)) {
+    if (site == Site.ao3 && sessionToken != null && !validateSessionToken(sessionToken)) {
       throw UnsupportedUrlError('Invalid AO3 session token');
     }
 
     switch (site) {
       case Site.ao3:
-        return fetchAo3(
-          _httpClient,
-          canonicalUrl,
-          sessionToken: ao3SessionToken,
-        );
+        return fetchAo3(client, canonicalUrl, sessionToken: sessionToken);
       case Site.ffn:
-        return fetchFfn(_httpClient, canonicalUrl);
+        return fetchFfn(client, canonicalUrl);
       case Site.siye:
-        return fetchSiye(_httpClient, canonicalUrl);
+        return fetchSiye(client, canonicalUrl);
     }
   }
 }

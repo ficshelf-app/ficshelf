@@ -194,7 +194,7 @@ FicMetadata parseSiye(
 /// the combined metadata.
 Future<FicMetadata> fetchSiye(Client client, String url) async {
   // Fetch story page
-  final storyResp = await client.get(Uri.parse(url));
+  final storyResp = await retryWithBackoff(() => client.get(Uri.parse(url)));
   if (storyResp.statusCode != 200) {
     throw FetchError('SIYE returned status ${storyResp.statusCode}');
   }
@@ -209,7 +209,7 @@ Future<FicMetadata> fetchSiye(Client client, String url) async {
   final authorUrl = Uri.parse(url).resolve(authorA.attributes['href']!);
 
   // Fetch author page
-  final authorResp = await client.get(authorUrl);
+  final authorResp = await retryWithBackoff(() => client.get(authorUrl));
   if (authorResp.statusCode != 200) {
     throw FetchError(
       'SIYE author page returned status ${authorResp.statusCode}',
