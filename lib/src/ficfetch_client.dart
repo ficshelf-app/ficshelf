@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:http/http.dart';
 
 import 'exceptions.dart';
@@ -69,15 +71,45 @@ class FicfetchClient {
     if (normalized.site == Site.siye) {
       return _dispatch(_httpClient, url, ao3SessionToken);
     }
-    
+
     if (_proxyClient == null) {
       return _dispatch(_httpClient, url, ao3SessionToken);
     }
 
-    return Future.any([
-      _dispatch(_httpClient, url, ao3SessionToken),
-      _dispatch(_proxyClient, url, ao3SessionToken),
+    return _raceFirstSuccess([
+      () => _dispatch(_httpClient, url, ao3SessionToken),
+      () => _dispatch(_proxyClient, url, ao3SessionToken),
     ]);
+  }
+
+  /// Races multiple async operations, returning the first successful result.
+  ///
+  /// Unlike [Future.any] (which completes on first completion, error or
+  /// success), this only resolves on the first *success*. Errors from
+  /// losing futures are suppressed; if all futures fail, the first error
+  /// is rethrown.
+  static Future<T> _raceFirstSuccess<T>(
+    List<Future<T> Function()> factories,
+  ) async {
+    final completer = Completer<T>();
+    var pending = factories.length;
+    Object? firstError;
+    StackTrace? firstStack;
+
+    for (final factory in factories) {
+      factory().then((result) {
+        if (!completer.isCompleted) completer.complete(result);
+      }, onError: (error, stack) {
+        firstError ??= error;
+        firstStack ??= stack;
+        pending--;
+        if (pending == 0 && !completer.isCompleted) {
+          completer.completeError(firstError!, firstStack!);
+        }
+      });
+    }
+
+    return completer.future;
   }
 
   /// Routes a URL to the correct scraper using the given [client].
