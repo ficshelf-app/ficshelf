@@ -1,7 +1,3 @@
-/// Native (iOS/Android) implementation: returns a [CurlImpersonateClient]
-/// with browser TLS/JA3 fingerprint impersonation.
-///
-/// On unsupported desktop platforms, falls back to the standard [http.Client].
 import 'package:curl_impersonate_dart/curl_impersonate_dart.dart';
 import 'package:ficfetch/ficfetch.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';

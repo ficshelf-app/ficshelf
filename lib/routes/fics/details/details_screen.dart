@@ -98,7 +98,7 @@ class DetailsScreen extends HookWidget {
         final dir = Directory.systemTemp.createTempSync('ficshelf_');
         final file = File('${dir.path}/${download.fileName}');
         await file.writeAsBytes(download.bytes);
-        await Share.shareXFiles([XFile(file.path)], subject: download.fileName);
+        await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: download.fileName));
         dir.deleteSync(recursive: true);
       } catch (e, stackTrace) {
         errorReporter.handle(
