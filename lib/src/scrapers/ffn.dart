@@ -20,6 +20,10 @@ const _headers = <String, String>{
   'Accept-Language': 'en-US,en;q=0.9',
   'Referer': 'https://www.fanfiction.net/',
   'Origin': 'https://www.fanfiction.net',
+  'Sec-Fetch-Dest': 'document',
+  'Sec-Fetch-Mode': 'navigate',
+  'Sec-Fetch-Site': 'none',
+  'Sec-Fetch-User': '?1',
 };
 
 /// Parses FanFiction.net HTML into [FicMetadata].

@@ -99,11 +99,37 @@ bool isCloudflareBlock(Response response) {
       body.contains('/cdn-cgi/l/challenge-platform');
 }
 
-/// Retries a fetch with exponential backoff + jitter on Cloudflare blocks.
+/// Returns true if [response] is retryable — either a Cloudflare challenge
+/// or an HTTP 429 (Too Many Requests) rate-limit response.
+bool isRetryableResponse(Response response) {
+  return response.statusCode == 429 || isCloudflareBlock(response);
+}
+
+/// Parses the `Retry-After` header value into a [Duration].
 ///
-/// If the response is a Cloudflare interstitial (403/503 with challenge
-/// text), waits with backoff then retries. Non-Cloudflare responses
-/// (including genuine 403s) are returned immediately without retry.
+/// Handles both delta-seconds (integer) and HTTP-date formats.
+/// Returns `null` if the header is missing or unparseable.
+Duration? _parseRetryAfter(Response response) {
+  final value = response.headers['retry-after'];
+  if (value == null) return null;
+  final seconds = int.tryParse(value);
+  if (seconds != null) return Duration(seconds: seconds);
+  final parsed = DateTime.tryParse(value);
+  if (parsed != null) {
+    final delta = parsed.difference(DateTime.now().toUtc());
+    return delta.isNegative ? null : delta;
+  }
+  return null;
+}
+
+/// Retries a fetch with exponential backoff + jitter on retryable errors.
+///
+/// Retryable responses: Cloudflare interstitials (403/503 with challenge
+/// text) and HTTP 429 (Too Many Requests). For 429s, the [Retry-After]
+/// header is respected if present; otherwise exponential backoff applies.
+///
+/// Non-retryable responses (genuine 403s, 404s, etc.) are returned
+/// immediately without retry.
 ///
 /// [maxRetries] defaults to 3 (4 total attempts).
 /// [baseDelay] defaults to 1 second. Delays: ~1s, ~2s, ~4s + jitter.
@@ -116,11 +142,13 @@ Future<Response> retryWithBackoff(
   Response? lastResponse;
   for (var attempt = 0; attempt <= maxRetries; attempt++) {
     lastResponse = await fetchFn();
-    if (!isCloudflareBlock(lastResponse)) return lastResponse;
+    if (!isRetryableResponse(lastResponse)) return lastResponse;
     if (attempt < maxRetries) {
-      final delay = baseDelay * (1 << attempt);
-      final jitter = Duration(milliseconds: rng.nextInt(1000));
-      await Future.delayed(delay + jitter);
+      // Honour Retry-After header if present, otherwise use exponential backoff.
+      final retryAfter = _parseRetryAfter(lastResponse);
+      final delay = retryAfter ??
+          baseDelay * (1 << attempt) + Duration(milliseconds: rng.nextInt(1000));
+      await Future.delayed(delay);
     }
   }
   return lastResponse!;

@@ -141,6 +141,10 @@ Future<FicMetadata> fetchAo3(
     'Accept-Language': 'en-US,en;q=0.9',
     'Referer': 'https://archiveofourown.org/',
     'Origin': 'https://archiveofourown.org',
+    'Sec-Fetch-Dest': 'document',
+    'Sec-Fetch-Mode': 'navigate',
+    'Sec-Fetch-Site': 'none',
+    'Sec-Fetch-User': '?1',
     'Cookie': 'accepted_tos=20241119',
   };
   if (sessionToken != null) {

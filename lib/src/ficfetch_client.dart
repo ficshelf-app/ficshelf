@@ -13,9 +13,10 @@ import 'scrapers/siye.dart';
 /// to use [IOClient] while web clients can use a custom proxy-based client
 /// to overcome CORS limitations.
 ///
-/// Optionally accepts a [proxyClient] for automatic fallback. When the
-/// primary [httpClient] encounters a [FetchError] (e.g. Cloudflare 403),
-/// the client retries once through the proxy.
+/// Optionally accepts a [proxyClient] for racing. When both clients
+/// are provided, [Future.any] races the direct client against the proxy —
+/// the first successful result wins, so a proxy-backed fetch isn't
+/// slowed down by direct-client Cloudflare retries.
 ///
 /// ```dart
 /// // Native (Flutter/Dart VM)
@@ -37,12 +38,18 @@ class FicfetchClient {
 
   /// Creates a new [FicfetchClient] that uses [httpClient] for all requests.
   ///
-  /// If [proxyClient] is provided, it is used as a fallback when the
-  /// primary client encounters a [FetchError] (e.g. a Cloudflare block).
+  /// If [proxyClient] is provided, requests are raced with [Future.any]
+  /// between the two clients so the proxy can win before the direct
+  /// client exhausts its retries on Cloudflare blocks.
   FicfetchClient(this._httpClient, {Client? proxyClient})
       : _proxyClient = proxyClient;
 
   /// Fetches metadata for the fanfiction at [url].
+  ///
+  /// If [proxyClient] was provided at construction time, both the primary
+  /// client and the proxy are raced with [Future.any] — the first to
+  /// return a result wins. This avoids waiting for the direct client's
+  /// Cloudflare retries to exhaust when the proxy already has the data.
   ///
   /// Optionally accepts an [ao3SessionToken] for accessing restricted AO3
   /// works. The token is sent as `_otwarchive_session=<token>` cookie.
@@ -51,18 +58,26 @@ class FicfetchClient {
   /// Throws [AuthRequiredError] if the story requires authentication.
   /// Throws [StoryNotFoundError] if the story does not exist.
   /// Throws [ParseError] if the response cannot be parsed into metadata.
-  /// Throws [FetchError] if the upstream fetch fails (including after
-  ///   proxy fallback, if configured).
+  /// Throws [FetchError] if both clients fail to fetch the story.
   Future<FicMetadata> fetchMetadata(
     String url, {
     String? ao3SessionToken,
   }) async {
-    try {
-      return await _dispatch(_httpClient, url, ao3SessionToken);
-    } on FetchError {
-      if (_proxyClient == null) rethrow;
-      return await _dispatch(_proxyClient, url, ao3SessionToken);
+    // Only race the proxy for sites with bot protection (AO3 rate-limiting,
+    // FFN Cloudflare). SIYE has no such protection — racing is wasteful.
+    final normalized = normalizeUrl(url);
+    if (normalized.site == Site.siye) {
+      return _dispatch(_httpClient, url, ao3SessionToken);
     }
+    
+    if (_proxyClient == null) {
+      return _dispatch(_httpClient, url, ao3SessionToken);
+    }
+
+    return Future.any([
+      _dispatch(_httpClient, url, ao3SessionToken),
+      _dispatch(_proxyClient, url, ao3SessionToken),
+    ]);
   }
 
   /// Routes a URL to the correct scraper using the given [client].
