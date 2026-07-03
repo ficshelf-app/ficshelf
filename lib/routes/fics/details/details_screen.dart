@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:auto_route/auto_route.dart';
@@ -18,7 +19,6 @@ import 'package:ficshelf/routes/fics/details/components/details_header_section.d
 import 'package:ficshelf/routes/fics/details/components/details_metadata_section.dart';
 import 'package:ficshelf/routes/fics/details/components/details_review_section.dart';
 import 'package:ficshelf/routes/fics/details/components/details_summary_section.dart';
-import 'package:ficshelf/routes/settings/components/integration_settings_dialogs.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/utils/app_notifications.dart';
@@ -58,30 +58,6 @@ class DetailsScreen extends HookWidget {
     final canDownload = !isLoading && source != null && source.isNotEmpty;
     final bookFusionEnabled = useValueListenable(settings.hasBookFusionApiKey);
 
-    Future<void> shareDownloadedFic(DownloadedFic download) async {
-      try {
-        await SharePlus.instance.share(
-          ShareParams(
-            files: [
-              XFile.fromData(
-                download.bytes,
-                mimeType: 'application/epub+zip',
-                name: download.fileName,
-              ),
-            ],
-            fileNameOverrides: [download.fileName],
-          ),
-        );
-      } catch (e, stackTrace) {
-        errorReporter.handle(
-          e,
-          stackTrace,
-          context: context.mounted ? context : null,
-          message: "Unable to share downloaded fic.",
-        );
-      }
-    }
-
     Future<void> uploadDownloadedFicToBookFusion(DownloadedFic download) async {
       final activeFic = fic;
       if (activeFic == null) return;
@@ -117,49 +93,21 @@ class DetailsScreen extends HookWidget {
       }
     }
 
-    Future<void> showShareDestinations(DownloadedFic download) async {
-      await showModalBottomSheet<void>(
-        context: context,
-        useSafeArea: true,
-        showDragHandle: true,
-        builder: (sheetContext) {
-          return Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .stretch,
-            children: [
-              Text(
-                'Share eBook',
-                style: sheetContext.titleLarge?.copyWith(fontWeight: .bold),
-              ).paddingSymmetric(horizontal: AppSpacing.lg),
-              const SizedBox(height: AppSpacing.sm),
-              ListTile(
-                leading: const Icon(Icons.ios_share_rounded),
-                title: const Text('System Share'),
-                subtitle: const Text('Open the built-in share sheet'),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  shareDownloadedFic(download);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.cloud_upload_rounded),
-                title: const Text('BookFusion'),
-                subtitle: Text(bookFusionEnabled ? 'Upload EPUB' : 'Configure API key'),
-                trailing: bookFusionEnabled ? null : const Icon(Icons.settings_rounded),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  if (bookFusionEnabled) {
-                    uploadDownloadedFicToBookFusion(download);
-                  } else {
-                    showBookFusionSettingsDialog(context, settings);
-                  }
-                },
-              ),
-              SizedBox(height: MediaQuery.paddingOf(sheetContext).bottom + AppSpacing.lg),
-            ],
-          );
-        },
-      );
+    Future<void> shareDownloadedFic(DownloadedFic download) async {
+      try {
+        final dir = Directory.systemTemp.createTempSync('ficshelf_');
+        final file = File('${dir.path}/${download.fileName}');
+        await file.writeAsBytes(download.bytes);
+        await Share.shareXFiles([XFile(file.path)], subject: download.fileName);
+        dir.deleteSync(recursive: true);
+      } catch (e, stackTrace) {
+        errorReporter.handle(
+          e,
+          stackTrace,
+          context: context.mounted ? context : null,
+          message: "Unable to share downloaded fic.",
+        );
+      }
     }
 
     Future<void> saveDownloadedFic(DownloadedFic download) async {
@@ -322,8 +270,14 @@ class DetailsScreen extends HookWidget {
                       ),
                       secondaryAction: AppNotificationAction(
                         label: 'Share',
-                        onPressed: () => showShareDestinations(download),
+                        onPressed: () => shareDownloadedFic(download),
                       ),
+                      tertiaryAction: bookFusionEnabled
+                          ? AppNotificationAction(
+                              label: 'Upload to BookFusion',
+                              onPressed: () => uploadDownloadedFicToBookFusion(download),
+                            )
+                          : null,
                     );
                   }
                 } catch (e, stackTrace) {

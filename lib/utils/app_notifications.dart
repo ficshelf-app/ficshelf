@@ -18,6 +18,7 @@ class AppNotifications {
     String message, {
     AppNotificationAction? primaryAction,
     AppNotificationAction? secondaryAction,
+    AppNotificationAction? tertiaryAction,
     bool persist = false,
   }) {
     _show(
@@ -28,6 +29,7 @@ class AppNotifications {
       backgroundColor: context.primaryContainer.alphaPercent(90),
       primaryAction: primaryAction,
       secondaryAction: secondaryAction,
+      tertiaryAction: tertiaryAction,
       persist: persist,
     );
   }
@@ -37,6 +39,7 @@ class AppNotifications {
     String message, {
     AppNotificationAction? primaryAction,
     AppNotificationAction? secondaryAction,
+    AppNotificationAction? tertiaryAction,
     bool persist = false,
   }) {
     _show(
@@ -47,6 +50,7 @@ class AppNotifications {
       backgroundColor: context.errorContainer.alphaPercent(90),
       primaryAction: primaryAction,
       secondaryAction: secondaryAction,
+      tertiaryAction: tertiaryAction,
       persist: persist,
     );
   }
@@ -56,6 +60,7 @@ class AppNotifications {
     String message, {
     AppNotificationAction? primaryAction,
     AppNotificationAction? secondaryAction,
+    AppNotificationAction? tertiaryAction,
     bool persist = false,
   }) {
     _show(
@@ -66,6 +71,7 @@ class AppNotifications {
       backgroundColor: context.secondaryContainer.alphaPercent(90),
       primaryAction: primaryAction,
       secondaryAction: secondaryAction,
+      tertiaryAction: tertiaryAction,
       persist: persist,
     );
   }
@@ -78,12 +84,14 @@ class AppNotifications {
     required Color backgroundColor,
     AppNotificationAction? primaryAction,
     AppNotificationAction? secondaryAction,
+    AppNotificationAction? tertiaryAction,
     bool persist = false,
   }) {
     final messenger = ScaffoldMessenger.of(context);
-    final hasActions = primaryAction != null || secondaryAction != null;
+    final hasActions = primaryAction != null || secondaryAction != null || tertiaryAction != null;
     final resolvedPrimaryAction = primaryAction;
     final resolvedSecondaryAction = secondaryAction;
+    final resolvedTertiaryAction = tertiaryAction;
     final primaryForegroundColor = ThemeData.estimateBrightnessForColor(color) == .dark
         ? Colors.white
         : Colors.black;
@@ -121,40 +129,59 @@ class AppNotifications {
             ),
             if (hasActions) ...[
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  if (resolvedSecondaryAction != null)
-                    Expanded(
-                      child: TextButton(
-                        onPressed: () async => runAction(resolvedSecondaryAction),
-                        style: TextButton.styleFrom(
-                          foregroundColor: color,
-                          backgroundColor: color.alphaPercent(10),
-                          minimumSize: const Size(0, 44),
-                          padding: const .symmetric(horizontal: 16, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-                        ),
-                        child: Text(resolvedSecondaryAction.label),
-                      ),
+              if (resolvedTertiaryAction != null) ...[
+                SizedBox(
+                  width: .infinity,
+                  child: OutlinedButton(
+                    onPressed: () async => runAction(resolvedTertiaryAction),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: color,
+                      side: BorderSide(color: color.alphaPercent(30)),
+                      minimumSize: const Size(0, 44),
+                      padding: const .symmetric(horizontal: 16, vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: .circular(12)),
                     ),
-                  if (resolvedSecondaryAction != null && resolvedPrimaryAction != null)
-                    const SizedBox(width: AppSpacing.sm),
-                  if (resolvedPrimaryAction != null)
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: () async => runAction(resolvedPrimaryAction),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: color,
-                          foregroundColor: primaryForegroundColor,
-                          minimumSize: const Size(0, 44),
-                          padding: const .symmetric(horizontal: 18, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                    child: Text(resolvedTertiaryAction.label),
+                  ),
+                ),
+                if (resolvedPrimaryAction != null || resolvedSecondaryAction != null)
+                  const SizedBox(height: AppSpacing.xs),
+              ],
+              if (resolvedPrimaryAction != null || resolvedSecondaryAction != null)
+                Row(
+                  children: [
+                    if (resolvedSecondaryAction != null)
+                      Expanded(
+                        child: TextButton(
+                          onPressed: () async => runAction(resolvedSecondaryAction),
+                          style: TextButton.styleFrom(
+                            foregroundColor: color,
+                            backgroundColor: color.alphaPercent(10),
+                            minimumSize: const Size(0, 44),
+                            padding: const .symmetric(horizontal: 16, vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                          ),
+                          child: Text(resolvedSecondaryAction.label),
                         ),
-                        child: Text(resolvedPrimaryAction.label),
                       ),
-                    ),
-                ],
-              ),
+                    if (resolvedSecondaryAction != null && resolvedPrimaryAction != null)
+                      const SizedBox(width: AppSpacing.sm),
+                    if (resolvedPrimaryAction != null)
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () async => runAction(resolvedPrimaryAction),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: color,
+                            foregroundColor: primaryForegroundColor,
+                            minimumSize: const Size(0, 44),
+                            padding: const .symmetric(horizontal: 18, vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+                          ),
+                          child: Text(resolvedPrimaryAction.label),
+                        ),
+                      ),
+                  ],
+                ),
             ],
           ],
         ),
