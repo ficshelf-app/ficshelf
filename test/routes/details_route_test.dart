@@ -4,7 +4,9 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:ficshelf/routes/router.gr.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
+import 'package:dio/dio.dart';
 import 'package:ficshelf/services/metadata_service.dart';
+import '../support/dio_stubs.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,7 +29,7 @@ class RecordingDownloadMetadataService extends MetadataService {
   }) : super(
          settings,
          FicfetchClient(MockClient((_) async => http.Response('', 500))),
-         MockClient((_) async => http.Response('', 500)),
+         Dio()..httpClientAdapter = FailingDioAdapter(),
        );
 
   @override

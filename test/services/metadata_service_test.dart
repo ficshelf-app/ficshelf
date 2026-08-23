@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
@@ -11,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mockito/mockito.dart';
+
+import '../support/dio_stubs.dart';
 
 /// A [FicfetchClient] that returns a fixed [FicMetadata] response.
 class FakeFicfetchClient extends FicfetchClient {
@@ -25,6 +28,33 @@ class FakeFicfetchClient extends FicfetchClient {
     lastUrl = url;
     lastSessionToken = ao3SessionToken;
     return _nextResult!;
+  }
+}
+
+class DownloadDioAdapter implements HttpClientAdapter {
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (options.uri.path.contains('/api/v0/epub')) {
+      return ResponseBody.fromString(
+        jsonEncode({
+          'err': 0,
+          'epub_url': '/download/123.epub',
+          'meta': {'title': 'Bad/Title', 'author': 'Bad:Author'},
+        }),
+        200,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
+    }
+    return ResponseBody.fromBytes(Uint8List.fromList([1, 2, 3, 4]), 200);
   }
 }
 
@@ -89,7 +119,7 @@ void main() {
       final service = MetadataService(
         _NoSessionSettings(),
         fakeClient,
-        MockClient((_) async => http.Response('', 500)),
+        Dio()..httpClientAdapter = FailingDioAdapter(),
         fileSaver.call,
       );
 
@@ -121,7 +151,7 @@ void main() {
       final service = MetadataService(
         _StaticSessionSettings('my-session'),
         fakeClient,
-        MockClient((_) async => http.Response('', 500)),
+        Dio()..httpClientAdapter = FailingDioAdapter(),
         fileSaver.call,
       );
 
@@ -146,7 +176,7 @@ void main() {
       final service = MetadataService(
         _NoSessionSettings(),
         fakeClient,
-        MockClient((_) async => http.Response('', 500)),
+        Dio()..httpClientAdapter = FailingDioAdapter(),
         fileSaver.call,
       );
 
@@ -173,7 +203,7 @@ void main() {
       final service = MetadataService(
         getIt<Settings>(),
         FicfetchClient(mockHttp),
-        mockHttp,
+        Dio()..httpClientAdapter = DownloadDioAdapter(),
         fileSaver.call,
       );
 
@@ -193,7 +223,7 @@ void main() {
       final service = MetadataService(
         getIt<Settings>(),
         FicfetchClient(dummyClient),
-        dummyClient,
+        Dio()..httpClientAdapter = FailingDioAdapter(),
         fileSaver.call,
       );
       fileSaver.result = '/tmp/downloaded.epub';
@@ -212,7 +242,7 @@ void main() {
       final service = MetadataService(
         getIt<Settings>(),
         FicfetchClient(dummyClient),
-        dummyClient,
+        Dio()..httpClientAdapter = FailingDioAdapter(),
         fileSaver.call,
       );
 
@@ -230,7 +260,7 @@ void main() {
       final service = MetadataService(
         getIt<Settings>(),
         FicfetchClient(dummyClient),
-        dummyClient,
+        Dio()..httpClientAdapter = FailingDioAdapter(),
         fileSaver.call,
       );
       fileSaver.result = '';

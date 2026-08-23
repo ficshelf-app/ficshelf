@@ -93,7 +93,7 @@ Important test folders under `test/`:
 - Routing is centralized through `AppRouter` and guarded with `AuthGuard`.
 - Sync is local-first: local Drift state remains authoritative for UI, and reconciliation with Supabase happens in services. The LWW reconciliation logic is pure and lives in `services/sync_reconciler.dart`.
 - In-flight syncs are fenced: logout and online account switches call `SyncService.abortInFlightSync()` before wiping local data; the auto-sync policy ("online user && connected") is owned solely by `ConnectionService`.
-- Named `http.Client` registrations exist in `injector.dart`: the default (`ficfetch`, curl/proxy-backed) and `@Named('fichub')` (plain `http.Client`) for epub downloads, whose base URL comes from `FICHUB_BASE_URL` (default `https://fichub.net`).
+- The registered `Dio` (with `dio_smart_retry` interceptor) is the shared HTTP client: `BookFusionService` and epub downloads (`MetadataService`, base URL from `FICHUB_BASE_URL`, default `https://fichub.net`) both use it. A separate `http.Client` registration backs `FicfetchClient` (curl/proxy-backed, `createFicfetchHttpClient`).
 - State paradigms are limited to `flutter_hooks` controllers, Drift streams, and `ValueNotifier` (used by `SettingsService` and by service status fields such as `isSyncing`/`lastSyncAt`/`isRunning`/`isConnected`). No Provider, Riverpod, or Bloc.
 
 ## Screen and Controller Contract (features)

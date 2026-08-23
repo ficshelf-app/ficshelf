@@ -23,6 +23,7 @@ import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/services/milestone_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
+import '../../support/dio_stubs.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:flutter/material.dart';
@@ -75,13 +76,14 @@ class FakeFicHubService extends MetadataService {
     required Settings settings,
     required Future<Meta> Function(Uri uri) onFetchMetadata,
     FicfetchClient? ficfetch,
-    http.Client? httpClient,
+    Dio? dio,
     FicFileSaver? fileSaver,
   }) : _onFetchMetadata = onFetchMetadata,
        super(
          settings,
          ficfetch ?? FicfetchClient(MockClient((_) async => http.Response('', 500))),
-         httpClient ?? MockClient((_) async => http.Response('', 500)),
+         dio ?? Dio()
+           ..httpClientAdapter = FailingDioAdapter(),
          fileSaver ?? platformFileSave,
        );
 
@@ -174,7 +176,7 @@ Future<WidgetRouteDeps> registerWidgetRouteDeps() async {
     MetadataService(
       settings,
       FicfetchClient(MockClient((_) async => http.Response('', 500))),
-      MockClient((_) async => http.Response('', 500)),
+      Dio()..httpClientAdapter = FailingDioAdapter(),
       noopFileSave,
     ),
   );
