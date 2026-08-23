@@ -1,8 +1,8 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/features/fics/library/widgets/library_item.dart';
-import 'package:ficshelf/features/fics/library/widgets/library_item_shimmer.dart';
-import 'package:ficshelf/features/fics/library/widgets/library_indicators.dart';
+import 'package:ficshelf/features/library/widgets/library_item.dart';
+import 'package:ficshelf/features/library/widgets/library_item_shimmer.dart';
+import 'package:ficshelf/features/library/widgets/library_indicators.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';

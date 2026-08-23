@@ -3,9 +3,9 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
-import 'package:ficshelf/features/fics/details/widgets/metadata_card_cells.dart';
-import 'package:ficshelf/features/fics/details/widgets/metadata_loading.dart';
-import 'package:ficshelf/features/fics/details/widgets/metadata_source_card.dart';
+import 'package:ficshelf/features/details/widgets/metadata_card_cells.dart';
+import 'package:ficshelf/features/details/widgets/metadata_loading.dart';
+import 'package:ficshelf/features/details/widgets/metadata_source_card.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 

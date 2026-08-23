@@ -1,9 +1,9 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/features/fics/library/data/library_query.dart';
-import 'package:ficshelf/features/fics/library/use_library_controller.dart';
-import 'package:ficshelf/features/fics/library/widgets/library_filter_bar.dart';
-import 'package:ficshelf/features/fics/library/widgets/library_paged_list.dart';
-import 'package:ficshelf/features/fics/library/widgets/library_scroll_to_top_fab.dart';
+import 'package:ficshelf/features/library/data/library_query.dart';
+import 'package:ficshelf/features/library/use_library_controller.dart';
+import 'package:ficshelf/features/library/widgets/library_filter_bar.dart';
+import 'package:ficshelf/features/library/widgets/library_paged_list.dart';
+import 'package:ficshelf/features/library/widgets/library_scroll_to_top_fab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 

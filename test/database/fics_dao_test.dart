@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
-import 'package:ficshelf/features/fics/library/data/search_criteria.dart';
+import 'package:ficshelf/features/library/data/search_criteria.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_harness.dart';

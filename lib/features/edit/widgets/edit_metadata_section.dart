@@ -5,8 +5,8 @@ import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/core/widgets/fields/single_select_button.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
-import 'package:ficshelf/features/fics/edit/widgets/tag_list_form_field.dart';
-import 'package:ficshelf/features/fics/edit/use_fic_form_controller.dart';
+import 'package:ficshelf/features/edit/widgets/tag_list_form_field.dart';
+import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:flutter/material.dart';
 
 class EditMetadataSection extends StatelessWidget {

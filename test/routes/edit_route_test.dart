@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:ficshelf/features/fics/data/meta.dart';
+import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

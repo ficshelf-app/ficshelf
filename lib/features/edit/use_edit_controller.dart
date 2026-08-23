@@ -6,7 +6,7 @@ import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
-import 'package:ficshelf/features/fics/edit/use_fic_form_controller.dart';
+import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/routes/router.gr.dart';
 import 'package:ficshelf/services/metadata_service.dart';

@@ -63,7 +63,7 @@ Important app folders under `lib/`:
 - `lib/features/`: feature-first route folders; screens, widgets, data, and hooks live near their feature
   - `lib/features/auth/`: login, register, logout, biometrics
   - `lib/features/dashboard/`: dashboard, discovery, stats widgets
-  - `lib/features/fics/`: `details/`, `edit/`, `library/`, `trash/`, `data/`
+  - `lib/features/library/`, `features/details/`, `features/edit/`, `features/trash/`: fic library browsing, details, editing, and trash
   - `lib/features/milestones/`: milestone tracking
   - `lib/features/settings/`: settings, about, shelf editing
   - `lib/features/shelves/`: shelf browsing and management
@@ -85,7 +85,7 @@ Important test folders under `test/`:
 ## Architecture Notes
 
 - The app uses feature-oriented folders. Screen files live near their feature-specific components, hooks, and models.
-- Persistence and integration layers may import feature-local model types (e.g. `core/database/fics_dao.dart` → `features/fics/library/data/search_criteria.dart`, `core/database` → `features/milestones/milestone.dart`); the reverse direction is not allowed.
+- Persistence and integration layers may import feature-local model types (e.g. `core/database/fics_dao.dart` → `features/library/data/search_criteria.dart`, `core/database` → `features/milestones/milestone.dart`); the reverse direction is not allowed.
 - Database access is routed through Drift DAOs, not ad hoc SQL in screens.
 - Services own integration logic such as sync, metadata fetching, connectivity, and user state. Haptics are inlined via `HapticFeedback` where platform-specific feedback is needed and require no service.
 - DI is centralized through `getIt` and `injectable` (generated in `lib/injector.dart`, wired as `configureDependencies()`).
@@ -98,7 +98,7 @@ Important test folders under `test/`:
 - Screens are thin `HookWidget`s (<120-150 lines) that only compose widgets and call into a controller.
 - Controllers live in `use_<feature>_controller.dart`, written as a hook function returning a typed record (or small typed class), and own all state, streams, and side effects (timers, validators, submit logic, navigation).
 - Screens and widgets must not call `getIt`, use `useEffect`, or manage `StreamSubscription`s; move that into the feature controller or a small hook-scoped helper.
-- Shared widgets are indexed by `core/widgets/`, with cross-feature domain widgets under `core/widgets/domain/`. A widget imported by multiple features lives in `core/`; a widget imported by exactly one feature lives inside that feature folder (e.g. `features/fics/library/widgets/`); a widget used by a screen from a different feature is data-driven via props (no matching-rule get_it).
+- Shared widgets are indexed by `core/widgets/`, with cross-feature domain widgets under `core/widgets/domain/`. A widget imported by multiple features lives in `core/`; a widget imported by exactly one feature lives inside that feature folder (e.g. `features/library/widgets/`); a widget used by a screen from a different feature is data-driven via props (no matching-rule get_it).
 
 ## Coding Conventions
 

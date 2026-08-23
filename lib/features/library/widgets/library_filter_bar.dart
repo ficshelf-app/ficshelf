@@ -1,7 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/features/fics/library/data/library_query.dart';
-import 'package:ficshelf/features/fics/library/use_library_controller.dart';
-import 'package:ficshelf/features/fics/library/widgets/library_search_bar.dart';
+import 'package:ficshelf/features/library/data/library_query.dart';
+import 'package:ficshelf/features/library/use_library_controller.dart';
+import 'package:ficshelf/features/library/widgets/library_search_bar.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:flutter/material.dart';

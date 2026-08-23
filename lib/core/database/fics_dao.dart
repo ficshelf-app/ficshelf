@@ -8,7 +8,7 @@ import 'package:ficshelf/core/database/fics_table.dart';
 import 'package:ficshelf/core/database/shelves_table.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
-import 'package:ficshelf/features/fics/library/data/search_criteria.dart';
+import 'package:ficshelf/features/library/data/search_criteria.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 

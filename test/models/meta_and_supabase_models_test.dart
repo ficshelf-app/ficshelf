@@ -1,5 +1,5 @@
 import 'package:ficshelf/core/network/dto/app_user.dart';
-import 'package:ficshelf/features/fics/data/meta.dart';
+import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
 import 'package:ficshelf/core/network/dto/supabase_shelf.dart';

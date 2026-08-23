@@ -2,9 +2,9 @@ import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
-import 'package:ficshelf/features/fics/trash/use_trash_controller.dart';
-import 'package:ficshelf/features/fics/trash/widgets/trash_batch_actions_card.dart';
-import 'package:ficshelf/features/fics/trash/widgets/trash_fic_tile.dart';
+import 'package:ficshelf/features/trash/use_trash_controller.dart';
+import 'package:ficshelf/features/trash/widgets/trash_batch_actions_card.dart';
+import 'package:ficshelf/features/trash/widgets/trash_fic_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 

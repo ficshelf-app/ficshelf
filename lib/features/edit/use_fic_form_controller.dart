@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' hide Column;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
-import 'package:ficshelf/features/fics/data/meta.dart';
+import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';

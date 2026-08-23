@@ -2,7 +2,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/fields/clearable_text_form_field.dart';
-import 'package:ficshelf/features/fics/edit/use_fic_form_controller.dart';
+import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:flutter/material.dart';
 
 class EditSourceSection extends StatelessWidget {

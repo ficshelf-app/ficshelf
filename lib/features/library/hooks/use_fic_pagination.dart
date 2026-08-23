@@ -5,7 +5,7 @@ import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
-import 'package:ficshelf/features/fics/library/data/search_criteria.dart';
+import 'package:ficshelf/features/library/data/search_criteria.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 

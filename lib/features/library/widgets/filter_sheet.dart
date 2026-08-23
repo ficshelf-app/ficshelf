@@ -3,8 +3,8 @@ import 'package:ficshelf/core/widgets/custom_filter_sheet.dart';
 import 'package:ficshelf/core/widgets/domain/date_preset_selector.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/widgets/filter_section.dart';
-import 'package:ficshelf/features/fics/library/data/filter_state.dart';
-import 'package:ficshelf/features/fics/library/widgets/filter_chip_grids.dart';
+import 'package:ficshelf/features/library/data/filter_state.dart';
+import 'package:ficshelf/features/library/widgets/filter_chip_grids.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
