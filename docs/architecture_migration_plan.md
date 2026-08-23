@@ -4,7 +4,7 @@ Adaptation of the "Feature-First, Reactive-Drift" migration spec to the FicShelf
 
 > Review status: subagent-reviewed 2026-08-23 — **verdict: approve-with-changes**; all findings (fics_dao import touchpoint, 1a build_runner regen, layout.dart extraction wording, add-screen-in-edit, filter_sheet split, import counts, Q4 correction, controller behavior notes) incorporated below. Q1-Q4 confirmed; Q5 (1a/1b/1c split) retained.
 
-> Execution status: Phase 0 ✅ · Phase 1a ✅ · Phase 1b ✅ · Phase 1c ✅ · Phase 2 ✅ (all screens moved to `features/` with controller-hook patterns; `lib/routes/` holds only `layout.dart`) · Phase 3 ✅ (`lib/router.dart` → `lib/routes/router.dart`; emptied `lib/routes/fics/` deleted; stale root `router.gr.dart` + imports swept; `lib/components/` and `lib/models/` long gone). Note: `celebration_overlay.dart` found zero importers during 1b (dead-code suspect; kept under `core/widgets/domain/` pending deletion decision).
+> Execution status: **ALL PHASES ✅** (0, 1a, 1b, 1c, 2, 3 completed and committed in `a7ed9d9`; Phase 4 verification: `flutter analyze` = 2 pre-existing infos, unit suites = 73 pass / 4 pre-existing failures in `meta_and_supabase_models_test.dart` (fixture lacks `source` key — broken at base `338a0e2`), `flutter build web` = OK). Note: `celebration_overlay.dart` found zero importers during 1b (dead-code suspect; kept under `core/widgets/domain/` — verify before removal).
 
 ---
 
