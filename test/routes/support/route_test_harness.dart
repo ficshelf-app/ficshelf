@@ -74,12 +74,11 @@ class FakeFicHubService extends MetadataService {
 
   FakeFicHubService({
     required Settings settings,
-    required Future<Meta> Function(Uri uri) onFetchMetadata,
+    required this._onFetchMetadata,
     FicfetchClient? ficfetch,
     Dio? dio,
     FicFileSaver? fileSaver,
-  }) : _onFetchMetadata = onFetchMetadata,
-       super(
+  }) : super(
          settings,
          ficfetch ?? FicfetchClient(MockClient((_) async => http.Response('', 500))),
          dio ?? Dio()

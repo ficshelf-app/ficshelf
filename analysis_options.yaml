@@ -6,3 +6,12 @@ linter:
     - prefer_const_constructors
 plugins:
   prefer_shorthands: ^0.4.7
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
