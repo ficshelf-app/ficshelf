@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:ficshelf/models/app_user.dart';
+import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
 import 'package:ficshelf/services/user_service.dart';

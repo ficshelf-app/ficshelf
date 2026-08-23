@@ -1,0 +1,104 @@
+import 'package:ficshelf/core/utils/date_preset.dart';
+
+import 'filter_state.dart';
+import 'search_criteria.dart';
+
+class LibraryQuery {
+  final String? q;
+  final String? status;
+  final String? ficStatus;
+  final String? sort;
+  final String? order;
+  final String? preset;
+  final DateTime? start;
+  final DateTime? end;
+  final int? rating;
+  final String? shelf;
+  final int? wordsMin;
+  final int? wordsMax;
+
+  const LibraryQuery({
+    this.q,
+    this.status,
+    this.ficStatus,
+    this.sort,
+    this.order,
+    this.preset,
+    this.start,
+    this.end,
+    this.rating,
+    this.shelf,
+    this.wordsMin,
+    this.wordsMax,
+  });
+
+  bool get isDefault =>
+      q == null &&
+      status == null &&
+      ficStatus == null &&
+      sort == null &&
+      order == null &&
+      preset == null &&
+      start == null &&
+      end == null &&
+      rating == null &&
+      shelf == null &&
+      wordsMin == null &&
+      wordsMax == null;
+
+  String get sortField => sort ?? 'added_at';
+  String get sortDirection => order ?? 'desc';
+
+  SearchCriteria get searchCriteria => SearchCriteria(
+    query: q,
+    readStatus: status ?? 'all',
+    ficStatus: ficStatus,
+    ratingMin: rating ?? 0,
+    addedAtFrom: start ?? startDateForPreset(preset ?? 'all'),
+    addedAtTo: end ?? endDateForPreset(preset ?? 'all'),
+    shelfId: shelf,
+    wordsMin: wordsMin,
+    wordsMax: wordsMax,
+  );
+
+  FilterState get buildFilterState => FilterState.initial(
+    status: status,
+    ficStatus: ficStatus,
+    rating: rating,
+    preset: preset,
+    start: start,
+    end: end,
+    wMin: wordsMin,
+    wMax: wordsMax,
+  );
+
+  LibraryQuery copyWith({
+    String? Function()? q,
+    String? Function()? status,
+    String? Function()? ficStatus,
+    String? Function()? sort,
+    String? Function()? order,
+    String? Function()? preset,
+    DateTime? Function()? start,
+    DateTime? Function()? end,
+    int? Function()? rating,
+    String? Function()? shelf,
+    int? Function()? wordsMin,
+    int? Function()? wordsMax,
+  }) {
+    return LibraryQuery(
+      q: q != null ? q() : this.q,
+      status: status != null ? status() : this.status,
+      ficStatus: ficStatus != null ? ficStatus() : this.ficStatus,
+      sort: sort != null ? sort() : this.sort,
+      order: order != null ? order() : this.order,
+      preset: preset != null ? preset() : this.preset,
+      start: start != null ? start() : this.start,
+      end: end != null ? end() : this.end,
+      rating: rating != null ? rating() : this.rating,
+      shelf: shelf != null ? shelf() : this.shelf,
+      wordsMin: wordsMin != null ? wordsMin() : this.wordsMin,
+      wordsMax: wordsMax != null ? wordsMax() : this.wordsMax,
+    );
+  }
+}

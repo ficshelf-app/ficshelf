@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
-import 'package:ficshelf/database/database.dart';
-import 'package:ficshelf/database/fics_dao.dart';
-import 'package:ficshelf/database/shelves_dao.dart';
-import 'package:ficshelf/models/supabase_fic.dart';
-import 'package:ficshelf/models/supabase_fic_shelf.dart';
-import 'package:ficshelf/models/supabase_shelf.dart';
-import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/database/shelves_dao.dart';
+import 'package:ficshelf/core/network/dto/supabase_fic.dart';
+import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
+import 'package:ficshelf/core/network/dto/supabase_shelf.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';

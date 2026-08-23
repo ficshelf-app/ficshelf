@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:ficshelf/database/database.dart';
+import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter_test/flutter_test.dart';

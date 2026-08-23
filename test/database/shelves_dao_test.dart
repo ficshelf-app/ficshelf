@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import 'package:ficshelf/database/database.dart';
-import 'package:ficshelf/database/shelves_dao.dart';
+import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_harness.dart';

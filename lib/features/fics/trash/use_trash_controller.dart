@@ -1,0 +1,106 @@
+import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/utils/app_notifications.dart';
+import 'package:ficshelf/core/utils/run_confirmed_action.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/services/sync_service.dart';
+import 'package:ficshelf/services/user_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter/services.dart';
+
+typedef TrashControllerState = ({
+  AsyncSnapshot<List<Fic>> deletedSnapshot,
+  List<Fic> fics,
+  Future<void> Function(Fic fic) onRestore,
+  Future<void> Function(Fic fic) onPermanentDelete,
+  Future<void> Function() onRestoreAll,
+  Future<void> Function() onClearAll,
+});
+
+TrashControllerState useTrashController() {
+  final context = useContext();
+  final db = getIt<FicsDao>();
+  final syncService = getIt<SyncService>();
+  final userService = getIt<UserService>();
+  final user = useValueListenable(userService.currentUser);
+
+  final deletedSnapshot = useStream(useMemoized(() => db.queryDeleted().watch()));
+  final fics = deletedSnapshot.data ?? const <Fic>[];
+
+  final onRestore = useCallback((Fic fic) async {
+    await db.restoreFic(fic.id);
+    await HapticFeedback.mediumImpact();
+    if (!context.mounted) return;
+    AppNotifications.showSuccess(context, 'Restored "${fic.title}"');
+  }, [context, db]);
+
+  final onPermanentDelete = useCallback((Fic fic) async {
+    await runConfirmedAction(
+      context,
+      icon: Icons.delete_forever_rounded,
+      title: 'Permanently Delete?',
+      body:
+          'Are you sure you want to permanently delete "${fic.title}" by ${fic.author}?\n\nThis action cannot be undone.',
+      confirmLabel: 'Delete Permanently',
+      confirmIcon: Icons.delete_forever_outlined,
+      isDestructive: true,
+      action: () async {
+        if (user?.isOnline == true) {
+          await syncService.permanentlyDeleteFic(fic.id);
+        } else {
+          await db.permanentlyDeleteFic(fic.id);
+        }
+      },
+      successMessage: 'Permanently deleted "${fic.title}"',
+      errorMessage: 'Error permanently deleting "${fic.title}"',
+    );
+  }, [context, db, syncService, user]);
+
+  final onRestoreAll = useCallback(() async {
+    await runConfirmedAction(
+      context,
+      icon: Icons.settings_backup_restore_rounded,
+      title: 'Restore All Fics?',
+      body: 'Are you sure you want to restore all fics from the trash?',
+      confirmLabel: 'Restore All',
+      confirmIcon: Icons.restore_rounded,
+      action: () async {
+        await db.restoreAllDeleted();
+        await HapticFeedback.mediumImpact();
+      },
+      successMessage: 'All deleted fics restored',
+      errorMessage: 'Error restoring deleted fics',
+    );
+  }, [context, db]);
+
+  final onClearAll = useCallback(() async {
+    await runConfirmedAction(
+      context,
+      icon: Icons.delete_sweep_rounded,
+      title: 'Clear All Deleted?',
+      body: 'This will permanently delete ${fics.length} fics. This action cannot be undone.',
+      confirmLabel: 'Clear Everything',
+      confirmIcon: Icons.auto_delete_outlined,
+      isDestructive: true,
+      action: () async {
+        if (user?.isOnline == true) {
+          await syncService.permanentlyDeleteAllDeleted();
+        } else {
+          await db.permanentlyDeleteAllDeleted();
+        }
+      },
+      successMessage: 'All deleted fics cleared',
+      errorMessage: 'Error clearing deleted fics',
+    );
+  }, [context, db, syncService, user, fics.length]);
+
+  return (
+    deletedSnapshot: deletedSnapshot,
+    fics: fics,
+    onRestore: onRestore,
+    onPermanentDelete: onPermanentDelete,
+    onRestoreAll: onRestoreAll,
+    onClearAll: onClearAll,
+  );
+}

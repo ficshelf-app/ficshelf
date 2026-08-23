@@ -1,0 +1,116 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/database/shelves_dao.dart';
+import 'package:ficshelf/core/database/shelves_table.dart';
+import 'package:injectable/injectable.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:ficshelf/core/database/fics_table.dart';
+import 'package:ficshelf/core/network/dto/fic_status.dart';
+import 'package:ficshelf/core/network/dto/read_status.dart';
+import 'package:uuid/uuid.dart';
+
+part 'database.g.dart';
+
+@singleton
+@DriftDatabase(tables: [Fics, Shelves, FicShelves], daos: [FicsDao, ShelvesDao])
+class Database extends _$Database {
+  Database([QueryExecutor? e]) : super(e ?? _openConnection());
+
+  @factoryMethod
+  static Database create() => Database();
+
+  @override
+  int get schemaVersion => 3;
+
+  @override
+  MigrationStrategy get migration {
+    return MigrationStrategy(
+      onCreate: (Migrator m) async {
+        await m.createAll();
+      },
+      onUpgrade: (Migrator m, int from, int to) async {
+        if (from < 2) {
+          // We added the icon column in v2
+          await m.addColumn(shelves, shelves.icon);
+        }
+        if (from < 3) {
+          await m.addColumn(shelves, shelves.isDeleted);
+          await m.addColumn(ficShelves, ficShelves.isDeleted);
+        }
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> exportLibraryData() async {
+    final exportedFics = await select(
+      fics,
+    ).map((row) => row.toJson()..['tags'] = jsonDecode(row.tags) as List<dynamic>).get();
+    final exportedShelves = await shelvesDao.exportShelves();
+    final exportedAssignments = await shelvesDao.exportFicShelves();
+
+    return {
+      'type': 'ficshelf_backup',
+      'version': 2,
+      'exported_at': DateTime.now().toUtc().toIso8601String(),
+      'fics': exportedFics,
+      'shelves': exportedShelves,
+      'fic_shelves': exportedAssignments,
+    };
+  }
+
+  Future<void> importLibraryData(Object? data) async {
+    if (data is List) {
+      await ficsDao.importFics(_castJsonList(data));
+      return;
+    }
+
+    if (data is! Map) {
+      throw const FormatException('Invalid import file. Expected a backup object or fic list.');
+    }
+
+    final payload = data.map((key, value) => MapEntry(key.toString(), value));
+    final importedFics = _castJsonList(payload['fics']);
+    final importedShelves = _castJsonList(payload['shelves']);
+    final importedAssignments = _castJsonList(payload['fic_shelves']);
+
+    await transaction(() async {
+      await ficsDao.importFics(importedFics);
+      await shelvesDao.importShelves(importedShelves);
+      await shelvesDao.importFicShelves(importedAssignments);
+    });
+  }
+
+  List<Map<String, dynamic>> _castJsonList(Object? value) {
+    if (value == null) {
+      return const [];
+    }
+
+    if (value is! List) {
+      throw const FormatException('Invalid import file. Expected a list of JSON objects.');
+    }
+
+    return value
+        .map<Map<String, dynamic>>((item) {
+          if (item is! Map) {
+            throw const FormatException('Invalid import file. Expected each item to be an object.');
+          }
+
+          return item.map((key, value) => MapEntry(key.toString(), value));
+        })
+        .toList(growable: false);
+  }
+
+  static QueryExecutor _openConnection() {
+    return driftDatabase(
+      name: 'ficshelf.db',
+      native: const DriftNativeOptions(databaseDirectory: getApplicationSupportDirectory),
+      web: DriftWebOptions(
+        sqlite3Wasm: .parse('sqlite3.wasm'),
+        driftWorker: .parse('drift_worker.dart.js'),
+      ),
+    );
+  }
+}

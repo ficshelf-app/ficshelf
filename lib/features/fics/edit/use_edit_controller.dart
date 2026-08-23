@@ -1,0 +1,202 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:drift/drift.dart' hide Column;
+import 'package:ficfetch/ficfetch.dart';
+import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/database/shelves_dao.dart';
+import 'package:ficshelf/core/utils/app_notifications.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/run_confirmed_action.dart';
+import 'package:ficshelf/features/fics/edit/use_fic_form_controller.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/routes/router.gr.dart';
+import 'package:ficshelf/services/metadata_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter/services.dart';
+
+typedef EditControllerState = ({
+  FicFormController form,
+  GlobalKey<FormState> formKey,
+  bool isLoading,
+  bool isInitialLoadComplete,
+  bool hasSource,
+  VoidCallback onClose,
+  Future<void> Function(String url) onLoadFromUrl,
+  VoidCallback onSave,
+  VoidCallback onDelete,
+});
+
+EditControllerState useEditController({String? ficId, String? url}) {
+  final context = useContext();
+  final formKey = useMemoized(() => GlobalKey<FormState>());
+  final form = useFicFormController();
+  final db = getIt<FicsDao>();
+  final ficHub = getIt<MetadataService>();
+  final shelvesDao = getIt<ShelvesDao>();
+  final errorReporter = getIt<ErrorReporter>();
+
+  final isLoading = useState(false);
+  final isInitialLoadComplete = useState(ficId == null && url == null);
+
+  Future<void> saveFic() async {
+    if (!formKey.currentState!.validate()) return;
+
+    isLoading.value = true;
+    try {
+      final ficData = form.toCompanion();
+
+      final String savedFicId;
+      if (ficId != null) {
+        await db.updateFic(ficData.copyWith(id: Value(ficId)));
+        savedFicId = ficId;
+
+        if (!context.mounted) return;
+        AppNotifications.showSuccess(context, 'Fic updated successfully!');
+      } else {
+        final fic = await db.createFic(ficData);
+        savedFicId = fic.id;
+
+        if (!context.mounted) return;
+        AppNotifications.showSuccess(context, 'Fic added successfully!');
+      }
+
+      await shelvesDao.setFicShelves(savedFicId, form.selectedShelfIds.value);
+      await HapticFeedback.mediumImpact();
+
+      if (!context.mounted) return;
+      context.router.maybePop();
+    } catch (e, stackTrace) {
+      if (context.mounted) {
+        errorReporter.handle(e, stackTrace, context: context, message: 'Error saving fic');
+      }
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> loadFieldsFromUrl(String url) async {
+    isLoading.value = true;
+    try {
+      final meta = await ficHub.fetchFicMetadata(Uri.parse(url));
+      form.applyMeta(meta);
+    } on UnsupportedUrlError catch (e, stackTrace) {
+      errorReporter.log(e, stackTrace);
+
+      if (context.mounted) {
+        AppNotifications.showError(
+          context,
+          'This URL isn\'t supported yet. Currently supports AO3, FanFiction.net, and SIYE.',
+        );
+      }
+    } on AuthRequiredError {
+      if (context.mounted) {
+        AppNotifications.showError(
+          context,
+          'This AO3 work requires login. Add your session token in Settings.',
+          secondaryAction: AppNotificationAction(
+            label: 'Enter Manually',
+            onPressed: () {
+              if (context.mounted) {
+                form.sourceController.text = url;
+              }
+            },
+          ),
+        );
+      }
+    } on StoryNotFoundError catch (e, stackTrace) {
+      if (context.mounted) {
+        errorReporter.log(e, stackTrace);
+        AppNotifications.showError(context, 'Story not found. Check the URL and try again.');
+      }
+    } catch (e, stackTrace) {
+      errorReporter.log(e, stackTrace);
+
+      if (context.mounted) {
+        AppNotifications.showError(
+          context,
+          'Error fetching fic metadata. Try entering details manually.',
+          secondaryAction: AppNotificationAction(
+            label: 'Enter Manually',
+            onPressed: () {
+              if (context.mounted) {
+                form.sourceController.text = url;
+              }
+            },
+          ),
+        );
+      }
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> initializeFields() async {
+    if (ficId != null) {
+      final fic = await db.queryFic(ficId).getSingleOrNull();
+
+      if (fic == null) {
+        if (!context.mounted) return;
+        AppNotifications.showError(context, 'Fic not found');
+        context.router.maybePop();
+        return;
+      }
+
+      final shelves = await shelvesDao.queryShelvesForFic(ficId).get();
+      form.applyFic(fic, shelfIds: shelves.map((s) => s.id).toList(growable: false));
+      isInitialLoadComplete.value = true;
+    } else if (url != null) {
+      await loadFieldsFromUrl(url);
+      isInitialLoadComplete.value = true;
+    }
+  }
+
+  useEffect(() {
+    initializeFields();
+    return null;
+  }, [url, ficId]);
+
+  final onSave = useCallback(() => saveFic(), [db, ficId, form, formKey]);
+
+  final onLoadFromUrl = useCallback((String source) => loadFieldsFromUrl(source), [ficHub, form]);
+
+  final onDelete = useCallback(() async {
+    final didDelete = await runConfirmedAction(
+      context,
+      icon: Icons.delete_outline_rounded,
+      title: 'Delete Fic?',
+      body:
+          'Are you sure you want to delete "${form.titleController.text}" by ${form.authorController.text}?\n\nYou can restore it later from Settings > Deleted Fics.',
+      confirmLabel: 'Move to Trash',
+      confirmIcon: Icons.delete_sweep_outlined,
+      isDestructive: true,
+      action: () => db.deleteFic(ficId!),
+      successMessage: 'Fic deleted successfully!',
+      errorMessage: 'Error deleting fic',
+      errorReporter: errorReporter,
+    );
+
+    if (!didDelete || !context.mounted) return;
+    context.router.popUntil(
+      (route) => route.settings.name != EditRoute.name && route.settings.name != DetailsRoute.name,
+    );
+  }, [context, db, errorReporter, ficId, form]);
+
+  final onClose = useCallback(() async {
+    await HapticFeedback.selectionClick();
+    if (context.mounted) {
+      context.router.maybePop();
+    }
+  }, [context]);
+
+  return (
+    form: form,
+    formKey: formKey,
+    isLoading: isLoading.value,
+    isInitialLoadComplete: isInitialLoadComplete.value,
+    hasSource: form.hasSource,
+    onClose: onClose,
+    onLoadFromUrl: onLoadFromUrl,
+    onSave: onSave,
+    onDelete: onDelete,
+  );
+}

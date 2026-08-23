@@ -1,0 +1,335 @@
+import 'dart:convert';
+
+import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/network/dto/app_user.dart';
+import 'package:ficshelf/core/utils/app_notifications.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/run_confirmed_action.dart';
+import 'package:ficshelf/core/utils/settings.dart';
+import 'package:ficshelf/core/widgets/custom_dialog.dart';
+import 'package:ficshelf/core/widgets/fields/password_form_field.dart';
+import 'package:ficshelf/features/settings/widgets/integration_settings_dialogs.dart';
+import 'package:ficshelf/features/settings/widgets/settings_word_cloud.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/routes/router.gr.dart';
+import 'package:ficshelf/services/auto_sync_service.dart';
+import 'package:ficshelf/services/connection_service.dart';
+import 'package:ficshelf/services/sync_service.dart';
+import 'package:ficshelf/services/user_service.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:file_saver/file_saver.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:legalize/legalize.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+typedef SettingsControllerState = ({
+  AppUser? user,
+  bool biometricsEnabled,
+  bool biometricsAvailable,
+  bool hasBookFusionApiKey,
+  bool hasAo3SessionToken,
+  bool isSyncing,
+  DateTime? lastSyncAt,
+  bool autoSyncRunning,
+  bool isConnected,
+  AsyncSnapshot<int?> ficCount,
+  VoidCallback onOpenAbout,
+  ValueChanged<bool> onBiometricsToggled,
+  Future<void> Function() onImportData,
+  Future<void> Function() onExportData,
+  void Function() onOpenWordCloud,
+  Future<void> Function() onSyncNow,
+  Future<void> Function() onChangePassword,
+  VoidCallback onLogout,
+  Future<void> Function() onDeleteAllData,
+  Future<void> Function() onDeleteAccount,
+  VoidCallback onOpenBookFusionSettings,
+  VoidCallback onOpenAo3Settings,
+});
+
+SettingsControllerState useSettingsController() {
+  final context = useContext();
+  final database = getIt<Database>();
+  final ficsDao = getIt<FicsDao>();
+  final auth = getIt<Auth>();
+  final userService = getIt<UserService>();
+  final user = useValueListenable(userService.currentUser);
+  final settings = getIt<Settings>();
+  final biometricsEnabled = useValueListenable(settings.biometricsEnabled);
+  final biometricsAvailable = useValueListenable(settings.biometricsAvailable);
+  final hasBookFusionApiKey = useValueListenable(settings.hasBookFusionApiKey);
+  final hasAo3SessionToken = useValueListenable(settings.hasAo3SessionToken);
+  final syncService = getIt<SyncService>();
+  final isSyncing = useValueListenable(syncService.isSyncing);
+  final lastSyncAt = useValueListenable(syncService.lastSyncAt);
+  final autoSyncService = getIt<AutoSyncService>();
+  final autoSyncRunning = useValueListenable(autoSyncService.isRunning);
+  final connectionService = getIt<ConnectionService>();
+  final isConnected = useValueListenable(connectionService.isConnected);
+  final errorReporter = getIt<ErrorReporter>();
+  final ficCount = useStream(useMemoized(() => ficsDao.queryFicCount().watchSingleOrNull()));
+  final tapCount = useState(0);
+
+  final onOpenAbout = useCallback(() {
+    context.navigateTo(const AboutRoute());
+  }, [context]);
+
+  final onBiometricsToggled = useCallback((bool value) {
+    settings.biometricsEnabled.value = value;
+  }, [settings]);
+
+  final onOpenWordCloud = useCallback(() {
+    tapCount.value++;
+    if (tapCount.value < 5) return;
+    tapCount.value = 0;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (dialogContext) => SettingsWordCloud(tagsFuture: ficsDao.getTagWordCloud()),
+      ),
+    );
+  }, [context, ficsDao, tapCount]);
+
+  final onExportData = useCallback(() async {
+    AppNotifications.showInfo(context, 'Exporting fics and shelves...');
+    try {
+      final data = await database.exportLibraryData();
+      final jsonString = jsonEncode(data);
+
+      final fileName = legalizeFilename(
+        'ficshelf_export_${DateTime.now().toIso8601String().split('.').first}',
+      );
+
+      final String? path = await (kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs)(
+        name: fileName,
+        bytes: utf8.encode(jsonString),
+        fileExtension: 'json',
+        mimeType: .json,
+      );
+
+      if (context.mounted) {
+        if (path != null && path.isNotEmpty) {
+          AppNotifications.showSuccess(context, 'Library exported to $path');
+        } else {
+          AppNotifications.showInfo(context, 'Export cancelled.');
+        }
+      }
+    } catch (e, stackTrace) {
+      if (context.mounted) {
+        errorReporter.handle(e, stackTrace, context: context, message: 'Error exporting data: $e');
+      }
+    }
+  }, [context, database, errorReporter]);
+
+  final onImportData = useCallback(() async {
+    try {
+      final result = await FilePicker.pickFiles(type: .custom, allowedExtensions: ['json']);
+
+      if (result != null) {
+        final bytes = await result.files.single.readAsBytes();
+        if (context.mounted) {
+          AppNotifications.showInfo(context, 'Importing fics and shelves...');
+        }
+
+        final jsonString = utf8.decode(bytes);
+        final decodedJson = jsonDecode(jsonString);
+
+        await database.importLibraryData(decodedJson);
+
+        if (context.mounted) {
+          AppNotifications.showSuccess(context, 'Library imported successfully!');
+        }
+      }
+    } catch (e, stackTrace) {
+      if (context.mounted) {
+        errorReporter.handle(e, stackTrace, context: context, message: 'Error importing data: $e');
+      }
+    }
+  }, [context, database, errorReporter]);
+
+  final onChangePassword = useCallback(() async {
+    final controller = TextEditingController();
+    final confirmController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => HookBuilder(
+        builder: (hookContext) {
+          final isConfirmVisible = useState(false);
+
+          return CustomDialog(
+            icon: Icons.lock_reset_rounded,
+            title: 'Update Password',
+            body: 'Enter your new password below. Make sure it\'s at least 6 characters long.',
+            content: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: .min,
+                children: [
+                  PasswordFormField(
+                    controller: controller,
+                    labelText: 'New Password',
+                    validator: (val) => (val?.length ?? 0) < 6 ? 'Minimum 6 characters' : null,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: confirmController,
+                    obscureText: !isConfirmVisible.value,
+                    decoration: InputDecoration(
+                      labelText: 'Confirm Password',
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          isConfirmVisible.value
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                        onPressed: () => isConfirmVisible.value = !isConfirmVisible.value,
+                      ),
+                    ),
+                    validator: (val) {
+                      if (val != controller.text) return 'Passwords do not match';
+                      return null;
+                    },
+                  ),
+                ],
+              ),
+            ),
+            primaryActionLabel: 'Update Password',
+            primaryActionIcon: Icons.check_rounded,
+            onPrimaryAction: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.pop(dialogContext, true);
+              }
+            },
+            onSecondaryAction: () => Navigator.pop(dialogContext),
+          );
+        },
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      try {
+        await auth.updateUser(UserAttributes(password: controller.text));
+        if (context.mounted) {
+          AppNotifications.showSuccess(context, 'Password updated successfully!');
+        }
+      } catch (e) {
+        if (context.mounted) {
+          AppNotifications.showError(context, 'Error updating password: $e');
+        }
+      }
+    }
+  }, [context, auth]);
+
+  final onDeleteAccount = useCallback(() async {
+    if (user?.isOffline == true) {
+      context.router.replaceAll([const LogoutRoute()]);
+      return;
+    }
+
+    final didDelete = await runConfirmedAction(
+      context,
+      icon: Icons.person_remove_rounded,
+      title: 'Delete Account?',
+      body:
+          'This action is irreversible and will delete all your fic data. Are you absolutely sure?',
+      confirmLabel: 'Delete Permanently',
+      confirmIcon: Icons.delete_forever_rounded,
+      isDestructive: true,
+      action: () async {
+        await Supabase.instance.client.rpc('delete_user');
+        await auth.signOut();
+      },
+      errorMessage: 'Error deleting account',
+      errorReporter: errorReporter,
+    );
+
+    if (didDelete && context.mounted) {
+      context.router.replaceAll([const LoginRoute()]);
+    }
+  }, [context, auth, errorReporter, user]);
+
+  final onDeleteAllData = useCallback(() async {
+    await runConfirmedAction(
+      context,
+      icon: Icons.auto_delete_rounded,
+      title: 'Delete All Data?',
+      body: 'This will permanently remove all fics from your library. This cannot be undone.',
+      confirmLabel: 'Delete All',
+      confirmIcon: Icons.delete_sweep_rounded,
+      isDestructive: true,
+      action: () async {
+        if (user?.isOnline == true) {
+          await syncService.deleteAllFics();
+        } else {
+          await ficsDao.deleteAllFics();
+        }
+      },
+      successMessage: 'All data deleted successfully!',
+      errorMessage: 'Error deleting all data',
+      errorReporter: errorReporter,
+    );
+  }, [context, errorReporter, ficsDao, syncService, user]);
+
+  final onSyncNow = useCallback(() async {
+    if (isSyncing || user?.isOnline != true) return;
+
+    try {
+      final result = await syncService.sync(user!.id);
+
+      if (context.mounted) {
+        if (result > 0) {
+          AppNotifications.showSuccess(context, 'Successfully synced $result items');
+        } else {
+          AppNotifications.showInfo(context, 'Nothing to sync');
+        }
+      }
+    } catch (e, stackTrace) {
+      if (context.mounted) {
+        errorReporter.handle(e, stackTrace, context: context, message: 'Error syncing data');
+      }
+    }
+  }, [context, errorReporter, isSyncing, syncService, user]);
+
+  final onLogout = useCallback(() {
+    context.router.replaceAll([const LogoutRoute()]);
+  }, [context]);
+
+  final onOpenBookFusionSettings = useCallback(() {
+    showBookFusionSettingsDialog(context, settings);
+  }, [context, settings]);
+
+  final onOpenAo3Settings = useCallback(() {
+    showAo3SessionSettingsDialog(context, settings);
+  }, [context, settings]);
+
+  return (
+    user: user,
+    biometricsEnabled: biometricsEnabled,
+    biometricsAvailable: biometricsAvailable,
+    hasBookFusionApiKey: hasBookFusionApiKey,
+    hasAo3SessionToken: hasAo3SessionToken,
+    isSyncing: isSyncing,
+    lastSyncAt: lastSyncAt,
+    autoSyncRunning: autoSyncRunning,
+    isConnected: isConnected,
+    ficCount: ficCount,
+    onOpenAbout: onOpenAbout,
+    onBiometricsToggled: onBiometricsToggled,
+    onImportData: onImportData,
+    onExportData: onExportData,
+    onOpenWordCloud: onOpenWordCloud,
+    onSyncNow: onSyncNow,
+    onChangePassword: onChangePassword,
+    onLogout: onLogout,
+    onDeleteAllData: onDeleteAllData,
+    onDeleteAccount: onDeleteAccount,
+    onOpenBookFusionSettings: onOpenBookFusionSettings,
+    onOpenAo3Settings: onOpenAo3Settings,
+  );
+}

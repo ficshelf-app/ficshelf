@@ -1,0 +1,100 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/features/fics/library/data/library_query.dart';
+import 'package:ficshelf/features/fics/library/use_library_controller.dart';
+import 'package:ficshelf/features/fics/library/widgets/library_filter_bar.dart';
+import 'package:ficshelf/features/fics/library/widgets/library_paged_list.dart';
+import 'package:ficshelf/features/fics/library/widgets/library_scroll_to_top_fab.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+
+@RoutePage()
+class LibraryScreen extends HookWidget {
+  final String? q;
+  final String? status;
+  final String? ficStatus;
+  final String? sort;
+  final String? order;
+  final String? preset;
+  final DateTime? start;
+  final DateTime? end;
+  final int? rating;
+  final String? shelf;
+  final int? wordsMin;
+  final int? wordsMax;
+
+  const LibraryScreen({
+    super.key,
+    @QueryParam('q') this.q,
+    @QueryParam('status') this.status,
+    @QueryParam('ficStatus') this.ficStatus,
+    @QueryParam('sort') this.sort,
+    @QueryParam('order') this.order,
+    @QueryParam('preset') this.preset,
+    @QueryParam('start') this.start,
+    @QueryParam('end') this.end,
+    @QueryParam('rating') this.rating,
+    @QueryParam('shelf') this.shelf,
+    @QueryParam('wMin') this.wordsMin,
+    @QueryParam('wMax') this.wordsMax,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final query = LibraryQuery(
+      q: q,
+      status: status,
+      ficStatus: ficStatus,
+      sort: sort,
+      order: order,
+      preset: preset,
+      start: start,
+      end: end,
+      rating: rating,
+      shelf: shelf,
+      wordsMin: wordsMin,
+      wordsMax: wordsMax,
+    );
+    final controller = useLibraryController(query: query);
+
+    return PopScope(
+      onPopInvokedWithResult: (didPop, result) {
+        if (controller.searchFocusNode.hasFocus) {
+          controller.searchFocusNode.unfocus();
+        }
+      },
+      child: Scaffold(
+        body: RefreshIndicator(
+          onRefresh: controller.onRefresh,
+          child: CustomScrollView(
+            controller: controller.scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverAppBar(
+                automaticallyImplyLeading: false,
+                pinned: true,
+                floating: true,
+                title: const Text("Library"),
+                expandedHeight: 144,
+                bottom: PreferredSize(
+                  preferredSize: const .fromHeight(98),
+                  child: LibraryFilterBar(query: query, controller: controller),
+                ),
+              ),
+              LibraryPagedList(
+                pagingController: controller.pagingController,
+                shouldAnimateItems: controller.shouldAnimateItems,
+                isDefault: query.isDefault,
+                onClearFilters: controller.onResetFilters,
+              ),
+            ],
+          ),
+        ),
+        floatingActionButton: LibraryScrollToTopFab(
+          visible: controller.showScrollToTop,
+          onPressed: controller.onScrollToTop,
+        ),
+        floatingActionButtonLocation: .endFloat,
+      ),
+    );
+  }
+}

@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
-import 'package:ficshelf/models/read_status.dart';
-import 'package:ficshelf/router.gr.dart';
-import 'package:ficshelf/routes/fics/library/components/library_item.dart';
+import 'package:ficshelf/core/network/dto/read_status.dart';
+import 'package:ficshelf/routes/router.gr.dart';
+import 'package:ficshelf/features/fics/library/widgets/library_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

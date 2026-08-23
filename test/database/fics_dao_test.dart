@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
-import 'package:ficshelf/database/database.dart';
-import 'package:ficshelf/database/fics_dao.dart';
-import 'package:ficshelf/models/read_status.dart';
-import 'package:ficshelf/routes/fics/library/models/search_criteria.dart';
+import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/network/dto/read_status.dart';
+import 'package:ficshelf/features/fics/library/data/search_criteria.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_harness.dart';

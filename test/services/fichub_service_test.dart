@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/metadata_service.dart';
-import 'package:ficshelf/utils/settings.dart';
+import 'package:ficshelf/core/utils/settings.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

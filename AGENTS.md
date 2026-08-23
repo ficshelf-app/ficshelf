@@ -54,22 +54,24 @@ Top-level folders that matter for application work:
 Important app folders under `lib/`:
 
 - `lib/main.dart`: app bootstrap, env loading, Supabase init, DI setup, app root
-- `lib/router.dart`: AutoRoute configuration and auth guard
-- `lib/components/`: shared widgets
-- `lib/components/custom/`: custom navigation, dialogs, filter sheets, dock UI
-- `lib/components/fields/`: reusable form fields and input widgets
-- `lib/components/filter/`: reusable filter UI sections
-- `lib/database/`: Drift database, tables, DAOs, and generated files
-- `lib/hooks/`: reusable hooks
-- `lib/models/`: app models, enums, and Supabase mapping models
-- `lib/routes/`: screen-level feature folders
-- `lib/routes/auth/`: login, register, logout, biometrics
-- `lib/routes/dashboard/`: dashboard, discovery, milestones, stats widgets
-- `lib/routes/fics/`: fic details, edit flow, library, trash
-- `lib/routes/settings/`: settings, about, shelf editing
-- `lib/routes/shelves/`: shelf browsing and management
+- `lib/core/`: shared, feature-independent code
+  - `lib/core/database/`: Drift database, tables, DAOs, and generated files
+  - `lib/core/network/dto/`: Supabase DTOs, enums, and converters
+  - `lib/core/theme/`: Material theme setup (`themes.dart`)
+  - `lib/core/utils/`: design tokens, notifications, settings, shelf icon/color helpers
+  - `lib/core/widgets/`: generic shared widgets; `domain/` subfolder holds cross-feature domain widgets (e.g. `add_dialog.dart`, `shelf_edit_dialog.dart`, `celebration_overlay.dart`); `fields/` holds reusable form fields
+- `lib/features/`: feature-first route folders; screens, widgets, data, and hooks live near their feature
+  - `lib/features/auth/`: login, register, logout, biometrics
+  - `lib/features/dashboard/`: dashboard, discovery, stats widgets
+  - `lib/features/fics/`: `details/`, `edit/`, `library/`, `trash/`, `data/`
+  - `lib/features/milestones/`: milestone tracking
+  - `lib/features/settings/`: settings, about, shelf editing
+  - `lib/features/shelves/`: shelf browsing and management
+- `lib/routes/`: routing and app shell
+  - `lib/routes/router.dart`: AutoRoute configuration and auth guard; generated at `lib/routes/router.gr.dart`
+  - `lib/routes/layout.dart`: tab-shell `LayoutScreen`
 - `lib/services/`: sync, metadata fetching, connectivity, user, milestones, haptics
-- `lib/utils/`: design tokens, notifications, settings, shelf icon/color helpers
+- `lib/injector.dart`: `injectable`/`getIt` DI configuration (codegen kept instead of manual registration)
 
 Important test folders under `test/`:
 
@@ -82,12 +84,21 @@ Important test folders under `test/`:
 
 ## Architecture Notes
 
-- The app uses feature-oriented route folders. Screen files live near their feature-specific components, hooks, and models.
+- The app uses feature-oriented folders. Screen files live near their feature-specific components, hooks, and models.
+- Persistence and integration layers may import feature-local model types (e.g. `core/database/fics_dao.dart` → `features/fics/library/data/search_criteria.dart`, `core/database` → `features/milestones/milestone.dart`); the reverse direction is not allowed.
 - Database access is routed through Drift DAOs, not ad hoc SQL in screens.
 - Services own integration logic such as sync, metadata fetching, connectivity, haptics, and user state.
-- DI is centralized through `getIt` and `injectable`.
+- DI is centralized through `getIt` and `injectable` (generated in `lib/injector.dart`, wired as `configureDependencies()`).
 - Routing is centralized through `AppRouter` and guarded with `AuthGuard`.
 - Sync is local-first: local Drift state remains authoritative for UI, and reconciliation with Supabase happens in services.
+- State paradigms are limited to `flutter_hooks` controllers, Drift streams, and `ValueNotifier` (in `SettingsService`). No Provider, Riverpod, or Bloc.
+
+## Screen and Controller Contract (features)
+
+- Screens are thin `HookWidget`s (<120-150 lines) that only compose widgets and call into a controller.
+- Controllers live in `use_<feature>_controller.dart`, written as a hook function returning a typed record (or small typed class), and own all state, streams, and side effects (timers, validators, submit logic, navigation).
+- Screens and widgets must not call `getIt`, use `useEffect`, or manage `StreamSubscription`s; move that into the feature controller or a small hook-scoped helper.
+- Shared widgets are indexed by `core/widgets/`, with cross-feature domain widgets under `core/widgets/domain/`. A widget imported by multiple features lives in `core/`; a widget imported by exactly one feature lives inside that feature folder (e.g. `features/fics/library/widgets/`); a widget used by a screen from a different feature is data-driven via props (no matching-rule get_it).
 
 ## Coding Conventions
 
@@ -98,8 +109,8 @@ These conventions are not theoretical. They are already visible throughout the r
 - Prefer `HookWidget` for stateful UI instead of `StatefulWidget` where hooks make the code simpler.
 - Prefer `useStream()` over `StreamBuilder`.
 - Prefer extension-based composition from `awesome_extensions` instead of verbose wrapper widgets when practical.
-- Prefer repo design tokens from `lib/utils/design_tokens.dart` for spacing, radius, and type scale.
-- Use `GoogleFonts.interTextTheme(...)` and the theme setup in `lib/themes.dart` as the baseline visual language.
+- Prefer repo design tokens from `core/utils/design_tokens.dart` for spacing, radius, and type scale.
+- Use `GoogleFonts.interTextTheme(...)` and the theme setup in `core/theme/themes.dart` as the baseline visual language.
 - Use `.alphaPercent(...)` for color transparency. Do not introduce `.withAlpha(...)` or `.withValues(alpha: ...)`.
 - Keep Material 3 behavior and existing theme patterns intact unless the task is explicitly a design change.
 
@@ -113,14 +124,14 @@ These conventions are not theoretical. They are already visible throughout the r
 ### Routing and Navigation
 
 - Define screens with `@RoutePage()`.
-- Keep route declarations centralized in `lib/router.dart`.
-- Use typed generated routes from `lib/router.gr.dart`.
+- Keep route declarations centralized in `lib/routes/router.dart`.
+- Use typed generated routes from `lib/routes/router.gr.dart`.
 - Preserve auth gating behavior in `AuthGuard` when changing app entry or auth flows.
 - Route/query-parameter driven screens should continue using AutoRoute annotations like `@QueryParam`.
 
 ### Database and Persistence
 
-- Add or update tables and DAOs under `lib/database/`.
+- Add or update tables and DAOs under `lib/core/database/`.
 - Keep schema changes explicit through `schemaVersion` and `MigrationStrategy`.
 - Prefer DAO methods for reads and writes instead of duplicating query logic in UI or services.
 - Preserve UTC handling for persisted timestamps.
@@ -143,9 +154,9 @@ These conventions are not theoretical. They are already visible throughout the r
 
 Do not hand-edit generated outputs unless the task explicitly requires it.
 
-- `lib/router.gr.dart`
+- `lib/routes/router.gr.dart`
 - `lib/injector.config.dart`
-- `lib/database/*.g.dart`
+- `lib/core/database/*.g.dart`
 
 When source annotations change, regenerate with:
 

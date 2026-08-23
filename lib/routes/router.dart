@@ -1,0 +1,57 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/services/user_service.dart';
+import 'package:ficshelf/routes/router.gr.dart';
+
+@AutoRouterConfig(replaceInRouteName: 'Screen,Route')
+class AppRouter extends RootStackRouter {
+  @override
+  RouteType get defaultRouteType => const .material(enablePredictiveBackGesture: true);
+
+  @override
+  List<AutoRoute> get routes => [
+    AutoRoute(
+      path: '/',
+      page: LayoutRoute.page,
+      guards: [AuthGuard()],
+      children: [
+        AutoRoute(path: '', page: DashboardRoute.page),
+        AutoRoute(path: 'library', page: LibraryRoute.page),
+        AutoRoute(path: 'settings', page: SettingsRoute.page),
+        AutoRoute(path: 'trash', page: TrashRoute.page),
+        AutoRoute(path: 'milestones', page: MilestonesRoute.page),
+        AutoRoute(path: 'shelves', page: ShelvesRoute.page),
+      ],
+    ),
+    AutoRoute(path: '/add', page: AddRoute.page, guards: [AuthGuard()]),
+    AutoRoute(path: '/library/:ficId', page: DetailsRoute.page, guards: [AuthGuard()]),
+    AutoRoute(path: '/library/:ficId/edit', page: EditRoute.page, guards: [AuthGuard()]),
+    AutoRoute(path: '/settings/about', page: AboutRoute.page),
+    AutoRoute(path: '/login', page: LoginRoute.page),
+    AutoRoute(path: '/register', page: RegisterRoute.page),
+    AutoRoute(path: '/logout', page: LogoutRoute.page),
+  ];
+}
+
+class AuthGuard extends AutoRouteGuard {
+  @override
+  void onNavigation(NavigationResolver resolver, StackRouter router) {
+    final bool loggedIn = getIt<UserService>().currentUser.value != null;
+    final String path = resolver.route.path;
+    final bool isAuthRoute = path == '/login' || path == '/register';
+
+    if (!loggedIn) {
+      if (isAuthRoute) {
+        resolver.next(true);
+      } else {
+        router.replace(const LoginRoute());
+      }
+    } else {
+      if (isAuthRoute) {
+        router.replace(DashboardRoute());
+      } else {
+        resolver.next(true);
+      }
+    }
+  }
+}

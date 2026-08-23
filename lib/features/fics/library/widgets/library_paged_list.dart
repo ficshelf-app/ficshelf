@@ -1,0 +1,73 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/features/fics/library/widgets/library_item.dart';
+import 'package:ficshelf/features/fics/library/widgets/library_item_shimmer.dart';
+import 'package:ficshelf/features/fics/library/widgets/library_indicators.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+
+class LibraryPagedList extends StatelessWidget {
+  final PagingController<int, Fic> pagingController;
+  final ValueNotifier<bool> shouldAnimateItems;
+  final bool isDefault;
+  final VoidCallback onClearFilters;
+
+  const LibraryPagedList({
+    super.key,
+    required this.pagingController,
+    required this.shouldAnimateItems,
+    required this.isDefault,
+    required this.onClearFilters,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return PagingListener(
+      controller: pagingController,
+      builder: (context, state, fetchNextPage) => PagedSliverList<int, Fic>(
+        state: state,
+        fetchNextPage: fetchNextPage,
+        builderDelegate: PagedChildBuilderDelegate<Fic>(
+          itemBuilder: (context, item, index) {
+            final child = LibraryItem(
+              fic: item,
+              first: index == 0,
+              last: index == pagingController.items!.length - 1,
+            );
+
+            // Only animate if enabled (initial load) and within the first few items
+            if (!shouldAnimateItems.value) return child;
+
+            return child
+                .animate(key: ValueKey(item.id))
+                .fadeIn(duration: 400.ms, delay: (index % 10 * 50).ms)
+                .slideY(
+                  begin: 0.1,
+                  duration: 400.ms,
+                  delay: (index % 10 * 50).ms,
+                  curve: Curves.easeOut,
+                );
+          },
+          firstPageErrorIndicatorBuilder: (context) => LibraryErrorIndicator(
+            error: pagingController.error.toString(),
+            onRetry: onClearFilters,
+          ),
+          newPageErrorIndicatorBuilder: (context) => LibraryErrorIndicator(
+            error: pagingController.error.toString(),
+            onRetry: onClearFilters,
+          ),
+          noItemsFoundIndicatorBuilder: (context) {
+            if (!isDefault) {
+              return LibraryNoResultsIndicator(onClearFilters: onClearFilters);
+            }
+            return const LibraryEmptyIndicator();
+          },
+          noMoreItemsIndicatorBuilder: (context) => const SizedBox(height: 120),
+          firstPageProgressIndicatorBuilder: (context) => nil,
+          newPageProgressIndicatorBuilder: (context) => const LibraryItemShimmer(last: true),
+        ),
+      ),
+    );
+  }
+}

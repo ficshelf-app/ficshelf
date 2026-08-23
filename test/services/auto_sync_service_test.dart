@@ -1,9 +1,9 @@
-import 'package:ficshelf/database/database.dart';
-import 'package:ficshelf/models/app_user.dart';
+import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';

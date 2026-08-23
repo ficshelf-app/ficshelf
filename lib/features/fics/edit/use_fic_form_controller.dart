@@ -1,0 +1,196 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' hide Column;
+import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/network/dto/fic_status.dart';
+import 'package:ficshelf/features/fics/data/meta.dart';
+import 'package:ficshelf/core/network/dto/read_status.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:intl/intl.dart';
+
+class FicFormController {
+  final TextEditingController titleController;
+  final TextEditingController authorController;
+  final TextEditingController chaptersController;
+  final TextEditingController createdController;
+  final TextEditingController sourceController;
+  final TextEditingController descriptionController;
+  final TextEditingController updatedController;
+  final TextEditingController wordsController;
+  final TextEditingController reviewController;
+  final FocusNode wordsFocusNode;
+  final ValueNotifier<DateTime?> createdDate;
+  final ValueNotifier<DateTime?> updatedDate;
+  final ValueNotifier<DateTime?> finishedDate;
+  final ValueNotifier<FicStatus> status;
+  final ValueNotifier<ReadStatus> readStatus;
+  final ValueNotifier<int> rating;
+  final ValueNotifier<List<String>> tags;
+  final ValueNotifier<List<String>> selectedShelfIds;
+  final ValueNotifier<int> readChapter;
+  final NumberFormat wordsFormatter;
+
+  const FicFormController({
+    required this.titleController,
+    required this.authorController,
+    required this.chaptersController,
+    required this.createdController,
+    required this.sourceController,
+    required this.descriptionController,
+    required this.updatedController,
+    required this.wordsController,
+    required this.reviewController,
+    required this.wordsFocusNode,
+    required this.createdDate,
+    required this.updatedDate,
+    required this.finishedDate,
+    required this.status,
+    required this.readStatus,
+    required this.rating,
+    required this.tags,
+    required this.selectedShelfIds,
+    required this.readChapter,
+    required this.wordsFormatter,
+  });
+
+  bool get hasSource => sourceController.text.isNotEmpty;
+
+  // ponytail: max safe int for chapter unbounded slider, dart:math.maxInt if polyfill needed
+  static const _maxInt = -1 >>> 1;
+
+  int get maxChapters => int.tryParse(chaptersController.text) ?? _maxInt;
+
+  FicsCompanion toCompanion() {
+    return FicsCompanion(
+      title: Value(titleController.text),
+      author: Value(authorController.text),
+      words: Value(int.tryParse(wordsController.text.replaceAll(',', ''))!),
+      source: Value(_nullIfEmpty(sourceController.text)),
+      description: Value(_nullIfEmpty(descriptionController.text)),
+      chapters: Value(int.tryParse(chaptersController.text) ?? 1),
+      status: Value(status.value),
+      readStatus: Value(readStatus.value),
+      rating: Value(rating.value > 0 ? rating.value : null),
+      review: Value(_nullIfEmpty(reviewController.text)),
+      createdAt: Value(createdDate.value),
+      updatedAt: Value(updatedDate.value),
+      finishedAt: Value(
+        readStatus.value == .finished && finishedDate.value != null ? finishedDate.value! : null,
+      ),
+      readChapter: Value(readStatus.value == .reading ? readChapter.value : null),
+      tags: Value(jsonEncode(tags.value)),
+    );
+  }
+
+  void applyMeta(Meta meta) {
+    titleController.text = meta.title;
+    authorController.text = meta.author;
+    chaptersController.text = meta.chapters?.toString() ?? '1';
+    createdDate.value = meta.created;
+    createdController.text = _dateText(meta.created);
+    sourceController.text = meta.source;
+    status.value = .fromValue(meta.status);
+    descriptionController.text = _plainTextDescription(meta.description);
+    updatedDate.value = meta.updated;
+    updatedController.text = _dateText(meta.updated);
+    tags.value = meta.tags;
+    wordsController.text = wordsFormatter.format(meta.words);
+  }
+
+  void applyFic(Fic fic, {required List<String> shelfIds}) {
+    final parsedTags = jsonDecode(fic.tags);
+
+    titleController.text = fic.title;
+    authorController.text = fic.author;
+    chaptersController.text = fic.chapters?.toString() ?? '1';
+    createdDate.value = fic.createdAt;
+    createdController.text = _dateText(fic.createdAt);
+    sourceController.text = fic.source ?? '';
+    status.value = fic.status;
+    descriptionController.text = _plainTextDescription(fic.description);
+    updatedDate.value = fic.updatedAt;
+    updatedController.text = _dateText(fic.updatedAt);
+    tags.value = parsedTags is List ? parsedTags.cast<String>() : const [];
+    wordsController.text = wordsFormatter.format(fic.words);
+    readStatus.value = fic.readStatus;
+    finishedDate.value = fic.finishedAt ?? DateTime.now().toUtc();
+    rating.value = fic.rating ?? 0;
+    reviewController.text = fic.review ?? '';
+    readChapter.value = fic.readChapter ?? 0;
+    selectedShelfIds.value = shelfIds;
+  }
+
+  static String? _nullIfEmpty(String? value) => value == null || value.isEmpty ? null : value;
+
+  static String _dateText(DateTime? date) => date?.toIso8601String().substring(0, 10) ?? '';
+
+  static String _plainTextDescription(String? text) =>
+      text?.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '') ?? '';
+}
+
+FicFormController useFicFormController() {
+  final titleController = useTextEditingController();
+  final authorController = useTextEditingController();
+  final chaptersController = useTextEditingController();
+  final createdController = useTextEditingController();
+  final sourceController = useTextEditingController();
+  final descriptionController = useTextEditingController();
+  final updatedController = useTextEditingController();
+  final wordsController = useTextEditingController();
+  final reviewController = useTextEditingController();
+  final wordsFocusNode = useFocusNode();
+
+  useListenable(sourceController);
+
+  final wordsFormatter = useMemoized(NumberFormat.decimalPattern);
+  final createdDate = useState<DateTime?>(null);
+  final updatedDate = useState<DateTime?>(null);
+  final finishedDate = useState<DateTime?>(DateTime.now().toUtc());
+  final status = useState(FicStatus.complete);
+  final readStatus = useState(ReadStatus.unread);
+  final rating = useState(0);
+  final tags = useState<List<String>>(const []);
+  final selectedShelfIds = useState<List<String>>(const []);
+  final readChapter = useState(0);
+
+  useEffect(() {
+    void formatWords() {
+      if (!wordsFocusNode.hasFocus) {
+        final value = int.tryParse(wordsController.text.replaceAll(',', ''));
+        if (value != null) {
+          wordsController.text = wordsFormatter.format(value);
+        }
+        return;
+      }
+
+      wordsController.text = wordsController.text.replaceAll(',', '');
+    }
+
+    wordsFocusNode.addListener(formatWords);
+    return () => wordsFocusNode.removeListener(formatWords);
+  }, [wordsFocusNode, wordsController, wordsFormatter]);
+
+  return FicFormController(
+    titleController: titleController,
+    authorController: authorController,
+    chaptersController: chaptersController,
+    createdController: createdController,
+    sourceController: sourceController,
+    descriptionController: descriptionController,
+    updatedController: updatedController,
+    wordsController: wordsController,
+    reviewController: reviewController,
+    wordsFocusNode: wordsFocusNode,
+    createdDate: createdDate,
+    updatedDate: updatedDate,
+    finishedDate: finishedDate,
+    status: status,
+    readStatus: readStatus,
+    rating: rating,
+    tags: tags,
+    selectedShelfIds: selectedShelfIds,
+    readChapter: readChapter,
+    wordsFormatter: wordsFormatter,
+  );
+}

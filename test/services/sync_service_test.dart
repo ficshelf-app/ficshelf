@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart' hide isNotNull, isNull;
-import 'package:ficshelf/database/database.dart';
-import 'package:ficshelf/models/supabase_fic_shelf.dart';
-import 'package:ficshelf/models/supabase_shelf.dart';
+import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
+import 'package:ficshelf/core/network/dto/supabase_shelf.dart';
 import 'package:ficshelf/services/sync_service.dart';
-import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mock_supabase_http_client/mock_supabase_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';

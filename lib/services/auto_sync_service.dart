@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
-import 'package:ficshelf/database/fics_dao.dart';
-import 'package:ficshelf/database/shelves_dao.dart';
+import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:ficshelf/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 

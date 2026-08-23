@@ -1,5 +1,5 @@
-import 'package:ficshelf/database/fics_dao.dart';
-import 'package:ficshelf/models/app_user.dart';
+import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:injectable/injectable.dart';

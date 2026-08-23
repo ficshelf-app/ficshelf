@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
-import 'package:ficshelf/database/database.dart';
+import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/services/metadata_service.dart';
-import 'package:ficshelf/utils/settings.dart';
+import 'package:ficshelf/core/utils/settings.dart';
 import 'package:injectable/injectable.dart';
 
 String calculateBookFusionDigest(Uint8List bytes) {

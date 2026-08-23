@@ -1,11 +1,11 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/components/add_dialog.dart';
-import 'package:ficshelf/components/custom/custom_bottom_nav.dart';
-import 'package:ficshelf/components/custom/more_nav_sheet.dart';
-import 'package:ficshelf/database/fics_dao.dart';
+import 'package:ficshelf/core/widgets/domain/add_dialog.dart';
+import 'package:ficshelf/core/widgets/custom_bottom_nav.dart';
+import 'package:ficshelf/core/widgets/more_nav_sheet.dart';
+import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/router.gr.dart';
-import 'package:ficshelf/routes/fics/library/library_screen.dart';
+import 'package:ficshelf/routes/router.gr.dart';
+import 'package:ficshelf/features/fics/library/library_search_focus.dart';
 import 'package:flutter/material.dart';
 
 @RoutePage()

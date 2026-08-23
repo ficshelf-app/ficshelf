@@ -1,0 +1,79 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/fields/password_form_field.dart';
+import 'package:ficshelf/features/auth/use_login_controller.dart';
+import 'package:ficshelf/features/auth/widgets/auth_email_field.dart';
+import 'package:ficshelf/features/auth/widgets/auth_form_controls.dart';
+import 'package:ficshelf/features/auth/widgets/auth_form_scaffold.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+
+@RoutePage()
+class LoginScreen extends HookWidget {
+  static const String _emailFieldKey = 'login_email_field';
+  static const String _passwordFieldKey = 'login_password_field';
+  const LoginScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = useLoginController();
+
+    return AuthFormScaffold(
+      formKey: controller.formKey,
+      title: 'Welcome Back',
+      subtitle: 'Sign in to continue your reading journey',
+      headerGap: 48,
+      children: [
+        AuthEmailField(
+          fieldKey: const ValueKey(_emailFieldKey),
+          controller: controller.emailController,
+          focusNode: controller.emailFocusNode,
+          animate: true,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        PasswordFormField(
+              key: const ValueKey(_passwordFieldKey),
+              controller: controller.passwordController,
+            )
+            .animate()
+            .fadeIn(delay: 500.ms, duration: 600.ms)
+            .slideY(begin: 0.1, curve: Curves.easeOut),
+        const SizedBox(height: AppSpacing.lg),
+        if (controller.biometricsAvailable)
+          SwitchListTile(
+                title: const Text('Enable Biometric Lock'),
+                subtitle: const Text('Use fingerprint/face to unlock app'),
+                value: controller.biometricsEnabled,
+                onChanged: controller.onBiometricsChanged,
+                contentPadding: EdgeInsets.zero,
+                secondary: const Icon(Icons.fingerprint),
+              )
+              .animate()
+              .fadeIn(delay: 600.ms, duration: 600.ms)
+              .slideY(begin: 0.1, curve: Curves.easeOut),
+        const SizedBox(height: AppSpacing.lg),
+        AuthErrorText(message: controller.authErrorMessage),
+        AuthSubmitButton(
+          label: 'Login',
+          isSubmitting: controller.isSubmitting,
+          onPressed: controller.onLogin,
+          animate: true,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        AuthOfflineButton(
+          isSubmitting: controller.isSubmitting,
+          onPressed: controller.onLoginOffline,
+          animate: true,
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        AuthRouteLink(
+          prompt: "Don't have an account?",
+          label: 'Sign up',
+          onPressed: controller.onRegisterLink,
+          animate: true,
+        ),
+      ],
+    );
+  }
+}

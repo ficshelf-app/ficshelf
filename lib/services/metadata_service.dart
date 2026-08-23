@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:ficfetch/ficfetch.dart';
-import 'package:ficshelf/models/meta.dart';
-import 'package:ficshelf/utils/settings.dart';
+import 'package:ficshelf/features/fics/data/meta.dart';
+import 'package:ficshelf/core/utils/settings.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;

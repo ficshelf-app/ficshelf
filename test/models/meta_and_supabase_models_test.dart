@@ -1,8 +1,8 @@
-import 'package:ficshelf/models/app_user.dart';
-import 'package:ficshelf/models/meta.dart';
-import 'package:ficshelf/models/supabase_fic.dart';
-import 'package:ficshelf/models/supabase_fic_shelf.dart';
-import 'package:ficshelf/models/supabase_shelf.dart';
+import 'package:ficshelf/core/network/dto/app_user.dart';
+import 'package:ficshelf/features/fics/data/meta.dart';
+import 'package:ficshelf/core/network/dto/supabase_fic.dart';
+import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
+import 'package:ficshelf/core/network/dto/supabase_shelf.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
