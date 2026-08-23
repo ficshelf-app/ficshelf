@@ -80,17 +80,6 @@ void main() {
 
       expect(syncService.syncCalls, isEmpty);
     });
-
-    test('user online status changes start and stop the service', () async {
-      userService.currentUser.value = createTestAppUser(type: .online, id: 'user-2');
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(service.isRunning.value, true);
-      expect(syncService.syncCalls, contains('user-2'));
-
-      userService.currentUser.value = null;
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(service.isRunning.value, false);
-    });
   });
 
   group('AutoSyncService triggers', () {
@@ -132,6 +121,7 @@ void main() {
     test('logs sync errors without throwing', () async {
       syncService.error = Exception('sync failed');
       userService.currentUser.value = createTestAppUser(type: .online, id: 'user-4');
+      await service.start();
       await Future<void>.delayed(const Duration(milliseconds: 20));
 
       expect(errorReporter.logCalls, greaterThanOrEqualTo(1));

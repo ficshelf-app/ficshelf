@@ -70,7 +70,7 @@ Important app folders under `lib/`:
 - `lib/routes/`: routing and app shell
   - `lib/routes/router.dart`: AutoRoute configuration and auth guard; generated at `lib/routes/router.gr.dart`
   - `lib/routes/layout.dart`: tab-shell `LayoutScreen`
-- `lib/services/`: sync, metadata fetching, connectivity, user, milestones, haptics
+- `lib/services/`: sync, metadata fetching, connectivity, user, milestones
 - `lib/injector.dart`: `injectable`/`getIt` DI configuration (codegen kept instead of manual registration)
 
 Important test folders under `test/`:
@@ -87,7 +87,7 @@ Important test folders under `test/`:
 - The app uses feature-oriented folders. Screen files live near their feature-specific components, hooks, and models.
 - Persistence and integration layers may import feature-local model types (e.g. `core/database/fics_dao.dart` → `features/fics/library/data/search_criteria.dart`, `core/database` → `features/milestones/milestone.dart`); the reverse direction is not allowed.
 - Database access is routed through Drift DAOs, not ad hoc SQL in screens.
-- Services own integration logic such as sync, metadata fetching, connectivity, haptics, and user state.
+- Services own integration logic such as sync, metadata fetching, connectivity, and user state. Haptics are inlined via `HapticFeedback` where platform-specific feedback is needed and require no service.
 - DI is centralized through `getIt` and `injectable` (generated in `lib/injector.dart`, wired as `configureDependencies()`).
 - Routing is centralized through `AppRouter` and guarded with `AuthGuard`.
 - Sync is local-first: local Drift state remains authoritative for UI, and reconciliation with Supabase happens in services.

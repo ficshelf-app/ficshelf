@@ -24,9 +24,7 @@ class AutoSyncService {
     this._userService,
     this._syncService,
     this._errorReporter,
-  ) {
-    _userService.currentUser.addListener(_onUserOnlineStatusChanged);
-  }
+  );
 
   Timer? _syncTimer;
   Timer? _debounceTimer;
@@ -36,19 +34,15 @@ class AutoSyncService {
 
   final isRunning = ValueNotifier(false);
 
-  void _onUserOnlineStatusChanged() {
-    if (_userService.currentUser.value?.isOnline == true) {
-      start();
-    } else {
-      stop();
-    }
-  }
-
   Future<void> start() async {
     if (isRunning.value) return;
     isRunning.value = true;
 
     await _performSync();
+
+    // A `stop()` may have run while the initial sync was in flight; if so,
+    // do not (re)register listeners behind the stop.
+    if (!isRunning.value) return;
 
     _updateListener = _db.tableUpdates(TableUpdateQuery.onTable(_db.fics)).listen((event) {
       _scheduleSync();
@@ -106,6 +100,5 @@ class AutoSyncService {
 
   void dispose() {
     stop();
-    _userService.currentUser.removeListener(_onUserOnlineStatusChanged);
   }
 }

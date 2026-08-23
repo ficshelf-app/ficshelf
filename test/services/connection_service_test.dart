@@ -86,11 +86,24 @@ void main() {
 
       connection.emit(.connected);
       await Future<void>.delayed(.zero);
+      await Future<void>.delayed(.zero);
       expect(autoSyncService.startCalls, 1);
 
       connection.emit(.disconnected);
       await Future<void>.delayed(.zero);
-      expect(autoSyncService.stopCalls, 1);
+      // one stop at init (disconnected at boot) + one on the disconnect event
+      expect(autoSyncService.stopCalls, 2);
+    });
+
+    test('starts auto-sync at boot when an online user is already active and connected', () async {
+      userService.currentUser.value = createTestAppUser(type: .online);
+      connection.emit(.connected);
+
+      await service.initialize();
+      await Future<void>.delayed(.zero);
+
+      expect(service.isConnected.value, true);
+      expect(autoSyncService.startCalls, 1);
     });
 
     test('ignores connectivity changes for offline users and after dispose', () async {
@@ -101,10 +114,11 @@ void main() {
       await Future<void>.delayed(.zero);
       expect(autoSyncService.startCalls, 0);
 
+      final stopsBeforeDispose = autoSyncService.stopCalls;
       service.dispose();
       connection.emit(.disconnected);
       await Future<void>.delayed(.zero);
-      expect(autoSyncService.stopCalls, 0);
+      expect(autoSyncService.stopCalls, stopsBeforeDispose);
     });
   });
 }

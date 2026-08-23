@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/services/metadata_service.dart';
+import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:injectable/injectable.dart';
 

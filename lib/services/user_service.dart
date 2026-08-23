@@ -75,6 +75,15 @@ class UserService {
     }
 
     final AppUser user = .fromSupabaseUser(supabaseUser);
+
+    final previousUser = currentUser.value;
+    final switchedAccount = previousUser?.isOnline == true && previousUser!.id != user.id;
+    if (switchedAccount) {
+      _syncService.abortInFlightSync();
+      await _db.deleteAllFics();
+      await _syncService.clearSyncState();
+    }
+
     await _persistUser(user);
     currentUser.value = user;
   }
@@ -90,6 +99,7 @@ class UserService {
       await _supabase.auth.signOut();
     }
 
+    _syncService.abortInFlightSync();
     currentUser.value = null;
     await _clearPersistedUser();
     await _db.deleteAllFics();

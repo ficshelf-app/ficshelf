@@ -34,6 +34,7 @@ typedef SettingsControllerState = ({
   bool hasAo3SessionToken,
   bool isSyncing,
   DateTime? lastSyncAt,
+  String? syncError,
   bool autoSyncRunning,
   bool isConnected,
   AsyncSnapshot<int?> ficCount,
@@ -66,6 +67,7 @@ SettingsControllerState useSettingsController() {
   final syncService = getIt<SyncService>();
   final isSyncing = useValueListenable(syncService.isSyncing);
   final lastSyncAt = useValueListenable(syncService.lastSyncAt);
+  final syncError = useValueListenable(syncService.lastError);
   final autoSyncService = getIt<AutoSyncService>();
   final autoSyncRunning = useValueListenable(autoSyncService.isRunning);
   final connectionService = getIt<ConnectionService>();
@@ -316,6 +318,7 @@ SettingsControllerState useSettingsController() {
     hasAo3SessionToken: hasAo3SessionToken,
     isSyncing: isSyncing,
     lastSyncAt: lastSyncAt,
+    syncError: syncError,
     autoSyncRunning: autoSyncRunning,
     isConnected: isConnected,
     ficCount: ficCount,

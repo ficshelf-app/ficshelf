@@ -62,9 +62,11 @@ class SettingsAccountSection extends StatelessWidget {
             SettingsTile(
               leading: const Icon(Icons.cloud_sync),
               title: controller.autoSyncRunning ? 'Sync Manually' : 'Sync with Cloud',
-              subtitle: controller.lastSyncAt != null
-                  ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(controller.lastSyncAt!.toLocal())}'
-                  : 'Never synced',
+              subtitle:
+                  controller.syncError ??
+                  (controller.lastSyncAt != null
+                      ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(controller.lastSyncAt!.toLocal())}'
+                      : 'Never synced'),
               trailing: controller.isSyncing
                   ? const SizedBox(
                       width: 20,

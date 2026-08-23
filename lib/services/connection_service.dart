@@ -46,21 +46,32 @@ class ConnectionService {
   Future<void> initialize() async {
     _subscription = _connection.onStatusChange.listen((InternetStatus status) {
       isConnected.value = status == .connected;
-
-      if (_userService.currentUser.value?.isOnline == true) {
-        if (isConnected.value) {
-          _autoSyncService.start();
-        } else {
-          _autoSyncService.stop();
-        }
-      }
+      _evaluateAutoSync();
     });
 
     isConnected.value = await _connection.internetStatus == .connected;
+    _evaluateAutoSync();
+    _userService.currentUser.addListener(_onUserChanged);
+  }
+
+  void _onUserChanged() {
+    _evaluateAutoSync();
+  }
+
+  /// Single owner of the "auto-sync runs while an online user is active and
+  /// the device is connected" policy.
+  void _evaluateAutoSync() {
+    final onlineUser = _userService.currentUser.value?.isOnline == true;
+    if (isConnected.value && onlineUser) {
+      unawaited(_autoSyncService.start());
+    } else {
+      _autoSyncService.stop();
+    }
   }
 
   void dispose() {
     _subscription?.cancel();
     _subscription = null;
+    _userService.currentUser.removeListener(_onUserChanged);
   }
 }

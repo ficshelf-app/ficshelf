@@ -19,6 +19,7 @@ import 'package:ficshelf/features/fics/library/library_screen.dart';
 import 'package:ficshelf/features/fics/trash/trash_screen.dart';
 import 'package:ficshelf/features/shelves/shelves_screen.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';
+import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/services/milestone_service.dart';
 import 'package:ficshelf/services/sync_service.dart';

@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';
-import 'package:ficshelf/services/metadata_service.dart';
+import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -1,39 +1,19 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:ficfetch/ficfetch.dart';
-import 'package:ficshelf/features/fics/data/meta.dart';
+import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/settings.dart';
-import 'package:file_saver/file_saver.dart';
-import 'package:flutter/foundation.dart';
+import 'package:ficshelf/features/fics/data/meta.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
 import 'package:legalize/legalize.dart';
 
-class DownloadedFic {
-  final Uint8List bytes;
-  final String fileName;
-
-  const DownloadedFic({required this.bytes, required this.fileName});
-}
-
-typedef FicFileSaver =
-    Future<String?> Function({
-      required String name,
-      required Uint8List bytes,
-      required String fileExtension,
-    });
-
-Future<String?> platformFileSave({
-  required String name,
-  required Uint8List bytes,
-  required String fileExtension,
-}) {
-  final save = kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs;
-  return save(name: name, bytes: bytes, fileExtension: fileExtension, mimeType: .epub);
-}
-
 @singleton
 class MetadataService {
+  static final String _baseUrl = dotenv.env['FICHUB_BASE_URL'] ?? 'https://fichub.net';
+
   final FicfetchClient _ficfetch;
   final http.Client _httpClient;
   final FicFileSaver _fileSaver;
@@ -45,7 +25,7 @@ class MetadataService {
   MetadataService(
     this._settings,
     this._ficfetch,
-    this._httpClient, [
+    @Named('fichub') this._httpClient, [
     this._fileSaver = platformFileSave,
   ]);
 
@@ -53,7 +33,7 @@ class MetadataService {
   static MetadataService create(
     Settings settings,
     FicfetchClient ficfetch,
-    http.Client httpClient,
+    @Named('fichub') http.Client httpClient,
   ) => MetadataService(settings, ficfetch, httpClient);
 
   Future<Meta> fetchFicMetadata(Uri uri) async {
@@ -73,23 +53,19 @@ class MetadataService {
     }
 
     final metaResponse = await _httpClient.get(
-      .parse(
-        kIsWeb
-            ? "http://localhost:8080/api/v0/epub?q=${Uri.encodeQueryComponent(uri.toString())}"
-            : "https://fichub.net/api/v0/epub?q=${Uri.encodeQueryComponent(uri.toString())}",
-      ),
+      .parse('$_baseUrl/api/v0/epub?q=${Uri.encodeQueryComponent(uri.toString())}'),
     );
+    if (metaResponse.statusCode != 200) {
+      throw Exception('Book metadata request failed (${metaResponse.statusCode})');
+    }
 
     final metaData = jsonDecode(metaResponse.body) as Map<String, dynamic>;
     if (metaData["err"] != 0) throw Exception("${metaData["msg"]}");
 
-    final epubResponse = await _httpClient.get(
-      .parse(
-        kIsWeb
-            ? "http://localhost:8080${metaData["epub_url"]}"
-            : "https://fichub.net${metaData["epub_url"]}",
-      ),
-    );
+    final epubResponse = await _httpClient.get(.parse('$_baseUrl${metaData["epub_url"]}'));
+    if (epubResponse.statusCode != 200) {
+      throw Exception('Book download request failed (${epubResponse.statusCode})');
+    }
 
     final fileName = legalizeFilename(
       "${metaData["meta"]["title"]} - ${metaData["meta"]["author"]}",

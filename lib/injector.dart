@@ -38,6 +38,7 @@ Future<void> configureDependencies() =>
             return dio;
           })
           ..registerFactory<http.Client>(createFicfetchHttpClient)
+          ..registerFactory<http.Client>(() => http.Client(), instanceName: 'fichub')
           ..registerSingleton<FicfetchClient>(
             FicfetchClient(getIt<http.Client>(), proxyClient: createFicfetchProxyClient()),
           )

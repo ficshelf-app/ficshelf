@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,10 +14,16 @@ import '../support/test_harness.dart';
 
 class RecordingSyncService extends Mock implements SyncService {
   int clearSyncStateCalls = 0;
+  int abortCalls = 0;
 
   @override
   Future<void> clearSyncState() async {
     clearSyncStateCalls++;
+  }
+
+  @override
+  void abortInFlightSync() {
+    abortCalls++;
   }
 }
 
@@ -133,6 +140,53 @@ void main() {
       expect(await db.select(db.fics).get(), isEmpty);
       expect(prefs.getString('user_type'), isNull);
       expect(syncService.clearSyncStateCalls, 1);
+      expect(syncService.abortCalls, 1);
+    });
+
+    test('switching to a different online account wipes local data', () async {
+      await seedSupabaseUser();
+      final service = UserService(db.ficsDao, syncService, supabase);
+      await service.initialize();
+      await db.ficsDao.createFic(createTestFicsCompanion(title: 'Accounts Fic'));
+
+      final firstLogin = AppUser(
+        id: 'other-online-user',
+        email: 'first@example.com',
+        name: null,
+        createdAt: DateTime(2024, 1, 1),
+        type: .online,
+      );
+      SharedPreferences.setMockInitialValues({
+        'user_type': 'online',
+        'user_id': firstLogin.id,
+        'user_email': firstLogin.email,
+        'user_created_at': firstLogin.createdAt.toIso8601String(),
+      });
+      final service2 = UserService(db.ficsDao, syncService, supabase);
+      await service2.initialize();
+
+      expect(service2.currentUser.value?.id, 'other-online-user');
+      await service2.loginWithSupabaseUser();
+      final prefs = await SharedPreferences.getInstance();
+
+      expect(service2.currentUser.value?.id, 'supabase-user');
+      expect(prefs.getString('user_id'), 'supabase-user');
+      expect(await db.select(db.fics).get(), isEmpty);
+      expect(syncService.abortCalls, 1);
+      expect(syncService.clearSyncStateCalls, 1);
+    });
+
+    test('logging in again as the same online account keeps local data', () async {
+      await seedSupabaseUser();
+      final service = UserService(db.ficsDao, syncService, supabase);
+      await service.initialize();
+      await service.loginWithSupabaseUser();
+      await db.ficsDao.createFic(createTestFicsCompanion(title: 'Keep Fic'));
+
+      await service.loginWithSupabaseUser();
+
+      expect(await db.select(db.fics).get(), hasLength(1));
+      expect(syncService.abortCalls, 0);
     });
   });
 }
