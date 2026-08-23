@@ -27,18 +27,19 @@ Core product flows in the current app:
 - Local database: `drift`, `drift_flutter`, SQLite
 - Local settings/storage: `shared_preferences`
 - Backend and auth: `supabase_flutter`, `local_auth`
-- Networking: `dio` with `dio_smart_retry`
+- Networking: `dio` with `dio_smart_retry`, `http`, `ficfetch` (direct + proxy clients backed by `curl_impersonate_dart` on IO and `BrowserClient` on web)
 - Connectivity: `internet_connection_checker_plus`
 - Styling and UI helpers: `awesome_extensions`, `google_fonts`, `system_theme`
 - Animation and motion: `flutter_animate`, `animations`, `fade_shimmer`
 - File and share integrations: `file_picker`, `file_saver`, `share_handler`, `share_plus`
-- Utilities: `intl`, `uuid`, `legalize`, `auto_size_text`, `flutter_scatter`
+- Utilities: `intl`, `uuid`, `legalize`, `crypto`, `auto_size_text`, `flutter_scatter`, `flutter_dotenv` for env configuration, `marionette_flutter` for debug probing
 
 Code generation currently drives several parts of the app:
 
 - `auto_route_generator` for routes
 - `injectable_generator` for DI wiring
 - `drift_dev` for database code
+- `freezed` / `json_serializable` for model codegen
 - `build_runner` for generation orchestration
 
 ## Repository Structure
@@ -56,11 +57,11 @@ Important app folders under `lib/`:
 - `lib/main.dart`: app bootstrap, env loading, Supabase init, DI setup, app root
 - `lib/core/`: shared, feature-independent code
   - `lib/core/database/`: Drift database, tables, DAOs, and generated files
-  - `lib/core/network/dto/`: Supabase DTOs, enums, and converters
+  - `lib/core/network/dto/`: Supabase DTOs, enums, converters, and the shared FicFetch `meta.dart` model
   - `lib/core/theme/`: Material theme setup (`themes.dart`)
-  - `lib/core/utils/`: design tokens, notifications, settings, shelf icon/color helpers
+  - `lib/core/utils/`: design tokens, notifications, error reporting, settings, shelf icon/color helpers, download models (`downloads.dart`: `DownloadedFic`, `FicFileSaver`, `platformFileSave`)
   - `lib/core/widgets/`: generic shared widgets; `domain/` subfolder holds cross-feature domain widgets (e.g. `add_dialog.dart`, `shelf_edit_dialog.dart`, `celebration_overlay.dart`); `fields/` holds reusable form fields
-- `lib/features/`: feature-first route folders; screens, widgets, data, and hooks live near their feature
+- `lib/features/`: feature-first folders; each feature holds its screen(s), a `use_<feature>_controller.dart`, and `widgets/`
   - `lib/features/auth/`: login, register, logout, biometrics
   - `lib/features/dashboard/`: dashboard, discovery, stats widgets
   - `lib/features/library/`, `features/details/`, `features/edit/`, `features/trash/`: fic library browsing, details, editing, and trash
@@ -70,8 +71,8 @@ Important app folders under `lib/`:
 - `lib/routes/`: routing and app shell
   - `lib/routes/router.dart`: AutoRoute configuration and auth guard; generated at `lib/routes/router.gr.dart`
   - `lib/routes/layout.dart`: tab-shell `LayoutScreen`
-- `lib/services/`: sync, metadata fetching, connectivity, user, milestones
-- `lib/injector.dart`: `injectable`/`getIt` DI configuration (codegen kept instead of manual registration)
+- `lib/services/`: sync (plus the pure `sync_reconciler.dart`), metadata/epub fetching, BookFusion uploads, connectivity, user/session, milestones
+- `lib/injector.dart`: `injectable`/`getIt` DI configuration (codegen kept instead of manual registration; generated at `lib/injector.config.dart`)
 
 Important test folders under `test/`:
 
@@ -90,8 +91,10 @@ Important test folders under `test/`:
 - Services own integration logic such as sync, metadata fetching, connectivity, and user state. Haptics are inlined via `HapticFeedback` where platform-specific feedback is needed and require no service.
 - DI is centralized through `getIt` and `injectable` (generated in `lib/injector.dart`, wired as `configureDependencies()`).
 - Routing is centralized through `AppRouter` and guarded with `AuthGuard`.
-- Sync is local-first: local Drift state remains authoritative for UI, and reconciliation with Supabase happens in services.
-- State paradigms are limited to `flutter_hooks` controllers, Drift streams, and `ValueNotifier` (in `SettingsService`). No Provider, Riverpod, or Bloc.
+- Sync is local-first: local Drift state remains authoritative for UI, and reconciliation with Supabase happens in services. The LWW reconciliation logic is pure and lives in `services/sync_reconciler.dart`.
+- In-flight syncs are fenced: logout and online account switches call `SyncService.abortInFlightSync()` before wiping local data; the auto-sync policy ("online user && connected") is owned solely by `ConnectionService`.
+- Named `http.Client` registrations exist in `injector.dart`: the default (`ficfetch`, curl/proxy-backed) and `@Named('fichub')` (plain `http.Client`) for epub downloads, whose base URL comes from `FICHUB_BASE_URL` (default `https://fichub.net`).
+- State paradigms are limited to `flutter_hooks` controllers, Drift streams, and `ValueNotifier` (used by `SettingsService` and by service status fields such as `isSyncing`/`lastSyncAt`/`isRunning`/`isConnected`). No Provider, Riverpod, or Bloc.
 
 ## Screen and Controller Contract (features)
 
@@ -157,6 +160,7 @@ Do not hand-edit generated outputs unless the task explicitly requires it.
 - `lib/routes/router.gr.dart`
 - `lib/injector.config.dart`
 - `lib/core/database/*.g.dart`
+- `lib/**/*.freezed.dart` / generated `json_serializable` outputs
 
 When source annotations change, regenerate with:
 
