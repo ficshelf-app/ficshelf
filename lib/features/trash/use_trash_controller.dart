@@ -3,7 +3,7 @@ import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/services/sync_service.dart';
+import 'package:ficshelf/services/trash_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -21,7 +21,7 @@ typedef TrashControllerState = ({
 TrashControllerState useTrashController() {
   final context = useContext();
   final db = getIt<FicsDao>();
-  final syncService = getIt<SyncService>();
+  final trashService = getIt<TrashService>();
   final userService = getIt<UserService>();
   final user = useValueListenable(userService.currentUser);
 
@@ -47,7 +47,7 @@ TrashControllerState useTrashController() {
       isDestructive: true,
       action: () async {
         if (user?.isOnline == true) {
-          await syncService.permanentlyDeleteFic(fic.id);
+          await trashService.permanentlyDeleteFic(fic.id);
         } else {
           await db.permanentlyDeleteFic(fic.id);
         }
@@ -55,7 +55,7 @@ TrashControllerState useTrashController() {
       successMessage: 'Permanently deleted "${fic.title}"',
       errorMessage: 'Error permanently deleting "${fic.title}"',
     );
-  }, [context, db, syncService, user]);
+  }, [context, db, trashService, user]);
 
   final onRestoreAll = useCallback(() async {
     await runConfirmedAction(
@@ -85,7 +85,7 @@ TrashControllerState useTrashController() {
       isDestructive: true,
       action: () async {
         if (user?.isOnline == true) {
-          await syncService.permanentlyDeleteAllDeleted();
+          await trashService.permanentlyDeleteAllDeleted();
         } else {
           await db.permanentlyDeleteAllDeleted();
         }
@@ -93,7 +93,7 @@ TrashControllerState useTrashController() {
       successMessage: 'All deleted fics cleared',
       errorMessage: 'Error clearing deleted fics',
     );
-  }, [context, db, syncService, user, fics.length]);
+  }, [context, db, trashService, user, fics.length]);
 
   return (
     deletedSnapshot: deletedSnapshot,

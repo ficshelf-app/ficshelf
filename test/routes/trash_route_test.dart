@@ -36,7 +36,7 @@ void main() {
       expect(fic.isDeleted, false);
     });
 
-    testWidgets('permanently deletes a fic through SyncService for online users', (tester) async {
+    testWidgets('permanently deletes a fic through TrashService for online users', (tester) async {
       final deps = await registerTrashRouteDeps(currentUser: createTestAppUser(type: .online));
       addTearDown(deps.dispose);
 
@@ -51,7 +51,7 @@ void main() {
       await tapPrimaryDialogAction(tester, 'Delete Permanently');
       await tester.pump(const Duration(milliseconds: 400));
 
-      expect(deps.syncService.permanentlyDeleteFicCalls, 1);
+      expect(deps.trashService.permanentlyDeleteFicCalls, 1);
       expect(await deps.harness.database.ficsDao.queryFic('deleted-2').getSingleOrNull(), null);
     });
 
@@ -77,7 +77,7 @@ void main() {
       expect(deleted, isEmpty);
     });
 
-    testWidgets('clears all deleted fics through SyncService for online users', (tester) async {
+    testWidgets('clears all deleted fics through TrashService for online users', (tester) async {
       final deps = await registerTrashRouteDeps(currentUser: createTestAppUser(type: .online));
       addTearDown(deps.dispose);
 
@@ -95,7 +95,7 @@ void main() {
       await tapPrimaryDialogAction(tester, 'Clear Everything');
       await tester.pump(const Duration(milliseconds: 400));
 
-      expect(deps.syncService.permanentlyDeleteAllDeletedCalls, 1);
+      expect(deps.trashService.permanentlyDeleteAllDeletedCalls, 1);
       expect(await deps.harness.database.ficsDao.queryDeleted().get(), isEmpty);
     });
   });

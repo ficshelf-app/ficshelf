@@ -8,9 +8,10 @@ import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic.dart';
+import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:ficshelf/routes/router.dart';
-import 'package:ficshelf/services/milestone_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
+import 'package:ficshelf/services/trash_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
@@ -126,6 +127,7 @@ Future<TestAppHarness> registerTestAppHarness({AppUser? currentUser}) async {
   getIt.registerSingleton<SupabaseClient>(supabase);
   getIt.registerSingleton<Auth>(supabase.auth);
   getIt.registerSingleton<SyncService>(syncService);
+  getIt.registerSingleton<TrashService>(TrashService(database.ficsDao, supabase));
   getIt.registerSingleton<UserService>(userService);
 
   final router = AppRouter();

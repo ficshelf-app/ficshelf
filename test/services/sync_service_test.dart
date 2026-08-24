@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
@@ -45,26 +43,6 @@ void main() {
     await db.close();
     mockHttpClient.reset();
   });
-
-  Future<void> seedAuthUser(String userId) async {
-    final user = User(
-      id: userId,
-      appMetadata: const {},
-      userMetadata: const {},
-      aud: 'authenticated',
-      email: '$userId@example.com',
-      createdAt: DateTime(2024, 1, 1).toIso8601String(),
-    );
-
-    await supabase.auth.setInitialSession(
-      jsonEncode({
-        'access_token': 'token',
-        'refresh_token': 'refresh',
-        'token_type': 'bearer',
-        'user': user.toJson(),
-      }),
-    );
-  }
 
   group('SyncService reconciliation', () {
     test('downloads remote fics, shelves, and assignments into an empty local database', () async {
@@ -343,26 +321,6 @@ void main() {
   });
 
   group('SyncService destructive helpers', () {
-    test('permanent fic delete clears local assignments before deleting the fic', () async {
-      await seedAuthUser('user-1');
-      final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
-
-      final fic = await db.ficsDao.createFic(createTestFicsCompanion(id: 'fic-a', title: 'A'));
-      final shelf = await db.shelvesDao.createShelf(
-        createTestShelfCompanion(id: const Value('shelf-a'), name: 'Shelf A'),
-      );
-      await db.shelvesDao.assignFicToShelf(fic.id, shelf.id);
-      await supabase
-          .from('fics')
-          .insert(createTestSupabaseFic(id: 'fic-a', userId: 'user-1').toJson());
-
-      await service.permanentlyDeleteFic(fic.id);
-
-      expect(await db.ficsDao.queryFic(fic.id).getSingleOrNull(), isNull);
-      expect(await db.shelvesDao.getAllFicShelvesForSync(), isEmpty);
-      expect(await supabase.from('fics').select().eq('id', 'fic-a'), isEmpty);
-    });
-
     test('clearSyncState resets the stored sync timestamp', () async {
       final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
       await service.sync('user-1');

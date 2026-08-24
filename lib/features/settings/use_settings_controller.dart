@@ -17,6 +17,7 @@ import 'package:ficshelf/routes/router.gr.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
+import 'package:ficshelf/services/trash_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
@@ -65,6 +66,7 @@ SettingsControllerState useSettingsController() {
   final hasBookFusionApiKey = useValueListenable(settings.hasBookFusionApiKey);
   final hasAo3SessionToken = useValueListenable(settings.hasAo3SessionToken);
   final syncService = getIt<SyncService>();
+  final trashService = getIt<TrashService>();
   final isSyncing = useValueListenable(syncService.isSyncing);
   final lastSyncAt = useValueListenable(syncService.lastSyncAt);
   final syncError = useValueListenable(syncService.lastError);
@@ -267,7 +269,7 @@ SettingsControllerState useSettingsController() {
       isDestructive: true,
       action: () async {
         if (user?.isOnline == true) {
-          await syncService.deleteAllFics();
+          await trashService.deleteAllFics();
         } else {
           await ficsDao.deleteAllFics();
         }
@@ -276,7 +278,7 @@ SettingsControllerState useSettingsController() {
       errorMessage: 'Error deleting all data',
       errorReporter: errorReporter,
     );
-  }, [context, errorReporter, ficsDao, syncService, user]);
+  }, [context, errorReporter, ficsDao, trashService, user]);
 
   final onSyncNow = useCallback(() async {
     if (isSyncing || user?.isOnline != true) return;

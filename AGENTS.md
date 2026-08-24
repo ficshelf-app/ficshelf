@@ -20,7 +20,7 @@ Core product flows in the current app:
 
 ## Tech Stack
 
-- Framework: Flutter with Dart SDK `^3.10.3`
+- Framework: Flutter with Dart SDK `^3.13.1`
 - State and lifecycle: `flutter_hooks`
 - Routing: `auto_route`
 - Dependency injection: `get_it` and `injectable`
@@ -57,7 +57,8 @@ Important app folders under `lib/`:
 - `lib/main.dart`: app bootstrap, env loading, Supabase init, DI setup, app root
 - `lib/core/`: shared, feature-independent code
   - `lib/core/database/`: Drift database, tables, DAOs, and generated files
-  - `lib/core/network/dto/`: Supabase DTOs, enums, converters, and the shared FicFetch `meta.dart` model
+  - `lib/core/network/`: Supabase DTOs, enums, converters, and the shared FicFetch `meta.dart` model (in `dto/`); the conditional-import ficfetch client factories (`ficfetch_http_client_io.dart` / `_web.dart`)
+  - `lib/core/domain/`: pure, I/O-free domain logic (`sync_reconciler.dart`: LWW reconciliation)
   - `lib/core/theme/`: Material theme setup (`themes.dart`)
   - `lib/core/utils/`: design tokens, notifications, error reporting, settings, shelf icon/color helpers, download models (`downloads.dart`: `DownloadedFic`, `FicFileSaver`, `platformFileSave`)
   - `lib/core/widgets/`: generic shared widgets; `domain/` subfolder holds cross-feature domain widgets (e.g. `add_dialog.dart`, `shelf_edit_dialog.dart`, `celebration_overlay.dart`); `fields/` holds reusable form fields
@@ -65,18 +66,19 @@ Important app folders under `lib/`:
   - `lib/features/auth/`: login, register, logout, biometrics
   - `lib/features/dashboard/`: dashboard, discovery, stats widgets
   - `lib/features/library/`, `features/details/`, `features/edit/`, `features/trash/`: fic library browsing, details, editing, and trash
-  - `lib/features/milestones/`: milestone tracking
+  - `lib/features/milestones/`: milestone tracking (thresholds, stats, and the SharedPreferences-backed `milestone_service.dart`, used only by this feature)
   - `lib/features/settings/`: settings, about, shelf editing
   - `lib/features/shelves/`: shelf browsing and management
 - `lib/routes/`: routing and app shell
   - `lib/routes/router.dart`: AutoRoute configuration and auth guard; generated at `lib/routes/router.gr.dart`
   - `lib/routes/layout.dart`: tab-shell `LayoutScreen`
-- `lib/services/`: sync (plus the pure `sync_reconciler.dart`), metadata/epub fetching, BookFusion uploads, connectivity, user/session, milestones
+- `lib/services/`: integration services — sync, trash (permanent deletes with remote mirroring), metadata/epub fetching, BookFusion uploads, connectivity, user/session. Pure sync logic lives in `core/domain/sync_reconciler.dart`; feature-scoped state lives with its feature (e.g. `features/milestones/milestone_service.dart`)
 - `lib/injector.dart`: `injectable`/`getIt` DI configuration (codegen kept instead of manual registration; generated at `lib/injector.config.dart`)
 
 Important test folders under `test/`:
 
 - `test/database/`: DAO and import/export coverage
+- `test/features/`: feature-scoped unit coverage (e.g. `milestones/` for the milestone service)
 - `test/models/`: model serialization and helper logic
 - `test/routes/`: widget and navigation tests by screen
 - `test/services/`: sync, auth, connectivity, metadata, and settings tests
@@ -91,7 +93,7 @@ Important test folders under `test/`:
 - Services own integration logic such as sync, metadata fetching, connectivity, and user state. Haptics are inlined via `HapticFeedback` where platform-specific feedback is needed and require no service.
 - DI is centralized through `getIt` and `injectable` (generated in `lib/injector.dart`, wired as `configureDependencies()`).
 - Routing is centralized through `AppRouter` and guarded with `AuthGuard`.
-- Sync is local-first: local Drift state remains authoritative for UI, and reconciliation with Supabase happens in services. The LWW reconciliation logic is pure and lives in `services/sync_reconciler.dart`.
+- Sync is local-first: local Drift state remains authoritative for UI, and reconciliation with Supabase happens in services. The LWW reconciliation logic is pure and lives in `core/domain/sync_reconciler.dart`; permanent deletes with remote mirroring live in `TrashService`, keeping `SyncService` orchestration-only.
 - In-flight syncs are fenced: logout and online account switches call `SyncService.abortInFlightSync()` before wiping local data; the auto-sync policy ("online user && connected") is owned solely by `ConnectionService`.
 - The registered `Dio` (with `dio_smart_retry` interceptor) is the shared HTTP client: `BookFusionService` and epub downloads (`MetadataService`, base URL from `FICHUB_BASE_URL`, default `https://fichub.net`) both use it. A separate `http.Client` registration backs `FicfetchClient` (curl/proxy-backed, `createFicfetchHttpClient`).
 - State paradigms are limited to `flutter_hooks` controllers, Drift streams, and `ValueNotifier` (used by `SettingsService` and by service status fields such as `isSyncing`/`lastSyncAt`/`isRunning`/`isConnected`). No Provider, Riverpod, or Bloc.

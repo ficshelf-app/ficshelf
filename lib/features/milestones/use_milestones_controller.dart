@@ -1,7 +1,7 @@
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
+import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/services/milestone_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 

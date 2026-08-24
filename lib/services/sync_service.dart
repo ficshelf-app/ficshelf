@@ -8,7 +8,7 @@ import 'package:ficshelf/core/network/dto/supabase_fic.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
 import 'package:ficshelf/core/network/dto/supabase_shelf.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
-import 'package:ficshelf/services/sync_reconciler.dart';
+import 'package:ficshelf/core/domain/sync_reconciler.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,7 +26,7 @@ class SyncService {
   final lastSyncAt = ValueNotifier<DateTime?>(null);
   final lastError = ValueNotifier<String?>(null);
 
-  // ponytail: cache SharedPreferences instance, reused by _getLastSyncAt / _setLastSyncAt
+  // Cache SharedPreferences instance, reused by _getLastSyncAt / _setLastSyncAt
   Future<SharedPreferences>? _prefs;
 
   static const String _lastSyncAtKey = 'last_sync_at';
@@ -344,25 +344,6 @@ class SyncService {
     } finally {
       _remoteApplyDepth--;
     }
-  }
-
-  Future<void> deleteAllFics() async {
-    await _supabase.from('fics').delete().eq('user_id', _supabase.auth.currentUser!.id);
-    await _ficsDao.deleteAllFics();
-  }
-
-  Future<void> permanentlyDeleteFic(String ficId) async {
-    await _supabase
-        .from('fics')
-        .delete()
-        .eq('id', ficId)
-        .eq('user_id', _supabase.auth.currentUser!.id);
-    await _ficsDao.permanentlyDeleteFic(ficId);
-  }
-
-  Future<void> permanentlyDeleteAllDeleted() async {
-    await _supabase.from('fics').delete().eq('is_deleted', true);
-    await _ficsDao.permanentlyDeleteAllDeleted();
   }
 
   Future<void> clearSyncState() async {

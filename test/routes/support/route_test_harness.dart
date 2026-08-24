@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:drift/drift.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
@@ -21,9 +22,10 @@ import 'package:ficshelf/features/shelves/shelves_screen.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/services/metadata_service.dart';
-import 'package:ficshelf/services/milestone_service.dart';
-import 'package:ficshelf/services/sync_service.dart';
+import 'package:ficshelf/services/trash_service.dart';
+
 import '../../support/dio_stubs.dart';
+
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:flutter/material.dart';
@@ -33,7 +35,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/test_harness.dart';
 
-// ponytail: shared setUp/tearDown for all 6 route test files
+// Shared setUp/tearDown for all 6 route test files.
 void setUpRouteTestDefaults() {
   setUp(() async {
     await resetTestPreferences();
@@ -90,21 +92,19 @@ class FakeFicHubService extends MetadataService {
   Future<Meta> fetchFicMetadata(Uri uri) => _onFetchMetadata(uri);
 }
 
-class RecordingSyncService extends SyncService {
+class RecordingTrashService extends TrashService {
   final Database db;
   int permanentlyDeleteFicCalls = 0;
   int permanentlyDeleteAllDeletedCalls = 0;
 
-  RecordingSyncService(this.db)
+  RecordingTrashService(this.db)
     : super(
         db.ficsDao,
-        db.shelvesDao,
         SupabaseClient(
           'https://test.supabase.co',
           'test-anon-key',
           authOptions: const AuthClientOptions(autoRefreshToken: false),
         ),
-        ErrorReporter(),
       );
 
   @override
@@ -146,9 +146,9 @@ class BasicRouteDeps {
 
 class TrashRouteDeps {
   final TestAppHarness harness;
-  final RecordingSyncService syncService;
+  final RecordingTrashService trashService;
 
-  const TrashRouteDeps({required this.harness, required this.syncService});
+  const TrashRouteDeps({required this.harness, required this.trashService});
 
   Future<void> dispose() async {
     await harness.dispose();
@@ -212,12 +212,12 @@ Future<BasicRouteDeps> registerBasicRouteDeps({MetadataService? ficHubService}) 
 
 Future<TrashRouteDeps> registerTrashRouteDeps({required AppUser currentUser}) async {
   final harness = await registerTestAppHarness(currentUser: currentUser);
-  final syncService = RecordingSyncService(harness.database);
+  final trashService = RecordingTrashService(harness.database);
 
-  getIt.unregister<SyncService>();
-  getIt.registerSingleton<SyncService>(syncService);
+  getIt.unregister<TrashService>();
+  getIt.registerSingleton<TrashService>(trashService);
 
-  return TrashRouteDeps(harness: harness, syncService: syncService);
+  return TrashRouteDeps(harness: harness, trashService: trashService);
 }
 
 Future<void> pumpRoute(

@@ -1,5 +1,5 @@
 import 'package:ficshelf/features/milestones/milestone.dart';
-import 'package:ficshelf/services/milestone_service.dart';
+import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
