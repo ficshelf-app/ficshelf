@@ -33,7 +33,7 @@ class MetadataStatsBand extends StatelessWidget {
             icon: M3EIcons.format_list_numbered_rounded,
           ).expanded(),
         ],
-      ).paddingSymmetric(horizontal: AppSpacing.md, vertical: AppSpacing.lg),
+      ).paddingSymmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.md),
     );
   }
 }
@@ -144,7 +144,7 @@ class MetadataStatusHero extends StatelessWidget {
             ],
           ).expanded(),
         ],
-      ).paddingSymmetric(vertical: AppSpacing.md).paddingOnly(right: AppSpacing.md),
+      ).paddingSymmetric(vertical: AppSpacing.sm).paddingOnly(right: AppSpacing.sm),
     );
   }
 }
@@ -207,7 +207,7 @@ class _DatePill extends StatelessWidget {
             child: Text(value, style: theme.typeScale.labelLarge.copyWith(fontWeight: .w700)),
           ),
         ],
-      ).paddingAll(AppSpacing.md),
+      ).paddingAll(AppSpacing.sm),
     );
   }
 }

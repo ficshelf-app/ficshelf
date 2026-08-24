@@ -74,7 +74,9 @@ class SingleSelectButton extends StatelessWidget {
                     onSelectedIndexChanged: (index) {
                       if (index != null) selectByKey(entries[index].key);
                     },
-                    size: compact ? M3EButtonSize.xs : M3EButtonSize.sm,
+                    size: compact
+                        ? M3EButtonSize.custom(height: 28, hPadding: 8)
+                        : M3EButtonSize.custom(height: 34, hPadding: 10),
                   ),
                 ),
                 if (showOverflow)

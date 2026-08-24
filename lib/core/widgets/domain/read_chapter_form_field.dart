@@ -80,15 +80,21 @@ class ReadChapterFormField extends HookWidget {
       }
     }
 
-    return ConstrainedBox(
-      constraints: compact ? const BoxConstraints(maxHeight: 32) : const BoxConstraints(),
+    final scheme = M3ETheme.of(context).colorScheme;
+
+    return Container(
+      height: compact ? 32 : 40,
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(M3EShapes.full),
+      ),
       child: Row(
         children: [
           M3EIconButton(
             icon: const Icon(M3EIcons.remove_rounded, size: 18),
             onPressed: localValue.value > 1 ? () => updateChapter(localValue.value - 1) : null,
             size: compact ? M3EIconButtonSize.xs : M3EIconButtonSize.sm,
-          ),
+          ).paddingOnly(left: 2),
           TapRegion(
             onTapOutside: (_) {
               if (focusNode.hasFocus) focusNode.unfocus();
@@ -99,14 +105,14 @@ class ReadChapterFormField extends HookWidget {
               textAlign: .center,
               style: M3ETheme.of(context).typeScale.bodyMedium,
               keyboardType: .number,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 isDense: true,
                 isCollapsed: true,
                 visualDensity: .compact,
                 border: .none,
                 enabledBorder: .none,
                 focusedBorder: .none,
-                contentPadding: compact ? .zero : const .symmetric(vertical: 14),
+                contentPadding: const .symmetric(vertical: 14),
                 filled: false,
                 fillColor: Colors.transparent,
               ),
@@ -119,7 +125,7 @@ class ReadChapterFormField extends HookWidget {
                 ? () => updateChapter(localValue.value + 1)
                 : null,
             size: compact ? M3EIconButtonSize.xs : M3EIconButtonSize.sm,
-          ),
+          ).paddingOnly(right: 2),
         ],
       ),
     );
