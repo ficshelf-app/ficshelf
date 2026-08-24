@@ -264,14 +264,13 @@ class _BackdropPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final glowPaint = Paint()
       ..shader =
-          RadialGradient(
-            colors: [palette.accent.alphaPercent(26), palette.accent.alphaPercent(0)],
-          ).createShader(
-            .fromCircle(
-              center: Offset(size.width * .5, size.height * .18),
-              radius: size.width * .46,
-            ),
-          );
+          RadialGradient(colors: [palette.accent.alphaPercent(26), palette.accent.alphaPercent(0)])
+              .createShader(
+                .fromCircle(
+                  center: Offset(size.width * .5, size.height * .18),
+                  radius: size.width * .46,
+                ),
+              );
     canvas.drawCircle(Offset(size.width * .5, size.height * .18), size.width * .46, glowPaint);
 
     final dotPaint = Paint()..style = .fill;

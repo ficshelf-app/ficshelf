@@ -8,12 +8,11 @@ class DownloadedFic {
   const DownloadedFic({required this.bytes, required this.fileName});
 }
 
-typedef FicFileSaver =
-    Future<String?> Function({
-      required String name,
-      required Uint8List bytes,
-      required String fileExtension,
-    });
+typedef FicFileSaver = Future<String?> Function({
+  required String name,
+  required Uint8List bytes,
+  required String fileExtension,
+});
 
 Future<String?> platformFileSave({
   required String name,

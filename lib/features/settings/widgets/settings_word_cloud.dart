@@ -27,9 +27,10 @@ class SettingsWordCloud extends StatelessWidget {
             else if (snapshot.hasError)
               Text("Error: ${snapshot.error}").toCenter().paddingSymmetric(vertical: 48).expanded()
             else if (!snapshot.hasData || snapshot.data!.isEmpty)
-              const Text(
-                "No tags found in your library.",
-              ).toCenter().paddingSymmetric(vertical: 48).expanded()
+              const Text("No tags found in your library.")
+                  .toCenter()
+                  .paddingSymmetric(vertical: 48)
+                  .expanded()
             else
               InteractiveViewer(
                 maxScale: 4.0,

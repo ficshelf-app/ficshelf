@@ -22,8 +22,7 @@ LogoutControllerState useLogoutController() {
         context,
         icon: Icons.warning_rounded,
         title: 'Data Loss Warning',
-        body:
-            'You are using the app in offline mode. Logging out will permanently delete all your data as there is no cloud backup.',
+        body: 'You are using the app in offline mode. Logging out will permanently delete all your data as there is no cloud backup.',
         confirmLabel: 'Delete Everything',
         confirmIcon: Icons.delete_forever_outlined,
         isDestructive: true,

@@ -6,7 +6,9 @@ import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:dio/dio.dart';
 import 'package:ficshelf/services/metadata_service.dart';
+
 import '../support/dio_stubs.dart';
+
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

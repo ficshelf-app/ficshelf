@@ -45,9 +45,9 @@ class Database extends _$Database {
   }
 
   Future<Map<String, dynamic>> exportLibraryData() async {
-    final exportedFics = await select(
-      fics,
-    ).map((row) => row.toJson()..['tags'] = jsonDecode(row.tags) as List<dynamic>).get();
+    final exportedFics = await select(fics)
+        .map((row) => row.toJson()..['tags'] = jsonDecode(row.tags) as List<dynamic>)
+        .get();
     final exportedShelves = await shelvesDao.exportShelves();
     final exportedAssignments = await shelvesDao.exportFicShelves();
 

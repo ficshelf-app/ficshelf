@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
