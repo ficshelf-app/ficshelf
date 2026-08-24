@@ -162,11 +162,8 @@ class M3EToolbarEx extends StatelessWidget {
     final bool showIcon = !activeIcons || isActive;
     final String? label = action.label;
     final Color? accent = action.color;
-    final bool accentDark =
-        accent != null && ThemeData.estimateBrightnessForColor(accent) == Brightness.dark;
-    final Color foreground = accent != null
-        ? (isActive ? (accentDark ? Colors.white : Colors.black) : accent)
-        : colors.content;
+    final Color? onAccent = accent != null ? _onColorForAccent(theme, accent) : null;
+    final Color foreground = accent != null ? (isActive ? onAccent! : accent) : colors.content;
     final TextStyle labelStyle = theme.typeScale.labelLarge.copyWith(
       fontWeight: FontWeight.w600,
       color: foreground,
@@ -220,6 +217,17 @@ class M3EToolbarEx extends StatelessWidget {
       visualSize: Size(width, visual.height),
       decoration: decoration,
     );
+  }
+
+  Color? _onColorForAccent(M3EThemeData theme, Color accent) {
+    final M3EColorScheme scheme = theme.colorScheme;
+    if (accent == scheme.tertiary) return scheme.onTertiary;
+    if (accent == scheme.primary) return scheme.onPrimary;
+    if (accent == scheme.secondary) return scheme.onSecondary;
+    if (accent == scheme.error) return scheme.onError;
+    return ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
+        ? Colors.white
+        : Colors.black;
   }
 
   double _measureLabelWidth(
