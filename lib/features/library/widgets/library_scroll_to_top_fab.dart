@@ -19,9 +19,11 @@ class LibraryScrollToTopFab extends StatelessWidget {
         opacity: visible ? 1 : 0,
         child: M3EFab(
           icon: const Icon(M3EIcons.arrow_upward_rounded),
+          color: .secondary,
           onPressed: onPressed,
           tooltip: 'Back to top',
-        ).paddingOnly(bottom: kIsWebDesktop ? 76 : 102, right: 16),
+          size: .small,
+        ).paddingOnly(bottom: kIsWebDesktop ? 60 : 102, right: 16),
       ),
     );
   }

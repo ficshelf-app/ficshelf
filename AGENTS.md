@@ -116,6 +116,7 @@ These conventions are not theoretical. They are already visible throughout the r
 - Prefer extension-based composition from `awesome_extensions` instead of verbose wrapper widgets when practical.
 - Prefer repo design tokens from `core/utils/design_tokens.dart` for spacing, radius, and type scale.
 - The M3E design system in `core/theme/themes.dart` is the baseline visual language: theme data from `M3EThemeData` (seed `0xFF00306B`, `autoTheming`, `dynamicColoring`), components from `package:material_3_expressive`. Do not mix M3E components with raw `material_ui`/Flutter Material components on the same surface.
+- M3E's `M3EBottomSheet`/`M3EDialog` build their chrome on plain `Container`s — their content has **no `Material` ancestor**, so bare text falls back to the debug `DefaultTextStyle` (yellow double-underline). Wrap every sheet/dialog subtree in `M3ESurface` from `core/widgets/m3e_surfaces.dart` (a transparent `Material`). Check any new M3E surface child for this before handoff.
 - Use `.alphaPercent(...)` for color transparency. Do not introduce `.withAlpha(...)` or `.withValues(alpha: ...)`.
 - Keep Material 3 behavior and existing theme patterns intact unless the task is explicitly a design change.
 

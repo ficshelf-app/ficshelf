@@ -1,3 +1,4 @@
+import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/injector.dart';
@@ -69,30 +70,32 @@ class FicAddDialog extends HookWidget {
       context.router.push(AddRoute());
     }
 
-    return M3EDialog(
-      icon: const Icon(M3EIcons.add_link),
-      title: 'Add Fanfiction',
-      content: M3ETextField(
-        controller: urlController,
-        label: 'URL',
-        keyboardType: TextInputType.url,
-        errorText: urlError.value,
-        onChanged: (_) {
-          if (urlError.value != null) {
-            urlError.value = _validate(urlController.text);
-          }
-        },
-        onSubmitted: (_) => submit(),
-        trailing: M3EIconButton(
-          icon: const Icon(M3EIcons.content_paste),
-          tooltip: 'Paste URL',
-          onPressed: onPaste,
+    return M3ESurface(
+      child: M3EDialog(
+        icon: const Icon(M3EIcons.add_link),
+        title: 'Add Fanfiction',
+        content: M3ETextField(
+          controller: urlController,
+          label: 'URL',
+          keyboardType: TextInputType.url,
+          errorText: urlError.value,
+          onChanged: (_) {
+            if (urlError.value != null) {
+              urlError.value = _validate(urlController.text);
+            }
+          },
+          onSubmitted: (_) => submit(),
+          trailing: M3EIconButton(
+            icon: const Icon(M3EIcons.content_paste),
+            tooltip: 'Paste URL',
+            onPressed: onPaste,
+          ),
         ),
+        actions: [
+          M3EButton.text(onPressed: enterManually, child: const Text('Enter Manually')),
+          M3EButton(onPressed: submit, child: const Text('Add to Library')),
+        ],
       ),
-      actions: [
-        M3EButton.text(onPressed: enterManually, child: const Text('Enter Manually')),
-        M3EButton(onPressed: submit, child: const Text('Add to Library')),
-      ],
     );
   }
 }

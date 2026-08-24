@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:ficshelf/core/widgets/fields/clearable_text_form_field.dart';
@@ -68,94 +70,96 @@ class ShelfSelectionSheet extends HookWidget {
       selectedIds.value = newSet;
     }
 
-    return Column(
-      mainAxisSize: .min,
-      crossAxisAlignment: .stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 8, 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Select Shelves',
-                  style: M3ETheme.of(context).typeScale.headlineSmall.copyWith(
-                    fontWeight: .bold,
-                    color: M3ETheme.of(context).colorScheme.onSurface,
+    return M3ESurface(
+      child: Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 8, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Select Shelves',
+                    style: M3ETheme.of(context).typeScale.headlineSmall.copyWith(
+                      fontWeight: .bold,
+                      color: M3ETheme.of(context).colorScheme.onSurface,
+                    ),
                   ),
                 ),
-              ),
-              IconButton(
-                onPressed: () async {
-                  final result = await showDialog<ShelfEditDialogResult>(
-                    context: context,
-                    builder: (context) => const ShelfEditDialog(),
-                  );
-
-                  if (result?.action == .save) {
-                    final newShelf = await shelfDao.createShelf(
-                      ShelfCompanion(
-                        name: Value(result!.name!),
-                        description: Value(result.description),
-                        color: Value(result.color),
-                        icon: Value(result.icon),
-                      ),
+                IconButton(
+                  onPressed: () async {
+                    final result = await showDialog<ShelfEditDialogResult>(
+                      context: context,
+                      builder: (context) => const ShelfEditDialog(),
                     );
 
-                    toggleShelf(newShelf.id);
-                  }
-                },
-                icon: const Icon(M3EIcons.add_circle_outline_rounded),
-                tooltip: 'Add New Shelf',
-                style: IconButton.styleFrom(foregroundColor: context.primary),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: ClearableTextFormField(
-            controller: searchController,
-            labelText: 'Search Shelves',
-            prefixIcon: const Icon(M3EIcons.search_rounded),
-            onChanged: (value) {
-              debounceTimer.value?.cancel();
-              debounceTimer.value = Timer(const Duration(milliseconds: 300), () {
-                searchQuery.value = value;
-              });
-            },
-            onClear: () => searchQuery.value = '',
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Flexible(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: .stretch,
-              spacing: AppSpacing.md,
-              children: [
-                _ShelvesGrid(
-                  shelves: filteredShelves,
-                  selectedIds: selectedIds.value,
-                  isLoading: shelvesSnapshot.isLoading,
-                  searchQuery: searchQuery.value,
-                  onToggleShelf: toggleShelf,
+                    if (result?.action == .save) {
+                      final newShelf = await shelfDao.createShelf(
+                        ShelfCompanion(
+                          name: Value(result!.name!),
+                          description: Value(result.description),
+                          color: Value(result.color),
+                          icon: Value(result.icon),
+                        ),
+                      );
+
+                      toggleShelf(newShelf.id);
+                    }
+                  },
+                  icon: const Icon(M3EIcons.add_circle_outline_rounded),
+                  tooltip: 'Add New Shelf',
+                  style: IconButton.styleFrom(foregroundColor: context.primary),
                 ),
               ],
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-          child: M3EButton(
-            style: M3EButtonStyle.filled,
-            size: M3EButtonSize.md,
-            onPressed: () => Navigator.pop(context, selectedIds.value.toList()),
-            child: const Text('Save Selection'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: ClearableTextFormField(
+              controller: searchController,
+              labelText: 'Search Shelves',
+              prefixIcon: const Icon(M3EIcons.search_rounded),
+              onChanged: (value) {
+                debounceTimer.value?.cancel();
+                debounceTimer.value = Timer(const Duration(milliseconds: 300), () {
+                  searchQuery.value = value;
+                });
+              },
+              onClear: () => searchQuery.value = '',
+            ),
           ),
-        ),
-      ],
+          const SizedBox(height: AppSpacing.lg),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                spacing: AppSpacing.md,
+                children: [
+                  _ShelvesGrid(
+                    shelves: filteredShelves,
+                    selectedIds: selectedIds.value,
+                    isLoading: shelvesSnapshot.isLoading,
+                    searchQuery: searchQuery.value,
+                    onToggleShelf: toggleShelf,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+            child: M3EButton(
+              style: M3EButtonStyle.filled,
+              size: M3EButtonSize.md,
+              onPressed: () => Navigator.pop(context, selectedIds.value.toList()),
+              child: const Text('Save Selection'),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

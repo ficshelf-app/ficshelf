@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -131,45 +132,35 @@ class SingleSelectButton extends HookWidget {
                                 context,
                                 builder: (sheetContext) {
                                   final sheetTheme = M3ETheme.of(sheetContext);
-                                  return Column(
-                                    mainAxisSize: .min,
-                                    crossAxisAlignment: .stretch,
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.fromLTRB(20, 0, 4, 12),
-                                        child: Text(
-                                          label != null ? "Select $label" : "Select Option",
-                                          style: sheetTheme.typeScale.headlineSmall.copyWith(
-                                            fontWeight: .bold,
-                                            color: sheetTheme.colorScheme.onSurface,
+                                  return M3ESurface(
+                                    child: Column(
+                                      mainAxisSize: .min,
+                                      crossAxisAlignment: .stretch,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.fromLTRB(20, 0, 4, 12),
+                                          child: Text(
+                                            label != null ? "Select $label" : "Select Option",
+                                            style: sheetTheme.typeScale.headlineSmall.copyWith(
+                                              fontWeight: .bold,
+                                              color: sheetTheme.colorScheme.onSurface,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                                        child: RadioGroup<String>(
-                                          groupValue: selected,
-                                          onChanged: (val) {
-                                            if (val != null) {
-                                              onChanged(val);
-                                              Navigator.pop(context);
-                                            }
-                                          },
-                                          child: Column(
-                                            mainAxisSize: .min,
-                                            children: [
-                                              ...options.entries.map(
-                                                (e) => RadioListTile<String>(
-                                                  title: Text(e.value),
-                                                  value: e.key,
-                                                  contentPadding: EdgeInsets.zero,
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius: .circular(12),
-                                                  ),
-                                                ),
-                                              ),
-                                              if (hiddenOptions != null)
-                                                ...hiddenOptions!.entries.map(
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                                          child: RadioGroup<String>(
+                                            groupValue: selected,
+                                            onChanged: (val) {
+                                              if (val != null) {
+                                                onChanged(val);
+                                                Navigator.pop(context);
+                                              }
+                                            },
+                                            child: Column(
+                                              mainAxisSize: .min,
+                                              children: [
+                                                ...options.entries.map(
                                                   (e) => RadioListTile<String>(
                                                     title: Text(e.value),
                                                     value: e.key,
@@ -179,12 +170,24 @@ class SingleSelectButton extends HookWidget {
                                                     ),
                                                   ),
                                                 ),
-                                            ],
+                                                if (hiddenOptions != null)
+                                                  ...hiddenOptions!.entries.map(
+                                                    (e) => RadioListTile<String>(
+                                                      title: Text(e.value),
+                                                      value: e.key,
+                                                      contentPadding: EdgeInsets.zero,
+                                                      shape: RoundedRectangleBorder(
+                                                        borderRadius: .circular(12),
+                                                      ),
+                                                    ),
+                                                  ),
+                                              ],
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      const SizedBox(height: 16),
-                                    ],
+                                        const SizedBox(height: 16),
+                                      ],
+                                    ),
                                   );
                                 },
                               );

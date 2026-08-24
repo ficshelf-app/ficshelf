@@ -13,7 +13,7 @@ class Themes {
 
   static ThemeData _buildTheme(M3EThemeData data) => data.toThemeData().copyWith(
     inputDecorationTheme: _inputDecorationTheme(data.colorScheme),
-        appBarTheme: const AppBarTheme(
+    appBarTheme: const AppBarTheme(
       toolbarHeight: 76,
       elevation: 0,
       scrolledUnderElevation: 0,

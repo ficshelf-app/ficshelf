@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
@@ -37,30 +38,32 @@ class DetailsSummarySection extends StatelessWidget {
                     context,
                     builder: (sheetContext) {
                       final theme = M3ETheme.of(sheetContext);
-                      return Column(
-                        mainAxisSize: .min,
-                        crossAxisAlignment: .stretch,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 0, 4, 12),
-                            child: Text(
-                              'Summary',
-                              style: theme.typeScale.headlineSmall.copyWith(
-                                fontWeight: .bold,
-                                color: theme.colorScheme.onSurface,
+                      return M3ESurface(
+                        child: Column(
+                          mainAxisSize: .min,
+                          crossAxisAlignment: .stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(20, 0, 4, 12),
+                              child: Text(
+                                'Summary',
+                                style: theme.typeScale.headlineSmall.copyWith(
+                                  fontWeight: .bold,
+                                  color: theme.colorScheme.onSurface,
+                                ),
                               ),
                             ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                            child: Text(
-                              fic!.description ?? '',
-                              style: theme.typeScale.bodyMedium.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                              child: Text(
+                                fic!.description ?? '',
+                                style: theme.typeScale.bodyMedium.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       );
                     },
                   );

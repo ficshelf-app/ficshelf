@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/widgets/domain/add_dialog.dart';
 import 'package:ficshelf/core/widgets/shell_bottom_bar.dart';
@@ -40,7 +41,7 @@ class LayoutScreen extends StatelessWidget {
   }
 
   void _showAddDialog(BuildContext context) {
-    M3EDialog.show(context, dialog: const FicAddDialog());
+    M3EDialog.show(context, dialog: const M3ESurface(child: FicAddDialog()));
   }
 
   @override

@@ -21,38 +21,42 @@ class ShellBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final activeIndex = currentIndex <= 2 ? currentIndex : null;
 
-    return Row(
-      mainAxisAlignment: .center,
-      children: [
-        SizedBox(
-          height: 64,
-          child: M3EToolbar(
-            elevation: M3EElevation.level2,
-            maxInlineActions: 3,
-            activeIndex: activeIndex,
-            onActiveIndexChanged: onSelect,
-            actions: [
-              M3EToolbarAction(
-                icon: M3EIcons.dashboard,
-                label: 'Dashboard',
-                onPressed: () => onSelect(0),
-              ),
-              M3EToolbarAction(
-                icon: M3EIcons.collections_bookmark,
-                label: 'Library',
-                onPressed: () => onSelect(1),
-              ),
-              M3EToolbarAction(
-                icon: M3EIcons.settings,
-                label: 'Settings',
-                onPressed: () => onSelect(2),
-              ),
-            ],
-          ),
+    return SizedBox(
+      height: 64,
+      child: Align(
+        alignment: .bottomCenter,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            const Spacer(),
+            M3EToolbar(
+              elevation: M3EElevation.level2,
+              maxInlineActions: 3,
+              activeIndex: activeIndex,
+              onActiveIndexChanged: onSelect,
+              actions: [
+                M3EToolbarAction(
+                  icon: M3EIcons.dashboard,
+                  label: 'Dashboard',
+                  onPressed: () => onSelect(0),
+                ),
+                M3EToolbarAction(
+                  icon: M3EIcons.collections_bookmark,
+                  label: 'Library',
+                  onPressed: () => onSelect(1),
+                ),
+                M3EToolbarAction(
+                  icon: M3EIcons.settings,
+                  label: 'Settings',
+                  onPressed: () => onSelect(2),
+                ),
+              ],
+            ),
+            const Spacer(),
+            M3EFab(icon: const Icon(M3EIcons.add), onPressed: onAdd),
+          ],
         ),
-        const SizedBox(width: AppSpacing.md),
-        M3EFab(icon: const Icon(M3EIcons.add), onPressed: onAdd),
-      ],
+      ),
     ).paddingLTRB(
       AppSpacing.xl,
       0,
