@@ -82,36 +82,33 @@ class DetailsScreen extends HookWidget {
         ),
       ),
       bottomNavigationBar:
-          SizedBox(
-                height: 64,
+          Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  0,
+                  AppSpacing.xl,
+                  MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
+                ),
                 child: Align(
                   alignment: .bottomCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.xl,
-                      0,
-                      AppSpacing.xl,
-                      AppSpacing.md,
-                    ),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 440),
-                      child: SizedBox(
-                        width: .infinity,
-                        child: M3ETextToolbar(
-                          actions: [
-                            if (controller.canDownload)
-                              M3ETextToolbarAction(
-                                label: 'Download eBook',
-                                icon: M3EIcons.download_rounded,
-                                onPressed: controller.onDownload,
-                              ),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: SizedBox(
+                      width: .infinity,
+                      child: M3ETextToolbar(
+                        actions: [
+                          if (controller.canDownload)
                             M3ETextToolbarAction(
-                              label: 'Edit',
-                              icon: M3EIcons.edit_rounded,
-                              onPressed: controller.onEditFic,
+                              label: 'Download eBook',
+                              icon: M3EIcons.download_rounded,
+                              onPressed: controller.onDownload,
                             ),
-                          ],
-                        ),
+                          M3ETextToolbarAction(
+                            label: 'Edit',
+                            icon: M3EIcons.edit_rounded,
+                            onPressed: controller.onEditFic,
+                          ),
+                        ],
                       ),
                     ),
                   ),

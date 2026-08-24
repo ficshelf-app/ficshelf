@@ -23,7 +23,7 @@ class M3ETextToolbar extends StatelessWidget {
       borderRadius: BorderRadius.circular(M3EShapes.full),
       elevation: M3EElevation.level2,
       child: Padding(
-        padding: const .all(6),
+        padding: const .all(4),
         child: Row(
           children: [
             for (final (index, action) in actions.indexed)
@@ -31,7 +31,7 @@ class M3ETextToolbar extends StatelessWidget {
                 child: M3EButton(
                   onPressed: action.onPressed,
                   enabled: action.enabled,
-                  size: M3EButtonSize.custom(height: 48, hPadding: 12, iconSize: 20, iconGap: 8),
+                  size: M3EButtonSize.custom(height: 52, hPadding: 12, iconSize: 20, iconGap: 8),
                   style: .text,
                   decoration: action.isDestructive
                       ? M3EButtonDecoration(foregroundColor: WidgetStatePropertyAll(scheme.error))
