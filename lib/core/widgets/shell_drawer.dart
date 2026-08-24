@@ -108,7 +108,7 @@ class ShellDrawer extends StatelessWidget {
           crossAxisAlignment: .stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
+              padding: const EdgeInsets.fromLTRB(4, 18, 8, 4),
               child: Row(
                 children: [
                   M3EIconButton(

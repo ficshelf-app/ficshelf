@@ -19,23 +19,13 @@ class LibrarySearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-
-    return TextField(
+    return M3ESearchBar(
       controller: searchController,
       focusNode: searchFocusNode,
-      style: theme.typeScale.bodyMedium.copyWith(color: scheme.onSurface),
-      decoration: InputDecoration(
-        hintText: 'Search your library...',
-        prefixIcon: const Icon(M3EIcons.search),
-        suffixIcon: hasQuery
-            ? IconButton(icon: const Icon(M3EIcons.clear, size: 20), onPressed: onClear)
-            : null,
-        isDense: true,
-      ),
+      hintText: 'Search your library...',
       onTapOutside: (_) => searchFocusNode.unfocus(),
       onChanged: onSearchChanged,
+      expandOnFocus: true,
     );
   }
 }

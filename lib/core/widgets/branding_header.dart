@@ -55,10 +55,7 @@ class BrandingHeader extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
                 title!,
-                style: typeScale.headlineSmall.copyWith(
-                  fontWeight: .w500,
-                  color: scheme.secondary,
-                ),
+                style: typeScale.headlineSmall.copyWith(fontWeight: .w500, color: scheme.secondary),
               )
               .animate()
               .fadeIn(delay: 400.ms, duration: 600.ms)

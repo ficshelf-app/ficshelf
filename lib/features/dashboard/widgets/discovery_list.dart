@@ -24,12 +24,12 @@ class DiscoveryList extends StatelessWidget {
     final listColor = scheme.surfaceContainerLow;
 
     if (isLoading) {
-    return M3ECardList(
-      itemCount: 3,
-      gap: AppSpacing.xxs,
-      color: listColor,
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      return M3ECardList(
+        itemCount: 3,
+        gap: AppSpacing.xxs,
+        color: listColor,
+        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         itemBuilder: (context, index) => const Column(
           crossAxisAlignment: .start,
           children: [

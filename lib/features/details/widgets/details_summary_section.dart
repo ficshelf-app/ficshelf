@@ -1,10 +1,10 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
-import 'package:ficshelf/core/widgets/custom_filter_sheet.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DetailsSummarySection extends StatelessWidget {
@@ -33,15 +33,36 @@ class DetailsSummarySection extends StatelessWidget {
                   style: TextStyle(fontSize: AppTypeScale.compact, color: metadataTone.color),
                 ),
                 onPressed: () {
-                  showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    useSafeArea: true,
-                    useRootNavigator: true,
-                    builder: (context) => CustomFilterSheet(
-                      title: "Summary",
-                      child: Text(fic!.description!, style: context.bodyMedium),
-                    ),
+                  M3EBottomSheet.show(
+                    context,
+                    builder: (sheetContext) {
+                      final theme = M3ETheme.of(sheetContext);
+                      return Column(
+                        mainAxisSize: .min,
+                        crossAxisAlignment: .stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 0, 4, 12),
+                            child: Text(
+                              'Summary',
+                              style: theme.typeScale.headlineSmall.copyWith(
+                                fontWeight: .bold,
+                                color: theme.colorScheme.onSurface,
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                            child: Text(
+                              fic!.description ?? '',
+                              style: theme.typeScale.bodyMedium.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   );
                 },
                 visualDensity: .compact,

@@ -4,6 +4,7 @@ import 'package:ficshelf/features/library/data/library_query.dart';
 import 'package:ficshelf/features/library/use_library_controller.dart';
 import 'package:ficshelf/features/library/widgets/library_filter_bar.dart';
 import 'package:ficshelf/features/library/widgets/library_paged_list.dart';
+import 'package:ficshelf/features/library/widgets/library_search_bar.dart';
 import 'package:ficshelf/features/library/widgets/library_scroll_to_top_fab.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,24 +66,41 @@ class LibraryScreen extends HookWidget {
         }
       },
       child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          leading: const ShellDrawerButton(),
+          title: LibrarySearchBar(
+            searchController: controller.searchController,
+            searchFocusNode: controller.searchFocusNode,
+            hasQuery: query.q != null && query.q!.isNotEmpty,
+            onClear: controller.onClearSearch,
+            onSearchChanged: controller.onSearchQueryChanged,
+          ),
+          titleSpacing: 0,
+          actions: [
+            Visibility(
+              visible: !query.isDefault,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: M3EIconButton(
+                tooltip: 'Clear filters',
+                icon: const Icon(M3EIcons.filter_alt_off_outlined),
+                onPressed: controller.onResetFilters,
+              ),
+            ),
+          ],
+          bottom: PreferredSize(
+            preferredSize: const .fromHeight(44),
+            child: LibraryFilterBar(query: query, controller: controller),
+          ),
+        ),
         body: M3ERefreshIndicator.contained(
           onRefresh: controller.onRefresh,
           child: CustomScrollView(
             controller: controller.scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverAppBar(
-                automaticallyImplyLeading: false,
-                leading: const ShellDrawerButton(),
-                pinned: true,
-                floating: true,
-                title: const Text("Library"),
-                expandedHeight: 144,
-                bottom: PreferredSize(
-                  preferredSize: const .fromHeight(98),
-                  child: LibraryFilterBar(query: query, controller: controller),
-                ),
-              ),
               LibraryPagedList(
                 pagingController: controller.pagingController,
                 shouldAnimateItems: controller.shouldAnimateItems,

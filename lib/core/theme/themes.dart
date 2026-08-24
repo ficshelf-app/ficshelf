@@ -11,8 +11,15 @@ class Themes {
   static ThemeData get light => _buildTheme(m3e);
   static ThemeData get dark => _buildTheme(m3e.deriveDarkTemplate());
 
-  static ThemeData _buildTheme(M3EThemeData data) =>
-      data.toThemeData().copyWith(inputDecorationTheme: _inputDecorationTheme(data.colorScheme));
+  static ThemeData _buildTheme(M3EThemeData data) => data.toThemeData().copyWith(
+    inputDecorationTheme: _inputDecorationTheme(data.colorScheme),
+        appBarTheme: const AppBarTheme(
+      toolbarHeight: 76,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+    ),
+  );
 
   static InputDecorationTheme _inputDecorationTheme(M3EColorScheme colorScheme) {
     return InputDecorationTheme(

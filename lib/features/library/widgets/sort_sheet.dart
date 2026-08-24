@@ -1,5 +1,8 @@
-import 'package:ficshelf/core/widgets/custom_filter_sheet.dart';
 import 'package:ficshelf/core/widgets/filter_section.dart';
+
+import 'package:material_3_expressive/components/buttons/enums/m3e_button_enums.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -17,6 +20,8 @@ class SortSheet extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
     final localField = useState(initialField);
     final localAscending = useState(initialAscending);
 
@@ -27,41 +32,64 @@ class SortSheet extends HookWidget {
       });
     }
 
-    return CustomFilterSheet(
-      title: 'Sort',
-      horizontalPadding: 12,
-      footer: FilterSheetPrimaryAction(label: 'Apply Sort', onPressed: apply),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: .stretch,
-          spacing: 12,
-          children: [
-            FilterSection(
-              title: 'Sort By',
-              icon: Icons.sort_rounded,
-              child: SelectionChipGroup<String>(
-                selected: localField.value,
-                options: sortOptions.entries.map((e) {
-                  return SelectionChipOption(value: e.key, label: e.value);
-                }),
-                onChanged: (value) => localField.value = value,
-              ),
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 4, 12),
+          child: Text(
+            'Sort',
+            style: theme.typeScale.headlineSmall.copyWith(
+              fontWeight: .bold,
+              color: scheme.onSurface,
             ),
-            FilterSection(
-              title: 'Order',
-              icon: Icons.unfold_more_rounded,
-              child: SelectionChipGroup<bool>(
-                selected: localAscending.value,
-                options: const [
-                  SelectionChipOption(value: true, label: 'Ascending'),
-                  SelectionChipOption(value: false, label: 'Descending'),
-                ],
-                onChanged: (value) => localAscending.value = value,
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              spacing: AppSpacing.sm,
+              children: [
+                FilterSection(
+                  title: 'Sort By',
+                  icon: M3EIcons.sort_rounded,
+                  child: SelectionChipGroup<String>(
+                    selected: localField.value,
+                    options: sortOptions.entries.map((e) {
+                      return SelectionChipOption(value: e.key, label: e.value);
+                    }),
+                    onChanged: (value) => localField.value = value,
+                  ),
+                ),
+                FilterSection(
+                  title: 'Order',
+                  icon: M3EIcons.unfold_more_rounded,
+                  child: SelectionChipGroup<bool>(
+                    selected: localAscending.value,
+                    options: const [
+                      SelectionChipOption(value: true, label: 'Ascending'),
+                      SelectionChipOption(value: false, label: 'Descending'),
+                    ],
+                    onChanged: (value) => localAscending.value = value,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          child: M3EButton(
+            style: M3EButtonStyle.filled,
+            size: M3EButtonSize.md,
+            onPressed: apply,
+            child: const Text('Apply Sort'),
+          ),
+        ),
+      ],
     );
   }
 }

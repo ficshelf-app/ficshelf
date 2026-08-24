@@ -1,5 +1,5 @@
 import 'package:ficshelf/core/widgets/domain/date_preset_selector.dart';
-import 'package:ficshelf/core/widgets/custom_filter_sheet.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -17,16 +17,29 @@ class DateFilterSheet extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
     final startDate = useState<DateTime?>(initialStartDate);
     final endDate = useState<DateTime?>(initialEndDate);
     final preset = useState<String>(initialPreset);
 
-    return CustomFilterSheet(
-      title: 'Filter by Date',
-      child: Column(
-        mainAxisSize: .min,
-        children: [
-          DatePresetSelector(
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 4, 12),
+          child: Text(
+            'Filter by Date',
+            style: theme.typeScale.headlineSmall.copyWith(
+              fontWeight: .bold,
+              color: scheme.onSurface,
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: DatePresetSelector(
             selectedPreset: preset.value,
             startDate: startDate.value,
             endDate: endDate.value,
@@ -46,9 +59,9 @@ class DateFilterSheet extends HookWidget {
               }
             },
           ),
-          const SizedBox(height: 16),
-        ],
-      ),
+        ),
+        const SizedBox(height: 16),
+      ],
     );
   }
 }

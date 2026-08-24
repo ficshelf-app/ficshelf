@@ -1,7 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 class FilterSection extends StatelessWidget {
   final String title;
@@ -12,14 +12,15 @@ class FilterSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sectionTone = context.semanticColors.metadata;
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
 
     return Container(
       padding: const .all(12),
       decoration: BoxDecoration(
-        color: context.surfaceContainerLow.alphaPercent(50),
-        borderRadius: .circular(20),
-        border: Border.all(color: context.outlineVariant.alphaPercent(30)),
+        color: scheme.surfaceContainerLow.alphaPercent(50),
+        borderRadius: .circular(AppRadius.lg),
+        border: Border.all(color: scheme.outlineVariant.alphaPercent(30)),
       ),
       child: Column(
         crossAxisAlignment: .stretch,
@@ -29,19 +30,22 @@ class FilterSection extends StatelessWidget {
               Container(
                 padding: const .all(6),
                 decoration: BoxDecoration(
-                  color: sectionTone.container.alphaPercent(50),
+                  color: scheme.tertiaryContainer.alphaPercent(50),
                   shape: .circle,
                 ),
-                child: Icon(icon, size: 16, color: sectionTone.color),
+                child: Icon(icon, size: 16, color: scheme.tertiary),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.sm),
               Text(
                 title,
-                style: context.titleSmall?.copyWith(fontWeight: .bold, color: context.onSurface),
+                style: theme.typeScale.titleSmall.copyWith(
+                  fontWeight: .bold,
+                  color: scheme.onSurface,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.sm),
           child,
         ],
       ),
@@ -54,7 +58,6 @@ class SelectionChip extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
   final Widget? leading;
-  final Widget? trailing;
 
   const SelectionChip({
     super.key,
@@ -62,45 +65,17 @@ class SelectionChip extends StatelessWidget {
     required this.isSelected,
     required this.onTap,
     this.leading,
-    this.trailing,
   });
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: 200.ms,
-      padding: const .symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: isSelected ? context.primary : context.surface,
-        borderRadius: .circular(12),
-        border: Border.all(
-          color: isSelected ? context.primary : context.outlineVariant.alphaPercent(50),
-        ),
-        boxShadow: isSelected
-            ? [
-                BoxShadow(
-                  color: context.primary.alphaPercent(20),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : [],
-      ),
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          if (leading != null) ...[leading!, const SizedBox(width: 8)],
-          Text(
-            label,
-            style: context.labelMedium?.copyWith(
-              color: isSelected ? context.onPrimary : context.onSurfaceVariant,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            ),
-          ),
-          if (trailing != null) ...[const SizedBox(width: 6), trailing!],
-        ],
-      ),
-    ).onTap(onTap);
+    return M3EChip(
+      type: M3EChipType.filter,
+      selected: isSelected,
+      label: label,
+      leading: leading,
+      onPressed: onTap,
+    );
   }
 }
 
@@ -108,14 +83,8 @@ class SelectionChipOption<T> {
   final T value;
   final String label;
   final Widget? leading;
-  final Widget? trailing;
 
-  const SelectionChipOption({
-    required this.value,
-    required this.label,
-    this.leading,
-    this.trailing,
-  });
+  const SelectionChipOption({required this.value, required this.label, this.leading});
 }
 
 class SelectionChipGroup<T> extends StatelessWidget {
@@ -143,7 +112,6 @@ class SelectionChipGroup<T> extends StatelessWidget {
         return SelectionChip(
           label: option.label,
           leading: option.leading,
-          trailing: option.trailing,
           isSelected: selected == option.value,
           onTap: () => onChanged(option.value),
         );

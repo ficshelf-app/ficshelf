@@ -18,10 +18,7 @@ class AuthErrorText extends StatelessWidget {
     final theme = M3ETheme.of(context);
     return Text(
       text,
-      style: theme.typeScale.bodyMedium.copyWith(
-        color: theme.colorScheme.error,
-        fontWeight: .bold,
-      ),
+      style: theme.typeScale.bodyMedium.copyWith(color: theme.colorScheme.error, fontWeight: .bold),
       textAlign: .center,
     ).paddingOnly(bottom: AppSpacing.lg);
   }

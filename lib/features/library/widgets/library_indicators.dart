@@ -1,4 +1,6 @@
 import 'package:ficshelf/core/widgets/app_state_view.dart';
+import 'package:material_3_expressive/components/buttons/enums/m3e_button_enums.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LibraryErrorIndicator extends StatelessWidget {
@@ -10,14 +12,15 @@ class LibraryErrorIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppStateView(
-      icon: Icons.error_outline,
-      iconColor: Theme.of(context).colorScheme.error,
+      icon: M3EIcons.error_outline,
+      iconColor: M3ETheme.of(context).colorScheme.error,
       title: 'Error!',
       message: error,
-      action: TextButton.icon(
-        onPressed: onRetry,
-        icon: const Icon(Icons.refresh),
+      action: M3EButton.icon(
+        style: M3EButtonStyle.text,
+        icon: const Icon(M3EIcons.refresh),
         label: const Text('Reset Filters'),
+        onPressed: onRetry,
       ),
     );
   }
@@ -31,13 +34,14 @@ class LibraryNoResultsIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppStateView(
-      icon: Icons.filter_alt_off,
+      icon: M3EIcons.filter_alt_off,
       title: 'No matching fics!',
       message: 'Try adjusting your filters or clearing them to see more stories.',
-      action: TextButton.icon(
-        onPressed: onClearFilters,
-        icon: const Icon(Icons.clear),
+      action: M3EButton.icon(
+        style: M3EButtonStyle.text,
+        icon: const Icon(M3EIcons.clear),
         label: const Text('Clear Filters'),
+        onPressed: onClearFilters,
       ),
     );
   }
@@ -49,7 +53,7 @@ class LibraryEmptyIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const AppStateView(
-      icon: Icons.bookmark_add_outlined,
+      icon: M3EIcons.bookmark_add_outlined,
       title: 'Your library awaits!',
       message: 'No fics in your list yet. Start by adding your favorite stories!',
     );
