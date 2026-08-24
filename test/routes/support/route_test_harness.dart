@@ -12,7 +12,7 @@ import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
-import 'package:ficshelf/routes/router.gr.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/features/dashboard/dashboard_screen.dart';
 import 'package:ficshelf/features/details/details_screen.dart';
 import 'package:ficshelf/features/edit/edit_screen.dart';

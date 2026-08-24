@@ -3,7 +3,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
-import 'package:ficshelf/routes/router.gr.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:flutter/material.dart';
 
 class DiscoveryList extends StatelessWidget {

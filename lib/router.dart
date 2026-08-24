@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:ficshelf/routes/router.gr.dart';
+import 'package:ficshelf/router.gr.dart';
 
 @AutoRouterConfig(replaceInRouteName: 'Screen,Route')
 class AppRouter extends RootStackRouter {

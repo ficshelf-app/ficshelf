@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:ficshelf/routes/router.dart';
+import 'package:ficshelf/router.dart';
 import 'package:ficshelf/core/network/ficfetch_http_client_web.dart'
     if (dart.library.ffi) 'package:ficshelf/core/network/ficfetch_http_client_io.dart';
 

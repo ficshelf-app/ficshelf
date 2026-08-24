@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:ficfetch/ficfetch.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:ficshelf/routes/router.gr.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:dio/dio.dart';
 import 'package:ficshelf/services/metadata_service.dart';

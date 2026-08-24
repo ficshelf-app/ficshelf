@@ -1,5 +1,5 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/routes/router.gr.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/core/widgets/custom_dialog.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';

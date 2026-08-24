@@ -11,7 +11,7 @@ import 'package:ficshelf/features/library/library_search_focus.dart';
 import 'package:ficshelf/features/library/widgets/filter_sheet.dart';
 import 'package:ficshelf/features/library/widgets/sort_sheet.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/routes/router.gr.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';

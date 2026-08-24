@@ -13,7 +13,7 @@ import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/routes/router.gr.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/services/metadata_service.dart';

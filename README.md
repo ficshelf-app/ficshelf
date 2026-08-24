@@ -131,7 +131,6 @@ lib/
 ├── database/     # Drift DAOs, tables, and database configuration
 ├── hooks/        # Custom Flutter hooks for simplified state management
 ├── models/       # Data models and entities
-├── routes/       # AutoRoute screen definitions and page UI logic
 ├── services/     # External API services and Supabase integrations
 └── utils/        # Helper functions, global utilities, & extension methods
 ```

@@ -13,7 +13,7 @@ import 'package:ficshelf/core/widgets/fields/password_form_field.dart';
 import 'package:ficshelf/features/settings/widgets/integration_settings_dialogs.dart';
 import 'package:ficshelf/features/settings/widgets/settings_word_cloud.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/routes/router.gr.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
