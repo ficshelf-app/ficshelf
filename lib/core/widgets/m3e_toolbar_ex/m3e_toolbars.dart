@@ -161,9 +161,15 @@ class M3EToolbarEx extends StatelessWidget {
     final bool isActive = action.active || index == activeIndex;
     final bool showIcon = !activeIcons || isActive;
     final String? label = action.label;
+    final Color? accent = action.color;
+    final bool accentDark =
+        accent != null && ThemeData.estimateBrightnessForColor(accent) == Brightness.dark;
+    final Color foreground = accent != null
+        ? (isActive ? (accentDark ? Colors.white : Colors.black) : accent)
+        : colors.content;
     final TextStyle labelStyle = theme.typeScale.labelLarge.copyWith(
       fontWeight: FontWeight.w600,
-      color: action.color ?? colors.content,
+      color: foreground,
     );
     final double labelWidth = label == null || label.isEmpty
         ? 0
@@ -172,17 +178,13 @@ class M3EToolbarEx extends StatelessWidget {
         ? visual.width + M3EToolbarIconButtonEx.labelGap + labelWidth
         : labelWidth;
 
-    final M3EIconButtonVariant variant = isActive
-        ? (action.color == null ? M3EIconButtonVariant.filled : M3EIconButtonVariant.standard)
+    final M3EIconButtonVariant variant = isActive && accent == null
+        ? M3EIconButtonVariant.filled
         : M3EIconButtonVariant.standard;
-    final M3EIconButtonDecoration? decoration = action.color != null
+    final M3EIconButtonDecoration? decoration = accent != null
         ? M3EIconButtonDecoration(
-            backgroundColor: WidgetStatePropertyAll(action.color),
-            foregroundColor: WidgetStatePropertyAll(
-              ThemeData.estimateBrightnessForColor(action.color!) == Brightness.dark
-                  ? Colors.white
-                  : Colors.black,
-            ),
+            backgroundColor: isActive ? WidgetStatePropertyAll(accent) : null,
+            foregroundColor: WidgetStatePropertyAll(foreground),
           )
         : action.isDestructive
         ? M3EIconButtonDecoration(foregroundColor: WidgetStatePropertyAll(theme.colorScheme.error))

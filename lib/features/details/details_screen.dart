@@ -91,27 +91,21 @@ class DetailsScreen extends HookWidget {
                 ),
                 child: Align(
                   alignment: .bottomCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: SizedBox(
-                      width: .infinity,
-                      child: M3EToolbarEx(
-                        actions: [
-                          if (controller.canDownload)
-                            M3EToolbarExAction(
-                              icon: M3EIcons.download_rounded,
-                              label: 'Download eBook',
-                              onPressed: controller.onDownload,
-                              color: M3ETheme.of(context).colorScheme.tertiary,
-                            ),
-                          M3EToolbarExAction(
-                            icon: M3EIcons.edit_rounded,
-                            label: 'Edit',
-                            onPressed: controller.onEditFic,
-                          ),
-                        ],
+                  child: M3EToolbarEx(
+                    actions: [
+                      if (controller.canDownload)
+                        M3EToolbarExAction(
+                          icon: M3EIcons.download_rounded,
+                          label: 'Download eBook',
+                          onPressed: controller.onDownload,
+                          color: M3ETheme.of(context).colorScheme.tertiary,
+                        ),
+                      M3EToolbarExAction(
+                        icon: M3EIcons.edit_rounded,
+                        label: 'Edit',
+                        onPressed: controller.onEditFic,
                       ),
-                    ),
+                    ],
                   ),
                 ),
               )
