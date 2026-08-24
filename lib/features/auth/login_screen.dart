@@ -5,7 +5,7 @@ import 'package:ficshelf/features/auth/use_login_controller.dart';
 import 'package:ficshelf/features/auth/widgets/auth_email_field.dart';
 import 'package:ficshelf/features/auth/widgets/auth_form_controls.dart';
 import 'package:ficshelf/features/auth/widgets/auth_form_scaffold.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 

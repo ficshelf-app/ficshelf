@@ -12,7 +12,7 @@ import 'package:ficshelf/features/details/widgets/details_metadata_section.dart'
 import 'package:ficshelf/features/details/widgets/details_review_section.dart';
 import 'package:ficshelf/features/details/widgets/details_summary_section.dart';
 import 'package:ficshelf/features/details/widgets/details_tags_section.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 

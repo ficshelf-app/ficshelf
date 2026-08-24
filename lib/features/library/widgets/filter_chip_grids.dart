@@ -1,7 +1,7 @@
 import 'package:ficshelf/core/widgets/filter_section.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class FilterStatusGrid extends StatelessWidget {
   final ReadStatus? selectedStatus;

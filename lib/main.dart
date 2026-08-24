@@ -7,13 +7,13 @@ import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/features/auth/biometric_gate.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:share_handler/share_handler.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:system_theme/system_theme.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 
 void main() async {
   if (kDebugMode) {
@@ -26,8 +26,6 @@ void main() async {
     url: _requiredEnv('SUPABASE_URL'),
     anonKey: _requiredEnv('SUPABASE_ANON_KEY'),
   );
-  SystemTheme.fallbackColor = const Color(0xFF00306B);
-  await SystemTheme.accentColor.load();
   await configureDependencies();
   runApp(const FicShelfApp());
 }
@@ -90,12 +88,18 @@ class FicShelfApp extends HookWidget {
       return () => sub.cancel();
     }, const []);
 
-    return MaterialApp.router(
-      title: 'FicShelf',
-      theme: Themes.lightTheme,
-      darkTheme: Themes.darkTheme,
-      routerConfig: router.config(includePrefixMatches: true),
-      builder: (context, child) => BiometricGate(child: child!),
+    return M3ETheme(
+      data: Themes.m3e,
+      autoTheming: true,
+      dynamicColoring: true,
+      child: MaterialApp.router(
+        title: 'FicShelf',
+        theme: Themes.light,
+        darkTheme: Themes.dark,
+        themeMode: .system,
+        routerConfig: router.config(includePrefixMatches: true),
+        builder: (context, child) => BiometricGate(child: child!),
+      ),
     );
   }
 }

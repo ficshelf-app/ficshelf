@@ -1,5 +1,5 @@
 import 'package:ficshelf/core/utils/app_notifications.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:injectable/injectable.dart';
 
 @singleton

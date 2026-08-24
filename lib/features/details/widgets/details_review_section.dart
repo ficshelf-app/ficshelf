@@ -4,7 +4,7 @@ import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/database/database.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DetailsReviewSection extends StatelessWidget {
   final bool isLoading;

@@ -6,7 +6,7 @@ import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/features/library/library_search_focus.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 @RoutePage()
 class LayoutScreen extends StatelessWidget {

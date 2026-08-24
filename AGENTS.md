@@ -29,7 +29,7 @@ Core product flows in the current app:
 - Backend and auth: `supabase_flutter`, `local_auth`
 - Networking: `dio` with `dio_smart_retry`, `http`, `ficfetch` (direct + proxy clients backed by `curl_impersonate_dart` on IO and `BrowserClient` on web)
 - Connectivity: `internet_connection_checker_plus`
-- Styling and UI helpers: `awesome_extensions`, `google_fonts`, `system_theme`
+- Styling and UI helpers: `material_3_expressive` (M3E component set), `material_ui` (official Material library — `package:flutter/material.dart` imports map to `material_ui`), `awesome_extensions`, `google_fonts` (only inside `FicCover` custom-font painters), `system_theme` (no longer used in theming)
 - Animation and motion: `flutter_animate`, `animations`, `fade_shimmer`
 - File and share integrations: `file_picker`, `file_saver`, `share_handler`, `share_plus`
 - Utilities: `intl`, `uuid`, `legalize`, `crypto`, `auto_size_text`, `flutter_scatter`, `flutter_dotenv` for env configuration, `marionette_flutter` for debug probing
@@ -115,7 +115,7 @@ These conventions are not theoretical. They are already visible throughout the r
 - Prefer `useStream()` over `StreamBuilder`.
 - Prefer extension-based composition from `awesome_extensions` instead of verbose wrapper widgets when practical.
 - Prefer repo design tokens from `core/utils/design_tokens.dart` for spacing, radius, and type scale.
-- Use `GoogleFonts.interTextTheme(...)` and the theme setup in `core/theme/themes.dart` as the baseline visual language.
+- The M3E design system in `core/theme/themes.dart` is the baseline visual language: theme data from `M3EThemeData` (seed `0xFF00306B`, `autoTheming`, `dynamicColoring`), components from `package:material_3_expressive`. Do not mix M3E components with raw `material_ui`/Flutter Material components on the same surface.
 - Use `.alphaPercent(...)` for color transparency. Do not introduce `.withAlpha(...)` or `.withValues(alpha: ...)`.
 - Keep Material 3 behavior and existing theme patterns intact unless the task is explicitly a design change.
 

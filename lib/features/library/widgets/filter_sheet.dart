@@ -5,7 +5,7 @@ import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/widgets/filter_section.dart';
 import 'package:ficshelf/features/library/data/filter_state.dart';
 import 'package:ficshelf/features/library/widgets/filter_chip_grids.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 class FilterSheet extends HookWidget {

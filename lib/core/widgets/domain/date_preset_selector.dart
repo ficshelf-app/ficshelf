@@ -3,7 +3,8 @@ import 'package:date_picker_plus/date_picker_plus.dart';
 import 'package:ficshelf/core/widgets/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/core/widgets/filter_section.dart';
 import 'package:ficshelf/core/utils/date_preset.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' as mf;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
@@ -60,7 +61,7 @@ class DatePresetSelector extends HookWidget {
         minDate: DateTime(2000),
         maxDate: DateTime.now().add(const Duration(days: 365)),
         selectedRange: startDate != null && endDate != null
-            ? DateTimeRange(start: startDate!, end: endDate!)
+            ? mf.DateTimeRange(start: startDate!, end: endDate!)
             : null,
         width: .infinity,
         padding: const .symmetric(horizontal: 16),

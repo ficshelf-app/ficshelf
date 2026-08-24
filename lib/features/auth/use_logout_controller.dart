@@ -3,7 +3,7 @@ import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 typedef LogoutControllerState = ({VoidCallback onLogoutRequested});

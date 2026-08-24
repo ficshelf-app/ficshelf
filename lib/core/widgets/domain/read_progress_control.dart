@@ -7,7 +7,7 @@ import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 class ReadProgressControl extends StatelessWidget {

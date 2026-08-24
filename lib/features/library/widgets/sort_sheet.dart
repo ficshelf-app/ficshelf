@@ -1,6 +1,6 @@
 import 'package:ficshelf/core/widgets/custom_filter_sheet.dart';
 import 'package:ficshelf/core/widgets/filter_section.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 class SortSheet extends HookWidget {

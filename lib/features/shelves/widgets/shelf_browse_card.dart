@@ -4,7 +4,7 @@ import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:ficshelf/features/shelves/widgets/shelf_meta_stat.dart';
 import 'package:ficshelf/features/shelves/widgets/shelf_preview.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';

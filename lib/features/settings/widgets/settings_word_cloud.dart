@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_scatter/flutter_scatter.dart';
 
 class SettingsWordCloud extends StatelessWidget {

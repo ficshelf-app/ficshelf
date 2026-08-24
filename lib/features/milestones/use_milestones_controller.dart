@@ -2,7 +2,7 @@ import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 typedef MilestonesControllerState = ({

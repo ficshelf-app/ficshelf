@@ -6,7 +6,7 @@ import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/details/widgets/metadata_card_cells.dart';
 import 'package:ficshelf/features/details/widgets/metadata_loading.dart';
 import 'package:ficshelf/features/details/widgets/metadata_source_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 class DetailsMetadataSection extends StatelessWidget {

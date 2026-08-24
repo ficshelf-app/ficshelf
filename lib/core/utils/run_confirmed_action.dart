@@ -1,7 +1,7 @@
 import 'package:ficshelf/core/widgets/custom_dialog.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<bool> runConfirmedAction(
   BuildContext context, {

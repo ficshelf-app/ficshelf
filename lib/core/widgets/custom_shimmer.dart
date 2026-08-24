@@ -1,6 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:fade_shimmer/fade_shimmer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomShimmer extends StatelessWidget {
   const CustomShimmer({super.key, required this.height, required this.width, this.radius});

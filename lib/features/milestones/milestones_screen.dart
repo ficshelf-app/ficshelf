@@ -6,7 +6,7 @@ import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/milestones/use_milestones_controller.dart';
 import 'package:ficshelf/features/milestones/widgets/milestone_grid.dart';
 import 'package:ficshelf/features/milestones/widgets/milestones_summary_row.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 

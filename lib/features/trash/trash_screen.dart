@@ -5,7 +5,7 @@ import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/features/trash/use_trash_controller.dart';
 import 'package:ficshelf/features/trash/widgets/trash_batch_actions_card.dart';
 import 'package:ficshelf/features/trash/widgets/trash_fic_tile.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 @RoutePage()

@@ -3,7 +3,7 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/dashboard/widgets/stats/stat_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DashboardStatsSection extends StatelessWidget {
   final AsyncSnapshot<int?> ficsReadSnapshot;

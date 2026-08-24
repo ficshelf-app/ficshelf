@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:confetti/confetti.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 class CelebrationOverlay extends HookWidget {

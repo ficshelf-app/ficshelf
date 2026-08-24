@@ -4,7 +4,7 @@ import 'package:ficshelf/features/settings/widgets/settings_account_section.dart
 import 'package:ficshelf/features/settings/widgets/settings_danger_zone_section.dart';
 import 'package:ficshelf/features/settings/widgets/settings_general_section.dart';
 import 'package:ficshelf/features/settings/widgets/settings_integrations_section.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 

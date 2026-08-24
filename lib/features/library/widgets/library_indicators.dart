@@ -1,5 +1,5 @@
 import 'package:ficshelf/core/widgets/app_state_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LibraryErrorIndicator extends StatelessWidget {
   final String error;

@@ -5,7 +5,7 @@ import 'dart:math' as math;
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:ficshelf/core/database/database.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:google_fonts/google_fonts.dart';
 

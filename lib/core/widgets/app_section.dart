@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 
 class AppSection extends StatelessWidget {

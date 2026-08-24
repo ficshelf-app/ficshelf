@@ -1,0 +1,127 @@
+# FicShelf — Material 3 Expressive Migration
+
+Migrating the custom design language (AI-slop: glow shadows, hand-rolled pills,
+custom dialogs/sheets/chips) to the M3E component set via
+[`material_3_expressive`](https://pub.dev/packages/material_3_expressive).
+
+## Rules
+
+- One screen/widget at a time. Each sub-widget gets a human review gate
+  (light + dark + states) before the batch commits.
+- No mixing: a surface is either M3E components or Material legacy, never both.
+- Kill glow `BoxShadow`s, custom pills/chips/dialogs where an M3E component
+  exists. Wavy progress is a deliberate accent, not a default.
+- Design direction (decided 2026-08):
+  - Baseline M3E type scale (no Inter text theme; google_fonts stays only
+    inside `FicCover` custom-font painters).
+  - Dynamic color on where supported; seed fallback `0xFF00306B`;
+    `autoTheming` brightness.
+  - Keep `FicCover` procedural painters; re-map roles: metadata→`tertiary`,
+    shelf→`secondary`, reading→`emphasis`, finished→`success`,
+    abandoned→`danger`, milestone→`primary`. `AppSemanticColors` is removed.
+  - No behavior/IA changes beyond what each phase specifies. `flutter_animate`
+    stays only for list-entrance stagger until a screen is touched.
+
+## Checkpoints
+
+### Phase 0 — Foundation (theme swap, no UI change)
+
+- [x] Add `material_3_expressive` to pubspec (+ `material_ui` direct dep —
+      M3E 1.0.8 builds on the official extracted Material library)
+- [x] Project-wide import swap: `package:flutter/material.dart` →
+      `package:material_ui/material_ui.dart` (125 files; widgets shared via
+      material_ui's `flutter/widgets` re-export)
+- [x] `themes.dart`: `M3EThemeData.light(seedColor: 0xFF00306B)` →
+      `toThemeData()` for `theme`/`darkTheme`; `DatePickerPlusTheme` and
+      `google_fonts`/`system_theme` theme usage dropped early (date_picker_plus
+      types are Flutter-material, incompatible with material_ui —
+      `date_preset_selector.dart` keeps a prefixed `as mf` import until
+      Phase 5 replaces the plugin)
+- [x] `main.dart`: `M3ETheme(data:, autoTheming: true, dynamicColoring: true)`
+      wrapping `material_ui.MaterialApp.router` (`M3EMaterialApp` still has no
+      `routerConfig`; bare `M3ETheme` + `themeMode: .system` keeps auto_route)
+- [ ] Gate 0: full-app walk (light, dark, dynamic color on device), zero
+      layout/behavior regressions
+
+### Phase 1 — Shell chrome
+
+- [ ] `layout.dart`: `M3EToolbar` (floating pill, horizontal) with actions
+      Dashboard / Library / Settings + inline `M3EFab` beside it; FAB opens
+      `FicAddDialog`
+- [ ] `AutoTabsScaffold(scaffoldKey:, drawer: M3ENavigationDrawer)` —
+      destinations: Shelves, Milestones, Trash, Feeling Lucky
+- [ ] FicAddDialog → `M3EDialog.show` + `M3ETextField` (keep paste/validation)
+- [ ] Hamburger (`ShellDrawer` scope) in the 6 tab AppBars (Dashboard,
+      Library SliverAppBar, Settings, Trash, Milestones, Shelves)
+- [ ] Delete `custom_bottom_nav.dart`, `more_nav_sheet.dart`; keep edge-drag
+- [ ] Gate 1: shell light/dark, toolbar+FAB+drawer states
+- BrandingHeader + BiometricGate defer to Auth phase (Phase 2)
+
+### Phase 2 — Auth (Login / Register / Logout + BrandingHeader + BiometricGate)
+
+- [ ] Gate 2: auth light/dark + states (loading, error, biometric)
+
+### Phase 3 — Dashboard
+
+- [ ] Gate 3
+
+### Phase 4 — Library
+
+- [ ] Gate 4
+
+### Phase 5 — Details + Edit/Add (incl. `date_picker_plus` → `M3EDatePickerDialog`)
+
+- [ ] Gates 5a (details), 5b (edit)
+
+### Phase 6 — Shelves
+
+- [ ] Gate 6
+
+### Phase 7 — Trash
+
+- [ ] Gate 7
+
+### Phase 8 — Milestones
+
+- [ ] Gate 8
+
+### Phase 9 — Settings + About
+
+- [ ] Gate 9
+
+## Cross-cutting (per phase)
+
+- Delete wrappers as they die: `custom_dialog.dart`, `custom_filter_sheet.dart`,
+  `custom_bottom_nav.dart` (done), `custom_input_wrapper.dart`,
+  `custom_shimmer.dart`
+- Radius literals → `M3EShapes`; keep `AppSpacing`; drop `AppRadius`/
+  `AppTypeScale` as screens migrate
+- Remove `google_fonts` theme usage, `system_theme` (after seed fallback
+  confirmed), `date_picker_plus` (Phase 5), `fade_shimmer`/
+  `loading_animation_widget` when replaced by M3E loaders
+- `flutter_animate` → M3E springs on touched surfaces; `flutter analyze`
+  clean + unit suites green before each gate
+
+## Notes / decided in review
+
+- **Stack decision (user, 2026-08): M3E 1.0.8 + `material_ui` 1.0.1** —
+  material_ui is the official Flutter Material library extracted to a package;
+  app Material imports use `material_ui/material_ui.dart`, not
+  `flutter/material.dart`; skill + local checkout (`origin/main`) updated to
+  the matching version
+- `M3EMaterialApp` cannot host `routerConfig` (built on `MaterialApp`), so the
+  app uses bare `M3ETheme` + `material_ui.MaterialApp.router` with
+  `themeMode: .system`
+- First-party Flutter-Material plugin types (`date_picker_plus`
+  `DateTimeRange`/`ThemeExtension`) are incompatible with material_ui types;
+  `DatePickerPlusTheme` extension dropped early; `date_picker_plus` removal
+  stays in Phase 5 (`M3EDatePickerDialog`)
+- Bottom toolbar = Dashboard + Library + Settings; drawer holds
+  Shelves / Milestones / Trash / Feeling Lucky (Settings promoted to the
+  toolbar; "More" removed)
+- Drawer opens via hamburger in each tab screen's AppBar (shell has no AppBar;
+  screens own their AppBars — they migrate to `M3EAppBar` in later phases)
+- FAB is a standalone `M3EFab` inline with the toolbar (not the toolbar's FAB
+  slot, not the Scaffold FAB slot)
+- Route widget tests hang at harness boot in the sandbox — UI verification is
+  manual at each gate

@@ -1,7 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/branding_header.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AuthFormScaffold extends StatelessWidget {
   final GlobalKey<FormState> formKey;
