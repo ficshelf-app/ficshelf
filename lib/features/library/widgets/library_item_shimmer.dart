@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LibraryItemShimmer extends StatelessWidget {
@@ -10,25 +11,17 @@ class LibraryItemShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.surfaceContainerLow,
-        borderRadius: first
-            ? const BorderRadius.only(
-                topLeft: .circular(16),
-                topRight: .circular(16),
-                bottomLeft: .circular(6),
-                bottomRight: .circular(6),
-              )
-            : last
-            ? const BorderRadius.only(
-                topLeft: .circular(6),
-                topRight: .circular(6),
-                bottomLeft: .circular(16),
-                bottomRight: .circular(16),
-              )
-            : BorderRadius.circular(6),
-      ),
+    final borderRadius = BorderRadius.only(
+      topLeft: Radius.circular(first ? 16 : 6),
+      topRight: Radius.circular(first ? 16 : 6),
+      bottomLeft: Radius.circular(last ? 16 : 6),
+      bottomRight: Radius.circular(last ? 16 : 6),
+    );
+
+    return M3ECard(
+      variant: M3ECardVariant.elevated,
+      borderRadius: borderRadius,
+      padding: EdgeInsets.zero,
       child: Row(
         crossAxisAlignment: .start,
         children: [

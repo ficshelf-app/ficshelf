@@ -1,5 +1,4 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/widgets/custom_input_wrapper.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LibrarySearchBar extends StatelessWidget {
@@ -20,25 +19,23 @@ class LibrarySearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomInputWrapper(
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+
+    return TextField(
+      controller: searchController,
       focusNode: searchFocusNode,
-      child: TextField(
-        controller: searchController,
-        focusNode: searchFocusNode,
-        style: context.bodyMedium,
-        decoration: InputDecoration(
-          hintText: 'Search your library...',
-          prefixIcon: const Icon(Icons.search, size: 20),
-          suffixIcon: hasQuery
-              ? IconButton(icon: const Icon(Icons.clear, size: 20), onPressed: onClear)
-              : null,
-          isDense: true,
-          fillColor: context.surfaceContainerLow,
-          enabledBorder: OutlineInputBorder(borderRadius: .circular(12), borderSide: .none),
-        ),
-        onTapOutside: (_) => searchFocusNode.unfocus(),
-        onChanged: onSearchChanged,
+      style: theme.typeScale.bodyMedium.copyWith(color: scheme.onSurface),
+      decoration: InputDecoration(
+        hintText: 'Search your library...',
+        prefixIcon: const Icon(M3EIcons.search),
+        suffixIcon: hasQuery
+            ? IconButton(icon: const Icon(M3EIcons.clear, size: 20), onPressed: onClear)
+            : null,
+        isDense: true,
       ),
+      onTapOutside: (_) => searchFocusNode.unfocus(),
+      onChanged: onSearchChanged,
     );
   }
 }

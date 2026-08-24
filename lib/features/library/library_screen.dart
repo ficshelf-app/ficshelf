@@ -5,6 +5,7 @@ import 'package:ficshelf/features/library/use_library_controller.dart';
 import 'package:ficshelf/features/library/widgets/library_filter_bar.dart';
 import 'package:ficshelf/features/library/widgets/library_paged_list.dart';
 import 'package:ficshelf/features/library/widgets/library_scroll_to_top_fab.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -64,7 +65,7 @@ class LibraryScreen extends HookWidget {
         }
       },
       child: Scaffold(
-        body: RefreshIndicator(
+        body: M3ERefreshIndicator.contained(
           onRefresh: controller.onRefresh,
           child: CustomScrollView(
             controller: controller.scrollController,
