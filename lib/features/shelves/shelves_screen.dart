@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/features/shelves/use_shelves_controller.dart';
@@ -61,6 +62,7 @@ class ShelvesScreen extends HookWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const ShellDrawerButton(),
         title: const Text('Shelves'),
         actions: [
           IconButton.filledTonal(

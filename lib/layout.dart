@@ -1,11 +1,13 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/core/widgets/domain/add_dialog.dart';
-import 'package:ficshelf/core/widgets/custom_bottom_nav.dart';
-import 'package:ficshelf/core/widgets/more_nav_sheet.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/widgets/domain/add_dialog.dart';
+import 'package:ficshelf/core/widgets/shell_bottom_bar.dart';
+import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/features/library/library_search_focus.dart';
+import 'package:flutter/material.dart' as legacy;
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 @RoutePage()
@@ -13,111 +15,64 @@ class LayoutScreen extends StatelessWidget {
   static const dashboardIndex = 0;
   static const libraryIndex = 1;
   static const settingsIndex = 2;
-  static const deletedIndex = 3;
-  static const milestonesIndex = 4;
-  static const shelvesIndex = 5;
+
+  static final _shellScaffoldKey = legacy.GlobalKey<legacy.ScaffoldState>();
 
   const LayoutScreen({super.key});
 
-  Future<void> _showMoreSheet(BuildContext context, TabsRouter tabsRouter) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      showDragHandle: false,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
-        final db = getIt<FicsDao>();
-        var isLuckyLoading = false;
+  void _openDrawer() => _shellScaffoldKey.currentState?.openDrawer();
 
-        Future<void> selectTab(int index) async {
-          Navigator.of(sheetContext).pop();
-          await Future<void>.delayed(.zero);
-          if (context.mounted) {
-            tabsRouter.setActiveIndex(index);
-          }
-        }
+  Future<void> _showLucky(BuildContext context) async {
+    final db = getIt<FicsDao>();
+    try {
+      final fic = await db.getRandomUnread();
+      if (!context.mounted) return;
+      if (fic == null) {
+        M3ESnackbar.show(context, message: 'No unread fics to discover! Add some to get started.');
+      } else {
+        context.router.push(DetailsRoute(ficId: fic.id));
+      }
+    } finally {
+      if (context.mounted) {
+        _shellScaffoldKey.currentState?.closeDrawer();
+      }
+    }
+  }
 
-        return StatefulBuilder(
-          builder: (context, setState) {
-            Future<void> openLucky() async {
-              if (isLuckyLoading) return;
-              setState(() => isLuckyLoading = true);
-              try {
-                final fic = await db.getRandomUnread();
-                if (!sheetContext.mounted) return;
-
-                Navigator.of(sheetContext).pop();
-                await Future<void>.delayed(.zero);
-
-                if (!context.mounted) return;
-                if (fic == null) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('No unread fics to discover! Add some to get started.'),
-                      behavior: .floating,
-                    ),
-                  );
-                } else {
-                  context.router.push(DetailsRoute(ficId: fic.id));
-                }
-              } finally {
-                if (sheetContext.mounted) {
-                  setState(() => isLuckyLoading = false);
-                }
-              }
-            }
-
-            return MoreNavSheet(
-              activeIndex: tabsRouter.activeIndex,
-              isSettingsSelected: tabsRouter.activeIndex == settingsIndex,
-              isLuckyLoading: isLuckyLoading,
-              onLuckyTap: openLucky,
-              onMilestonesTap: () => selectTab(milestonesIndex),
-              onSettingsTap: () => selectTab(settingsIndex),
-              onShelvesTap: () => selectTab(shelvesIndex),
-              onTrashTap: () => selectTab(deletedIndex),
-            );
-          },
-        );
-      },
-    );
+  void _showAddDialog(BuildContext context) {
+    M3EDialog.show(context, dialog: const FicAddDialog());
   }
 
   @override
   Widget build(BuildContext context) {
-    return AutoTabsScaffold(
-      extendBody: true,
-      routes: [
-        DashboardRoute(),
-        LibraryRoute(),
-        const SettingsRoute(),
-        const TrashRoute(),
-        const MilestonesRoute(),
-        const ShelvesRoute(),
-      ],
-      bottomNavigationBuilder: (_, tabsRouter) {
-        return CustomBottomNav(
-          currentIndex: tabsRouter.activeIndex,
-          onTap: (index) {
-            if (index == libraryIndex && tabsRouter.activeIndex == libraryIndex) {
-              requestLibrarySearchFocus();
-              return;
-            }
-
-            tabsRouter.setActiveIndex(index);
-          },
-          onMoreTap: () => _showMoreSheet(context, tabsRouter),
-          onAdd: () {
-            showDialog(
-              context: context,
-              builder: (BuildContext context) {
-                return const FicAddDialog();
-              },
-            );
-          },
-        );
-      },
+    return ShellDrawerScope(
+      openDrawer: _openDrawer,
+      child: AutoTabsScaffold(
+        scaffoldKey: _shellScaffoldKey,
+        extendBody: true,
+        routes: [
+          DashboardRoute(),
+          LibraryRoute(),
+          const SettingsRoute(),
+          const TrashRoute(),
+          const MilestonesRoute(),
+          const ShelvesRoute(),
+        ],
+        drawer: ShellDrawer(onLucky: () => _showLucky(context)),
+        bottomNavigationBuilder: (context, tabsRouter) {
+          return ShellBottomBar(
+            currentIndex: tabsRouter.activeIndex,
+            onSelect: (index) {
+              if (index == libraryIndex && tabsRouter.activeIndex == libraryIndex) {
+                requestLibrarySearchFocus();
+                return;
+              }
+              tabsRouter.setActiveIndex(index);
+            },
+            onAdd: () => _showAddDialog(context),
+          );
+        },
+      ),
     );
   }
 }

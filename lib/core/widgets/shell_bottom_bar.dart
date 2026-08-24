@@ -1,0 +1,63 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Shell bottom chrome: an expressive floating [M3EToolbar] with the three
+/// primary destinations next to an inline [M3EFab] for adding a fic.
+class ShellBottomBar extends StatelessWidget {
+  const ShellBottomBar({
+    super.key,
+    required this.currentIndex,
+    required this.onSelect,
+    required this.onAdd,
+  });
+
+  final int currentIndex;
+  final ValueChanged<int> onSelect;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final activeIndex = currentIndex <= 2 ? currentIndex : null;
+
+    return Row(
+      mainAxisAlignment: .center,
+      children: [
+        SizedBox(
+          height: 64,
+          child: M3EToolbar(
+            elevation: M3EElevation.level2,
+            maxInlineActions: 3,
+            activeIndex: activeIndex,
+            onActiveIndexChanged: onSelect,
+            actions: [
+              M3EToolbarAction(
+                icon: M3EIcons.dashboard,
+                label: 'Dashboard',
+                onPressed: () => onSelect(0),
+              ),
+              M3EToolbarAction(
+                icon: M3EIcons.collections_bookmark,
+                label: 'Library',
+                onPressed: () => onSelect(1),
+              ),
+              M3EToolbarAction(
+                icon: M3EIcons.settings,
+                label: 'Settings',
+                onPressed: () => onSelect(2),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        M3EFab(icon: const Icon(M3EIcons.add), onPressed: onAdd),
+      ],
+    ).paddingLTRB(
+      AppSpacing.xl,
+      0,
+      AppSpacing.xl,
+      MediaQuery.paddingOf(context).bottom + AppSpacing.md,
+    );
+  }
+}

@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/library/data/library_query.dart';
 import 'package:ficshelf/features/library/use_library_controller.dart';
 import 'package:ficshelf/features/library/widgets/library_filter_bar.dart';
@@ -71,6 +72,7 @@ class LibraryScreen extends HookWidget {
             slivers: [
               SliverAppBar(
                 automaticallyImplyLeading: false,
+                leading: const ShellDrawerButton(),
                 pinned: true,
                 floating: true,
                 title: const Text("Library"),

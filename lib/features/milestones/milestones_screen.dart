@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
@@ -20,7 +21,7 @@ class MilestonesScreen extends HookWidget {
     final newCount = controller.newCount;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Milestones')),
+      appBar: AppBar(leading: const ShellDrawerButton(), title: const Text('Milestones')),
       body: RefreshIndicator(
         onRefresh: controller.onRefresh,
         child: SingleChildScrollView(

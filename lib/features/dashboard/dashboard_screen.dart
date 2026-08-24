@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
@@ -36,7 +37,11 @@ class DashboardScreen extends HookWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Dashboard')),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: const ShellDrawerButton(),
+        title: const Text('Dashboard'),
+      ),
       body: RefreshIndicator(
         onRefresh: controller.onRefresh,
         child: SingleChildScrollView(

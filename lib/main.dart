@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.dart';
@@ -101,9 +102,18 @@ class FicShelfApp extends HookWidget {
         routerConfig: router.config(includePrefixMatches: true),
         builder: (context, child) {
           final brightness = MediaQuery.platformBrightnessOf(context);
-          return legacy.Theme(
-            data: Themes.legacyTheme(brightness),
-            child: BiometricGate(child: child!),
+          return legacy.Localizations(
+            locale: legacy.Localizations.maybeLocaleOf(context) ?? const legacy.Locale('en'),
+            delegates: const [
+              legacy.DefaultMaterialLocalizations.delegate,
+              legacy.DefaultWidgetsLocalizations.delegate,
+              DefaultMaterialLocalizations.delegate,
+              DefaultCupertinoLocalizations.delegate,
+            ],
+            child: legacy.Theme(
+              data: Themes.legacyTheme(brightness),
+              child: BiometricGate(child: child!),
+            ),
           );
         },
       ),

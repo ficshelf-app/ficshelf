@@ -51,16 +51,35 @@ custom dialogs/sheets/chips) to the M3E component set via
 
 ### Phase 1 — Shell chrome
 
-- [ ] `layout.dart`: `M3EToolbar` (floating pill, horizontal) with actions
+- [x] `layout.dart`: `M3EToolbar` (floating pill, horizontal) with actions
       Dashboard / Library / Settings + inline `M3EFab` beside it; FAB opens
       `FicAddDialog`
-- [ ] `AutoTabsScaffold(scaffoldKey:, drawer: M3ENavigationDrawer)` —
-      destinations: Shelves, Milestones, Trash, Feeling Lucky
-- [ ] FicAddDialog → `M3EDialog.show` + `M3ETextField` (keep paste/validation)
-- [ ] Hamburger (`ShellDrawer` scope) in the 6 tab AppBars (Dashboard,
+- [x] `AutoTabsScaffold(scaffoldKey:, drawer:)` — drawer is a **custom panel**:
+      side-sheet-styled container (sheet tokens, squared edges per review)
+      with header (matching AppBar `M3EIconButton` close, tuned to align
+      4px/4px), hosting an **always-expanded `M3ENavigationRail`**
+      (scrollable: false — no overscroll) with sections; Settings pinned at
+      the bottom via the rail `trailing` (`M3ERailItemButton`); dashboard/
+      library/shelves/milestones/trash/lucky as destinations
+- [x] FicAddDialog → `M3EDialog.show` + `M3ETextField` (manual error state,
+      paste/validation kept; `M3EButton.text`/`M3EButton`)
+- [x] Hamburger (`ShellDrawerScope`) in the 6 tab AppBars (Dashboard,
       Library SliverAppBar, Settings, Trash, Milestones, Shelves)
-- [ ] Delete `custom_bottom_nav.dart`, `more_nav_sheet.dart`; keep edge-drag
-- [ ] Gate 1: shell light/dark, toolbar+FAB+drawer states
+- [x] Delete `custom_bottom_nav.dart`, `more_nav_sheet.dart`; edge-drag kept
+- [x] Roadblocks fixed during shell:
+      - auto_route's flutter-material `Scaffold`/`DrawerController`/
+        `RefreshIndicator` need flutter-material `MaterialLocalizations` —
+        app is on material_ui's `MaterialApp`; the app-level `builder:` now
+        bridges `Localizations` with **flutter-material + flutter-widgets +
+        material_ui + cupertino_ui delegates** (material_ui's own scope was
+        being shadowed first — both sets required, `cupertino_ui` added as a
+        direct dep)
+      - the toolbar's internal `Align` stretched the bottomNavigationBar slot
+        full-height → pinned to `containerSize` (64) inside a `SizedBox`;
+        `elevation: M3EElevation.level2` per review
+- [x] Gate 1: approved (2026-08) — light/dark, toolbar + FAB, drawer states,
+      add dialog, lucky flow, localization-bridge regression test in
+      `test/widgets/localization_bridge_test.dart`
 - BrandingHeader + BiometricGate defer to Auth phase (Phase 2)
 
 ### Phase 2 — Auth (Login / Register / Logout + BrandingHeader + BiometricGate)

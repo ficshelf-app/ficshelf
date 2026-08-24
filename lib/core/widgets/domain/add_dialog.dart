@@ -1,23 +1,37 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/router.gr.dart';
-import 'package:ficshelf/core/widgets/custom_dialog.dart';
-import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
 
 class FicAddDialog extends HookWidget {
   const FicAddDialog({super.key});
 
+  String? _validate(String? value) {
+    final url = value?.trim() ?? '';
+    if (url.isEmpty) {
+      return 'Please enter a URL';
+    }
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      return 'URL must start with http:// or https://';
+    }
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasAbsolutePath) {
+      return 'Please enter a valid URL';
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final errorReporter = getIt<ErrorReporter>();
-
     final urlController = useTextEditingController();
-    final formKey = useMemoized(() => GlobalKey<FormState>());
+    final urlError = useState<String?>(null);
 
-    void onPaste() async {
+    Future<void> onPaste() async {
       try {
         final data = await Clipboard.getData('text/plain');
         if (data != null) {
@@ -36,54 +50,49 @@ class FicAddDialog extends HookWidget {
       }
     }
 
-    return CustomDialog(
-      icon: Icons.add_link_rounded,
+    void submit() {
+      final error = _validate(urlController.text);
+      if (error != null) {
+        urlError.value = error;
+        HapticFeedback.vibrate();
+        return;
+      }
+      HapticFeedback.mediumImpact();
+      final url = urlController.text;
+      Navigator.of(context).pop();
+      context.router.push(AddRoute(url: url));
+    }
+
+    void enterManually() {
+      HapticFeedback.selectionClick();
+      Navigator.of(context).pop();
+      context.router.push(AddRoute());
+    }
+
+    return M3EDialog(
+      icon: const Icon(M3EIcons.add_link),
       title: 'Add Fanfiction',
-      body: 'Enter the URL of the fanfiction you want to add to your library.',
-      content: Form(
-        key: formKey,
-        child: TextFormField(
-          controller: urlController,
-          decoration: InputDecoration(
-            labelText: 'URL',
-            hintText: 'https://...',
-            suffixIcon: IconButton(icon: const Icon(Icons.paste_outlined), onPressed: onPaste),
-          ),
-          keyboardType: .url,
-          autofocus: true,
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return 'Please enter a URL';
-            }
-            if (!value.startsWith('http://') && !value.startsWith('https://')) {
-              return 'URL must start with http:// or https://';
-            }
-            final uri = Uri.tryParse(value);
-            if (uri == null || !uri.hasAbsolutePath) {
-              return 'Please enter a valid URL';
-            }
-            return null;
-          },
+      content: M3ETextField(
+        controller: urlController,
+        label: 'URL',
+        keyboardType: TextInputType.url,
+        errorText: urlError.value,
+        onChanged: (_) {
+          if (urlError.value != null) {
+            urlError.value = _validate(urlController.text);
+          }
+        },
+        onSubmitted: (_) => submit(),
+        trailing: M3EIconButton(
+          icon: const Icon(M3EIcons.content_paste),
+          tooltip: 'Paste URL',
+          onPressed: onPaste,
         ),
       ),
-      primaryActionLabel: 'Add to Library',
-      primaryActionIcon: Icons.add_rounded,
-      onPrimaryAction: () async {
-        if (formKey.currentState!.validate()) {
-          await HapticFeedback.mediumImpact();
-          if (!context.mounted) return;
-          final url = urlController.text;
-          context.router.maybePop();
-          context.router.push(AddRoute(url: url));
-        }
-      },
-      secondaryActionLabel: 'Enter Manually',
-      onSecondaryAction: () async {
-        await HapticFeedback.selectionClick();
-        if (!context.mounted) return;
-        context.router.maybePop();
-        context.router.push(AddRoute());
-      },
+      actions: [
+        M3EButton.text(onPressed: enterManually, child: const Text('Enter Manually')),
+        M3EButton(onPressed: submit, child: const Text('Add to Library')),
+      ],
     );
   }
 }

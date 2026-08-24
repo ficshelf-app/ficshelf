@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/settings/use_settings_controller.dart';
 import 'package:ficshelf/features/settings/widgets/settings_account_section.dart';
 import 'package:ficshelf/features/settings/widgets/settings_danger_zone_section.dart';
@@ -17,7 +18,11 @@ class SettingsScreen extends HookWidget {
     final controller = useSettingsController();
 
     return Scaffold(
-      appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Settings')),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: const ShellDrawerButton(),
+        title: const Text('Settings'),
+      ),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: .stretch,
