@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
@@ -18,16 +19,20 @@ class BrandingHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+    final typeScale = theme.typeScale;
+
     return Column(
       crossAxisAlignment: crossAxisAlignment,
       children: [
         Container(
               padding: .all(iconSize / 4),
               decoration: BoxDecoration(
-                color: context.primaryContainer.alphaPercent(20),
+                color: scheme.primaryContainer.alphaPercent(20),
                 shape: .circle,
               ),
-              child: Icon(Icons.auto_stories_rounded, size: iconSize, color: context.primary),
+              child: Icon(M3EIcons.auto_stories, size: iconSize, color: scheme.primary),
             )
             .animate(onPlay: (controller) => controller.repeat(reverse: true))
             .moveY(begin: -2, end: 2, duration: 2.seconds, curve: Curves.easeInOut)
@@ -37,9 +42,9 @@ class BrandingHeader extends StatelessWidget {
         const SizedBox(height: 16),
         Text(
               'FicShelf',
-              style: context.headlineLarge?.copyWith(
+              style: typeScale.headlineLarge.copyWith(
                 fontWeight: .bold,
-                color: context.onSurface,
+                color: scheme.onSurface,
                 letterSpacing: -1,
               ),
             )
@@ -50,7 +55,10 @@ class BrandingHeader extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
                 title!,
-                style: context.headlineSmall?.copyWith(fontWeight: .w500, color: context.secondary),
+                style: typeScale.headlineSmall.copyWith(
+                  fontWeight: .w500,
+                  color: scheme.secondary,
+                ),
               )
               .animate()
               .fadeIn(delay: 400.ms, duration: 600.ms)
@@ -61,7 +69,7 @@ class BrandingHeader extends StatelessWidget {
           Text(
             subtitle!,
             textAlign: crossAxisAlignment == .center ? .center : .start,
-            style: context.bodyMedium?.copyWith(color: context.onSurfaceVariant),
+            style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
           ).animate().fadeIn(delay: 600.ms, duration: 600.ms),
         ],
       ],

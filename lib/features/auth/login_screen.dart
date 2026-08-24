@@ -5,6 +5,7 @@ import 'package:ficshelf/features/auth/use_login_controller.dart';
 import 'package:ficshelf/features/auth/widgets/auth_email_field.dart';
 import 'package:ficshelf/features/auth/widgets/auth_form_controls.dart';
 import 'package:ficshelf/features/auth/widgets/auth_form_scaffold.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -41,13 +42,16 @@ class LoginScreen extends HookWidget {
             .slideY(begin: 0.1, curve: Curves.easeOut),
         const SizedBox(height: AppSpacing.lg),
         if (controller.biometricsAvailable)
-          SwitchListTile(
-                title: const Text('Enable Biometric Lock'),
-                subtitle: const Text('Use fingerprint/face to unlock app'),
-                value: controller.biometricsEnabled,
-                onChanged: controller.onBiometricsChanged,
-                contentPadding: EdgeInsets.zero,
-                secondary: const Icon(Icons.fingerprint),
+          M3EListItem(
+                headline: 'Enable Biometric Lock',
+                supportingText: 'Use fingerprint/face to unlock app',
+                leading: const Icon(M3EIcons.fingerprint),
+                trailing: M3ESwitch(
+                  value: controller.biometricsEnabled,
+                  onChanged: controller.onBiometricsChanged,
+                  selectedIcon: const Icon(M3EIcons.fingerprint),
+                  semanticLabel: 'enable_biometric_lock',
+                ),
               )
               .animate()
               .fadeIn(delay: 600.ms, duration: 600.ms)

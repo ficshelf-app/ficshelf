@@ -84,7 +84,27 @@ custom dialogs/sheets/chips) to the M3E component set via
 
 ### Phase 2 — Auth (Login / Register / Logout + BrandingHeader + BiometricGate)
 
-- [ ] Gate 2: auth light/dark + states (loading, error, biometric)
+- [x] Decision: keep `Form` + `TextFormField` validators + `AutofillGroup`
+      (OS autofill) on the M3E surfaces — M3ETextField has neither Form
+      integration nor autofillHints in 1.0.8; fields rely on the global
+      filled `InputDecorationTheme` (radius 12) instead
+- [x] `auth_form_controls.dart`: `AuthSubmitButton` → `M3EButton` filled/md
+      + `M3EProgressIndicator.circular` while submitting; `AuthOfflineButton`
+      → `M3EButton.icon(text, wifi_off)`; `AuthRouteLink` → `M3EButton.text(xs)`;
+      `AuthErrorText` → scheme `error` + type scale
+- [x] `BrandingHeader` → M3E tokens (M3ETheme roles + `M3ETypeScale`,
+      `M3EIcons.auto_stories`, animation sequences kept) — shared with gate
+- [x] `auth_email_field.dart`: drop `CustomInputWrapper` focus-glow
+      (redundant with filled field focus states); component itself stays
+      for other features until their phases
+- [x] `login_screen`: biometric `SwitchListTile` → `M3EListItem` +
+      `M3ESwitch` (fingerprint thumb icon when enabled)
+- [x] `biometric_gate`: `ElevatedButton.icon` → `M3EButton.icon(elevated, md)`
+      + M3E spinner; `logout_screen`: → `M3EProgressIndicator.circularWavy`
+- [x] Gate 2: approved (2026-08)
+- Gotcha: `M3EButtonSize`/`M3EButtonStyle` are not in the barrel — import
+  `components/buttons/enums/m3e_button_enums.dart`; theme access is
+  `M3ETheme.of(context)` (the widget), it returns `M3EThemeData`
 
 ### Phase 3 — Dashboard
 
