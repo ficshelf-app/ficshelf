@@ -118,13 +118,6 @@ class EditScreen extends HookWidget {
                   alignment: .bottomCenter,
                   child: M3EToolbarEx(
                     actions: [
-                      if (controller.hasSource)
-                        M3EToolbarExAction(
-                          icon: M3EIcons.refresh_rounded,
-                          label: 'Refresh from Source',
-                          onPressed: () => controller.onLoadFromUrl(form.sourceController.text),
-                          enabled: !controller.isLoading,
-                        ),
                       M3EToolbarExAction(
                         icon: M3EIcons.save_rounded,
                         label: 'Save',
@@ -132,6 +125,13 @@ class EditScreen extends HookWidget {
                         enabled: !controller.isLoading,
                         active: true,
                       ),
+                      if (controller.hasSource)
+                        M3EToolbarExAction(
+                          icon: M3EIcons.refresh_rounded,
+                          label: 'Refresh from Source',
+                          onPressed: () => controller.onLoadFromUrl(form.sourceController.text),
+                          enabled: !controller.isLoading,
+                        ),
                       if (ficId != null)
                         M3EToolbarExAction(
                           icon: M3EIcons.delete_rounded,
