@@ -1,3 +1,4 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:material_3_expressive/components/icon_buttons/m3e_icon_buttons.dart';
 import 'package:material_3_expressive/components/toolbars/enums/m3e_toolbar_enums.dart';
 import 'package:material_3_expressive/components/toolbars/styles/m3e_toolbar_theme.dart';
@@ -162,11 +163,11 @@ class M3EToolbarEx extends StatelessWidget {
     final bool showIcon = !activeIcons || isActive;
     final String? label = action.label;
     final Color? accent = action.color;
-    final Color? onAccent = accent != null ? _onColorForAccent(theme, accent) : null;
+    final Color? onAccent = accent != null ? _onColorForAccent(context, accent) : null;
     final Color foreground = accent != null
         ? (isActive ? onAccent! : accent)
         : isActive
-        ? theme.colorScheme.onPrimary
+        ? context.onPrimary
         : colors.content;
     final TextStyle labelStyle = theme.typeScale.labelLarge.copyWith(
       fontWeight: FontWeight.w600,
@@ -223,12 +224,11 @@ class M3EToolbarEx extends StatelessWidget {
     );
   }
 
-  Color? _onColorForAccent(M3EThemeData theme, Color accent) {
-    final M3EColorScheme scheme = theme.colorScheme;
-    if (accent == scheme.tertiary) return scheme.onTertiary;
-    if (accent == scheme.primary) return scheme.onPrimary;
-    if (accent == scheme.secondary) return scheme.onSecondary;
-    if (accent == scheme.error) return scheme.onError;
+  Color? _onColorForAccent(BuildContext context, Color accent) {
+    if (accent == context.tertiary) return context.onTertiary;
+    if (accent == context.primary) return context.onPrimary;
+    if (accent == context.secondary) return context.onSecondary;
+    if (accent == context.error) return context.onError;
     return ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
         ? Colors.white
         : Colors.black;

@@ -98,7 +98,7 @@ class DetailsScreen extends HookWidget {
                           icon: M3EIcons.download_rounded,
                           label: 'Download eBook',
                           onPressed: controller.onDownload,
-                          color: M3ETheme.of(context).colorScheme.tertiary,
+                          color: context.tertiary,
                           active: true,
                         ),
                       M3EToolbarExAction(
