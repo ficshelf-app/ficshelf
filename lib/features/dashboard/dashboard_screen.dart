@@ -9,6 +9,7 @@ import 'package:ficshelf/features/dashboard/widgets/dashboard_milestone_section.
 import 'package:ficshelf/features/dashboard/widgets/dashboard_quick_update_carousel.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_stats_section.dart';
 import 'package:ficshelf/features/dashboard/widgets/discovery_section.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -42,7 +43,7 @@ class DashboardScreen extends HookWidget {
         leading: const ShellDrawerButton(),
         title: const Text('Dashboard'),
       ),
-      body: RefreshIndicator(
+      body: M3ERefreshIndicator.contained(
         onRefresh: controller.onRefresh,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),

@@ -108,7 +108,34 @@ custom dialogs/sheets/chips) to the M3E component set via
 
 ### Phase 3 — Dashboard
 
-- [ ] Gate 3
+- [x] `dashboard_screen`: `M3ERefreshIndicator.contained` (user picked the
+      contained variant), kept ShellDrawerButton AppBar
+- [x] `app_section_header.dart` + `app_section.dart` (shared with Settings/
+      Details sections): M3E typeScale strings + `M3EButton.text(xs)` for
+      text actions; `action:` slot takes caller-provided M3E components
+- [x] Stats: date filter → `M3EChip`; stat tiles → material_ui `Card` shell
+      (M3ECard has no per-corner radius, so the joined-corner grid keeps a
+      plain Card with scheme surfaceContainerLow + `lg`/`cornerJoin` corner
+      positions — matches the LWW of card-list joins; revisit if M3ECard
+      grows borderRadiusBuilder); count uses M3E typeScale (Inter dropped);
+      delta arrows → scheme success/danger; loading/error variants carry the
+      same corner layout
+- [x] Quick Update: header chip → `M3EChip`; card → `M3ECard`
+      (filled/elevated, pressed navigates); `CarouselView` + FicCover
+      painters + `ReadProgressControl` kept (no M3E equivalent / later
+      phases)
+- [x] Discovery list → `M3ECardList` (joined radii, gaps, `margin: sm`
+      horizontal), shimmer skeleton rows, tertiary author/metadata tone,
+      on-see-all footer row
+- [x] Discovery category picker → `M3EButtonGroup` (user decision, replacing
+      `M3ESegmentedButton`; `M3EButtonGroupAction` needs component-path
+      import; left-aligned via `Align(.centerLeft)`, group is
+      intrinsic-width)
+- [x] Milestone dismiss-all → `M3EButton.text xs`; `MilestoneBanner` kept
+      for the Milestones phase
+- [x] Gate 3: approved (2026-08)
+- `SingleSelectButton` survives for Edit screens (overflow variant; migrates
+  in the Edit phase)
 
 ### Phase 4 — Library
 

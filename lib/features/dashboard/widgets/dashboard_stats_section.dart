@@ -3,6 +3,7 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/dashboard/widgets/stats/stat_card.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DashboardStatsSection extends StatelessWidget {
@@ -35,22 +36,13 @@ class DashboardStatsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppSection(
       header: AppSectionHeader(
-        title: "Statistics",
-        subtitle: "Based on reading activity",
-        action: ActionChip(
-          avatar: const Icon(Icons.calendar_today_outlined, size: 14),
-          label: Text(
-            dateFilterLabel,
-            style: TextStyle(
-              fontSize: AppTypeScale.compact,
-              color: context.primary,
-              overflow: .visible,
-            ),
-          ),
+        title: 'Statistics',
+        subtitle: 'Based on reading activity',
+        action: M3EChip(
+          type: M3EChipType.assist,
+          label: dateFilterLabel,
+          leading: const Icon(M3EIcons.calendar_today, size: 14),
           onPressed: onOpenDateFilter,
-          visualDensity: .compact,
-          side: .none,
-          backgroundColor: context.surface.alphaPercent(59),
         ),
       ),
       child: Column(
@@ -62,7 +54,7 @@ class DashboardStatsSection extends StatelessWidget {
               Expanded(
                 child: StatCard(
                   title: 'Fics Read',
-                  icon: Icons.menu_book,
+                  icon: M3EIcons.menu_book,
                   snapshot: ficsReadSnapshot,
                   previousSnapshot: ficsReadPreviousSnapshot,
                   periodDescription: periodDescription,
@@ -76,7 +68,7 @@ class DashboardStatsSection extends StatelessWidget {
               Expanded(
                 child: StatCard(
                   title: 'Authors Read',
-                  icon: Icons.people,
+                  icon: M3EIcons.people,
                   snapshot: authorsReadSnapshot,
                   previousSnapshot: authorsReadPreviousSnapshot,
                   periodDescription: periodDescription,
@@ -91,7 +83,7 @@ class DashboardStatsSection extends StatelessWidget {
           ),
           StatCard(
             title: 'Words Read',
-            icon: Icons.font_download,
+            icon: M3EIcons.font_download,
             snapshot: wordsReadSnapshot,
             previousSnapshot: wordsReadPreviousSnapshot,
             periodDescription: periodDescription,

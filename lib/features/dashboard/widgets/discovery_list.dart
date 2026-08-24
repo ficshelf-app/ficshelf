@@ -4,6 +4,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/router.gr.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DiscoveryList extends StatelessWidget {
@@ -15,109 +16,86 @@ class DiscoveryList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final semanticColors = context.semanticColors;
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+    final typeScale = theme.typeScale;
 
     final totalItems = isLoading ? 3 : fics.length + (onSeeAll != null && fics.isNotEmpty ? 1 : 0);
-
-    BorderRadius getRadius(int index, int total) {
-      if (total <= 1) return .circular(AppRadius.lg);
-      if (index == 0) {
-        return const .only(
-          topLeft: .circular(AppRadius.lg),
-          topRight: .circular(AppRadius.lg),
-          bottomLeft: .circular(AppRadius.cornerJoin),
-          bottomRight: .circular(AppRadius.cornerJoin),
-        );
-      }
-      if (index == total - 1) {
-        return const .only(
-          topLeft: .circular(AppRadius.cornerJoin),
-          topRight: .circular(AppRadius.cornerJoin),
-          bottomLeft: .circular(AppRadius.lg),
-          bottomRight: .circular(AppRadius.lg),
-        );
-      }
-      return .circular(AppRadius.cornerJoin);
-    }
+    final listColor = scheme.surfaceContainerLow;
 
     if (isLoading) {
-      return Column(
-        children: [
-          for (int i = 0; i < 3; i++) ...[
-            Material(
-              color: context.surfaceContainerLow,
-              borderRadius: getRadius(i, 3),
-              clipBehavior: .antiAlias,
-              child: const ListTile(
-                dense: true,
-                title: CustomShimmer(height: 16, width: 120),
-                subtitle: CustomShimmer(height: 12, width: 80),
-              ),
-            ).paddingHorizontal(AppSpacing.sm),
-            if (i < 2) const SizedBox(height: AppSpacing.xxs),
+    return M3ECardList(
+      itemCount: 3,
+      gap: AppSpacing.xxs,
+      color: listColor,
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        itemBuilder: (context, index) => const Column(
+          crossAxisAlignment: .start,
+          children: [
+            CustomShimmer(height: 16, width: 120),
+            SizedBox(height: 8),
+            CustomShimmer(height: 12, width: 80),
           ],
-        ],
+        ),
       );
     }
 
     if (fics.isEmpty) {
       return Text(
-        "No fics found in this category",
-        style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
+        'No fics found in this category',
+        style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
       ).paddingAll(AppSpacing.xl).toCenter();
     }
 
-    BorderRadius getItemRadius(int index) => getRadius(index, totalItems);
+    final rowCount = totalItems;
+    return M3ECardList(
+      itemCount: rowCount,
+      gap: AppSpacing.xxs,
+      color: listColor,
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      onTap: onSeeAll != null && fics.isNotEmpty
+          ? (index) {
+              if (index == fics.length) {
+                onSeeAll!();
+              } else {
+                context.router.push(DetailsRoute(ficId: fics[index].id));
+              }
+            }
+          : (index) => context.router.push(DetailsRoute(ficId: fics[index].id)),
+      itemBuilder: (context, index) {
+        if (index == fics.length) {
+          return Row(
+            children: [
+              Text(
+                'View All',
+                style: typeScale.bodySmall.copyWith(color: scheme.tertiary, fontWeight: .w600),
+              ),
+              Icon(M3EIcons.arrow_forward_rounded, size: 16, color: scheme.tertiary),
+            ],
+          );
+        }
 
-    return Column(
-      children: [
-        for (int i = 0; i < fics.length; i++) ...[
-          Material(
-            color: context.surfaceContainerLow,
-            borderRadius: getItemRadius(i),
-            clipBehavior: .antiAlias,
-            child: ListTile(
-              dense: true,
-              title: Text(
-                fics[i].title,
-                style: context.bodyMedium?.copyWith(fontWeight: .w600),
-                maxLines: 1,
-                overflow: .ellipsis,
-              ),
-              subtitle: Text(
-                fics[i].author,
-                style: context.bodySmall?.copyWith(color: semanticColors.metadata.color),
-                maxLines: 1,
-                overflow: .ellipsis,
-              ),
-              onTap: () => context.router.push(DetailsRoute(ficId: fics[i].id)),
+        final fic = fics[index];
+        return Column(
+          crossAxisAlignment: .start,
+          children: [
+            Text(
+              fic.title,
+              style: typeScale.bodyMedium.copyWith(fontWeight: .w600, color: scheme.onSurface),
+              maxLines: 1,
+              overflow: .ellipsis,
             ),
-          ).paddingHorizontal(AppSpacing.sm),
-          if (i < totalItems - 1) const SizedBox(height: AppSpacing.xxs),
-        ],
-        if (onSeeAll != null && fics.isNotEmpty)
-          Material(
-            color: context.surfaceContainerLow,
-            borderRadius: getItemRadius(totalItems - 1),
-            clipBehavior: .antiAlias,
-            child: ListTile(
-              dense: true,
-              title: Text(
-                "View All",
-                style: context.bodySmall?.copyWith(
-                  color: semanticColors.metadata.color,
-                  fontWeight: .w600,
-                ),
-              ),
-              trailing: Icon(
-                Icons.arrow_forward_rounded,
-                size: 16,
-                color: semanticColors.metadata.color,
-              ),
-              onTap: onSeeAll,
+            Text(
+              fic.author,
+              style: typeScale.bodySmall.copyWith(color: scheme.tertiary),
+              maxLines: 1,
+              overflow: .ellipsis,
             ),
-          ).paddingHorizontal(AppSpacing.sm),
-      ],
+          ],
+        );
+      },
     );
   }
 }

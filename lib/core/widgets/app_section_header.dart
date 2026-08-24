@@ -1,5 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:material_3_expressive/components/buttons/enums/m3e_button_enums.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppSectionHeader extends StatelessWidget {
@@ -20,6 +22,10 @@ class AppSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+    final typeScale = theme.typeScale;
+
     return Row(
       mainAxisAlignment: .spaceBetween,
       children: [
@@ -28,10 +34,10 @@ class AppSectionHeader extends StatelessWidget {
           children: [
             Text(
               title,
-              style: context.titleMedium?.copyWith(fontWeight: .bold, color: context.onSurface),
+              style: typeScale.titleMedium.copyWith(fontWeight: .bold, color: scheme.onSurface),
             ),
             if (subtitle != null)
-              Text(subtitle!, style: context.bodySmall?.copyWith(color: context.onSurfaceVariant)),
+              Text(subtitle!, style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant)),
           ],
         ).expanded(),
         Row(
@@ -39,15 +45,11 @@ class AppSectionHeader extends StatelessWidget {
           children: [
             ?action,
             if (onActionPressed != null)
-              TextButton(
-                style: TextButton.styleFrom(
-                  visualDensity: .compact,
-                  foregroundColor: context.primary,
-                  tapTargetSize: .shrinkWrap,
-                  textStyle: context.bodySmall,
-                ),
+              M3EButton(
+                style: M3EButtonStyle.text,
+                size: M3EButtonSize.xs,
                 onPressed: onActionPressed,
-                child: Text(actionLabel ?? "View All"),
+                child: Text(actionLabel ?? 'View All'),
               ),
           ],
         ),

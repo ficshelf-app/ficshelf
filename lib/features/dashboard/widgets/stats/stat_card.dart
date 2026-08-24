@@ -2,9 +2,9 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/features/dashboard/widgets/stats/error_stat.dart';
 import 'package:ficshelf/features/dashboard/widgets/stats/loading_stat.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 class StatCard extends StatelessWidget {
@@ -14,7 +14,6 @@ class StatCard extends StatelessWidget {
   final AsyncSnapshot<int?>? previousSnapshot;
   final String? periodDescription;
   final bool isUnlocked;
-
   final bool isTop;
   final bool isBottom;
   final bool isLeft;
@@ -40,12 +39,29 @@ class StatCard extends StatelessWidget {
     final animationStartValue = previousSnapshot?.data ?? 0;
 
     if (snapshot.isLoading) {
-      return LoadingStat(title: title, icon: icon);
+      return LoadingStat(
+        title: title,
+        icon: icon,
+        isTop: isTop,
+        isBottom: isBottom,
+        isLeft: isLeft,
+        isRight: isRight,
+      );
     }
 
     if (snapshot.error != null) {
-      return ErrorStat(title: title);
+      return ErrorStat(
+        title: title,
+        isTop: isTop,
+        isBottom: isBottom,
+        isLeft: isLeft,
+        isRight: isRight,
+      );
     }
+
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+    final typeScale = theme.typeScale;
 
     Widget? subtitleWidget;
     final previousValue = previousSnapshot?.data;
@@ -57,21 +73,21 @@ class StatCard extends StatelessWidget {
         subtitleWidget = Row(
           children: [
             Icon(
-              difference > 0 ? Icons.arrow_upward : Icons.arrow_downward,
+              difference > 0 ? M3EIcons.arrow_upward : M3EIcons.arrow_downward,
               size: 14,
-              color: difference > 0 ? Colors.green : Colors.red,
+              color: difference > 0 ? scheme.success : scheme.danger,
             ),
             const SizedBox(width: AppSpacing.xs),
             Text(
               difference > 0
                   ? 'Up $formattedDifference from $periodDescription'
                   : 'Down $formattedDifference from $periodDescription',
-              style: context.bodySmall,
+              style: typeScale.bodySmall,
             ).expanded(),
           ],
         );
       } else {
-        subtitleWidget = Text('No change from $periodDescription', style: context.bodySmall);
+        subtitleWidget = Text('No change from $periodDescription', style: typeScale.bodySmall);
       }
 
       subtitleWidget = subtitleWidget
@@ -87,8 +103,8 @@ class StatCard extends StatelessWidget {
         Row(
           mainAxisAlignment: .spaceBetween,
           children: [
-            Text(title, style: context.titleSmall?.copyWith(color: context.onSurfaceVariant)),
-            Icon(icon, size: AppSpacing.lg, color: context.onSurfaceVariant.alphaPercent(59)),
+            Text(title, style: typeScale.titleSmall.copyWith(color: scheme.onSurfaceVariant)),
+            Icon(icon, size: AppSpacing.lg, color: scheme.onSurfaceVariant.alphaPercent(59)),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -103,10 +119,7 @@ class StatCard extends StatelessWidget {
               curve: Curves.easeOut,
               builder: (context, value, child) => Text(
                 NumberFormat.decimalPattern().format(value.toInt()),
-                style: GoogleFonts.inter(
-                  fontSize: context.headlineSmall?.fontSize,
-                  fontWeight: .w800,
-                ),
+                style: typeScale.headlineLarge.copyWith(fontWeight: .w800, color: scheme.onSurface),
               ),
             ),
           ],
@@ -118,20 +131,22 @@ class StatCard extends StatelessWidget {
     return Card(
       elevation: 0,
       margin: .zero,
+      clipBehavior: .hardEdge,
+      color: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: .only(
           topLeft: isTop && isLeft
-              ? const .circular(AppRadius.lg)
-              : const .circular(AppRadius.cornerJoin),
+              ? const Radius.circular(AppRadius.lg)
+              : const Radius.circular(AppRadius.cornerJoin),
           topRight: isTop && isRight
-              ? const .circular(AppRadius.lg)
-              : const .circular(AppRadius.cornerJoin),
+              ? const Radius.circular(AppRadius.lg)
+              : const Radius.circular(AppRadius.cornerJoin),
           bottomLeft: isBottom && isLeft
-              ? const .circular(AppRadius.lg)
-              : const .circular(AppRadius.cornerJoin),
+              ? const Radius.circular(AppRadius.lg)
+              : const Radius.circular(AppRadius.cornerJoin),
           bottomRight: isBottom && isRight
-              ? const .circular(AppRadius.lg)
-              : const .circular(AppRadius.cornerJoin),
+              ? const Radius.circular(AppRadius.lg)
+              : const Radius.circular(AppRadius.cornerJoin),
         ),
       ),
       child: content,

@@ -2,6 +2,8 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/features/milestones/widgets/milestone_banner.dart';
+import 'package:material_3_expressive/components/buttons/enums/m3e_button_enums.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DashboardMilestoneSection extends StatelessWidget {
@@ -26,15 +28,9 @@ class DashboardMilestoneSection extends StatelessWidget {
         if (active != null && hasMultipleMilestones)
           Align(
             alignment: Alignment.centerRight,
-            child: TextButton(
-              style: TextButton.styleFrom(
-                padding: const .symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs),
-                minimumSize: .zero,
-                tapTargetSize: .shrinkWrap,
-                visualDensity: .compact,
-                foregroundColor: context.primary,
-                textStyle: context.labelMedium?.copyWith(fontWeight: .w600),
-              ),
+            child: M3EButton(
+              style: M3EButtonStyle.text,
+              size: M3EButtonSize.xs,
               onPressed: onDismissAllMilestones,
               child: const Text('Dismiss all'),
             ).paddingOnly(right: AppSpacing.sm, top: AppSpacing.xs),

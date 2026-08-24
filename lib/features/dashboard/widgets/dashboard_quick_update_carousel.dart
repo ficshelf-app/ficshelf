@@ -4,6 +4,7 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/dashboard/widgets/quick_update_section.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DashboardQuickUpdateCarousel extends StatelessWidget {
@@ -18,8 +19,6 @@ class DashboardQuickUpdateCarousel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final readingTone = context.semanticColors.reading;
-
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 350),
       switchInCurve: Curves.easeOutCubic,
@@ -44,28 +43,11 @@ class DashboardQuickUpdateCarousel extends StatelessWidget {
           ? AppSection(
               key: const ValueKey('quick-update-visible'),
               header: AppSectionHeader(
-                title: "Quick Update",
-                subtitle: "Continue where you left off",
+                title: 'Quick Update',
+                subtitle: 'Continue where you left off',
                 action: currentlyReading.length <= 5
                     ? null
-                    : ActionChip(
-                        padding: const .symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: AppSpacing.xs,
-                        ),
-                        materialTapTargetSize: .shrinkWrap,
-                        label: Text(
-                          "View All",
-                          style: TextStyle(
-                            fontSize: AppTypeScale.compact,
-                            color: readingTone.color,
-                          ),
-                        ),
-                        onPressed: onViewAll,
-                        visualDensity: .compact,
-                        side: .none,
-                        backgroundColor: context.surface.alphaPercent(59),
-                      ),
+                    : M3EChip(type: M3EChipType.assist, label: 'View All', onPressed: onViewAll),
               ),
               child: SizedBox(
                 height: 156,
