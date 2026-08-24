@@ -6,6 +6,7 @@ import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/read_progress_control.dart';
 import 'package:ficshelf/core/widgets/m3e_text_toolbar.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:ficshelf/features/details/use_details_controller.dart';
 import 'package:ficshelf/features/details/widgets/details_header_section.dart';
 import 'package:ficshelf/features/details/widgets/details_metadata_section.dart';
@@ -92,15 +93,26 @@ class DetailsScreen extends HookWidget {
                       AppSpacing.xl,
                       AppSpacing.md,
                     ),
-                    child: M3ETextToolbar(
-                      actions: [
-                        if (controller.canDownload)
-                          M3ETextToolbarAction(
-                            label: 'Download eBook',
-                            onPressed: controller.onDownload,
-                          ),
-                        M3ETextToolbarAction(label: 'Edit', onPressed: controller.onEditFic),
-                      ],
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      child: SizedBox(
+                        width: .infinity,
+                        child: M3ETextToolbar(
+                          actions: [
+                            if (controller.canDownload)
+                              M3ETextToolbarAction(
+                                label: 'Download eBook',
+                                icon: M3EIcons.download_rounded,
+                                onPressed: controller.onDownload,
+                              ),
+                            M3ETextToolbarAction(
+                              label: 'Edit',
+                              icon: M3EIcons.edit_rounded,
+                              onPressed: controller.onEditFic,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
