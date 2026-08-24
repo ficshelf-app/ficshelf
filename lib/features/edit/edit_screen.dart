@@ -1,8 +1,9 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
-import 'package:ficshelf/core/widgets/floating_dock.dart';
+import 'package:ficshelf/core/widgets/m3e_toolbar_ex/m3e_toolbars.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_selection_form_field.dart';
 import 'package:ficshelf/features/edit/use_edit_controller.dart';
 import 'package:ficshelf/features/edit/widgets/edit_details_section.dart';
@@ -11,6 +12,7 @@ import 'package:ficshelf/features/edit/widgets/edit_progress_section.dart';
 import 'package:ficshelf/features/edit/widgets/edit_review_section.dart';
 import 'package:ficshelf/features/edit/widgets/edit_source_section.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
@@ -104,34 +106,46 @@ class EditScreen extends HookWidget {
           ],
         ],
       ),
-      bottomNavigationBar: AnimatedStickyActionBar(
-        visible: controller.isInitialLoadComplete,
-        actions: [
-          if (controller.hasSource)
-            StickyActionBarAction(
-              label: 'Refresh from Source',
-              icon: Icons.refresh_rounded,
-              onPressed: controller.isLoading
-                  ? null
-                  : () => controller.onLoadFromUrl(form.sourceController.text),
-              variant: .tonal,
-              flex: 4,
-            ),
-          StickyActionBarAction(
-            label: 'Save',
-            icon: Icons.save_rounded,
-            onPressed: controller.isLoading ? null : controller.onSave,
-            flex: 2,
-          ),
-          if (ficId != null)
-            StickyActionBarAction(
-              icon: Icons.delete_rounded,
-              onPressed: controller.isLoading ? null : controller.onDelete,
-              variant: .destructive,
-              flex: 1,
-            ),
-        ],
-      ),
+      bottomNavigationBar:
+          Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  0,
+                  AppSpacing.xl,
+                  MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
+                ),
+                child: Align(
+                  alignment: .bottomCenter,
+                  child: M3EToolbarEx(
+                    actions: [
+                      if (controller.hasSource)
+                        M3EToolbarExAction(
+                          icon: M3EIcons.refresh_rounded,
+                          label: 'Refresh from Source',
+                          onPressed: () => controller.onLoadFromUrl(form.sourceController.text),
+                          enabled: !controller.isLoading,
+                        ),
+                      M3EToolbarExAction(
+                        icon: M3EIcons.save_rounded,
+                        label: 'Save',
+                        onPressed: controller.onSave,
+                        enabled: !controller.isLoading,
+                        active: true,
+                      ),
+                      if (ficId != null)
+                        M3EToolbarExAction(
+                          icon: M3EIcons.delete_rounded,
+                          onPressed: controller.onDelete,
+                          enabled: !controller.isLoading,
+                          isDestructive: true,
+                        ),
+                    ],
+                  ),
+                ),
+              )
+              .animate(target: controller.isInitialLoadComplete ? 1 : 0)
+              .fadeIn(begin: 0, duration: 220.ms)
+              .slideY(begin: 1.2, end: 0, duration: 420.ms, curve: Curves.easeOutBack),
     );
   }
 }
