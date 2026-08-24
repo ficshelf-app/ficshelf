@@ -33,6 +33,7 @@ class ShellBottomBar extends StatelessWidget {
             M3EToolbarEx(
               elevation: M3EElevation.level2,
               activeIndex: activeIndex,
+              activeIcons: true,
               onActiveIndexChanged: (index) {
                 if (index != null) onSelect(index);
               },

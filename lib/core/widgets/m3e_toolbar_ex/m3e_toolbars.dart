@@ -163,7 +163,11 @@ class M3EToolbarEx extends StatelessWidget {
     final String? label = action.label;
     final Color? accent = action.color;
     final Color? onAccent = accent != null ? _onColorForAccent(theme, accent) : null;
-    final Color foreground = accent != null ? (isActive ? onAccent! : accent) : colors.content;
+    final Color foreground = accent != null
+        ? (isActive ? onAccent! : accent)
+        : isActive
+        ? theme.colorScheme.onPrimary
+        : colors.content;
     final TextStyle labelStyle = theme.typeScale.labelLarge.copyWith(
       fontWeight: FontWeight.w600,
       color: foreground,
