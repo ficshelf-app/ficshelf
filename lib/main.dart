@@ -7,6 +7,7 @@ import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/features/auth/biometric_gate.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' as legacy;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -98,7 +99,13 @@ class FicShelfApp extends HookWidget {
         darkTheme: Themes.dark,
         themeMode: .system,
         routerConfig: router.config(includePrefixMatches: true),
-        builder: (context, child) => BiometricGate(child: child!),
+        builder: (context, child) {
+          final brightness = MediaQuery.platformBrightnessOf(context);
+          return legacy.Theme(
+            data: Themes.legacyTheme(brightness),
+            child: BiometricGate(child: child!),
+          );
+        },
       ),
     );
   }

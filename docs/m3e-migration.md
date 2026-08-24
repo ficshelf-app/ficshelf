@@ -39,7 +39,13 @@ custom dialogs/sheets/chips) to the M3E component set via
       Phase 5 replaces the plugin)
 - [x] `main.dart`: `M3ETheme(data:, autoTheming: true, dynamicColoring: true)`
       wrapping `material_ui.MaterialApp.router` (`M3EMaterialApp` still has no
-      `routerConfig`; bare `M3ETheme` + `themeMode: .system` keeps auto_route)
+      `routerConfig`; bare `M3ETheme` + `themeMode: .system` keeps auto_route);
+      **legacy `Theme` bridge in `builder:`** — `material_ui.ThemeData` is a
+      distinct type, so `flutter/material` `Theme.of` readers
+      (awesome_extensions `context.surface`, third-party packages) previously
+      got `ThemeData.fallback()` (light) in dark mode; `Themes.legacyTheme`
+      installs a matching classic theme; filled `InputDecorationTheme`
+      restored for both theme variants (fixes underlined fields)
 - [ ] Gate 0: full-app walk (light, dark, dynamic color on device), zero
       layout/behavior regressions
 
