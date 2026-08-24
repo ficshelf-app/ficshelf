@@ -129,11 +129,13 @@ class M3EToolbarEx extends StatelessWidget {
       entries.add((index: index, widget: w));
     }
 
+    final double gap = activeIcons ? M3EToolbarIconButtonEx.actionGap : 0;
+
     if (expandActions) {
       return Row(
         children: [
           for (final (i, entry) in entries.indexed) ...[
-            if (i > 0) const SizedBox(width: M3EToolbarIconButtonEx.actionGap),
+            if (i > 0) SizedBox(width: gap),
             Expanded(child: entry.widget),
           ],
         ],
@@ -143,7 +145,7 @@ class M3EToolbarEx extends StatelessWidget {
       mainAxisSize: .min,
       children: [
         for (final (i, entry) in entries.indexed) ...[
-          if (i > 0) const SizedBox(width: M3EToolbarIconButtonEx.actionGap),
+          if (i > 0) SizedBox(width: gap),
           entry.widget,
         ],
       ],
