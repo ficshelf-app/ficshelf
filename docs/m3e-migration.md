@@ -139,7 +139,9 @@ custom dialogs/sheets/chips) to the M3E component set via
 
 ### Phase 4 — Library
 
-- [ ] Gate 4
+- [x] Gate 4: approved (2026-08) — list cards, chips, sheets, search/appbar
+- Leftovers carried forward: paged-list item animations (no M3E
+  equivalent); `CustomInputWrapper` (edit/read/shelf fields → Edit phase)
 
 ### Phase 5 — Details + Edit/Add (incl. `date_picker_plus` → `M3EDatePickerDialog`)
 
