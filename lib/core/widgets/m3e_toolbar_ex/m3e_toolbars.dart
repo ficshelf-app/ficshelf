@@ -178,9 +178,10 @@ class M3EToolbarEx extends StatelessWidget {
     final double labelWidth = label == null || label.isEmpty
         ? 0
         : _measureLabelWidth(context, label, labelStyle, MediaQuery.textScalerOf(context));
-    final double width = showIcon
-        ? visual.width + M3EToolbarIconButtonEx.labelGap + labelWidth
-        : labelWidth;
+    final double hPad = isActive ? 0 : 8;
+    final double width =
+        (showIcon ? visual.width + M3EToolbarIconButtonEx.labelGap + labelWidth : labelWidth) +
+        hPad;
 
     final M3EIconButtonVariant variant = isActive && accent == null
         ? M3EIconButtonVariant.filled
