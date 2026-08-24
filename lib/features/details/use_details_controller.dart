@@ -17,6 +17,7 @@ import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/services/metadata_service.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:share_plus/share_plus.dart';
@@ -137,11 +138,8 @@ DetailsControllerState useDetailsController({required String ficId}) {
 
   final onManageShelves = useCallback(() async {
     final currentShelfIds = shelves.map((s) => s.id).toList();
-    final result = await showModalBottomSheet<List<String>>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      useRootNavigator: true,
+    final result = await M3EBottomSheet.show<List<String>>(
+      context,
       builder: (sheetContext) => ShelfSelectionSheet(initialSelectedShelfIds: currentShelfIds),
     );
 

@@ -3,6 +3,7 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DetailsTagsSection extends StatelessWidget {
@@ -21,12 +22,14 @@ class DetailsTagsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!isLoading && tags.isEmpty) return const SizedBox.shrink();
 
+    final scheme = M3ETheme.of(context).colorScheme;
+
     return AppSection(
       header: const AppSectionHeader(title: "Tags"),
-      child: Card(
-        margin: const .symmetric(horizontal: AppSpacing.sm),
-        elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
+      child: M3ECard(
+        variant: .filled,
+        color: scheme.surfaceContainerLow,
+        borderRadius: M3EShapes.radiusLarge,
         child: Column(
           crossAxisAlignment: .stretch,
           children: [
@@ -44,23 +47,12 @@ class DetailsTagsSection extends StatelessWidget {
                     runSpacing: AppSpacing.xs,
                     children: [
                       for (final tag in tags)
-                        ActionChip(
-                          label: Text(tag, style: const TextStyle(fontSize: AppTypeScale.label)),
-                          labelStyle: context.bodySmall?.copyWith(
-                            color: context.semanticColors.metadata.color,
-                          ),
-                          onPressed: () => onTagTapped(tag),
-                          visualDensity: .compact,
-                          materialTapTargetSize: .shrinkWrap,
-                          side: .none,
-                          padding: const .symmetric(horizontal: AppSpacing.xs, vertical: 0),
-                          backgroundColor: context.surface.alphaPercent(59),
-                        ),
+                        M3EChip(type: .assist, label: tag, onPressed: () => onTagTapped(tag)),
                     ],
                   ),
           ],
         ).paddingAll(AppSpacing.md),
-      ),
+      ).paddingHorizontal(AppSpacing.sm),
     );
   }
 }

@@ -1,11 +1,12 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_3_expressive/components/buttons/enums/m3e_button_enums.dart';
+import 'package:material_3_expressive/components/toggle_button_group/models/m3e_button_group_action.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 
-class SingleSelectButton extends HookWidget {
+class SingleSelectButton extends StatelessWidget {
   final String? label;
   final String? selected;
   final Map<String, String> options;
@@ -13,6 +14,7 @@ class SingleSelectButton extends HookWidget {
   final bool showSelectedIcon;
   final bool compact;
   final bool showLabel;
+  final Map<String, String>? hiddenOptions;
 
   const SingleSelectButton({
     super.key,
@@ -26,188 +28,109 @@ class SingleSelectButton extends HookWidget {
     this.showLabel = true,
   });
 
-  final Map<String, String>? hiddenOptions;
-
   @override
   Widget build(BuildContext context) {
     final showOverflow = hiddenOptions?.isNotEmpty == true;
-    final isOverflowSelected = showOverflow && hiddenOptions!.containsKey(selected);
-    final effectiveSelected = isOverflowSelected ? '__overflow__' : selected;
+    final entries = options.entries.toList();
+    final allEntries = [...entries, if (showOverflow) ...hiddenOptions!.entries];
+
+    void selectByKey(String? key) {
+      if (key != null) {
+        onChanged(key);
+      }
+    }
 
     return Column(
       mainAxisSize: .min,
-      crossAxisAlignment: showOverflow ? .start : .stretch,
+      crossAxisAlignment: .start,
       children: [
-        if (showLabel) Text(label!, style: context.titleMedium),
-        Container(
-          height: compact ? 32 : 40,
-          padding: const .all(4),
-          decoration: BoxDecoration(
-            color: context.surfaceContainerHigh,
-            borderRadius: .circular(12),
-            border: .all(color: context.onSurfaceVariant.alphaPercent(31), width: 1.5),
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final entries = options.entries.toList();
-              final overflowWidth = compact ? 32.0 : 40.0;
-              final availableWidth = constraints.maxWidth - (showOverflow ? overflowWidth : 0);
-              final regularItemWidth = availableWidth / entries.length;
-
-              int selectedIndex = entries.indexWhere((e) => e.key == effectiveSelected);
-              if (showOverflow && isOverflowSelected) {
-                selectedIndex = entries.length;
-              }
-
-              double indicatorLeft = 0;
-              double indicatorWidth = 0;
-
-              if (selectedIndex != -1) {
-                if (showOverflow && selectedIndex == entries.length) {
-                  indicatorLeft = availableWidth;
-                  indicatorWidth = overflowWidth;
-                } else {
-                  indicatorLeft = selectedIndex * regularItemWidth;
-                  indicatorWidth = regularItemWidth;
-                }
-              }
-
-              return Stack(
-                clipBehavior: .none,
-                children: [
-                  if (selectedIndex != -1)
-                    AnimatedPositioned(
-                      duration: 450.ms,
-                      curve: Curves.easeOutBack,
-                      left: indicatorLeft,
-                      top: 0,
-                      bottom: 0,
-                      width: indicatorWidth,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: context.primary,
-                          borderRadius: .circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: context.primary.alphaPercent(25),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                      ),
+        if (showLabel) ...[
+          Text(label ?? '', style: M3ETheme.of(context).typeScale.titleMedium),
+          const SizedBox(height: AppSpacing.xs),
+        ],
+        Row(
+          mainAxisSize: .min,
+          children: [
+            Flexible(
+              child: M3EButtonGroup(
+                actions: [
+                  for (final entry in entries)
+                    M3EButtonGroupAction(
+                      label: Text(entry.value, overflow: TextOverflow.ellipsis),
+                      checkedIcon: showSelectedIcon
+                          ? const Icon(M3EIcons.check_rounded, size: 16)
+                          : null,
                     ),
-                  Row(
-                    children: [
-                      for (var i = 0; i < entries.length; i++)
-                        InkWell(
-                          onTap: () => onChanged(entries[i].key),
-                          borderRadius: .circular(8),
-                          child: Row(
-                            mainAxisSize: .min,
-                            children: [
-                              if (effectiveSelected == entries[i].key && showSelectedIcon) ...[
-                                Icon(Icons.check, size: 18, color: context.colorScheme.onPrimary),
-                                const SizedBox(width: 8),
-                              ],
-                              Text(
-                                entries[i].value,
-                                style: (compact ? context.labelMedium : context.labelLarge)
-                                    ?.copyWith(
-                                      color: effectiveSelected == entries[i].key
-                                          ? context.colorScheme.onPrimary
-                                          : context.colorScheme.onSurface,
-                                    ),
-                                overflow: .ellipsis,
+                ],
+                selectedIndex: entries.indexWhere((e) => e.key == selected),
+                onSelectedIndexChanged: (index) {
+                  if (index != null) selectByKey(entries[index].key);
+                },
+                size: compact ? M3EButtonSize.xs : M3EButtonSize.sm,
+              ),
+            ),
+            if (showOverflow)
+              M3EIconButton(
+                icon: const Icon(M3EIcons.more_vert),
+                tooltip: 'More options',
+                size: compact ? M3EIconButtonSize.xs : M3EIconButtonSize.sm,
+                onPressed: () {
+                  M3EBottomSheet.show(
+                    context,
+                    builder: (sheetContext) {
+                      final sheetTheme = M3ETheme.of(sheetContext);
+                      return M3ESurface(
+                        child: Column(
+                          mainAxisSize: .min,
+                          crossAxisAlignment: .stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(20, 0, 4, 12),
+                              child: Text(
+                                label != null ? 'Select $label' : 'Select Option',
+                                style: sheetTheme.typeScale.headlineSmall.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: sheetTheme.colorScheme.onSurface,
+                                ),
                               ),
-                            ],
-                          ).toCenter(),
-                        ).expanded(),
-                      if (showOverflow)
-                        SizedBox(
-                          width: overflowWidth,
-                          child: InkWell(
-                            onTap: () {
-                              M3EBottomSheet.show(
-                                context,
-                                builder: (sheetContext) {
-                                  final sheetTheme = M3ETheme.of(sheetContext);
-                                  return M3ESurface(
-                                    child: Column(
-                                      mainAxisSize: .min,
-                                      crossAxisAlignment: .stretch,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.fromLTRB(20, 0, 4, 12),
-                                          child: Text(
-                                            label != null ? "Select $label" : "Select Option",
-                                            style: sheetTheme.typeScale.headlineSmall.copyWith(
-                                              fontWeight: .bold,
+                            ),
+                            Padding(
+                              padding: const .symmetric(horizontal: 16),
+                              child: Column(
+                                mainAxisSize: .min,
+                                children: [
+                                  for (final entry in allEntries)
+                                    M3EButtonGroup(
+                                      actions: [
+                                        M3EButtonGroupAction(
+                                          label: Text(
+                                            entry.value,
+                                            style: sheetTheme.typeScale.labelLarge.copyWith(
                                               color: sheetTheme.colorScheme.onSurface,
                                             ),
                                           ),
+                                          checkedIcon: const Icon(M3EIcons.check_rounded, size: 16),
                                         ),
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                                          child: RadioGroup<String>(
-                                            groupValue: selected,
-                                            onChanged: (val) {
-                                              if (val != null) {
-                                                onChanged(val);
-                                                Navigator.pop(context);
-                                              }
-                                            },
-                                            child: Column(
-                                              mainAxisSize: .min,
-                                              children: [
-                                                ...options.entries.map(
-                                                  (e) => RadioListTile<String>(
-                                                    title: Text(e.value),
-                                                    value: e.key,
-                                                    contentPadding: EdgeInsets.zero,
-                                                    shape: RoundedRectangleBorder(
-                                                      borderRadius: .circular(12),
-                                                    ),
-                                                  ),
-                                                ),
-                                                if (hiddenOptions != null)
-                                                  ...hiddenOptions!.entries.map(
-                                                    (e) => RadioListTile<String>(
-                                                      title: Text(e.value),
-                                                      value: e.key,
-                                                      contentPadding: EdgeInsets.zero,
-                                                      shape: RoundedRectangleBorder(
-                                                        borderRadius: .circular(12),
-                                                      ),
-                                                    ),
-                                                  ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 16),
                                       ],
-                                    ),
-                                  );
-                                },
-                              );
-                            },
-                            borderRadius: .circular(8),
-                            child: Icon(
-                              Icons.more_vert,
-                              size: compact ? 16 : 24,
-                              color: isOverflowSelected
-                                  ? context.colorScheme.onPrimary
-                                  : context.colorScheme.onSurface,
-                            ).toCenter(),
-                          ),
+                                      selectedIndex: selected == entry.key ? 0 : null,
+                                      onSelectedIndexChanged: (_) {
+                                        selectByKey(entry.key);
+                                        Navigator.pop(context);
+                                      },
+                                      direction: Axis.vertical,
+                                    ).paddingOnly(bottom: AppSpacing.xs),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
                         ),
-                    ],
-                  ),
-                ],
-              );
-            },
-          ),
+                      );
+                    },
+                  );
+                },
+              ).paddingOnly(left: AppSpacing.xs),
+          ],
         ),
       ],
     );

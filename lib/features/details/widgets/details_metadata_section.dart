@@ -6,6 +6,7 @@ import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/details/widgets/metadata_card_cells.dart';
 import 'package:ficshelf/features/details/widgets/metadata_loading.dart';
 import 'package:ficshelf/features/details/widgets/metadata_source_card.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
@@ -24,13 +25,14 @@ class DetailsMetadataSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final numberFormatter = NumberFormat.decimalPattern();
+    final scheme = M3ETheme.of(context).colorScheme;
 
     return AppSection(
       header: const AppSectionHeader(title: "More Details", subtitle: "Additional info"),
-      child: Card(
-        margin: const .symmetric(horizontal: AppSpacing.sm),
-        elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
+      child: M3ECard(
+        variant: .filled,
+        color: scheme.surfaceContainerLow,
+        borderRadius: M3EShapes.radiusLarge,
         child: Column(
           crossAxisAlignment: .stretch,
           children: [
@@ -45,13 +47,13 @@ class DetailsMetadataSection extends StatelessWidget {
                       MetadataStatCard(
                         label: "Words",
                         value: numberFormatter.format(fic!.words),
-                        icon: Icons.notes_rounded,
+                        icon: M3EIcons.notes_rounded,
                       ).expanded(),
                       const SizedBox(width: AppSpacing.sm),
                       MetadataStatCard(
                         label: "Chapters",
                         value: fic!.chapters?.toString() ?? "Unknown",
-                        icon: Icons.format_list_numbered_rounded,
+                        icon: M3EIcons.format_list_numbered_rounded,
                       ).expanded(),
                     ],
                   ),
@@ -60,8 +62,8 @@ class DetailsMetadataSection extends StatelessWidget {
                     label: "Status",
                     value: fic!.status.label,
                     icon: switch (fic!.status) {
-                      .complete => Icons.done_rounded,
-                      .ongoing => Icons.autorenew_rounded,
+                      .complete => M3EIcons.done_rounded,
+                      .ongoing => M3EIcons.autorenew_rounded,
                     },
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -86,7 +88,7 @@ class DetailsMetadataSection extends StatelessWidget {
               ),
           ],
         ).paddingAll(AppSpacing.md),
-      ),
+      ).paddingHorizontal(AppSpacing.sm),
     );
   }
 

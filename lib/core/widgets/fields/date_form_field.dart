@@ -1,9 +1,8 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:date_picker_plus/date_picker_plus.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
-import 'package:ficshelf/core/widgets/custom_input_wrapper.dart';
 
 class DateFormField extends HookWidget {
   const DateFormField({
@@ -30,14 +29,11 @@ class DateFormField extends HookWidget {
     );
 
     Future<void> selectDate() async {
-      final DateTime? picked = await showDatePickerDialog(
-        context: context,
-        displayedDate: selectedDate.value,
-        minDate: DateTime(2000),
-        maxDate: DateTime(2101),
-        selectedDate: selectedDate.value,
-        padding: const .symmetric(horizontal: 16),
-        width: .infinity,
+      final DateTime? picked = await M3EDatePicker.show(
+        context,
+        initialDate: selectedDate.value,
+        firstDate: DateTime(2000),
+        lastDate: DateTime(2101),
       );
 
       if (picked != null && picked != selectedDate.value) {
@@ -49,46 +45,19 @@ class DateFormField extends HookWidget {
       }
     }
 
-    final focusNode = useFocusNode();
-
     if (useCompact) {
-      return CustomInputWrapper(
-        focusNode: focusNode,
-        child: TextFormField(
-          controller: dateController,
-          focusNode: focusNode,
-          readOnly: true,
-          onTap: selectDate,
-          style: context.bodyMedium,
-          textAlign: .center,
-          decoration: InputDecoration(
-            isDense: true,
-            hintText: 'MM/DD/YYYY',
-            prefixIcon: const Icon(Icons.calendar_today, size: 18).paddingStart(12),
-            prefixIconColor: context.outline,
-            prefixIconConstraints: const BoxConstraints(maxWidth: 0),
-          ),
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return 'Please select a date';
-            }
-            return null;
-          },
-        ),
-      );
-    }
-
-    return CustomInputWrapper(
-      focusNode: focusNode,
-      child: TextFormField(
+      return TextFormField(
         controller: dateController,
-        focusNode: focusNode,
         readOnly: true,
         onTap: selectDate,
+        style: M3ETheme.of(context).typeScale.bodyMedium,
+        textAlign: .center,
         decoration: InputDecoration(
-          labelText: label,
+          isDense: true,
           hintText: 'MM/DD/YYYY',
-          prefixIcon: const Icon(Icons.calendar_today),
+          prefixIcon: const Icon(M3EIcons.calendar_month_rounded, size: 18).paddingStart(12),
+          prefixIconColor: M3ETheme.of(context).colorScheme.outline,
+          prefixIconConstraints: const BoxConstraints(maxWidth: 0),
         ),
         validator: (value) {
           if (value == null || value.isEmpty) {
@@ -96,7 +65,24 @@ class DateFormField extends HookWidget {
           }
           return null;
         },
+      );
+    }
+
+    return TextFormField(
+      controller: dateController,
+      readOnly: true,
+      onTap: selectDate,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: 'MM/DD/YYYY',
+        prefixIcon: const Icon(M3EIcons.calendar_month_rounded),
       ),
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return 'Please select a date';
+        }
+        return null;
+      },
     );
   }
 }

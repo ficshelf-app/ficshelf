@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MetadataSourceCard extends StatelessWidget {
@@ -11,57 +12,55 @@ class MetadataSourceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final metadataTone = context.semanticColors.metadata;
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
     final isHttp = fic.source?.startsWith('http') == true;
 
-    return Container(
-          decoration: BoxDecoration(
-            color: context.surface.alphaPercent(72),
-            borderRadius: .circular(AppRadius.lg),
-            border: Border.all(color: context.outline.alphaPercent(8)),
+    return M3ECard(
+      variant: .filled,
+      color: scheme.surfaceContainerLow,
+      borderRadius: M3EShapes.radiusLarge,
+      onPressed: isHttp
+          ? () {
+              onOpenSource(fic.source!);
+            }
+          : null,
+      child: Row(
+        crossAxisAlignment: .center,
+        children: [
+          Container(
+            padding: const .all(AppSpacing.xs + AppSpacing.xxs),
+            decoration: BoxDecoration(
+              color: scheme.tertiaryContainer.alphaPercent(40),
+              borderRadius: BorderRadius.circular(M3EShapes.full),
+            ),
+            child: Icon(M3EIcons.link_rounded, size: 16, color: scheme.tertiary),
           ),
-          clipBehavior: .antiAlias,
-          child: Row(
-            crossAxisAlignment: .center,
+          const SizedBox(width: AppSpacing.sm),
+          Column(
+            crossAxisAlignment: .start,
             children: [
-              Container(
-                padding: const .all(AppSpacing.xs + AppSpacing.xxs),
-                decoration: BoxDecoration(
-                  color: metadataTone.container.alphaPercent(40),
-                  borderRadius: .circular(AppRadius.round),
+              Text(
+                "Source",
+                style: theme.typeScale.labelMedium.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontWeight: .w600,
                 ),
-                child: Icon(Icons.link_rounded, size: 16, color: metadataTone.color),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Column(
-                crossAxisAlignment: .start,
-                children: [
-                  Text(
-                    "Source",
-                    style: context.labelMedium?.copyWith(
-                      color: context.onSurfaceVariant,
-                      fontWeight: .w600,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    fic.source ?? '',
-                    overflow: .ellipsis,
-                    maxLines: 2,
-                    style: context.bodySmall?.copyWith(
-                      color: isHttp ? metadataTone.color : context.onSurface,
-                      decoration: isHttp ? TextDecoration.underline : null,
-                    ),
-                  ),
-                ],
-              ).expanded(),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(
+                fic.source ?? '',
+                overflow: .ellipsis,
+                maxLines: 2,
+                style: theme.typeScale.bodySmall.copyWith(
+                  color: isHttp ? scheme.tertiary : scheme.onSurface,
+                  decoration: isHttp ? TextDecoration.underline : null,
+                ),
+              ),
             ],
-          ).paddingAll(AppSpacing.md),
-        )
-        .onTap(() async {
-          if (!isHttp) return;
-          await onOpenSource(fic.source!);
-        })
-        .paddingOnly(top: AppSpacing.sm);
+          ).expanded(),
+        ],
+      ).paddingAll(AppSpacing.md),
+    ).paddingOnly(top: AppSpacing.sm);
   }
 }

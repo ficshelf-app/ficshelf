@@ -4,9 +4,9 @@ import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/router.gr.dart';
-import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
@@ -26,42 +26,29 @@ class DetailsHeaderSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shelfTone = context.semanticColors.shelf;
+    final scheme = M3ETheme.of(context).colorScheme;
+    final typeScale = M3ETheme.of(context).typeScale;
+    final shelfTone = scheme.secondary;
     final shelfControls = shelves.isNotEmpty
         ? Wrap(
             spacing: 8,
             runSpacing: 8,
             children: shelves.map((shelf) {
               final color = ShelfColors.parseColor(shelf.color);
-              return ActionChip(
-                avatar: Icon(
-                  ShelfIcons.getIcon(shelf.icon),
-                  size: 16,
-                  color: color ?? shelfTone.color,
-                ),
-                label: Text(
-                  shelf.name,
-                  style: context.bodyMedium?.copyWith(fontWeight: .w500, color: context.onSurface),
-                ),
+              return M3EChip(
+                type: .assist,
+                leading: Icon(ShelfIcons.getIcon(shelf.icon), size: 16, color: color ?? shelfTone),
+                label: shelf.name,
                 onPressed: manageShelves,
-                backgroundColor: context.surface,
-                side: BorderSide(
-                  color: color?.alphaPercent(30) ?? context.outline.alphaPercent(30),
-                ),
-                shape: RoundedRectangleBorder(borderRadius: .circular(12)),
               );
             }).toList(),
           )
-        : ActionChip(
-            avatar: Icon(Icons.add_rounded, size: 16, color: shelfTone.color),
-            label: Text(
-              'Add to Shelf',
-              style: context.bodyMedium?.copyWith(color: shelfTone.color, fontWeight: .w500),
-            ),
+        : M3EChip(
+            type: .assist,
+            leading: const Icon(M3EIcons.add_rounded, size: 16),
+            label: 'Add to Shelf',
             onPressed: manageShelves,
-            backgroundColor: context.surfaceContainerLow,
-            side: BorderSide(color: shelfTone.color.alphaPercent(24)),
-            shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+            elevated: true,
           );
 
     return Column(
@@ -104,7 +91,7 @@ class DetailsHeaderSection extends StatelessWidget {
                 children: [
                   Text(
                     fic!.title,
-                    style: context.titleLarge?.copyWith(fontWeight: .bold, height: 1.05),
+                    style: typeScale.headlineSmall.copyWith(fontWeight: .bold, height: 1.05),
                     maxLines: 3,
                     overflow: .ellipsis,
                   ),
@@ -114,7 +101,7 @@ class DetailsHeaderSection extends StatelessWidget {
                     },
                     child: Text(
                       fic!.author,
-                      style: context.bodyLarge?.copyWith(color: context.onSurfaceVariant),
+                      style: typeScale.bodyLarge.copyWith(color: scheme.onSurfaceVariant),
                     ),
                   ).paddingOnly(top: 10),
                   shelfControls.paddingOnly(top: 18),

@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MetadataHeroStat extends StatelessWidget {
@@ -11,23 +12,22 @@ class MetadataHeroStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final metadataTone = context.semanticColors.metadata;
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: context.surface.alphaPercent(72),
-        borderRadius: .circular(AppRadius.lg),
-        border: Border.all(color: context.outline.alphaPercent(8)),
-      ),
+    return M3ECard(
+      variant: .filled,
+      color: scheme.surfaceContainerLow,
+      borderRadius: M3EShapes.radiusLarge,
       child: Row(
         children: [
           Container(
             padding: const .all(AppSpacing.sm),
             decoration: BoxDecoration(
-              color: metadataTone.container.alphaPercent(45),
-              borderRadius: .circular(AppRadius.round),
+              color: scheme.tertiaryContainer.alphaPercent(45),
+              borderRadius: BorderRadius.circular(M3EShapes.full),
             ),
-            child: Icon(icon, color: metadataTone.color, size: 18),
+            child: Icon(icon, color: scheme.tertiary, size: 18),
           ),
           const SizedBox(width: AppSpacing.md),
           Column(
@@ -35,13 +35,13 @@ class MetadataHeroStat extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: context.labelMedium?.copyWith(
-                  color: context.onSurfaceVariant,
+                style: theme.typeScale.labelMedium.copyWith(
+                  color: scheme.onSurfaceVariant,
                   fontWeight: .w600,
                 ),
               ),
               const SizedBox(height: AppSpacing.xxs),
-              Text(value, style: context.titleMedium?.copyWith(fontWeight: .w800)),
+              Text(value, style: theme.typeScale.titleMedium.copyWith(fontWeight: .w800)),
             ],
           ).expanded(),
         ],
@@ -59,21 +59,22 @@ class MetadataStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.surface.alphaPercent(72),
-        borderRadius: .circular(AppRadius.lg),
-        border: Border.all(color: context.outline.alphaPercent(8)),
-      ),
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+
+    return M3ECard(
+      variant: .filled,
+      color: scheme.surfaceContainerLow,
+      borderRadius: M3EShapes.radiusLarge,
       child: Column(
         crossAxisAlignment: .start,
         children: [
-          Icon(icon, size: 18, color: context.onSurfaceVariant),
+          Icon(icon, size: 18, color: scheme.onSurfaceVariant),
           const SizedBox(height: AppSpacing.sm),
           Text(
             label,
-            style: context.labelMedium?.copyWith(
-              color: context.onSurfaceVariant,
+            style: theme.typeScale.labelMedium.copyWith(
+              color: scheme.onSurfaceVariant,
               fontWeight: .w600,
             ),
           ),
@@ -81,7 +82,7 @@ class MetadataStatCard extends StatelessWidget {
           FittedBox(
             fit: .scaleDown,
             alignment: .centerLeft,
-            child: Text(value, style: context.titleLarge?.copyWith(fontWeight: .w800)),
+            child: Text(value, style: theme.typeScale.titleLarge.copyWith(fontWeight: .w800)),
           ),
         ],
       ).paddingAll(AppSpacing.md),
@@ -103,24 +104,25 @@ class MetadataDateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.surface.alphaPercent(72),
-        borderRadius: .circular(AppRadius.lg),
-        border: Border.all(color: context.outline.alphaPercent(8)),
-      ),
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+
+    return M3ECard(
+      variant: .filled,
+      color: scheme.surfaceContainerLow,
+      borderRadius: M3EShapes.radiusLarge,
       child: Column(
         crossAxisAlignment: .start,
         children: [
           Text(
             label,
-            style: context.labelMedium?.copyWith(
-              color: context.onSurfaceVariant,
+            style: theme.typeScale.labelMedium.copyWith(
+              color: scheme.onSurfaceVariant,
               fontWeight: .w600,
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(value, style: context.titleMedium?.copyWith(fontWeight: .w700)),
+          Text(value, style: theme.typeScale.titleMedium.copyWith(fontWeight: .w700)),
         ],
       ).paddingAll(AppSpacing.md),
     );

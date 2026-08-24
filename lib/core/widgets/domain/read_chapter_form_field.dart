@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/utils/is_web_desktop.dart';
+
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:ficshelf/core/widgets/custom_input_wrapper.dart';
 
 class ReadChapterFormField extends HookWidget {
   final int value;
@@ -82,59 +82,44 @@ class ReadChapterFormField extends HookWidget {
 
     return ConstrainedBox(
       constraints: compact ? const BoxConstraints(maxHeight: 32) : const BoxConstraints(),
-      child: CustomInputWrapper(
-        focusNode: focusNode,
-        child: InputDecorator(
-          isFocused: focusNode.hasFocus,
-          decoration: const InputDecoration(
-            contentPadding: .zero,
-            isDense: true,
-            visualDensity: .compact,
+      child: Row(
+        children: [
+          M3EIconButton(
+            icon: const Icon(M3EIcons.remove_rounded, size: 18),
+            onPressed: localValue.value > 1 ? () => updateChapter(localValue.value - 1) : null,
+            size: compact ? M3EIconButtonSize.xs : M3EIconButtonSize.sm,
           ),
-          child: Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.remove, size: 18),
-                onPressed: localValue.value > 1 ? () => updateChapter(localValue.value - 1) : null,
-                padding: .zero,
-                constraints: kIsWebDesktop ? null : const BoxConstraints(),
+          TapRegion(
+            onTapOutside: (_) {
+              if (focusNode.hasFocus) focusNode.unfocus();
+            },
+            child: TextFormField(
+              controller: controller,
+              focusNode: focusNode,
+              textAlign: .center,
+              style: M3ETheme.of(context).typeScale.bodyMedium,
+              keyboardType: .number,
+              decoration: InputDecoration(
+                isDense: true,
+                isCollapsed: true,
                 visualDensity: .compact,
-              ).paddingStart(4),
-              TapRegion(
-                onTapOutside: (_) {
-                  if (focusNode.hasFocus) focusNode.unfocus();
-                },
-                child: TextFormField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  textAlign: .center,
-                  style: context.bodyMedium,
-                  keyboardType: .number,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    isCollapsed: true,
-                    visualDensity: .compact,
-                    border: .none,
-                    enabledBorder: .none,
-                    focusedBorder: .none,
-                    contentPadding: compact ? .zero : const .symmetric(vertical: 14),
-                    filled: false,
-                  ),
-                  onFieldSubmitted: submitValue,
-                ),
-              ).expanded(),
-              IconButton(
-                icon: const Icon(Icons.add, size: 18),
-                onPressed: localValue.value < maxValue
-                    ? () => updateChapter(localValue.value + 1)
-                    : null,
-                padding: .zero,
-                constraints: kIsWebDesktop ? null : const BoxConstraints(),
-                visualDensity: .compact,
-              ).paddingEnd(4),
-            ],
+                border: .none,
+                enabledBorder: .none,
+                focusedBorder: .none,
+                contentPadding: compact ? .zero : const .symmetric(vertical: 14),
+                filled: false,
+              ),
+              onFieldSubmitted: submitValue,
+            ),
+          ).expanded(),
+          M3EIconButton(
+            icon: const Icon(M3EIcons.add_rounded, size: 18),
+            onPressed: localValue.value < maxValue
+                ? () => updateChapter(localValue.value + 1)
+                : null,
+            size: compact ? M3EIconButtonSize.xs : M3EIconButtonSize.sm,
           ),
-        ),
+        ],
       ),
     );
   }

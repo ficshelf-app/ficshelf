@@ -1,3 +1,5 @@
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_3_expressive/components/buttons/enums/m3e_button_enums.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
@@ -53,20 +55,11 @@ class StickyActionBar extends StatelessWidget {
           heightFactor: 1,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
-            child: Container(
-              padding: const .all(AppSpacing.xs),
-              decoration: BoxDecoration(
-                color: context.surface.alphaPercent(94),
-                borderRadius: .circular(AppRadius.lg),
-                border: Border.all(color: context.outlineVariant.alphaPercent(50)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.alphaPercent(10),
-                    blurRadius: 24,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
-              ),
+            child: M3ECard(
+              variant: .filled,
+              color: M3ETheme.of(context).colorScheme.surface.alphaPercent(94),
+              borderRadius: M3EShapes.radiusLarge,
+              elevation: M3EElevation.level2,
               child: Row(
                 children: actions.indexed.expand((entry) {
                   final index = entry.$1;
@@ -80,7 +73,7 @@ class StickyActionBar extends StatelessWidget {
                     if (index < actions.length - 1) SizedBox(width: spacing),
                   ];
                 }).toList(),
-              ),
+              ).paddingAll(AppSpacing.xs),
             ),
           ),
         ),
@@ -124,63 +117,35 @@ class _StickyActionBarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = M3ETheme.of(context).colorScheme;
     final accent =
         action.color ??
         switch (action.variant) {
-          .primary => context.primary,
-          .tonal => context.tertiary,
-          .destructive => context.error,
+          .primary => scheme.primary,
+          .tonal => scheme.tertiary,
+          .destructive => scheme.error,
         };
-    final backgroundColor = switch (action.variant) {
-      .primary => accent,
-      .tonal => accent,
-      .destructive => context.error,
-    };
-    final foregroundColor = switch (action.variant) {
-      .primary =>
-        ThemeData.estimateBrightnessForColor(accent) == .dark ? Colors.white : Colors.black,
-      .tonal => context.onTertiary,
-      .destructive => context.onError,
-    };
-    final borderColor = switch (action.variant) {
-      .primary => accent,
-      .tonal => accent,
-      .destructive => context.error,
-    };
 
-    return SizedBox(
-      height: 50,
-      child: action.label?.isNotEmpty == true
-          ? FilledButton.icon(
-              onPressed: action.onPressed,
-              style: FilledButton.styleFrom(
-                elevation: 0,
-                backgroundColor: backgroundColor,
-                foregroundColor: foregroundColor,
-                disabledBackgroundColor: context.onSurface.alphaPercent(8),
-                disabledForegroundColor: context.onSurface.alphaPercent(36),
-                side: BorderSide(color: borderColor),
-                padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
-                textStyle: const TextStyle(fontWeight: .w700),
-              ),
-              icon: Icon(action.icon, size: 18),
-              label: Text(action.label!, maxLines: 1, overflow: .ellipsis),
-            )
-          : IconButton.filledTonal(
-              onPressed: action.onPressed,
-              icon: Icon(action.icon, size: 18),
-              style: IconButton.styleFrom(
-                elevation: 0,
-                backgroundColor: backgroundColor,
-                foregroundColor: foregroundColor,
-                disabledBackgroundColor: context.onSurface.alphaPercent(8),
-                disabledForegroundColor: context.onSurface.alphaPercent(36),
-                side: BorderSide(color: borderColor),
-                padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.md)),
-              ),
-            ),
+    return M3EButton.icon(
+      onPressed: action.onPressed,
+      icon: Icon(action.icon, size: 18),
+      label: Text(action.label ?? '', maxLines: 1, overflow: .ellipsis),
+      size: M3EButtonSize.custom(height: 50),
+      style: switch (action.variant) {
+        .tonal => M3EButtonStyle.tonal,
+        _ => M3EButtonStyle.filled,
+      },
+      decoration: switch (action.variant) {
+        .destructive => M3EButtonDecoration(
+          backgroundColor: WidgetStatePropertyAll(scheme.error),
+          foregroundColor: WidgetStatePropertyAll(scheme.onError),
+        ),
+        .tonal => M3EButtonDecoration(
+          backgroundColor: WidgetStatePropertyAll(scheme.tertiaryContainer),
+          foregroundColor: WidgetStatePropertyAll(scheme.onTertiaryContainer),
+        ),
+        _ => M3EButtonDecoration(backgroundColor: WidgetStatePropertyAll(accent)),
+      },
     );
   }
 }
