@@ -24,71 +24,37 @@ class DetailsMetadataSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final numberFormatter = NumberFormat.decimalPattern();
-    final scheme = M3ETheme.of(context).colorScheme;
-
     return AppSection(
       header: const AppSectionHeader(title: "More Details", subtitle: "Additional info"),
-      child: M3ECard(
-        variant: .filled,
-        color: scheme.surfaceContainerLow,
-        borderRadius: M3EShapes.radiusLarge,
-        child: Column(
-          crossAxisAlignment: .stretch,
-          children: [
-            if (isLoading)
-              const MetadataLoading()
-            else
-              Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  Row(
-                    children: [
-                      MetadataStatCard(
-                        label: "Words",
-                        value: numberFormatter.format(fic!.words),
-                        icon: M3EIcons.notes_rounded,
-                      ).expanded(),
-                      const SizedBox(width: AppSpacing.sm),
-                      MetadataStatCard(
-                        label: "Chapters",
-                        value: fic!.chapters?.toString() ?? "Unknown",
-                        icon: M3EIcons.format_list_numbered_rounded,
-                      ).expanded(),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  MetadataHeroStat(
-                    label: "Status",
-                    value: fic!.status.label,
-                    icon: switch (fic!.status) {
-                      .complete => M3EIcons.done_rounded,
-                      .ongoing => M3EIcons.autorenew_rounded,
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: [
-                      MetadataDateCard(
-                        label: "Created",
-                        value: _formatDate(fic!.createdAt),
-                      ).expanded(),
-                      const SizedBox(width: AppSpacing.sm),
-                      MetadataDateCard(
-                        label: "Updated",
-                        value: _formatDate(fic!.updatedAt),
-                      ).expanded(),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  MetadataDateCard(label: "Added", value: _formatDate(fic!.addedAt), isWide: true),
-                  if (fic!.source != null)
-                    MetadataSourceCard(fic: fic!, onOpenSource: onOpenSource),
-                ],
-              ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          if (isLoading)
+            const MetadataLoading()
+          else ...[
+            MetadataStatsBand(
+              words: fic!.words,
+              chapters: fic!.chapters?.toString() ?? 'Unknown',
+            ).paddingHorizontal(AppSpacing.sm),
+            const SizedBox(height: AppSpacing.sm),
+            MetadataStatusHero(
+              label: "Status",
+              value: fic!.status.label,
+              icon: switch (fic!.status) {
+                .complete => M3EIcons.done_rounded,
+                .ongoing => M3EIcons.autorenew_rounded,
+              },
+            ).paddingHorizontal(AppSpacing.sm),
+            const SizedBox(height: AppSpacing.sm),
+            MetadataDatePills(
+              created: _formatDate(fic!.createdAt),
+              updated: _formatDate(fic!.updatedAt),
+              added: _formatDate(fic!.addedAt),
+            ).paddingHorizontal(AppSpacing.sm),
+            if (fic!.source != null) MetadataSourceCard(fic: fic!, onOpenSource: onOpenSource),
           ],
-        ).paddingAll(AppSpacing.md),
-      ).paddingHorizontal(AppSpacing.sm),
+        ],
+      ),
     );
   }
 

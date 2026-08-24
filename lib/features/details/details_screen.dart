@@ -4,7 +4,6 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
-import 'package:ficshelf/core/widgets/floating_dock.dart';
 import 'package:ficshelf/core/widgets/domain/read_progress_control.dart';
 import 'package:ficshelf/features/details/use_details_controller.dart';
 import 'package:ficshelf/features/details/widgets/details_header_section.dart';
@@ -12,6 +11,7 @@ import 'package:ficshelf/features/details/widgets/details_metadata_section.dart'
 import 'package:ficshelf/features/details/widgets/details_review_section.dart';
 import 'package:ficshelf/features/details/widgets/details_summary_section.dart';
 import 'package:ficshelf/features/details/widgets/details_tags_section.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -80,25 +80,38 @@ class DetailsScreen extends HookWidget {
           ),
         ),
       ),
-      bottomNavigationBar: AnimatedStickyActionBar(
-        visible: controller.isPageReady,
-        actions: [
-          if (controller.canDownload)
-            StickyActionBarAction(
-              label: 'Download eBook',
-              icon: Icons.download_rounded,
-              onPressed: controller.onDownload,
-              variant: .tonal,
-              flex: 6,
-            ),
-          StickyActionBarAction(
-            label: 'Edit',
-            icon: Icons.edit_rounded,
-            onPressed: controller.onEditFic,
-            flex: controller.canDownload ? 4 : 1,
-          ),
-        ],
-      ),
+      bottomNavigationBar:
+          SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    0,
+                    AppSpacing.xl,
+                    AppSpacing.md,
+                  ),
+                  child: M3EToolbar(
+                    elevation: M3EElevation.level2,
+                    maxInlineActions: 2,
+                    actions: [
+                      if (controller.canDownload)
+                        M3EToolbarAction(
+                          icon: M3EIcons.download_rounded,
+                          label: 'Download eBook',
+                          onPressed: controller.onDownload,
+                        ),
+                      M3EToolbarAction(
+                        icon: M3EIcons.edit_rounded,
+                        label: 'Edit',
+                        onPressed: controller.onEditFic,
+                      ),
+                    ],
+                  ),
+                ),
+              )
+              .animate(target: controller.isPageReady ? 1 : 0)
+              .fadeIn(begin: 0, duration: 220.ms)
+              .slideY(begin: 1.2, end: 0, duration: 420.ms, curve: Curves.easeOutBack),
     );
   }
 }

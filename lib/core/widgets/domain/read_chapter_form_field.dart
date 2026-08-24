@@ -108,6 +108,7 @@ class ReadChapterFormField extends HookWidget {
                 focusedBorder: .none,
                 contentPadding: compact ? .zero : const .symmetric(vertical: 14),
                 filled: false,
+                fillColor: Colors.transparent,
               ),
               onFieldSubmitted: submitValue,
             ),

@@ -17,9 +17,9 @@ class MetadataSourceCard extends StatelessWidget {
     final isHttp = fic.source?.startsWith('http') == true;
 
     return M3ECard(
-      variant: .filled,
-      color: scheme.surfaceContainerLow,
+      variant: .outlined,
       borderRadius: M3EShapes.radiusLarge,
+      border: BorderSide(color: scheme.outlineVariant),
       onPressed: isHttp
           ? () {
               onOpenSource(fic.source!);
@@ -61,6 +61,6 @@ class MetadataSourceCard extends StatelessWidget {
           ).expanded(),
         ],
       ).paddingAll(AppSpacing.md),
-    ).paddingOnly(top: AppSpacing.sm);
+    ).paddingOnly(top: AppSpacing.sm, left: AppSpacing.sm, right: AppSpacing.sm);
   }
 }
