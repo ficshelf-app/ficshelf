@@ -65,6 +65,7 @@ class SingleSelectButton extends StatelessWidget {
                   child: M3EButtonGroup(
                     type: .connected,
                     clipBehavior: Clip.none,
+                    overflow: M3EButtonGroupOverflow.none,
                     actions: [
                       for (final entry in entries)
                         M3EButtonGroupAction(
