@@ -47,8 +47,12 @@ class SingleSelectButton extends StatelessWidget {
             final itemWidth =
                 (constraints.maxWidth - LimitedButtonGroupOverflow.triggerWidth - gaps) / limit;
 
+            final selectedEntryIndex = entries.indexWhere((e) => e.key == selected);
+
             return M3EButtonGroup(
-              overflowStrategy: const LimitedButtonGroupOverflow(),
+              overflowStrategy: LimitedButtonGroupOverflow(
+                selectedIndexHint: selectedEntryIndex >= 0 ? selectedEntryIndex : null,
+              ),
               spacing: spacing,
               overflow: .menu,
               overflowMenuStyle: .popup,

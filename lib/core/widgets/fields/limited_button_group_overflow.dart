@@ -15,10 +15,14 @@ import 'package:material_ui/material_ui.dart';
 class LimitedButtonGroupOverflow extends M3EOverflowStrategy {
   final int limit;
 
+  /// Best-effort currently selected index (from the caller); the package only
+  /// forwards the selection when the chosen action is one of the hidden ones.
+  final int? selectedIndexHint;
+
   /// Width reserved for the overflow trigger (icon + padding).
   static const double triggerWidth = 40;
 
-  const LimitedButtonGroupOverflow({this.limit = 3});
+  const LimitedButtonGroupOverflow({this.limit = 3, this.selectedIndexHint});
 
   @override
   String get id => 'limited-$limit';
@@ -87,16 +91,13 @@ class LimitedButtonGroupOverflow extends M3EOverflowStrategy {
     required int firstHiddenIndex,
     required int? selectedIndex,
   }) {
+    final effectiveSelected = selectedIndex ?? selectedIndexHint;
+
     return M3EBottomSheet.show<int>(
       context,
       builder: (sheetContext) {
         final sheetTheme = M3ETheme.of(sheetContext);
         final sheetScheme = sheetTheme.colorScheme;
-
-        final List<int> menuIndices = [
-          if (selectedIndex != null && selectedIndex < firstHiddenIndex) selectedIndex,
-          for (var i = firstHiddenIndex; i < actions.length; i++) i,
-        ];
 
         return M3ESurface(
           child: Column(
@@ -114,15 +115,14 @@ class LimitedButtonGroupOverflow extends M3EOverflowStrategy {
                 ),
               ),
               M3ECardList(
-                itemCount: menuIndices.length,
+                itemCount: actions.length,
                 gap: 2,
                 margin: const .symmetric(horizontal: 16),
                 padding: const .symmetric(horizontal: 16, vertical: 16),
-                onTap: (index) => Navigator.pop(sheetContext, menuIndices[index]),
+                onTap: (index) => Navigator.pop(sheetContext, index),
                 itemBuilder: (context, index) {
-                  final actionIndex = menuIndices[index];
-                  final action = actions[actionIndex];
-                  final isSelected = selectedIndex == actionIndex;
+                  final action = actions[index];
+                  final isSelected = effectiveSelected == index;
                   final label = (action.label as Text?)?.data ?? 'Option';
                   return Row(
                     children: [
@@ -146,4 +146,7 @@ class LimitedButtonGroupOverflow extends M3EOverflowStrategy {
       },
     );
   }
+
+  @override
+  void onItemSelected(int index) {}
 }
