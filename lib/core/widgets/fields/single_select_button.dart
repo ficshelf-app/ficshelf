@@ -1,4 +1,5 @@
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/fields/limited_button_group_overflow.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_3_expressive/components/buttons/enums/m3e_button_enums.dart';
 import 'package:material_3_expressive/components/toggle_button_group/models/m3e_button_group_action.dart';
@@ -38,24 +39,36 @@ class SingleSelectButton extends StatelessWidget {
           Text(label ?? '', style: M3ETheme.of(context).typeScale.titleMedium),
           const SizedBox(height: AppSpacing.xs),
         ],
-        M3EButtonGroup(
-          overflow: .menu,
-          overflowMenuStyle: .bottomSheet,
-          spacing: 4,
-          actions: [
-            for (final entry in entries)
-              M3EButtonGroupAction(
-                label: Text(entry.value, overflow: TextOverflow.ellipsis, maxLines: 1),
-                checkedIcon: showSelectedIcon ? const Icon(M3EIcons.check_rounded, size: 16) : null,
-              ),
-          ],
-          selectedIndex: entries.indexWhere((e) => e.key == selected),
-          onSelectedIndexChanged: (index) {
-            if (index != null) onChanged(entries[index].key);
+        LayoutBuilder(
+          builder: (context, constraints) {
+            const limit = 3;
+            final spacing = 4.0;
+            final gaps = spacing * (limit - 1);
+            final itemWidth =
+                (constraints.maxWidth - LimitedButtonGroupOverflow.triggerWidth - gaps) / limit;
+
+            return M3EButtonGroup(
+              overflowStrategy: const LimitedButtonGroupOverflow(),
+              spacing: spacing,
+              actions: [
+                for (final (index, entry) in entries.indexed)
+                  M3EButtonGroupAction(
+                    label: Text(entry.value, overflow: TextOverflow.ellipsis, maxLines: 1),
+                    checkedIcon: showSelectedIcon
+                        ? const Icon(M3EIcons.check_rounded, size: 16)
+                        : null,
+                    width: index < limit ? itemWidth : null,
+                  ),
+              ],
+              selectedIndex: entries.indexWhere((e) => e.key == selected),
+              onSelectedIndexChanged: (index) {
+                if (index != null) onChanged(entries[index].key);
+              },
+              size: compact
+                  ? M3EButtonSize.custom(height: 28, hPadding: 8)
+                  : M3EButtonSize.custom(height: 34, hPadding: 10),
+            );
           },
-          size: compact
-              ? M3EButtonSize.custom(height: 28, hPadding: 8)
-              : M3EButtonSize.custom(height: 34, hPadding: 10),
         ),
       ],
     );
