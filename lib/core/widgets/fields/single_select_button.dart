@@ -50,6 +50,8 @@ class SingleSelectButton extends StatelessWidget {
             return M3EButtonGroup(
               overflowStrategy: const LimitedButtonGroupOverflow(),
               spacing: spacing,
+              overflow: .menu,
+              overflowMenuStyle: .popup,
               actions: [
                 for (final (index, entry) in entries.indexed)
                   M3EButtonGroupAction(
@@ -57,7 +59,7 @@ class SingleSelectButton extends StatelessWidget {
                     checkedIcon: showSelectedIcon
                         ? const Icon(M3EIcons.check_rounded, size: 16)
                         : null,
-                    width: index < limit ? itemWidth : null,
+                    width: index <= limit ? itemWidth : null,
                   ),
               ],
               selectedIndex: entries.indexWhere((e) => e.key == selected),

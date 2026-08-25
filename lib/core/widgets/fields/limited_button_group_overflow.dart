@@ -42,7 +42,7 @@ class LimitedButtonGroupOverflow extends M3EOverflowStrategy {
   }) {
     final count = actions.length < limit ? actions.length : limit;
     final children = M3EOverflowStrategy.buildVisibleButtons(
-      count: count.clamp(0, visibleCount),
+      count: count.clamp(0, limit),
       isRtl: isRtl,
       buildButton: buildButton,
     );
@@ -92,7 +92,11 @@ class LimitedButtonGroupOverflow extends M3EOverflowStrategy {
       builder: (sheetContext) {
         final sheetTheme = M3ETheme.of(sheetContext);
         final sheetScheme = sheetTheme.colorScheme;
-        final hidden = actions.sublist(firstHiddenIndex);
+
+        final List<int> menuIndices = [
+          if (selectedIndex != null && selectedIndex < firstHiddenIndex) selectedIndex,
+          for (var i = firstHiddenIndex; i < actions.length; i++) i,
+        ];
 
         return M3ESurface(
           child: Column(
@@ -110,24 +114,22 @@ class LimitedButtonGroupOverflow extends M3EOverflowStrategy {
                 ),
               ),
               M3ECardList(
-                itemCount: hidden.length,
+                itemCount: menuIndices.length,
                 gap: 2,
-                color: sheetScheme.surfaceContainerLow,
                 margin: const .symmetric(horizontal: 16),
-                padding: const .symmetric(horizontal: 16, vertical: 14),
-                onTap: (index) => Navigator.pop(sheetContext, firstHiddenIndex + index),
+                padding: const .symmetric(horizontal: 16, vertical: 16),
+                onTap: (index) => Navigator.pop(sheetContext, menuIndices[index]),
                 itemBuilder: (context, index) {
-                  final action = hidden[index];
-                  final isSelected = selectedIndex == firstHiddenIndex + index;
+                  final actionIndex = menuIndices[index];
+                  final action = actions[actionIndex];
+                  final isSelected = selectedIndex == actionIndex;
                   final label = (action.label as Text?)?.data ?? 'Option';
                   return Row(
                     children: [
                       Text(
                         label,
                         style: sheetTheme.typeScale.bodyMedium.copyWith(
-                          color: isSelected
-                              ? sheetTheme.colorScheme.primary
-                              : sheetScheme.onSurface,
+                          color: isSelected ? sheetScheme.primary : sheetScheme.onSurface,
                           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                         ),
                       ).expanded(),
