@@ -25,17 +25,14 @@ class MetadataStatsBand extends StatelessWidget {
             label: 'Words',
             value: NumberFormat.decimalPattern().format(words),
             icon: M3EIcons.notes_rounded,
-          ).expanded(),
-          Container(
-            width: 1,
-            height: 44,
-            color: scheme.outlineVariant.alphaPercent(50),
-          ).paddingHorizontal(AppSpacing.sm),
+          ),
+          const Spacer(),
           _BandStat(
             label: 'Chapters',
             value: chapters,
             icon: M3EIcons.format_list_numbered_rounded,
-          ).expanded(),
+          ),
+          const Spacer(),
         ],
       ).paddingSymmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.md),
     );
@@ -55,6 +52,7 @@ class _BandStat extends StatelessWidget {
     final scheme = theme.colorScheme;
 
     return Row(
+      mainAxisSize: .min,
       children: [
         Container(
           padding: const .all(AppSpacing.sm),
@@ -81,7 +79,7 @@ class _BandStat extends StatelessWidget {
               child: Text(value, style: theme.typeScale.titleLarge.copyWith(fontWeight: .w800)),
             ),
           ],
-        ).expanded(),
+        ),
       ],
     );
   }

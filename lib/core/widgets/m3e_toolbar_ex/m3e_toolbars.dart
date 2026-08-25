@@ -199,10 +199,8 @@ class M3EToolbarEx extends StatelessWidget {
       mainAxisSize: .min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (showIcon)
-          Icon(action.icon, size: theme.iconButtonTheme.iconSize(buttonSize) - 4),
-        if (showIcon && labelWidth > 0)
-          const SizedBox(width: M3EToolbarIconButtonEx.labelGap),
+        if (showIcon) Icon(action.icon, size: theme.iconButtonTheme.iconSize(buttonSize) - 4),
+        if (showIcon && labelWidth > 0) const SizedBox(width: M3EToolbarIconButtonEx.labelGap),
         if (labelWidth > 0)
           Text(label!, maxLines: 1, overflow: TextOverflow.ellipsis, style: labelStyle),
       ],

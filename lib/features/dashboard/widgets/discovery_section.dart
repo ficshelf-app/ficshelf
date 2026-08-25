@@ -33,7 +33,6 @@ class DiscoverySection extends StatelessWidget {
         Align(
           alignment: .centerLeft,
           child: M3EButtonGroup(
-            spacing: 4,
             actions: [for (final e in options.entries) M3EButtonGroupAction(label: Text(e.value))],
             selectedIndex: options.keys.toList().indexOf(selected),
             onSelectedIndexChanged: (index) {
@@ -41,6 +40,7 @@ class DiscoverySection extends StatelessWidget {
                 onCategoryChanged(options.keys.elementAt(index));
               }
             },
+            type: .connected,
             size: M3EButtonSize.custom(height: 34, hPadding: 10),
           ).paddingHorizontal(AppSpacing.sm),
         ),
