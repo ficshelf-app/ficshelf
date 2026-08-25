@@ -34,15 +34,7 @@ class DiscoverySection extends StatelessWidget {
           alignment: .centerLeft,
           child: M3EButtonGroup(
             spacing: 4,
-            actions: [
-              for (final e in options.entries)
-                M3EButtonGroupAction(
-                  label: Text(e.value),
-                  icon: Icon(
-                    e.key == 'latest' ? M3EIcons.schedule_rounded : M3EIcons.task_alt_rounded,
-                  ),
-                ),
-            ],
+            actions: [for (final e in options.entries) M3EButtonGroupAction(label: Text(e.value))],
             selectedIndex: options.keys.toList().indexOf(selected),
             onSelectedIndexChanged: (index) {
               if (index != null) {
