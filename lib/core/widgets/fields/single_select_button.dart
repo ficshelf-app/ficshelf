@@ -56,16 +56,17 @@ class SingleSelectButton extends StatelessWidget {
                 ? iconTheme.visual(iconSize, M3EIconButtonWidth.defaultWidth).width
                 : 0.0;
             final groupGap = showOverflow ? AppSpacing.xs : 0.0;
-            final available = constraints.maxWidth - iconWidth - groupGap;
+            final actionGap = 4.0 * (entries.isEmpty ? 0 : entries.length - 1);
+            final available = constraints.maxWidth - iconWidth - groupGap - actionGap;
             final itemWidth = available / (entries.isEmpty ? 1 : entries.length);
 
             return Row(
               children: [
                 Expanded(
                   child: M3EButtonGroup(
-                    type: .connected,
                     clipBehavior: Clip.none,
                     overflow: M3EButtonGroupOverflow.none,
+                    spacing: 4,
                     actions: [
                       for (final entry in entries)
                         M3EButtonGroupAction(
