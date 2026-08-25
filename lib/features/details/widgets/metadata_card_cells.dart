@@ -26,7 +26,11 @@ class MetadataStatsBand extends StatelessWidget {
             value: NumberFormat.decimalPattern().format(words),
             icon: M3EIcons.notes_rounded,
           ).expanded(),
-          Container(width: 1, height: 44, color: scheme.outlineVariant.alphaPercent(50)),
+          Container(
+            width: 1,
+            height: 44,
+            color: scheme.outlineVariant.alphaPercent(50),
+          ).paddingHorizontal(AppSpacing.sm),
           _BandStat(
             label: 'Chapters',
             value: chapters,
