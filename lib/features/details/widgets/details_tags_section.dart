@@ -51,7 +51,7 @@ class DetailsTagsSection extends StatelessWidget {
                     ],
                   ),
           ],
-        ).paddingAll(AppSpacing.md),
+        ).paddingVertical(AppSpacing.md),
       ).paddingHorizontal(AppSpacing.sm),
     );
   }

@@ -129,7 +129,7 @@ class M3EToolbarEx extends StatelessWidget {
       entries.add((index: index, widget: w));
     }
 
-    final double gap = activeIcons ? M3EToolbarIconButtonEx.actionGap : 0;
+    final double gap = activeIcons ? M3EToolbarIconButtonEx.actionGap : 4;
 
     if (expandActions) {
       return Row(
@@ -178,7 +178,7 @@ class M3EToolbarEx extends StatelessWidget {
     final double labelWidth = label == null || label.isEmpty
         ? 0
         : _measureLabelWidth(context, label, labelStyle, MediaQuery.textScalerOf(context));
-    final double hPad = isActive ? 0 : 8;
+    final double hPad = showIcon ? 0 : 16;
     final double width =
         (showIcon ? visual.width + M3EToolbarIconButtonEx.labelGap + labelWidth : labelWidth) +
         hPad;
@@ -199,10 +199,10 @@ class M3EToolbarEx extends StatelessWidget {
       mainAxisSize: .min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (showIcon) ...[
+        if (showIcon)
           Icon(action.icon, size: theme.iconButtonTheme.iconSize(buttonSize) - 4),
+        if (showIcon && labelWidth > 0)
           const SizedBox(width: M3EToolbarIconButtonEx.labelGap),
-        ],
         if (labelWidth > 0)
           Text(label!, maxLines: 1, overflow: TextOverflow.ellipsis, style: labelStyle),
       ],
@@ -220,6 +220,7 @@ class M3EToolbarEx extends StatelessWidget {
           : null,
       tooltip: action.tooltip ?? label,
       semanticLabel: action.semanticLabel,
+      shape: .round,
       variant: variant,
       size: buttonSize,
       visualSize: Size(width, visual.height),
@@ -293,5 +294,5 @@ abstract class M3EToolbarIconButtonEx {
   static const double labelGap = 6;
 
   /// Gap between two adjacent toolbar actions.
-  static const double actionGap = 12;
+  static const double actionGap = 8;
 }

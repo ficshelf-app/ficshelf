@@ -50,9 +50,13 @@ class SingleSelectButton extends StatelessWidget {
         ],
         LayoutBuilder(
           builder: (context, constraints) {
-            final overflowWidth = (compact ? 32.0 : 40.0) * (showOverflow ? 1.0 : 0.0);
+            final iconTheme = M3ETheme.of(context).iconButtonTheme;
+            final iconSize = compact ? M3EIconButtonSize.xs : M3EIconButtonSize.sm;
+            final iconWidth = showOverflow
+                ? iconTheme.visual(iconSize, M3EIconButtonWidth.defaultWidth).width
+                : 0.0;
             final groupGap = showOverflow ? AppSpacing.xs : 0.0;
-            final available = constraints.maxWidth - overflowWidth - groupGap;
+            final available = constraints.maxWidth - iconWidth - groupGap;
             final itemWidth = available / (entries.isEmpty ? 1 : entries.length);
 
             return Row(
@@ -60,6 +64,7 @@ class SingleSelectButton extends StatelessWidget {
                 Expanded(
                   child: M3EButtonGroup(
                     type: .connected,
+                    clipBehavior: Clip.none,
                     actions: [
                       for (final entry in entries)
                         M3EButtonGroupAction(
