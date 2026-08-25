@@ -43,7 +43,7 @@ class SingleSelectButton extends StatelessWidget {
           builder: (context, constraints) {
             const limit = 3;
             final spacing = 4.0;
-            final gaps = spacing * (limit - 1);
+            final gaps = spacing * limit;
             final itemWidth =
                 (constraints.maxWidth - LimitedButtonGroupOverflow.triggerWidth - gaps) / limit;
 
