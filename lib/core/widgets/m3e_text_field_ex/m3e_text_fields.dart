@@ -216,16 +216,6 @@ class _M3ETextFieldExState extends State<M3ETextFieldEx> {
         SizedBox(width: textFieldTheme.iconGap),
       ],
       Expanded(child: _buildField(theme, scheme, accent)),
-      if (widget.trailing != null) ...<Widget>[
-        SizedBox(width: textFieldTheme.iconGap),
-        IconTheme.merge(
-          data: IconThemeData(
-            color: widget.hasError ? scheme.error : scheme.onSurfaceVariant,
-            size: textFieldTheme.iconSize,
-          ),
-          child: widget.trailing!,
-        ),
-      ],
     ];
   }
 
@@ -239,15 +229,32 @@ class _M3ETextFieldExState extends State<M3ETextFieldEx> {
       inputStyle: inputStyle,
     );
 
+    // Trailing sits on the input line itself, so trailing actions (add,
+    // visibility toggles) stay inline with the editable text.
+    final Widget line = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Expanded(child: editable),
+        if (widget.trailing != null) ...<Widget>[
+          SizedBox(width: textFieldTheme.iconGap),
+          IconTheme.merge(
+            data: IconThemeData(
+              color: widget.hasError ? scheme.error : scheme.onSurfaceVariant,
+              size: textFieldTheme.iconSize,
+            ),
+            child: widget.trailing!,
+          ),
+        ],
+      ],
+    );
+
     if (widget.label == null) {
       return _contentBox(
         textFieldTheme,
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[editable, if (widget.content != null) widget.content!],
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[line, if (widget.content != null) widget.content!],
         ),
       );
     }
@@ -259,37 +266,45 @@ class _M3ETextFieldExState extends State<M3ETextFieldEx> {
     // The slot is reserved in both states, so only the label moves on focus.
     final double labelSlot = textFieldTheme.labelSlotHeight(theme.typeScale);
 
+    // The label overlay spans just the label slot + input line, so at rest it
+    // settles onto the input line custom content never overlaps it.
     return _contentBox(
       textFieldTheme,
-      child: Stack(
-        clipBehavior: Clip.none,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          Stack(
+            clipBehavior: Clip.none,
             children: <Widget>[
-              SizedBox(height: labelSlot),
-              editable,
-              if (widget.content != null) widget.content!,
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  SizedBox(height: labelSlot),
+                  line,
+                ],
+              ),
+              // Rests on the input line and floats up into the slot.
+              Positioned.fill(
+                child: AnimatedAlign(
+                  duration: M3EMotion.short3,
+                  curve: M3EMotion.standard,
+                  alignment: labelFloating
+                      ? AlignmentDirectional.topStart
+                      : AlignmentDirectional.centerStart,
+                  child: AnimatedDefaultTextStyle(
+                    duration: M3EMotion.short3,
+                    curve: M3EMotion.standard,
+                    style: labelStyle,
+                    child: Text(widget.label!),
+                  ),
+                ),
+              ),
             ],
           ),
-          // Rests centered on the field and floats up into the slot.
-          Positioned.fill(
-            child: AnimatedAlign(
-              duration: M3EMotion.short3,
-              curve: M3EMotion.standard,
-              alignment: labelFloating
-                  ? AlignmentDirectional.topStart
-                  : AlignmentDirectional.centerStart,
-              child: AnimatedDefaultTextStyle(
-                duration: M3EMotion.short3,
-                curve: M3EMotion.standard,
-                style: labelStyle,
-                child: Text(widget.label!),
-              ),
-            ),
-          ),
+          if (widget.content != null) widget.content!,
         ],
       ),
     );

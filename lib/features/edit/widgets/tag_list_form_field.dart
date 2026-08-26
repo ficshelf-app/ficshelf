@@ -63,7 +63,6 @@ class TagListFormField extends HookWidget {
           focusNode: focusNode,
           label: labelText,
           supportingText: helperText,
-          alwaysFloating: true,
           onSubmitted: addTag,
           trailing: IconButton(
             icon: const Icon(M3EIcons.add_rounded, size: 20),
