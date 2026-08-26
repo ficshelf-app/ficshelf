@@ -1,8 +1,8 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/is_web_desktop.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:ficshelf/core/widgets/m3e_text_field_ex/m3e_text_fields.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:ficshelf/core/widgets/custom_input_wrapper.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TagListFormField extends HookWidget {
   final ValueChanged<List<String>> onChanged;
@@ -26,8 +26,6 @@ class TagListFormField extends HookWidget {
     final tags = useState<List<String>>(initialTags);
 
     final inputController = useTextEditingController();
-
-    final inputKey = useMemoized(() => GlobalKey<FormFieldState>());
 
     void addTag(String tag) {
       final trimmedTag = tag.trim();
@@ -60,69 +58,34 @@ class TagListFormField extends HookWidget {
       mainAxisSize: .min,
       crossAxisAlignment: .start,
       children: [
-        CustomInputWrapper(
+        M3ETextFieldEx(
+          controller: inputController,
           focusNode: focusNode,
-          child: InputDecorator(
-            isFocused: focusNode.hasFocus,
-            isEmpty: tags.value.isEmpty && inputController.text.isEmpty,
-            decoration: InputDecoration(floatingLabelBehavior: .always, labelText: labelText),
-            child: Column(
-              mainAxisSize: .min,
-              crossAxisAlignment: .start,
+          label: labelText,
+          supportingText: helperText,
+          onSubmitted: addTag,
+          trailing: IconButton(
+            icon: const Icon(M3EIcons.add_rounded, size: 20),
+            onPressed: () {
+              if (inputController.text.isNotEmpty) {
+                addTag(inputController.text);
+              }
+            },
+            tooltip: 'Add tag',
+          ),
+        ),
+        if (tags.value.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Wrap(
+              spacing: 2.0,
+              runSpacing: kIsWebDesktop ? 4 : -4.0,
               children: [
-                Row(
-                  crossAxisAlignment: .center,
-                  children: [
-                    TextFormField(
-                      key: inputKey,
-                      controller: inputController,
-                      focusNode: focusNode,
-                      decoration: InputDecoration(
-                        hintText: helperText,
-                        border: .none,
-                        enabledBorder: .none,
-                        focusedBorder: .none,
-                        isCollapsed: true,
-                        fillColor: Colors.transparent,
-                        contentPadding: .zero,
-                      ),
-                      onFieldSubmitted: addTag,
-                    ).expanded(),
-                    IconButton(
-                      icon: const Icon(Icons.add),
-                      onPressed: () {
-                        if (inputController.text.isNotEmpty) {
-                          addTag(inputController.text);
-                        }
-                      },
-                      visualDensity: .compact,
-                      splashRadius: 20,
-                    ),
-                  ],
-                ),
-                if (tags.value.isNotEmpty)
-                  Wrap(
-                    spacing: 2.0,
-                    runSpacing: kIsWebDesktop ? 4 : -4.0,
-                    children: tags.value.map((tag) {
-                      return Chip(
-                        backgroundColor: context.primaryContainer,
-                        label: Text(
-                          tag,
-                          style: context.bodySmall?.copyWith(color: context.onPrimaryContainer),
-                        ),
-                        visualDensity: .compact,
-                        labelPadding: .zero,
-                        padding: const .only(left: 4),
-                        deleteIcon: const Icon(Icons.close, size: 16),
-                        onDeleted: () => removeTag(tag),
-                      );
-                    }).toList(),
-                  ).paddingOnly(bottom: 8),
+                for (final tag in tags.value)
+                  M3EChip(type: .input, label: tag, onDeleted: () => removeTag(tag)),
               ],
             ),
           ),
-        ),
       ],
     );
   }
