@@ -34,6 +34,7 @@ class M3ETextFieldEx extends StatefulWidget {
     this.autofillHints,
     this.readOnly = false,
     this.onTap,
+    this.content,
     super.key,
   });
 
@@ -100,6 +101,10 @@ class M3ETextFieldEx extends StatefulWidget {
   /// onTap.
 
   final VoidCallback? onTap;
+
+  /// content.
+
+  final Widget? content;
 
   /// The hasError.
 
@@ -232,7 +237,13 @@ class _M3ETextFieldExState extends State<M3ETextFieldEx> {
     if (widget.label == null) {
       return _contentBox(
         textFieldTheme,
-        child: Align(alignment: AlignmentDirectional.centerStart, child: editable),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[editable, if (widget.content != null) widget.content!],
+          ),
+        ),
       );
     }
 
@@ -254,6 +265,7 @@ class _M3ETextFieldExState extends State<M3ETextFieldEx> {
             children: <Widget>[
               SizedBox(height: labelSlot),
               editable,
+              if (widget.content != null) widget.content!,
             ],
           ),
           // Rests centered on the field and floats up into the slot.

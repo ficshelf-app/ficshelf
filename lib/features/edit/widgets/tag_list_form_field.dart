@@ -73,19 +73,20 @@ class TagListFormField extends HookWidget {
             },
             tooltip: 'Add tag',
           ),
+          content: tags.value.isEmpty
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: 6, bottom: 2),
+                  child: Wrap(
+                    spacing: 2.0,
+                    runSpacing: kIsWebDesktop ? 4 : -4.0,
+                    children: [
+                      for (final tag in tags.value)
+                        M3EChip(type: .input, label: tag, onDeleted: () => removeTag(tag)),
+                    ],
+                  ),
+                ),
         ),
-        if (tags.value.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Wrap(
-              spacing: 2.0,
-              runSpacing: kIsWebDesktop ? 4 : -4.0,
-              children: [
-                for (final tag in tags.value)
-                  M3EChip(type: .input, label: tag, onDeleted: () => removeTag(tag)),
-              ],
-            ),
-          ),
       ],
     );
   }
