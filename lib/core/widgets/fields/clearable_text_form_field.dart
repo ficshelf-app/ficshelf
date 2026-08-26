@@ -1,8 +1,7 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:ficshelf/core/widgets/fields/m3e_text_form_field_ex.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:ficshelf/core/widgets/custom_input_wrapper.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ClearableTextFormField extends HookWidget {
   final TextEditingController controller;
@@ -19,10 +18,7 @@ class ClearableTextFormField extends HookWidget {
   final FocusNode? focusNode;
   final int? maxLines;
   final bool enabled;
-  final Widget? keyAction;
   final Widget? prefixIcon;
-  final TextStyle? textStyle;
-  final int? maxLength;
 
   const ClearableTextFormField({
     super.key,
@@ -40,10 +36,7 @@ class ClearableTextFormField extends HookWidget {
     this.enabled = true,
     this.onClear,
     this.onChanged,
-    this.keyAction,
     this.prefixIcon,
-    this.textStyle,
-    this.maxLength,
   });
 
   @override
@@ -61,72 +54,34 @@ class ClearableTextFormField extends HookWidget {
       return () => controller.removeListener(listener);
     }, [controller]);
 
-    final effectiveFocusNode = focusNode ?? useFocusNode();
-
     return Column(
       mainAxisSize: .min,
       crossAxisAlignment: .start,
       children: [
-        CustomInputWrapper(
-          focusNode: effectiveFocusNode,
-          child: TextFormField(
-            controller: controller,
-            focusNode: effectiveFocusNode,
-            decoration: InputDecoration(
-              prefixIcon: prefixIcon,
-              label: Text.rich(
-                TextSpan(
-                  text: labelText,
-                  style: effectiveFocusNode.hasFocus || isNotEmpty.value
-                      ? context.theme.inputDecorationTheme.floatingLabelStyle
-                      : context.theme.inputDecorationTheme.labelStyle,
-                  children: !required
-                      ? null
-                      : [
-                          TextSpan(
-                            text: "*",
-                            style:
-                                (effectiveFocusNode.hasFocus || isNotEmpty.value
-                                        ? context.theme.inputDecorationTheme.floatingLabelStyle
-                                        : context.theme.inputDecorationTheme.labelStyle)
-                                    ?.copyWith(color: context.error),
-                          ),
-                        ],
-                ),
-              ),
-              suffixIcon: Row(
-                mainAxisSize: .min,
-                children: [
-                  if (isNotEmpty.value)
-                    IconButton(
-                      icon: const Icon(Icons.clear, size: 20),
-                      onPressed: () {
-                        controller.clear();
-                        onClear?.call();
-                      },
-                    ),
-                  if (keyAction != null) keyAction!.paddingOnly(right: 8.0),
-                ],
-              ),
-              counter: nil,
-            ),
-            style: textStyle,
-            onChanged: onChanged,
-            validator: validator,
-            maxLength: maxLength,
-            keyboardType: keyboardType,
-            inputFormatters: inputFormatters,
-            readOnly: readOnly,
-            onTap: onTap,
-            maxLines: maxLines,
-            enabled: enabled,
-          ),
+        M3ETextFormFieldEx(
+          controller: controller,
+          focusNode: focusNode,
+          label: required ? '$labelText *' : labelText,
+          supportingText: helperText,
+          leading: prefixIcon,
+          trailing: isNotEmpty.value
+              ? IconButton(
+                  icon: const Icon(Icons.clear, size: 18),
+                  onPressed: () {
+                    controller.clear();
+                    onClear?.call();
+                  },
+                )
+              : null,
+          validator: validator,
+          keyboardType: keyboardType,
+          inputFormatters: inputFormatters,
+          onChanged: onChanged,
+          readOnly: readOnly,
+          onTap: onTap,
+          maxLines: maxLines ?? 1,
+          enabled: enabled,
         ),
-        if (helperText != null)
-          Text(
-            helperText!,
-            style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
-          ).paddingOnly(top: 6, left: 16),
       ],
     );
   }

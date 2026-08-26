@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:ficshelf/core/widgets/fields/m3e_text_form_field_ex.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AuthEmailField extends StatelessWidget {
   final Key fieldKey;
@@ -19,13 +20,14 @@ class AuthEmailField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget field = TextFormField(
+    Widget field = M3ETextFormFieldEx(
       key: fieldKey,
       controller: controller,
       focusNode: focusNode,
       autofillHints: const [AutofillHints.email],
       keyboardType: .emailAddress,
-      decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email_outlined)),
+      label: 'Email',
+      leading: const Icon(Icons.email_outlined, size: 20),
       validator: (value) {
         if (requireValue && (value == null || value.isEmpty)) {
           return 'Please enter your email';

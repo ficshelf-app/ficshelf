@@ -24,6 +24,8 @@ class M3ETextFormFieldEx extends FormField<String> {
   final ValueChanged<String>? onSubmitted;
   final TapRegionCallback? onTapOutside;
   final int maxLines;
+  final bool readOnly;
+  final VoidCallback? onTap;
 
   const M3ETextFormFieldEx({
     super.key,
@@ -44,6 +46,8 @@ class M3ETextFormFieldEx extends FormField<String> {
     this.onSubmitted,
     this.onTapOutside,
     this.maxLines = 1,
+    this.readOnly = false,
+    this.onTap,
     super.initialValue,
     super.validator,
     super.autovalidateMode = AutovalidateMode.disabled,
@@ -156,6 +160,8 @@ class M3ETextFormFieldExState extends FormFieldState<String> {
       },
       onTapOutside: widget.onTapOutside,
       maxLines: widget.maxLines,
+      readOnly: widget.readOnly,
+      onTap: widget.onTap,
     );
   }
 }

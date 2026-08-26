@@ -32,6 +32,8 @@ class M3ETextFieldEx extends StatefulWidget {
     this.onTapOutside,
     this.maxLines = 1,
     this.autofillHints,
+    this.readOnly = false,
+    this.onTap,
     super.key,
   });
 
@@ -90,6 +92,14 @@ class M3ETextFieldEx extends StatefulWidget {
   /// autofillHints.
 
   final List<String>? autofillHints;
+
+  /// readOnly.
+
+  final bool readOnly;
+
+  /// onTap.
+
+  final VoidCallback? onTap;
 
   /// The hasError.
 
@@ -159,7 +169,10 @@ class _M3ETextFieldExState extends State<M3ETextFieldEx> {
       enabled: widget.enabled,
       onTapOutside: widget.onTapOutside ?? M3EFocus.tapOutsideHandler(_focusNode),
       child: GestureDetector(
-        onTap: () => _focusNode.requestFocus(),
+        onTap: () {
+          widget.onTap?.call();
+          if (!widget.readOnly) _focusNode.requestFocus();
+        },
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
           duration: M3EMotion.short3,
@@ -281,10 +294,10 @@ class _M3ETextFieldExState extends State<M3ETextFieldEx> {
     required Color accent,
     required TextStyle inputStyle,
   }) {
-    return EditableText(
+    final Widget editable = EditableText(
       controller: _controller,
       focusNode: _focusNode,
-      readOnly: !widget.enabled,
+      readOnly: widget.readOnly || !widget.enabled,
       obscureText: widget.obscureText,
       maxLines: widget.maxLines,
       keyboardType: widget.keyboardType,
@@ -298,6 +311,7 @@ class _M3ETextFieldExState extends State<M3ETextFieldEx> {
       backgroundCursorColor: scheme.outlineVariant,
       selectionColor: scheme.primary.withValues(alpha: theme.textFieldTheme.selectionOpacity),
     );
+    return widget.readOnly ? IgnorePointer(child: editable) : editable;
   }
 
   Widget _buildSupporting(M3EThemeData theme) {
