@@ -35,6 +35,7 @@ class M3ETextFieldEx extends StatefulWidget {
     this.readOnly = false,
     this.onTap,
     this.content,
+    this.alwaysFloating = false,
     super.key,
   });
 
@@ -105,6 +106,10 @@ class M3ETextFieldEx extends StatefulWidget {
   /// content.
 
   final Widget? content;
+
+  /// alwaysFloating.
+
+  final bool alwaysFloating;
 
   /// The hasError.
 
@@ -247,7 +252,8 @@ class _M3ETextFieldExState extends State<M3ETextFieldEx> {
       );
     }
 
-    final TextStyle labelStyle = _floating
+    final bool labelFloating = _floating || widget.alwaysFloating;
+    final TextStyle labelStyle = labelFloating
         ? theme.typeScale.bodySmall.copyWith(color: accent)
         : theme.typeScale.bodyLarge.copyWith(color: scheme.onSurfaceVariant);
     // The slot is reserved in both states, so only the label moves on focus.
@@ -273,7 +279,7 @@ class _M3ETextFieldExState extends State<M3ETextFieldEx> {
             child: AnimatedAlign(
               duration: M3EMotion.short3,
               curve: M3EMotion.standard,
-              alignment: _floating
+              alignment: labelFloating
                   ? AlignmentDirectional.topStart
                   : AlignmentDirectional.centerStart,
               child: AnimatedDefaultTextStyle(
