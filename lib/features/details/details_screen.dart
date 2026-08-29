@@ -88,25 +88,31 @@ class DetailsScreen extends HookWidget {
                   AppSpacing.xl,
                   MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
                 ),
-                child: Align(
-                  alignment: .bottomCenter,
-                  child: M3EToolbar(
-                    labelMode: .always,
-                    actions: [
-                      if (controller.canDownload)
+                // Height-constrained like the shell bar: the floating
+                // toolbar's internal Align otherwise stretches the
+                // bottomNavigationBar slot and centers the pill vertically.
+                child: SizedBox(
+                  height: 64,
+                  child: Align(
+                    alignment: .bottomCenter,
+                    child: M3EToolbar(
+                      labelMode: .always,
+                      actions: [
+                        if (controller.canDownload)
+                          M3EToolbarAction(
+                            icon: M3EIcons.download_rounded,
+                            label: 'Download eBook',
+                            onPressed: controller.onDownload,
+                            color: context.tertiary,
+                            active: true,
+                          ),
                         M3EToolbarAction(
-                          icon: M3EIcons.download_rounded,
-                          label: 'Download eBook',
-                          onPressed: controller.onDownload,
-                          color: context.tertiary,
-                          active: true,
+                          icon: M3EIcons.edit_rounded,
+                          label: 'Edit',
+                          onPressed: controller.onEditFic,
                         ),
-                      M3EToolbarAction(
-                        icon: M3EIcons.edit_rounded,
-                        label: 'Edit',
-                        onPressed: controller.onEditFic,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               )

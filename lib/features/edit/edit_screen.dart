@@ -113,33 +113,39 @@ class EditScreen extends HookWidget {
                   AppSpacing.xl,
                   MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
                 ),
-                child: Align(
-                  alignment: .bottomCenter,
-                  child: M3EToolbar(
-                    labelMode: .always,
-                    actions: [
-                      M3EToolbarAction(
-                        icon: M3EIcons.save_rounded,
-                        label: 'Save',
-                        onPressed: controller.onSave,
-                        enabled: !controller.isLoading,
-                        active: true,
-                      ),
-                      if (controller.hasSource)
+                // Height-constrained like the shell bar: the floating
+                // toolbar's internal Align otherwise stretches the
+                // bottomNavigationBar slot and centers the pill vertically.
+                child: SizedBox(
+                  height: 64,
+                  child: Align(
+                    alignment: .bottomCenter,
+                    child: M3EToolbar(
+                      labelMode: .always,
+                      actions: [
                         M3EToolbarAction(
-                          icon: M3EIcons.refresh_rounded,
-                          label: 'Refresh from Source',
-                          onPressed: () => controller.onLoadFromUrl(form.sourceController.text),
+                          icon: M3EIcons.save_rounded,
+                          label: 'Save',
+                          onPressed: controller.onSave,
                           enabled: !controller.isLoading,
+                          active: true,
                         ),
-                      if (ficId != null)
-                        M3EToolbarAction(
-                          icon: M3EIcons.delete_rounded,
-                          onPressed: controller.onDelete,
-                          enabled: !controller.isLoading,
-                          isDestructive: true,
-                        ),
-                    ],
+                        if (controller.hasSource)
+                          M3EToolbarAction(
+                            icon: M3EIcons.refresh_rounded,
+                            label: 'Refresh from Source',
+                            onPressed: () => controller.onLoadFromUrl(form.sourceController.text),
+                            enabled: !controller.isLoading,
+                          ),
+                        if (ficId != null)
+                          M3EToolbarAction(
+                            icon: M3EIcons.delete_rounded,
+                            onPressed: controller.onDelete,
+                            enabled: !controller.isLoading,
+                            isDestructive: true,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               )
