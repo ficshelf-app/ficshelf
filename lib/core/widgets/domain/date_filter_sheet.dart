@@ -104,7 +104,7 @@ class DateFilterSheet extends HookWidget {
           ),
           const SizedBox(height: 12),
           SizedBox(
-            height: 360,
+            height: 300,
             child: M3ECalendarDateRangePicker(
               firstDate: firstDate,
               lastDate: lastDate,

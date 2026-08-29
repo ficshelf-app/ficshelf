@@ -1,6 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/date_preset.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
-import 'package:ficshelf/core/widgets/domain/date_preset_selector.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/widgets/filter_section.dart';
 import 'package:ficshelf/features/library/data/filter_state.dart';
@@ -94,18 +94,18 @@ class FilterSheet extends HookWidget {
                   FilterSection(
                     title: 'Date Added',
                     icon: M3EIcons.calendar_today_rounded,
-                    child: DatePresetSelector(
-                      selectedPreset: state.value.datePreset ?? 'all',
-                      startDate: state.value.startDate,
-                      endDate: state.value.endDate,
-                      style: .chips,
-                      openRangeOnCustomSelect: true,
-                      dateFormatPattern: 'MM/dd/yy',
-                      onChanged: (selection) {
+                    child: SelectionChipGroup<String>(
+                      selected: state.value.datePreset ?? 'all',
+                      options: const ['all', 'month', 'year', 'last_month', 'last_year'].map(
+                        (preset) =>
+                            SelectionChipOption(value: preset, label: labelForPreset(preset)),
+                      ),
+                      onChanged: (preset) {
                         state.value = state.value.copyWith(
-                          datePreset: selection.preset,
-                          startDate: selection.startDate,
-                          endDate: selection.endDate,
+                          datePreset: preset,
+                          // Presets own their bounds; drop any custom range.
+                          startDate: null,
+                          endDate: null,
                         );
                       },
                     ),
