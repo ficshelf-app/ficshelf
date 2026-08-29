@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:drift/drift.dart' hide Column;
+import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/widgets/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/core/widgets/domain/shelf_edit_dialog.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 
@@ -89,22 +89,9 @@ class ShelfSelectionSheet extends HookWidget {
                 ),
                 IconButton(
                   onPressed: () async {
-                    final result = await showDialog<ShelfEditDialogResult>(
-                      context: context,
-                      builder: (context) => const ShelfEditDialog(),
-                    );
-
-                    if (result?.action == .save) {
-                      final newShelf = await shelfDao.createShelf(
-                        ShelfCompanion(
-                          name: Value(result!.name!),
-                          description: Value(result.description),
-                          color: Value(result.color),
-                          icon: Value(result.icon),
-                        ),
-                      );
-
-                      toggleShelf(newShelf.id);
+                    final created = await context.router.push<Shelf>(ShelfEditRoute());
+                    if (created != null) {
+                      toggleShelf(created.id);
                     }
                   },
                   icon: const Icon(M3EIcons.add_circle_outline_rounded),

@@ -24,6 +24,7 @@ class AppRouter extends RootStackRouter {
       ],
     ),
     AutoRoute(path: '/add', page: AddRoute.page, guards: [AuthGuard()]),
+    AutoRoute(path: '/shelves/edit', page: ShelfEditRoute.page, guards: [AuthGuard()]),
     AutoRoute(path: '/library/:ficId', page: DetailsRoute.page, guards: [AuthGuard()]),
     AutoRoute(path: '/library/:ficId/download', page: DownloadRoute.page, guards: [AuthGuard()]),
     AutoRoute(path: '/library/:ficId/edit', page: EditRoute.page, guards: [AuthGuard()]),

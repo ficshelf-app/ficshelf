@@ -173,14 +173,15 @@ custom dialogs/sheets/chips) to the M3E component set via
 
 ### Phase 6 — Shelves
 
-- [x] `ShelfEditDialog` (core/widgets/domain; shared with the library's
-      `shelf_selection_sheet`) → `M3ESurface` + `M3EDialog`; fields were
-      already M3E (`ClearableTextFormField` fork); section headers on
-      `typeScale.titleSmall`, icon-grid radii on `M3EShapes.small`; nested
-      delete-confirm → `M3EDialog` with destructive `M3EButton.text`
-      (`M3EButtonDecoration.foregroundColor` → `scheme.error`); actions row
-      Cancel / Delete (editing only) / Create-Save filled. Result types
-      unchanged — both callers untouched
+- [x] Shelf editing is a **full page, not a dialog** (user call: the M3E
+      dialog read as a fullscreen modal — wrong shape for a form this size):
+      `ShelfEditScreen` at `/shelves/edit?shelfId=` (AuthGuard), owned by
+      `use_shelf_edit_controller.dart` (loads shelf, owns save/delete +
+      confirm dialog + snackbars, pops `Shelf` result). `ShelfEditDialog`
+      deleted; `use_shelves_controller` pushes the route; the shelf-selection
+      sheet awaits the typed push result to auto-select a created shelf.
+      Delete lives in-page as a destructive `M3EButton.text` + `M3EDialog`
+      confirm; save is an AppBar `M3EIconButton` check
 - [x] `shelves_screen`: loading → `M3EProgressIndicator.circular`; AppBar add
       action → `M3EIconButton`; `AppStateView` was already M3E
 - [x] `ShelfBrowseCard` → content-only inside an **`M3ECardList`** (design
