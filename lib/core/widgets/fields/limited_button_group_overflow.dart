@@ -2,8 +2,6 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_3_expressive/components/buttons/components/m3e_overflow_strategy.dart';
-import 'package:material_3_expressive/components/buttons/enums/m3e_button_enums.dart';
-import 'package:material_3_expressive/components/toggle_button_group/models/m3e_button_group_action.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Limits a [M3EButtonGroup] to at most [limit] visible actions; the rest go

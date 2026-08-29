@@ -102,9 +102,9 @@ custom dialogs/sheets/chips) to the M3E component set via
 - [x] `biometric_gate`: `ElevatedButton.icon` → `M3EButton.icon(elevated, md)`
       + M3E spinner; `logout_screen`: → `M3EProgressIndicator.circularWavy`
 - [x] Gate 2: approved (2026-08)
-- Gotcha: `M3EButtonSize`/`M3EButtonStyle` are not in the barrel — import
-  `components/buttons/enums/m3e_button_enums.dart`; theme access is
-  `M3ETheme.of(context)` (the widget), it returns `M3EThemeData`
+- Gotcha (resolved in 1.1.1): `M3EButtonSize`/`M3EButtonStyle`/`M3EButtonGroupAction`
+  were not in the barrel before 1.1.1 and needed component-path imports; the
+  barrel now exports the complete public surface — deep imports removed
 
 ### Phase 3 — Dashboard
 
@@ -206,7 +206,13 @@ custom dialogs/sheets/chips) to the M3E component set via
   material_ui is the official Flutter Material library extracted to a package;
   app Material imports use `material_ui/material_ui.dart`, not
   `flutter/material.dart`; skill + local checkout (`origin/main`) updated to
-  the matching version
+  the matching version. Upgraded 2026-08-28 to **M3E 1.1.1 + `material_ui`
+  1.1.0 + `dynamic_color` 2.1.0** (harmonized stack; barrel now complete —
+  deep component imports dropped via `dart fix`; date/time picker dialogs
+  re-aligned to Material specs; `M3EYearPicker` lost `mode`/`onModeChanged`,
+  unused here). Known upstream gap: the range calendar still opens at
+  `firstDate` (no initial-month anchoring) — see the custom-range decision
+  pending for `date_preset_selector.dart`
 - `M3EMaterialApp` cannot host `routerConfig` (built on `MaterialApp`), so the
   app uses bare `M3ETheme` + `material_ui.MaterialApp.router` with
   `themeMode: .system`

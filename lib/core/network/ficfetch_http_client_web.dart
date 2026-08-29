@@ -2,6 +2,8 @@
 /// requests through the proxy at [proxyBase] using [BrowserClient].
 ///
 /// Never imports `curl_impersonate_dart` or `dart:ffi`.
+library;
+
 import 'package:ficfetch/ficfetch.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/browser_client.dart' show BrowserClient;

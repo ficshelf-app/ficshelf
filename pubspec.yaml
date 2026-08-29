@@ -48,7 +48,7 @@ dependencies:
   auto_size_text: ^3.0.0
   flutter_scatter: ^0.2.0
   share_plus: ^13.2.0
-  material_3_expressive: ^1.0.9
+  material_3_expressive: ^1.1.1
   motor: ^1.1.0
   material_ui: ^1.0.1
   cupertino_ui: ^1.0.0

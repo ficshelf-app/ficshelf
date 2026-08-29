@@ -6,7 +6,9 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('flutter-material widgets and material_ui widgets both find localizations', (tester) async {
+  testWidgets('flutter-material widgets and material_ui widgets both find localizations', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       M3ETheme(
         data: Themes.m3e,
@@ -26,10 +28,7 @@ void main() {
                 DefaultMaterialLocalizations.delegate,
                 DefaultCupertinoLocalizations.delegate,
               ],
-              child: mf.Theme(
-                data: Themes.legacyTheme(brightness),
-                child: child!,
-              ),
+              child: mf.Theme(data: Themes.legacyTheme(brightness), child: child!),
             );
           },
           home: Scaffold(
