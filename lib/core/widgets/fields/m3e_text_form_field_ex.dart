@@ -126,11 +126,20 @@ class M3ETextFormFieldExState extends FormFieldState<String> {
   @override
   void didChange(String? value) {
     super.didChange(value);
+    final String newText = value ?? '';
     final TextEditingController? c = widget.controller;
     if (c != null) {
-      c.text = value ?? '';
+      // Only write back when the text actually differs: TextEditingController's
+      // `text` setter resets the selection (collapsed(-1)) and composing region
+      // even for same-text writes, which clobbers the cursor mid-typing and
+      // makes the next character insert at position 0 (reversed input).
+      if (c.text != newText) {
+        c.text = newText;
+      }
     } else {
-      _controller?.text = value ?? '';
+      if (_controller?.text != newText) {
+        _controller?.text = newText;
+      }
     }
   }
 
