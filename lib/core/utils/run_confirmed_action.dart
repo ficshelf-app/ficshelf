@@ -1,6 +1,7 @@
-import 'package:ficshelf/core/widgets/custom_dialog.dart';
+import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<bool> runConfirmedAction(
@@ -20,16 +21,34 @@ Future<bool> runConfirmedAction(
   final confirmed = await showDialog<bool>(
     context: context,
     barrierDismissible: barrierDismissible,
-    builder: (dialogContext) => CustomDialog(
-      icon: icon,
-      title: title,
-      body: body,
-      primaryActionLabel: confirmLabel,
-      primaryActionIcon: confirmIcon,
-      onPrimaryAction: () => Navigator.of(dialogContext).pop(true),
-      onSecondaryAction: () => Navigator.of(dialogContext).pop(false),
-      isDestructive: isDestructive,
-    ),
+    builder: (dialogContext) {
+      final scheme = M3ETheme.of(dialogContext).colorScheme;
+      final typeScale = M3ETheme.of(dialogContext).typeScale;
+      return M3ESurface(
+        child: M3EDialog(
+          icon: Icon(icon),
+          title: title,
+          content: Text(body, style: typeScale.bodyMedium),
+          actions: [
+            M3EButton.text(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            M3EButton.icon(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              icon: Icon(confirmIcon ?? icon),
+              label: Text(confirmLabel),
+              decoration: isDestructive
+                  ? M3EButtonDecoration(
+                      backgroundColor: WidgetStateProperty.all(scheme.error),
+                      foregroundColor: WidgetStateProperty.all(scheme.onError),
+                    )
+                  : null,
+            ),
+          ],
+        ),
+      );
+    },
   );
 
   if (confirmed != true || !context.mounted) {

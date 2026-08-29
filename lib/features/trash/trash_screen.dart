@@ -6,6 +6,7 @@ import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/features/trash/use_trash_controller.dart';
 import 'package:ficshelf/features/trash/widgets/trash_batch_actions_card.dart';
 import 'package:ficshelf/features/trash/widgets/trash_fic_tile.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -20,7 +21,7 @@ class TrashScreen extends HookWidget {
     return Scaffold(
       appBar: AppBar(leading: const ShellDrawerButton(), title: const Text('Trash')),
       body: controller.deletedSnapshot.connectionState == .waiting
-          ? const CircularProgressIndicator().toCenter()
+          ? const M3EProgressIndicator.circular().toCenter()
           : controller.fics.isEmpty
           ? const AppStateView(
               icon: Icons.restore_from_trash_rounded,
@@ -34,7 +35,7 @@ class TrashScreen extends HookWidget {
               MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
             )
           : SingleChildScrollView(
-              padding: .only(bottom: MediaQuery.paddingOf(context).bottom),
+              padding: .only(bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.sm),
               child: Column(
                 children: [
                   TrashBatchActionsCard(
@@ -42,12 +43,19 @@ class TrashScreen extends HookWidget {
                     onRestoreAll: controller.onRestoreAll,
                     onClearAll: controller.onClearAll,
                   ).paddingAll(AppSpacing.lg),
-                  for (final fic in controller.fics)
-                    TrashFicTile(
-                      fic: fic,
-                      onRestore: () => controller.onRestore(fic),
-                      onPermanentDelete: () => controller.onPermanentDelete(fic),
+                  M3ECardList(
+                    itemCount: controller.fics.length,
+                    gap: AppSpacing.xxs,
+                    color: M3ETheme.of(context).colorScheme.surfaceContainerLow,
+                    margin: const .symmetric(horizontal: AppSpacing.lg),
+                    padding: const .symmetric(horizontal: 16, vertical: 10),
+                    semanticLabelBuilder: (index) => controller.fics[index].title,
+                    itemBuilder: (context, index) => TrashFicTile(
+                      fic: controller.fics[index],
+                      onRestore: () => controller.onRestore(controller.fics[index]),
+                      onPermanentDelete: () => controller.onPermanentDelete(controller.fics[index]),
                     ),
+                  ),
                 ],
               ),
             ),

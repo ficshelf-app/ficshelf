@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TrashBatchActionsCard extends StatelessWidget {
@@ -16,12 +17,12 @@ class TrashBatchActionsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.surfaceContainerLow,
-        borderRadius: .circular(AppRadius.lg),
-        border: Border.all(color: context.outline.alphaPercent(10)),
-      ),
+    final scheme = M3ETheme.of(context).colorScheme;
+    final typeScale = M3ETheme.of(context).typeScale;
+
+    return M3ECard(
+      variant: M3ECardVariant.outlined,
+      borderRadius: BorderRadius.circular(M3EShapes.large),
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
@@ -31,19 +32,19 @@ class TrashBatchActionsCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: context.error.alphaPercent(10),
-                  borderRadius: .circular(AppRadius.md),
+                  color: scheme.error.alphaPercent(10),
+                  borderRadius: .circular(M3EShapes.medium),
                 ),
-                child: Icon(Icons.delete_sweep_rounded, color: context.error).toCenter(),
+                child: Icon(Icons.delete_sweep_rounded, color: scheme.error).toCenter(),
               ),
               const SizedBox(width: AppSpacing.md),
               Column(
                 crossAxisAlignment: .start,
                 children: [
-                  Text('Batch Actions', style: context.titleMedium?.copyWith(fontWeight: .w700)),
+                  Text('Batch Actions', style: typeScale.titleMedium.copyWith(fontWeight: .w700)),
                   Text(
                     '$count deleted ${count == 1 ? 'fic' : 'fics'}',
-                    style: context.bodySmall?.copyWith(color: context.onSurfaceVariant),
+                    style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ],
               ).expanded(),
@@ -51,30 +52,20 @@ class TrashBatchActionsCard extends StatelessWidget {
           ).paddingOnly(bottom: AppSpacing.lg),
           Row(
             children: [
-              FilledButton.icon(
+              M3EButton.icon(
                 onPressed: onRestoreAll,
                 icon: const Icon(Icons.settings_backup_restore_rounded),
                 label: const Text('Restore All'),
-                style: FilledButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: .circular(AppRadius.md),
-                    side: BorderSide(color: context.outline.alphaPercent(10)),
-                  ),
-                ),
               ).expanded(),
               const SizedBox(width: AppSpacing.sm),
-              FilledButton.icon(
+              M3EButton.icon(
                 onPressed: onClearAll,
-                style: FilledButton.styleFrom(
-                  backgroundColor: context.error,
-                  foregroundColor: context.onError,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: .circular(AppRadius.md),
-                    side: BorderSide(color: context.outline.alphaPercent(10)),
-                  ),
-                ),
                 icon: const Icon(Icons.delete_sweep_rounded),
                 label: const Text('Clear All'),
+                decoration: M3EButtonDecoration(
+                  backgroundColor: WidgetStateProperty.all(scheme.error),
+                  foregroundColor: WidgetStateProperty.all(scheme.onError),
+                ),
               ).expanded(),
             ],
           ),

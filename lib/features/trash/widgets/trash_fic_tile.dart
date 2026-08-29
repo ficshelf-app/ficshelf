@@ -1,6 +1,5 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TrashFicTile extends StatelessWidget {
@@ -17,24 +16,41 @@ class TrashFicTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const .only(bottom: AppSpacing.sm, left: AppSpacing.lg, right: AppSpacing.lg),
-      child: ListTile(
-        title: Text(fic.title, maxLines: 2, overflow: .ellipsis).bold(),
-        subtitle: Text('by ${fic.author}', maxLines: 1, overflow: .ellipsis),
-        trailing: Row(
-          mainAxisSize: .min,
-          children: [
-            IconButton(icon: const Icon(Icons.restore), tooltip: 'Restore', onPressed: onRestore),
-            IconButton(
-              icon: const Icon(Icons.delete_forever),
-              tooltip: 'Permanently Delete',
-              color: context.error,
-              onPressed: onPermanentDelete,
-            ),
-          ],
+    final scheme = M3ETheme.of(context).colorScheme;
+    final typeScale = M3ETheme.of(context).typeScale;
+
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Text(
+                fic.title,
+                style: typeScale.bodyMedium.copyWith(fontWeight: .bold),
+                maxLines: 2,
+                overflow: .ellipsis,
+              ),
+              Text(
+                'by ${fic.author}',
+                style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
+                maxLines: 1,
+                overflow: .ellipsis,
+              ),
+            ],
+          ),
         ),
-      ),
+        M3EIconButton(
+          icon: const Icon(M3EIcons.restore_from_trash),
+          tooltip: 'Restore',
+          onPressed: onRestore,
+        ),
+        M3EIconButton(
+          icon: Icon(M3EIcons.delete_forever, color: scheme.error),
+          tooltip: 'Permanently Delete',
+          onPressed: onPermanentDelete,
+        ),
+      ],
     );
   }
 }

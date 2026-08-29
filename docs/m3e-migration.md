@@ -203,6 +203,19 @@ custom dialogs/sheets/chips) to the M3E component set via
 
 ### Phase 7 — Trash
 
+- [x] `runConfirmedAction` → `M3ESurface` + `M3EDialog` (Cancel text +
+      confirm `M3EButton.icon`; destructive confirms get
+      `scheme.error`/`onError` fill via `M3EButtonDecoration`). All trash
+      confirms (per-fic delete, restore all, clear all) flow through it;
+      `custom_dialog.dart` now has only the settings users left (Phase 9)
+- [x] `trash_screen`: loading → `M3EProgressIndicator.circular`; fic list →
+      `M3ECardList` (joined corners, `surfaceContainerLow`, list-owned
+      chrome, semantic labels) — shelves/discovery list language
+- [x] `TrashFicTile` → content-only row (title/author + `M3EIconButton`
+      restore / destructive delete-forever) inside the list
+- [x] `TrashBatchActionsCard` → `M3ECard` outlined; `FilledButton.icon` pair
+      → `M3EButton.icon` (Clear All destructive via error fill); M3E
+      scheme/typeScale tokens
 - [ ] Gate 7
 
 ### Phase 8 — Milestones
