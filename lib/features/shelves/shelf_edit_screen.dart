@@ -7,6 +7,7 @@ import 'package:ficshelf/core/widgets/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/features/shelves/use_shelf_edit_controller.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 
@@ -32,13 +33,6 @@ class ShelfEditScreen extends HookWidget {
           onPressed: () => context.router.maybePop<Shelf>(),
         ),
         title: Text(controller.isExisting ? 'Edit Shelf' : 'Add Shelf'),
-        actions: [
-          M3EIconButton(
-            icon: const Icon(M3EIcons.check),
-            tooltip: 'Save shelf',
-            onPressed: controller.isWorking.value ? null : controller.save,
-          ).paddingOnly(right: AppSpacing.md),
-        ],
       ),
       body: Form(
         key: controller.formKey,
@@ -137,20 +131,50 @@ class ShelfEditScreen extends HookWidget {
                   ).onTap(() => controller.selectedColor.value = colorName);
                 }).toList(),
               ),
-              if (controller.isExisting) ...[
-                const SizedBox(height: 32),
-                M3EButton.text(
-                  onPressed: controller.isWorking.value ? null : () => controller.delete(),
-                  decoration: M3EButtonDecoration(
-                    foregroundColor: WidgetStateProperty.all(scheme.error),
-                  ),
-                  child: const Text('Delete Shelf'),
-                ),
-              ],
             ],
           ),
         ),
       ),
+      bottomNavigationBar:
+          Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  0,
+                  AppSpacing.xl,
+                  MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
+                ),
+                // Height-constrained like the shell bar: the floating
+                // toolbar's internal Align otherwise stretches the
+                // bottomNavigationBar slot and centers the pill vertically.
+                child: SizedBox(
+                  height: 64,
+                  child: Align(
+                    alignment: .bottomCenter,
+                    child: M3EToolbar(
+                      labelMode: .always,
+                      actions: [
+                        M3EToolbarAction(
+                          icon: M3EIcons.save_rounded,
+                          label: 'Save',
+                          onPressed: controller.save,
+                          enabled: !controller.isWorking.value,
+                          active: true,
+                        ),
+                        if (controller.isExisting)
+                          M3EToolbarAction(
+                            icon: M3EIcons.delete_rounded,
+                            onPressed: () => controller.delete(),
+                            enabled: !controller.isWorking.value,
+                            isDestructive: true,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              )
+              .animate(target: controller.isWorking.value ? 0 : 1)
+              .fadeIn(begin: 0, duration: 220.ms)
+              .slideY(begin: 1.2, end: 0, duration: 420.ms, curve: Curves.easeOutBack),
     );
   }
 }

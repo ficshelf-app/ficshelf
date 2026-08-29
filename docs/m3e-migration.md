@@ -180,8 +180,9 @@ custom dialogs/sheets/chips) to the M3E component set via
       confirm dialog + snackbars, pops `Shelf` result). `ShelfEditDialog`
       deleted; `use_shelves_controller` pushes the route; the shelf-selection
       sheet awaits the typed push result to auto-select a created shelf.
-      Delete lives in-page as a destructive `M3EButton.text` + `M3EDialog`
-      confirm; save is an AppBar `M3EIconButton` check
+      Save/Delete live on a floating `M3EToolbar` in the bottomNavigationBar
+      slot (edit-screen pattern: Save active, Delete destructive when
+      editing, entrance animation); AppBar is close + title only
 - [x] `shelves_screen`: loading → `M3EProgressIndicator.circular`; AppBar add
       action → `M3EIconButton`; `AppStateView` was already M3E
 - [x] `ShelfBrowseCard` → content-only inside an **`M3ECardList`** (design
