@@ -218,7 +218,7 @@ custom dialogs/sheets/chips) to the M3E component set via
 - [x] `TrashFicTile` → content-only row (title/author + `M3EIconButton`
       restore / destructive delete-forever) inside the list
 - [x] `TrashBatchActionsCard` → `M3ECard` outlined; `FilledButton.icon` pair
-      → `M3EButton.icon` (Clear All destructive via error fill); M3E
+      → `M3EButton.icon` (Clear All **destructive** via error fill); M3E
       scheme/typeScale tokens
 - [ ] Gate 7
 

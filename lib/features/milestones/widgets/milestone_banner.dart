@@ -20,6 +20,9 @@ class MilestoneBanner extends StatelessWidget {
       child: M3ECard(
         variant: M3ECardVariant.filled,
         color: scheme.primaryContainer,
+        // The row below carries its own banner padding; the card default
+        // (16 all around) would double it.
+        padding: EdgeInsets.zero,
         child: Row(
           children: [
             Container(

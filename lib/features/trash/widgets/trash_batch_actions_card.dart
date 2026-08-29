@@ -23,6 +23,7 @@ class TrashBatchActionsCard extends StatelessWidget {
     return M3ECard(
       variant: M3ECardVariant.outlined,
       borderRadius: BorderRadius.circular(M3EShapes.large),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: .stretch,
         children: [

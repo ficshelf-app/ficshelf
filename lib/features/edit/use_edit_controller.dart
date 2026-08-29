@@ -93,7 +93,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
         AppNotifications.showError(
           context,
           'This AO3 work requires login. Add your session token in Settings.',
-          secondaryAction: AppNotificationAction(
+          action: AppNotificationAction(
             label: 'Enter Manually',
             onPressed: () {
               if (context.mounted) {
@@ -115,7 +115,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
         AppNotifications.showError(
           context,
           'Error fetching fic metadata. Try entering details manually.',
-          secondaryAction: AppNotificationAction(
+          action: AppNotificationAction(
             label: 'Enter Manually',
             onPressed: () {
               if (context.mounted) {

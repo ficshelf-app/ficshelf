@@ -122,7 +122,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
     if (current == null || activeFic == null || isWorking.value) return;
     isWorking.value = true;
     try {
-      AppNotifications.showInfo(context, 'Uploading to BookFusion...', persist: true);
+      AppNotifications.showInfo(context, 'Uploading to BookFusion...');
 
       Uint8List? coverBytes;
       try {

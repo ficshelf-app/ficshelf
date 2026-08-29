@@ -1,78 +1,38 @@
-import 'package:ficshelf/core/widgets/m3e_snackbars_ex/app_snackbar.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-export 'package:ficshelf/core/widgets/m3e_snackbars_ex/app_snackbar.dart'
-    show AppNotificationAction;
+class AppNotificationAction {
+  final String label;
+  final VoidCallback onPressed;
 
+  const AppNotificationAction({required this.label, required this.onPressed});
+}
+
+/// Thin facade over the stock M3E snackbar. Tones/icons were dropped with
+/// the custom snackbar fork — the M3E bar is a plain message + one action.
 class AppNotifications {
-  static void showSuccess(
-    BuildContext context,
-    String message, {
-    AppNotificationAction? primaryAction,
-    AppNotificationAction? secondaryAction,
-    AppNotificationAction? tertiaryAction,
-    bool persist = false,
-  }) {
-    _show(
-      context,
-      message: message,
-      kind: AppSnackbarKind.success,
-      primaryAction: primaryAction,
-      secondaryAction: secondaryAction,
-      tertiaryAction: tertiaryAction,
-      persist: persist,
-    );
+  static void showSuccess(BuildContext context, String message, {AppNotificationAction? action}) {
+    _show(context, message: message, action: action);
   }
 
-  static void showError(
-    BuildContext context,
-    String message, {
-    AppNotificationAction? primaryAction,
-    AppNotificationAction? secondaryAction,
-    AppNotificationAction? tertiaryAction,
-    bool persist = false,
-  }) {
-    _show(
-      context,
-      message: message,
-      kind: AppSnackbarKind.error,
-      primaryAction: primaryAction,
-      secondaryAction: secondaryAction,
-      tertiaryAction: tertiaryAction,
-      persist: persist,
-    );
+  static void showError(BuildContext context, String message, {AppNotificationAction? action}) {
+    _show(context, message: message, action: action);
   }
 
-  static void showInfo(
-    BuildContext context,
-    String message, {
-    AppNotificationAction? primaryAction,
-    AppNotificationAction? secondaryAction,
-    AppNotificationAction? tertiaryAction,
-    bool persist = false,
-  }) {
-    _show(
-      context,
-      message: message,
-      kind: AppSnackbarKind.info,
-      primaryAction: primaryAction,
-      secondaryAction: secondaryAction,
-      tertiaryAction: tertiaryAction,
-      persist: persist,
-    );
+  static void showInfo(BuildContext context, String message, {AppNotificationAction? action}) {
+    _show(context, message: message, action: action);
   }
 
   static void _show(
     BuildContext context, {
     required String message,
-    required AppSnackbarKind kind,
-    AppNotificationAction? primaryAction,
-    AppNotificationAction? secondaryAction,
-    AppNotificationAction? tertiaryAction,
-    bool persist = false,
+    AppNotificationAction? action,
   }) {
-    final actions = <AppNotificationAction>[?primaryAction, ?secondaryAction, ?tertiaryAction];
-
-    AppSnackbar.show(context, message: message, kind: kind, actions: actions, persist: persist);
+    M3ESnackbar.show(
+      context,
+      message: message,
+      actionLabel: action?.label,
+      onAction: action?.onPressed,
+    );
   }
 }

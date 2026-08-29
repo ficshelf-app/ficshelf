@@ -67,6 +67,7 @@ class _MilestoneSummaryTile extends StatelessWidget {
       variant: M3ECardVariant.filled,
       color: scheme.surfaceContainerLow,
       borderRadius: BorderRadius.circular(M3EShapes.medium),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: .start,
         children: [

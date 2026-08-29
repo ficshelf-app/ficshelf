@@ -20,6 +20,14 @@ class ReadProgressControl extends StatelessWidget {
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
     final errorReporter = getIt<ErrorReporter>();
+    // Compact density (web/desktop) tightens the fields, so the status
+    // buttons and the input below need more breathing room than mobile.
+    final isCompactDensity = Theme.of(context).visualDensity.horizontal < 0;
+    final statusGap = compact
+        ? 4.0
+        : isCompactDensity
+        ? 12.0
+        : 8.0;
 
     return Column(
       mainAxisSize: .min,
@@ -73,7 +81,7 @@ class ReadProgressControl extends StatelessWidget {
           },
         ),
         if (fic.readStatus == .reading || fic.readStatus == .abandoned) ...[
-          SizedBox(height: compact ? 4.0 : 8.0),
+          SizedBox(height: statusGap),
           ReadChapterFormField(
             value: fic.readChapter ?? 1,
             maxValue: fic.chapters ?? 1,
@@ -96,7 +104,7 @@ class ReadProgressControl extends StatelessWidget {
           ),
         ],
         if (fic.readStatus == .finished) ...[
-          SizedBox(height: compact ? 4.0 : 8.0),
+          SizedBox(height: statusGap),
           DateFormField(
             label: "Finished on",
             useCompact: compact,

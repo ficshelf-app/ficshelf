@@ -24,19 +24,25 @@ class AboutScreen extends StatelessWidget {
             const BrandingHeader(subtitle: 'A modern fanfiction tracker', iconSize: 80),
             const SizedBox(height: 48),
             M3ECard(
-              variant: M3ECardVariant.outlined,
+              variant: M3ECardVariant.filled,
+              color: scheme.surfaceContainerLow,
               padding: EdgeInsets.zero,
               child: M3EListItemScope(
-                child: Column(
-                  children: [
-                    const M3EListItem(headline: 'Version', trailing: Text('1.0.0')),
-                    M3EListItem(
-                      headline: 'Source Code',
-                      supportingText: 'github.com/ficshelf-app/ficshelf',
-                      trailing: const Icon(M3EIcons.open_in_new, size: 20),
-                      onTap: () => launchUrl(Uri.parse('https://github.com/ficshelf-app/ficshelf')),
-                    ),
-                  ],
+                // Embedded items skip their own card wrapper, so supply the
+                // stock list-item padding (16 horizontal, 8 vertical) here.
+                child: Padding(
+                  padding: const .symmetric(horizontal: 16, vertical: 8),
+                  child: Column(
+                    children: [
+                      const M3EListItem(headline: 'Version', trailing: Text('1.0.0')),
+                      M3EListItem(
+                        headline: 'Source Code',
+                        supportingText: 'github.com/ficshelf-app/ficshelf',
+                        trailing: const Icon(M3EIcons.open_in_new, size: 20),
+                        onTap: () => launchUrl(Uri.parse('https://github.com/ficshelf-app/ficshelf')),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
