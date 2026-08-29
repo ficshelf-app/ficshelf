@@ -1,4 +1,4 @@
-import 'package:ficshelf/core/widgets/fields/m3e_text_form_field_ex.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +20,7 @@ class AuthEmailField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget field = M3ETextFormFieldEx(
+    Widget field = M3ETextFormField(
       key: fieldKey,
       controller: controller,
       focusNode: focusNode,

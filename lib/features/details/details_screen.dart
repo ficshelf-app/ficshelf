@@ -5,7 +5,6 @@ import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/read_progress_control.dart';
-import 'package:ficshelf/core/widgets/m3e_toolbar_ex/m3e_toolbars.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:ficshelf/features/details/use_details_controller.dart';
 import 'package:ficshelf/features/details/widgets/details_header_section.dart';
@@ -91,17 +90,18 @@ class DetailsScreen extends HookWidget {
                 ),
                 child: Align(
                   alignment: .bottomCenter,
-                  child: M3EToolbarEx(
+                  child: M3EToolbar(
+                    labelMode: .always,
                     actions: [
                       if (controller.canDownload)
-                        M3EToolbarExAction(
+                        M3EToolbarAction(
                           icon: M3EIcons.download_rounded,
                           label: 'Download eBook',
                           onPressed: controller.onDownload,
                           color: context.tertiary,
                           active: true,
                         ),
-                      M3EToolbarExAction(
+                      M3EToolbarAction(
                         icon: M3EIcons.edit_rounded,
                         label: 'Edit',
                         onPressed: controller.onEditFic,

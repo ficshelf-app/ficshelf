@@ -1,5 +1,4 @@
 import 'package:ficshelf/core/utils/is_web_desktop.dart';
-import 'package:ficshelf/core/widgets/m3e_text_field_ex/m3e_text_fields.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,7 +57,7 @@ class TagListFormField extends HookWidget {
       mainAxisSize: .min,
       crossAxisAlignment: .start,
       children: [
-        M3ETextFieldEx(
+        M3ETextField(
           controller: inputController,
           focusNode: focusNode,
           label: labelText,

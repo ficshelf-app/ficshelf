@@ -1,5 +1,4 @@
 import 'package:ficshelf/core/theme/themes.dart';
-import 'package:ficshelf/core/widgets/fields/m3e_text_form_field_ex.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +15,7 @@ void main() {
         dynamicColoring: true,
         child: MaterialApp(
           home: Scaffold(
-            body: M3ETextFormFieldEx(controller: controller, label: 'Email'),
+            body: M3ETextFormField(controller: controller, label: 'Email'),
           ),
         ),
       ),

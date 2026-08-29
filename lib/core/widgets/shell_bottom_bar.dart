@@ -1,10 +1,9 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/widgets/m3e_toolbar_ex/m3e_toolbars.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Shell bottom chrome: an expressive floating [M3EToolbarEx] with the three
+/// Shell bottom chrome: an expressive floating [M3EToolbar] with the three
 /// primary destinations next to an inline [M3EFab] for adding a fic.
 class ShellBottomBar extends StatelessWidget {
   const ShellBottomBar({
@@ -30,27 +29,29 @@ class ShellBottomBar extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             const Spacer(),
-            M3EToolbarEx(
+            // Active state is app-managed (not toolbar selection mode) so
+            // re-tapping the active tab still fires [onSelect] — the library
+            // tab uses that to focus its search field.
+            M3EToolbar(
               elevation: M3EElevation.level2,
-              activeIndex: activeIndex,
-              activeIcons: true,
-              onActiveIndexChanged: (index) {
-                if (index != null) onSelect(index);
-              },
+              labelMode: .selectedIcon,
               actions: [
-                M3EToolbarExAction(
+                M3EToolbarAction(
                   icon: M3EIcons.dashboard,
                   label: 'Dashboard',
+                  active: activeIndex == 0,
                   onPressed: () => onSelect(0),
                 ),
-                M3EToolbarExAction(
+                M3EToolbarAction(
                   icon: M3EIcons.collections_bookmark,
                   label: 'Library',
+                  active: activeIndex == 1,
                   onPressed: () => onSelect(1),
                 ),
-                M3EToolbarExAction(
+                M3EToolbarAction(
                   icon: M3EIcons.settings,
                   label: 'Settings',
+                  active: activeIndex == 2,
                   onPressed: () => onSelect(2),
                 ),
               ],

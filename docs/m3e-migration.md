@@ -210,9 +210,21 @@ custom dialogs/sheets/chips) to the M3E component set via
   1.1.0 + `dynamic_color` 2.1.0** (harmonized stack; barrel now complete —
   deep component imports dropped via `dart fix`; date/time picker dialogs
   re-aligned to Material specs; `M3EYearPicker` lost `mode`/`onModeChanged`,
-  unused here). Known upstream gap: the range calendar still opens at
-  `firstDate` (no initial-month anchoring) — see the custom-range decision
-  pending for `date_preset_selector.dart`
+  unused here)
+- **Forks upstreamed (2026-08-28)**: `material_3_expressive` now resolves to
+  a local checkout at `~/Documents/material_3_expressive` (path dep). The
+  in-app forks moved into the package: `M3ETextFieldEx` → `M3ETextField`
+  (gained `readOnly`/`onTap`/`content`/`alwaysFloating`/`autofillHints`),
+  `M3ETextFormFieldEx` → `M3ETextFormField` (new package component, includes
+  the cursor-safe controller-mutex guard), `M3EToolbarEx` → `M3EToolbar`
+  (gained `M3EToolbarLabelMode` `.always`/`.selectedIcon`, per-action
+  `color`, inline destructive styling). Range calendar now anchors its
+  initial month on the selected start date ?? current date (was: always
+  `firstDate`). The overlay snackbar stays app-local
+  (`core/widgets/m3e_snackbars_ex/`) until the planned download UI replaces
+  it. Shell bottom bar uses app-managed `active:` flags (not toolbar
+  selection mode) so re-tapping the active tab still fires `onSelect`
+  (library search focus)
 - `M3EMaterialApp` cannot host `routerConfig` (built on `MaterialApp`), so the
   app uses bare `M3ETheme` + `material_ui.MaterialApp.router` with
   `themeMode: .system`

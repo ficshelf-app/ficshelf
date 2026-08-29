@@ -1,5 +1,5 @@
-import 'package:ficshelf/core/widgets/fields/m3e_text_form_field_ex.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PasswordFormField extends HookWidget {
@@ -18,7 +18,7 @@ class PasswordFormField extends HookWidget {
   Widget build(BuildContext context) {
     final isPasswordVisible = useState(false);
 
-    return M3ETextFormFieldEx(
+    return M3ETextFormField(
       key: key,
       controller: controller,
       label: labelText,

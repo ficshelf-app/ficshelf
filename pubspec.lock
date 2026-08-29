@@ -986,10 +986,9 @@ packages:
   material_3_expressive:
     dependency: "direct main"
     description:
-      name: material_3_expressive
-      sha256: c29f289945ea90161b664dad4b3d2b412534ca61041e87b5f131824ea5461585
-      url: "https://pub.dev"
-    source: hosted
+      path: "../material_3_expressive"
+      relative: true
+    source: path
     version: "1.1.1"
   material_color_utilities:
     dependency: transitive

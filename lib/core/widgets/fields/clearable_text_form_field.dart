@@ -1,6 +1,6 @@
-import 'package:ficshelf/core/widgets/fields/m3e_text_form_field_ex.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ClearableTextFormField extends HookWidget {
@@ -58,7 +58,7 @@ class ClearableTextFormField extends HookWidget {
       mainAxisSize: .min,
       crossAxisAlignment: .start,
       children: [
-        M3ETextFormFieldEx(
+        M3ETextFormField(
           controller: controller,
           focusNode: focusNode,
           label: required ? '$labelText *' : labelText,

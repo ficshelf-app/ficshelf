@@ -3,7 +3,6 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
-import 'package:ficshelf/core/widgets/m3e_toolbar_ex/m3e_toolbars.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_selection_form_field.dart';
 import 'package:ficshelf/features/edit/use_edit_controller.dart';
 import 'package:ficshelf/features/edit/widgets/edit_details_section.dart';
@@ -116,9 +115,10 @@ class EditScreen extends HookWidget {
                 ),
                 child: Align(
                   alignment: .bottomCenter,
-                  child: M3EToolbarEx(
+                  child: M3EToolbar(
+                    labelMode: .always,
                     actions: [
-                      M3EToolbarExAction(
+                      M3EToolbarAction(
                         icon: M3EIcons.save_rounded,
                         label: 'Save',
                         onPressed: controller.onSave,
@@ -126,14 +126,14 @@ class EditScreen extends HookWidget {
                         active: true,
                       ),
                       if (controller.hasSource)
-                        M3EToolbarExAction(
+                        M3EToolbarAction(
                           icon: M3EIcons.refresh_rounded,
                           label: 'Refresh from Source',
                           onPressed: () => controller.onLoadFromUrl(form.sourceController.text),
                           enabled: !controller.isLoading,
                         ),
                       if (ficId != null)
-                        M3EToolbarExAction(
+                        M3EToolbarAction(
                           icon: M3EIcons.delete_rounded,
                           onPressed: controller.onDelete,
                           enabled: !controller.isLoading,
