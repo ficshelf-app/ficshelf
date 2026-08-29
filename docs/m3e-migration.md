@@ -134,8 +134,8 @@ custom dialogs/sheets/chips) to the M3E component set via
 - [x] Milestone dismiss-all → `M3EButton.text xs`; `MilestoneBanner` kept
       for the Milestones phase
 - [x] Gate 3: approved (2026-08)
-- `SingleSelectButton` survives for Edit screens (overflow variant; migrates
-  in the Edit phase)
+- `SingleSelectButton` (overflow variant) migrated to `M3EButtonGroup` +
+  `LimitedButtonGroupOverflow` during the Edit phase
 
 ### Phase 4 — Library
 
@@ -145,7 +145,31 @@ custom dialogs/sheets/chips) to the M3E component set via
 
 ### Phase 5 — Details + Edit/Add (incl. `date_picker_plus` → `M3EDatePickerDialog`)
 
-- [ ] Gates 5a (details), 5b (edit)
+- [x] 5a details: code-complete — `M3EToolbarEx` bottom toolbar,
+      `M3ETextFieldEx`/`M3ETextFormFieldEx` forks (validator/initialValue/
+      controller-mutex/autofill, `readOnly`+`onTap`, `content` slot for
+      inline chips, `alwaysFloating`, trailing actions on the input line),
+      `TagListFormField` on M3E
+- [x] Snackbar rework: `AppNotifications` → `AppSnackbar`
+      (`lib/core/widgets/m3e_snackbars_ex/app_snackbar.dart`), an
+      overlay-anchored fork of M3E's snackbar host (keyboard-aware viewport
+      anchoring, success/error/info tones, up to 3 async actions, `persist`).
+      Single snackbar system — the last stock `M3ESnackbar.show` call site
+      (layout lucky-dice) migrated; widget tests in
+      `test/widgets/app_snackbar_test.dart`
+- [x] Gate 5a: approved (2026-08) — light/dark QA on device: tones, actions,
+      persist flow (Download in progress → ready), keyboard offset, bar over
+      pushed routes + shell tabs
+- [x] 5b edit: `date_picker_plus` removed — `edit_metadata_section.dart`
+      (created/updated) → `M3EDatePicker.show`;
+      `date_preset_selector.dart` range → `M3EDatePicker.showRange`
+      (prefixed `as mf` import gone). Sweep: all edit sections on M3E —
+      `ClearableTextFormField` (fork), `SingleSelectButton` on
+      `M3EButtonGroup` + `LimitedButtonGroupOverflow`, `DateFormField` on
+      `M3EDatePicker.show`, `TagListFormField` on the fork, `StarRatingFormField`
+      kept (no M3E star-rating component); edit-screen toolbar on
+      `M3EToolbarEx`
+- [ ] Gate 5b (edit)
 
 ### Phase 6 — Shelves
 

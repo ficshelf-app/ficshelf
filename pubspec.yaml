@@ -48,7 +48,6 @@ dependencies:
   auto_size_text: ^3.0.0
   flutter_scatter: ^0.2.0
   share_plus: ^13.2.0
-  date_picker_plus: ^7.0.1
   material_3_expressive: ^1.0.9
   motor: ^1.1.0
   material_ui: ^1.0.1

@@ -1,5 +1,4 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:date_picker_plus/date_picker_plus.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/fields/clearable_text_form_field.dart';
@@ -7,6 +6,7 @@ import 'package:ficshelf/core/widgets/fields/single_select_button.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/features/edit/widgets/tag_list_form_field.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditMetadataSection extends StatelessWidget {
@@ -43,13 +43,11 @@ class EditMetadataSection extends StatelessWidget {
                 readOnly: true,
                 onClear: () => form.createdDate.value = null,
                 onTap: () async {
-                  DateTime? pickedDate = await showDatePickerDialog(
-                    context: context,
-                    selectedDate: form.createdDate.value ?? DateTime.now().toUtc(),
-                    minDate: DateTime(1970),
-                    maxDate: DateTime.now().toUtc(),
-                    width: .infinity,
-                    padding: const .symmetric(horizontal: 16),
+                  DateTime? pickedDate = await M3EDatePicker.show(
+                    context,
+                    initialDate: form.createdDate.value ?? DateTime.now().toUtc(),
+                    firstDate: DateTime(1970),
+                    lastDate: DateTime.now().toUtc(),
                   );
                   if (pickedDate != null) {
                     pickedDate = pickedDate.toUtc();
@@ -64,13 +62,11 @@ class EditMetadataSection extends StatelessWidget {
                 readOnly: true,
                 onClear: () => form.updatedDate.value = null,
                 onTap: () async {
-                  DateTime? pickedDate = await showDatePickerDialog(
-                    context: context,
-                    selectedDate: form.updatedDate.value ?? DateTime.now().toUtc(),
-                    minDate: DateTime(1970),
-                    maxDate: DateTime.now().toUtc(),
-                    width: .infinity,
-                    padding: const .symmetric(horizontal: 16),
+                  DateTime? pickedDate = await M3EDatePicker.show(
+                    context,
+                    initialDate: form.updatedDate.value ?? DateTime.now().toUtc(),
+                    firstDate: DateTime(1970),
+                    lastDate: DateTime.now().toUtc(),
                   );
                   if (pickedDate != null) {
                     pickedDate = pickedDate.toUtc();
