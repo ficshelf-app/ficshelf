@@ -224,6 +224,20 @@ custom dialogs/sheets/chips) to the M3E component set via
 
 ### Phase 8 — Milestones
 
+- [x] `milestones_screen`: `RefreshIndicator` → `M3ERefreshIndicator.contained`
+      (dashboard precedent); loading → `M3EProgressIndicator.circular`;
+      `AnimateList` entrance stagger dropped (screen touched — M3E motion)
+- [x] `MilestoneBanner` → `M3ECard` filled with `primaryContainer` fill
+      (milestone→`primary` role remap); dismiss → `M3EIconButton`; M3E
+      typeScale
+- [x] `MilestoneTile` → M3E scheme/typeScale; milestone tone →
+      `primary`/`primaryContainer`/`onPrimaryContainer`; joined-corner
+      Material shell kept (stats-grid precedent — M3ECard has no per-corner
+      radius); `AppTypeScale.micro` → literal
+- [x] `MilestonesSummaryRow` tiles → `M3ECard` filled `surfaceContainerLow`;
+      tones on M3E scheme
+- [x] `AppSemanticColors` milestone users gone; remaining semanticColors
+      users (details metadata, settings finished) die with their phases
 - [ ] Gate 8
 
 ### Phase 9 — Settings + About

@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MilestoneTile extends StatelessWidget {
@@ -19,7 +20,8 @@ class MilestoneTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final milestoneTone = context.semanticColors.milestone;
+    final scheme = M3ETheme.of(context).colorScheme;
+    final typeScale = M3ETheme.of(context).typeScale;
     final unlocked = stats != null && milestone.isUnlocked(stats!);
     final seen = seenIds.contains(milestone.id);
     final mystery = milestone.isHidden && !unlocked;
@@ -47,11 +49,11 @@ class MilestoneTile extends StatelessWidget {
 
     final Color cardColor;
     if (mystery) {
-      cardColor = context.surfaceContainerLow;
+      cardColor = scheme.surfaceContainerLow;
     } else if (unlocked) {
-      cardColor = milestoneTone.container.alphaPercent(isNew ? 100 : 70);
+      cardColor = scheme.primaryContainer.alphaPercent(isNew ? 100 : 70);
     } else {
-      cardColor = context.surfaceContainerLow;
+      cardColor = scheme.surfaceContainerLow;
     }
 
     final IconData tileIcon;
@@ -65,11 +67,11 @@ class MilestoneTile extends StatelessWidget {
 
     final Color iconColor;
     if (mystery) {
-      iconColor = context.onSurfaceVariant.alphaPercent(25);
+      iconColor = scheme.onSurfaceVariant.alphaPercent(25);
     } else if (unlocked) {
-      iconColor = milestoneTone.color;
+      iconColor = scheme.primary;
     } else {
-      iconColor = context.onSurfaceVariant.alphaPercent(40);
+      iconColor = scheme.onSurfaceVariant.alphaPercent(40);
     }
 
     final String titleText = mystery ? '???' : milestone.title;
@@ -77,20 +79,20 @@ class MilestoneTile extends StatelessWidget {
 
     final Color titleColor;
     if (mystery) {
-      titleColor = context.onSurfaceVariant.alphaPercent(30);
+      titleColor = scheme.onSurfaceVariant.alphaPercent(30);
     } else if (unlocked) {
-      titleColor = milestoneTone.onContainer;
+      titleColor = scheme.onPrimaryContainer;
     } else {
-      titleColor = context.onSurfaceVariant.alphaPercent(60);
+      titleColor = scheme.onSurfaceVariant.alphaPercent(60);
     }
 
     final Color descColor;
     if (mystery) {
-      descColor = context.onSurfaceVariant.alphaPercent(20);
+      descColor = scheme.onSurfaceVariant.alphaPercent(20);
     } else if (unlocked) {
-      descColor = milestoneTone.onContainer.alphaPercent(80);
+      descColor = scheme.onPrimaryContainer.alphaPercent(80);
     } else {
-      descColor = context.onSurfaceVariant.alphaPercent(40);
+      descColor = scheme.onSurfaceVariant.alphaPercent(40);
     }
 
     return Material(
@@ -109,15 +111,15 @@ class MilestoneTile extends StatelessWidget {
                 Container(
                   padding: const .symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: milestoneTone.color.alphaPercent(20),
+                    color: scheme.primary.alphaPercent(20),
                     borderRadius: .circular(AppRadius.sm),
                   ),
                   child: Text(
                     'NEW',
-                    style: context.labelSmall?.copyWith(
-                      color: milestoneTone.color,
+                    style: typeScale.labelSmall.copyWith(
+                      color: scheme.primary,
                       fontWeight: .w700,
-                      fontSize: AppTypeScale.micro,
+                      fontSize: 9,
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -129,13 +131,13 @@ class MilestoneTile extends StatelessWidget {
             children: [
               Text(
                 titleText,
-                style: context.labelMedium?.copyWith(fontWeight: .w600, color: titleColor),
+                style: typeScale.labelMedium.copyWith(fontWeight: .w600, color: titleColor),
                 maxLines: 1,
                 overflow: .ellipsis,
               ),
               Text(
                 descText,
-                style: context.labelSmall?.copyWith(color: descColor, height: 1.3),
+                style: typeScale.labelSmall.copyWith(color: descColor, height: 1.3),
                 maxLines: 2,
                 overflow: .ellipsis,
               ),

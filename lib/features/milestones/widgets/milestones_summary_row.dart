@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MilestonesSummaryRow extends StatelessWidget {
@@ -16,6 +17,8 @@ class MilestonesSummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = M3ETheme.of(context).colorScheme;
+
     return Row(
       spacing: AppSpacing.sm,
       children: [
@@ -23,19 +26,19 @@ class MilestonesSummaryRow extends StatelessWidget {
           label: 'Unlocked',
           value: '$unlockedCount',
           icon: Icons.workspace_premium_rounded,
-          tone: context.primary,
+          tone: scheme.primary,
         ).expanded(),
         _MilestoneSummaryTile(
           label: 'New',
           value: '$newCount',
           icon: Icons.fiber_new_rounded,
-          tone: context.tertiary,
+          tone: scheme.tertiary,
         ).expanded(),
         _MilestoneSummaryTile(
           label: 'Locked',
           value: '$lockedCount',
           icon: Icons.lock_outline_rounded,
-          tone: context.onSurfaceVariant,
+          tone: scheme.onSurfaceVariant,
         ).expanded(),
       ],
     ).paddingHorizontal(AppSpacing.md);
@@ -57,18 +60,20 @@ class _MilestoneSummaryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.surfaceContainerLow,
-        borderRadius: .circular(AppRadius.md),
-      ),
+    final scheme = M3ETheme.of(context).colorScheme;
+    final typeScale = M3ETheme.of(context).typeScale;
+
+    return M3ECard(
+      variant: M3ECardVariant.filled,
+      color: scheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(M3EShapes.medium),
       child: Column(
         crossAxisAlignment: .start,
         children: [
           Icon(icon, size: 18, color: tone),
           const SizedBox(height: 18),
-          Text(value, style: context.headlineSmall?.copyWith(fontWeight: .w700)),
-          Text(label, style: context.bodySmall?.copyWith(color: context.onSurfaceVariant)),
+          Text(value, style: typeScale.headlineSmall.copyWith(fontWeight: .w700)),
+          Text(label, style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant)),
         ],
       ).paddingAll(AppSpacing.md),
     );
