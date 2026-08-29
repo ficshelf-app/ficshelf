@@ -55,10 +55,14 @@ class DatePresetSelector extends HookWidget {
     }, [startDate, endDate, dateFormatPattern]);
 
     Future<void> pickRange() async {
+      // Keep the month span small: the range calendar lays out every month
+      // between firstDate and the anchored month on the first frame, so a
+      // wide span locks up web.
+      final now = DateTime.now();
       final pickedRange = await M3EDatePicker.showRange(
         context,
-        firstDate: DateTime(2000),
-        lastDate: DateTime.now().add(const Duration(days: 365)),
+        firstDate: DateTime(now.year - 3, now.month, 1),
+        lastDate: DateTime(now.year + 1, now.month, 1),
         initialStartDate: startDate,
         initialEndDate: endDate,
       );
