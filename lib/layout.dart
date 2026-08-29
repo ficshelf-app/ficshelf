@@ -7,6 +7,7 @@ import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/features/library/library_search_focus.dart';
+import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:flutter/material.dart' as legacy;
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,7 +30,7 @@ class LayoutScreen extends StatelessWidget {
       final fic = await db.getRandomUnread();
       if (!context.mounted) return;
       if (fic == null) {
-        M3ESnackbar.show(context, message: 'No unread fics to discover! Add some to get started.');
+        AppNotifications.showInfo(context, 'No unread fics to discover! Add some to get started.');
       } else {
         context.router.push(DetailsRoute(ficId: fic.id));
       }
