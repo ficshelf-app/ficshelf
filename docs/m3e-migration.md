@@ -257,6 +257,11 @@ custom dialogs/sheets/chips) to the M3E component set via
 - [x] `settings_account_section`: sync spinner → `M3EProgressIndicator.circular`
 - [x] `settings_integrations_section`: `semanticColors.finished` →
       `scheme.success` — **`AppSemanticColors` now fully retired**
+- [x] Presenter sweep: shelf-selection sheets (edit form field + library
+      shelf filter) → `M3EBottomSheet.show` (themed scrim, system-UI wrap,
+      M3E slide transition — same gap `M3EDialog.show` fixed for dialogs).
+      `celebration_overlay.dart` keeps raw `showDialog` deliberately — it's
+      a transparent full-screen confetti effect, not a dialog surface
 - [ ] Gate 9
 
 ## Cross-cutting (per phase)

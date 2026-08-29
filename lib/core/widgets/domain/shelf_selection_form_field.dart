@@ -6,6 +6,7 @@ import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -42,9 +43,8 @@ class ShelfSelectionFormField extends HookWidget {
     }, [initialSelectedShelfIds]);
 
     Future<void> openShelfSelection() async {
-      final result = await showModalBottomSheet<List<String>>(
-        context: context,
-        isScrollControlled: true,
+      final result = await M3EBottomSheet.show<List<String>>(
+        context,
         builder: (context) => ShelfSelectionSheet(
           initialSelectedShelfIds: selectedIds.value,
           allowMultiple: allowMultiple,

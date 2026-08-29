@@ -227,11 +227,8 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
   }, [context]);
 
   final onOpenShelfFilter = useCallback(() async {
-    final result = await showModalBottomSheet<List<String>?>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      useRootNavigator: true,
+    final result = await M3EBottomSheet.show<List<String>?>(
+      context,
       builder: (sheetContext) => ShelfSelectionSheet(
         initialSelectedShelfIds: currentQuery.value.shelf != null
             ? [currentQuery.value.shelf!]
