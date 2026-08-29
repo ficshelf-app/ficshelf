@@ -50,7 +50,10 @@ class DashboardQuickUpdateCarousel extends StatelessWidget {
                     : M3EChip(type: M3EChipType.assist, label: 'View All', onPressed: onViewAll),
               ),
               child: SizedBox(
-                height: 156,
+                // Tall enough for the cover plus the title/author and
+                // ReadProgressControl column on mobile, where comfortable
+                // visualDensity makes text lines taller than on desktop.
+                height: 168,
                 child: LayoutBuilder(
                   builder: (context, constraints) => CarouselView(
                     itemExtent: currentlyReading.length > 1

@@ -73,7 +73,7 @@ class ReadProgressControl extends StatelessWidget {
           },
         ),
         if (fic.readStatus == .reading || fic.readStatus == .abandoned) ...[
-          const SizedBox(height: 8.0),
+          SizedBox(height: compact ? 4.0 : 8.0),
           ReadChapterFormField(
             value: fic.readChapter ?? 1,
             maxValue: fic.chapters ?? 1,
@@ -96,7 +96,7 @@ class ReadProgressControl extends StatelessWidget {
           ),
         ],
         if (fic.readStatus == .finished) ...[
-          const SizedBox(height: 8.0),
+          SizedBox(height: compact ? 4.0 : 8.0),
           DateFormField(
             label: "Finished on",
             useCompact: compact,
