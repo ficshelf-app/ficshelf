@@ -169,10 +169,34 @@ custom dialogs/sheets/chips) to the M3E component set via
       `M3EDatePicker.show`, `TagListFormField` on the fork, `StarRatingFormField`
       kept (no M3E star-rating component); edit-screen toolbar on
       `M3EToolbarEx`
-- [ ] Gate 5b (edit)
+- [x] Gate 5b: approved (2026-08) — light/dark QA on device
 
 ### Phase 6 — Shelves
 
+- [x] `ShelfEditDialog` (core/widgets/domain; shared with the library's
+      `shelf_selection_sheet`) → `M3ESurface` + `M3EDialog`; fields were
+      already M3E (`ClearableTextFormField` fork); section headers on
+      `typeScale.titleSmall`, icon-grid radii on `M3EShapes.small`; nested
+      delete-confirm → `M3EDialog` with destructive `M3EButton.text`
+      (`M3EButtonDecoration.foregroundColor` → `scheme.error`); actions row
+      Cancel / Delete (editing only) / Create-Save filled. Result types
+      unchanged — both callers untouched
+- [x] `shelves_screen`: loading → `M3EProgressIndicator.circular`; AppBar add
+      action → `M3EIconButton`; `AppStateView` was already M3E
+- [x] `ShelfBrowseCard` → content-only inside an **`M3ECardList`** (design
+      pass: the first cut used independent `M3ECard`s in a plain Column —
+      replaced with the Phase 3 discovery list language: joined corner radii,
+      `gap: sm`, `surfaceContainerLow`, list-owned chrome + tap handling);
+      hand-rolled `Container(height: 1)` divider → `M3EDivider`; edit
+      `IconButton` → `M3EIconButton`; list-entrance `.animate()` stagger
+      dropped (screen touched — M3E motion)
+- [x] `ShelfPreview`: glow `BoxShadow` killed; `AppTypeScale` cover font
+      sizes → literals
+- [x] `ShelfMetaStat` → M3E scheme/typeScale (legacy `context.*` bridge
+      getters dropped)
+- Controller unchanged: `AppNotifications` is the AppSnackbar wrapper (Phase 5)
+- `custom_dialog.dart` still alive for `run_confirmed_action` + settings
+  integration dialogs — dies with Phase 7/9
 - [ ] Gate 6
 
 ### Phase 7 — Trash

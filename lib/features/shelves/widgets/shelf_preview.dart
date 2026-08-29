@@ -41,13 +41,6 @@ class ShelfPreview extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(colors: [shelfColor.darken(10), shelfColor.darken(28)]),
                 borderRadius: .circular(999),
-                boxShadow: [
-                  BoxShadow(
-                    color: shelfColor.alphaPercent(18),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
               ),
             ),
           ),
@@ -78,8 +71,8 @@ class ShelfPreview extends StatelessWidget {
                         fic: fic,
                         width: coverWidth,
                         height: coverHeight,
-                        titleFontSize: AppTypeScale.caption,
-                        authorFontSize: AppTypeScale.tiny,
+                        titleFontSize: 10,
+                        authorFontSize: 8,
                       ),
                     );
                   }).toList(),

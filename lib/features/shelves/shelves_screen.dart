@@ -5,6 +5,7 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/features/shelves/use_shelves_controller.dart';
 import 'package:ficshelf/features/shelves/widgets/shelf_browse_card.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -26,7 +27,7 @@ class ShelvesScreen extends HookWidget {
         message: 'Unable to load shelves right now.',
       );
     } else if (!snapshot.hasData) {
-      body = const CircularProgressIndicator().toCenter();
+      body = const M3EProgressIndicator.circular().toCenter();
     } else if (snapshot.data!.isEmpty) {
       body =
           const AppStateView(
@@ -42,20 +43,19 @@ class ShelvesScreen extends HookWidget {
     } else {
       final shelves = snapshot.data!;
       body = SingleChildScrollView(
-        padding: .only(bottom: MediaQuery.paddingOf(context).bottom),
-        child: Column(
-          crossAxisAlignment: .stretch,
-          children: shelves.indexed.map((entry) {
-            final index = entry.$1;
-            final shelfData = entry.$2;
-            return ShelfBrowseCard(
-                  shelfData: shelfData,
-                  onTap: () => controller.onOpenShelf(shelfData.stats.shelf),
-                  onEdit: () => controller.onOpenShelfDialog(shelfData.stats.shelf),
-                )
-                .paddingHorizontal(AppSpacing.md)
-                .paddingOnly(top: index == 0 ? AppSpacing.md : AppSpacing.sm);
-          }).toList(),
+        padding: .only(bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.sm),
+        child: M3ECardList(
+          itemCount: shelves.length,
+          gap: AppSpacing.sm,
+          color: M3ETheme.of(context).colorScheme.surfaceContainerLow,
+          margin: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+          padding: EdgeInsets.zero,
+          onTap: (index) => controller.onOpenShelf(shelves[index].stats.shelf),
+          semanticLabelBuilder: (index) => shelves[index].stats.shelf.name,
+          itemBuilder: (context, index) => ShelfBrowseCard(
+            shelfData: shelves[index],
+            onEdit: () => controller.onOpenShelfDialog(shelves[index].stats.shelf),
+          ),
         ),
       );
     }
@@ -65,10 +65,10 @@ class ShelvesScreen extends HookWidget {
         leading: const ShellDrawerButton(),
         title: const Text('Shelves'),
         actions: [
-          IconButton.filledTonal(
-            onPressed: () => controller.onOpenShelfDialog(),
-            icon: const Icon(Icons.add_rounded),
+          M3EIconButton(
+            icon: const Icon(M3EIcons.add),
             tooltip: 'Add Shelf',
+            onPressed: () => controller.onOpenShelfDialog(),
           ).paddingOnly(right: AppSpacing.md),
         ],
       ),
