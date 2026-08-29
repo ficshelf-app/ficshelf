@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/branding_header.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -11,6 +12,8 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomContentPadding = MediaQuery.of(context).padding.bottom;
+    final scheme = M3ETheme.of(context).colorScheme;
+    final typeScale = M3ETheme.of(context).typeScale;
 
     return Scaffold(
       appBar: AppBar(title: const Text('About')),
@@ -20,36 +23,28 @@ class AboutScreen extends StatelessWidget {
           children: [
             const BrandingHeader(subtitle: 'A modern fanfiction tracker', iconSize: 80),
             const SizedBox(height: 48),
-            Card(
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: .circular(16),
-                side: BorderSide(color: context.outlineVariant),
-              ),
-              child: Column(
-                children: [
-                  const ListTile(title: Text('Version'), trailing: Text('1.0.0')),
-                  ListTile(
-                    title: const Text('Source Code'),
-                    subtitle: const Text('github.com/ficshelf-app/ficshelf'),
-                    trailing: const Icon(Icons.open_in_new, size: 20),
-                    onTap: () => launchUrl(.parse('https://github.com/ficshelf-app/ficshelf')),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: const .only(
-                        bottomLeft: .circular(16),
-                        bottomRight: .circular(16),
-                      ),
-                      side: BorderSide(color: context.outlineVariant),
+            M3ECard(
+              variant: M3ECardVariant.outlined,
+              padding: EdgeInsets.zero,
+              child: M3EListItemScope(
+                child: Column(
+                  children: [
+                    const M3EListItem(headline: 'Version', trailing: Text('1.0.0')),
+                    M3EListItem(
+                      headline: 'Source Code',
+                      supportingText: 'github.com/ficshelf-app/ficshelf',
+                      trailing: const Icon(M3EIcons.open_in_new, size: 20),
+                      onTap: () => launchUrl(Uri.parse('https://github.com/ficshelf-app/ficshelf')),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 24),
             Text(
               'FicShelf is designed to help you organize and track your fanfiction reading across different platforms.',
               textAlign: .center,
-              style: context.bodyLarge?.copyWith(color: context.onSurfaceVariant),
+              style: typeScale.bodyLarge.copyWith(color: scheme.onSurfaceVariant),
             ),
           ],
         ),

@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsTile extends StatelessWidget {
@@ -31,6 +32,9 @@ class SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = M3ETheme.of(context).colorScheme;
+    final typeScale = M3ETheme.of(context).typeScale;
+
     BorderRadius getRadius() {
       return .only(
         topLeft: isTop && isLeft ? const .circular(16) : const .circular(3),
@@ -43,7 +47,7 @@ class SettingsTile extends StatelessWidget {
     return Opacity(
       opacity: disabled ? 0.5 : 1.0,
       child: Material(
-        color: context.surfaceContainerLow,
+        color: scheme.surfaceContainerLow,
         borderRadius: getRadius(),
         clipBehavior: .antiAlias,
         child: ListTile(
@@ -51,29 +55,27 @@ class SettingsTile extends StatelessWidget {
           leading: IconTheme(
             data: IconThemeData(
               size: 20,
-              color: disabled
-                  ? context.onSurfaceVariant.alphaPercent(38)
-                  : context.onSurfaceVariant,
+              color: disabled ? scheme.onSurfaceVariant.alphaPercent(38) : scheme.onSurfaceVariant,
             ),
             child: leading,
           ),
           title: Text(
             title,
-            style: context.titleMedium?.copyWith(
+            style: typeScale.titleMedium.copyWith(
               fontWeight: .w600,
               height: 1.2,
-              color: disabled ? context.onSurface.alphaPercent(38) : context.onSurface,
+              color: disabled ? scheme.onSurface.alphaPercent(38) : scheme.onSurface,
             ),
           ),
           subtitle: subtitle != null
               ? Text(
                   subtitle!,
-                  style: context.bodySmall?.copyWith(
+                  style: typeScale.bodySmall.copyWith(
                     fontWeight: .w400,
                     height: 1.35,
                     color: disabled
-                        ? context.onSurfaceVariant.alphaPercent(38)
-                        : context.onSurfaceVariant.alphaPercent(90),
+                        ? scheme.onSurfaceVariant.alphaPercent(38)
+                        : scheme.onSurfaceVariant.alphaPercent(90),
                   ),
                 )
               : null,

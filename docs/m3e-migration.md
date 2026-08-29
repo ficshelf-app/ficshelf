@@ -242,6 +242,21 @@ custom dialogs/sheets/chips) to the M3E component set via
 
 ### Phase 9 — Settings + About
 
+- [x] `integration_settings_dialogs.dart` (BookFusion / AO3 Session) →
+      `M3ESurface` + `M3EDialog` via `M3EDialog.show`; body text folded into
+      the form column on `typeScale.bodyMedium`; actions Cancel text /
+      destructive Clear (error foreground) / Save filled icon
+- [x] `use_settings_controller.onChangePassword` → same treatment (form +
+      visibility toggle kept inside the M3E dialog)
+- [x] `custom_dialog.dart` **deleted** — all users migrated
+- [x] `SettingsTile` → M3E scheme/typeScale tokens (joined-corner Material
+      shell kept — settings list corner-join layout, stats-grid precedent)
+- [x] `about_screen` → `M3ECard` outlined hosting embedded `M3EListItem`s
+      (`M3EListItemScope`); footer on M3E typeScale
+- [x] `settings_screen`: `AnimateList` stagger dropped (screen touched)
+- [x] `settings_account_section`: sync spinner → `M3EProgressIndicator.circular`
+- [x] `settings_integrations_section`: `semanticColors.finished` →
+      `scheme.success` — **`AppSemanticColors` now fully retired**
 - [ ] Gate 9
 
 ## Cross-cutting (per phase)

@@ -1,61 +1,84 @@
-import 'package:ficshelf/core/widgets/custom_dialog.dart';
+import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/widgets/fields/password_form_field.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/settings.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 Future<void> showBookFusionSettingsDialog(BuildContext context, Settings settings) async {
-  await showDialog<void>(
-    context: context,
-    builder: (context) => HookBuilder(
-      builder: (context) {
+  await M3EDialog.show<void>(
+    context,
+    dialog: HookBuilder(
+      builder: (dialogContext) {
         final controller = useTextEditingController();
         final formKey = useMemoized(GlobalKey<FormState>.new);
+        final scheme = M3ETheme.of(dialogContext).colorScheme;
+        final typeScale = M3ETheme.of(dialogContext).typeScale;
 
-        return CustomDialog(
-          icon: Icons.cloud_upload_rounded,
-          title: 'BookFusion',
-          body: settings.hasBookFusionApiKey.value
-              ? 'An API key is saved. Enter a new key to replace it.'
-              : 'Enter your BookFusion API key to upload EPUBs.',
-          content: Form(
-            key: formKey,
-            child: TextFormField(
-              controller: controller,
-              decoration: const InputDecoration(
-                labelText: 'API Key',
-                prefixIcon: Icon(Icons.key_rounded),
+        return M3ESurface(
+          child: M3EDialog(
+            icon: const Icon(M3EIcons.cloud_upload),
+            title: 'BookFusion',
+            content: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: .min,
+                crossAxisAlignment: .stretch,
+                children: [
+                  Text(
+                    settings.hasBookFusionApiKey.value
+                        ? 'An API key is saved. Enter a new key to replace it.'
+                        : 'Enter your BookFusion API key to upload EPUBs.',
+                    style: typeScale.bodyMedium,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: controller,
+                    decoration: const InputDecoration(
+                      labelText: 'API Key',
+                      prefixIcon: Icon(Icons.key_rounded),
+                    ),
+                    obscureText: true,
+                    validator: (value) =>
+                        (value?.trim().isEmpty ?? true) ? 'Enter a BookFusion API key' : null,
+                  ),
+                ],
               ),
-              obscureText: true,
-              validator: (value) =>
-                  (value?.trim().isEmpty ?? true) ? 'Enter a BookFusion API key' : null,
             ),
-          ),
-          primaryActionLabel: 'Save',
-          primaryActionIcon: Icons.check_rounded,
-          onPrimaryAction: () async {
-            if (!formKey.currentState!.validate()) return;
-            await settings.saveBookFusionApiKey(controller.text);
-            if (context.mounted) {
-              Navigator.pop(context);
-              AppNotifications.showSuccess(context, 'BookFusion settings saved.');
-            }
-          },
-          secondaryActionLabel: 'Cancel',
-          onSecondaryAction: () => Navigator.pop(context),
-          tertiaryActionLabel: settings.hasBookFusionApiKey.value ? 'Clear API Key' : null,
-          tertiaryActionIcon: Icons.delete_outline_rounded,
-          isTertiaryDestructive: true,
-          onTertiaryAction: settings.hasBookFusionApiKey.value
-              ? () async {
-                  await settings.clearBookFusionApiKey();
-                  if (context.mounted) {
-                    Navigator.pop(context);
-                    AppNotifications.showInfo(context, 'BookFusion API key cleared.');
+            actions: [
+              M3EButton.text(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+              if (settings.hasBookFusionApiKey.value)
+                M3EButton.text(
+                  onPressed: () async {
+                    await settings.clearBookFusionApiKey();
+                    if (dialogContext.mounted) {
+                      Navigator.pop(dialogContext);
+                      AppNotifications.showInfo(dialogContext, 'BookFusion API key cleared.');
+                    }
+                  },
+                  decoration: M3EButtonDecoration(
+                    foregroundColor: WidgetStateProperty.all(scheme.error),
+                  ),
+                  child: const Text('Clear API Key'),
+                ),
+              M3EButton.icon(
+                onPressed: () async {
+                  if (!formKey.currentState!.validate()) return;
+                  await settings.saveBookFusionApiKey(controller.text);
+                  if (dialogContext.mounted) {
+                    Navigator.pop(dialogContext);
+                    AppNotifications.showSuccess(dialogContext, 'BookFusion settings saved.');
                   }
-                }
-              : null,
+                },
+                icon: const Icon(M3EIcons.check),
+                label: const Text('Save'),
+              ),
+            ],
+          ),
         );
       },
     ),
@@ -63,52 +86,74 @@ Future<void> showBookFusionSettingsDialog(BuildContext context, Settings setting
 }
 
 Future<void> showAo3SessionSettingsDialog(BuildContext context, Settings settings) async {
-  await showDialog<void>(
-    context: context,
-    builder: (context) => HookBuilder(
-      builder: (context) {
+  await M3EDialog.show<void>(
+    context,
+    dialog: HookBuilder(
+      builder: (dialogContext) {
         final controller = useTextEditingController();
         final formKey = useMemoized(GlobalKey<FormState>.new);
+        final scheme = M3ETheme.of(dialogContext).colorScheme;
+        final typeScale = M3ETheme.of(dialogContext).typeScale;
 
-        return CustomDialog(
-          icon: Icons.key_rounded,
-          title: 'AO3 Session',
-          body: settings.hasAo3SessionToken.value
-              ? 'A session token is saved. Enter a new token to replace it.'
-              : 'Enter your AO3 session token to fetch restricted works.',
-          content: Form(
-            key: formKey,
-            child: PasswordFormField(
-              controller: controller,
-              labelText: 'Session Token',
-              validator: (value) =>
-                  (value?.trim().isEmpty ?? true) ? 'Enter an AO3 session token' : null,
+        return M3ESurface(
+          child: M3EDialog(
+            icon: const Icon(M3EIcons.key),
+            title: 'AO3 Session',
+            content: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: .min,
+                crossAxisAlignment: .stretch,
+                children: [
+                  Text(
+                    settings.hasAo3SessionToken.value
+                        ? 'A session token is saved. Enter a new token to replace it.'
+                        : 'Enter your AO3 session token to fetch restricted works.',
+                    style: typeScale.bodyMedium,
+                  ),
+                  const SizedBox(height: 16),
+                  PasswordFormField(
+                    controller: controller,
+                    labelText: 'Session Token',
+                    validator: (value) =>
+                        (value?.trim().isEmpty ?? true) ? 'Enter an AO3 session token' : null,
+                  ),
+                ],
+              ),
             ),
-          ),
-          primaryActionLabel: 'Save',
-          primaryActionIcon: Icons.check_rounded,
-          onPrimaryAction: () async {
-            if (!formKey.currentState!.validate()) return;
-            await settings.saveAo3Session(controller.text);
-            if (context.mounted) {
-              Navigator.pop(context);
-              AppNotifications.showSuccess(context, 'AO3 session token saved.');
-            }
-          },
-          secondaryActionLabel: 'Cancel',
-          onSecondaryAction: () => Navigator.pop(context),
-          tertiaryActionLabel: settings.hasAo3SessionToken.value ? 'Clear Session' : null,
-          tertiaryActionIcon: Icons.delete_outline_rounded,
-          isTertiaryDestructive: true,
-          onTertiaryAction: settings.hasAo3SessionToken.value
-              ? () async {
-                  await settings.clearAo3Session();
-                  if (context.mounted) {
-                    Navigator.pop(context);
-                    AppNotifications.showInfo(context, 'AO3 session token cleared.');
+            actions: [
+              M3EButton.text(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+              if (settings.hasAo3SessionToken.value)
+                M3EButton.text(
+                  onPressed: () async {
+                    await settings.clearAo3Session();
+                    if (dialogContext.mounted) {
+                      Navigator.pop(dialogContext);
+                      AppNotifications.showInfo(dialogContext, 'AO3 session token cleared.');
+                    }
+                  },
+                  decoration: M3EButtonDecoration(
+                    foregroundColor: WidgetStateProperty.all(scheme.error),
+                  ),
+                  child: const Text('Clear Session'),
+                ),
+              M3EButton.icon(
+                onPressed: () async {
+                  if (!formKey.currentState!.validate()) return;
+                  await settings.saveAo3Session(controller.text);
+                  if (dialogContext.mounted) {
+                    Navigator.pop(dialogContext);
+                    AppNotifications.showSuccess(dialogContext, 'AO3 session token saved.');
                   }
-                }
-              : null,
+                },
+                icon: const Icon(M3EIcons.check),
+                label: const Text('Save'),
+              ),
+            ],
+          ),
         );
       },
     ),

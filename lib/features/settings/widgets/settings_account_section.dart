@@ -3,6 +3,7 @@ import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/settings/use_settings_controller.dart';
 import 'package:ficshelf/features/settings/widgets/settings_tile.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
@@ -68,11 +69,7 @@ class SettingsAccountSection extends StatelessWidget {
                       ? 'Last sync: ${DateFormat.yMMMd().add_jm().format(controller.lastSyncAt!.toLocal())}'
                       : 'Never synced'),
               trailing: controller.isSyncing
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const SizedBox(width: 20, height: 20, child: M3EProgressIndicator.circular())
                   : null,
               disabled: !controller.isConnected,
               onTap: controller.isSyncing ? null : controller.onSyncNow,

@@ -1,9 +1,8 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/settings/use_settings_controller.dart';
 import 'package:ficshelf/features/settings/widgets/settings_tile.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsIntegrationsSection extends StatelessWidget {
@@ -13,7 +12,8 @@ class SettingsIntegrationsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final configuredTone = context.semanticColors.finished;
+    final scheme = M3ETheme.of(context).colorScheme;
+    final configuredTone = scheme.success;
 
     return AppSection(
       header: const AppSectionHeader(
@@ -31,9 +31,7 @@ class SettingsIntegrationsSection extends StatelessWidget {
               controller.hasBookFusionApiKey
                   ? Icons.check_circle_rounded
                   : Icons.chevron_right_rounded,
-              color: controller.hasBookFusionApiKey
-                  ? configuredTone.color
-                  : context.onSurfaceVariant,
+              color: controller.hasBookFusionApiKey ? configuredTone : scheme.onSurfaceVariant,
             ),
             onTap: controller.onOpenBookFusionSettings,
           ),
@@ -47,9 +45,7 @@ class SettingsIntegrationsSection extends StatelessWidget {
               controller.hasAo3SessionToken
                   ? Icons.check_circle_rounded
                   : Icons.chevron_right_rounded,
-              color: controller.hasAo3SessionToken
-                  ? configuredTone.color
-                  : context.onSurfaceVariant,
+              color: controller.hasAo3SessionToken ? configuredTone : scheme.onSurfaceVariant,
             ),
             onTap: controller.onOpenAo3Settings,
           ),
