@@ -8,19 +8,14 @@ import 'package:http/testing.dart';
 import 'package:drift/drift.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/features/milestones/milestone_service.dart';
+import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/router.gr.dart';
-import 'package:ficshelf/features/dashboard/dashboard_screen.dart';
-import 'package:ficshelf/features/details/details_screen.dart';
 import 'package:ficshelf/features/edit/edit_screen.dart';
-import 'package:ficshelf/features/library/library_screen.dart';
 import 'package:ficshelf/features/trash/trash_screen.dart';
-import 'package:ficshelf/features/shelves/shelves_screen.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';
-import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/services/trash_service.dart';
 
@@ -28,6 +23,7 @@ import '../../support/dio_stubs.dart';
 
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +35,10 @@ import '../../support/test_harness.dart';
 void setUpRouteTestDefaults() {
   setUp(() async {
     await resetTestPreferences();
+    // FicCover paints with GoogleFonts styles; the fonts are not bundled, so
+    // without this each cover attempts a real HTTP fetch inside the FakeAsync
+    // test zone, which never completes and hangs the test.
+    GoogleFonts.config.allowRuntimeFetching = false;
     CustomShimmer.disableShimmer = true;
     Animate.defaultDuration = .zero;
   });
@@ -120,17 +120,6 @@ class RecordingTrashService extends TrashService {
   }
 }
 
-class WidgetRouteDeps {
-  final Database db;
-  final MilestoneService milestoneService;
-
-  const WidgetRouteDeps({required this.db, required this.milestoneService});
-
-  Future<void> dispose() async {
-    await resetTestDependencies();
-  }
-}
-
 class BasicRouteDeps {
   final Database db;
 
@@ -153,35 +142,6 @@ class TrashRouteDeps {
   Future<void> dispose() async {
     await harness.dispose();
   }
-}
-
-Future<WidgetRouteDeps> registerWidgetRouteDeps() async {
-  await resetTestDependencies();
-  final db = createInMemoryDatabase();
-  final milestoneService = await MilestoneService.create();
-  final settings = Settings(
-    localAuth: TestLocalAuthentication(false),
-    secureStore: MemorySecureSettingsStore(),
-  );
-  await settings.initialize();
-
-  getIt.registerSingleton<Database>(db);
-  getIt.registerSingleton(db.ficsDao);
-  getIt.registerSingleton(db.shelvesDao);
-  getIt.registerSingleton<ErrorReporter>(ErrorReporter());
-  getIt.registerSingleton<MilestoneService>(milestoneService);
-  getIt.registerSingleton<Settings>(settings);
-  getIt.registerSingleton<MetadataService>(
-    MetadataService(
-      settings,
-      FicfetchClient(MockClient((_) async => http.Response('', 500))),
-      Dio()..httpClientAdapter = FailingDioAdapter(),
-      noopFileSave,
-    ),
-  );
-  getIt.registerSingleton<BookFusionService>(BookFusionService(Dio(), settings));
-
-  return WidgetRouteDeps(db: db, milestoneService: milestoneService);
 }
 
 Future<BasicRouteDeps> registerBasicRouteDeps({MetadataService? ficHubService}) async {
@@ -250,114 +210,6 @@ Future<void> pumpRoute(
   await tester.pump(settleFor);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 1));
-}
-
-RootStackRouter buildLibraryRouter({String? q, String? status, String? shelf, int? wordsMin}) {
-  return .build(
-    routes: [
-      NamedRouteDef(
-        name: LibraryRoute.name,
-        path: '/',
-        initial: true,
-        builder: (_, _) => LibraryScreen(q: q, status: status, shelf: shelf, wordsMin: wordsMin),
-      ),
-      NamedRouteDef(
-        name: DetailsRoute.name,
-        path: '/details/:ficId',
-        builder: (_, data) {
-          final args = data.argsAs<DetailsRouteArgs>();
-          return Scaffold(body: Text('Details Stub ${args.ficId}'));
-        },
-      ),
-    ],
-  );
-}
-
-RootStackRouter buildDetailsRouter(String ficId) {
-  return .build(
-    routes: [
-      NamedRouteDef(
-        name: DetailsRoute.name,
-        path: '/',
-        initial: true,
-        builder: (_, _) => DetailsScreen(ficId: ficId),
-      ),
-      NamedRouteDef(
-        name: LibraryRoute.name,
-        path: '/library',
-        builder: (_, data) =>
-            Scaffold(body: Text('Library Stub ${data.queryParams.optString('q') ?? ''}')),
-      ),
-      NamedRouteDef(
-        name: EditRoute.name,
-        path: '/edit/:ficId',
-        builder: (_, _) => const Scaffold(body: Text('Edit Stub')),
-      ),
-    ],
-  );
-}
-
-RootStackRouter buildDashboardRouter({
-  DateTime? start,
-  DateTime? end,
-  String? preset,
-  bool parseFromRoute = false,
-}) {
-  return .build(
-    routes: [
-      NamedRouteDef(
-        name: DashboardRoute.name,
-        path: '/',
-        initial: true,
-        builder: (_, data) {
-          if (parseFromRoute) {
-            final query = data.queryParams;
-            return DashboardScreen(
-              start: query.get('start'),
-              end: query.get('end'),
-              preset: query.optString('preset'),
-              category: query.optString('category'),
-            );
-          }
-
-          return DashboardScreen(start: start, end: end, preset: preset);
-        },
-      ),
-      NamedRouteDef(
-        name: DetailsRoute.name,
-        path: '/details/:ficId',
-        builder: (_, data) {
-          final args = data.argsAs<DetailsRouteArgs>();
-          return Scaffold(body: Text('Details Stub ${args.ficId}'));
-        },
-      ),
-      NamedRouteDef(
-        name: LibraryRoute.name,
-        path: '/library',
-        builder: (_, data) =>
-            Scaffold(body: Text('Library Stub ${data.queryParams.optString('status') ?? ''}')),
-      ),
-    ],
-  );
-}
-
-RootStackRouter buildShelvesRouter() {
-  return .build(
-    routes: [
-      NamedRouteDef(
-        name: ShelvesRoute.name,
-        path: '/',
-        initial: true,
-        builder: (_, _) => const ShelvesScreen(),
-      ),
-      NamedRouteDef(
-        name: LibraryRoute.name,
-        path: '/library',
-        builder: (_, data) =>
-            Scaffold(body: Text('Library Shelf ${data.queryParams.optString('shelf') ?? ''}')),
-      ),
-    ],
-  );
 }
 
 RootStackRouter buildTrashRouter() {

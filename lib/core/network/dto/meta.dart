@@ -33,7 +33,8 @@ class Meta {
     chapters: (json["chapter_count"] as num?)?.toInt(),
     created: _parseDate(json["created_date"]),
     description: json["description"] as String?,
-    source: json["source"] as String,
+    // FicFetch payloads key the origin as "url"; synced payloads use "source".
+    source: (json["source"] ?? json["url"]) as String? ?? '',
     status: _normalizeStatus(json["status"] as String?),
     tags: (json["tags"] as List<dynamic>?)?.cast<String>() ?? const [],
     title: json["title"] as String,

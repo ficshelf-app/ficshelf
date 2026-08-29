@@ -1,0 +1,4 @@
+# Shared test configuration. Widget tests must never hang for the default
+# 10 minutes — a pending future inside the FakeAsync zone (e.g. a runtime
+# font fetch) should fail fast instead.
+timeout: 30s
