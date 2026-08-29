@@ -101,9 +101,9 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
   Future<void> delete() async {
     if (shelfId == null || isWorking.value) return;
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => M3ESurface(
+    final confirmed = await M3EDialog.show<bool>(
+      context,
+      dialog: M3ESurface(
         child: M3EDialog(
           icon: const Icon(M3EIcons.delete_outline),
           title: 'Delete Shelf?',
@@ -113,11 +113,11 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
           ),
           actions: [
             M3EButton.text(
-              onPressed: () => Navigator.pop(dialogContext, false),
+              onPressed: () => Navigator.pop(context, false),
               child: const Text('Cancel'),
             ),
             M3EButton.text(
-              onPressed: () => Navigator.pop(dialogContext, true),
+              onPressed: () => Navigator.pop(context, true),
               decoration: M3EButtonDecoration(
                 foregroundColor: WidgetStateProperty.all(scheme.error),
               ),

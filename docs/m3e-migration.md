@@ -203,11 +203,15 @@ custom dialogs/sheets/chips) to the M3E component set via
 
 ### Phase 7 — Trash
 
-- [x] `runConfirmedAction` → `M3ESurface` + `M3EDialog` (Cancel text +
-      confirm `M3EButton.icon`; destructive confirms get
-      `scheme.error`/`onError` fill via `M3EButtonDecoration`). All trash
-      confirms (per-fic delete, restore all, clear all) flow through it;
-      `custom_dialog.dart` now has only the settings users left (Phase 9)
+- [x] `runConfirmedAction` → `M3ESurface` + `M3EDialog` presented via
+      **`M3EDialog.show`** (not `showDialog` — the M3E presenter supplies the
+      themed scrim, system-UI wrap, keyboard-aware insets and M3E transition;
+      `M3ESurface` stays because `M3EDialog`'s chrome is a bare `Container`
+      with no `Material` ancestor). Cancel text + confirm `M3EButton.icon`;
+      destructive confirms get `scheme.error`/`onError` fill via
+      `M3EButtonDecoration`. All trash confirms (per-fic delete, restore all,
+      clear all) flow through it; `custom_dialog.dart` now has only the
+      settings users left (Phase 9)
 - [x] `trash_screen`: loading → `M3EProgressIndicator.circular`; fic list →
       `M3ECardList` (joined corners, `surfaceContainerLow`, list-owned
       chrome, semantic labels) — shelves/discovery list language
