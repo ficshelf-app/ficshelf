@@ -109,15 +109,6 @@ class LibraryItem extends StatelessWidget {
                             ? statusTone.alphaPercent(15)
                             : scheme.onSurface.alphaPercent(5),
                         borderRadius: .circular(4),
-                        boxShadow: isTonalStatus
-                            ? [
-                                BoxShadow(
-                                  color: statusTone.alphaPercent(32),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ]
-                            : null,
                       ),
                       child: Text(
                         fic.readStatus.label.toUpperCase(),

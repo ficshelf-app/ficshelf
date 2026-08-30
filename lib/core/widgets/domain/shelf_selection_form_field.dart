@@ -1,5 +1,4 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/widgets/custom_input_wrapper.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/injector.dart';
@@ -56,63 +55,61 @@ class ShelfSelectionFormField extends HookWidget {
       }
     }
 
-    return CustomInputWrapper(
-      child: InputDecorator(
-        isEmpty: selectedShelves.isEmpty,
-        decoration: InputDecoration(
-          floatingLabelBehavior: .always,
-          labelText: labelText,
-          helperText: helperText,
-        ),
-        child: InkWell(
-          onTap: openShelfSelection,
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .start,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.shelves, size: 18, color: context.onSurfaceVariant),
-                  const SizedBox(width: AppSpacing.md),
-                  Text(
-                    selectedShelves.isEmpty
-                        ? 'Select shelves...'
-                        : '${selectedShelves.length} shelf${selectedShelves.length == 1 ? '' : 'ves'} selected',
-                    style: context.bodyMedium?.copyWith(
-                      color: selectedShelves.isEmpty ? context.outline : context.onSurface,
+    return InputDecorator(
+      isEmpty: selectedShelves.isEmpty,
+      decoration: InputDecoration(
+        floatingLabelBehavior: .always,
+        labelText: labelText,
+        helperText: helperText,
+      ),
+      child: InkWell(
+        onTap: openShelfSelection,
+        child: Column(
+          mainAxisSize: .min,
+          crossAxisAlignment: .start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.shelves, size: 18, color: context.onSurfaceVariant),
+                const SizedBox(width: AppSpacing.md),
+                Text(
+                  selectedShelves.isEmpty
+                      ? 'Select shelves...'
+                      : '${selectedShelves.length} shelf${selectedShelves.length == 1 ? '' : 'ves'} selected',
+                  style: context.bodyMedium?.copyWith(
+                    color: selectedShelves.isEmpty ? context.outline : context.onSurface,
+                  ),
+                ).expanded(),
+                Icon(Icons.arrow_drop_down_rounded, color: context.onSurfaceVariant),
+              ],
+            ),
+            if (selectedShelves.isNotEmpty)
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: selectedShelves.map((s) {
+                  final color = ShelfColors.parseColor(s.color);
+                  return Container(
+                    padding: const .symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: color?.alphaPercent(10) ?? context.surfaceContainerHighest,
+                      borderRadius: .circular(AppRadius.xs),
+                      border: Border.all(
+                        color: color?.alphaPercent(30) ?? context.outline.alphaPercent(30),
+                      ),
                     ),
-                  ).expanded(),
-                  Icon(Icons.arrow_drop_down_rounded, color: context.onSurfaceVariant),
-                ],
-              ),
-              if (selectedShelves.isNotEmpty)
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: selectedShelves.map((s) {
-                    final color = ShelfColors.parseColor(s.color);
-                    return Container(
-                      padding: const .symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: color?.alphaPercent(10) ?? context.surfaceContainerHighest,
-                        borderRadius: .circular(AppRadius.xs),
-                        border: Border.all(
-                          color: color?.alphaPercent(30) ?? context.outline.alphaPercent(30),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: .min,
-                        children: [
-                          Icon(ShelfIcons.getIcon(s.icon), size: 12, color: color),
-                          const SizedBox(width: AppSpacing.xs),
-                          Text(s.name, style: const TextStyle(fontSize: AppTypeScale.caption)),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                ).paddingOnly(top: AppSpacing.sm),
-            ],
-          ),
+                    child: Row(
+                      mainAxisSize: .min,
+                      children: [
+                        Icon(ShelfIcons.getIcon(s.icon), size: 12, color: color),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(s.name, style: const TextStyle(fontSize: AppTypeScale.caption)),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ).paddingOnly(top: AppSpacing.sm),
+          ],
         ),
       ),
     );

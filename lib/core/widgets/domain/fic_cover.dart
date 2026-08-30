@@ -112,13 +112,6 @@ class FicCover extends StatelessWidget {
           ),
           borderRadius: .circular(8),
           border: Border.all(color: palette.accent.alphaPercent(18)),
-          boxShadow: [
-            BoxShadow(
-              color: palette.shadow.alphaPercent(22),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
         ),
         child: Stack(
           children: [

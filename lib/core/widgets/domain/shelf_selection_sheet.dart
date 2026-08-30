@@ -223,15 +223,6 @@ class _ShelfSelectionCard extends StatelessWidget {
           color: isSelected ? shelfColor : context.outlineVariant.alphaPercent(30),
           width: 1.5,
         ),
-        boxShadow: isSelected
-            ? [
-                BoxShadow(
-                  color: shelfColor.alphaPercent(20),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                ),
-              ]
-            : [],
       ),
       child: Material(
         color: Colors.transparent,
