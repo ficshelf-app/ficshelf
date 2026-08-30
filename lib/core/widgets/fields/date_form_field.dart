@@ -1,4 +1,3 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -23,9 +22,7 @@ class DateFormField extends HookWidget {
     final selectedDate = useState<DateTime>(initialDate ?? .now());
 
     final dateController = useTextEditingController(
-      text: useCompact
-          ? 'Finished on: ${DateFormat("MM/dd/yyyy").format(selectedDate.value)}'
-          : DateFormat('MM/dd/yyyy').format(selectedDate.value),
+      text: DateFormat('MM/dd/yyyy').format(selectedDate.value),
     );
 
     Future<void> selectDate() async {
@@ -39,44 +36,21 @@ class DateFormField extends HookWidget {
       if (picked != null && picked != selectedDate.value) {
         selectedDate.value = picked;
         onDateSelected?.call(picked);
-        dateController.text = useCompact
-            ? 'Finished on: ${DateFormat("MM/dd/yyyy").format(selectedDate.value)}'
-            : DateFormat('MM/dd/yyyy').format(picked);
+        // Guard the write-back: same-text writes reset the selection and can
+        // clobber the cursor (the field is readOnly, but stay safe).
+        final newText = DateFormat('MM/dd/yyyy').format(picked);
+        if (dateController.text != newText) {
+          dateController.text = newText;
+        }
       }
     }
 
-    if (useCompact) {
-      return TextFormField(
-        controller: dateController,
-        readOnly: true,
-        onTap: selectDate,
-        style: M3ETheme.of(context).typeScale.bodyMedium,
-        textAlign: .center,
-        decoration: InputDecoration(
-          isDense: true,
-          hintText: 'MM/DD/YYYY',
-          prefixIcon: const Icon(M3EIcons.calendar_month_rounded, size: 18).paddingStart(12),
-          prefixIconColor: M3ETheme.of(context).colorScheme.outline,
-          prefixIconConstraints: const BoxConstraints(maxWidth: 0),
-        ),
-        validator: (value) {
-          if (value == null || value.isEmpty) {
-            return 'Please select a date';
-          }
-          return null;
-        },
-      );
-    }
-
-    return TextFormField(
+    return M3ETextFormField(
       controller: dateController,
+      label: label,
+      leading: const Icon(M3EIcons.calendar_month_rounded),
       readOnly: true,
       onTap: selectDate,
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: 'MM/DD/YYYY',
-        prefixIcon: const Icon(M3EIcons.calendar_month_rounded),
-      ),
       validator: (value) {
         if (value == null || value.isEmpty) {
           return 'Please select a date';
