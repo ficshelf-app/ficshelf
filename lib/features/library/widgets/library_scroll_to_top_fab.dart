@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/is_web_desktop.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,7 +24,7 @@ class LibraryScrollToTopFab extends StatelessWidget {
           onPressed: onPressed,
           tooltip: 'Back to top',
           size: .small,
-        ).paddingOnly(bottom: kIsWebDesktop ? 60 : 102, right: 16),
+        ).paddingOnly(bottom: kIsWebDesktop ? 60 : 80 + AppSpacing.sm, right: 16),
       ),
     );
   }
