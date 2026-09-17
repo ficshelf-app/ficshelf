@@ -56,10 +56,7 @@ class _FicHeader extends StatelessWidget {
       mainAxisAlignment: .center,
       mainAxisSize: .min,
       children: [
-        if (fic != null)
-          FicCover(fic: fic, width: 200, height: 300, titleFontSize: 14, authorFontSize: 11)
-        else
-          const _CoverPlaceholder(),
+        if (fic != null) FicCover(fic: fic, width: 200, height: 300) else const _CoverPlaceholder(),
       ],
     );
   }

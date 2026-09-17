@@ -67,13 +67,7 @@ class ShelfPreview extends StatelessWidget {
                     return Positioned(
                       left: startX + (index * (coverWidth + gap)),
                       bottom: 16,
-                      child: FicCover(
-                        fic: fic,
-                        width: coverWidth,
-                        height: coverHeight,
-                        titleFontSize: 10,
-                        authorFontSize: 8,
-                      ),
+                      child: FicCover(fic: fic, width: coverWidth, height: coverHeight),
                     );
                   }).toList(),
                 );

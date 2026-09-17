@@ -28,13 +28,7 @@ class QuickUpdateSection extends StatelessWidget {
       child: Row(
         crossAxisAlignment: .start,
         children: [
-          FicCover(
-            fic: fic,
-            width: 80,
-            height: 126,
-            titleFontSize: AppTypeScale.caption,
-            authorFontSize: AppTypeScale.tiny,
-          ),
+          FicCover(fic: fic, width: 80, height: 126),
           const SizedBox(width: AppSpacing.md),
           Column(
             crossAxisAlignment: .start,

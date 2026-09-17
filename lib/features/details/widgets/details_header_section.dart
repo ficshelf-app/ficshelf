@@ -59,13 +59,7 @@ class DetailsHeaderSection extends StatelessWidget {
           children: [
             isLoading
                 ? const CustomShimmer(width: 140, height: 210, radius: 8)
-                : FicCover(
-                        fic: fic!,
-                        width: 140,
-                        height: 210,
-                        titleFontSize: 16,
-                        authorFontSize: 12,
-                      )
+                : FicCover(fic: fic!, width: 140, height: 210)
                       .animate(onPlay: (controller) => controller.repeat(count: 3))
                       .shimmer(
                         delay: 3.seconds,

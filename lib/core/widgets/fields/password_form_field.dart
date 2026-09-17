@@ -25,14 +25,21 @@ class PasswordFormField extends HookWidget {
       obscureText: !isPasswordVisible.value,
       autofillHints: const [AutofillHints.password],
       leading: const Icon(Icons.lock_outline, size: 20),
-      trailing: IconButton(
-        icon: Icon(
-          isPasswordVisible.value ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-          size: 20,
+      // Inline tap target sized to the input line: a default IconButton's
+      // 48x48 tap target inflates the field past its 56px minHeight.
+      trailing: SizedBox(
+        width: 24,
+        height: 24,
+        child: InkWell(
+          onTap: () {
+            isPasswordVisible.value = !isPasswordVisible.value;
+          },
+          borderRadius: .circular(12),
+          child: Icon(
+            isPasswordVisible.value ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+            size: 18,
+          ),
         ),
-        onPressed: () {
-          isPasswordVisible.value = !isPasswordVisible.value;
-        },
       ),
       validator:
           validator ??

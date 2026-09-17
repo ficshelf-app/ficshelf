@@ -126,7 +126,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
 
       Uint8List? coverBytes;
       try {
-        coverBytes = await renderFicCoverPng(context, activeFic);
+        coverBytes = await renderFicCoverPng(activeFic, dark: true);
       } catch (e, stackTrace) {
         errorReporter.log(e, stackTrace);
       }

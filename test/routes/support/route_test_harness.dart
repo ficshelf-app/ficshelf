@@ -23,7 +23,6 @@ import '../../support/dio_stubs.dart';
 
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,10 +34,6 @@ import '../../support/test_harness.dart';
 void setUpRouteTestDefaults() {
   setUp(() async {
     await resetTestPreferences();
-    // FicCover paints with GoogleFonts styles; the fonts are not bundled, so
-    // without this each cover attempts a real HTTP fetch inside the FakeAsync
-    // test zone, which never completes and hangs the test.
-    GoogleFonts.config.allowRuntimeFetching = false;
     CustomShimmer.disableShimmer = true;
     Animate.defaultDuration = .zero;
   });

@@ -1,18 +1,11 @@
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 int _imul(int a, int b) => (a * b) & 0xFFFFFFFF;
 
 void main() {
-  setUpAll(() {
-    // The Google Fonts used by FicCover are not bundled; without this the
-    // first paint would attempt a real HTTP fetch inside the FakeAsync zone.
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
-
   Fic buildFic(String title, {String author = 'Author Name'}) => Fic(
     id: 'fic-$title',
     title: title,
@@ -57,35 +50,26 @@ void main() {
     expect(found.keys.toSet(), {0, 1, 2, 3, 4, 5});
   });
 
-  testWidgets(
-    'renders every template without errors at thumbnail and large sizes',
-    (tester) async {
-      final titles = titlesPerTemplate('Author Name').values.toList();
+  testWidgets('renders every template without errors at thumbnail and large sizes', (tester) async {
+    final titles = titlesPerTemplate('Author Name').values.toList();
 
-      for (final size in const [Size(80, 120), Size(200, 300)]) {
-        for (final title in titles) {
-          await tester.pumpWidget(
-            MaterialApp(
-              home: Scaffold(
-                body: Center(
-                  child: FicCover(
-                    fic: buildFic(title),
-                    width: size.width,
-                    height: size.height,
-                  ),
-                ),
+    for (final size in const [Size(80, 120), Size(200, 300)]) {
+      for (final title in titles) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: FicCover(fic: buildFic(title), width: size.width, height: size.height),
               ),
             ),
-          );
-          expect(tester.takeException(), isNull);
-        }
+          ),
+        );
+        expect(tester.takeException(), isNull);
       }
-    },
-  );
+    }
+  });
 
-  testWidgets('handles long titles, single-word titles, and empty authors', (
-    tester,
-  ) async {
+  testWidgets('handles long titles, single-word titles, and empty authors', (tester) async {
     const cases = [
       'A Very Long Fanfiction Title That Keeps Going And Going And Wraps Across Many Lines',
       'Oneshot',
@@ -96,16 +80,37 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: Center(
-              child: FicCover(
-                fic: buildFic(title, author: ''),
-                width: 140,
-                height: 210,
-              ),
+              child: FicCover(fic: buildFic(title, author: ''), width: 140, height: 210),
             ),
           ),
         ),
       );
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('truncates long unbroken author names instead of overflowing', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: FicCover(
+              fic: buildFic('Some Title', author: 'HarryPotterFanFicArchive_Archivist'),
+              width: 140,
+              height: 210,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renderFicCoverPng rasterizes without a widget tree', (tester) async {
+    final bytes = await tester.runAsync(
+      () => renderFicCoverPng(buildFic('Render Test'), width: 180, height: 270),
+    );
+    expect(bytes, isNotNull);
+    expect(bytes!.length, greaterThan(0));
   });
 }

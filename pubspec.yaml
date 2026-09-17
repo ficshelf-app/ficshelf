@@ -44,8 +44,6 @@ dependencies:
   get_it: ^9.2.1
   animations: ^2.2.0
   flutter_animate: ^4.5.2
-  google_fonts: ^8.1.0
-  auto_size_text: ^3.0.0
   flutter_scatter: ^0.2.0
   share_plus: ^13.2.0
   # Local checkout (~/Documents/material_3_expressive) — carries FicShelf
@@ -90,3 +88,10 @@ flutter:
   uses-material-design: true
   assets:
     - .env
+  # Cover fonts for lib/core/widgets/domain/fic_cover.dart. Bundled so cover
+  # rendering works offline (no google_fonts runtime fetching) and never
+  # hangs tests. v4 "Fine Press" covers use Marcellus exclusively.
+  fonts:
+    - family: Marcellus
+      fonts:
+        - asset: assets/fonts/Marcellus-Regular.ttf

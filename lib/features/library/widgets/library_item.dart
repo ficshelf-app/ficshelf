@@ -52,13 +52,7 @@ class LibraryItem extends StatelessWidget {
       child: Row(
         crossAxisAlignment: .start,
         children: [
-          FicCover(
-            fic: fic,
-            width: 80,
-            height: 120,
-            titleFontSize: AppTypeScale.caption,
-            authorFontSize: AppTypeScale.tiny,
-          ),
+          FicCover(fic: fic, width: 80, height: 120),
           const SizedBox(width: AppSpacing.md),
           SizedBox(
             height: 120,

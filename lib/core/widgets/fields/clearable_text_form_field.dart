@@ -64,13 +64,22 @@ class ClearableTextFormField extends HookWidget {
           label: required ? '$labelText *' : labelText,
           supportingText: helperText,
           leading: prefixIcon,
+          // Inline tap target sized to the input line. IconButton (default or
+          // compact) enforces a >=32px min height inside the row, inflating
+          // the field past its 56px minHeight; this keeps the field at its
+          // regular height.
           trailing: isNotEmpty.value
-              ? IconButton(
-                  icon: const Icon(Icons.clear, size: 18),
-                  onPressed: () {
-                    controller.clear();
-                    onClear?.call();
-                  },
+              ? SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: InkWell(
+                    onTap: () {
+                      controller.clear();
+                      onClear?.call();
+                    },
+                    borderRadius: .circular(12),
+                    child: const Icon(Icons.clear, size: 18),
+                  ),
                 )
               : null,
           validator: validator,

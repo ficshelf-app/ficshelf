@@ -63,14 +63,23 @@ class TagListFormField extends HookWidget {
           label: labelText,
           supportingText: helperText,
           onSubmitted: addTag,
-          trailing: IconButton(
-            icon: const Icon(M3EIcons.add_rounded, size: 20),
-            onPressed: () {
-              if (inputController.text.isNotEmpty) {
-                addTag(inputController.text);
-              }
-            },
-            tooltip: 'Add tag',
+          // Inline tap target sized to the input line: a default IconButton's
+          // 48x48 tap target inflates the field past its 56px minHeight.
+          trailing: Tooltip(
+            message: 'Add tag',
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: InkWell(
+                onTap: () {
+                  if (inputController.text.isNotEmpty) {
+                    addTag(inputController.text);
+                  }
+                },
+                borderRadius: .circular(12),
+                child: const Icon(M3EIcons.add_rounded, size: 18),
+              ),
+            ),
           ),
           content: tags.value.isEmpty
               ? null
