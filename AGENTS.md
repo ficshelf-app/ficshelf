@@ -85,7 +85,7 @@ Important app folders under `lib/`:
 - `lib/routes/`: routing and app shell
   - `lib/routes/router.dart`: AutoRoute configuration and auth guard; generated at `lib/routes/router.gr.dart`
   - `lib/routes/layout.dart`: tab-shell `LayoutScreen`
-- `lib/services/`: integration services — sync, trash (permanent deletes with remote mirroring), metadata/epub fetching, BookFusion uploads, connectivity, user/session. Pure sync logic lives in `core/domain/sync_reconciler.dart`; feature-scoped state lives with its feature (e.g. `features/milestones/milestone_service.dart`)
+- `lib/services/`: integration services — sync, trash (permanent deletes with remote mirroring), metadata/epub fetching, BookFusion uploads, connectivity, user/session. Pure sync logic lives in `core/domain/sync_reconciler.dart`; Supabase transport for sync lives in `services/sync_remote.dart`; feature-scoped state lives with its feature (e.g. `features/milestones/milestone_service.dart`)
 - `lib/injector.dart`: `injectable`/`getIt` DI configuration (codegen kept instead of manual registration; generated at `lib/injector.config.dart`)
 
 Important test folders under `test/`:
@@ -106,16 +106,17 @@ Important test folders under `test/`:
 - Services own integration logic such as sync, metadata fetching, connectivity, and user state. Haptics are inlined via `HapticFeedback` where platform-specific feedback is needed and require no service.
 - DI is centralized through `getIt` and `injectable` (generated in `lib/injector.dart`, wired as `configureDependencies()`).
 - Routing is centralized through `AppRouter` and guarded with `AuthGuard`.
-- Sync is local-first: local Drift state remains authoritative for UI, and reconciliation with Supabase happens in services. The LWW reconciliation logic is pure and lives in `core/domain/sync_reconciler.dart`; permanent deletes with remote mirroring live in `TrashService`, keeping `SyncService` orchestration-only.
+- Sync is local-first: local Drift state remains authoritative for UI, and reconciliation with Supabase happens in services. The LWW reconciliation logic is pure and lives in `core/domain/sync_reconciler.dart`; Supabase transport (table names, DTO mapping both ways, empty-push short-circuit) lives in `SyncRemote`; permanent deletes with remote mirroring live in `TrashService`. `SyncService` itself stays orchestration-only — sequencing, the apply transaction, fencing, and UI state.
 - In-flight syncs are fenced: logout and online account switches call `SyncService.abortInFlightSync()` before wiping local data; the auto-sync policy ("online user && connected") is owned solely by `ConnectionService`.
 - The registered `Dio` (with `dio_smart_retry` interceptor) is the shared HTTP client: `BookFusionService` and epub downloads (`MetadataService`, base URL from `FICHUB_BASE_URL`, default `https://fichub.net`) both use it. A separate `http.Client` registration backs `FicfetchClient` (curl/proxy-backed, `createFicfetchHttpClient`).
-- State paradigms are limited to `flutter_hooks` controllers, Drift streams, and `ValueNotifier` (used by `SettingsService` and by service status fields such as `isSyncing`/`lastSyncAt`/`isRunning`/`isConnected`). No Provider, Riverpod, or Bloc.
+- State paradigms are limited to `flutter_hooks` controllers, Drift streams, and `ValueNotifier` (used by `Settings` and by service status fields such as `isSyncing`/`lastSyncAt`/`isRunning`/`isConnected`). No Provider, Riverpod, or Bloc.
 
 ## Screen and Controller Contract (features)
 
 - Screens are thin `HookWidget`s (<120-150 lines) that only compose widgets and call into a controller.
 - Controllers live in `use_<feature>_controller.dart`, written as a hook function returning a typed record (or small typed class), and own all state, streams, and side effects (timers, validators, submit logic, navigation).
-- Screens and widgets must not call `getIt`, use `useEffect`, or manage `StreamSubscription`s; move that into the feature controller or a small hook-scoped helper.
+- Screens and widgets must not use `useEffect` or manage `StreamSubscription`s; move that into the feature controller or a small hook-scoped helper. Consuming a Drift stream from a widget is fine via `useStream`, which owns the subscription and disposes it.
+- `getIt` in a screen or widget is limited to stateless helpers and DAOs. Allowed: `ErrorReporter`, the pure utilities in `core/utils/` (`design_tokens.dart`, `shelf_colors.dart`, `shelf_icons.dart`, `date_preset.dart`), and `FicsDao` / `ShelvesDao` — a DAO is a query surface, and threading it in as a prop only adds call-site churn. Not allowed: any service that owns a lifecycle or session state (`SyncService`, `UserService`, `ConnectionService`, `AutoSyncService`, `Settings`, `TrashService`, `MetadataService`, `BookFusionService`). Those subscribe to events, mutate global state, or must be torn down, so they are resolved by the feature controller and passed down.
 - Shared widgets are indexed by `core/widgets/`, with cross-feature domain widgets under `core/widgets/domain/`. A widget imported by multiple features lives in `core/`; a widget imported by exactly one feature lives inside that feature folder (e.g. `features/library/widgets/`); a widget used by a screen from a different feature is data-driven via props (no matching-rule get_it).
 
 ## Coding Conventions
