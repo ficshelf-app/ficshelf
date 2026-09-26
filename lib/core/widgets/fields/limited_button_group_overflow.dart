@@ -1,7 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:material_3_expressive/components/buttons/components/m3e_overflow_strategy.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Limits a [M3EButtonGroup] to at most [limit] visible actions; the rest go
@@ -37,7 +36,7 @@ class LimitedButtonGroupOverflow extends M3EOverflowStrategy {
     required Axis direction,
     required M3EButtonStyle style,
     required M3EButtonSize size,
-    required M3EToggleButtonDecoration? decoration,
+    required M3EButtonDecoration? decoration,
     required bool connected,
     required bool isRtl,
     required Widget Function(int index, {required bool isFirst, required bool isLast}) buildButton,
@@ -57,25 +56,25 @@ class LimitedButtonGroupOverflow extends M3EOverflowStrategy {
     required int hiddenCount,
     required M3EButtonStyle style,
     required M3EButtonSize size,
-    required M3EToggleButtonDecoration? decoration,
+    required M3EButtonDecoration? decoration,
     required bool connected,
     required bool isFirst,
     required bool isLast,
     required VoidCallback onPressed,
-    required bool checked,
+    required bool isSelected,
   }) {
     return SizedBox(
       width: triggerWidth,
       height: size.height ?? 40,
       child: M3EButton(
         onPressed: onPressed,
-        style: checked ? style : .text,
+        style: isSelected ? style : .text,
         size: size,
         child: Center(
           child: Icon(
             M3EIcons.more_vert,
             size: (size.iconSize ?? 20) - 2,
-            color: checked ? null : M3ETheme.of(context).colorScheme.onSurfaceVariant,
+            color: isSelected ? null : M3ETheme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ),

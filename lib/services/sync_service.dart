@@ -4,11 +4,9 @@ import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
-import 'package:ficshelf/core/network/dto/supabase_fic.dart';
-import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
-import 'package:ficshelf/core/network/dto/supabase_shelf.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/domain/sync_reconciler.dart';
+import 'package:ficshelf/services/sync_remote.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,16 +16,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class SyncService {
   final FicsDao _ficsDao;
   final ShelvesDao _shelvesDao;
-  final SupabaseClient _supabase;
+  final SyncRemote _remote;
   final ErrorReporter _errorReporter;
   final SyncReconciler _reconciler;
 
   final isSyncing = ValueNotifier(false);
   final lastSyncAt = ValueNotifier<DateTime?>(null);
   final lastError = ValueNotifier<String?>(null);
-
-  // Cache SharedPreferences instance, reused by _getLastSyncAt / _setLastSyncAt
-  Future<SharedPreferences>? _prefs;
 
   static const String _lastSyncAtKey = 'last_sync_at';
 
@@ -39,10 +34,10 @@ class SyncService {
   SyncService(
     this._ficsDao,
     this._shelvesDao,
-    this._supabase,
+    SupabaseClient supabase,
     this._errorReporter, [
     this._reconciler = const SyncReconciler(),
-  ]);
+  ]) : _remote = SyncRemote(supabase);
 
   bool get isApplyingRemoteChanges => _remoteApplyDepth > 0;
 
@@ -63,13 +58,13 @@ class SyncService {
   }
 
   Future<DateTime?> _getLastSyncAt() async {
-    final prefs = await (_prefs ??= SharedPreferences.getInstance());
+    final prefs = await SharedPreferences.getInstance();
     final savedTime = prefs.getString(_lastSyncAtKey);
     return savedTime == null ? null : DateTime.parse(savedTime);
   }
 
   Future<void> _setLastSyncAt(DateTime? time) async {
-    final prefs = await (_prefs ??= SharedPreferences.getInstance());
+    final prefs = await SharedPreferences.getInstance();
     if (time == null) {
       await prefs.remove(_lastSyncAtKey);
       return;
@@ -148,9 +143,9 @@ class SyncService {
       _ficsDao.getAllFicsForSync(),
       _shelvesDao.getAllShelvesForSync(),
       _shelvesDao.getAllFicShelvesForSync(),
-      _fetchRemoteFics(userId),
-      _fetchRemoteShelves(userId),
-      _fetchRemoteAssignments(userId),
+      _remote.fetchFics(userId),
+      _remote.fetchShelves(userId),
+      _remote.fetchAssignments(userId),
     ]);
 
     if (generation != _generation) {
@@ -205,9 +200,9 @@ class SyncService {
         .map((entry) => entry.value)
         .toList(growable: false);
 
-    await _pushLocalFics(ficPlan.pushLocal, userId);
-    await _pushLocalShelves(shelfPlan.pushLocal, userId);
-    await _pushLocalAssignments(
+    await _remote.pushFics(ficPlan.pushLocal, userId);
+    await _remote.pushShelves(shelfPlan.pushLocal, userId);
+    await _remote.pushAssignments(
       assignmentPlan.pushLocal
           .where(
             (assignment) =>
@@ -284,57 +279,6 @@ class SyncService {
         shelfPlan.changeCount +
         assignmentPlan.changeCount +
         localAssignmentCorrections.length;
-  }
-
-  Future<List<Fic>> _fetchRemoteFics(String userId) async {
-    final response = await _supabase.from('fics').select().eq('user_id', userId);
-    return response.map((json) => SupabaseFic.fromJson(json).toFic()).toList(growable: false);
-  }
-
-  Future<List<Shelf>> _fetchRemoteShelves(String userId) async {
-    final response = await _supabase.from('shelves').select().eq('user_id', userId);
-    return response.map((json) => SupabaseShelf.fromJson(json).toShelf()).toList(growable: false);
-  }
-
-  Future<List<FicShelf>> _fetchRemoteAssignments(String userId) async {
-    final response = await _supabase.from('fic_shelves').select().eq('user_id', userId);
-    return response
-        .map((json) => SupabaseFicShelf.fromJson(json).toFicShelf())
-        .toList(growable: false);
-  }
-
-  Future<void> _pushLocalFics(List<Fic> fics, String userId) async {
-    if (fics.isEmpty) {
-      return;
-    }
-
-    await _supabase
-        .from('fics')
-        .upsert(fics.map((fic) => SupabaseFic.fromFic(fic, userId).toJson()).toList());
-  }
-
-  Future<void> _pushLocalShelves(List<Shelf> shelves, String userId) async {
-    if (shelves.isEmpty) {
-      return;
-    }
-
-    await _supabase
-        .from('shelves')
-        .upsert(shelves.map((shelf) => SupabaseShelf.fromShelf(shelf, userId).toJson()).toList());
-  }
-
-  Future<void> _pushLocalAssignments(List<FicShelf> assignments, String userId) async {
-    if (assignments.isEmpty) {
-      return;
-    }
-
-    await _supabase
-        .from('fic_shelves')
-        .upsert(
-          assignments
-              .map((assignment) => SupabaseFicShelf.fromFicShelf(assignment, userId).toJson())
-              .toList(),
-        );
   }
 
   Future<T> _applyRemoteChanges<T>(Future<T> Function() action) async {

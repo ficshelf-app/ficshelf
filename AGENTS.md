@@ -31,13 +31,16 @@ Core product flows in the current app:
 - Connectivity: `internet_connection_checker_plus`
 - Styling and UI helpers: `material_3_expressive` (M3E component set), `material_ui` (official Material library — `package:flutter/material.dart` imports map to `material_ui`), `awesome_extensions`, `google_fonts` (only inside `FicCover` custom-font painters), `system_theme` (no longer used in theming)
   - `material_3_expressive` resolves to a **local checkout** at
-    `~/Documents/material_3_expressive` (path dependency). It carries
-    FicShelf-specific contributions not yet on pub.dev: `M3ETextFormField`
-    (form wrapper with a cursor-safe controller mutex), toolbar `labelMode`
-    (`.always` / `.selectedIcon`) + per-action `color`/inline destructive
-    styling, and range-calendar month anchoring (opens on the selected start
-    date or the current month, not `firstDate`). Changes to those behaviors
-    happen in the package repo, not the app. The overlay snackbar
+    `~/Development/material_3_expressive` (path dependency), tracking
+    upstream 1.1.3 (merged; `upstream` remote = `paadevelopments/material_3_expressive`).
+    It carries FicShelf-specific contributions that are **not** upstream:
+    `M3ETextFormField` (form wrapper with a cursor-safe controller mutex),
+    toolbar `labelMode` (`.activeOnly` / `.always` / `.selectedIcon`) +
+    per-action `color`/inline destructive styling, and range-calendar month
+    anchoring (opens on the selected start date or the current month, not
+    `firstDate`). Re-apply these on every upstream merge — they are carried
+    in the fork, not in upstream. Changes to those behaviors happen in the
+    package repo, not the app. The overlay snackbar
     (`core/widgets/m3e_snackbars_ex/`) remains app-local by decision — a
     dedicated download UI will replace it later.
 - Animation and motion: `flutter_animate`, `animations`, `fade_shimmer`
@@ -82,7 +85,7 @@ Important app folders under `lib/`:
 - `lib/routes/`: routing and app shell
   - `lib/routes/router.dart`: AutoRoute configuration and auth guard; generated at `lib/routes/router.gr.dart`
   - `lib/routes/layout.dart`: tab-shell `LayoutScreen`
-- `lib/services/`: integration services — sync, trash (permanent deletes with remote mirroring), metadata/epub fetching, BookFusion uploads, connectivity, user/session. Pure sync logic lives in `core/domain/sync_reconciler.dart`; feature-scoped state lives with its feature (e.g. `features/milestones/milestone_service.dart`)
+- `lib/services/`: integration services — sync, trash (permanent deletes with remote mirroring), metadata/epub fetching, BookFusion uploads, connectivity, user/session. Pure sync logic lives in `core/domain/sync_reconciler.dart`; Supabase transport for sync lives in `services/sync_remote.dart`; feature-scoped state lives with its feature (e.g. `features/milestones/milestone_service.dart`)
 - `lib/injector.dart`: `injectable`/`getIt` DI configuration (codegen kept instead of manual registration; generated at `lib/injector.config.dart`)
 
 Important test folders under `test/`:
@@ -103,16 +106,17 @@ Important test folders under `test/`:
 - Services own integration logic such as sync, metadata fetching, connectivity, and user state. Haptics are inlined via `HapticFeedback` where platform-specific feedback is needed and require no service.
 - DI is centralized through `getIt` and `injectable` (generated in `lib/injector.dart`, wired as `configureDependencies()`).
 - Routing is centralized through `AppRouter` and guarded with `AuthGuard`.
-- Sync is local-first: local Drift state remains authoritative for UI, and reconciliation with Supabase happens in services. The LWW reconciliation logic is pure and lives in `core/domain/sync_reconciler.dart`; permanent deletes with remote mirroring live in `TrashService`, keeping `SyncService` orchestration-only.
+- Sync is local-first: local Drift state remains authoritative for UI, and reconciliation with Supabase happens in services. The LWW reconciliation logic is pure and lives in `core/domain/sync_reconciler.dart`; Supabase transport (table names, DTO mapping both ways, empty-push short-circuit) lives in `SyncRemote`; permanent deletes with remote mirroring live in `TrashService`. `SyncService` itself stays orchestration-only — sequencing, the apply transaction, fencing, and UI state.
 - In-flight syncs are fenced: logout and online account switches call `SyncService.abortInFlightSync()` before wiping local data; the auto-sync policy ("online user && connected") is owned solely by `ConnectionService`.
 - The registered `Dio` (with `dio_smart_retry` interceptor) is the shared HTTP client: `BookFusionService` and epub downloads (`MetadataService`, base URL from `FICHUB_BASE_URL`, default `https://fichub.net`) both use it. A separate `http.Client` registration backs `FicfetchClient` (curl/proxy-backed, `createFicfetchHttpClient`).
-- State paradigms are limited to `flutter_hooks` controllers, Drift streams, and `ValueNotifier` (used by `SettingsService` and by service status fields such as `isSyncing`/`lastSyncAt`/`isRunning`/`isConnected`). No Provider, Riverpod, or Bloc.
+- State paradigms are limited to `flutter_hooks` controllers, Drift streams, and `ValueNotifier` (used by `Settings` and by service status fields such as `isSyncing`/`lastSyncAt`/`isRunning`/`isConnected`). No Provider, Riverpod, or Bloc.
 
 ## Screen and Controller Contract (features)
 
 - Screens are thin `HookWidget`s (<120-150 lines) that only compose widgets and call into a controller.
 - Controllers live in `use_<feature>_controller.dart`, written as a hook function returning a typed record (or small typed class), and own all state, streams, and side effects (timers, validators, submit logic, navigation).
-- Screens and widgets must not call `getIt`, use `useEffect`, or manage `StreamSubscription`s; move that into the feature controller or a small hook-scoped helper.
+- Screens and widgets must not use `useEffect` or manage `StreamSubscription`s; move that into the feature controller or a small hook-scoped helper. Consuming a Drift stream from a widget is fine via `useStream`, which owns the subscription and disposes it.
+- `getIt` in a screen or widget is limited to stateless helpers and DAOs. Allowed: `ErrorReporter`, the pure utilities in `core/utils/` (`design_tokens.dart`, `shelf_colors.dart`, `shelf_icons.dart`, `date_preset.dart`), and `FicsDao` / `ShelvesDao` — a DAO is a query surface, and threading it in as a prop only adds call-site churn. Not allowed: any service that owns a lifecycle or session state (`SyncService`, `UserService`, `ConnectionService`, `AutoSyncService`, `Settings`, `TrashService`, `MetadataService`, `BookFusionService`). Those subscribe to events, mutate global state, or must be torn down, so they are resolved by the feature controller and passed down.
 - Shared widgets are indexed by `core/widgets/`, with cross-feature domain widgets under `core/widgets/domain/`. A widget imported by multiple features lives in `core/`; a widget imported by exactly one feature lives inside that feature folder (e.g. `features/library/widgets/`); a widget used by a screen from a different feature is data-driven via props (no matching-rule get_it).
 
 ## Coding Conventions

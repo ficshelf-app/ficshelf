@@ -23,6 +23,9 @@ abstract class AppUser with _$AppUser {
   bool get isOnline => type == .online;
   bool get isOffline => type == .offline;
 
+  /// The id to sync against, or null when this user cannot sync.
+  String? get onlineId => isOnline ? id : null;
+
   static AppUser createOfflineUser() {
     return AppUser(
       id: 'offline-user',

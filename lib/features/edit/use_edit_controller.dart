@@ -66,9 +66,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
       if (!context.mounted) return;
       context.router.maybePop();
     } catch (e, stackTrace) {
-      if (context.mounted) {
-        errorReporter.handle(e, stackTrace, context: context, message: 'Error saving fic');
-      }
+      errorReporter.handle(e, stackTrace, context: context, message: 'Error saving fic');
     } finally {
       isLoading.value = false;
     }
@@ -104,8 +102,8 @@ EditControllerState useEditController({String? ficId, String? url}) {
         );
       }
     } on StoryNotFoundError catch (e, stackTrace) {
+      errorReporter.log(e, stackTrace);
       if (context.mounted) {
-        errorReporter.log(e, stackTrace);
         AppNotifications.showError(context, 'Story not found. Check the URL and try again.');
       }
     } catch (e, stackTrace) {

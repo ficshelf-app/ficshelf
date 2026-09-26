@@ -189,4 +189,35 @@ void main() {
       expect(syncService.abortCalls, 0);
     });
   });
+  group('UserService onlineUserId', () {
+    test('is null with no user, and null for an offline user', () async {
+      final service = UserService(db.ficsDao, syncService, supabase);
+      await service.initialize();
+      expect(service.onlineUserId, isNull);
+
+      await service.loginAsOfflineUser();
+      expect(service.onlineUserId, isNull);
+    });
+
+    test('exposes the id for an online user', () async {
+      await seedSupabaseUser();
+      final service = UserService(db.ficsDao, syncService, supabase);
+      await service.initialize();
+      await service.loginWithSupabaseUser();
+
+      expect(service.onlineUserId, 'supabase-user');
+    });
+
+    test('returns null again after logout', () async {
+      await seedSupabaseUser();
+      final service = UserService(db.ficsDao, syncService, supabase);
+      await service.initialize();
+      await service.loginWithSupabaseUser();
+      expect(service.onlineUserId, 'supabase-user');
+
+      await service.logout();
+
+      expect(service.onlineUserId, isNull);
+    });
+  });
 }

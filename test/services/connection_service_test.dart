@@ -29,6 +29,9 @@ class FakeAutoSyncService extends Mock implements AutoSyncService {
 class FakeUserService extends Mock implements UserService {
   @override
   final ValueNotifier<AppUser?> currentUser = ValueNotifier<AppUser?>(null);
+
+  @override
+  String? get onlineUserId => currentUser.value?.onlineId;
 }
 
 /// A controllable [InternetConnection] for testing.
