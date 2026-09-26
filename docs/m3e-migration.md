@@ -287,16 +287,30 @@ custom dialogs/sheets/chips) to the M3E component set via
   1.1.0 + `dynamic_color` 2.1.0** (harmonized stack; barrel now complete —
   deep component imports dropped via `dart fix`; date/time picker dialogs
   re-aligned to Material specs; `M3EYearPicker` lost `mode`/`onModeChanged`,
-  unused here)
-- **Forks upstreamed (2026-08-28)**: `material_3_expressive` now resolves to
-  a local checkout at `~/Documents/material_3_expressive` (path dep). The
-  in-app forks moved into the package: `M3ETextFieldEx` → `M3ETextField`
-  (gained `readOnly`/`onTap`/`content`/`alwaysFloating`/`autofillHints`),
+  unused here). Upgraded 2026-09-25 to **M3E 1.1.3 + `material_ui` 1.4.0** —
+  see the consolidation note below
+- **Consolidated with upstream 1.1.3 (2026-09-25)**: the fork merged
+  `paadevelopments/material_3_expressive` `v1.1.3` (zero conflicts; verified
+  the post-merge delta vs the tag is exactly the five fork features). Note the
+  toolbar work is **not** upstream — `M3EToolbarLabelMode` and per-action
+  `color` remain fork-only and must be re-applied at every future merge.
+  1.1.3 is heavily breaking; the app absorbed the compile-breaking parts:
+  `toggle_button_group/` → `button_group/` with `M3EToggleButtonDecoration` →
+  `M3EButtonDecoration` (re-ported in `LimitedButtonGroupOverflow`),
+  `M3EButtonGroupAction.checkedIcon` → `selectedIcon`, and `material_ui`
+  1.4.0. Accepted without migration (design, not breakage): `M3EIconButton`
+  default `variant` is now `filled`, and `M3EFabSize.medium` grew 56→80dp —
+  re-check the 64dp shell bottom-bar slot for FAB overflow. Fork test suite:
+  425 passing; app: 94 passing
+- **Forks (2026-08-28, re-applied 2026-09-25)**: `material_3_expressive`
+  resolves to a local checkout at `~/Development/material_3_expressive`
+  (path dep). The in-app forks moved into the package: `M3ETextFieldEx` →
+  `M3ETextField` (gained `readOnly`/`onTap`/`content`/`alwaysFloating`/`autofillHints`),
   `M3ETextFormFieldEx` → `M3ETextFormField` (new package component, includes
   the cursor-safe controller-mutex guard), `M3EToolbarEx` → `M3EToolbar`
-  (gained `M3EToolbarLabelMode` `.always`/`.selectedIcon`, per-action
-  `color`, inline destructive styling). Range calendar now anchors its
-  initial month on the selected start date ?? current date (was: always
+  (gained `M3EToolbarLabelMode` `.activeOnly`/`.always`/`.selectedIcon`,
+  per-action `color`, inline destructive styling). Range calendar now anchors
+  its initial month on the selected start date ?? current date (was: always
   `firstDate`). The overlay snackbar stays app-local
   (`core/widgets/m3e_snackbars_ex/`) until the planned download UI replaces
   it. Shell bottom bar uses app-managed `active:` flags (not toolbar

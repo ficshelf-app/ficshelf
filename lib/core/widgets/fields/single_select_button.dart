@@ -58,7 +58,7 @@ class SingleSelectButton extends StatelessWidget {
                 for (final (index, entry) in entries.indexed)
                   M3EButtonGroupAction(
                     label: Text(entry.value, overflow: TextOverflow.ellipsis, maxLines: 1),
-                    checkedIcon: showSelectedIcon
+                    selectedIcon: showSelectedIcon
                         ? const Icon(M3EIcons.check_rounded, size: 16)
                         : null,
                     width: index <= limit ? itemWidth : null,

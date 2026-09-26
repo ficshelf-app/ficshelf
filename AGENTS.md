@@ -31,13 +31,16 @@ Core product flows in the current app:
 - Connectivity: `internet_connection_checker_plus`
 - Styling and UI helpers: `material_3_expressive` (M3E component set), `material_ui` (official Material library — `package:flutter/material.dart` imports map to `material_ui`), `awesome_extensions`, `google_fonts` (only inside `FicCover` custom-font painters), `system_theme` (no longer used in theming)
   - `material_3_expressive` resolves to a **local checkout** at
-    `~/Documents/material_3_expressive` (path dependency). It carries
-    FicShelf-specific contributions not yet on pub.dev: `M3ETextFormField`
-    (form wrapper with a cursor-safe controller mutex), toolbar `labelMode`
-    (`.always` / `.selectedIcon`) + per-action `color`/inline destructive
-    styling, and range-calendar month anchoring (opens on the selected start
-    date or the current month, not `firstDate`). Changes to those behaviors
-    happen in the package repo, not the app. The overlay snackbar
+    `~/Development/material_3_expressive` (path dependency), tracking
+    upstream 1.1.3 (merged; `upstream` remote = `paadevelopments/material_3_expressive`).
+    It carries FicShelf-specific contributions that are **not** upstream:
+    `M3ETextFormField` (form wrapper with a cursor-safe controller mutex),
+    toolbar `labelMode` (`.activeOnly` / `.always` / `.selectedIcon`) +
+    per-action `color`/inline destructive styling, and range-calendar month
+    anchoring (opens on the selected start date or the current month, not
+    `firstDate`). Re-apply these on every upstream merge — they are carried
+    in the fork, not in upstream. Changes to those behaviors happen in the
+    package repo, not the app. The overlay snackbar
     (`core/widgets/m3e_snackbars_ex/`) remains app-local by decision — a
     dedicated download UI will replace it later.
 - Animation and motion: `flutter_animate`, `animations`, `fade_shimmer`
