@@ -68,12 +68,9 @@ DetailsControllerState useDetailsController({required String ficId}) {
     try {
       await db.updateRating(ficId, rating == 0 ? null : rating);
     } catch (e, stackTrace) {
-      errorReporter.handle(
-        e,
-        stackTrace,
-        context: context.mounted ? context : null,
-        message: "Error updating rating",
-      );
+      if (context.mounted) {
+        errorReporter.handle(e, stackTrace, context: context, message: "Error updating rating");
+      }
     }
   }, [context, db, ficId]);
 

@@ -82,12 +82,14 @@ DownloadControllerState useDownloadController({required String ficId, required S
         AppNotifications.showInfo(context, 'Save cancelled.');
       }
     } catch (e, stackTrace) {
-      errorReporter.handle(
-        e,
-        stackTrace,
-        context: context.mounted ? context : null,
-        message: 'Unable to save downloaded fic.',
-      );
+      if (context.mounted) {
+        errorReporter.handle(
+          e,
+          stackTrace,
+          context: context,
+          message: 'Unable to save downloaded fic.',
+        );
+      }
     } finally {
       isWorking.value = false;
     }
@@ -105,12 +107,14 @@ DownloadControllerState useDownloadController({required String ficId, required S
       await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: name));
       dir.deleteSync(recursive: true);
     } catch (e, stackTrace) {
-      errorReporter.handle(
-        e,
-        stackTrace,
-        context: context.mounted ? context : null,
-        message: 'Unable to share downloaded fic.',
-      );
+      if (context.mounted) {
+        errorReporter.handle(
+          e,
+          stackTrace,
+          context: context,
+          message: 'Unable to share downloaded fic.',
+        );
+      }
     } finally {
       isWorking.value = false;
     }
@@ -139,12 +143,14 @@ DownloadControllerState useDownloadController({required String ficId, required S
       final coverState = result.coverUploaded ? '' : ' without cover';
       AppNotifications.showSuccess(context, '$uploadState BookFusion$coverState.');
     } catch (e, stackTrace) {
-      errorReporter.handle(
-        e,
-        stackTrace,
-        context: context.mounted ? context : null,
-        message: 'Unable to upload to BookFusion.',
-      );
+      if (context.mounted) {
+        errorReporter.handle(
+          e,
+          stackTrace,
+          context: context,
+          message: 'Unable to upload to BookFusion.',
+        );
+      }
     } finally {
       isWorking.value = false;
     }
