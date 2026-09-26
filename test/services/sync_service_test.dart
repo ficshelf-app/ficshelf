@@ -332,4 +332,37 @@ void main() {
       expect(prefs.getString('last_sync_at'), isNull);
     });
   });
+
+  group('SyncService remote apply guard', () {
+    test('isApplyingRemoteChanges is false outside a sync round', () async {
+      final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
+
+      expect(service.isApplyingRemoteChanges, isFalse);
+    });
+
+    test('isApplyingRemoteChanges is true only while applying, and false after', () async {
+      final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
+      final observed = <bool>[];
+      // Poll from a table-update listener, which is exactly the signal
+      // AutoSyncService uses to decide whether a local write is our own.
+      final subscription = db.ficsDao.attachedDatabase.tableUpdates().listen((_) {
+        observed.add(service.isApplyingRemoteChanges);
+      });
+
+      await supabase
+          .from('fics')
+          .insert(
+            createTestSupabaseFic(id: 'applied-fic', userId: 'user-1', title: 'Applied').toJson(),
+          );
+      await service.sync('user-1');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await subscription.cancel();
+
+      expect(service.isApplyingRemoteChanges, isFalse);
+      // Every notification observed while the apply was running must have seen
+      // the guard closed, so AutoSyncService would never re-trigger on it.
+      expect(observed, isNotEmpty);
+      expect(observed.every((isApplying) => isApplying), isTrue);
+    });
+  });
 }

@@ -8,7 +8,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 @singleton
 class UserService {
-  SharedPreferences? _prefs;
   static const String _userTypeKey = 'user_type';
   static const String _userIdKey = 'user_id';
   static const String _userEmailKey = 'user_email';
@@ -23,6 +22,13 @@ class UserService {
 
   UserService(this._db, this._syncService, this._supabase);
 
+  /// The id to sync against, or null when there is no online user.
+  ///
+  /// Single owner of the "is there an online user" question. Callers that need
+  /// to know whether syncing is possible read this instead of re-deriving
+  /// [AppUser.isOnline] from [currentUser].
+  String? get onlineUserId => currentUser.value?.onlineId;
+
   @factoryMethod
   static Future<UserService> create(
     FicsDao db,
@@ -35,12 +41,12 @@ class UserService {
   }
 
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
     await _loadPersistedUser();
   }
 
   Future<void> _loadPersistedUser() async {
-    final userType = _prefs?.getString(_userTypeKey);
+    final prefs = await SharedPreferences.getInstance();
+    final userType = prefs.getString(_userTypeKey);
 
     if (userType == null) {
       currentUser.value = null;
@@ -50,10 +56,10 @@ class UserService {
     if (userType == 'offline') {
       currentUser.value = .createOfflineUser();
     } else if (userType == 'online') {
-      final userId = _prefs?.getString(_userIdKey);
-      final email = _prefs?.getString(_userEmailKey) ?? '';
-      final name = _prefs?.getString(_userNameKey);
-      final createdAtStr = _prefs?.getString(_userCreatedAtKey);
+      final userId = prefs.getString(_userIdKey);
+      final email = prefs.getString(_userEmailKey) ?? '';
+      final name = prefs.getString(_userNameKey);
+      final createdAtStr = prefs.getString(_userCreatedAtKey);
 
       if (userId != null && createdAtStr != null) {
         final createdAt = DateTime.tryParse(createdAtStr) ?? .now();
@@ -107,20 +113,22 @@ class UserService {
   }
 
   Future<void> _persistUser(AppUser user) async {
-    await _prefs?.setString(_userTypeKey, user.type.name);
-    await _prefs?.setString(_userIdKey, user.id);
-    await _prefs?.setString(_userEmailKey, user.email);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_userTypeKey, user.type.name);
+    await prefs.setString(_userIdKey, user.id);
+    await prefs.setString(_userEmailKey, user.email);
     if (user.name != null) {
-      await _prefs?.setString(_userNameKey, user.name!);
+      await prefs.setString(_userNameKey, user.name!);
     }
-    await _prefs?.setString(_userCreatedAtKey, user.createdAt.toIso8601String());
+    await prefs.setString(_userCreatedAtKey, user.createdAt.toIso8601String());
   }
 
   Future<void> _clearPersistedUser() async {
-    await _prefs?.remove(_userTypeKey);
-    await _prefs?.remove(_userIdKey);
-    await _prefs?.remove(_userEmailKey);
-    await _prefs?.remove(_userNameKey);
-    await _prefs?.remove(_userCreatedAtKey);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_userTypeKey);
+    await prefs.remove(_userIdKey);
+    await prefs.remove(_userEmailKey);
+    await prefs.remove(_userNameKey);
+    await prefs.remove(_userCreatedAtKey);
   }
 }

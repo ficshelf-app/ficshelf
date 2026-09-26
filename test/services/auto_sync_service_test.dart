@@ -29,6 +29,9 @@ class RecordingSyncService extends Mock implements SyncService {
 class FakeUserService extends Mock implements UserService {
   @override
   final ValueNotifier<AppUser?> currentUser = ValueNotifier<AppUser?>(null);
+
+  @override
+  String? get onlineUserId => currentUser.value?.onlineId;
 }
 
 class RecordingErrorReporter extends ErrorReporter {
@@ -52,7 +55,7 @@ void main() {
     syncService = RecordingSyncService();
     userService = FakeUserService();
     errorReporter = RecordingErrorReporter();
-    service = AutoSyncService(db.ficsDao, db.shelvesDao, userService, syncService, errorReporter);
+    service = AutoSyncService(db.ficsDao, userService, syncService, errorReporter);
   });
 
   tearDown(() async {

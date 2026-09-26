@@ -62,8 +62,7 @@ class ConnectionService {
   /// Single owner of the "auto-sync runs while an online user is active and
   /// the device is connected" policy.
   void _evaluateAutoSync() {
-    final onlineUser = _userService.currentUser.value?.isOnline == true;
-    if (isConnected.value && onlineUser) {
+    if (isConnected.value && _userService.onlineUserId != null) {
       unawaited(_autoSyncService.start());
     } else {
       _autoSyncService.stop();

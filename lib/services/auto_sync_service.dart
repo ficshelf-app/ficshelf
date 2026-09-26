@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
-import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
@@ -12,25 +11,16 @@ import 'package:injectable/injectable.dart';
 @singleton
 class AutoSyncService {
   final FicsDao _db;
-  final ShelvesDao _shelvesDao;
   final UserService _userService;
   final SyncService _syncService;
   final ErrorReporter _errorReporter;
   static const _syncDebounce = Duration(milliseconds: 350);
 
-  AutoSyncService(
-    this._db,
-    this._shelvesDao,
-    this._userService,
-    this._syncService,
-    this._errorReporter,
-  );
+  AutoSyncService(this._db, this._userService, this._syncService, this._errorReporter);
 
   Timer? _syncTimer;
   Timer? _debounceTimer;
   StreamSubscription<Set<TableUpdate>>? _updateListener;
-  StreamSubscription<Set<TableUpdate>>? _shelfUpdateListener;
-  StreamSubscription<Set<TableUpdate>>? _assignmentUpdateListener;
 
   final isRunning = ValueNotifier(false);
 
@@ -44,21 +34,11 @@ class AutoSyncService {
     // do not (re)register listeners behind the stop.
     if (!isRunning.value) return;
 
-    _updateListener = _db.tableUpdates(TableUpdateQuery.onTable(_db.fics)).listen((event) {
+    // Unfiltered on purpose: every table in this database is synced, so a new
+    // table is covered by default instead of being silently left out.
+    _updateListener = _db.tableUpdates().listen((event) {
       _scheduleSync();
     });
-
-    _shelfUpdateListener = _db.tableUpdates(TableUpdateQuery.onTable(_shelvesDao.shelves)).listen((
-      event,
-    ) {
-      _scheduleSync();
-    });
-
-    _assignmentUpdateListener = _db
-        .tableUpdates(TableUpdateQuery.onTable(_shelvesDao.ficShelves))
-        .listen((event) {
-          _scheduleSync();
-        });
 
     _syncTimer = Timer.periodic(const Duration(minutes: 3), (_) {
       _performSync();
@@ -67,13 +47,9 @@ class AutoSyncService {
 
   void stop() {
     _updateListener?.cancel();
-    _shelfUpdateListener?.cancel();
-    _assignmentUpdateListener?.cancel();
     _syncTimer?.cancel();
     _debounceTimer?.cancel();
     _updateListener = null;
-    _shelfUpdateListener = null;
-    _assignmentUpdateListener = null;
     _syncTimer = null;
     _debounceTimer = null;
     isRunning.value = false;
@@ -90,8 +66,9 @@ class AutoSyncService {
 
   Future<void> _performSync() async {
     try {
-      if (_userService.currentUser.value?.isOnline == true) {
-        await _syncService.sync(_userService.currentUser.value!.id);
+      final userId = _userService.onlineUserId;
+      if (userId != null) {
+        await _syncService.sync(userId);
       }
     } catch (e, stackTrace) {
       _errorReporter.log(e, stackTrace);
