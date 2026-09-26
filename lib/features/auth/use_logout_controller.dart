@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/user_service.dart';
@@ -8,35 +7,23 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 
 typedef LogoutControllerState = ({VoidCallback onLogoutRequested});
 
+/// Performs the logout once [LogoutScreen] is displayed.
+///
+/// This route only runs the teardown. It is reached exclusively via
+/// `router.replaceAll`, which discards the navigation stack beneath it, so it
+/// must never ask the user anything here — a cancel performed on this screen
+/// would have nothing to return to. The offline data-loss confirmation
+/// therefore lives in the calling screen (see
+/// `confirmLogoutAndLeave` in `use_settings_controller.dart`), before the
+/// navigation happens.
 LogoutControllerState useLogoutController() {
   final context = useContext();
   final userService = getIt<UserService>();
   final isHandled = useRef(false);
 
-  void handleLogout() async {
+  Future<void> handleLogout() async {
     if (isHandled.value) return;
     isHandled.value = true;
-
-    if (userService.currentUser.value?.isOffline == true) {
-      final confirmed = await runConfirmedAction(
-        context,
-        icon: Icons.warning_rounded,
-        title: 'Data Loss Warning',
-        body: 'You are using the app in offline mode. Logging out will permanently delete all your data as there is no cloud backup.',
-        confirmLabel: 'Delete Everything',
-        confirmIcon: Icons.delete_forever_outlined,
-        isDestructive: true,
-        barrierDismissible: false,
-        action: () async {},
-      );
-
-      if (!confirmed) {
-        if (context.mounted) {
-          context.router.maybePop();
-        }
-        return;
-      }
-    }
 
     await userService.logout();
 

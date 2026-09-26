@@ -246,7 +246,7 @@ SettingsControllerState useSettingsController() {
 
   final onDeleteAccount = useCallback(() async {
     if (user?.isOffline == true) {
-      context.router.replaceAll([const LogoutRoute()]);
+      await confirmLogoutAndLeave(context, isOffline: true);
       return;
     }
 
@@ -314,9 +314,9 @@ SettingsControllerState useSettingsController() {
     }
   }, [context, errorReporter, isSyncing, syncService, user]);
 
-  final onLogout = useCallback(() {
-    context.router.replaceAll([const LogoutRoute()]);
-  }, [context]);
+  final onLogout = useCallback(() async {
+    await confirmLogoutAndLeave(context, isOffline: user?.isOffline == true);
+  }, [context, user]);
 
   final onOpenBookFusionSettings = useCallback(() {
     showBookFusionSettingsDialog(context, settings);
@@ -351,4 +351,33 @@ SettingsControllerState useSettingsController() {
     onOpenBookFusionSettings: onOpenBookFusionSettings,
     onOpenAo3Settings: onOpenAo3Settings,
   );
+}
+
+/// Confirms the offline data-loss warning, then hands off to [LogoutRoute].
+///
+/// The confirmation runs *before* navigating on purpose. [LogoutRoute] is
+/// entered with `router.replaceAll`, which discards every route beneath it, so
+/// a cancel performed after arriving has nothing left to pop back to and would
+/// strand the user on [LogoutScreen]'s bare spinner. Cancelling here simply
+/// does nothing, which leaves the caller exactly where it was.
+Future<void> confirmLogoutAndLeave(BuildContext context, {required bool isOffline}) async {
+  if (isOffline) {
+    final confirmed = await runConfirmedAction(
+      context,
+      icon: Icons.warning_rounded,
+      title: 'Data Loss Warning',
+      body: 'You are using the app in offline mode. Logging out will permanently delete all your data as there is no cloud backup.',
+      confirmLabel: 'Delete Everything',
+      confirmIcon: Icons.delete_forever_outlined,
+      isDestructive: true,
+      barrierDismissible: false,
+      action: () async {},
+    );
+
+    if (!confirmed) return;
+  }
+
+  if (context.mounted) {
+    context.router.replaceAll([const LogoutRoute()]);
+  }
 }
