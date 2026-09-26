@@ -117,7 +117,7 @@ class EditScreen extends HookWidget {
                 // toolbar's internal Align otherwise stretches the
                 // bottomNavigationBar slot and centers the pill vertically.
                 child: SizedBox(
-                  height: 64,
+                  height: AppChrome.toolbarHeight,
                   child: Align(
                     alignment: .bottomCenter,
                     child: M3EToolbar(

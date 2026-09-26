@@ -29,6 +29,17 @@ class AppTypeScale {
   static const double button = 16;
 }
 
+/// Fixed-size chrome dimensions.
+class AppChrome {
+  /// Height of the floating M3E toolbar pill, and of the slot that holds it.
+  ///
+  /// M3EToolbar sizes its pill from `M3EToolbarTheme.containerSize`, so every
+  /// `SizedBox` wrapping one must match or the pill is clipped or floats
+  /// off-centre in the slot. [Themes.m3e] sets the matching container size —
+  /// change both together.
+  static const double toolbarHeight = 90;
+}
+
 class AppSemanticColorRole {
   final Color color;
   final Color onColor;

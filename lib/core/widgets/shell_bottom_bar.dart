@@ -22,7 +22,7 @@ class ShellBottomBar extends StatelessWidget {
     final activeIndex = currentIndex <= 2 ? currentIndex : null;
 
     return SizedBox(
-      height: 64,
+      height: AppChrome.toolbarHeight,
       child: Align(
         alignment: .bottomCenter,
         child: Row(
@@ -57,7 +57,11 @@ class ShellBottomBar extends StatelessWidget {
               ],
             ),
             const Spacer(),
-            M3EFab(icon: const Icon(M3EIcons.add), onPressed: onAdd),
+            // M3EFab defaults to `medium` (80dp), which is nearly the full
+            // height of the toolbar pill and visually swamps it. `regular`
+            // (56dp) is the Material baseline and keeps the FAB subordinate to
+            // the bar. Matches `LibraryScrollToTopFab`'s smaller secondary FAB.
+            M3EFab(icon: const Icon(M3EIcons.add), size: .regular, onPressed: onAdd),
           ],
         ),
       ),

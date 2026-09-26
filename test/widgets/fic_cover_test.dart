@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -112,5 +114,49 @@ void main() {
     );
     expect(bytes, isNotNull);
     expect(bytes!.length, greaterThan(0));
+  });
+
+  // [Picture.toImage] rasterizes a picture 1:1 and only clips to the requested
+  // size — it does not scale. The cover is authored in a 300x450 virtual
+  // canvas, so without an explicit scale the export lands unscaled in the
+  // top-left of the 360x540 frame, leaving the right and bottom edges empty.
+  // Every template must therefore paint opaque pixels out to all four edges.
+  testWidgets('exported cover is opaque across the full width and height', (tester) async {
+    const width = 360;
+    const height = 540;
+
+    for (final title in titlesPerTemplate('Author Name').values) {
+      final rgba = await tester.runAsync(() async {
+        final bytes = await renderFicCoverPng(buildFic(title), dark: true);
+        expect(bytes, isNotNull);
+        final codec = await ui.instantiateImageCodec(bytes!);
+        final frame = await codec.getNextFrame();
+        expect(frame.image.width, width);
+        expect(frame.image.height, height);
+        final data = await frame.image.toByteData(format: ui.ImageByteFormat.rawRgba);
+        frame.image.dispose();
+        codec.dispose();
+        return data!.buffer.asUint8List();
+      });
+
+      // Sample the centre row and centre column: both must be fully opaque,
+      // i.e. the artwork reaches every edge of the exported frame.
+      expect(rgba, isNotNull);
+      final centreRow = height ~/ 2;
+      final centreCol = width ~/ 2;
+      final opaqueRow = List.generate(
+        width,
+        (x) => rgba![(centreRow * width + x) * 4 + 3] == 255,
+        growable: false,
+      );
+      final opaqueCol = List.generate(
+        height,
+        (y) => rgba![(y * width + centreCol) * 4 + 3] == 255,
+        growable: false,
+      );
+
+      expect(opaqueRow, everyElement(isTrue), reason: '"$title" has a gap in its centre row');
+      expect(opaqueCol, everyElement(isTrue), reason: '"$title" has a gap in its centre column');
+    }
   });
 }

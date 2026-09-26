@@ -69,6 +69,7 @@ class ShelvesScreen extends HookWidget {
             icon: const Icon(M3EIcons.add),
             tooltip: 'Add Shelf',
             onPressed: () => controller.onOpenShelfDialog(),
+            variant: .standard,
           ).paddingOnly(right: AppSpacing.md),
         ],
       ),

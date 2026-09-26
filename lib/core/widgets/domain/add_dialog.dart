@@ -89,6 +89,7 @@ class FicAddDialog extends HookWidget {
             icon: const Icon(M3EIcons.content_paste),
             tooltip: 'Paste URL',
             onPressed: onPaste,
+            variant: .standard,
           ),
         ),
         actions: [

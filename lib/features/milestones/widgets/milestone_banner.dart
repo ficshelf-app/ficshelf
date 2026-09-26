@@ -70,6 +70,7 @@ class MilestoneBanner extends StatelessWidget {
             M3EIconButton(
               icon: Icon(Icons.close, size: 18, color: scheme.onPrimaryContainer),
               onPressed: onDismiss,
+              variant: .standard,
             ),
           ],
         ).paddingSymmetric(horizontal: AppSpacing.lg, vertical: 14),

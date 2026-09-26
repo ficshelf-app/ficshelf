@@ -39,9 +39,13 @@ class DashboardStatsSection extends StatelessWidget {
         title: 'Statistics',
         subtitle: 'Based on reading activity',
         action: M3EChip(
-          type: M3EChipType.assist,
+          // `filter`, not `assist`: this drives the date filter, matching the
+          // other filter chips in filter_section / library_filter_bar. The
+          // leading icon also drops its hard-coded `size: 14` so it picks up
+          // the chip theme's default (18) like every other chip in the app.
+          type: .filter,
           label: dateFilterLabel,
-          leading: const Icon(M3EIcons.calendar_today, size: 14),
+          leading: const Icon(M3EIcons.calendar_today),
           onPressed: onOpenDateFilter,
         ),
       ),

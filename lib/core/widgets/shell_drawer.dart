@@ -36,6 +36,7 @@ class ShellDrawerButton extends StatelessWidget {
       icon: const Icon(M3EIcons.menu),
       tooltip: 'Navigation menu',
       onPressed: () => ShellDrawerScope.open(context),
+      variant: .standard,
     );
   }
 }
@@ -112,6 +113,7 @@ class ShellDrawer extends StatelessWidget {
                     icon: const Icon(M3EIcons.menu),
                     tooltip: 'Close menu',
                     onPressed: () => Navigator.of(context).maybePop(),
+                    variant: .standard,
                   ),
                   const SizedBox(width: 4),
                   Expanded(

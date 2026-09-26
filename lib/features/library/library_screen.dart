@@ -87,6 +87,7 @@ class LibraryScreen extends HookWidget {
                 tooltip: 'Clear filters',
                 icon: const Icon(M3EIcons.filter_alt_off_outlined),
                 onPressed: controller.onResetFilters,
+                variant: .standard,
               ),
             ),
           ],

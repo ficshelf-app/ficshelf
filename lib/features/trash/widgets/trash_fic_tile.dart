@@ -44,11 +44,13 @@ class TrashFicTile extends StatelessWidget {
           icon: const Icon(M3EIcons.restore_from_trash),
           tooltip: 'Restore',
           onPressed: onRestore,
+          variant: .standard,
         ),
         M3EIconButton(
           icon: Icon(M3EIcons.delete_forever, color: scheme.error),
           tooltip: 'Permanently Delete',
           onPressed: onPermanentDelete,
+          variant: .standard,
         ),
       ],
     );

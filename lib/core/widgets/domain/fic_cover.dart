@@ -35,7 +35,12 @@ ui.Picture acquireCoverPicture({
   }
 
   final recorder = ui.PictureRecorder();
-  final canvas = ui.Canvas(recorder, const .fromLTWH(0, 0, _coverCanvasWidth, _coverCanvasHeight));
+  final canvas = ui.Canvas(recorder, const .fromLTWH(0, 0, _coverCanvasWidth, _coverCanvasHeight))
+    // Templates deliberately bleed past the canvas edges (the Linen Cloth
+    // weave spans -450..1180 to guarantee edge-to-edge hatching). Clip so the
+    // recorded picture stays exactly the cover rect instead of carrying that
+    // off-canvas vector art in the cache.
+    ..clipRect(const .fromLTWH(0, 0, _coverCanvasWidth, _coverCanvasHeight));
   final seed = CoverRandom.hashString('${title.trim()}::${author.trim()}');
   drawCoverTemplate(canvas, CoverRandom(seed), title, author, isDark);
   final picture = recorder.endRecording();
@@ -59,6 +64,14 @@ void clearCoverPictureCache() {
 
 /// Rasterizes the deterministic cover for [fic] to PNG bytes without any
 /// widget tree, overlay, or [BuildContext]. Used for the BookFusion upload.
+///
+/// [ui.Picture.toImage] rasterizes a picture 1:1 and merely clips it to the
+/// requested size — it does not scale. Since the cached picture is authored in
+/// the [_coverCanvasWidth]x[_coverCanvasHeight] virtual canvas, it is re-blitted
+/// into an export-sized picture under an explicit scale first. Without that,
+/// any export size larger than the virtual canvas would leave the cover
+/// unscaled in the top-left corner with empty bands along the right and bottom
+/// edges, which is how covers ended up floating inside their frame.
 Future<Uint8List?> renderFicCoverPng(
   Fic fic, {
   double width = 360,
@@ -67,9 +80,19 @@ Future<Uint8List?> renderFicCoverPng(
 }) async {
   try {
     final picture = acquireCoverPicture(title: fic.title, author: fic.author, isDark: dark);
-    final image = await picture.toImage(width.round(), height.round());
+    final w = width.round();
+    final h = height.round();
+
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder, .fromLTWH(0, 0, w.toDouble(), h.toDouble()))
+      ..scale(w / _coverCanvasWidth, h / _coverCanvasHeight)
+      ..drawPicture(picture);
+    final scaled = recorder.endRecording();
+
+    final image = await scaled.toImage(w, h);
     final byteData = await image.toByteData(format: .png);
     image.dispose();
+    scaled.dispose();
     return byteData?.buffer.asUint8List();
   } catch (_) {
     return null;

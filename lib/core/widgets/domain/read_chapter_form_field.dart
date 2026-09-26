@@ -93,6 +93,10 @@ class ReadChapterFormField extends HookWidget {
           M3EIconButton(
             icon: const Icon(M3EIcons.remove_rounded, size: 18),
             onPressed: localValue.value > 1 ? () => updateChapter(localValue.value - 1) : null,
+            // Transparent, not the package's `filled` default: the +/- pair
+            // flanks a pill-shaped field, so filled circles read as heavy
+            // blobs. This was a plain `IconButton` (filled: false) pre-M3E.
+            variant: .standard,
             size: compact ? M3EIconButtonSize.xs : M3EIconButtonSize.sm,
           ).paddingOnly(left: 2),
           TapRegion(
@@ -124,6 +128,8 @@ class ReadChapterFormField extends HookWidget {
             onPressed: localValue.value < maxValue
                 ? () => updateChapter(localValue.value + 1)
                 : null,
+            // See the note on the decrement button above.
+            variant: .standard,
             size: compact ? M3EIconButtonSize.xs : M3EIconButtonSize.sm,
           ).paddingOnly(right: 2),
         ],

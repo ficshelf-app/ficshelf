@@ -33,13 +33,12 @@ Future<void> showBookFusionSettingsDialog(BuildContext context, Settings setting
                     style: typeScale.bodyMedium,
                   ),
                   const SizedBox(height: 16),
-                  TextFormField(
+                  // Same field as the AO3 dialog below: M3E chrome plus the
+                  // show/hide toggle, instead of a raw TextFormField with
+                  // InputDecoration chrome that matched nothing else.
+                  PasswordFormField(
                     controller: controller,
-                    decoration: const InputDecoration(
-                      labelText: 'API Key',
-                      prefixIcon: Icon(Icons.key_rounded),
-                    ),
-                    obscureText: true,
+                    labelText: 'API Key',
                     validator: (value) =>
                         (value?.trim().isEmpty ?? true) ? 'Enter a BookFusion API key' : null,
                   ),

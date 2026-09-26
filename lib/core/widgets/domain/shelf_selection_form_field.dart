@@ -55,40 +55,27 @@ class ShelfSelectionFormField extends HookWidget {
       }
     }
 
-    return InputDecorator(
-      isEmpty: selectedShelves.isEmpty,
-      decoration: InputDecoration(
-        floatingLabelBehavior: .always,
-        labelText: labelText,
-        helperText: helperText,
-      ),
-      child: InkWell(
-        onTap: openShelfSelection,
-        child: Column(
-          mainAxisSize: .min,
-          crossAxisAlignment: .start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.shelves, size: 18, color: context.onSurfaceVariant),
-                const SizedBox(width: AppSpacing.md),
-                Text(
-                  selectedShelves.isEmpty
-                      ? 'Select shelves...'
-                      : '${selectedShelves.length} shelf${selectedShelves.length == 1 ? '' : 'ves'} selected',
-                  style: context.bodyMedium?.copyWith(
-                    color: selectedShelves.isEmpty ? context.outline : context.onSurface,
-                  ),
-                ).expanded(),
-                Icon(Icons.arrow_drop_down_rounded, color: context.onSurfaceVariant),
-              ],
-            ),
-            if (selectedShelves.isNotEmpty)
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: selectedShelves.map((s) {
-                  final color = ShelfColors.parseColor(s.color);
+    return M3ETextFormField(
+      label: labelText ?? 'Shelves',
+      supportingText: helperText,
+      readOnly: true,
+      alwaysFloating: true,
+      onTap: openShelfSelection,
+      // Sized to the field's own line height: an M3EIconButton enforces a
+      // >=32px target that would inflate the field past its 56px minHeight.
+      trailing: const Icon(M3EIcons.arrow_drop_down_rounded),
+      content: Wrap(
+        spacing: AppSpacing.xs,
+        runSpacing: AppSpacing.xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (selectedShelves.isEmpty)
+            Text('Select shelves...', style: context.bodyMedium?.copyWith(color: context.outline))
+          else
+            for (final shelf in selectedShelves)
+              Builder(
+                builder: (context) {
+                  final color = ShelfColors.parseColor(shelf.color);
                   return Container(
                     padding: const .symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
@@ -101,16 +88,15 @@ class ShelfSelectionFormField extends HookWidget {
                     child: Row(
                       mainAxisSize: .min,
                       children: [
-                        Icon(ShelfIcons.getIcon(s.icon), size: 12, color: color),
+                        Icon(ShelfIcons.getIcon(shelf.icon), size: 12, color: color),
                         const SizedBox(width: AppSpacing.xs),
-                        Text(s.name, style: const TextStyle(fontSize: AppTypeScale.caption)),
+                        Text(shelf.name, style: const TextStyle(fontSize: AppTypeScale.caption)),
                       ],
                     ),
                   );
-                }).toList(),
-              ).paddingOnly(top: AppSpacing.sm),
-          ],
-        ),
+                },
+              ),
+        ],
       ),
     );
   }

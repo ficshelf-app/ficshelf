@@ -64,6 +64,7 @@ class ShelfBrowseCard extends StatelessWidget {
               icon: const Icon(M3EIcons.edit, size: 18),
               tooltip: 'Edit shelf',
               onPressed: onEdit,
+              variant: .standard,
             ),
           ],
         ),

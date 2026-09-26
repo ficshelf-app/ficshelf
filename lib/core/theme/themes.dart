@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/material.dart' as legacy;
@@ -6,7 +7,12 @@ import 'package:flutter/material.dart' as legacy;
 class Themes {
   static const seedColor = Color(0xFF00306B);
 
-  static final M3EThemeData m3e = M3EThemeData.light(seedColor: seedColor);
+  // The stock M3E toolbar pill is 64dp, which left the actions looking cramped
+  // against the 76dp app bar. Nudged up to 85 so the 48dp icon-button targets
+  // sit comfortably; tune via [AppChrome.toolbarHeight], which also sizes the
+  // slot each toolbar sits in.
+  static final M3EThemeData m3e = M3EThemeData.light(seedColor: seedColor)
+      .copyWith(toolbarTheme: const M3EToolbarTheme(containerSize: AppChrome.toolbarHeight));
 
   static ThemeData get light => _buildTheme(m3e);
   static ThemeData get dark => _buildTheme(m3e.deriveDarkTemplate());
