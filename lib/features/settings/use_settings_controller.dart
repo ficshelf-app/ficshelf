@@ -9,7 +9,6 @@ import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
-import 'package:ficshelf/core/widgets/fields/password_form_field.dart';
 import 'package:ficshelf/features/settings/widgets/integration_settings_dialogs.dart';
 import 'package:ficshelf/features/settings/widgets/settings_word_cloud.dart';
 import 'package:ficshelf/injector.dart';
@@ -162,10 +161,8 @@ SettingsControllerState useSettingsController() {
 
     final confirmed = await M3EDialog.show<bool>(
       context,
-      dialog: HookBuilder(
-        builder: (hookContext) {
-          final isConfirmVisible = useState(false);
-
+      dialog: Builder(
+        builder: (dialogContext) {
           return M3ESurface(
             child: M3EDialog(
               icon: const Icon(M3EIcons.lock_reset),
@@ -177,30 +174,24 @@ SettingsControllerState useSettingsController() {
                   children: [
                     Text(
                       "Enter your new password below. Make sure it's at least 6 characters long.",
-                      style: M3ETheme.of(hookContext).typeScale.bodyMedium,
+                      style: M3ETheme.of(dialogContext).typeScale.bodyMedium,
                     ),
                     const SizedBox(height: 16),
-                    PasswordFormField(
+                    M3ETextFormField(
                       controller: controller,
-                      labelText: 'New Password',
+                      label: 'New Password',
+                      obscureText: true,
+                      showPasswordToggle: true,
+                      leading: const Icon(M3EIcons.lock_outline, size: 20),
                       validator: (val) => (val?.length ?? 0) < 6 ? 'Minimum 6 characters' : null,
                     ),
                     const SizedBox(height: 16),
-                    TextFormField(
+                    M3ETextFormField(
                       controller: confirmController,
-                      obscureText: !isConfirmVisible.value,
-                      decoration: InputDecoration(
-                        labelText: 'Confirm Password',
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            isConfirmVisible.value
-                                ? Icons.visibility_off_outlined
-                                : Icons.visibility_outlined,
-                          ),
-                          onPressed: () => isConfirmVisible.value = !isConfirmVisible.value,
-                        ),
-                      ),
+                      label: 'Confirm Password',
+                      obscureText: true,
+                      showPasswordToggle: true,
+                      leading: const Icon(M3EIcons.lock_outline, size: 20),
                       validator: (val) {
                         if (val != controller.text) return 'Passwords do not match';
                         return null;
@@ -211,13 +202,13 @@ SettingsControllerState useSettingsController() {
               ),
               actions: [
                 M3EButton.text(
-                  onPressed: () => Navigator.pop(hookContext),
+                  onPressed: () => Navigator.pop(dialogContext),
                   child: const Text('Cancel'),
                 ),
                 M3EButton.icon(
                   onPressed: () {
                     if (formKey.currentState!.validate()) {
-                      Navigator.pop(hookContext, true);
+                      Navigator.pop(dialogContext, true);
                     }
                   },
                   icon: const Icon(M3EIcons.check),

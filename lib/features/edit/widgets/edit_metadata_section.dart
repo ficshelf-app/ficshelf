@@ -1,7 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
-import 'package:ficshelf/core/widgets/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/core/widgets/fields/single_select_button.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/features/edit/widgets/tag_list_form_field.dart';
@@ -37,11 +36,14 @@ class EditMetadataSection extends StatelessWidget {
           Row(
             spacing: 12,
             children: [
-              ClearableTextFormField(
+              M3ETextFormField(
                 controller: form.createdController,
-                labelText: 'Created',
+                label: 'Created',
                 readOnly: true,
-                onClear: () => form.createdDate.value = null,
+                showClearButton: true,
+                onChanged: (val) {
+                  if (val.isEmpty) form.createdDate.value = null;
+                },
                 onTap: () async {
                   DateTime? pickedDate = await M3EDatePicker.show(
                     context,
@@ -56,11 +58,14 @@ class EditMetadataSection extends StatelessWidget {
                   }
                 },
               ).expanded(),
-              ClearableTextFormField(
+              M3ETextFormField(
                 controller: form.updatedController,
-                labelText: 'Updated',
+                label: 'Updated',
                 readOnly: true,
-                onClear: () => form.updatedDate.value = null,
+                showClearButton: true,
+                onChanged: (val) {
+                  if (val.isEmpty) form.updatedDate.value = null;
+                },
                 onTap: () async {
                   DateTime? pickedDate = await M3EDatePicker.show(
                     context,

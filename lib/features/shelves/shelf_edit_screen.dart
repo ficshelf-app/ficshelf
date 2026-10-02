@@ -3,7 +3,6 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
-import 'package:ficshelf/core/widgets/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/features/shelves/use_shelf_edit_controller.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,11 +40,12 @@ class ShelfEditScreen extends HookWidget {
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              ClearableTextFormField(
+              M3ETextFormField(
                 controller: controller.nameController,
-                labelText: 'Name',
-                helperText: 'e.g., Favorites, To Read Later',
-                required: true,
+                label: 'Name',
+                supportingText: 'e.g., Favorites, To Read Later',
+                isRequired: true,
+                showClearButton: true,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter a name';
@@ -54,11 +54,12 @@ class ShelfEditScreen extends HookWidget {
                 },
               ),
               const SizedBox(height: 16),
-              ClearableTextFormField(
+              M3ETextFormField(
                 controller: controller.descriptionController,
-                labelText: 'Description (Optional)',
-                helperText: 'What kind of fics go here?',
+                label: 'Description (Optional)',
+                supportingText: 'What kind of fics go here?',
                 maxLines: 1,
+                showClearButton: true,
               ),
               const SizedBox(height: 24),
               Text('Icon', style: typeScale.titleSmall),

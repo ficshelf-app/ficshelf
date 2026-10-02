@@ -111,7 +111,7 @@ class LimitedButtonGroupOverflow extends M3EOverflowStrategy {
                   ),
                 ),
               ),
-              M3ECardList(
+              M3EList(
                 itemCount: actions.length,
                 gap: 2,
                 margin: const .symmetric(horizontal: 16),

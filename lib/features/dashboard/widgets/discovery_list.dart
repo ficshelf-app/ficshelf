@@ -24,7 +24,7 @@ class DiscoveryList extends StatelessWidget {
     final listColor = scheme.surfaceContainerLow;
 
     if (isLoading) {
-      return M3ECardList(
+      return M3EList(
         itemCount: 3,
         gap: AppSpacing.xxs,
         color: listColor,
@@ -49,7 +49,7 @@ class DiscoveryList extends StatelessWidget {
     }
 
     final rowCount = totalItems;
-    return M3ECardList(
+    return M3EList(
       itemCount: rowCount,
       gap: AppSpacing.xxs,
       color: listColor,

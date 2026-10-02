@@ -100,7 +100,7 @@ class ShellDrawer extends StatelessWidget {
     return Container(
       width: sheetTheme.width,
       height: double.infinity,
-      decoration: BoxDecoration(color: sheetTheme.containerColor(scheme)),
+      decoration: BoxDecoration(color: sheetTheme.containerColor(scheme, .modal)),
       child: SafeArea(
         child: Column(
           crossAxisAlignment: .stretch,
@@ -117,7 +117,10 @@ class ShellDrawer extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: Text('FicShelf', style: sheetTheme.titleStyle(theme.typeScale, scheme)),
+                    child: Text(
+                      'FicShelf',
+                      style: sheetTheme.headlineStyle(theme.typeScale, scheme),
+                    ),
                   ),
                 ],
               ),

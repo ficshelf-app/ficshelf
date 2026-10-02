@@ -4,7 +4,6 @@ import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/core/widgets/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/injector.dart';
@@ -103,17 +102,21 @@ class ShelfSelectionSheet extends HookWidget {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: ClearableTextFormField(
+            child: M3ETextFormField(
               controller: searchController,
-              labelText: 'Search Shelves',
-              prefixIcon: const Icon(M3EIcons.search_rounded),
+              label: 'Search Shelves',
+              leading: const Icon(M3EIcons.search_rounded),
+              showClearButton: true,
               onChanged: (value) {
                 debounceTimer.value?.cancel();
-                debounceTimer.value = Timer(const Duration(milliseconds: 300), () {
-                  searchQuery.value = value;
-                });
+                if (value.isEmpty) {
+                  searchQuery.value = '';
+                } else {
+                  debounceTimer.value = Timer(const Duration(milliseconds: 300), () {
+                    searchQuery.value = value;
+                  });
+                }
               },
-              onClear: () => searchQuery.value = '',
             ),
           ),
           const SizedBox(height: AppSpacing.lg),

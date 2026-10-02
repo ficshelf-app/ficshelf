@@ -44,7 +44,7 @@ class ShelvesScreen extends HookWidget {
       final shelves = snapshot.data!;
       body = SingleChildScrollView(
         padding: .only(bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.sm),
-        child: M3ECardList(
+        child: M3EList(
           itemCount: shelves.length,
           gap: AppSpacing.sm,
           color: M3ETheme.of(context).colorScheme.surfaceContainerLow,

@@ -1,5 +1,4 @@
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
-import 'package:ficshelf/core/widgets/fields/password_form_field.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -36,9 +35,11 @@ Future<void> showBookFusionSettingsDialog(BuildContext context, Settings setting
                   // Same field as the AO3 dialog below: M3E chrome plus the
                   // show/hide toggle, instead of a raw TextFormField with
                   // InputDecoration chrome that matched nothing else.
-                  PasswordFormField(
+                  M3ETextFormField(
                     controller: controller,
-                    labelText: 'API Key',
+                    label: 'API Key',
+                    obscureText: true,
+                    showPasswordToggle: true,
                     validator: (value) =>
                         (value?.trim().isEmpty ?? true) ? 'Enter a BookFusion API key' : null,
                   ),
@@ -111,9 +112,11 @@ Future<void> showAo3SessionSettingsDialog(BuildContext context, Settings setting
                     style: typeScale.bodyMedium,
                   ),
                   const SizedBox(height: 16),
-                  PasswordFormField(
+                  M3ETextFormField(
                     controller: controller,
-                    labelText: 'Session Token',
+                    label: 'Session Token',
+                    obscureText: true,
+                    showPasswordToggle: true,
                     validator: (value) =>
                         (value?.trim().isEmpty ?? true) ? 'Enter an AO3 session token' : null,
                   ),

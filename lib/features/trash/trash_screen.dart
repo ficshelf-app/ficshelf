@@ -43,7 +43,7 @@ class TrashScreen extends HookWidget {
                     onRestoreAll: controller.onRestoreAll,
                     onClearAll: controller.onClearAll,
                   ).paddingAll(AppSpacing.lg),
-                  M3ECardList(
+                  M3EList(
                     itemCount: controller.fics.length,
                     gap: AppSpacing.xxs,
                     color: M3ETheme.of(context).colorScheme.surfaceContainerLow,

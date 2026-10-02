@@ -1,6 +1,4 @@
 import 'package:ficshelf/core/theme/themes.dart';
-import 'package:ficshelf/core/widgets/fields/clearable_text_form_field.dart';
-import 'package:ficshelf/core/widgets/fields/password_form_field.dart';
 import 'package:ficshelf/features/edit/widgets/tag_list_form_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -25,7 +23,7 @@ void main() {
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(
-      harness(ClearableTextFormField(controller: controller, labelText: 'Title')),
+      harness(M3ETextFormField(controller: controller, label: 'Title', showClearButton: true)),
     );
     final clearableHeight = tester.getSize(find.byType(M3ETextField)).height;
 
@@ -34,13 +32,23 @@ void main() {
     );
     final regularHeight = tester.getSize(find.byType(M3ETextField)).height;
 
-    // A default IconButton (48x48 tap target) in the trailing slot inflates
-    // the field past its 56px minHeight; the compact clear button must not.
+    // The native clear button affordance in the trailing slot must not inflate the field height.
     expect(clearableHeight, regularHeight);
   });
 
   testWidgets('password field matches the height of a regular field', (tester) async {
-    await tester.pumpWidget(harness(PasswordFormField(controller: TextEditingController())));
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      harness(
+        M3ETextFormField(
+          controller: controller,
+          label: 'Password',
+          obscureText: true,
+          showPasswordToggle: true,
+        ),
+      ),
+    );
     final passwordHeight = tester.getSize(find.byType(M3ETextField)).height;
 
     await tester.pumpWidget(

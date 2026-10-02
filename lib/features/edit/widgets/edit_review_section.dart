@@ -1,9 +1,9 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
-import 'package:ficshelf/core/widgets/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditReviewSection extends StatelessWidget {
@@ -23,11 +23,12 @@ class EditReviewSection extends StatelessWidget {
             onChanged: (v) => form.rating.value = v,
             size: 40,
           ).toCenter(),
-          ClearableTextFormField(
+          M3ETextFormField(
             controller: form.reviewController,
-            labelText: 'Review',
-            helperText: 'Your thoughts on this fic',
+            label: 'Review',
+            supportingText: 'Your thoughts on this fic',
             maxLines: 5,
+            showClearButton: true,
           ),
         ],
       ).paddingSymmetric(horizontal: 12),

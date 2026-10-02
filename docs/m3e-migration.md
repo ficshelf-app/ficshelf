@@ -164,11 +164,11 @@ custom dialogs/sheets/chips) to the M3E component set via
       (created/updated) → `M3EDatePicker.show`;
       `date_preset_selector.dart` range → `M3EDatePicker.showRange`
       (prefixed `as mf` import gone). Sweep: all edit sections on M3E —
-      `ClearableTextFormField` (fork), `SingleSelectButton` on
-      `M3EButtonGroup` + `LimitedButtonGroupOverflow`, `DateFormField` on
-      `M3EDatePicker.show`, `TagListFormField` on the fork, `StarRatingFormField`
-      kept (no M3E star-rating component); edit-screen toolbar on
-      `M3EToolbarEx`
+      `M3ETextFormField` with `showClearButton` (replacing legacy `ClearableTextFormField`),
+      `SingleSelectButton` on `M3EButtonGroup` + `LimitedButtonGroupOverflow`,
+      `DateFormField` on `M3EDatePicker.show`, `TagListFormField` on the fork,
+      `StarRatingFormField` kept (no M3E star-rating component); edit-screen
+      toolbar on `M3EToolbarEx`
 - [x] Gate 5b: approved (2026-08) — light/dark QA on device
 
 ### Phase 6 — Shelves

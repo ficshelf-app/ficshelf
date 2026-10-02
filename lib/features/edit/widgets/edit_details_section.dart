@@ -1,10 +1,10 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
-import 'package:ficshelf/core/widgets/fields/clearable_text_form_field.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EditDetailsSection extends StatelessWidget {
   final FicFormController form;
@@ -18,36 +18,40 @@ class EditDetailsSection extends StatelessWidget {
       child: Column(
         spacing: 6,
         children: [
-          ClearableTextFormField(
+          M3ETextFormField(
             controller: form.titleController,
-            labelText: 'Title',
-            helperText: 'e.g., The Adventures of Sherlock Holmes',
-            required: true,
+            label: 'Title',
+            supportingText: 'e.g., The Adventures of Sherlock Holmes',
+            isRequired: true,
+            showClearButton: true,
             validator: (value) => value!.isEmpty ? 'Please enter a title' : null,
           ),
-          ClearableTextFormField(
+          M3ETextFormField(
             controller: form.authorController,
-            labelText: 'Author',
-            helperText: 'e.g., Arthur Conan Doyle',
-            required: true,
+            label: 'Author',
+            supportingText: 'e.g., Arthur Conan Doyle',
+            isRequired: true,
+            showClearButton: true,
             validator: (value) => value!.isEmpty ? 'Please enter an author' : null,
           ),
-          ClearableTextFormField(
+          M3ETextFormField(
             controller: form.descriptionController,
-            labelText: 'Description',
-            helperText: 'A brief summary of the fanfiction',
+            label: 'Description',
+            supportingText: 'A brief summary of the fanfiction',
             maxLines: 5,
+            showClearButton: true,
           ),
           Row(
             spacing: 6,
             children: [
-              ClearableTextFormField(
+              M3ETextFormField(
                 controller: form.wordsController,
                 focusNode: form.wordsFocusNode,
-                labelText: 'Words',
-                required: true,
-                helperText: 'Number of words in the fic',
+                label: 'Words',
+                isRequired: true,
+                supportingText: 'Number of words in the fic',
                 keyboardType: .number,
+                showClearButton: true,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Required';
@@ -59,12 +63,13 @@ class EditDetailsSection extends StatelessWidget {
                   return null;
                 },
               ).expanded(flex: 6),
-              ClearableTextFormField(
+              M3ETextFormField(
                 controller: form.chaptersController,
-                labelText: 'Chapters',
-                helperText: 'Number of chapters',
+                label: 'Chapters',
+                supportingText: 'Number of chapters',
                 keyboardType: .number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                showClearButton: true,
                 validator: (value) {
                   if (value != null && value.isNotEmpty) {
                     if (int.tryParse(value) == null) {

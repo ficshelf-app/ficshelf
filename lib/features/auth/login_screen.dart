@@ -1,6 +1,5 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/widgets/fields/password_form_field.dart';
 import 'package:ficshelf/features/auth/use_login_controller.dart';
 import 'package:ficshelf/features/auth/widgets/auth_email_field.dart';
 import 'package:ficshelf/features/auth/widgets/auth_form_controls.dart';
@@ -33,9 +32,20 @@ class LoginScreen extends HookWidget {
           animate: true,
         ),
         const SizedBox(height: AppSpacing.lg),
-        PasswordFormField(
+        M3ETextFormField(
               key: const ValueKey(_passwordFieldKey),
               controller: controller.passwordController,
+              label: 'Password',
+              obscureText: true,
+              showPasswordToggle: true,
+              autofillHints: const [AutofillHints.password],
+              leading: const Icon(Icons.lock_outline, size: 20),
+              validator: (value) {
+                if (value == null || value.length < 6) {
+                  return 'Password must be at least 6 characters';
+                }
+                return null;
+              },
             )
             .animate()
             .fadeIn(delay: 500.ms, duration: 600.ms)
