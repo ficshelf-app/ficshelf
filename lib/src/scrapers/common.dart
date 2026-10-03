@@ -1,7 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
 import 'package:http/http.dart';
+
+import '../exceptions.dart';
+
+/// Default per-attempt timeout for a single HTTP request.
+const defaultRequestTimeout = Duration(seconds: 20);
 
 /// Strips non-digit characters and parses an integer.
 int? parseInt(String? text) {
@@ -82,28 +88,69 @@ String? isoFromTimestamp(String? ts) {
       '${dt.day.toString().padLeft(2, '0')}';
 }
 
-/// Detects Cloudflare interstitial / challenge pages.
+/// Markers that identify a Cloudflare anti-bot interstitial in a response body.
 ///
-/// Cloudflare returns 403 (or occasionally 503) with a body containing
-/// signature text like "Just a moment..." or challenge scripts.
-/// This check avoids treating a genuine 403 (e.g. AO3 login wall)
-/// as a Cloudflare block.
-bool isCloudflareBlock(Response response) {
-  if (response.statusCode != 403 && response.statusCode != 503) return false;
-  final body = decodeBody(response);
-  return body.contains('Just a moment...') ||
-      body.contains('cf-browser-verify') ||
-      body.contains('Checking your browser') ||
-      body.contains('_cf_chl_opt') ||
-      body.contains('challenge-platform') ||
-      body.contains('/cdn-cgi/l/challenge-platform');
+/// Cloudflare serves the same "Just a moment..." challenge with HTTP 403,
+/// HTTP 503, **and HTTP 200**, depending on the site's configuration. The
+/// status code alone is therefore not a reliable signal — the body is.
+///
+/// Do NOT add `challenge-platform` / `cdn-cgi/challenge-platform` here.
+/// Cloudflare injects that script bundle into *every* page it serves,
+/// including successful story pages, so matching it flags normal responses
+/// as challenges. Verified against FFN, AO3, and SIYE fixtures.
+const _challengeMarkers = <String>[
+  'Just a moment...',
+  'cf-browser-verify',
+  '_cf_chl_opt',
+  'Checking your browser',
+  'Enable JavaScript and cookies',
+  'Attention Required! | Cloudflare',
+];
+
+/// Returns true if [body] is a Cloudflare anti-bot interstitial.
+///
+/// This is deliberately body-based rather than status-based, because a
+/// challenge served with HTTP 200 is indistinguishable from a real page if
+/// you only look at the status code. Scrapers use this to report a block as
+/// a [FetchError] instead of mislabelling it as a missing story.
+///
+/// A genuine 403 (for example the AO3 login wall) contains none of these
+/// markers, so real errors remain distinguishable from blocks.
+bool looksLikeChallenge(String body) {
+  for (final marker in _challengeMarkers) {
+    if (body.contains(marker)) return true;
+  }
+  return false;
 }
 
-/// Returns true if [response] is retryable — either a Cloudflare challenge
-/// or an HTTP 429 (Too Many Requests) rate-limit response.
-bool isRetryableResponse(Response response) {
-  return response.statusCode == 429 || isCloudflareBlock(response);
+/// Detects Cloudflare interstitial / challenge pages by status *and* body.
+///
+/// Restricted to 403/503 so that [isRetryableResponse] keeps its current
+/// retry semantics; [looksLikeChallenge] covers status codes such as 200 for
+/// the purpose of *classifying* a response. Retry policy for challenges is a
+/// separate concern — replaying a JS challenge does not clear it.
+bool isCloudflareBlock(Response response) {
+  if (response.statusCode != 403 && response.statusCode != 503) return false;
+  return looksLikeChallenge(decodeBody(response));
 }
+
+/// Returns true if [response] is an HTTP 429 rate-limit response.
+///
+/// Unlike a Cloudflare challenge, this genuinely improves on retry: backing
+/// off and asking again is the correct response to rate limiting.
+bool isRateLimited(Response response) => response.statusCode == 429;
+
+/// Returns true if [response] is worth retrying.
+///
+/// Only HTTP 429 qualifies. Cloudflare JS challenges are deliberately **not**
+/// retried: replaying an identical request does not clear a challenge, so a
+/// retry loop just burns several seconds and hammers the origin, which can
+/// deepen the block. Callers that have a fallback client should fail fast so
+/// the fallback can win instead.
+///
+/// Use [isCloudflareBlock] / [looksLikeChallenge] to *classify* a challenge
+/// for error reporting.
+bool isRetryableResponse(Response response) => isRateLimited(response);
 
 /// Parses the `Retry-After` header value into a [Duration].
 ///
@@ -122,32 +169,46 @@ Duration? _parseRetryAfter(Response response) {
   return null;
 }
 
-/// Retries a fetch with exponential backoff + jitter on retryable errors.
+/// Retries a fetch with exponential backoff + jitter on retryable responses.
 ///
-/// Retryable responses: Cloudflare interstitials (403/503 with challenge
-/// text) and HTTP 429 (Too Many Requests). For 429s, the [Retry-After]
-/// header is respected if present; otherwise exponential backoff applies.
+/// By default the only retryable response is HTTP 429 (see
+/// [isRetryableResponse]); pass [shouldRetry] to override that policy. For
+/// 429s the `Retry-After` header is honoured if present, otherwise
+/// exponential backoff applies. Every delay is capped at [maxDelay] so a
+/// hostile `Retry-After: 3600` cannot stall a caller for an hour.
 ///
-/// Non-retryable responses (genuine 403s, 404s, etc.) are returned
-/// immediately without retry.
+/// Each attempt is bounded by [timeout] (default
+/// [defaultRequestTimeout]); exceeding it throws a [FetchError] rather than
+/// hanging forever.
 ///
-/// [maxRetries] defaults to 3 (4 total attempts).
-/// [baseDelay] defaults to 1 second. Delays: ~1s, ~2s, ~4s + jitter.
+/// [maxRetries] defaults to 3 (4 total attempts). [baseDelay] defaults to
+/// 1 second, giving ~1s, ~2s, ~4s of delay plus jitter.
 Future<Response> retryWithBackoff(
   Future<Response> Function() fetchFn, {
   int maxRetries = 3,
   Duration baseDelay = const Duration(seconds: 1),
+  Duration maxDelay = const Duration(seconds: 30),
+  Duration timeout = defaultRequestTimeout,
+  bool Function(Response response)? shouldRetry,
 }) async {
+  final retryTest = shouldRetry ?? isRetryableResponse;
   final rng = Random();
   Response? lastResponse;
   for (var attempt = 0; attempt <= maxRetries; attempt++) {
-    lastResponse = await fetchFn();
-    if (!isRetryableResponse(lastResponse)) return lastResponse;
+    try {
+      lastResponse = await fetchFn().timeout(timeout);
+    } on TimeoutException {
+      throw FetchError(
+        'Request timed out after ${timeout.inSeconds}s',
+      );
+    }
+    if (!retryTest(lastResponse)) return lastResponse;
     if (attempt < maxRetries) {
       // Honour Retry-After header if present, otherwise use exponential backoff.
       final retryAfter = _parseRetryAfter(lastResponse);
-      final delay = retryAfter ??
+      var delay = retryAfter ??
           baseDelay * (1 << attempt) + Duration(milliseconds: rng.nextInt(1000));
+      if (delay > maxDelay) delay = maxDelay;
       await Future.delayed(delay);
     }
   }

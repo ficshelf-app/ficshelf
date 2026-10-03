@@ -14,6 +14,18 @@ const ffnGenres = {
   'Supernatural', 'Suspense', 'Tragedy', 'Western',
 };
 
+// NOTE: no `User-Agent` is set here on purpose.
+//
+// A TLS-impersonating client (CurlImpersonateClient, or the proxy server)
+// supplies a User-Agent from its impersonation profile, and that value has
+// to agree with the TLS fingerprint or the mismatch is itself a bot signal.
+// Hardcoding one here would override the impersonated value and could break
+// the path that currently works reliably.
+//
+// A plain `IOClient` does send `Dart/x.y (dart:io)`, which is a giveaway.
+// Callers on a plain client can supply a browser User-Agent via the
+// `headers` argument to [fetchFfn]; callers using an impersonating client
+// should not.
 const _headers = <String, String>{
   'Accept':
       'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
@@ -26,14 +38,54 @@ const _headers = <String, String>{
   'Sec-Fetch-User': '?1',
 };
 
+/// A browser `User-Agent` matching the `chromeAndroid` impersonation profile
+/// used by `bin/server.dart` and the CLI.
+///
+/// Only pass this when the underlying client does *not* impersonate (e.g. a
+/// plain `IOClient`). Pairing it with an impersonating client would override
+/// that client's own, correctly matched, User-Agent.
+const ffnDesktopUserAgent =
+    'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 '
+    '(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+
+/// Site tagline, present on every FanFiction.net page shell.
+///
+/// Used to confirm that a response really is an FFN page before reporting a
+/// story as missing. If FFN ever changes this string, deleted stories fall
+/// back to [ParseError] rather than being wrongly reported as found.
+const _siteShellMarker = 'unleash your imagination';
+
 /// Parses FanFiction.net HTML into [FicMetadata].
 ///
 /// This is a pure synchronous function that works on raw HTML strings.
+///
+/// Distinguishes three failure modes, which are otherwise indistinguishable
+/// because all three produce a page with no story markup:
+///  * a Cloudflare challenge  -> [FetchError] (blocked, story exists)
+///  * a deleted/missing story -> [StoryNotFoundError]
+///  * anything else           -> [ParseError]
 FicMetadata parseFfn(String html, String canonicalUrl) {
+  // A challenge body carries no story markup. Checking it first is what stops
+  // a live story from being reported as "not found" — see [looksLikeChallenge].
+  if (looksLikeChallenge(html)) {
+    throw FetchError(
+      'FanFiction.net returned an anti-bot challenge instead of the story. '
+      'Retry, or use a client that impersonates a browser TLS fingerprint.',
+    );
+  }
+
   final doc = html_parser.parse(html);
   final profile = doc.querySelector('div#profile_top');
   if (profile == null) {
-    throw StoryNotFoundError('FanFiction.net profile_top not found');
+    // FFN serves its standard page shell with HTTP 200 for unknown or
+    // deleted story ids, so this shape genuinely means "no such story".
+    if (html.contains(_siteShellMarker)) {
+      throw StoryNotFoundError('FanFiction.net story not found');
+    }
+    throw ParseError(
+      'FanFiction.net page did not contain story metadata '
+      '(no #profile_top, and the page is not an FFN shell)',
+    );
   }
 
   // --- Title ---
@@ -146,14 +198,31 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
 /// Fetches a FanFiction.net story page via [client] and parses it.
 ///
 /// Sends browser-like headers to help bypass Cloudflare and rate-limiting.
-Future<FicMetadata> fetchFfn(Client client, String url) async {
+/// [headers] is merged over the defaults, so a caller on a non-impersonating
+/// client can add a `User-Agent` — see [ffnDesktopUserAgent].
+///
+/// Throws [FetchError] if the site returns an error status, an anti-bot
+/// challenge, or the request times out; and [StoryNotFoundError] only when
+/// FFN confirms the story id is unknown or deleted.
+Future<FicMetadata> fetchFfn(
+  Client client,
+  String url, {
+  Map<String, String>? headers,
+}) async {
+  final merged = {..._headers, ...?headers};
   final response = await retryWithBackoff(
-    () => client.get(Uri.parse(url), headers: _headers),
+    () => client.get(Uri.parse(url), headers: merged),
   );
+  final body = decodeBody(response);
+
   if (response.statusCode != 200) {
     throw FetchError(
-      'FanFiction.net returned status ${response.statusCode}',
+      looksLikeChallenge(body)
+          ? 'FanFiction.net blocked the request with an anti-bot challenge '
+                '(HTTP ${response.statusCode}). Retry, or use a client that '
+                'impersonates a browser TLS fingerprint.'
+          : 'FanFiction.net returned status ${response.statusCode}',
     );
   }
-  return parseFfn(decodeBody(response), url);
+  return parseFfn(body, url);
 }

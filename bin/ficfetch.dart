@@ -109,7 +109,7 @@ Future<void> main(List<String> args) async {
   } on Exception catch (e) {
     _fail(_fetchFailed, 'error', '$e');
   } finally {
-    curl.close();
+    client.close();
   }
 }
 
