@@ -24,7 +24,12 @@ class FakeFicfetchClient extends FicfetchClient {
   FakeFicfetchClient([this._nextResult]) : super(MockClient((_) async => http.Response('', 500)));
 
   @override
-  Future<FicMetadata> fetchMetadata(String url, {String? ao3SessionToken}) async {
+  Future<FicMetadata> fetchMetadata(
+    String url, {
+    String? ao3SessionToken,
+    Map<String, String>? headers,
+    String? fichubUserAgent,
+  }) async {
     lastUrl = url;
     lastSessionToken = ao3SessionToken;
     return _nextResult!;

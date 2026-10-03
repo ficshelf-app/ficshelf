@@ -130,10 +130,10 @@ SettingsControllerState useSettingsController() {
 
   final onImportData = useCallback(() async {
     try {
-      final result = await FilePicker.pickFiles(type: .custom, allowedExtensions: ['json']);
+      final files = await FilePicker.pickFiles(type: .custom, allowedExtensions: ['json']);
 
-      if (result != null) {
-        final bytes = await result.files.single.readAsBytes();
+      if (files.isNotEmpty) {
+        final bytes = await files.single.readAsBytes();
         if (context.mounted) {
           AppNotifications.showInfo(context, 'Importing fics and shelves...');
         }
