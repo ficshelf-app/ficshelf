@@ -26,6 +26,58 @@ dependencies:
 
 ## Usage
 
+### CLI
+
+```console
+$ dart run ficfetch <url>              # or: dart run bin/ficfetch.dart <url>
+```
+
+```json
+{
+  "title": "for as long as you need us",
+  "author": "ballerinaroy",
+  "source": "https://archiveofourown.org/works/16957743",
+  "wordCount": 5873,
+  "chapterCount": 1,
+  "tags": ["Teen And Up Audiences", "Major Character Death", "..."],
+  "createdDate": "2018-12-12",
+  "updatedDate": "2018-12-12",
+  "site": "ao3",
+  "status": "Completed",
+  "description": "..."
+}
+```
+
+| Flag | Description |
+|------|-------------|
+| `-t, --token <t>` | AO3 session token, for restricted works |
+| `--compact` | Print the JSON on a single line (default is indented) |
+| `-p, --pretty` | Print indented JSON |
+| `-h, --help` | Show help |
+
+Errors go to stderr as JSON (`{"error": "...", "message": "..."}`), so
+`stdout` stays pipeable into `jq` on success:
+
+```console
+$ dart run ficfetch "$url" --compact | jq -r .title
+```
+
+Exit codes let scripts branch on the failure kind:
+
+| Code | Meaning |
+|------|---------|
+| 0 | Success |
+| 1 | Fetch failed (network, timeout, upstream error) |
+| 2 | Bad usage or unsupported URL |
+| 3 | Story not found |
+| 4 | Authentication required |
+| 5 | Response could not be parsed |
+
+The CLI uses `curl-impersonate` (Chrome Android profile) to get past the bot
+protection on AO3 and FanFiction.net, the same as `ficfetch-server`.
+
+### Library
+
 ```dart
 import 'package:http/http.dart' show IOClient;
 import 'package:ficfetch/ficfetch.dart';
