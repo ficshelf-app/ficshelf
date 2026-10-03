@@ -1,8 +1,6 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -55,49 +53,52 @@ class ShelfSelectionFormField extends HookWidget {
       }
     }
 
+    void removeShelf(String id) {
+      final updated = selectedIds.value.where((s) => s != id).toList();
+      selectedIds.value = updated;
+      onChanged(updated);
+    }
+
+    final hasShelves = selectedShelves.isNotEmpty;
+
     return M3ETextFormField(
       label: labelText ?? 'Shelves',
       supportingText: helperText,
       readOnly: true,
-      alwaysFloating: true,
+      alwaysFloating: hasShelves,
       onTap: openShelfSelection,
       // Sized to the field's own line height: an M3EIconButton enforces a
       // >=32px target that would inflate the field past its 56px minHeight.
       trailing: const Icon(M3EIcons.arrow_drop_down_rounded),
-      content: Wrap(
-        spacing: AppSpacing.xs,
-        runSpacing: AppSpacing.xs,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          if (selectedShelves.isEmpty)
-            Text('Select shelves...', style: context.bodyMedium?.copyWith(color: context.outline))
-          else
-            for (final shelf in selectedShelves)
-              Builder(
-                builder: (context) {
-                  final color = ShelfColors.parseColor(shelf.color);
-                  return Container(
-                    padding: const .symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: color?.alphaPercent(10) ?? context.surfaceContainerHighest,
-                      borderRadius: .circular(AppRadius.xs),
-                      border: Border.all(
-                        color: color?.alphaPercent(30) ?? context.outline.alphaPercent(30),
+      content: hasShelves
+          ? Padding(
+              padding: const .symmetric(vertical: 2),
+              child: M3EChipGroup(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (final shelf in selectedShelves)
+                      Builder(
+                        builder: (context) {
+                          final color =
+                              ShelfColors.parseColor(shelf.color) ??
+                              M3ETheme.of(context).colorScheme.primary;
+                          return M3EChip(
+                            type: .input,
+                            leading: Icon(ShelfIcons.getIcon(shelf.icon), size: 18, color: color),
+                            label: shelf.name,
+                            onPressed: openShelfSelection,
+                            onDeleted: () => removeShelf(shelf.id),
+                          );
+                        },
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: .min,
-                      children: [
-                        Icon(ShelfIcons.getIcon(shelf.icon), size: 12, color: color),
-                        const SizedBox(width: AppSpacing.xs),
-                        Text(shelf.name, style: const TextStyle(fontSize: AppTypeScale.caption)),
-                      ],
-                    ),
-                  );
-                },
+                  ],
+                ),
               ),
-        ],
-      ),
+            )
+          : null,
     );
   }
 }

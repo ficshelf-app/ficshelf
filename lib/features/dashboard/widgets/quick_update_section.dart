@@ -53,7 +53,7 @@ class QuickUpdateSection extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const Spacer(),
               ReadProgressControl(fic: fic, compact: true),
             ],
           ).expanded(),

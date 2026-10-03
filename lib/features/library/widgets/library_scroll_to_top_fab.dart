@@ -1,6 +1,4 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/utils/is_web_desktop.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,19 +10,34 @@ class LibraryScrollToTopFab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mediaBottom = MediaQuery.paddingOf(context).bottom;
+    final viewBottom = MediaQueryData.fromView(View.of(context)).padding.bottom;
+    final safeBottom = mediaBottom > 0 ? mediaBottom : viewBottom;
+
     return AnimatedSlide(
       duration: const Duration(milliseconds: 300),
       offset: visible ? Offset.zero : const Offset(0, 0.5),
       child: AnimatedOpacity(
         duration: const Duration(milliseconds: 300),
         opacity: visible ? 1 : 0,
-        child: M3EFab(
-          icon: const Icon(M3EIcons.arrow_upward_rounded),
-          color: .secondary,
-          onPressed: onPressed,
-          tooltip: 'Back to top',
-          size: .small,
-        ).paddingOnly(bottom: kIsWebDesktop ? 60 : 80 + AppSpacing.sm, right: 16),
+        child:
+            M3EFab(
+              icon: const Icon(M3EIcons.arrow_upward_rounded),
+              color: .secondary,
+              onPressed: onPressed,
+              tooltip: 'Back to top',
+              size: .small,
+            )
+            // Positioned 6px above the shell's regular FAB (56dp) in ShellBottomBar:
+            // The shell bar is 64dp high with CrossAxisAlignment.center, so the 56dp
+            // main FAB sits 4dp above the bar's bottom.
+            // mainFabHeight (56) + gap (6) + shellBottomPadding (AppSpacing.md = 12)
+            // + shellRowOffset (4) - endFloatMargin (kFloatingActionButtonMargin = 16) = 62dp.
+            // We also add safeBottom because the outer tabs scaffold consumes
+            // padding.bottom for its body, while ShellBottomBar adds padding.bottom.
+            // Right padding (16dp) + endFloat margin (16dp) = 32dp, which centers
+            // this 40dp small FAB over the 56dp main FAB (right padding 24dp).
+            .paddingOnly(bottom: 62 + safeBottom, right: 16),
       ),
     );
   }

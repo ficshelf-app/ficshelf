@@ -1,15 +1,11 @@
-import 'package:ficshelf/core/utils/is_web_desktop.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TagListFormField extends HookWidget {
   final ValueChanged<List<String>> onChanged;
-
   final List<String> initialTags;
-
   final String? labelText;
-
   final String? helperText;
 
   const TagListFormField({
@@ -23,29 +19,35 @@ class TagListFormField extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final tags = useState<List<String>>(initialTags);
-
     final inputController = useTextEditingController();
 
-    void addTag(String tag) {
-      final trimmedTag = tag.trim();
-      if (trimmedTag.isNotEmpty && !tags.value.contains(trimmedTag)) {
-        tags.value = [...tags.value, trimmedTag];
-
+    void addTag(String raw) {
+      final candidates = raw.split(',').map((t) => t.trim()).where((t) => t.isNotEmpty);
+      final newTags = [...tags.value];
+      var changed = false;
+      for (final candidate in candidates) {
+        if (!newTags.contains(candidate)) {
+          newTags.add(candidate);
+          changed = true;
+        }
+      }
+      if (changed) {
+        tags.value = newTags;
         inputController.clear();
-
-        onChanged(tags.value);
+        onChanged(newTags);
+      } else {
+        inputController.clear();
       }
     }
 
     void removeTag(String tag) {
-      tags.value = tags.value.where((t) => t != tag).toList();
-
-      onChanged(tags.value);
+      final newTags = tags.value.where((t) => t != tag).toList();
+      tags.value = newTags;
+      onChanged(newTags);
     }
 
     useEffect(() {
       tags.value = initialTags;
-
       return null;
     }, [initialTags]);
 
@@ -53,49 +55,45 @@ class TagListFormField extends HookWidget {
     useListenable(focusNode);
     useListenable(inputController);
 
-    return Column(
-      mainAxisSize: .min,
-      crossAxisAlignment: .start,
-      children: [
-        M3ETextField(
-          controller: inputController,
-          focusNode: focusNode,
-          label: labelText,
-          supportingText: helperText,
-          onSubmitted: addTag,
-          // Inline tap target sized to the input line: a default IconButton's
-          // 48x48 tap target inflates the field past its 56px minHeight.
-          trailing: Tooltip(
-            message: 'Add tag',
-            child: SizedBox(
-              width: 24,
-              height: 24,
-              child: InkWell(
-                onTap: () {
-                  if (inputController.text.isNotEmpty) {
-                    addTag(inputController.text);
-                  }
-                },
-                borderRadius: .circular(12),
-                child: const Icon(M3EIcons.add_rounded, size: 18),
-              ),
-            ),
-          ),
-          content: tags.value.isEmpty
-              ? null
-              : Padding(
-                  padding: const EdgeInsets.only(top: 6, bottom: 2),
-                  child: Wrap(
-                    spacing: 2.0,
-                    runSpacing: kIsWebDesktop ? 4 : -4.0,
-                    children: [
-                      for (final tag in tags.value)
-                        M3EChip(type: .input, label: tag, onDeleted: () => removeTag(tag)),
-                    ],
-                  ),
+    final hasInput = inputController.text.trim().isNotEmpty;
+    final hasTags = tags.value.isNotEmpty;
+
+    return M3ETextField(
+      controller: inputController,
+      focusNode: focusNode,
+      label: labelText,
+      placeholder: hasTags ? 'Add another tag...' : null,
+      supportingText: helperText,
+      iconAlignment: .firstLine,
+      onSubmitted: addTag,
+      onChanged: (text) {
+        if (text.contains(',')) {
+          addTag(text);
+        }
+      },
+      trailing: M3EIconButton(
+        icon: const Icon(M3EIcons.add_rounded),
+        tooltip: 'Add tag',
+        variant: .standard,
+        size: M3EIconButtonSize.xs,
+        onPressed: hasInput ? () => addTag(inputController.text) : null,
+      ),
+      content: hasTags
+          ? Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 4),
+              child: M3EChipGroup(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (final tag in tags.value)
+                      M3EChip(type: .input, label: tag, onDeleted: () => removeTag(tag)),
+                  ],
                 ),
-        ),
-      ],
+              ),
+            )
+          : null,
     );
   }
 }

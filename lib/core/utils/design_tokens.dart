@@ -37,7 +37,7 @@ class AppChrome {
   /// `SizedBox` wrapping one must match or the pill is clipped or floats
   /// off-centre in the slot. [Themes.m3e] sets the matching container size —
   /// change both together.
-  static const double toolbarHeight = 90;
+  static const double toolbarHeight = 64;
 }
 
 class AppSemanticColorRole {

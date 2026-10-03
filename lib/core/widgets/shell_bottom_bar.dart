@@ -35,6 +35,7 @@ class ShellBottomBar extends StatelessWidget {
             M3EToolbar(
               elevation: M3EElevation.level2,
               labelMode: .selectedIcon,
+              screenOffset: 0,
               actions: [
                 M3EToolbarAction(
                   icon: M3EIcons.dashboard,
