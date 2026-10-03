@@ -13,6 +13,9 @@ String _fixture(String name) => File('test/fixtures/$name').readAsStringSync();
 
 /// A stub HTTP client that returns fixture HTML based on the request URL.
 class _StubClient extends BaseClient {
+  /// Every URL this client was asked for, in order.
+  final requests = <Uri>[];
+
   /// Every `fichub.net` query this client was asked, in order.
   final fichubRequests = <Uri>[];
 
@@ -21,6 +24,7 @@ class _StubClient extends BaseClient {
 
   @override
   Future<StreamedResponse> send(BaseRequest request) async {
+    requests.add(request.url);
     final url = request.url.toString();
     String body;
     int statusCode = 200;
@@ -192,8 +196,7 @@ void main() {
     );
   });
 
-  group('close()', () {
-    test('closes both the primary and proxy clients', () {
+  group('close()', () {    test('closes both the primary and proxy clients', () {
       final primary = _CloseTrackingClient();
       final proxy = _CloseTrackingClient();
       FicfetchClient(primary, proxyClient: proxy).close();
@@ -237,6 +240,42 @@ void main() {
         'https://www.fanfiction.net/s/5782108/1/',
       );
       expect(meta.title, 'Harry Potter and the Methods of Rationality');
+    });
+
+    test('routes SIYE through the proxy instead of ignoring it', () async {
+      // On web the proxy is the only transport that survives CORS. SIYE has no
+      // anti-bot protection, which is a good reason not to *race* direct
+      // against proxy — but not a reason to ignore the proxy entirely, which
+      // made SIYE unreachable in every browser.
+      final direct = _StubClient();
+      final proxy = _StubClient();
+
+      final meta = await FicfetchClient(
+        direct,
+        proxyClient: proxy,
+      ).fetchMetadata('https://siye.co.uk/viewstory.php?sid=130812');
+
+      expect(meta.title, 'What the Room Required');
+      expect(
+        direct.requests,
+        isEmpty,
+        reason: 'SIYE should not fire a doomed direct request alongside the '
+            'proxy — one transport is enough',
+      );
+      // Story page plus author page, both via the proxy.
+      expect(proxy.requests, hasLength(2));
+      expect(proxy.requests.first.host, 'siye.co.uk');
+    });
+
+    test('still uses the direct client for SIYE when there is no proxy', () async {
+      final direct = _StubClient();
+
+      final meta = await FicfetchClient(
+        direct,
+      ).fetchMetadata('https://siye.co.uk/viewstory.php?sid=130812');
+
+      expect(meta.title, 'What the Room Required');
+      expect(direct.requests, hasLength(2));
     });
   });
 

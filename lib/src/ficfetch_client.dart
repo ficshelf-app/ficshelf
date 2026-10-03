@@ -124,9 +124,19 @@ class FicfetchClient {
   }) async {
     // Only race the proxy for sites with bot protection (AO3 rate-limiting,
     // FFN Cloudflare). SIYE has no such protection — racing is wasteful.
+    //
+    // Racing being wasteful is not the same as proxying being useless. On web
+    // the proxy is the only transport that survives CORS, so SIYE must still
+    // use it when one exists; what gets dropped is the direct client, since
+    // firing both would just be two requests where one does.
     final normalized = normalizeUrl(url);
     if (normalized.site == Site.siye) {
-      return _dispatch(_httpClient, url, ao3SessionToken, headers);
+      return _dispatch(
+        _proxyClient ?? _httpClient,
+        url,
+        ao3SessionToken,
+        headers,
+      );
     }
 
     if (_proxyClient == null && !_useFicHub) {
