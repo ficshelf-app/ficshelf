@@ -26,7 +26,7 @@ void main() async {
   await dotenv.load(fileName: ".env", isOptional: true);
   await Supabase.initialize(
     url: _requiredEnv('SUPABASE_URL'),
-    anonKey: _requiredEnv('SUPABASE_ANON_KEY'),
+    publishableKey: _requiredEnv('SUPABASE_ANON_KEY'),
   );
   await configureDependencies();
   runApp(const FicShelfApp());

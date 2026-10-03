@@ -39,7 +39,11 @@ Future<void> configureDependencies() =>
           })
           ..registerFactory<http.Client>(createFicfetchHttpClient)
           ..registerSingleton<FicfetchClient>(
-            FicfetchClient(getIt<http.Client>(), proxyClient: createFicfetchProxyClient()),
+            FicfetchClient(
+              getIt<http.Client>(),
+              proxyClient: createFicfetchProxyClient(),
+              useFicHub: true,
+            ),
           )
           ..registerSingleton<AppRouter>(AppRouter()))
         .init()

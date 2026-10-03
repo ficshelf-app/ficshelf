@@ -5,7 +5,7 @@ import 'package:http/io_client.dart' show IOClient;
 import 'package:http/http.dart' as http;
 
 http.Client createFicfetchHttpClient() {
-  return CurlImpersonateClient(defaultImpersonate: BrowserProfile.chrome146);
+  return CurlImpersonateClient(defaultImpersonate: BrowserProfile.chrome);
 }
 
 /// Returns a [FicfetchProxyClient] that races requests through the API proxy.

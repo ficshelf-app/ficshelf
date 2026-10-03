@@ -8,7 +8,6 @@ import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/features/library/library_search_focus.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
-import 'package:flutter/material.dart' as legacy;
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,7 +17,7 @@ class LayoutScreen extends StatelessWidget {
   static const libraryIndex = 1;
   static const settingsIndex = 2;
 
-  static final _shellScaffoldKey = legacy.GlobalKey<legacy.ScaffoldState>();
+  static final _shellScaffoldKey = GlobalKey<ScaffoldState>();
 
   const LayoutScreen({super.key});
 
