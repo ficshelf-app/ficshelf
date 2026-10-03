@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart';
@@ -6,16 +7,34 @@ import 'package:test/test.dart';
 import 'package:ficfetch/src/ficfetch_client.dart';
 import 'package:ficfetch/src/exceptions.dart';
 import 'package:ficfetch/src/models.dart';
+import 'package:ficfetch/src/scrapers/fichub.dart';
 
 String _fixture(String name) => File('test/fixtures/$name').readAsStringSync();
 
 /// A stub HTTP client that returns fixture HTML based on the request URL.
 class _StubClient extends BaseClient {
+  /// Every `fichub.net` query this client was asked, in order.
+  final fichubRequests = <Uri>[];
+
+  /// The `User-Agent` on each `fichub.net` request, in order.
+  final fichubUserAgents = <String?>[];
+
   @override
   Future<StreamedResponse> send(BaseRequest request) async {
     final url = request.url.toString();
     String body;
     int statusCode = 200;
+
+    // Host is checked first, and that ordering is load-bearing. The FicHub
+    // URL carries the fic's own URL in its `q` parameter, and percent-encoding
+    // leaves the host name itself intact — so matching on the whole URL first
+    // would answer the FicHub call with the site's HTML fixture.
+    if (request.url.host == 'fichub.net') {
+      final q = request.url.queryParameters['q'] ?? '';
+      fichubRequests.add(Uri.parse(q));
+      fichubUserAgents.add(request.headers['user-agent']);
+      return _jsonResponse(request, _fichubFixture(q));
+    }
 
     if (url.contains('archiveofourown.org')) {
       body = _fixture('ao3_16957743.html');
@@ -37,6 +56,58 @@ class _StubClient extends BaseClient {
       request: request,
     );
   }
+}
+
+/// Cloudflare blocks the fanfiction site, but FicHub — a different host — is
+/// answered normally. This is what a genuinely blocked-but-recoverable fetch
+/// looks like once FicHub is in the race, and it is the only way to prove the
+/// contestant rescues the caller rather than merely running alongside it.
+class _BlockedDirectClient extends _StubClient {
+  @override
+  Future<StreamedResponse> send(BaseRequest request) async {
+    final url = request.url.toString();
+    if (url.contains('fichub.net')) return super.send(request);
+
+    final body = File(
+      'test/fixtures/ffn_cloudflare_200.html',
+    ).readAsStringSync();
+    return StreamedResponse(
+      Stream.value(body.codeUnits),
+      200,
+      contentLength: body.length,
+      request: request,
+    );
+  }
+}
+
+/// Picks the captured FicHub payload that matches the fic being looked up.
+///
+/// These are verbatim responses from the live API, so the error shapes
+/// (`ret: 1` vs `ret: 2`) under test are the ones FicHub really sends.
+String _fichubFixture(String query) {
+  if (query.contains('archiveofourown.org/works/16957743')) {
+    return _fixture('fichub_ao3.json');
+  }
+  if (query.contains('fanfiction.net/s/5782108')) {
+    return _fixture('fichub_ffn.json');
+  }
+  return _fixture('fichub_not_found.json');
+}
+
+/// Serves JSON as UTF-8.
+///
+/// `codeUnits` would encode the fixtures as UTF-16 and mangle the non-ASCII
+/// characters in the AO3 blurb, which is exactly the text these tests assert
+/// on.
+StreamedResponse _jsonResponse(BaseRequest request, String body) {
+  final bytes = utf8.encode(body);
+  return StreamedResponse(
+    Stream.value(bytes),
+    200,
+    headers: {'content-type': 'application/json; charset=utf-8'},
+    contentLength: bytes.length,
+    request: request,
+  );
 }
 
 void main() {
@@ -166,6 +237,106 @@ void main() {
         'https://www.fanfiction.net/s/5782108/1/',
       );
       expect(meta.title, 'Harry Potter and the Methods of Rationality');
+    });
+  });
+
+  group('FicHub contestant', () {
+    test('is not contacted unless explicitly enabled', () async {
+      // Off by default: enabling it discloses every URL to a third party.
+      final stub = _StubClient();
+      final meta = await FicfetchClient(stub).fetchMetadata(
+        'https://www.fanfiction.net/s/5782108/1/',
+      );
+
+      expect(meta.title, 'Harry Potter and the Methods of Rationality');
+      expect(stub.fichubRequests, isEmpty);
+    });
+
+    test('rescues a Cloudflare-blocked FFN story', () async {
+      // The whole point of the contestant: Cloudflare wins the direct fetch,
+      // and FicHub — a different host, with the problem already solved —
+      // answers anyway.
+      final blocked = _BlockedDirectClient();
+
+      final meta = await FicfetchClient(
+        blocked,
+        useFicHub: true,
+      ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
+
+      expect(meta.title, 'Harry Potter and the Methods of Rationality');
+      expect(meta.site, Site.ffn);
+      expect(
+        meta.wordCount,
+        661619,
+        reason: 'FicHub metadata should be mapped onto the ficfetch shape',
+      );
+      expect(meta.tags, containsAllInOrder(['Drama', 'Humor']));
+      expect(blocked.fichubRequests, hasLength(1));
+    });
+
+    test('is asked for AO3 too, and its answer is normalised', () async {
+      final blocked = _BlockedDirectClient();
+
+      final meta = await FicfetchClient(
+        blocked,
+        useFicHub: true,
+      ).fetchMetadata('https://archiveofourown.org/works/16957743');
+
+      expect(meta.title, 'for as long as you need us');
+      expect(meta.site, Site.ao3);
+      expect(meta.status, 'Ongoing');
+      expect(meta.createdDate, '2018-12-12');
+      expect(meta.source, 'https://archiveofourown.org/works/16957743');
+    });
+
+    test('surfaces FicHub not-found when the direct client is blocked', () async {
+      // ficfetch can only answer "gone" here because FicHub, which knows the
+      // site, said so — not because the blocked direct client guessed.
+      final blocked = _BlockedDirectClient();
+
+      await expectLater(
+        FicfetchClient(
+          blocked,
+          useFicHub: true,
+        ).fetchMetadata('https://www.fanfiction.net/s/13676003/1/'),
+        throwsA(isA<StoryNotFoundError>()),
+      );
+      expect(blocked.fichubRequests, hasLength(1));
+    });
+
+    test('is not asked about SIYE, which it cannot resolve', () async {
+      final stub = _StubClient();
+
+      final meta = await FicfetchClient(
+        stub,
+        useFicHub: true,
+      ).fetchMetadata('https://siye.co.uk/viewstory.php?sid=130812');
+
+      expect(meta.title, 'What the Room Required');
+      expect(stub.fichubRequests, isEmpty);
+    });
+
+    test('sends an identifying User-Agent, overridable per call', () async {
+      // FicHub's docs ask for this; a default they cannot change is not
+      // really an option.
+      final stub = _StubClient();
+
+      await FicfetchClient(
+        stub,
+        useFicHub: true,
+      ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
+      await FicfetchClient(
+        stub,
+        useFicHub: true,
+      ).fetchMetadata(
+        'https://www.fanfiction.net/s/5782108/1/',
+        fichubUserAgent: 'myapp/1.2 (+https://example.com)',
+      );
+
+      expect(stub.fichubUserAgents, [
+        defaultFichubUserAgent,
+        'myapp/1.2 (+https://example.com)',
+      ]);
     });
   });
 }

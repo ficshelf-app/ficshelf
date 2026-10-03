@@ -119,6 +119,50 @@ final meta = await client.fetchMetadata(
 Any `http.Client` implementation works — the library only calls `get(Uri)` and
 reads the response body.
 
+### FicHub as a fallback racer
+
+FanFiction.net sits behind Cloudflare, which blocks on TLS fingerprint rather
+than headers — so it goes stale without warning and starts failing
+intermittently. [FicHub](https://fichub.net/api) is a third-party archive that
+has already solved that problem. Opt in and it joins the race:
+
+```dart
+final client = FicfetchClient(
+  IOClient(),
+  useFicHub: true,
+);
+
+final meta = await client.fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
+```
+
+`fetchMetadata` then races three contestants — the direct client, the optional
+proxy, and FicHub — and returns the first success. FicHub's payload is mapped
+onto the same `FicMetadata` shape, so it is indistinguishable from a
+first-party scrape.
+
+Three things worth knowing before you turn it on:
+
+- **It is off by default**, because it discloses every requested URL to
+  FicHub. Your call.
+- **A winner is not a better answer.** FicHub's data is their parse of
+  someone else's site and can be staler than a fresh direct scrape. A race
+  returns whichever finished first, not whichever is most accurate.
+- **It only helps AO3 and FanFiction.net.** FicHub has no SIYE adapter, so
+  SIYE URLs are never sent to it.
+
+On web, FicHub is reached through your proxy client if you have one:
+`fichub.net` serves no CORS headers, so a browser cannot call it directly.
+
+FicHub asks callers to send a `User-Agent` identifying the application and
+carrying contact information. Override the default per call:
+
+```dart
+final meta = await client.fetchMetadata(
+  'https://www.fanfiction.net/s/5782108/1/',
+  fichubUserAgent: 'myapp/1.2 (+https://example.com)',
+);
+```
+
 ## Supported sites
 
 | Site | URL pattern | Canonical form |
