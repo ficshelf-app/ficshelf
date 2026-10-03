@@ -136,34 +136,40 @@ void main() {
   });
 
   group('error mapping', () {
-    test('ret 2 is a definitive StoryNotFoundError', () {
-      // FicHub understood the site, looked the work up, and it is not there.
+    test('ret 2 is a FetchError, never a StoryNotFoundError', () {
+      // The load-bearing case. `ret: 2` reads like a definitive not-found, but
+      // a live SIYE story (sid 130812, HTTP 200) came back with exactly this
+      // response — FicHub does not fetch SIYE on demand. Reporting
+      // StoryNotFoundError would tell callers to cache away a live fic.
       final payload = _fixture('fichub_not_found.json');
       expect(payload['ret'], 2);
 
       expect(
         () => parseFichub(
           payload,
-          canonicalUrl: 'https://archiveofourown.org/works/1',
-          site: Site.ao3,
+          canonicalUrl: 'https://www.siye.co.uk/viewstory.php?sid=130812',
+          site: Site.siye,
         ),
-        throwsA(isA<StoryNotFoundError>()),
+        throwsA(
+          isA<FetchError>().having(
+            (e) => e,
+            'is not a StoryNotFoundError',
+            isNot(isA<StoryNotFoundError>()),
+          ),
+        ),
       );
     });
 
-    test('ret 1 is a FetchError, never a StoryNotFoundError', () {
-      // The load-bearing case. `ret: 1` means FicHub could not parse the URL
-      // at all (no adapter for the site). Reporting not-found here would let
-      // a gap in a third-party adapter convince ficfetch that a live story
-      // had been deleted.
+    test('ret 1 is a FetchError too', () {
+      // FicHub could not parse the URL at all. Says nothing about the fic.
       final payload = _fixture('fichub_unsupported_source.json');
       expect(payload['ret'], 1);
 
       expect(
         () => parseFichub(
           payload,
-          canonicalUrl: 'https://siye.co.uk/viewstory.php?sid=130812',
-          site: Site.siye,
+          canonicalUrl: 'https://example.com/story/1',
+          site: Site.ao3,
         ),
         throwsA(
           isA<FetchError>().having(
@@ -187,14 +193,12 @@ void main() {
     });
   });
 
-  group('fichubSupports', () {
-    test('covers AO3 and FFN, which the live API confirmed', () {
-      expect(fichubSupports(Site.ao3), isTrue);
-      expect(fichubSupports(Site.ffn), isTrue);
-    });
-
-    test('excludes SIYE, which FicHub has no adapter for', () {
-      expect(fichubSupports(Site.siye), isFalse);
+  group('fichubKnownSites', () {
+    test('is not a gate — every site ficfetch parses is offered to FicHub', () {
+      // Regression guard for a mistake: an early version excluded SIYE based
+      // on one probe, which wrongly read `ret: 1` as "no adapter".
+      expect(fichubKnownSites, contains(Site.siye));
+      expect(fichubKnownSites, containsAll(Site.values));
     });
   });
 }

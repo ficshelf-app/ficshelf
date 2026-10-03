@@ -64,6 +64,7 @@ class FicfetchClient {
   final Client _httpClient;
   final Client? _proxyClient;
   final bool _useFicHub;
+  final void Function(String message)? debugLog;
 
   /// Creates a new [FicfetchClient] that uses [httpClient] for all requests.
   ///
@@ -76,11 +77,17 @@ class FicfetchClient {
   /// URL to FicHub, a third party. Note also that a racing winner is not
   /// necessarily a better answer: FicHub's metadata is normalised onto the
   /// same [FicMetadata] shape, but it is their parse of someone else's site,
-  /// and it can be staler than a fresh direct scrape.
+  /// and it can be staler than a fresh direct scrape.  ///
+  /// [debugLog], if given, receives one line per event: every contestant
+  /// starting, winning, failing, or failing after the race was decided. When
+  /// all contestants fail it receives each contestant's error *and stack
+  /// trace* — the rethrown error is usually the least interesting one, so this
+  /// is the only way to see why the others lost. Costs nothing when null.
   FicfetchClient(
     this._httpClient, {
     Client? proxyClient,
     bool useFicHub = false,
+    this.debugLog,
   }) : _proxyClient = proxyClient,
        _useFicHub = useFicHub;
 
@@ -122,57 +129,63 @@ class FicfetchClient {
     Map<String, String>? headers,
     String? fichubUserAgent,
   }) async {
-    // Only race the proxy for sites with bot protection (AO3 rate-limiting,
-    // FFN Cloudflare). SIYE has no such protection — racing is wasteful.
-    //
-    // Racing being wasteful is not the same as proxying being useless. On web
-    // the proxy is the only transport that survives CORS, so SIYE must still
-    // use it when one exists; what gets dropped is the direct client, since
-    // firing both would just be two requests where one does.
+    // Racing is skipped for SIYE, which has no anti-bot protection: firing the
+    // direct client alongside the proxy would add a second request that can
+    // only lose, since on web the direct one is doomed by CORS anyway. The
+    // proxy *replaces* the direct client rather than joining it. FicHub still
+    // races below, because it may have the fic cached even when SIYE is slow.
     final normalized = normalizeUrl(url);
-    if (normalized.site == Site.siye) {
-      return _dispatch(
-        _proxyClient ?? _httpClient,
-        url,
-        ao3SessionToken,
-        headers,
-      );
-    }
+    final useProxyOnly = normalized.site == Site.siye && _proxyClient != null;
 
     if (_proxyClient == null && !_useFicHub) {
       return _dispatch(_httpClient, url, ao3SessionToken, headers);
     }
 
-    final contestants = <Future<FicMetadata> Function()>[
-      () => _dispatch(_httpClient, url, ao3SessionToken, headers),
-    ];
+    final contestants =
+        <({String name, Future<FicMetadata> Function() run})>[
+          (
+            name: useProxyOnly ? 'proxy (SIYE)' : 'direct',
+            run: () => _dispatch(
+              // Non-null whenever useProxyOnly is true; final field promotion
+              // carries that through the closure.
+              useProxyOnly ? _proxyClient : _httpClient,
+              url,
+              ao3SessionToken,
+              headers,
+            ),
+          ),
+        ];
 
-    if (_proxyClient != null) {
+    if (_proxyClient != null && !useProxyOnly) {
       final proxy = _proxyClient;
-      contestants.add(() => _dispatch(proxy, url, ao3SessionToken, headers));
+      contestants.add((
+        name: 'proxy',
+        run: () => _dispatch(proxy, url, ao3SessionToken, headers),
+      ));
     }
 
-    // FicHub is listed last so that it never wins the tie-break in
-    // [_bestError] against an equivalent error from a first-party scraper —
-    // our own parse of a site is more authoritative than theirs.
-    if (_useFicHub && fichubSupports(normalized.site)) {
+    // Listed last so that it never wins the tie-break in [_bestFailure]
+    // against an equivalent error from a first-party scraper — our own parse
+    // of a site is more authoritative than theirs.
+    if (_useFicHub) {
       // fichub.net serves no CORS headers, so on web it is unreachable
       // directly and has to ride the same proxy the fanfiction sites use.
       final transport = _proxyClient ?? _httpClient;
       final canonicalUrl = normalized.canonicalUrl;
       final site = normalized.site;
-      contestants.add(
-        () => fetchFichub(
+      contestants.add((
+        name: 'FicHub',
+        run: () => fetchFichub(
           transport,
           canonicalUrl,
           canonicalUrl: canonicalUrl,
           site: site,
           userAgent: fichubUserAgent,
         ),
-      );
+      ));
     }
 
-    return _raceFirstSuccess(contestants);
+    return _raceFirstSuccess(contestants, debugLog: debugLog);
   }
 
   /// Closes the primary client and the proxy client, if any.
@@ -198,42 +211,88 @@ class FicfetchClient {
   /// error from one client would mask the real reason the story could not
   /// be fetched.
   static Future<T> _raceFirstSuccess<T>(
-    List<Future<T> Function()> factories,
-  ) async {
-    final completer = Completer<T>();
-    var pending = factories.length;
-    final errors = <Object>[];
-    final stacks = <StackTrace>[];
+    List<({String name, Future<T> Function() run})> contestants, {
+    void Function(String message)? debugLog,
+  }) async {
+    if (contestants.isEmpty) {
+      // Previously this returned a future that could never complete, leaving
+      // the caller hanging forever rather than failing.
+      throw StateError('_raceFirstSuccess called with no contestants');
+    }
 
-    for (final factory in factories) {
-      factory().then(
+    final completer = Completer<T>();
+    final clock = Stopwatch()..start();
+    final failures = <({String name, Object error, StackTrace stack})>[];
+    var pending = contestants.length;
+
+    void log(String message) => debugLog?.call('[ficfetch] $message');
+
+    void record(String name, Object error, StackTrace stack) {
+      failures.add((name: name, error: error, stack: stack));
+      pending--;
+      log('$name failed after ${clock.elapsedMilliseconds}ms: '
+          '${error.runtimeType}: $error');
+      if (pending != 0 || completer.isCompleted) return;
+
+      final best = _bestFailure(failures);
+      for (final f in failures) {
+        log('  ${f.name} -> ${f.error.runtimeType}: ${f.error}');
+        for (final line in f.stack.toString().split('\n')) {
+          log('      $line');
+        }
+      }
+      log('all ${failures.length} contestants failed; rethrowing '
+          '${best.error.runtimeType} from "${best.name}"');
+      // The stack travels with the error it belongs to. Pairing the best
+      // error with whichever stack happened to arrive first handed the caller
+      // a trace for a completely different failure.
+      completer.completeError(best.error, best.stack);
+    }
+
+    for (final contestant in contestants) {
+      final name = contestant.name;
+      log('$name starting');
+
+      // Started inside a try: a factory throwing synchronously used to abort
+      // the whole race before the remaining contestants were launched, turning
+      // one bad contestant into an instant failure for the caller.
+      final Future<T> attempt;
+      try {
+        attempt = contestant.run();
+      } catch (error, stack) {
+        record(name, error, stack);
+        continue;
+      }
+
+      attempt.then(
         (result) {
-          if (!completer.isCompleted) completer.complete(result);
-        },
-        onError: (Object error, StackTrace stack) {
-          errors.add(error);
-          stacks.add(stack);
-          pending--;
-          if (pending == 0 && !completer.isCompleted) {
-            completer.completeError(_bestError(errors), stacks.first);
+          if (completer.isCompleted) {
+            log('$name succeeded after ${clock.elapsedMilliseconds}ms, but '
+                'the race was already won');
+            return;
           }
+          log('$name WON after ${clock.elapsedMilliseconds}ms');
+          completer.complete(result);
         },
+        onError: (Object error, StackTrace stack) => record(name, error, stack),
       );
     }
 
     return completer.future;
   }
 
-  /// Picks the most informative error from a set of failures.
+  /// Picks the most informative failure from a set of failed contestants.
   ///
   /// Transient failures (a block, a timeout) are preferred *last*, because
   /// they tell the caller less than a definitive "this story does not exist".
-  static Object _bestError(List<Object> errors) {
-    Object? best;
-    for (final error in errors) {
-      if (best == null || (_rank(error) < _rank(best))) best = error;
+  static ({String name, Object error, StackTrace stack}) _bestFailure(
+    List<({String name, Object error, StackTrace stack})> failures,
+  ) {
+    var best = failures.first;
+    for (final failure in failures) {
+      if (_rank(failure.error) < _rank(best.error)) best = failure;
     }
-    return best!;
+    return best;
   }
 
   /// Lower rank wins. Non-[FetchError] failures are definitive, so they

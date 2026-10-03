@@ -13,6 +13,12 @@ String _fixture(String name) => File('test/fixtures/$name').readAsStringSync();
 
 /// A stub HTTP client that returns fixture HTML based on the request URL.
 class _StubClient extends BaseClient {
+  /// Forces which captured FicHub payload is served, instead of matching on
+  /// the queried URL. Used to make the FicHub leg disagree with the direct one.
+  final String? forceFichubFixture;
+
+  _StubClient({this.forceFichubFixture});
+
   /// Every URL this client was asked for, in order.
   final requests = <Uri>[];
 
@@ -37,7 +43,8 @@ class _StubClient extends BaseClient {
       final q = request.url.queryParameters['q'] ?? '';
       fichubRequests.add(Uri.parse(q));
       fichubUserAgents.add(request.headers['user-agent']);
-      return _jsonResponse(request, _fichubFixture(q));
+      final name = forceFichubFixture ?? _fichubFixtureName(q);
+      return _jsonResponse(request, _fixture(name));
     }
 
     if (url.contains('archiveofourown.org')) {
@@ -88,14 +95,14 @@ class _BlockedDirectClient extends _StubClient {
 ///
 /// These are verbatim responses from the live API, so the error shapes
 /// (`ret: 1` vs `ret: 2`) under test are the ones FicHub really sends.
-String _fichubFixture(String query) {
+String _fichubFixtureName(String query) {
   if (query.contains('archiveofourown.org/works/16957743')) {
-    return _fixture('fichub_ao3.json');
+    return 'fichub_ao3.json';
   }
   if (query.contains('fanfiction.net/s/5782108')) {
-    return _fixture('fichub_ffn.json');
+    return 'fichub_ffn.json';
   }
-  return _fixture('fichub_not_found.json');
+  return 'fichub_not_found.json';
 }
 
 /// Serves JSON as UTF-8.
@@ -328,9 +335,11 @@ void main() {
       expect(meta.source, 'https://archiveofourown.org/works/16957743');
     });
 
-    test('surfaces FicHub not-found when the direct client is blocked', () async {
-      // ficfetch can only answer "gone" here because FicHub, which knows the
-      // site, said so — not because the blocked direct client guessed.
+    test('never turns FicHub\'s "unable to find" into a StoryNotFound', () async {
+      // Direct is Cloudflare-blocked, FicHub answers `err: -1, ret: 2`. That
+      // must surface as a transient failure, not a deletion: a live SIYE
+      // story returns exactly that response, because FicHub does not fetch
+      // SIYE on demand.
       final blocked = _BlockedDirectClient();
 
       await expectLater(
@@ -338,12 +347,35 @@ void main() {
           blocked,
           useFicHub: true,
         ).fetchMetadata('https://www.fanfiction.net/s/13676003/1/'),
-        throwsA(isA<StoryNotFoundError>()),
+        throwsA(
+          isA<FetchError>().having(
+            (e) => e,
+            'is not a StoryNotFoundError',
+            isNot(isA<StoryNotFoundError>()),
+          ),
+        ),
       );
       expect(blocked.fichubRequests, hasLength(1));
     });
 
-    test('is not asked about SIYE, which it cannot resolve', () async {
+    test('still lets a first-party result win over FicHub saying "gone"', () async {
+      // The point of ranking FicHub last: the direct parse succeeds while
+      // FicHub reports the fic as unproducible. A StoryNotFoundError must not
+      // escape just because the third party doubted it.
+      final stub = _StubClient(forceFichubFixture: 'fichub_not_found.json');
+
+      final meta = await FicfetchClient(
+        stub,
+        useFicHub: true,
+      ).fetchMetadata('https://archiveofourown.org/works/16957743');
+
+      expect(meta.title, 'for as long as you need us');
+      expect(meta.site, Site.ao3);
+    });
+
+    test('is asked about SIYE too, which an earlier version excluded', () async {
+      // The exclusion was based on one probe reading `ret: 1` as "no adapter".
+      // It was a live source all along — only that fic was uncached.
       final stub = _StubClient();
 
       final meta = await FicfetchClient(
@@ -352,7 +384,11 @@ void main() {
       ).fetchMetadata('https://siye.co.uk/viewstory.php?sid=130812');
 
       expect(meta.title, 'What the Room Required');
-      expect(stub.fichubRequests, isEmpty);
+      expect(
+        stub.fichubRequests,
+        hasLength(1),
+        reason: 'SIYE must be offered to FicHub like any other site',
+      );
     });
 
     test('sends an identifying User-Agent, overridable per call', () async {
@@ -376,6 +412,91 @@ void main() {
         defaultFichubUserAgent,
         'myapp/1.2 (+https://example.com)',
       ]);
+    });
+  });
+
+  group('debugLog', () {
+    test('names every contestant and reports the winner', () async {
+      final log = <String>[];
+
+      await FicfetchClient(
+        _StubClient(),
+        proxyClient: _StubClient(),
+        useFicHub: true,
+        debugLog: log.add,
+      ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
+
+      expect(log, isNotEmpty);
+      expect(
+        log.where((l) => l.contains('starting')),
+        hasLength(3),
+        reason: 'all three contestants should announce themselves',
+      );
+      expect(
+        log.where((l) => l.contains('WON')),
+        hasLength(1),
+        reason: 'exactly one contestant wins',
+      );
+      expect(log, contains('[ficfetch] FicHub starting'));
+      expect(log, contains('[ficfetch] direct starting'));
+      expect(log, contains('[ficfetch] proxy starting'));
+    });
+
+    test('dumps every contestant\'s error and stack when all fail', () async {
+      // The rethrown error is the least interesting one; the losers explain
+      // the failure. Without this you cannot see them at all.
+      final log = <String>[];
+
+      await expectLater(
+        FicfetchClient(
+          _BlockedDirectClient(),
+          proxyClient: _BlockedDirectClient(),
+          useFicHub: true,
+          debugLog: log.add,
+        ).fetchMetadata('https://www.fanfiction.net/s/13361948/1/'),
+        throwsA(isA<FetchError>()),
+      );
+
+      final text = log.join('\n');
+      expect(text, contains('all 3 contestants failed'));
+      expect(
+        text,
+        contains('ficfetch_client.dart'),
+        reason: 'stack frames should be logged, not just the error type',
+      );
+      expect(
+        log.where((l) => l.contains('failed after')),
+        hasLength(3),
+        reason: 'each contestant reports its own failure',
+      );
+    });
+
+    test('logs a losing contestant that fails after the race is decided', () async {
+      final log = <String>[];
+
+      final meta = await FicfetchClient(
+        _BlockedDirectClient(),
+        useFicHub: true,
+        debugLog: log.add,
+      ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
+
+      expect(meta.title, 'Harry Potter and the Methods of Rationality');
+      // Either the direct leg lost-then-failed or FicHub won; both outcomes
+      // must be legible in the log rather than silently swallowed.
+      expect(
+        log.any(
+          (l) => l.contains('direct') && (l.contains('failed') || l.contains('already won')),
+        ),
+        isTrue,
+      );
+    });
+
+    test('is optional and silent when null', () async {
+      // Must not throw or allocate when the caller does not care.
+      final meta = await FicfetchClient(
+        _StubClient(),
+      ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
+      expect(meta.title, 'Harry Potter and the Methods of Rationality');
     });
   });
 }

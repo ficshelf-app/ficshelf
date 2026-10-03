@@ -147,8 +147,16 @@ Three things worth knowing before you turn it on:
 - **A winner is not a better answer.** FicHub's data is their parse of
   someone else's site and can be staler than a fresh direct scrape. A race
   returns whichever finished first, not whichever is most accurate.
-- **It only helps AO3 and FanFiction.net.** FicHub has no SIYE adapter, so
-  SIYE URLs are never sent to it.
+- **FicHub never reports "not found".** When it cannot produce a fic it
+  returns `err: -1`, which ficfetch surfaces as a `FetchError` — a transient
+  failure, not a deletion. This is deliberate: a *live* SIYE story returns
+  exactly that response, because FicHub does not fetch SIYE on demand the way
+  it does for AO3 and FFN. Treating that as "gone" would tell callers to cache
+  away a story that is still up. A real `StoryNotFoundError` from ficfetch's
+  own parser still wins the race.
+
+All sites ficfetch parses are offered to FicHub, including SIYE. FicHub
+indexes far more sources than ficfetch has adapters for.
 
 On web, FicHub is reached through your proxy client if you have one:
 `fichub.net` serves no CORS headers, so a browser cannot call it directly.
@@ -162,6 +170,40 @@ final meta = await client.fetchMetadata(
   fichubUserAgent: 'myapp/1.2 (+https://example.com)',
 );
 ```
+
+### Debugging a failed race
+
+When every contestant fails you get one error back, but usually it is the
+*least* interesting one — the others explain what went wrong. Pass `debugLog`
+to see all of it:
+
+```dart
+final client = FicfetchClient(
+  IOClient(),
+  useFicHub: true,
+  debugLog: (line) => developer.log(line, name: 'ficfetch'),
+);
+```
+
+```
+[ficfetch] direct starting
+[ficfetch] FicHub starting
+[ficfetch] direct failed after 2103ms: FetchError: FanFiction.net returned
+           an anti-bot challenge...
+[ficfetch] FicHub failed after 940ms: FetchError: FicHub could not produce
+           this fic (err -1, ret 2): unable to find fic
+[ficfetch]   direct -> FetchError: ...
+      #0      fetchFfn (package:ficfetch/src/scrapers/ffn.dart:247:10)
+      #1      ...
+[ficfetch]   FicHub -> FetchError: ...
+      #0      fetchFichub (package:ficfetch/src/scrapers/fichub.dart:57:26)
+      #1      ...
+[ficfetch] all 2 contestants failed; rethrowing FetchError from "direct"
+```
+
+Contestants are also named when one wins, and when a loser fails *after* the
+race was decided — the case that is otherwise silently swallowed. Nothing is
+logged when `debugLog` is null.
 
 ## Supported sites
 
