@@ -5,8 +5,7 @@ import 'package:test/test.dart';
 import 'package:ficfetch/src/models.dart';
 import 'package:ficfetch/src/scrapers/siye.dart';
 
-String _fixture(String name) =>
-    File('test/fixtures/$name').readAsStringSync();
+String _fixture(String name) => File('test/fixtures/$name').readAsStringSync();
 
 void main() {
   test('parses SIYE fixture', () {

@@ -40,15 +40,12 @@ const _ao3Hosts = {
       host == 'm.fanfiction.net') {
     final m = RegExp(r'/s/(\d+)').firstMatch(uri.path);
     if (m == null) {
-      throw UnsupportedUrlError(
-        'Invalid FanFiction.net URL: missing story id',
-      );
+      throw UnsupportedUrlError('Invalid FanFiction.net URL: missing story id');
     }
     final parts = uri.pathSegments.where((s) => s.isNotEmpty).toList();
     final slug = parts.length > 3 ? parts[3] : '';
     return (
-      canonicalUrl:
-          'https://www.fanfiction.net/s/${m.group(1)}/1/$slug',
+      canonicalUrl: 'https://www.fanfiction.net/s/${m.group(1)}/1/$slug',
       site: Site.ffn,
     );
   }

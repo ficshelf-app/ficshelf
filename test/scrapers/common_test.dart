@@ -20,11 +20,8 @@ import 'package:ficfetch/src/scrapers/common.dart';
   return (fetch: fetch, calls: () => calls);
 }
 
-Response _resp(
-  int status, {
-  Map<String, String>? headers,
-  String body = '',
-}) => Response(body, status, headers: headers ?? {});
+Response _resp(int status, {Map<String, String>? headers, String body = ''}) =>
+    Response(body, status, headers: headers ?? {});
 
 void main() {
   group('retry policy', () {

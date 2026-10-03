@@ -198,16 +198,16 @@ Future<Response> retryWithBackoff(
     try {
       lastResponse = await fetchFn().timeout(timeout);
     } on TimeoutException {
-      throw FetchError(
-        'Request timed out after ${timeout.inSeconds}s',
-      );
+      throw FetchError('Request timed out after ${timeout.inSeconds}s');
     }
     if (!retryTest(lastResponse)) return lastResponse;
     if (attempt < maxRetries) {
       // Honour Retry-After header if present, otherwise use exponential backoff.
       final retryAfter = _parseRetryAfter(lastResponse);
-      var delay = retryAfter ??
-          baseDelay * (1 << attempt) + Duration(milliseconds: rng.nextInt(1000));
+      var delay =
+          retryAfter ??
+          baseDelay * (1 << attempt) +
+              Duration(milliseconds: rng.nextInt(1000));
       if (delay > maxDelay) delay = maxDelay;
       await Future.delayed(delay);
     }

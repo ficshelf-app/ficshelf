@@ -8,10 +8,27 @@ import 'common.dart';
 /// Known FanFiction.net genres used to detect the genre segment
 /// in the metadata line.
 const ffnGenres = {
-  'Adventure', 'Angst', 'Crime', 'Drama', 'Family', 'Fantasy',
-  'Friendship', 'General', 'Horror', 'Humor', 'Hurt-Comfort',
-  'Mystery', 'Parody', 'Poetry', 'Romance', 'Sci-Fi', 'Spiritual',
-  'Supernatural', 'Suspense', 'Tragedy', 'Western',
+  'Adventure',
+  'Angst',
+  'Crime',
+  'Drama',
+  'Family',
+  'Fantasy',
+  'Friendship',
+  'General',
+  'Horror',
+  'Humor',
+  'Hurt-Comfort',
+  'Mystery',
+  'Parody',
+  'Poetry',
+  'Romance',
+  'Sci-Fi',
+  'Spiritual',
+  'Supernatural',
+  'Suspense',
+  'Tragedy',
+  'Western',
 };
 
 // NOTE: no `User-Agent` is set here on purpose.
@@ -110,8 +127,9 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
   var metatext = gray?.text ?? '';
   metatext = metatext.replaceAll('Hurt/Comfort', 'Hurt-Comfort');
 
-  final status =
-      metatext.contains('Status: Complete') ? 'Completed' : 'Ongoing';
+  final status = metatext.contains('Status: Complete')
+      ? 'Completed'
+      : 'Ongoing';
 
   var parts = metatext.split(RegExp(r'\s+-\s+'));
   if (parts.isNotEmpty && parts[0].startsWith('Rated:')) {

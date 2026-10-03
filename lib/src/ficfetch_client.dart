@@ -61,7 +61,7 @@ class FicfetchClient {
   /// between the two clients so the proxy can win before the direct
   /// client exhausts its retries on Cloudflare blocks.
   FicfetchClient(this._httpClient, {Client? proxyClient})
-      : _proxyClient = proxyClient;
+    : _proxyClient = proxyClient;
 
   /// Fetches metadata for the fanfiction at [url].
   ///
@@ -141,16 +141,19 @@ class FicfetchClient {
     final stacks = <StackTrace>[];
 
     for (final factory in factories) {
-      factory().then((result) {
-        if (!completer.isCompleted) completer.complete(result);
-      }, onError: (Object error, StackTrace stack) {
-        errors.add(error);
-        stacks.add(stack);
-        pending--;
-        if (pending == 0 && !completer.isCompleted) {
-          completer.completeError(_bestError(errors), stacks.first);
-        }
-      });
+      factory().then(
+        (result) {
+          if (!completer.isCompleted) completer.complete(result);
+        },
+        onError: (Object error, StackTrace stack) {
+          errors.add(error);
+          stacks.add(stack);
+          pending--;
+          if (pending == 0 && !completer.isCompleted) {
+            completer.completeError(_bestError(errors), stacks.first);
+          }
+        },
+      );
     }
 
     return completer.future;
@@ -182,7 +185,9 @@ class FicfetchClient {
     final (:canonicalUrl, :site) = normalizeUrl(url);
 
     // Validate AO3 session token format if provided
-    if (site == Site.ao3 && sessionToken != null && !validateSessionToken(sessionToken)) {
+    if (site == Site.ao3 &&
+        sessionToken != null &&
+        !validateSessionToken(sessionToken)) {
       throw UnsupportedUrlError('Invalid AO3 session token');
     }
 

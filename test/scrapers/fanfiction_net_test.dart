@@ -8,8 +8,7 @@ import 'package:ficfetch/src/models.dart';
 import 'package:ficfetch/src/scrapers/common.dart';
 import 'package:ficfetch/src/scrapers/ffn.dart';
 
-String _fixture(String name) =>
-    File('test/fixtures/$name').readAsStringSync();
+String _fixture(String name) => File('test/fixtures/$name').readAsStringSync();
 
 void main() {
   test('parses FFN fixture', () {
@@ -132,18 +131,14 @@ void main() {
 
     test('detects a 403 challenge', () {
       expect(
-        isCloudflareBlock(
-          withBody(_fixture('ffn_cloudflare_403.html'), 403),
-        ),
+        isCloudflareBlock(withBody(_fixture('ffn_cloudflare_403.html'), 403)),
         isTrue,
       );
     });
 
     test('detects a 503 challenge', () {
       expect(
-        isCloudflareBlock(
-          withBody(_fixture('ffn_cloudflare_403.html'), 503),
-        ),
+        isCloudflareBlock(withBody(_fixture('ffn_cloudflare_403.html'), 503)),
         isTrue,
       );
     });
