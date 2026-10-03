@@ -18,6 +18,13 @@ const _allowedHosts = {
   'm.fanfiction.net',
   'siye.co.uk',
   'www.siye.co.uk',
+  // FicHub's metadata API. Reached only via this proxy: fichub.net serves no
+  // CORS headers at all, so a browser cannot call it directly. Without this
+  // entry the FicHub contestant fails instantly with HTTP 400 on web, which
+  // looks exactly like "FicHub has no data" — it is the proxy rejecting the
+  // host, not an empty response. See the drift test in test/server_test.dart.
+  'fichub.net',
+  'www.fichub.net',
 };
 
 void main(List<String> args) {
