@@ -87,6 +87,20 @@ Future<void> main(List<String> args) async {
   final curl = CurlImpersonateClient(
     defaultImpersonate: BrowserProfile.chromeAndroid,
   );
+  // On desktop (anything that is not iOS/Android) curl_impersonate_dart
+  // cannot load its native library and silently degrades to a plain
+  // package:http client — requests still succeed, but with a dart:io
+  // User-Agent and TLS fingerprint rather than an impersonated browser's.
+  // That is not an error, but it is not what this binary appears to do, so
+  // say so rather than leaving it to be discovered during a block.
+  if (!curl.isNative) {
+    stderr.writeln(
+      'ficfetch: warning: TLS impersonation is inactive on '
+      '${Platform.operatingSystem} (native libcurl-impersonate unavailable). '
+      'Requests use a plain dart:io fingerprint, which anti-bot providers may '
+      'block. Run on iOS/Android for real impersonation.',
+    );
+  }
   final client = FicfetchClient(curl);
 
   try {

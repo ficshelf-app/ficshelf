@@ -30,6 +30,18 @@ Future<void> _run(String host, int port) async {
   final client = CurlImpersonateClient(
     defaultImpersonate: BrowserProfile.chromeAndroid,
   );
+  // This proxy exists specifically to supply a browser TLS fingerprint to
+  // browser clients that cannot set one themselves. On desktop the native
+  // library is unavailable and the client degrades to plain package:http, so
+  // the proxy would silently provide no fingerprint at all. Warn loudly.
+  if (!client.isNative) {
+    stderr.writeln(
+      'WARNING: TLS impersonation is inactive on '
+      '${Platform.operatingSystem} (native libcurl-impersonate unavailable). '
+      'This proxy will serve dart:io fingerprints, not browser ones. Deploy '
+      'to iOS/Android for real impersonation.',
+    );
+  }
   final server = await HttpServer.bind(host, port);
   stderr.writeln('ficfetch proxy listening on http://$host:$port');
 
@@ -73,8 +85,11 @@ Future<void> _fetch(HttpRequest req, CurlImpersonateClient client) async {
     'Accept-Language': 'en-US,en;q=0.9',
     'Origin': origin,
     'Referer': '$origin/',
-    // User-Agent is set automatically by CurlImpersonateClient's
-    // impersonation profile (chromeAndroid → Chrome 131 Android UA).
+    // User-Agent is normally supplied by CurlImpersonateClient's
+    // impersonation profile, and deliberately not set here: overriding it
+    // would desync the User-Agent from the TLS fingerprint. Note that on
+    // desktop the client is not impersonating at all (see the isNative
+    // warning in _run), and these requests go out as plain dart:io.
   };
 
   // Reconstruct cookies that the client repackaged as X- headers

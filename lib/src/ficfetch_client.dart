@@ -24,15 +24,16 @@ import 'scrapers/siye.dart';
 ///
 /// FanFiction.net sits behind Cloudflare, which decides whether to challenge
 /// a request primarily from the **TLS fingerprint**, not the HTTP headers.
-/// Measured 2026-10-03: `curl` is challenged with HTTP 403 even when sent the
-/// complete set of browser headers, while Dart's `IOClient` and
-/// `CurlImpersonateClient` are served normally from the same host.
+/// Measured 2026-10-03: stock `curl` is challenged with HTTP 403 even when
+/// sent the complete set of browser headers, while `dart:io` is served
+/// normally from the same host.
 ///
 /// A plain `IOClient` therefore works today but is one fingerprint change
-/// away from being blocked. For dependable FFN fetching, inject a client that
-/// impersonates a browser — `CurlImpersonateClient` natively, or a
-/// [FicfetchProxyClient] pointing at a proxy that does. A block is reported
-/// as a [FetchError], never as [StoryNotFoundError], so a live story is never
+/// away from being blocked. `CurlImpersonateClient` helps only where its
+/// native library actually loads (iOS/Android) — on desktop it silently
+/// degrades to a plain `package:http` client, so check `isNative` before
+/// assuming a browser fingerprint is in play. A block is reported as a
+/// [FetchError], never as [StoryNotFoundError], so a live story is never
 /// mistaken for a deleted one.
 ///
 /// See `docs/research/bot_bypass.md` for the measurements.

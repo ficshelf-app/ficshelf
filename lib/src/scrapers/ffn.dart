@@ -36,13 +36,14 @@ const ffnGenres = {
 // A TLS-impersonating client (CurlImpersonateClient, or the proxy server)
 // supplies a User-Agent from its impersonation profile, and that value has
 // to agree with the TLS fingerprint or the mismatch is itself a bot signal.
-// Hardcoding one here would override the impersonated value and could break
-// the path that currently works reliably.
+// Hardcoding one here would override the impersonated value.
 //
-// A plain `IOClient` does send `Dart/x.y (dart:io)`, which is a giveaway.
-// Callers on a plain client can supply a browser User-Agent via the
-// `headers` argument to [fetchFfn]; callers using an impersonating client
-// should not.
+// That reasoning only holds when impersonation is actually running.
+// CurlImpersonateClient silently degrades to a plain package:http client on
+// desktop (check `isNative`), and then supplies nothing, so requests go out
+// as `Dart/x.y (dart:io)`. A plain IOClient is in the same position. Those
+// callers should pass ffnDesktopUserAgent via the `headers` argument to
+// [fetchFfn]; impersonating callers should not.
 const _headers = <String, String>{
   'Accept':
       'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
@@ -58,9 +59,10 @@ const _headers = <String, String>{
 /// A browser `User-Agent` matching the `chromeAndroid` impersonation profile
 /// used by `bin/server.dart` and the CLI.
 ///
-/// Only pass this when the underlying client does *not* impersonate (e.g. a
-/// plain `IOClient`). Pairing it with an impersonating client would override
-/// that client's own, correctly matched, User-Agent.
+/// Pass this only when the underlying client does *not* impersonate: either a
+/// plain `IOClient`, or a `CurlImpersonateClient` whose `isNative` is false
+/// (desktop). Pairing it with an active impersonation would override that
+/// client's own, correctly matched, User-Agent.
 const ffnDesktopUserAgent =
     'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 '
     '(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';

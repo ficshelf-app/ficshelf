@@ -6,12 +6,56 @@
 
 ## TL;DR
 
-- The block is decided by **TLS fingerprint**, not headers. Headers alone
-  never fix it.
+- Whether a request is blocked tracks its **TLS fingerprint** far more than
+  its headers. Stock `curl` is challenged; `dart:io` is not.
 - Cloudflare serves the **same challenge page with HTTP 403, 503, and 200**.
   Detecting blocks by status code alone is therefore unsound.
 - Challenges must be reported as `FetchError`, never `StoryNotFoundError`.
   A caller that trusts "not found" will cache away a story that still exists.
+- **`curl_impersonate_dart` does not impersonate anything on desktop.** It
+  silently falls back to plain `package:http`. See the warning below.
+
+## `curl_impersonate_dart` is inert on desktop — measure before trusting it
+
+This is the most important operational caveat, and it invalidated an earlier
+version of this document.
+
+`CurlImpersonateClient`'s constructor force-initialises the FFI bindings and
+catches *any* failure:
+
+```dart
+try {
+  LibCurl.instance;   // throws UnsupportedError off iOS/Android
+} catch (_) {
+  _useFallback = true;
+  _fallbackClient = http.Client();   // plain package:http
+}
+```
+
+On Linux/macOS/Windows the native library cannot load, so every request goes
+out through a plain `package:http` client with **no impersonation and no
+error**. Verified 2026-10-03 against `tls.browserleaks.com/json`:
+
+```text
+via CurlImpersonateClient:  user_agent = "Dart/3.13 (dart:io)"
+                            ja4        = t13d171000_...
+via stock curl:             user_agent = "curl/8.18.0"
+                            ja4        = t13d3513h2_...
+```
+
+The `chromeAndroid` profile we pass has **no effect on this platform**.
+`CurlImpersonateClient.isNative` reports whether impersonation is actually
+active; `bin/ficfetch.dart` and `bin/server.dart` now warn on stderr when it
+is false.
+
+Consequence: an earlier draft of this file concluded that
+"`curl_impersonate_dart` works because it reproduces a real browser's TLS
+fingerprint". That was wrong. On this machine it was just `dart:io` again.
+The real observation is narrower: **stock curl is blocked, `dart:io` is not.**
+
+Impersonation only happens on iOS and Android, where the native library
+exists. Treat any desktop result as evidence about `dart:io`, not about
+impersonation.
 
 ## What Cloudflare actually blocks
 
@@ -26,13 +70,12 @@ HTTP client and headers:
 | `curl` | none | 403 |
 | `curl` | Chrome UA | 403 |
 | `curl` | **the full `_headers` set from `ffn.dart`** | 403 |
-| Dart `IOClient` (BoringSSL) | full set | 200 (10/10) |
-| `CurlImpersonateClient` (`chromeAndroid`) | full set | 200 (10/10) |
+| Dart `IOClient` | full set | 200 (10/10) |
+| `CurlImpersonateClient` (`chromeAndroid`) | full set | 200 (10/10) — **but see above: this is the same `dart:io` path** |
 
 The header set is identical between the failing and succeeding `curl` rows.
-**The deciding factor is the TLS/JA3 fingerprint**, so no amount of header
-tuning will make a plain `curl` work. `curl_impersonate_dart` works because it
-reproduces a real browser's TLS and HTTP/2 fingerprint.
+Stock curl is blocked regardless of headers, which points at the TLS
+fingerprint (`t13d3513h2`) rather than the request headers.
 
 Whether a given IP is challenged at all is reputation-based and varies. A URL
 that works from one network can fail from another.
@@ -103,21 +146,36 @@ outcome — not a catch-all.
 The CLI maps these to exit codes 1 (`fetch_error`), 3 (`not_found`), and
 5 (`parse_error`).
 
-## Do not set User-Agent manually
+## Setting `User-Agent`
 
-`_headers` in `ffn.dart` deliberately omits `User-Agent`.
+`_headers` in `ffn.dart` deliberately omits `User-Agent`. The rule depends on
+whether impersonation is actually running:
 
-A TLS-impersonating client (`CurlImpersonateClient`, or `bin/server.dart`)
-supplies a User-Agent from its impersonation profile, and that value has to
-agree with the TLS fingerprint — curl-impersonate injects both together.
-Hardcoding a User-Agent overrides the impersonated one and desyncs the pair,
-which is itself a strong bot signal and could break the path that currently
-works reliably.
+**When impersonation is active** (`CurlImpersonateClient.isNative == true`,
+i.e. iOS/Android), the client supplies a User-Agent from its profile and that
+value has to agree with the TLS fingerprint — curl-impersonate injects both
+together. Hardcoding one overrides the impersonated value and desyncs the
+pair, which is itself a strong bot signal. Do not set it.
 
-A plain `IOClient` does send `Dart/x.y (dart:io)`. Callers on a plain client
-can opt in via `ffnDesktopUserAgent` (matching the `chromeAndroid` profile
-the CLI and server use) passed through the `headers` argument of
-`fetchMetadata`. Callers using an impersonating client should not.
+**When impersonation is inactive** (desktop — see the fallback section above),
+nothing supplies a User-Agent and requests go out as `Dart/x.y (dart:io)`,
+which advertises automation. This is exactly when to opt in, via
+`ffnDesktopUserAgent` (matching the `chromeAndroid` profile the CLI and server
+use) passed through the `headers` argument of `fetchMetadata`.
+
+```dart
+final curl = CurlImpersonateClient(
+  defaultImpersonate: BrowserProfile.chromeAndroid,
+);
+final client = FicfetchClient(
+  curl,
+  // Only when the native library is unavailable; omit on iOS/Android.
+  headers: curl.isNative ? null : {'user-agent': ffnDesktopUserAgent},
+);
+```
+
+A plain `IOClient` is in the same position as the desktop fallback — it never
+sets a browser User-Agent — so it should always pass one.
 
 On web the escape hatch is a no-op, correctly so: browsers forbid
 JavaScript from setting `User-Agent`, so `FicfetchProxyClient` forwards only
@@ -152,9 +210,49 @@ curl -s -o /tmp/ffn.html -w '%{http_code}\n' \
   -H 'Referer: https://www.fanfiction.net/' \
   https://www.fanfiction.net/s/13361948/1/Genius-Fratris
 
-# Confirms Dart's BoringSSL fingerprint passes from the same host.
+# Confirms Dart's TLS fingerprint passes from the same host, and warns that
+# impersonation is inactive on this platform.
 dart run bin/ficfetch.dart https://www.fanfiction.net/s/13361948/1/Genius-Fratris
 ```
 
 The disagreement between those two is the whole story: same URL, same
 network, different TLS stack, different verdict.
+
+## `curl_impersonate_dart` dependency
+
+Pinned by commit SHA to `2e3a5f9` (v0.2.0 — upstream libcurl-impersonate
+v1.5.6 → v2.2.3 sync, plus `FingerprintOverrides`). See the comment in
+`pubspec.yaml` for how to upgrade.
+
+The package is not on pub.dev and has no git tags, so there is no version to
+require. Pinning the SHA rather than `main` is deliberate: an unpinned git
+dependency silently picks up upstream commits, and each one can change the
+browser fingerprint these requests depend on.
+
+Migration notes for this consumer:
+
+- **`BrowserProfile.chrome` now resolves to `chrome150`, not `chrome146`.**
+  Not applicable here — we use the explicit `BrowserProfile.chromeAndroid`
+  constant (= `chrome131_android`), which was unaffected.
+- **Unknown profile names now throw** rather than silently proceeding
+  unimpersonated. Not applicable here — we pass a constant, never a
+  hand-typed or remotely-sourced profile string.
+- **iOS deployment target moved 11.0 → 13.0.** Only relevant to a Flutter
+  app consuming this package (e.g. FicShelf): its `ios/Podfile` must be
+  `platform :ios, '13.0'` or higher or the link fails.
+- **Binary size grew**: `libcurl-impersonate.so` +20% (16.5 → 19.8 MB per
+  Android ABI), the iOS xcframework +23% (28.6 → 35.1 MB). Android ships two
+  ABIs by default.
+- **`FingerprintOverrides` is available but deliberately unused.** The
+  package's own guidance is that a fingerprint is scored as a whole, so
+  overriding one attribute tends to make detection *easier*; change profile
+  first and override only against a capture. ficfetch has no capture, so it
+  overrides nothing. See `docs/fingerprint-tuning.md` in the package.
+
+### Not yet verified on a real device
+
+The package's native FFI path has never been executed by its test suite, and
+neither has it here — every result in this document is from the desktop
+fallback. The first real execution will be on iOS or Android. Validate with
+one request to `tls.browserleaks.com/json` and confirm the reported
+`user_agent` is a browser, not `Dart/x.y (dart:io)`.
