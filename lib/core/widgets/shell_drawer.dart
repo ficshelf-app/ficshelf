@@ -101,73 +101,84 @@ class ShellDrawer extends StatelessWidget {
       width: sheetTheme.width,
       height: double.infinity,
       decoration: BoxDecoration(color: sheetTheme.containerColor(scheme, .modal)),
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 14, 8, 4),
-            child: Row(
-              children: [
-                M3EIconButton(
-                  icon: const Icon(M3EIcons.menu),
-                  tooltip: 'Close menu',
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  variant: .standard,
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text('FicShelf', style: sheetTheme.headlineStyle(theme.typeScale, scheme)),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: M3ENavigationRail(
-              scrollable: false,
-              type: M3ENavigationRailType.alwaysExpand,
-              labelBehavior: M3ENavigationRailLabelBehavior.alwaysShow,
-              selectedIndex: _selectedIndexFor(activeIndex),
-              onDestinationSelected: (index) => _onDestinationSelected(context, index),
-              trailingAtBottom: true,
-              trailing: Padding(
-                padding: const .only(bottom: 8),
-                child: M3ERailItemButton(
-                  icon: const Icon(M3EIcons.settings),
-                  label: 'Settings',
-                  expanded: true,
-                  labelBehavior: M3ENavigationRailLabelBehavior.alwaysShow,
-                  isSelected: activeIndex == 2,
-                  onPressed: () =>
-                      _leaveDrawer(context, () async => context.tabsRouter.setActiveIndex(2)),
-                ),
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 14, 8, 4),
+              child: Row(
+                children: [
+                  M3EIconButton(
+                    icon: const Icon(M3EIcons.menu),
+                    tooltip: 'Close menu',
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    variant: .standard,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      'FicShelf',
+                      style: sheetTheme.headlineStyle(theme.typeScale, scheme),
+                    ),
+                  ),
+                ],
               ),
-              sections: [
-                const M3ENavigationRailSection(
-                  destinations: [
-                    M3ENavigationRailDestination(
-                      icon: Icon(M3EIcons.dashboard),
-                      label: 'Dashboard',
-                    ),
-                    M3ENavigationRailDestination(
-                      icon: Icon(M3EIcons.collections_bookmark),
-                      label: 'Library',
-                    ),
-                    M3ENavigationRailDestination(icon: Icon(M3EIcons.bookmarks), label: 'Shelves'),
-                    M3ENavigationRailDestination(
-                      icon: Icon(M3EIcons.emoji_events),
-                      label: 'Milestones',
-                    ),
-                    M3ENavigationRailDestination(icon: Icon(M3EIcons.delete_sweep), label: 'Trash'),
-                    M3ENavigationRailDestination(
-                      icon: Icon(M3EIcons.casino),
-                      label: 'Feeling Lucky',
-                    ),
-                  ],
-                ),
-              ],
             ),
-          ),
-        ],
+            Expanded(
+              child: M3ENavigationRail(
+                scrollable: false,
+                type: M3ENavigationRailType.alwaysExpand,
+                labelBehavior: M3ENavigationRailLabelBehavior.alwaysShow,
+                selectedIndex: _selectedIndexFor(activeIndex),
+                onDestinationSelected: (index) => _onDestinationSelected(context, index),
+                trailingAtBottom: true,
+                trailing: Padding(
+                  padding: const .only(bottom: 8),
+                  child: M3ERailItemButton(
+                    icon: const Icon(M3EIcons.settings),
+                    label: 'Settings',
+                    expanded: true,
+                    labelBehavior: M3ENavigationRailLabelBehavior.alwaysShow,
+                    isSelected: activeIndex == 2,
+                    onPressed: () =>
+                        _leaveDrawer(context, () async => context.tabsRouter.setActiveIndex(2)),
+                  ),
+                ),
+                sections: [
+                  const M3ENavigationRailSection(
+                    destinations: [
+                      M3ENavigationRailDestination(
+                        icon: Icon(M3EIcons.dashboard),
+                        label: 'Dashboard',
+                      ),
+                      M3ENavigationRailDestination(
+                        icon: Icon(M3EIcons.collections_bookmark),
+                        label: 'Library',
+                      ),
+                      M3ENavigationRailDestination(
+                        icon: Icon(M3EIcons.bookmarks),
+                        label: 'Shelves',
+                      ),
+                      M3ENavigationRailDestination(
+                        icon: Icon(M3EIcons.emoji_events),
+                        label: 'Milestones',
+                      ),
+                      M3ENavigationRailDestination(
+                        icon: Icon(M3EIcons.delete_sweep),
+                        label: 'Trash',
+                      ),
+                      M3ENavigationRailDestination(
+                        icon: Icon(M3EIcons.casino),
+                        label: 'Feeling Lucky',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
