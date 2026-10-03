@@ -20,11 +20,19 @@ const defaultFichubUserAgent = 'ficfetch (+https://pub.dev/packages/ficfetch)';
 
 /// The sites FicHub is able to resolve.
 ///
-/// Verified 2026-10-03 against the live API: AO3 (`sourceId` 4) and FFN
-/// (`sourceId` 2) both return full metadata, while a SIYE URL comes back as
-/// `err: -1, ret: 1` ("unable to find fic") because FicHub has no SIYE
-/// adapter. Racing it there would spend a request to learn nothing.
-bool fichubSupports(Site site) => site == Site.ao3 || site == Site.ffn;
+/// FicHub indexes far more sources than ficfetch has adapters for, so this is
+/// deliberately **not** a gate. ficfetch's [normalizeUrl] is the only thing
+/// that decides which URLs reach here; whatever it accepts, FicHub is asked
+/// about.
+///
+/// An earlier version of this file excluded SIYE on the basis of a single
+/// probe that returned `err: -1, ret: 1`, read as "FicHub has no SIYE
+/// adapter". That was wrong: the same story probed as
+/// `https://www.siye.co.uk/...` returns `ret: 2`, which is the code for
+/// "understood the source, could not produce the fic" — not "no such source".
+/// One sample cannot establish the absence of a source, especially from a
+/// field whose success case is the *absence* of a key.
+List<Site> get fichubKnownSites => const [Site.ao3, Site.ffn, Site.siye];
 
 /// Fetches metadata for [url] from FicHub and maps it onto [FicMetadata].
 ///
@@ -85,20 +93,22 @@ Future<FicMetadata> fetchFichub(
 ///
 /// ## Error mapping
 ///
-/// FicHub reports *every* failure as HTTP 200 with an `err` field, so status
-/// code alone proves nothing. The discriminator is `ret`:
+/// FicHub reports *every* failure as HTTP 200 with an `err` field, so the
+/// status code alone proves nothing.
 ///
-/// * `ret == 2` — FicHub understood the site and looked the fic up, and it is
-///   not there. That is a genuine [StoryNotFoundError].
-/// * `ret == 1` — FicHub could not make sense of the URL *at all* (no adapter
-///   for the site, or an unsupported host).
+/// Every failure becomes a [FetchError], including the `ret: 2` case that
+/// reads most like a not-found. That restraint is deliberate and evidence
+/// based: on 2026-10-03 a **live** SIYE story (`sid=130812`, HTTP 200 served
+/// in 375 ms) came back from FicHub as `err: -1, ret: 2, msg: "unable to
+/// find fic"`. FicHub evidently does not fetch SIYE on demand the way it
+/// does for AO3 and FFN, so `ret: 2` means "I could not produce this fic",
+/// not "this fic does not exist".
 ///
-/// The second case is deliberately a [FetchError], not a not-found: FicHub
-/// failing to understand a URL says nothing about whether the fic exists, and
-/// reporting otherwise would let a gap in a third-party adapter convince
-/// ficfetch that a live story had been deleted. Anything else — a malformed
-/// payload, a missing title — is likewise a [FetchError]. Only `ret == 2`
-/// produces a definitive answer.
+/// Reporting that as a [StoryNotFoundError] would tell a caller to cache
+/// away a story that is still up — the exact failure this library was built
+/// to avoid. Being unable to produce a fic is a fetch failure, and a
+/// [FetchError] also sorts below a definitive answer in the race, so a real
+/// [StoryNotFoundError] from a first-party parser still wins.
 FicMetadata parseFichub(
   Map<String, dynamic> json, {
   required String canonicalUrl,
@@ -106,18 +116,10 @@ FicMetadata parseFichub(
 }) {
   final err = json['err'];
   if (err != null && err != 0) {
-    final msg = json['msg']?.toString();
-    if (json['ret'] == 2) {
-      throw StoryNotFoundError(
-        msg == null
-            ? 'FicHub reports the story does not exist'
-            : 'FicHub: $msg',
-      );
-    }
+    // Never a StoryNotFoundError — see the error-mapping notes above.
     throw FetchError(
-      msg == null
-          ? 'FicHub could not resolve the URL (err $err, ret ${json['ret']})'
-          : 'FicHub could not resolve the URL: $msg',
+      'FicHub could not produce this fic '
+      '(err $err, ret ${json['ret']}): ${json['msg'] ?? 'no message'}',
     );
   }
 

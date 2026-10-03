@@ -35,7 +35,7 @@ export 'src/scrapers/fichub.dart'
     show
         parseFichub,
         fetchFichub,
-        fichubSupports,
+        fichubKnownSites,
         fichubMetaEndpoint,
         defaultFichubUserAgent;
 export 'src/scrapers/siye.dart' show parseSiye, fetchSiye;
