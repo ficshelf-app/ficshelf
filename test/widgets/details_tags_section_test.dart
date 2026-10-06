@@ -45,7 +45,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Tags'), findsOneWidget);
+    expect(find.text('Tags (2)'), findsOneWidget);
     expect(find.text('Short'), findsOneWidget);
     expect(tester.takeException(), isNull);
 

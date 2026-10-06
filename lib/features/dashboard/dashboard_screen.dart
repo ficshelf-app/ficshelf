@@ -38,10 +38,10 @@ class DashboardScreen extends HookWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: const M3EAppBar.top(
         automaticallyImplyLeading: false,
-        leading: const ShellDrawerButton(),
-        title: const Text('Dashboard'),
+        leading: ShellDrawerButton(),
+        title: Text('Dashboard'),
       ),
       body: M3ERefreshIndicator.contained(
         onRefresh: controller.onRefresh,

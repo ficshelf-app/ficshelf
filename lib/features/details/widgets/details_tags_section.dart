@@ -25,7 +25,7 @@ class DetailsTagsSection extends StatelessWidget {
     final scheme = M3ETheme.of(context).colorScheme;
 
     return AppSection(
-      header: const AppSectionHeader(title: "Tags"),
+      header: AppSectionHeader(title: tags.isNotEmpty ? "Tags (${tags.length})" : "Tags"),
       child: M3ECard(
         variant: .filled,
         color: scheme.surfaceContainerLow,
