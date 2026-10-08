@@ -1,0 +1,233 @@
+import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/network/dto/app_user.dart';
+import 'package:ficshelf/core/theme/themes.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/settings.dart';
+import 'package:ficshelf/features/settings/settings_screen.dart';
+import 'package:ficshelf/features/settings/widgets/settings_account_hero.dart';
+import 'package:ficshelf/features/settings/widgets/settings_danger_zone_section.dart';
+import 'package:ficshelf/features/settings/widgets/settings_data_section.dart';
+import 'package:ficshelf/features/settings/widgets/settings_integrations_section.dart';
+import 'package:ficshelf/features/settings/widgets/settings_security_section.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/services/auto_sync_service.dart';
+import 'package:ficshelf/services/connection_service.dart';
+import 'package:ficshelf/services/sync_service.dart';
+import 'package:ficshelf/services/trash_service.dart';
+import 'package:ficshelf/services/user_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mockito/mockito.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/test_harness.dart';
+
+class FakeSyncService extends Mock implements SyncService {
+  @override
+  final isSyncing = ValueNotifier<bool>(false);
+
+  @override
+  final lastSyncAt = ValueNotifier<DateTime?>(DateTime(2026, 10, 7, 12, 0));
+
+  @override
+  final lastError = ValueNotifier<String?>(null);
+}
+
+class FakeConnectionService extends Mock implements ConnectionService {
+  @override
+  final isConnected = ValueNotifier<bool>(true);
+}
+
+class FakeAutoSyncService extends Mock implements AutoSyncService {
+  @override
+  final isRunning = ValueNotifier<bool>(true);
+}
+
+class FakeUserService extends Mock implements UserService {
+  @override
+  final currentUser = ValueNotifier<AppUser?>(null);
+}
+
+class FakeTrashService extends Mock implements TrashService {}
+
+class FakeAuth extends Mock implements Auth {}
+
+void main() {
+  late Database database;
+  late FakeSyncService syncService;
+  late FakeConnectionService connectionService;
+  late FakeAutoSyncService autoSyncService;
+  late FakeUserService userService;
+  late Settings settings;
+  late ErrorReporter errorReporter;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    database = createInMemoryDatabase();
+    syncService = FakeSyncService();
+    connectionService = FakeConnectionService();
+    autoSyncService = FakeAutoSyncService();
+    userService = FakeUserService();
+    errorReporter = ErrorReporter();
+    settings = Settings(
+      localAuth: TestLocalAuthentication(true),
+      secureStore: TestSecureSettingsStore(),
+    );
+    await settings.initialize();
+
+    getIt.registerSingleton<Database>(database);
+    getIt.registerSingleton<FicsDao>(database.ficsDao);
+    getIt.registerSingleton<SyncService>(syncService);
+    getIt.registerSingleton<ConnectionService>(connectionService);
+    getIt.registerSingleton<AutoSyncService>(autoSyncService);
+    getIt.registerSingleton<UserService>(userService);
+    getIt.registerSingleton<TrashService>(FakeTrashService());
+    getIt.registerSingleton<Auth>(FakeAuth());
+    getIt.registerSingleton<Settings>(settings);
+    getIt.registerSingleton<ErrorReporter>(errorReporter);
+  });
+
+  tearDown(() async {
+    await getIt.reset();
+    await database.close();
+  });
+
+  Widget createTestWidget() {
+    return M3ETheme(
+      data: Themes.m3e,
+      child: const MaterialApp(home: Scaffold(body: SettingsScreen())),
+    );
+  }
+
+  void setupViewport(WidgetTester tester) {
+    tester.view.physicalSize = const Size(1000, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+  }
+
+  testWidgets('renders all M3E settings sections for online user', (tester) async {
+    setupViewport(tester);
+    userService.currentUser.value = AppUser(
+      id: 'online-user-123',
+      email: 'reader@example.com',
+      createdAt: DateTime(2025, 1, 15),
+      type: UserType.online,
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Settings'), findsWidgets);
+    expect(find.byType(M3EAppBar), findsOneWidget);
+
+    expect(find.byType(SettingsAccountHero), findsOneWidget);
+    expect(find.text('reader@example.com'), findsOneWidget);
+    expect(find.text('Cloud Sync Active'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
+    expect(find.text('Sign Out'), findsOneWidget);
+
+    expect(find.byType(SettingsIntegrationsSection), findsOneWidget);
+    expect(find.text('Integrations'), findsOneWidget);
+    expect(find.text('BookFusion'), findsOneWidget);
+    expect(find.text('AO3'), findsOneWidget);
+
+    expect(find.byType(SettingsDataSection), findsOneWidget);
+    expect(find.text('Data'), findsOneWidget);
+    expect(find.text('Export Library'), findsOneWidget);
+    expect(find.text('Import Library'), findsOneWidget);
+
+    expect(find.byType(SettingsSecuritySection), findsOneWidget);
+    expect(find.text('Security'), findsOneWidget);
+    expect(find.text('Biometric Lock'), findsOneWidget);
+    expect(find.byType(M3ESwitch), findsOneWidget);
+    expect(find.text('About'), findsOneWidget);
+
+    expect(find.byType(SettingsDangerZoneSection), findsOneWidget);
+    expect(find.text('Danger Zone'), findsOneWidget);
+    expect(find.text('Clear Library'), findsOneWidget);
+    expect(find.text('Delete Account'), findsOneWidget);
+  });
+
+  testWidgets('renders properly in offline guest mode', (tester) async {
+    setupViewport(tester);
+    userService.currentUser.value = AppUser(
+      id: 'offline-guest-id',
+      email: '',
+      createdAt: DateTime(2025, 2, 1),
+      type: UserType.offline,
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Local Library'), findsOneWidget);
+    expect(find.text('Exit Guest'), findsOneWidget);
+    expect(find.text('Reset Guest Data'), findsOneWidget);
+  });
+
+  testWidgets('toggling biometric card updates setting', (tester) async {
+    setupViewport(tester);
+    userService.currentUser.value = AppUser(
+      id: 'online-user-123',
+      email: 'reader@example.com',
+      createdAt: DateTime(2025, 1, 15),
+      type: UserType.online,
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    expect(settings.biometricsEnabled.value, false);
+
+    // Tap on the headline text of the card, not just the switch
+    await tester.tap(find.text('Biometric Lock'));
+    await tester.pumpAndSettle();
+
+    expect(settings.biometricsEnabled.value, true);
+  });
+
+  testWidgets('tapping BookFusion card opens settings dialog', (tester) async {
+    setupViewport(tester);
+    userService.currentUser.value = AppUser(
+      id: 'online-user-123',
+      email: 'reader@example.com',
+      createdAt: DateTime(2025, 1, 15),
+      type: UserType.online,
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    // Tap on the BookFusion card headline
+    await tester.tap(find.text('BookFusion'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(M3EDialog), findsOneWidget);
+    expect(find.text('Enter your BookFusion API key to upload EPUBs.'), findsOneWidget);
+  });
+
+  testWidgets('tapping AO3 card opens settings dialog', (tester) async {
+    setupViewport(tester);
+    userService.currentUser.value = AppUser(
+      id: 'online-user-123',
+      email: 'reader@example.com',
+      createdAt: DateTime(2025, 1, 15),
+      type: UserType.online,
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    // Tap on the AO3 card headline
+    await tester.tap(find.text('AO3'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(M3EDialog), findsOneWidget);
+    expect(find.text('Enter your AO3 session token to fetch restricted works.'), findsOneWidget);
+  });
+}
