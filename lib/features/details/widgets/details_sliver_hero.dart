@@ -30,7 +30,7 @@ class DetailsSliverHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
     final minExtent = topPadding + kToolbarHeight;
-    final maxExtent = topPadding + 244.0;
+    final maxExtent = topPadding + 306.0;
 
     return SliverPersistentHeader(
       pinned: true,
@@ -112,7 +112,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                 top: topPadding + kToolbarHeight - (shrinkOffset * 0.4),
                 left: AppSpacing.lg,
                 right: AppSpacing.lg,
-                height: 164.0,
+                height: 226.0,
                 child: Opacity(
                   opacity: (progress - 0.25).clamp(0.0, 1.0) / 0.75,
                   child: Row(
@@ -120,22 +120,22 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                     children: [
                       // Fic Cover
                       if (isLoading)
-                        const CustomShimmer(width: 104, height: 156, radius: 12)
+                        const CustomShimmer(width: 144, height: 216, radius: 16)
                       else if (fic != null)
                         Container(
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
                                 color: scheme.shadow.alphaPercent(20),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
+                                blurRadius: 14,
+                                offset: const Offset(0, 5),
                               ),
                             ],
                           ),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: FicCover(fic: fic!, width: 104, height: 156),
+                            borderRadius: BorderRadius.circular(16),
+                            child: FicCover(fic: fic!, width: 144, height: 216),
                           ),
                         ),
                       const SizedBox(width: AppSpacing.md),

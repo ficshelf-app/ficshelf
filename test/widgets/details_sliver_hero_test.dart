@@ -84,7 +84,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
 
-    for (final offset in [20.0, 40.0, 60.0, 80.0, 100.0, 130.0, 160.0, 200.0]) {
+    for (final offset in [20.0, 40.0, 60.0, 80.0, 100.0, 130.0, 160.0, 200.0, 240.0, 270.0]) {
       scrollController.jumpTo(offset);
       await tester.pump();
       expect(tester.takeException(), isNull);
