@@ -118,6 +118,6 @@ class ReadProgressControl extends StatelessWidget {
             },
           ),
       ],
-    ).expanded();
+    );
   }
 }
