@@ -1,3 +1,4 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/domain/celebration_overlay.dart';
 import 'package:ficshelf/core/widgets/fields/date_form_field.dart';
 import 'package:ficshelf/core/widgets/domain/read_chapter_form_field.dart';
@@ -20,17 +21,10 @@ class ReadProgressControl extends StatelessWidget {
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
     final errorReporter = getIt<ErrorReporter>();
-    // Compact density (web/desktop) tightens the fields, so the status
-    // buttons and the input below need more breathing room than mobile.
-    final isCompactDensity = Theme.of(context).visualDensity.horizontal < 0;
-    final statusGap = compact
-        ? 4.0
-        : isCompactDensity
-        ? 12.0
-        : 8.0;
 
     return Column(
-      mainAxisSize: .min,
+      mainAxisSize: .max,
+      mainAxisAlignment: .spaceEvenly,
       crossAxisAlignment: .stretch,
       children: [
         SingleSelectButton(
@@ -80,8 +74,7 @@ class ReadProgressControl extends StatelessWidget {
             }
           },
         ),
-        if (fic.readStatus == .reading || fic.readStatus == .abandoned) ...[
-          SizedBox(height: statusGap),
+        if (fic.readStatus == .reading || fic.readStatus == .abandoned)
           ReadChapterFormField(
             value: fic.readChapter ?? 1,
             maxValue: fic.chapters ?? 1,
@@ -102,9 +95,7 @@ class ReadProgressControl extends StatelessWidget {
               }
             },
           ),
-        ],
-        if (fic.readStatus == .finished) ...[
-          SizedBox(height: statusGap),
+        if (fic.readStatus == .finished)
           DateFormField(
             label: "Finished on",
             useCompact: compact,
@@ -125,8 +116,7 @@ class ReadProgressControl extends StatelessWidget {
               }
             },
           ),
-        ],
       ],
-    );
+    ).expanded();
   }
 }
