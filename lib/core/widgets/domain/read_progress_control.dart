@@ -1,4 +1,3 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/domain/celebration_overlay.dart';
 import 'package:ficshelf/core/widgets/fields/date_form_field.dart';
 import 'package:ficshelf/core/widgets/domain/read_chapter_form_field.dart';
