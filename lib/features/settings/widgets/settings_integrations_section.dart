@@ -1,3 +1,4 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
@@ -12,7 +13,9 @@ class SettingsIntegrationsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = M3ETheme.of(context).colorScheme;
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+    final typeScale = theme.typeScale;
 
     return AppSection(
       header: const AppSectionHeader(title: 'Integrations'),
@@ -31,24 +34,31 @@ class SettingsIntegrationsSection extends StatelessWidget {
           switch (index) {
             case 0:
               return M3EListItem(
-                leading: const Icon(M3EIcons.menu_book),
+                leading: const Icon(M3EIcons.cloud_upload),
                 headline: 'BookFusion',
                 supportingText: 'Upload EPUBs to BookFusion',
                 trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: AppSpacing.xs,
+                  mainAxisSize: .min,
                   children: [
-                    IgnorePointer(
-                      child: controller.hasBookFusionApiKey
-                          ? M3EChip(
-                              label: 'Connected',
-                              leading: Icon(M3EIcons.check_circle, size: 14, color: scheme.success),
-                              type: M3EChipType.filter,
-                              selected: true,
-                            )
-                          : const M3EChip(label: 'Not set', type: M3EChipType.assist),
-                    ),
-                    const Icon(M3EIcons.chevron_right, size: 18),
+                    if (controller.hasBookFusionApiKey) ...[
+                      Icon(M3EIcons.check_circle, size: 16, color: scheme.success),
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        'Connected',
+                        style: typeScale.labelMedium.copyWith(
+                          color: scheme.success,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ] else
+                      Text(
+                        'Not set',
+                        style: typeScale.labelMedium.copyWith(
+                          color: scheme.onSurfaceVariant.alphaPercent(70),
+                        ),
+                      ),
+                    const SizedBox(width: AppSpacing.xs),
+                    const Icon(M3EIcons.chevron_right, size: 20),
                   ],
                 ),
               );
@@ -59,20 +69,27 @@ class SettingsIntegrationsSection extends StatelessWidget {
                 headline: 'AO3',
                 supportingText: 'Session token for restricted works',
                 trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: AppSpacing.xs,
+                  mainAxisSize: .min,
                   children: [
-                    IgnorePointer(
-                      child: controller.hasAo3SessionToken
-                          ? M3EChip(
-                              label: 'Active',
-                              leading: Icon(M3EIcons.check_circle, size: 14, color: scheme.success),
-                              type: M3EChipType.filter,
-                              selected: true,
-                            )
-                          : const M3EChip(label: 'Not set', type: M3EChipType.assist),
-                    ),
-                    const Icon(M3EIcons.chevron_right, size: 18),
+                    if (controller.hasAo3SessionToken) ...[
+                      Icon(M3EIcons.check_circle, size: 16, color: scheme.success),
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        'Connected',
+                        style: typeScale.labelMedium.copyWith(
+                          color: scheme.success,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ] else
+                      Text(
+                        'Not set',
+                        style: typeScale.labelMedium.copyWith(
+                          color: scheme.onSurfaceVariant.alphaPercent(70),
+                        ),
+                      ),
+                    const SizedBox(width: AppSpacing.xs),
+                    const Icon(M3EIcons.chevron_right, size: 20),
                   ],
                 ),
               );

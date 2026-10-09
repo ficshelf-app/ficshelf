@@ -9,9 +9,7 @@ import '../support/test_harness.dart';
 void main() {
   testWidgets('MetadataSourceCard renders long URL without overflowing', (tester) async {
     String? openedUrl;
-    final fic = createTestFic(
-      source: 'https://www.fanfiction.net/s/12879819/1/Proud-Parents',
-    );
+    final fic = createTestFic(source: 'https://www.fanfiction.net/s/12879819/1/Proud-Parents');
 
     await tester.pumpWidget(
       M3ETheme(
@@ -42,4 +40,3 @@ void main() {
     expect(openedUrl, 'https://www.fanfiction.net/s/12879819/1/Proud-Parents');
   });
 }
-

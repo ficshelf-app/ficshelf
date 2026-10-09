@@ -26,7 +26,7 @@ class SettingsAccountHero extends StatelessWidget {
       variant: M3ECardVariant.filled,
       color: scheme.surfaceContainerLow,
       borderRadius: BorderRadius.circular(AppRadius.lg),
-      padding: const .all(AppSpacing.md),
+      padding: const .fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xs),
       child: Column(
         crossAxisAlignment: .stretch,
         children: [

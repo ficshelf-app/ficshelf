@@ -49,4 +49,3 @@ class SettingsDataSection extends StatelessWidget {
     );
   }
 }
-

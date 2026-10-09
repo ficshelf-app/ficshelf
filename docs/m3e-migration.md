@@ -316,6 +316,12 @@ custom dialogs/sheets/chips) to the M3E component set via
   it. Shell bottom bar uses app-managed `active:` flags (not toolbar
   selection mode) so re-tapping the active tab still fires `onSelect`
   (library search focus)
+- **Upstream 1.1.6 sync (2026-10-08)**: Merged upstream tag `v1.1.6` into fork.
+  Carries bottom-sheet exit bounce fix (skipping detent re-settle while the
+  sheet is exiting), carousel gradient scrim support, slider tick styling
+  updates, and bump to material_ui 1.6.0. All FicShelf contributions
+  (`M3ETextFormField`, toolbar `labelMode`/styling, range calendar month
+  anchoring) verified intact. Fork test suite: 682 passing; app: 136 passing.
 - `M3EMaterialApp` cannot host `routerConfig` (built on `MaterialApp`), so the
   app uses bare `M3ETheme` + `material_ui.MaterialApp.router` with
   `themeMode: .system`

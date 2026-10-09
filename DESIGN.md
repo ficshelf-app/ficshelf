@@ -77,6 +77,7 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - **M3ESwitch**: Material 3 Expressive spring-animated toggle with distinct handle icons.
 - **M3EButton & M3EIconButton**: Standard filled, tonal, text, and outlined action triggers.
 - **M3EChip**: Status indicators and easter egg stats.
+- **M3EDialog & M3EBottomSheet**: Adaptive modal surfaces wrapped in `M3ESurface`, providing hero status banners, clear instructional guides, and tactile keyboard ergonomics.
 
 ## Do's and Don'ts
 - **DO** use `M3EList` and `M3EListItem` for settings rows.

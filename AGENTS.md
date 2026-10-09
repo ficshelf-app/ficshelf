@@ -32,7 +32,7 @@ Core product flows in the current app:
 - Styling and UI helpers: `material_3_expressive` (M3E component set), `material_ui` (official Material library — `package:flutter/material.dart` imports map to `material_ui`), `awesome_extensions`, `google_fonts` (only inside `FicCover` custom-font painters), `system_theme` (no longer used in theming)
   - `material_3_expressive` resolves to a **local checkout** at
     `~/Development/material_3_expressive` (path dependency), tracking
-    upstream 1.1.5 (merged; `upstream` remote = `paadevelopments/material_3_expressive`).
+    upstream 1.1.6 (merged; `upstream` remote = `paadevelopments/material_3_expressive`).
     It carries FicShelf-specific contributions that are **not** upstream:
     `M3ETextFormField` (form wrapper with a cursor-safe controller mutex),
     toolbar `labelMode` (`.activeOnly` / `.always` / `.selectedIcon`) +

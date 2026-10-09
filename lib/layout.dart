@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/widgets/domain/add_dialog.dart';
 import 'package:ficshelf/core/widgets/shell_bottom_bar.dart';
@@ -8,7 +7,6 @@ import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/features/library/library_search_focus.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 @RoutePage()
@@ -41,7 +39,7 @@ class LayoutScreen extends StatelessWidget {
   }
 
   void _showAddDialog(BuildContext context) {
-    M3EDialog.show(context, dialog: const M3ESurface(child: FicAddDialog()));
+    FicAddDialog.show(context);
   }
 
   @override
