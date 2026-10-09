@@ -29,7 +29,7 @@ class DiscoveryList extends StatelessWidget {
         gap: AppSpacing.xxs,
         color: listColor,
         margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         itemBuilder: (context, index) => const Column(
           crossAxisAlignment: .start,
           children: [
@@ -42,10 +42,25 @@ class DiscoveryList extends StatelessWidget {
     }
 
     if (fics.isEmpty) {
-      return Text(
-        'No fics found in this category',
-        style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-      ).paddingAll(AppSpacing.xl).toCenter();
+      return M3ECard(
+        variant: .filled,
+        color: listColor,
+        borderRadius: .circular(AppRadius.lg),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xl),
+        child: Center(
+          child: Column(
+            mainAxisSize: .min,
+            children: [
+              Icon(M3EIcons.inbox, size: 32, color: scheme.onSurfaceVariant.alphaPercent(50)),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                'No fics in this category yet',
+                style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+      ).paddingHorizontal(AppSpacing.sm);
     }
 
     final rowCount = totalItems;
@@ -70,9 +85,10 @@ class DiscoveryList extends StatelessWidget {
             children: [
               Text(
                 'View All',
-                style: typeScale.bodySmall.copyWith(color: scheme.tertiary, fontWeight: .w600),
+                style: typeScale.bodySmall.copyWith(color: scheme.primary, fontWeight: .w600),
               ),
-              Icon(M3EIcons.arrow_forward_rounded, size: 16, color: scheme.tertiary),
+              const SizedBox(width: AppSpacing.xs),
+              Icon(M3EIcons.arrow_forward_rounded, size: 16, color: scheme.primary),
             ],
           );
         }
@@ -89,7 +105,7 @@ class DiscoveryList extends StatelessWidget {
             ),
             Text(
               fic.author,
-              style: typeScale.bodySmall.copyWith(color: scheme.tertiary),
+              style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
               maxLines: 1,
               overflow: .ellipsis,
             ),

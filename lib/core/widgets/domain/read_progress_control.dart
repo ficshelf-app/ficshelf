@@ -74,6 +74,7 @@ class ReadProgressControl extends StatelessWidget {
             }
           },
         ),
+        if (!compact && fic.readStatus != .unread) const SizedBox(height: 16),
         if (fic.readStatus == .reading || fic.readStatus == .abandoned)
           ReadChapterFormField(
             value: fic.readChapter ?? 1,

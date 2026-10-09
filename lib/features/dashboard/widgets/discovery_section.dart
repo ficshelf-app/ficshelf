@@ -24,7 +24,7 @@ class DiscoverySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final options = const {"latest": "Just Added", "finished": "Recently Finished"};
-    final selected = category;
+    final selectedIndex = options.keys.toList().indexOf(category);
 
     return Column(
       children: [
@@ -32,7 +32,7 @@ class DiscoverySection extends StatelessWidget {
           alignment: .centerLeft,
           child: M3EButtonGroup(
             actions: [for (final e in options.entries) M3EButtonGroupAction(label: Text(e.value))],
-            selectedIndex: options.keys.toList().indexOf(selected),
+            selectedIndex: selectedIndex == -1 ? 0 : selectedIndex,
             onSelectedIndexChanged: (index) {
               if (index != null) {
                 onCategoryChanged(options.keys.elementAt(index));

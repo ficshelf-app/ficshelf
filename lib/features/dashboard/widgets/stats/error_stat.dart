@@ -25,42 +25,48 @@ class ErrorStat extends StatelessWidget {
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
 
-    return Card(
-      elevation: 0,
-      margin: .zero,
-      clipBehavior: .hardEdge,
-      color: scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: .only(
-          topLeft: isTop && isLeft
-              ? const Radius.circular(AppRadius.lg)
-              : const Radius.circular(AppRadius.cornerJoin),
-          topRight: isTop && isRight
-              ? const Radius.circular(AppRadius.lg)
-              : const Radius.circular(AppRadius.cornerJoin),
-          bottomLeft: isBottom && isLeft
-              ? const Radius.circular(AppRadius.lg)
-              : const Radius.circular(AppRadius.cornerJoin),
-          bottomRight: isBottom && isRight
-              ? const Radius.circular(AppRadius.lg)
-              : const Radius.circular(AppRadius.cornerJoin),
+    final content = Column(
+      crossAxisAlignment: .start,
+      mainAxisSize: .min,
+      children: [
+        Row(
+          mainAxisAlignment: .spaceBetween,
+          children: [
+            Text(title, style: typeScale.titleSmall.copyWith(color: scheme.onSurfaceVariant)),
+            Icon(M3EIcons.error_outline, size: 20, color: scheme.error),
+          ],
         ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          '—',
+          style: typeScale.headlineLarge.copyWith(fontWeight: .w800, color: scheme.error),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text('Unavailable', style: typeScale.bodySmall.copyWith(color: scheme.error)),
+      ],
+    ).paddingAll(AppSpacing.lg);
+
+    return M3ECard(
+      variant: .filled,
+      elevation: 0,
+      padding: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      color: scheme.surfaceContainerLow,
+      borderRadius: BorderRadius.only(
+        topLeft: isTop && isLeft
+            ? const Radius.circular(AppRadius.lg)
+            : const Radius.circular(AppRadius.cornerJoin),
+        topRight: isTop && isRight
+            ? const Radius.circular(AppRadius.lg)
+            : const Radius.circular(AppRadius.cornerJoin),
+        bottomLeft: isBottom && isLeft
+            ? const Radius.circular(AppRadius.lg)
+            : const Radius.circular(AppRadius.cornerJoin),
+        bottomRight: isBottom && isRight
+            ? const Radius.circular(AppRadius.lg)
+            : const Radius.circular(AppRadius.cornerJoin),
       ),
-      child: Row(
-        crossAxisAlignment: .center,
-        children: [
-          Icon(M3EIcons.error_outline, size: 40, color: scheme.primary),
-          const SizedBox(width: AppSpacing.lg),
-          Column(
-            crossAxisAlignment: .start,
-            mainAxisAlignment: .center,
-            children: [
-              Text(title, style: typeScale.bodyMedium),
-              Text('Error', style: typeScale.titleLarge),
-            ],
-          ),
-        ],
-      ).paddingAll(AppSpacing.lg),
+      child: content,
     );
   }
 }

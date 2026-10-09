@@ -95,4 +95,42 @@ void main() {
     expect(result()!['startDate'], isNotNull);
     expect(result()!['endDate'], isNotNull);
   });
+
+  testWidgets('DateFilterSheet.show opens as modal bottom sheet and applies', (tester) async {
+    Map<String, dynamic>? result;
+    await tester.pumpWidget(
+      M3ETheme(
+        data: Themes.m3e,
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () async {
+                  result = await DateFilterSheet.show(context: context, initialPreset: 'month');
+                },
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    // Verify it renders inside a modal bottom sheet
+    expect(find.byType(DateFilterSheet), findsOneWidget);
+    expect(find.text('Filter by Date'), findsOneWidget);
+
+    await tester.tap(find.text('This Month'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Apply Range'));
+    await tester.pumpAndSettle();
+
+    expect(result, isNotNull);
+    expect(result!['preset'], 'month');
+  });
 }

@@ -11,7 +11,6 @@ import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
@@ -69,13 +68,11 @@ DashboardControllerState useDashboardController({
   final periodDescription = labelForPresetPrevious(datePreset);
 
   final openDateFilter = useCallback(() async {
-    final result = await M3EBottomSheet.show<Map<String, dynamic>>(
-      context,
-      builder: (sheetContext) => DateFilterSheet(
-        initialStartDate: startDate,
-        initialEndDate: endDate,
-        initialPreset: datePreset,
-      ),
+    final result = await DateFilterSheet.show(
+      context: context,
+      initialStartDate: startDate,
+      initialEndDate: endDate,
+      initialPreset: datePreset,
     );
 
     if (result == null || !context.mounted) return;

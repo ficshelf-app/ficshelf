@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 class LoadingStat extends StatelessWidget {
   final String title;
   final IconData icon;
+  final bool hasSubtitle;
   final bool isTop;
   final bool isBottom;
   final bool isLeft;
@@ -16,6 +17,7 @@ class LoadingStat extends StatelessWidget {
     super.key,
     required this.title,
     required this.icon,
+    this.hasSubtitle = true,
     this.isTop = true,
     this.isBottom = true,
     this.isLeft = true,
@@ -26,48 +28,49 @@ class LoadingStat extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
+    final typeScale = theme.typeScale;
 
-    return Card(
-      elevation: 0,
-      margin: .zero,
-      clipBehavior: .hardEdge,
-      color: scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: .only(
-          topLeft: isTop && isLeft
-              ? const Radius.circular(AppRadius.lg)
-              : const Radius.circular(AppRadius.cornerJoin),
-          topRight: isTop && isRight
-              ? const Radius.circular(AppRadius.lg)
-              : const Radius.circular(AppRadius.cornerJoin),
-          bottomLeft: isBottom && isLeft
-              ? const Radius.circular(AppRadius.lg)
-              : const Radius.circular(AppRadius.cornerJoin),
-          bottomRight: isBottom && isRight
-              ? const Radius.circular(AppRadius.lg)
-              : const Radius.circular(AppRadius.cornerJoin),
+    final content = Column(
+      crossAxisAlignment: .start,
+      mainAxisSize: .min,
+      children: [
+        Row(
+          mainAxisAlignment: .spaceBetween,
+          children: [
+            Text(title, style: typeScale.titleSmall.copyWith(color: scheme.onSurfaceVariant)),
+            Icon(icon, size: 20, color: scheme.onSurfaceVariant.alphaPercent(59)),
+          ],
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: .start,
-        mainAxisSize: .min,
-        children: [
-          Row(
-            mainAxisAlignment: .spaceBetween,
-            children: [
-              Text(
-                title,
-                style: theme.typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-              ),
-              Icon(icon, size: AppSpacing.lg, color: scheme.onSurfaceVariant.alphaPercent(59)),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          const CustomShimmer(height: 24, width: 80),
+        const SizedBox(height: AppSpacing.xs),
+        const CustomShimmer(height: 32, width: 80),
+        if (hasSubtitle) ...[
           const SizedBox(height: AppSpacing.xs),
           const CustomShimmer(height: 12, width: 120),
         ],
-      ).paddingAll(AppSpacing.lg),
+      ],
+    ).paddingAll(AppSpacing.lg);
+
+    return M3ECard(
+      variant: .filled,
+      elevation: 0,
+      padding: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      color: scheme.surfaceContainerLow,
+      borderRadius: BorderRadius.only(
+        topLeft: isTop && isLeft
+            ? const Radius.circular(AppRadius.lg)
+            : const Radius.circular(AppRadius.cornerJoin),
+        topRight: isTop && isRight
+            ? const Radius.circular(AppRadius.lg)
+            : const Radius.circular(AppRadius.cornerJoin),
+        bottomLeft: isBottom && isLeft
+            ? const Radius.circular(AppRadius.lg)
+            : const Radius.circular(AppRadius.cornerJoin),
+        bottomRight: isBottom && isRight
+            ? const Radius.circular(AppRadius.lg)
+            : const Radius.circular(AppRadius.cornerJoin),
+      ),
+      child: content,
     );
   }
 }

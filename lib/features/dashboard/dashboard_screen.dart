@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
@@ -59,6 +58,7 @@ class DashboardScreen extends HookWidget {
                 currentlyReading: controller.currentlyReading,
                 onViewAll: controller.onViewAllReading,
               ),
+              const SizedBox(height: AppSpacing.md),
               DashboardStatsSection(
                 ficsReadSnapshot: controller.ficsReadSnapshot,
                 ficsReadPreviousSnapshot: controller.ficsReadPreviousSnapshot,
@@ -71,7 +71,7 @@ class DashboardScreen extends HookWidget {
                 isUnlocked: controller.isUnlocked,
                 onOpenDateFilter: controller.onOpenDateFilter,
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.md),
               AppSection(
                 header: const AppSectionHeader(
                   title: "Discovery",
@@ -83,7 +83,7 @@ class DashboardScreen extends HookWidget {
                   isLoading: controller.discoveryLoading,
                   onCategoryChanged: controller.onDiscoveryCategoryChanged,
                   onSeeAll: controller.onDiscoverySeeAll,
-                ).paddingOnly(top: AppSpacing.sm),
+                ),
               ),
               const SizedBox(height: 120),
             ],

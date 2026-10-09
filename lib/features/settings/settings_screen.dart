@@ -29,16 +29,12 @@ class SettingsScreen extends HookWidget {
         padding: const .symmetric(horizontal: AppSpacing.md),
         child: Column(
           crossAxisAlignment: .stretch,
+          spacing: AppSpacing.md,
           children: [
-            const SizedBox(height: AppSpacing.sm),
             SettingsAccountHero(controller: controller),
-            const SizedBox(height: AppSpacing.md),
             SettingsIntegrationsSection(controller: controller),
-            const SizedBox(height: AppSpacing.md),
             SettingsDataSection(controller: controller),
-            const SizedBox(height: AppSpacing.md),
             SettingsSecuritySection(controller: controller),
-            const SizedBox(height: AppSpacing.md),
             SettingsDangerZoneSection(controller: controller),
             const SizedBox(height: 100),
           ],

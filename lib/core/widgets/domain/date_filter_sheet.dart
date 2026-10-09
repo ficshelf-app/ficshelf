@@ -1,8 +1,8 @@
 import 'package:ficshelf/core/utils/date_preset.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 
 /// Date filter sheet: preset chips above an always-visible range calendar.
 /// Tapping a preset chip loads that range into the calendar; tapping days in
@@ -19,6 +19,24 @@ class DateFilterSheet extends HookWidget {
     this.initialEndDate,
     required this.initialPreset,
   });
+
+  /// Presents the date filter sheet using the app's default Material bottom sheet
+  /// ([showM3EModalBottomSheet]).
+  static Future<Map<String, dynamic>?> show({
+    required BuildContext context,
+    DateTime? initialStartDate,
+    DateTime? initialEndDate,
+    required String initialPreset,
+  }) {
+    return showM3EModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      builder: (sheetContext) => DateFilterSheet(
+        initialStartDate: initialStartDate,
+        initialEndDate: initialEndDate,
+        initialPreset: initialPreset,
+      ),
+    );
+  }
 
   static const _presets = ['all', 'month', 'year', 'last_month', 'last_year', 'custom'];
 
@@ -71,69 +89,72 @@ class DateFilterSheet extends HookWidget {
 
     final canApply = !isCustom || (startDate.value != null && endDate.value != null);
 
-    return M3ESurface(
-      child: Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-            child: Text(
-              'Filter by Date',
-              style: theme.typeScale.headlineSmall.copyWith(
-                fontWeight: .bold,
-                color: scheme.onSurface,
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 16),
+        child: Column(
+          mainAxisSize: .min,
+          crossAxisAlignment: .stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: Text(
+                'Filter by Date',
+                style: theme.typeScale.headlineSmall.copyWith(
+                  fontWeight: .bold,
+                  color: scheme.onSurface,
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final p in _presets)
-                  M3EChip(
-                    type: .filter,
-                    label: labelForPreset(p),
-                    selected: preset.value == p,
-                    onPressed: () => selectPreset(p),
-                  ),
-              ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final p in _presets)
+                    M3EChip(
+                      type: .filter,
+                      label: labelForPreset(p),
+                      selected: preset.value == p,
+                      onPressed: () => selectPreset(p),
+                    ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 300,
-            child: M3ECalendarDateRangePicker(
-              firstDate: firstDate,
-              lastDate: lastDate,
-              initialStartDate: startDate.value,
-              initialEndDate: endDate.value,
-              onStartDateChanged: (date) {
-                pickDay(date);
-                startDate.value = date;
-                // The calendar cleared its end on a fresh start tap (it can't
-                // signal that — onEndDateChanged is non-nullable), so drop
-                // the stale end here to keep Apply gated correctly.
-                endDate.value = null;
-              },
-              onEndDateChanged: (date) {
-                pickDay(date);
-                endDate.value = date;
-              },
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 300,
+              child: M3ECalendarDateRangePicker(
+                firstDate: firstDate,
+                lastDate: lastDate,
+                initialStartDate: startDate.value,
+                initialEndDate: endDate.value,
+                onStartDateChanged: (date) {
+                  pickDay(date);
+                  startDate.value = date;
+                  // The calendar cleared its end on a fresh start tap (it can't
+                  // signal that — onEndDateChanged is non-nullable), so drop
+                  // the stale end here to keep Apply gated correctly.
+                  endDate.value = null;
+                },
+                onEndDateChanged: (date) {
+                  pickDay(date);
+                  endDate.value = date;
+                },
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-            child: M3EButton(
-              style: .filled,
-              size: .md,
-              onPressed: canApply ? apply : null,
-              child: const Text('Apply Range'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: M3EButton(
+                style: .filled,
+                size: .md,
+                onPressed: canApply ? apply : null,
+                child: const Text('Apply Range'),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

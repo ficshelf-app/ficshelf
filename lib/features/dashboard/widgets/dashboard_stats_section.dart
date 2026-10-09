@@ -98,7 +98,7 @@ class DashboardStatsSection extends StatelessWidget {
             isRight: true,
           ),
         ],
-      ).paddingSymmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+      ).paddingOnly(left: AppSpacing.sm, right: AppSpacing.sm, bottom: AppSpacing.xs),
     );
   }
 }

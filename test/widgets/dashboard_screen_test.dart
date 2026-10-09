@@ -1,0 +1,130 @@
+import 'package:drift/drift.dart';
+import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/network/dto/read_status.dart';
+import 'package:ficshelf/core/theme/themes.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/settings.dart';
+import 'package:ficshelf/core/widgets/custom_shimmer.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:ficshelf/features/dashboard/dashboard_screen.dart';
+import 'package:ficshelf/features/milestones/milestone_service.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/test_harness.dart';
+
+void main() {
+  late Database database;
+  late Settings settings;
+  late ErrorReporter errorReporter;
+  late MilestoneService milestoneService;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    CustomShimmer.disableShimmer = true;
+    Animate.defaultDuration = .zero;
+    database = createInMemoryDatabase();
+    errorReporter = ErrorReporter();
+    milestoneService = MilestoneService();
+    settings = Settings(
+      localAuth: TestLocalAuthentication(true),
+      secureStore: TestSecureSettingsStore(),
+    );
+    await settings.initialize();
+
+    getIt.registerSingleton<Database>(database);
+    getIt.registerSingleton<FicsDao>(database.ficsDao);
+    getIt.registerSingleton<MilestoneService>(milestoneService);
+    getIt.registerSingleton<Settings>(settings);
+    getIt.registerSingleton<ErrorReporter>(errorReporter);
+  });
+
+  tearDown(() async {
+    CustomShimmer.disableShimmer = false;
+    Animate.defaultDuration = const Duration(milliseconds: 300);
+    await getIt.reset();
+    await database.close();
+  });
+
+  Widget createTestWidget() {
+    return M3ETheme(
+      data: Themes.m3e,
+      child: const MaterialApp(home: DashboardScreen()),
+    );
+  }
+
+  void setupViewport(WidgetTester tester) {
+    tester.view.physicalSize = const Size(1000, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+  }
+
+  testWidgets('renders Dashboard screen with M3E sections and polished stats cards', (
+    tester,
+  ) async {
+    setupViewport(tester);
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    // Verify app bar title
+    expect(find.text('Dashboard'), findsOneWidget);
+
+    // Verify Statistics section and cards
+    expect(find.text('Statistics'), findsOneWidget);
+    expect(find.text('Fics Read'), findsOneWidget);
+    expect(find.text('Authors Read'), findsOneWidget);
+    expect(find.text('Words Read'), findsOneWidget);
+
+    // Verify cards are rendered with M3ECard
+    expect(find.byType(M3ECard), findsWidgets);
+
+    // Verify Discovery section and polished empty state
+    expect(find.text('Discovery'), findsOneWidget);
+    expect(find.text('No fics in this category yet'), findsOneWidget);
+    expect(find.byIcon(M3EIcons.inbox), findsOneWidget);
+  });
+
+  testWidgets('renders Quick Update carousel and Discovery list when fics exist', (tester) async {
+    setupViewport(tester);
+
+    await database.ficsDao.createFic(
+      createTestFicsCompanion(
+        title: 'Star Wars: A New Dawn',
+        author: 'John Doe',
+        readStatus: ReadStatus.reading,
+        words: 50000,
+        chapters: const Value(10),
+        readChapter: const Value(4),
+      ),
+    );
+
+    await database.ficsDao.createFic(
+      createTestFicsCompanion(
+        title: 'Harry Potter and the Secret',
+        author: 'Jane Smith',
+        readStatus: ReadStatus.unread,
+        words: 25000,
+      ),
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    // Quick Update carousel should now be visible
+    expect(find.text('Quick Update'), findsOneWidget);
+    expect(find.text('Star Wars: A New Dawn'), findsOneWidget);
+    expect(find.text('John Doe'), findsOneWidget);
+
+    // Discovery section should show the unread fic
+    expect(find.text('Discovery'), findsOneWidget);
+    expect(find.text('Harry Potter and the Secret'), findsOneWidget);
+    expect(find.text('Jane Smith'), findsOneWidget);
+  });
+}

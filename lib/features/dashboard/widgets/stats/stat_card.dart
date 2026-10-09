@@ -42,6 +42,7 @@ class StatCard extends StatelessWidget {
       return LoadingStat(
         title: title,
         icon: icon,
+        hasSubtitle: periodDescription != null,
         isTop: isTop,
         isBottom: isBottom,
         isLeft: isLeft,
@@ -104,7 +105,7 @@ class StatCard extends StatelessWidget {
           mainAxisAlignment: .spaceBetween,
           children: [
             Text(title, style: typeScale.titleSmall.copyWith(color: scheme.onSurfaceVariant)),
-            Icon(icon, size: AppSpacing.lg, color: scheme.onSurfaceVariant.alphaPercent(59)),
+            Icon(icon, size: 20, color: scheme.onSurfaceVariant.alphaPercent(59)),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -128,26 +129,25 @@ class StatCard extends StatelessWidget {
       ],
     ).paddingAll(AppSpacing.lg);
 
-    return Card(
+    return M3ECard(
+      variant: .filled,
       elevation: 0,
-      margin: .zero,
-      clipBehavior: .hardEdge,
+      padding: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
       color: scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: .only(
-          topLeft: isTop && isLeft
-              ? const Radius.circular(AppRadius.lg)
-              : const Radius.circular(AppRadius.cornerJoin),
-          topRight: isTop && isRight
-              ? const Radius.circular(AppRadius.lg)
-              : const Radius.circular(AppRadius.cornerJoin),
-          bottomLeft: isBottom && isLeft
-              ? const Radius.circular(AppRadius.lg)
-              : const Radius.circular(AppRadius.cornerJoin),
-          bottomRight: isBottom && isRight
-              ? const Radius.circular(AppRadius.lg)
-              : const Radius.circular(AppRadius.cornerJoin),
-        ),
+      borderRadius: BorderRadius.only(
+        topLeft: isTop && isLeft
+            ? const Radius.circular(AppRadius.lg)
+            : const Radius.circular(AppRadius.cornerJoin),
+        topRight: isTop && isRight
+            ? const Radius.circular(AppRadius.lg)
+            : const Radius.circular(AppRadius.cornerJoin),
+        bottomLeft: isBottom && isLeft
+            ? const Radius.circular(AppRadius.lg)
+            : const Radius.circular(AppRadius.cornerJoin),
+        bottomRight: isBottom && isRight
+            ? const Radius.circular(AppRadius.lg)
+            : const Radius.circular(AppRadius.cornerJoin),
       ),
       child: content,
     );
