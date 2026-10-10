@@ -8,8 +8,9 @@ import 'package:ficfetch/src/ficfetch_client.dart';
 import 'package:ficfetch/src/exceptions.dart';
 import 'package:ficfetch/src/models.dart';
 import 'package:ficfetch/src/scrapers/fichub.dart';
+import 'test_helper.dart';
 
-String _fixture(String name) => File('test/fixtures/$name').readAsStringSync();
+String _fixture(String name) => fixture(name);
 
 /// A stub HTTP client that returns fixture HTML based on the request URL.
 class _StubClient extends BaseClient {
@@ -79,9 +80,7 @@ class _BlockedDirectClient extends _StubClient {
     final url = request.url.toString();
     if (url.contains('fichub.net')) return super.send(request);
 
-    final body = File(
-      'test/fixtures/ffn_cloudflare_200.html',
-    ).readAsStringSync();
+    final body = _fixture('ffn_cloudflare_200.html');
     return StreamedResponse(
       Stream.value(body.codeUnits),
       200,
@@ -528,9 +527,7 @@ class _CloseTrackingClient extends _StubClient {
 class _ChallengeClient extends BaseClient {
   @override
   Future<StreamedResponse> send(BaseRequest request) async {
-    final body = File(
-      'test/fixtures/ffn_cloudflare_200.html',
-    ).readAsStringSync();
+    final body = _fixture('ffn_cloudflare_200.html');
     return StreamedResponse(
       Stream.value(body.codeUnits),
       200,
@@ -544,9 +541,7 @@ class _ChallengeClient extends BaseClient {
 class _DeletedStoryClient extends BaseClient {
   @override
   Future<StreamedResponse> send(BaseRequest request) async {
-    final body = File(
-      'test/fixtures/ffn_missing_story.html',
-    ).readAsStringSync();
+    final body = _fixture('ffn_missing_story.html');
     return StreamedResponse(
       Stream.value(body.codeUnits),
       200,

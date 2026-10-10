@@ -7,8 +7,9 @@ import 'package:ficfetch/src/exceptions.dart';
 import 'package:ficfetch/src/models.dart';
 import 'package:ficfetch/src/scrapers/common.dart';
 import 'package:ficfetch/src/scrapers/ffn.dart';
+import '../test_helper.dart';
 
-String _fixture(String name) => File('test/fixtures/$name').readAsStringSync();
+String _fixture(String name) => fixture(name);
 
 void main() {
   test('parses FFN fixture', () {

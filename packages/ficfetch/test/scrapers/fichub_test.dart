@@ -6,10 +6,10 @@ import 'package:test/test.dart';
 import 'package:ficfetch/src/exceptions.dart';
 import 'package:ficfetch/src/models.dart';
 import 'package:ficfetch/src/scrapers/fichub.dart';
+import '../test_helper.dart';
 
 Map<String, dynamic> _fixture(String name) =>
-    jsonDecode(File('test/fixtures/$name').readAsStringSync())
-        as Map<String, dynamic>;
+    jsonDecode(fixture(name)) as Map<String, dynamic>;
 
 void main() {
   group('parseFichub — AO3', () {

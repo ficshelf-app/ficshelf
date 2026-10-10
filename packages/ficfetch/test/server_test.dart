@@ -2,13 +2,15 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
+import 'test_helper.dart';
+
 /// Extracts the string literals from a `const <name> = { ... };` block.
 ///
 /// The proxy allowlist is private to `bin/server.dart` and cannot be imported,
 /// so it is read as source. That is acceptable for a drift test: the thing
 /// being guarded is precisely that two hand-maintained lists agree.
 Set<String> _hostSetFrom(String path, String name) {
-  final source = File(path).readAsStringSync();
+  final source = fixtureFile(path).readAsStringSync();
   final start = source.indexOf('$name = {');
   if (start == -1) {
     throw StateError('$name not found in $path');
