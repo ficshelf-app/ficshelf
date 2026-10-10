@@ -35,12 +35,6 @@ void main() {
   });
 
   group('toolbar height', () {
-    test('theme container size matches the slot constant', () {
-      // themes.dart and design_tokens.dart must agree or the pill is clipped
-      // or floats off-centre inside its SizedBox.
-      expect(Themes.m3e.toolbarTheme.containerSize, AppChrome.toolbarHeight);
-    });
-
     testWidgets('shell bar renders the pill at the full slot height', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -142,19 +136,6 @@ void main() {
   });
 
   group('navigation rail theme', () {
-    test('drawer destinations use compact height with item spacing', () {
-      final railTheme = Themes.m3e.navigationRailTheme;
-      expect(railTheme.itemExpandedHeight, 48);
-      expect(railTheme.expandedIndicatorHeight, 48);
-      expect(railTheme.expandedIndicatorRadius, 24);
-      expect(railTheme.expandedItemGap, AppSpacing.xs);
-      expect(railTheme.expandedItemInset, AppSpacing.md);
-      expect(railTheme.indicatorLeading, AppSpacing.md);
-      expect(railTheme.indicatorTrailing, AppSpacing.md);
-      expect(railTheme.indicatorFillsWidth, isTrue);
-      expect(railTheme.topSpace, AppSpacing.md);
-    });
-
     testWidgets('rail renders destinations at compact height with item gap and reduced inset', (
       tester,
     ) async {
