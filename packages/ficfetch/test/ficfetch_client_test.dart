@@ -203,7 +203,8 @@ void main() {
     );
   });
 
-  group('close()', () {    test('closes both the primary and proxy clients', () {
+  group('close()', () {
+    test('closes both the primary and proxy clients', () {
       final primary = _CloseTrackingClient();
       final proxy = _CloseTrackingClient();
       FicfetchClient(primary, proxyClient: proxy).close();
@@ -266,7 +267,8 @@ void main() {
       expect(
         direct.requests,
         isEmpty,
-        reason: 'SIYE should not fire a doomed direct request alongside the '
+        reason:
+            'SIYE should not fire a doomed direct request alongside the '
             'proxy — one transport is enough',
       );
       // Story page plus author page, both via the proxy.
@@ -274,25 +276,28 @@ void main() {
       expect(proxy.requests.first.host, 'siye.co.uk');
     });
 
-    test('still uses the direct client for SIYE when there is no proxy', () async {
-      final direct = _StubClient();
+    test(
+      'still uses the direct client for SIYE when there is no proxy',
+      () async {
+        final direct = _StubClient();
 
-      final meta = await FicfetchClient(
-        direct,
-      ).fetchMetadata('https://siye.co.uk/viewstory.php?sid=130812');
+        final meta = await FicfetchClient(
+          direct,
+        ).fetchMetadata('https://siye.co.uk/viewstory.php?sid=130812');
 
-      expect(meta.title, 'What the Room Required');
-      expect(direct.requests, hasLength(2));
-    });
+        expect(meta.title, 'What the Room Required');
+        expect(direct.requests, hasLength(2));
+      },
+    );
   });
 
   group('FicHub contestant', () {
     test('is not contacted unless explicitly enabled', () async {
       // Off by default: enabling it discloses every URL to a third party.
       final stub = _StubClient();
-      final meta = await FicfetchClient(stub).fetchMetadata(
-        'https://www.fanfiction.net/s/5782108/1/',
-      );
+      final meta = await FicfetchClient(
+        stub,
+      ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
 
       expect(meta.title, 'Harry Potter and the Methods of Rationality');
       expect(stub.fichubRequests, isEmpty);
@@ -335,43 +340,49 @@ void main() {
       expect(meta.source, 'https://archiveofourown.org/works/16957743');
     });
 
-    test('never turns FicHub\'s "unable to find" into a StoryNotFound', () async {
-      // Direct is Cloudflare-blocked, FicHub answers `err: -1, ret: 2`. That
-      // must surface as a transient failure, not a deletion: a live SIYE
-      // story returns exactly that response, because FicHub does not fetch
-      // SIYE on demand.
-      final blocked = _BlockedDirectClient();
+    test(
+      'never turns FicHub\'s "unable to find" into a StoryNotFound',
+      () async {
+        // Direct is Cloudflare-blocked, FicHub answers `err: -1, ret: 2`. That
+        // must surface as a transient failure, not a deletion: a live SIYE
+        // story returns exactly that response, because FicHub does not fetch
+        // SIYE on demand.
+        final blocked = _BlockedDirectClient();
 
-      await expectLater(
-        FicfetchClient(
-          blocked,
-          useFicHub: true,
-        ).fetchMetadata('https://www.fanfiction.net/s/13676003/1/'),
-        throwsA(
-          isA<FetchError>().having(
-            (e) => e,
-            'is not a StoryNotFoundError',
-            isNot(isA<StoryNotFoundError>()),
+        await expectLater(
+          FicfetchClient(
+            blocked,
+            useFicHub: true,
+          ).fetchMetadata('https://www.fanfiction.net/s/13676003/1/'),
+          throwsA(
+            isA<FetchError>().having(
+              (e) => e,
+              'is not a StoryNotFoundError',
+              isNot(isA<StoryNotFoundError>()),
+            ),
           ),
-        ),
-      );
-      expect(blocked.fichubRequests, hasLength(1));
-    });
+        );
+        expect(blocked.fichubRequests, hasLength(1));
+      },
+    );
 
-    test('still lets a first-party result win over FicHub saying "gone"', () async {
-      // The point of ranking FicHub last: the direct parse succeeds while
-      // FicHub reports the fic as unproducible. A StoryNotFoundError must not
-      // escape just because the third party doubted it.
-      final stub = _StubClient(forceFichubFixture: 'fichub_not_found.json');
+    test(
+      'still lets a first-party result win over FicHub saying "gone"',
+      () async {
+        // The point of ranking FicHub last: the direct parse succeeds while
+        // FicHub reports the fic as unproducible. A StoryNotFoundError must not
+        // escape just because the third party doubted it.
+        final stub = _StubClient(forceFichubFixture: 'fichub_not_found.json');
 
-      final meta = await FicfetchClient(
-        stub,
-        useFicHub: true,
-      ).fetchMetadata('https://archiveofourown.org/works/16957743');
+        final meta = await FicfetchClient(
+          stub,
+          useFicHub: true,
+        ).fetchMetadata('https://archiveofourown.org/works/16957743');
 
-      expect(meta.title, 'for as long as you need us');
-      expect(meta.site, Site.ao3);
-    });
+        expect(meta.title, 'for as long as you need us');
+        expect(meta.site, Site.ao3);
+      },
+    );
 
     test('is asked about SIYE too, which an earlier version excluded', () async {
       // The exclusion was based on one probe reading `ret: 1` as "no adapter".
@@ -400,10 +411,7 @@ void main() {
         stub,
         useFicHub: true,
       ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
-      await FicfetchClient(
-        stub,
-        useFicHub: true,
-      ).fetchMetadata(
+      await FicfetchClient(stub, useFicHub: true).fetchMetadata(
         'https://www.fanfiction.net/s/5782108/1/',
         fichubUserAgent: 'myapp/1.2 (+https://example.com)',
       );
@@ -471,25 +479,30 @@ void main() {
       );
     });
 
-    test('logs a losing contestant that fails after the race is decided', () async {
-      final log = <String>[];
+    test(
+      'logs a losing contestant that fails after the race is decided',
+      () async {
+        final log = <String>[];
 
-      final meta = await FicfetchClient(
-        _BlockedDirectClient(),
-        useFicHub: true,
-        debugLog: log.add,
-      ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
+        final meta = await FicfetchClient(
+          _BlockedDirectClient(),
+          useFicHub: true,
+          debugLog: log.add,
+        ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
 
-      expect(meta.title, 'Harry Potter and the Methods of Rationality');
-      // Either the direct leg lost-then-failed or FicHub won; both outcomes
-      // must be legible in the log rather than silently swallowed.
-      expect(
-        log.any(
-          (l) => l.contains('direct') && (l.contains('failed') || l.contains('already won')),
-        ),
-        isTrue,
-      );
-    });
+        expect(meta.title, 'Harry Potter and the Methods of Rationality');
+        // Either the direct leg lost-then-failed or FicHub won; both outcomes
+        // must be legible in the log rather than silently swallowed.
+        expect(
+          log.any(
+            (l) =>
+                l.contains('direct') &&
+                (l.contains('failed') || l.contains('already won')),
+          ),
+          isTrue,
+        );
+      },
+    );
 
     test('is optional and silent when null', () async {
       // Must not throw or allocate when the caller does not care.

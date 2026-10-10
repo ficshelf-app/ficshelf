@@ -24,18 +24,12 @@ Set<String> _hostSetFrom(String path, String name) {
       .map((line) => line.contains('//') ? line.split('//').first : line)
       .join('\n');
 
-  return RegExp(r"'([^']+)'")
-      .allMatches(body)
-      .map((m) => m.group(1)!)
-      .toSet();
+  return RegExp(r"'([^']+)'").allMatches(body).map((m) => m.group(1)!).toSet();
 }
 
 void main() {
   final proxyHosts = _hostSetFrom('bin/server.dart', '_allowedHosts');
-  final normalizeHosts = _hostSetFrom(
-    'lib/src/normalize.dart',
-    '_ao3Hosts',
-  );
+  final normalizeHosts = _hostSetFrom('lib/src/normalize.dart', '_ao3Hosts');
 
   group('proxy allowlist', () {
     test('covers every host normalizeUrl can accept', () {

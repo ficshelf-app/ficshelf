@@ -9,7 +9,7 @@ ENV PATH="/flutter/bin:$PATH"
 RUN flutter config --no-analytics && flutter precache --universal
 
 COPY pubspec.yaml ./
-RUN flutter pub get
+RUN sed -i '/resolution: workspace/d' pubspec.yaml && flutter pub get
 COPY lib/ lib/
 COPY bin/ bin/
 RUN dart compile exe bin/server.dart -o /app/server

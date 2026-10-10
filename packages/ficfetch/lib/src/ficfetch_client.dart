@@ -141,20 +141,19 @@ class FicfetchClient {
       return _dispatch(_httpClient, url, ao3SessionToken, headers);
     }
 
-    final contestants =
-        <({String name, Future<FicMetadata> Function() run})>[
-          (
-            name: useProxyOnly ? 'proxy (SIYE)' : 'direct',
-            run: () => _dispatch(
-              // Non-null whenever useProxyOnly is true; final field promotion
-              // carries that through the closure.
-              useProxyOnly ? _proxyClient : _httpClient,
-              url,
-              ao3SessionToken,
-              headers,
-            ),
-          ),
-        ];
+    final contestants = <({String name, Future<FicMetadata> Function() run})>[
+      (
+        name: useProxyOnly ? 'proxy (SIYE)' : 'direct',
+        run: () => _dispatch(
+          // Non-null whenever useProxyOnly is true; final field promotion
+          // carries that through the closure.
+          useProxyOnly ? _proxyClient : _httpClient,
+          url,
+          ao3SessionToken,
+          headers,
+        ),
+      ),
+    ];
 
     if (_proxyClient != null && !useProxyOnly) {
       final proxy = _proxyClient;
@@ -230,8 +229,10 @@ class FicfetchClient {
     void record(String name, Object error, StackTrace stack) {
       failures.add((name: name, error: error, stack: stack));
       pending--;
-      log('$name failed after ${clock.elapsedMilliseconds}ms: '
-          '${error.runtimeType}: $error');
+      log(
+        '$name failed after ${clock.elapsedMilliseconds}ms: '
+        '${error.runtimeType}: $error',
+      );
       if (pending != 0 || completer.isCompleted) return;
 
       final best = _bestFailure(failures);
@@ -241,8 +242,10 @@ class FicfetchClient {
           log('      $line');
         }
       }
-      log('all ${failures.length} contestants failed; rethrowing '
-          '${best.error.runtimeType} from "${best.name}"');
+      log(
+        'all ${failures.length} contestants failed; rethrowing '
+        '${best.error.runtimeType} from "${best.name}"',
+      );
       // The stack travels with the error it belongs to. Pairing the best
       // error with whichever stack happened to arrive first handed the caller
       // a trace for a completely different failure.
@@ -267,8 +270,10 @@ class FicfetchClient {
       attempt.then(
         (result) {
           if (completer.isCompleted) {
-            log('$name succeeded after ${clock.elapsedMilliseconds}ms, but '
-                'the race was already won');
+            log(
+              '$name succeeded after ${clock.elapsedMilliseconds}ms, but '
+              'the race was already won',
+            );
             return;
           }
           log('$name WON after ${clock.elapsedMilliseconds}ms');

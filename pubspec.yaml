@@ -6,6 +6,9 @@ version: 1.0.0
 environment:
   sdk: ^3.13.1
 
+workspace:
+  - packages/ficfetch
+
 dependencies:
   flutter:
     sdk: flutter
@@ -18,8 +21,6 @@ dependencies:
   awesome_extensions: ^2.1.0
   dio_smart_retry: ^7.0.1
   ficfetch:
-    git:
-      url: https://github.com/ficshelf-app/ficfetch
   curl_impersonate_dart:
     git:
       url: https://github.com/ficshelf-app/curl_impersonate_dart

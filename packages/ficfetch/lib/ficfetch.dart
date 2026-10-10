@@ -21,7 +21,7 @@
 ///
 /// For web clients behind CORS, inject a custom [http.Client] that routes
 /// requests through a proxy server.
-library ficfetch;
+library;
 
 export 'src/exceptions.dart';
 export 'src/ficfetch_client.dart';

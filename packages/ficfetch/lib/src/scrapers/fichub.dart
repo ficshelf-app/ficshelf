@@ -81,7 +81,9 @@ Future<FicMetadata> fetchFichub(
     throw FetchError('FicHub returned a non-JSON body');
   }
   if (decoded is! Map<String, dynamic>) {
-    throw FetchError('FicHub returned a JSON ${decoded.runtimeType}, not an object');
+    throw FetchError(
+      'FicHub returned a JSON ${decoded.runtimeType}, not an object',
+    );
   }
 
   return parseFichub(decoded, canonicalUrl: canonicalUrl, site: site);
@@ -163,7 +165,9 @@ int? _asInt(Object? value) {
 /// The first-party scrapers derive this the same way: anything not explicitly
 /// complete is treated as ongoing.
 String _asStatus(Object? value) =>
-    value.toString().trim().toLowerCase() == 'complete' ? 'Completed' : 'Ongoing';
+    value.toString().trim().toLowerCase() == 'complete'
+    ? 'Completed'
+    : 'Ongoing';
 
 /// Narrows FicHub's `2022-03-05T19:43:19` to the `yyyy-MM-dd` that the
 /// first-party parsers produce via [isoDate].
@@ -186,7 +190,10 @@ String? _asText(Object? value) {
 List<String> _stringList(Map<String, dynamic> ext, String key) {
   final value = ext[key];
   if (value is List) {
-    return value.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList();
+    return value
+        .map((e) => e.toString().trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
   }
   return const [];
 }

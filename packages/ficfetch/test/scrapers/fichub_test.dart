@@ -101,12 +101,7 @@ void main() {
 
     test('builds tags as genres then characters, omitting fandom', () {
       // Matches parseFfn, which does not put fandom in tags either.
-      expect(meta.tags, [
-        'Drama',
-        'Humor',
-        'Harry P.',
-        'Hermione G.',
-      ]);
+      expect(meta.tags, ['Drama', 'Humor', 'Harry P.', 'Hermione G.']);
     });
 
     test('de-slashes Hurt/Comfort before splitting genres', () {
