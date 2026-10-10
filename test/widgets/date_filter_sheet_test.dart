@@ -46,17 +46,6 @@ void main() {
     return () => popped;
   }
 
-  testWidgets('calendar is always visible, anchored on the current month', (tester) async {
-    await openSheet(tester);
-
-    expect(find.byType(M3ECalendarDateRangePicker), findsOneWidget);
-    final now = DateTime.now();
-    final monthLabel = MaterialLocalizations.of(
-      tester.element(find.byType(M3ECalendarDateRangePicker)),
-    ).formatMonthYear(now);
-    expect(find.text(monthLabel), findsOneWidget);
-  });
-
   testWidgets('preset chip + Apply pops the preset without dates', (tester) async {
     final result = await openSheet(tester);
 

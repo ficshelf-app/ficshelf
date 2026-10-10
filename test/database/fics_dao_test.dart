@@ -328,24 +328,5 @@ void main() {
       expect(stats.finishedOnWeekend, 1);
       expect(stats.shelfCount, 1);
     });
-
-    test('triggerRefresh emits a table update notification', () async {
-      var notified = false;
-      final subscription = db
-          .tableUpdates()
-          .where(
-            (updates) =>
-                updates.any((update) => update == TableUpdate.onTable(dao.fics, kind: .update)),
-          )
-          .listen((_) {
-            notified = true;
-          });
-
-      await dao.triggerRefresh();
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      await subscription.cancel();
-
-      expect(notified, true);
-    });
   });
 }

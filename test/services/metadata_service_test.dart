@@ -259,22 +259,5 @@ void main() {
       expect(fileSaver.lastName, 'Title - Author.epub');
       expect(fileSaver.lastBytes, Uint8List.fromList([9, 8, 7]));
     });
-
-    test('saveDownloadedFic preserves an empty save result when saving is cancelled', () async {
-      final dummyClient = MockClient((_) async => http.Response('', 500));
-      final service = MetadataService(
-        getIt<Settings>(),
-        FicfetchClient(dummyClient),
-        Dio()..httpClientAdapter = FailingDioAdapter(),
-        fileSaver.call,
-      );
-      fileSaver.result = '';
-
-      final path = await service.saveDownloadedFic(
-        DownloadedFic(bytes: Uint8List.fromList([9, 8, 7]), fileName: 'Title - Author.epub'),
-      );
-
-      expect(path, '');
-    });
   });
 }

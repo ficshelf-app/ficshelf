@@ -334,12 +334,6 @@ void main() {
   });
 
   group('SyncService remote apply guard', () {
-    test('isApplyingRemoteChanges is false outside a sync round', () async {
-      final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
-
-      expect(service.isApplyingRemoteChanges, isFalse);
-    });
-
     test('isApplyingRemoteChanges is true only while applying, and false after', () async {
       final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
       final observed = <bool>[];

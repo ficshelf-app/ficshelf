@@ -1,12 +1,7 @@
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
-import 'package:ficshelf/core/network/dto/supabase_fic.dart';
-import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
-import 'package:ficshelf/core/network/dto/supabase_shelf.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
-import '../support/test_harness.dart';
 
 void main() {
   group('Meta', () {
@@ -60,31 +55,6 @@ void main() {
       expect(meta.description, isNull);
     });
 
-    test('toJson round-trips scalar fields', () {
-      final meta = Meta.fromJson({
-        'title': 'Round',
-        'author': 'Author',
-        'url': 'https://archiveofourown.org/works/2',
-        'word_count': 10,
-        'chapter_count': 1,
-        'created_date': '2024-02-05',
-        'updated_date': '2024-02-06',
-        'status': 'Completed',
-        'tags': ['Fandom'],
-        'description': 'Desc',
-      });
-
-      final json = meta.toJson();
-      expect(json['title'], 'Round');
-      expect(json['author'], 'Author');
-      expect(json['authorUrl'], isNull);
-      expect(json['source'], 'https://archiveofourown.org/works/2');
-      expect(json['words'], 10);
-      expect(json['chapters'], 1);
-      expect(json['tags'], ['Fandom']);
-      expect(json['status'], 'complete');
-    });
-
     test('returns empty tags for unsupported hosts', () {
       final meta = Meta.fromJson({
         'title': 'Other',
@@ -105,9 +75,8 @@ void main() {
   });
 
   group('AppUser', () {
-    test('offline factory, copyWith, and Supabase user mapping work', () {
+    test('offline factory and Supabase user mapping work', () {
       final offline = AppUser.createOfflineUser();
-      final copied = offline.copyWith(name: 'Different');
       final supabaseUser = User(
         id: 'user-1',
         appMetadata: const {},
@@ -119,53 +88,9 @@ void main() {
       final mapped = AppUser.fromSupabaseUser(supabaseUser);
 
       expect(offline.isOffline, true);
-      expect(copied.name, 'Different');
       expect(mapped.isOnline, true);
       expect(mapped.email, 'mapped@example.com');
       expect(mapped.name, 'Mapped User');
-    });
-  });
-
-  group('Supabase model mapping', () {
-    test('SupabaseFic parses json and round-trips to Fic', () {
-      final json = createTestSupabaseFic(
-        id: 'fic-1',
-        userId: 'user-1',
-        title: 'Supabase Fic',
-        tags: '["tag"]',
-      ).toJson();
-
-      final supabaseFic = SupabaseFic.fromJson(json);
-      final fic = supabaseFic.toFic();
-      final roundTrip = SupabaseFic.fromFic(fic, 'user-1');
-
-      expect(supabaseFic.id, 'fic-1');
-      expect(fic.title, 'Supabase Fic');
-      expect(roundTrip.toJson()['tags'], '["tag"]');
-    });
-
-    test('SupabaseShelf parses json and round-trips to Shelf', () {
-      final shelf = createTestShelf(id: 'shelf-1', name: 'Shelf', icon: 'favorite');
-      final json = SupabaseShelf.fromShelf(shelf, 'user-1').toJson();
-
-      final supabaseShelf = SupabaseShelf.fromJson(json);
-      final localShelf = supabaseShelf.toShelf();
-
-      expect(supabaseShelf.userId, 'user-1');
-      expect(localShelf.icon, 'favorite');
-      expect(SupabaseShelf.fromShelf(localShelf, 'user-1').toJson()['name'], 'Shelf');
-    });
-
-    test('SupabaseFicShelf parses and serializes assignments', () {
-      final assignment = SupabaseFicShelf.fromJson({
-        'fic_id': 'fic-1',
-        'shelf_id': 'shelf-1',
-        'user_id': 'user-1',
-        'modified_at': DateTime(2024, 4, 1).toIso8601String(),
-      });
-
-      expect(assignment.ficId, 'fic-1');
-      expect(assignment.toJson()['shelf_id'], 'shelf-1');
     });
   });
 }

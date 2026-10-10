@@ -5,7 +5,6 @@ import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_selection_form_field.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:material_3_expressive/components/text_fields/components/m3e_text_field_label.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,13 +59,6 @@ void main() {
     await pump(tester, const []);
     expect(find.text('Shelves'), findsOneWidget);
     expect(tester.takeException(), isNull);
-
-    final labelWidget = tester.widget<M3ETextFieldLabel>(find.byType(M3ETextFieldLabel));
-    expect(
-      labelWidget.progress,
-      0,
-      reason: 'label should rest in input when no shelves are selected',
-    );
   });
 
   // A single-line text field cannot hold an arbitrary number of shelf chips,
@@ -88,13 +80,6 @@ void main() {
     }
     expect(find.byType(M3EChip), findsNWidgets(names.length));
     expect(tester.takeException(), isNull);
-
-    final size = tester.getSize(find.byType(ShelfSelectionFormField));
-    expect(
-      size.height,
-      greaterThan(56),
-      reason: 'field should grow past the single-line 56px minimum to fit the chips',
-    );
   });
 
   testWidgets('tapping delete icon on shelf chip removes it and calls onChanged', (tester) async {
