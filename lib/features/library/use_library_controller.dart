@@ -24,7 +24,7 @@ typedef LibraryControllerState = ({
   TextEditingController searchController,
   FocusNode searchFocusNode,
   ScrollController scrollController,
-  bool showScrollToTop,
+  ValueNotifier<bool> showScrollToTop,
   String activeShelfName,
   String? activeShelfIcon,
   Color? activeShelfColor,
@@ -68,7 +68,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
   final searchController = useTextEditingController(text: query.q);
   final searchFocusNode = useFocusNode();
   final scrollController = useScrollController();
-  final showScrollToTop = useState(false);
+  final showScrollToTop = useValueNotifier(false);
 
   final currentQuery = useRef(query);
   currentQuery.value = query;
@@ -251,7 +251,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     searchController: searchController,
     searchFocusNode: searchFocusNode,
     scrollController: scrollController,
-    showScrollToTop: showScrollToTop.value,
+    showScrollToTop: showScrollToTop,
     activeShelfName: activeShelfName,
     activeShelfIcon: activeShelfIcon,
     activeShelfColor: activeShelfColor,

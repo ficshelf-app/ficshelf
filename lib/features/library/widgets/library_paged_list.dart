@@ -37,7 +37,7 @@ class LibraryPagedList extends StatelessWidget {
             );
 
             // Only animate if enabled (initial load) and within the first few items
-            if (!shouldAnimateItems.value) return child;
+            if (index >= 10 || !shouldAnimateItems.value) return child;
 
             return child
                 .animate(key: ValueKey(item.id))

@@ -108,7 +108,7 @@ FicPaginationResult useFicPagination({
     };
   }, [db]);
 
-  final shouldAnimateItems = useState(true);
+  final shouldAnimateItems = useValueNotifier(true);
 
   useEffect(() {
     Timer? disableTimer;

@@ -10,6 +10,8 @@ import 'package:intl/intl.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 
 class LibraryItem extends StatelessWidget {
+  static final _wordCountFormat = NumberFormat.compact();
+
   final Fic fic;
   final bool first;
   final bool last;
@@ -89,7 +91,7 @@ class LibraryItem extends StatelessWidget {
                     Icon(M3EIcons.library_books, size: 14, color: scheme.onSurfaceVariant),
                     const SizedBox(width: 4),
                     Text(
-                      '${NumberFormat.compact().format(fic.words)} words',
+                      '${_wordCountFormat.format(fic.words)} words',
                       style: theme.typeScale.bodySmall.copyWith(
                         color: scheme.onSurfaceVariant,
                         fontSize: AppTypeScale.caption,
