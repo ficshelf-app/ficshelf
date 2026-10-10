@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 /// Tapping a preset chip loads that range into the calendar; tapping days in
 /// the calendar switches the selection to custom. Commits via the Apply
 /// button — nothing pops until then.
+typedef DateFilterResult = ({String preset, DateTime? startDate, DateTime? endDate});
+
 class DateFilterSheet extends HookWidget {
   final DateTime? initialStartDate;
   final DateTime? initialEndDate;
@@ -20,15 +22,13 @@ class DateFilterSheet extends HookWidget {
     required this.initialPreset,
   });
 
-  /// Presents the date filter sheet using the app's default Material bottom sheet
-  /// ([showM3EModalBottomSheet]).
-  static Future<Map<String, dynamic>?> show({
+  static Future<DateFilterResult?> show({
     required BuildContext context,
     DateTime? initialStartDate,
     DateTime? initialEndDate,
     required String initialPreset,
   }) {
-    return showM3EModalBottomSheet<Map<String, dynamic>>(
+    return showM3EModalBottomSheet<DateFilterResult>(
       context: context,
       builder: (sheetContext) => DateFilterSheet(
         initialStartDate: initialStartDate,
@@ -80,11 +80,11 @@ class DateFilterSheet extends HookWidget {
     }
 
     void apply() {
-      Navigator.of(context).pop({
-        'preset': preset.value,
-        if (isCustom) 'startDate': startDate.value,
-        if (isCustom) 'endDate': endDate.value,
-      });
+      Navigator.of(context).pop<DateFilterResult>((
+        preset: preset.value,
+        startDate: isCustom ? startDate.value : null,
+        endDate: isCustom ? endDate.value : null,
+      ));
     }
 
     final canApply = !isCustom || (startDate.value != null && endDate.value != null);

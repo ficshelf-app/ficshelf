@@ -47,53 +47,32 @@ class MilestoneTile extends StatelessWidget {
           : const Radius.circular(AppRadius.cornerJoin),
     );
 
-    final Color cardColor;
-    if (mystery) {
-      cardColor = scheme.surfaceContainerLow;
-    } else if (unlocked) {
-      cardColor = scheme.primaryContainer.alphaPercent(isNew ? 100 : 70);
-    } else {
-      cardColor = scheme.surfaceContainerLow;
-    }
+    final (cardColor, tileIcon, iconColor, titleColor, descColor) = switch ((mystery, unlocked)) {
+      (true, _) => (
+        scheme.surfaceContainerLow,
+        Icons.question_mark_rounded,
+        scheme.onSurfaceVariant.alphaPercent(25),
+        scheme.onSurfaceVariant.alphaPercent(30),
+        scheme.onSurfaceVariant.alphaPercent(20),
+      ),
+      (false, true) => (
+        scheme.primaryContainer.alphaPercent(isNew ? 100 : 70),
+        milestone.icon,
+        scheme.primary,
+        scheme.onPrimaryContainer,
+        scheme.onPrimaryContainer.alphaPercent(80),
+      ),
+      (false, false) => (
+        scheme.surfaceContainerLow,
+        Icons.lock_outline,
+        scheme.onSurfaceVariant.alphaPercent(40),
+        scheme.onSurfaceVariant.alphaPercent(60),
+        scheme.onSurfaceVariant.alphaPercent(40),
+      ),
+    };
 
-    final IconData tileIcon;
-    if (mystery) {
-      tileIcon = Icons.question_mark_rounded;
-    } else if (unlocked) {
-      tileIcon = milestone.icon;
-    } else {
-      tileIcon = Icons.lock_outline;
-    }
-
-    final Color iconColor;
-    if (mystery) {
-      iconColor = scheme.onSurfaceVariant.alphaPercent(25);
-    } else if (unlocked) {
-      iconColor = scheme.primary;
-    } else {
-      iconColor = scheme.onSurfaceVariant.alphaPercent(40);
-    }
-
-    final String titleText = mystery ? '???' : milestone.title;
-    final String descText = mystery ? 'A secret achievement...' : milestone.description;
-
-    final Color titleColor;
-    if (mystery) {
-      titleColor = scheme.onSurfaceVariant.alphaPercent(30);
-    } else if (unlocked) {
-      titleColor = scheme.onPrimaryContainer;
-    } else {
-      titleColor = scheme.onSurfaceVariant.alphaPercent(60);
-    }
-
-    final Color descColor;
-    if (mystery) {
-      descColor = scheme.onSurfaceVariant.alphaPercent(20);
-    } else if (unlocked) {
-      descColor = scheme.onPrimaryContainer.alphaPercent(80);
-    } else {
-      descColor = scheme.onSurfaceVariant.alphaPercent(40);
-    }
+    final titleText = mystery ? '???' : milestone.title;
+    final descText = mystery ? 'A secret achievement...' : milestone.description;
 
     return Material(
       color: cardColor,

@@ -30,11 +30,11 @@ class DownloadScreen extends HookWidget {
       body: Center(
         child: SingleChildScrollView(
           padding: const .symmetric(horizontal: AppSpacing.xl),
-          child: download == null
-              ? (controller.errorMessage == null
-                    ? _DownloadingView(controller: controller)
-                    : _ErrorView(message: controller.errorMessage!, onRetry: controller.onRetry))
-              : _ReadyView(controller: controller, formatBytes: _formatBytes),
+          child: switch ((download, controller.errorMessage)) {
+            (null, final error?) => _ErrorView(message: error, onRetry: controller.onRetry),
+            (null, _) => _DownloadingView(controller: controller),
+            _ => _ReadyView(controller: controller, formatBytes: _formatBytes),
+          },
         ),
       ),
     );

@@ -198,7 +198,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
 
   final onOpenSortOptions = useCallback(() async {
     final queryRef = currentQuery.value;
-    final result = await M3EBottomSheet.show<Map<String, dynamic>>(
+    final result = await M3EBottomSheet.show<SortResult>(
       context,
       builder: (sheetContext) => SortSheet(
         initialField: queryRef.sortField,
@@ -216,11 +216,13 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
 
     if (result == null || !context.mounted) return;
 
+    final (:sortField, :sortAscending) = result;
+
     context.router.navigate(
       _routeFor(
         currentQuery.value.copyWith(
-          sort: () => result['sortField'] as String,
-          order: () => result['sortAscending'] as bool ? 'asc' : 'desc',
+          sort: () => sortField,
+          order: () => sortAscending ? 'asc' : 'desc',
         ),
       ),
     );

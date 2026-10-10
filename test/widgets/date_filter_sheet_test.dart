@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   /// Pumps a host page that opens the sheet; returns a getter for the pop
   /// result (read it after interacting with the sheet).
-  Future<Map<String, dynamic>? Function()> openSheet(WidgetTester tester) async {
-    Map<String, dynamic>? popped;
+  Future<DateFilterResult? Function()> openSheet(WidgetTester tester) async {
+    DateFilterResult? popped;
     await tester.pumpWidget(
       M3ETheme(
         data: Themes.m3e,
@@ -20,8 +20,8 @@ void main() {
               builder: (context) => Center(
                 child: M3EButton(
                   onPressed: () async {
-                    popped = await Navigator.of(context).push<Map<String, dynamic>>(
-                      MaterialPageRoute<Map<String, dynamic>>(
+                    popped = await Navigator.of(context).push<DateFilterResult>(
+                      MaterialPageRoute<DateFilterResult>(
                         builder: (_) => const Scaffold(
                           body: DateFilterSheet(
                             initialPreset: 'month',
@@ -66,8 +66,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(result(), isNotNull);
-    expect(result()!['preset'], 'last_year');
-    expect(result()!.containsKey('startDate'), isFalse);
+    expect(result()!.preset, 'last_year');
+    expect(result()!.startDate, isNull);
   });
 
   testWidgets('tapping a day switches the selection to custom', (tester) async {
@@ -91,13 +91,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(result(), isNotNull);
-    expect(result()!['preset'], 'custom');
-    expect(result()!['startDate'], isNotNull);
-    expect(result()!['endDate'], isNotNull);
+    expect(result()!.preset, 'custom');
+    expect(result()!.startDate, isNotNull);
+    expect(result()!.endDate, isNotNull);
   });
 
   testWidgets('DateFilterSheet.show opens as modal bottom sheet and applies', (tester) async {
-    Map<String, dynamic>? result;
+    DateFilterResult? result;
     await tester.pumpWidget(
       M3ETheme(
         data: Themes.m3e,
@@ -131,6 +131,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(result, isNotNull);
-    expect(result!['preset'], 'month');
+    expect(result!.preset, 'month');
   });
 }

@@ -77,14 +77,12 @@ DashboardControllerState useDashboardController({
 
     if (result == null || !context.mounted) return;
 
-    final newPreset = (result['preset'] ?? 'month') as String;
-    final newStart = result['startDate'] as DateTime?;
-    final newEnd = result['endDate'] as DateTime?;
+    final (:preset, startDate: newStart, endDate: newEnd) = result;
 
     context.router.navigate(
-      newPreset == 'month'
+      preset == 'month'
           ? DashboardRoute(category: category)
-          : DashboardRoute(start: newStart, end: newEnd, preset: newPreset, category: category),
+          : DashboardRoute(start: newStart, end: newEnd, preset: preset, category: category),
     );
   }, [startDate, endDate, datePreset, category]);
 

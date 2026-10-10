@@ -6,6 +6,8 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
+typedef SortResult = ({String sortField, bool sortAscending});
+
 class SortSheet extends HookWidget {
   final String initialField;
   final bool initialAscending;
@@ -26,10 +28,10 @@ class SortSheet extends HookWidget {
     final localAscending = useState(initialAscending);
 
     void apply() {
-      Navigator.pop(context, {
-        'sortField': localField.value,
-        'sortAscending': localAscending.value,
-      });
+      Navigator.pop<SortResult>(context, (
+        sortField: localField.value,
+        sortAscending: localAscending.value,
+      ));
     }
 
     return M3ESurface(
