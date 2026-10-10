@@ -155,13 +155,7 @@ const _bookPalettesLight = <_BookPalette>[
 /// template, drawn in canvas space with zero asset overhead. These run once
 /// per cover (on cache miss) inside the recorded [ui.Picture].
 abstract final class CoverTextures {
-  /// 1. Linen Crossweave (Linen Cloth Hardcover).
-  static void drawLinenWeave(Canvas canvas, Color color) {
-    final paint = Paint()
-      ..color = color.alphaPercent(46)
-      ..strokeWidth = 0.9
-      ..style = .stroke;
-
+  static final Path _linenWeavePath = () {
     final path = Path();
     for (double x = -450; x < coverCanvasWidth + 450; x += 20) {
       path.moveTo(x, 0);
@@ -169,50 +163,42 @@ abstract final class CoverTextures {
       path.moveTo(x + 450, 0);
       path.lineTo(x, coverCanvasHeight);
     }
-    canvas.drawPath(path, paint);
-  }
+    return path;
+  }();
 
-  /// 2. Morocco Pebble Leather (Quarter-Bound Leather).
-  static void drawMoroccoLeather(Canvas canvas, Color color) {
-    final paint = Paint()
-      ..color = color.alphaPercent(38)
-      ..style = .fill;
-
+  static final Path _moroccoLeatherPath = () {
+    final path = Path();
     for (double y = 0; y < coverCanvasHeight; y += 14) {
       for (double x = 0; x < coverCanvasWidth; x += 14) {
-        canvas.drawCircle(Offset(x + 3, y + 3), 1.4, paint);
-        canvas.drawCircle(Offset(x + 10, y + 4), 1.1, paint);
-        canvas.drawCircle(Offset(x + 7, y + 8), 1.5, paint);
-        canvas.drawCircle(Offset(x + 2, y + 11), 1.2, paint);
-        canvas.drawCircle(Offset(x + 11, y + 11), 1.4, paint);
+        path.addOval(Rect.fromCircle(center: Offset(x + 3, y + 3), radius: 1.4));
+        path.addOval(Rect.fromCircle(center: Offset(x + 10, y + 4), radius: 1.1));
+        path.addOval(Rect.fromCircle(center: Offset(x + 7, y + 8), radius: 1.5));
+        path.addOval(Rect.fromCircle(center: Offset(x + 2, y + 11), radius: 1.2));
+        path.addOval(Rect.fromCircle(center: Offset(x + 11, y + 11), radius: 1.4));
       }
     }
-  }
+    return path;
+  }();
 
-  /// 3. Laid Antique Rib (Gilded Corner Filigree).
-  static void drawLaidRib(Canvas canvas, Color color) {
-    final ribPaint = Paint()
-      ..color = color.alphaPercent(30)
-      ..strokeWidth = 0.8;
-    final chainPaint = Paint()
-      ..color = color.alphaPercent(18)
-      ..strokeWidth = 0.5;
-
+  static final Path _laidRibPath = () {
+    final path = Path();
     for (double y = 0; y < coverCanvasHeight; y += 6) {
-      canvas.drawLine(Offset(0, y), Offset(coverCanvasWidth, y), ribPaint);
+      path.moveTo(0, y);
+      path.lineTo(coverCanvasWidth, y);
     }
+    return path;
+  }();
+
+  static final Path _laidChainPath = () {
+    final path = Path();
     for (double x = 0; x < coverCanvasWidth; x += 20) {
-      canvas.drawLine(Offset(x, 0), Offset(x, coverCanvasHeight), chainPaint);
+      path.moveTo(x, 0);
+      path.lineTo(x, coverCanvasHeight);
     }
-  }
+    return path;
+  }();
 
-  /// 4. Diamond Buckram (Fine Press Medallion).
-  static void drawDiamondBuckram(Canvas canvas, Color color) {
-    final paint = Paint()
-      ..color = color.alphaPercent(40)
-      ..strokeWidth = 0.9
-      ..style = .stroke;
-
+  static final Path _diamondBuckramPath = () {
     final path = Path();
     for (double y = 0; y < coverCanvasHeight; y += 12) {
       for (double x = 0; x < coverCanvasWidth; x += 12) {
@@ -223,16 +209,10 @@ abstract final class CoverTextures {
         path.close();
       }
     }
-    canvas.drawPath(path, paint);
-  }
+    return path;
+  }();
 
-  /// 5. Herringbone Canvas Twill (Debossed Heritage Panel).
-  static void drawHerringboneTwill(Canvas canvas, Color color) {
-    final paint = Paint()
-      ..color = color.alphaPercent(36)
-      ..strokeWidth = 1.0
-      ..style = .stroke;
-
+  static final Path _herringboneTwillPath = () {
     final path = Path();
     for (double y = 0; y < coverCanvasHeight; y += 12) {
       for (double x = 0; x < coverCanvasWidth; x += 12) {
@@ -244,16 +224,10 @@ abstract final class CoverTextures {
         path.lineTo(x + 12, y + 12);
       }
     }
-    canvas.drawPath(path, paint);
-  }
+    return path;
+  }();
 
-  /// 6. Moiré Silk Watermark (Celestial Starline).
-  static void drawMoireSilk(Canvas canvas, Color color) {
-    final paint = Paint()
-      ..color = color.alphaPercent(30)
-      ..strokeWidth = 1.0
-      ..style = .stroke;
-
+  static final Path _moireSilkPath = () {
     final path = Path();
     for (double y = 0; y < coverCanvasHeight; y += 20) {
       for (double x = 0; x < coverCanvasWidth; x += 20) {
@@ -263,7 +237,64 @@ abstract final class CoverTextures {
         path.quadraticBezierTo(x + 10, y + 10, x + 20, y + 15);
       }
     }
-    canvas.drawPath(path, paint);
+    return path;
+  }();
+
+  /// 1. Linen Crossweave (Linen Cloth Hardcover).
+  static void drawLinenWeave(Canvas canvas, Color color) {
+    final paint = Paint()
+      ..color = color.alphaPercent(46)
+      ..strokeWidth = 0.9
+      ..style = .stroke;
+    canvas.drawPath(_linenWeavePath, paint);
+  }
+
+  /// 2. Morocco Pebble Leather (Quarter-Bound Leather).
+  static void drawMoroccoLeather(Canvas canvas, Color color) {
+    final paint = Paint()
+      ..color = color.alphaPercent(38)
+      ..style = .fill;
+    canvas.drawPath(_moroccoLeatherPath, paint);
+  }
+
+  /// 3. Laid Antique Rib (Gilded Corner Filigree).
+  static void drawLaidRib(Canvas canvas, Color color) {
+    final ribPaint = Paint()
+      ..color = color.alphaPercent(30)
+      ..strokeWidth = 0.8;
+    final chainPaint = Paint()
+      ..color = color.alphaPercent(18)
+      ..strokeWidth = 0.5;
+
+    canvas.drawPath(_laidRibPath, ribPaint);
+    canvas.drawPath(_laidChainPath, chainPaint);
+  }
+
+  /// 4. Diamond Buckram (Fine Press Medallion).
+  static void drawDiamondBuckram(Canvas canvas, Color color) {
+    final paint = Paint()
+      ..color = color.alphaPercent(40)
+      ..strokeWidth = 0.9
+      ..style = .stroke;
+    canvas.drawPath(_diamondBuckramPath, paint);
+  }
+
+  /// 5. Herringbone Canvas Twill (Debossed Heritage Panel).
+  static void drawHerringboneTwill(Canvas canvas, Color color) {
+    final paint = Paint()
+      ..color = color.alphaPercent(36)
+      ..strokeWidth = 1.0
+      ..style = .stroke;
+    canvas.drawPath(_herringboneTwillPath, paint);
+  }
+
+  /// 6. Moiré Silk Watermark (Celestial Starline).
+  static void drawMoireSilk(Canvas canvas, Color color) {
+    final paint = Paint()
+      ..color = color.alphaPercent(30)
+      ..strokeWidth = 1.0
+      ..style = .stroke;
+    canvas.drawPath(_moireSilkPath, paint);
   }
 }
 

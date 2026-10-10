@@ -12,7 +12,7 @@ import 'cover_templates.dart';
 const double _coverCanvasWidth = coverCanvasWidth;
 const double _coverCanvasHeight = coverCanvasHeight;
 
-const int _maxCachedPictures = 300;
+const int _maxCachedPictures = 500;
 
 /// LRU cache of rendered cover [ui.Picture]s keyed on
 /// `"<title>::<author>::<isDark>"`. A [ui.Picture] only retains vector
@@ -60,6 +60,7 @@ void clearCoverPictureCache() {
     picture.dispose();
   }
   _pictureCache.clear();
+  CoverTextEngine.clearCache();
 }
 
 /// Rasterizes the deterministic cover for [fic] to PNG bytes without any
@@ -121,12 +122,10 @@ class FicCover extends StatelessWidget {
     return SizedBox(
       width: width,
       height: height,
-      child: RepaintBoundary(
-        child: ClipRRect(
-          borderRadius: .circular(8),
-          child: CustomPaint(
-            painter: _CoverMasterPainter(title: fic.title, author: fic.author, isDark: isDark),
-          ),
+      child: ClipRRect(
+        borderRadius: .circular(8),
+        child: CustomPaint(
+          painter: _CoverMasterPainter(title: fic.title, author: fic.author, isDark: isDark),
         ),
       ),
     );

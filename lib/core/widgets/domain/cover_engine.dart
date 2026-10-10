@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
@@ -86,45 +87,107 @@ class TextFitResult {
 /// Downscaling, wrapping, and ellipsis truncation for cover text, measured
 /// against the virtual 300x450 cover canvas.
 abstract final class CoverTextEngine {
+  static final LinkedHashMap<String, TextFitResult> _textFitCache = LinkedHashMap();
+  static const int _maxCachedTextFits = 600;
+  static final TextPainter _measuringPainter = TextPainter(
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  );
+
+  static void clearCache() {
+    _textFitCache.clear();
+  }
+
   static TextFitResult fitText({required String rawText, required TextPlacementConfig config}) {
+    final cacheKey =
+        '${config.width}_${config.maxLines}_${config.baseSize}_${config.minSize}_${config.centerY}_${config.letterSpacing}_${config.lineHeight}_${config.uppercase}_$rawText';
+    final cached = _textFitCache.remove(cacheKey);
+    if (cached != null) {
+      _textFitCache[cacheKey] = cached;
+      return cached;
+    }
+
+    final result = _computeFitText(rawText: rawText, config: config);
+    while (_textFitCache.length >= _maxCachedTextFits) {
+      _textFitCache.remove(_textFitCache.keys.first);
+    }
+    _textFitCache[cacheKey] = result;
+    return result;
+  }
+
+  static TextFitResult _computeFitText({
+    required String rawText,
+    required TextPlacementConfig config,
+  }) {
     final text = config.uppercase ? rawText.toUpperCase() : rawText;
     final words = text.split(RegExp(r'\s+')).where((word) => word.isNotEmpty).toList();
 
-    double fontSize = config.baseSize;
-    var fittedLines = <String>[];
+    if (words.isEmpty) {
+      return TextFitResult(
+        fontSize: config.baseSize,
+        lines: const [],
+        lineYs: const [],
+        lineHeight: config.lineHeight,
+        totalHeight: 0,
+      );
+    }
 
-    for (; fontSize >= config.minSize; fontSize -= 1.0) {
-      fittedLines = [];
+    int low = config.minSize.round();
+    int high = config.baseSize.round();
+    int bestSize = low;
+
+    bool fitsAt(double size) {
+      var lineCount = 0;
       var current = '';
-
       for (final word in words) {
         final candidate = current.isEmpty ? word : '$current $word';
-        if (current.isEmpty || _measurePainter(candidate, fontSize, config).width <= config.width) {
+        if (current.isEmpty || _measureWidth(candidate, size, config) <= config.width) {
           current = candidate;
         } else {
-          fittedLines.add(current);
+          lineCount++;
+          if (lineCount > config.maxLines) return false;
           current = word;
         }
       }
-      if (current.isNotEmpty) fittedLines.add(current);
-
-      var overflow = false;
-      for (final line in fittedLines) {
-        if (_measurePainter(line, fontSize, config).width > config.width + 0.75) {
-          overflow = true;
-          break;
-        }
+      if (current.isNotEmpty) {
+        lineCount++;
+        if (lineCount > config.maxLines) return false;
       }
-
-      if (fittedLines.length <= config.maxLines && !overflow) break;
+      if (_measureWidth(current, size, config) > config.width + 0.75) {
+        return false;
+      }
+      return true;
     }
 
-    if (fontSize < config.minSize) fontSize = config.minSize;
+    while (low <= high) {
+      final mid = (low + high) ~/ 2;
+      if (fitsAt(mid.toDouble())) {
+        bestSize = mid;
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
+    }
+
+    final double fontSize = bestSize.toDouble();
+    var fittedLines = <String>[];
+    var current = '';
+
+    for (final word in words) {
+      final candidate = current.isEmpty ? word : '$current $word';
+      if (current.isEmpty || _measureWidth(candidate, fontSize, config) <= config.width) {
+        current = candidate;
+      } else {
+        fittedLines.add(current);
+        current = word;
+      }
+    }
+    if (current.isNotEmpty) fittedLines.add(current);
 
     if (fittedLines.length > config.maxLines) {
       fittedLines = fittedLines.sublist(0, config.maxLines);
       var last = fittedLines.last;
-      while (last.isNotEmpty && _measurePainter('$last…', fontSize, config).width > config.width) {
+      while (last.isNotEmpty && _measureWidth('$last…', fontSize, config) > config.width) {
         last = last.substring(0, last.length - 1).trimRight();
       }
       fittedLines[fittedLines.length - 1] = '$last…';
@@ -153,29 +216,25 @@ abstract final class CoverTextEngine {
   /// Returns [line] unchanged if it fits [config.width] at [fontSize];
   /// otherwise hard-trims it and appends an ellipsis.
   static String _truncateToFit(String line, double fontSize, TextPlacementConfig config) {
-    if (_measurePainter(line, fontSize, config).width <= config.width) return line;
+    if (_measureWidth(line, fontSize, config) <= config.width) return line;
     var truncated = line;
-    while (truncated.isNotEmpty &&
-        _measurePainter('$truncated…', fontSize, config).width > config.width) {
+    while (truncated.isNotEmpty && _measureWidth('$truncated…', fontSize, config) > config.width) {
       truncated = truncated.substring(0, truncated.length - 1).trimRight();
     }
     return '$truncated…';
   }
 
-  static TextPainter _measurePainter(String text, double fontSize, TextPlacementConfig config) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: config.style.copyWith(
-          fontSize: fontSize,
-          letterSpacing: config.letterSpacing,
-          height: config.lineHeight,
-        ),
+  static double _measureWidth(String text, double fontSize, TextPlacementConfig config) {
+    _measuringPainter.text = TextSpan(
+      text: text,
+      style: config.style.copyWith(
+        fontSize: fontSize,
+        letterSpacing: config.letterSpacing,
+        height: config.lineHeight,
       ),
-      textDirection: .ltr,
-      maxLines: 1,
-    )..layout();
-    return painter;
+    );
+    _measuringPainter.layout();
+    return _measuringPainter.width;
   }
 
   static void drawFittedText(
