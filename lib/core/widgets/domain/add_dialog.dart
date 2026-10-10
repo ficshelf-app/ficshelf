@@ -10,31 +10,20 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A Material 3 Expressive dialog and bottom sheet for adding fanfiction to the library.
+/// A Material 3 Expressive bottom sheet for adding fanfiction to the library.
 ///
 /// Features automatic clipboard URL detection on launch, platform source indicators
 /// (AO3, FanFiction.net, Royal Road, Wattpad), instant one-tap link intake, and a dedicated
 /// manual entry route for offline/untracked stories.
 class FicAddDialog extends HookWidget {
-  final bool isSheet;
+  const FicAddDialog({super.key});
 
-  const FicAddDialog({super.key, this.isSheet = false});
-
-  /// Presents the add dialog adaptively: as an M3E bottom sheet on compact mobile
-  /// screens (<600dp width) and as a centered [M3EDialog] on larger viewports.
+  /// Presents the add dialog as an M3E bottom sheet.
   static Future<void> show(BuildContext context) async {
-    final width = MediaQuery.sizeOf(context).width;
-    if (width < 600) {
-      await showM3EModalBottomSheet<void>(
-        context: context,
-        builder: (sheetContext) => const FicAddDialog(isSheet: true),
-      );
-    } else {
-      await M3EDialog.show<void>(
-        context,
-        dialog: const M3ESurface(child: FicAddDialog(isSheet: false)),
-      );
-    }
+    await showM3EModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => const FicAddDialog(),
+    );
   }
 
   String? _validate(String? value) {
@@ -312,122 +301,89 @@ class FicAddDialog extends HookWidget {
       ],
     );
 
-    if (isSheet) {
-      return Container(
-        padding: EdgeInsets.only(
-          left: AppSpacing.lg,
-          right: AppSpacing.lg,
-          top: AppSpacing.sm,
-          bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.lg,
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .stretch,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const .all(AppSpacing.xs),
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                    ),
-                    child: Icon(M3EIcons.add_link, color: scheme.onPrimaryContainer, size: 20),
+    return Container(
+      padding: EdgeInsets.only(
+        left: AppSpacing.lg,
+        right: AppSpacing.lg,
+        top: AppSpacing.sm,
+        bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.lg,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: .min,
+          crossAxisAlignment: .stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const .all(AppSpacing.xs),
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: .start,
+                  child: Icon(M3EIcons.add_link, color: scheme.onPrimaryContainer, size: 20),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: .start,
+                    children: [
+                      Text(
+                        'Add Fanfiction',
+                        style: typeScale.titleLarge.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      Text(
+                        'Import via link or enter details manually',
+                        style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            intakeBody,
+            const SizedBox(height: AppSpacing.lg),
+            Row(
+              children: [
+                Expanded(
+                  child: M3EButton.icon(
+                    style: M3EButtonStyle.text,
+                    onPressed: enterManually,
+                    icon: const Icon(M3EIcons.edit_note, size: 18),
+                    label: const Text(
+                      'Enter Manually',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: M3EButton.filled(
+                    onPressed: submit,
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          'Add Fanfiction',
-                          style: typeScale.titleLarge.copyWith(fontWeight: FontWeight.w600),
+                        Flexible(
+                          child: Text(
+                            'Add to Library',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        Text(
-                          'Import via link or enter details manually',
-                          style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                        ),
+                        SizedBox(width: AppSpacing.xs),
+                        Icon(M3EIcons.arrow_forward, size: 16),
                       ],
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              intakeBody,
-              const SizedBox(height: AppSpacing.lg),
-              Row(
-                children: [
-                  Expanded(
-                    child: M3EButton.icon(
-                      style: M3EButtonStyle.text,
-                      onPressed: enterManually,
-                      icon: const Icon(M3EIcons.edit_note, size: 18),
-                      label: const Text(
-                        'Enter Manually',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: M3EButton.filled(
-                      onPressed: submit,
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              'Add to Library',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          SizedBox(width: AppSpacing.xs),
-                          Icon(M3EIcons.arrow_forward, size: 16),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
-      );
-    }
-
-    return M3EDialog(
-      scrollController: ScrollController(),
-      icon: Container(
-        padding: const .all(AppSpacing.sm),
-        decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
-        child: Icon(M3EIcons.add_link, color: scheme.onPrimaryContainer, size: 28),
       ),
-      title: 'Add Fanfiction',
-      subhead: 'Paste a link to import metadata and chapters automatically',
-      content: intakeBody,
-      actions: [
-        M3EButton.icon(
-          style: M3EButtonStyle.text,
-          onPressed: enterManually,
-          icon: const Icon(M3EIcons.edit_note, size: 18),
-          label: const Text('Enter Manually'),
-        ),
-        M3EButton.filled(
-          onPressed: submit,
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Add to Library'),
-              SizedBox(width: AppSpacing.xs),
-              Icon(M3EIcons.arrow_forward, size: 18),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

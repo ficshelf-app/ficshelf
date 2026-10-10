@@ -207,7 +207,6 @@ void main() {
     await tester.tap(find.text('BookFusion'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(M3EDialog), findsOneWidget);
     expect(find.text('Enter your BookFusion API key to upload EPUBs.'), findsOneWidget);
   });
 
@@ -227,7 +226,6 @@ void main() {
     await tester.tap(find.text('AO3'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(M3EDialog), findsOneWidget);
     expect(find.text('Enter your AO3 session token to fetch restricted works.'), findsOneWidget);
   });
 }

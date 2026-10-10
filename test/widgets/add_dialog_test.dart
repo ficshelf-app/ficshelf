@@ -41,20 +41,12 @@ void main() {
     expect(FicAddDialog.detectArchivePlatform('https://github.com'), isNull);
   });
 
-  testWidgets('renders FicAddDialog in dialog mode with M3E components', (tester) async {
-    tester.view.physicalSize = const Size(1000, 1600);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-
-    await tester.pumpWidget(createTestWidget(child: const FicAddDialog(isSheet: false)));
+  testWidgets('renders FicAddDialog with expected components', (tester) async {
+    await tester.pumpWidget(createTestWidget(child: const FicAddDialog()));
     await tester.pumpAndSettle();
 
-    expect(find.byType(M3EDialog), findsOneWidget);
     expect(find.text('Add Fanfiction'), findsOneWidget);
-    expect(find.text('Paste a link to import metadata and chapters automatically'), findsOneWidget);
+    expect(find.text('Import via link or enter details manually'), findsOneWidget);
     expect(find.text('Story URL'), findsOneWidget);
     expect(find.text('Supported:'), findsOneWidget);
     expect(find.text('AO3'), findsOneWidget);
@@ -65,17 +57,9 @@ void main() {
   });
 
   testWidgets('shows validation error when submitting empty URL', (tester) async {
-    tester.view.physicalSize = const Size(1000, 1600);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-
-    await tester.pumpWidget(createTestWidget(child: const FicAddDialog(isSheet: false)));
+    await tester.pumpWidget(createTestWidget(child: const FicAddDialog()));
     await tester.pumpAndSettle();
 
-    // Tap Add to Library button without typing
     await tester.tap(find.text('Add to Library'));
     await tester.pumpAndSettle();
 
@@ -83,14 +67,7 @@ void main() {
   });
 
   testWidgets('shows validation error for invalid URL missing scheme', (tester) async {
-    tester.view.physicalSize = const Size(1000, 1600);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-
-    await tester.pumpWidget(createTestWidget(child: const FicAddDialog(isSheet: false)));
+    await tester.pumpWidget(createTestWidget(child: const FicAddDialog()));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(M3ETextField), 'archiveofourown.org/works/123');
@@ -98,24 +75,5 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('URL must start with http:// or https://'), findsOneWidget);
-  });
-
-  testWidgets('renders FicAddDialog in sheet mode', (tester) async {
-    tester.view.physicalSize = const Size(400, 800);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-
-    await tester.pumpWidget(createTestWidget(child: const FicAddDialog(isSheet: true)));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Add Fanfiction'), findsOneWidget);
-    expect(find.text('Import via link or enter details manually'), findsOneWidget);
-    expect(find.text('Enter Manually'), findsOneWidget);
-    expect(find.text('Add to Library'), findsOneWidget);
-    expect(find.text('Cancel'), findsNothing);
-    expect(find.text('For offline EPUBs, untracked archives, or custom notes'), findsNothing);
   });
 }
