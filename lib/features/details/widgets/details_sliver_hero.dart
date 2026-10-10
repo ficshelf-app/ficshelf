@@ -89,7 +89,6 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Background subtle tonal wash when expanded
             if (progress > 0.05)
               Positioned.fill(
                 child: Opacity(
@@ -106,7 +105,6 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                 ),
               ),
 
-            // Expanded hero content
             if (progress > 0.05)
               Positioned(
                 top: topPadding + kToolbarHeight - (shrinkOffset * 0.4),
@@ -118,7 +116,6 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      // Fic Cover
                       if (isLoading)
                         const CustomShimmer(width: 144, height: 216, radius: 16)
                       else if (fic != null)
@@ -139,7 +136,6 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                           ),
                         ),
                       const SizedBox(width: AppSpacing.md),
-                      // Title, Author, Shelf chips
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,7 +186,6 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                 ),
               ),
 
-            // Pinned App Bar Row at top
             Positioned(
               top: topPadding,
               left: 0,
@@ -206,7 +201,6 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                     variant: .standard,
                   ),
                   const SizedBox(width: AppSpacing.xs),
-                  // Collapsed Title (fades in as progress approaches 0)
                   Expanded(
                     child: Opacity(
                       opacity: (1.0 - (progress / 0.35)).clamp(0.0, 1.0),
@@ -235,7 +229,6 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                       ),
                     ),
                   ),
-                  // Trailing actions
                   if (fic?.source != null && onOpenSource != null)
                     M3EIconButton(
                       icon: const Icon(M3EIcons.open_in_browser_rounded),

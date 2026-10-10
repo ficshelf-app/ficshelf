@@ -33,7 +33,6 @@ class Database extends _$Database {
       },
       onUpgrade: (Migrator m, int from, int to) async {
         if (from < 2) {
-          // We added the icon column in v2
           await m.addColumn(shelves, shelves.icon);
         }
         if (from < 3) {

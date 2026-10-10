@@ -17,11 +17,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A Material 3 Expressive bottom sheet for selecting and organizing shelves.
-///
-/// Supports multi-select (e.g. tagging a fic with shelves) and single-select
-/// (e.g. filtering the library by a shelf). Incorporates vibrant shelf colors,
-/// instant debounced search, empty states, and in-place shelf creation.
 class ShelfSelectionSheet extends HookWidget {
   final List<String> initialSelectedShelfIds;
   final bool allowMultiple;
@@ -112,7 +107,6 @@ class ShelfSelectionSheet extends HookWidget {
           mainAxisSize: .min,
           crossAxisAlignment: .stretch,
           children: [
-            // Top Header: Context Title + Action
             Padding(
               padding: const .fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.sm, AppSpacing.xs),
               child: Row(
@@ -166,7 +160,6 @@ class ShelfSelectionSheet extends HookWidget {
               ),
             ),
 
-            // Expressive Search Bar
             Padding(
               padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
               child: M3ESearchBar(
@@ -190,7 +183,6 @@ class ShelfSelectionSheet extends HookWidget {
               ),
             ),
 
-            // Quick multi-select action row
             if (allowMultiple && allShelves.length > 1)
               Padding(
                 padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
@@ -229,7 +221,6 @@ class ShelfSelectionSheet extends HookWidget {
                 ),
               ),
 
-            // List Content
             Flexible(
               child: _ShelvesListContent(
                 shelves: filteredShelves,
@@ -247,7 +238,6 @@ class ShelfSelectionSheet extends HookWidget {
               ),
             ),
 
-            // Pinned Action Bar
             Container(
               decoration: BoxDecoration(
                 border: Border(
@@ -487,7 +477,6 @@ class _ShelfCard extends StatelessWidget {
             padding: const .all(AppSpacing.md),
             child: Row(
               children: [
-                // Icon Avatar
                 Container(
                   width: 44,
                   height: 44,
@@ -496,7 +485,6 @@ class _ShelfCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.md),
 
-                // Content
                 Expanded(
                   child: Column(
                     crossAxisAlignment: .start,
@@ -544,7 +532,6 @@ class _ShelfCard extends StatelessWidget {
 
                 const SizedBox(width: AppSpacing.sm),
 
-                // Trailing Selection Indicator
                 _SelectionIndicator(
                   isSelected: isSelected,
                   allowMultiple: allowMultiple,

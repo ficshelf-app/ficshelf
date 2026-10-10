@@ -73,7 +73,6 @@ class FicAddDialog extends HookWidget {
     final clipboardDismissed = useState<bool>(false);
     final isUrlEmpty = useState<bool>(true);
 
-    // Track text changes to toggle clear button & clear active validation errors
     useEffect(() {
       void listener() {
         isUrlEmpty.value = urlController.text.trim().isEmpty;
@@ -86,7 +85,6 @@ class FicAddDialog extends HookWidget {
       return () => urlController.removeListener(listener);
     }, [urlController]);
 
-    // Inspect clipboard automatically on open
     useEffect(() {
       Future<void> probeClipboard() async {
         try {
@@ -99,9 +97,7 @@ class FicAddDialog extends HookWidget {
               clipboardUrl.value = rawText;
             }
           }
-        } catch (_) {
-          // Clipboard may be restricted or empty; silently ignore
-        }
+        } catch (_) {}
       }
 
       probeClipboard();
@@ -288,7 +284,6 @@ class FicAddDialog extends HookWidget {
 
         const SizedBox(height: AppSpacing.sm),
 
-        // Supported source indicators
         Padding(
           padding: const .symmetric(horizontal: AppSpacing.xs),
           child: Row(

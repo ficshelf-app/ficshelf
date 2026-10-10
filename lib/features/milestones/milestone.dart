@@ -20,18 +20,15 @@ class MilestoneStats {
   final int finishedFfnCount;
   final int ongoingReadingCount;
   final int maxFicsPerDay;
-  // New fields
   final int finishedShortFics;
   final int finishedSameDay;
   final int maxFicsSameAuthor;
   final int shelfCount;
-  // Time-based
   final int finishedPastMidnight;
   final int finishedEarlyMorning;
   final int finishedOnWeekend;
   final int finishedOnNewYear;
   final int finishedOnValentines;
-  // Holidays
   final int finishedOnHalloween;
   final int finishedOnChristmas;
   final int finishedOnNye;
@@ -97,7 +94,6 @@ class Milestone {
 }
 
 final List<Milestone> kAllMilestones = [
-  // ── Library size ────────────────────────────────────────────────────────────
   Milestone(
     id: 'fics_1',
     title: 'First Fiction',
@@ -135,7 +131,6 @@ final List<Milestone> kAllMilestones = [
     isUnlocked: (s) => s.totalFicCount >= 500,
   ),
 
-  // ── Fics finished ──────────────────────────────────────────────────────────
   Milestone(
     id: 'fics_10',
     title: 'Growing Library',
@@ -167,7 +162,6 @@ final List<Milestone> kAllMilestones = [
     isUnlocked: (s) => s.finishedCount >= 500,
   ),
 
-  // ── Words read ─────────────────────────────────────────────────────────────
   Milestone(
     id: 'words_100k',
     title: 'Wordsmith',
@@ -199,7 +193,6 @@ final List<Milestone> kAllMilestones = [
     isUnlocked: (s) => s.totalWordsRead >= 100000000,
   ),
 
-  // ── Authors ────────────────────────────────────────────────────────────────
   Milestone(
     id: 'authors_10',
     title: 'Wide Horizons',
@@ -215,7 +208,6 @@ final List<Milestone> kAllMilestones = [
     isUnlocked: (s) => s.uniqueAuthorsRead >= 50,
   ),
 
-  // ── Epic reads (single fic word count) ────────────────────────────────────
   Milestone(
     id: 'epic_100k',
     title: 'The Long Haul',
@@ -239,7 +231,6 @@ final List<Milestone> kAllMilestones = [
     isUnlocked: (s) => s.finishedOver1mWords >= 1,
   ),
 
-  // ── Chapter milestones (single fic) ───────────────────────────────────────
   Milestone(
     id: 'chapters_50',
     title: 'Chapter Chaser',
@@ -263,7 +254,6 @@ final List<Milestone> kAllMilestones = [
     isUnlocked: (s) => s.finishedOver200Chapters >= 1,
   ),
 
-  // ── Backlog ────────────────────────────────────────────────────────────────
   Milestone(
     id: 'backlog_20',
     title: 'The Backlog is Real',
@@ -272,7 +262,6 @@ final List<Milestone> kAllMilestones = [
     isUnlocked: (s) => s.unreadCount >= 20,
   ),
 
-  // ── Platform explorer ──────────────────────────────────────────────────────
   Milestone(
     id: 'platform_crosser',
     title: 'Cross-Platform Reader',
@@ -281,7 +270,6 @@ final List<Milestone> kAllMilestones = [
     isUnlocked: (s) => s.finishedAo3Count >= 1 && s.finishedFfnCount >= 1,
   ),
 
-  // ── Engagement ────────────────────────────────────────────────────────────
   Milestone(
     id: 'first_rating',
     title: 'The Critic',
@@ -318,7 +306,6 @@ final List<Milestone> kAllMilestones = [
     isUnlocked: (s) => s.reviewedCount >= 5,
   ),
 
-  // ── Behavior ──────────────────────────────────────────────────────────────
   Milestone(
     id: 'first_abandon',
     title: "It Wasn't For Me",
@@ -349,7 +336,6 @@ final List<Milestone> kAllMilestones = [
     isUnlocked: (s) => s.ongoingReadingCount >= 1,
   ),
 
-  // ── New: Reading style ─────────────────────────────────────────────────────
   Milestone(
     id: 'short_story',
     title: 'Flash Reader',
@@ -380,7 +366,6 @@ final List<Milestone> kAllMilestones = [
     isUnlocked: (s) => s.shelfCount >= 5,
   ),
 
-  // ── Time-based ────────────────────────────────────────────────────────────
   Milestone(
     id: 'night_owl',
     title: 'Night Owl',
@@ -420,7 +405,6 @@ final List<Milestone> kAllMilestones = [
     isUnlocked: (s) => s.finishedOnValentines >= 1,
   ),
 
-  // ── Holidays ──────────────────────────────────────────────────────────────
   Milestone(
     id: 'halloween_reader',
     title: 'Trick or Read',

@@ -8,7 +8,6 @@ import 'package:injectable/injectable.dart';
 
 part 'shelves_dao.g.dart';
 
-// ponytail: formerly ShelfWithCount, ShelfBrowseStats, ShelfBrowseData; collapsed into one class + record
 class ShelfWithStats {
   final Shelf shelf;
   final int ficCount;

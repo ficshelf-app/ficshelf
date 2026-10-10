@@ -175,9 +175,7 @@ class _IntegrationDialogForm extends HookWidget {
           controller.text = data.text!.trim();
           await HapticFeedback.selectionClick();
         }
-      } catch (_) {
-        // Silently ignore clipboard exceptions
-      }
+      } catch (_) {}
     }
 
     Future<void> save() async {

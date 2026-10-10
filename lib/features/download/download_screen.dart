@@ -41,7 +41,6 @@ class DownloadScreen extends HookWidget {
   }
 }
 
-/// Cover + title/author block shared by the downloading and ready states.
 class _FicHeader extends StatelessWidget {
   final DownloadControllerState controller;
 

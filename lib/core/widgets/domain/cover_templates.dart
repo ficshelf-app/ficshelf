@@ -38,63 +38,54 @@ void drawCoverTemplate(Canvas canvas, CoverRandom rand, String title, String aut
 typedef _BookPalette = ({Color cloth, Color texture, Color foil, Color labelBg});
 
 const _bookPalettesDark = <_BookPalette>[
-  // Oxblood / Gold
   (
     cloth: Color(0xFF4A1F28),
     texture: Color(0xFF331218),
     foil: Color(0xFFE8C872),
     labelBg: Color(0xFFFAF4EB),
   ),
-  // Forest / Gold
   (
     cloth: Color(0xFF1F3D2F),
     texture: Color(0xFF152A20),
     foil: Color(0xFFE8C872),
     labelBg: Color(0xFFF4EFE6),
   ),
-  // Midnight / Platinum
   (
     cloth: Color(0xFF1C2E4A),
     texture: Color(0xFF121E33),
     foil: Color(0xFFDCE2EE),
     labelBg: Color(0xFFF4F0E8),
   ),
-  // Espresso / Antique Brass
   (
     cloth: Color(0xFF40291B),
     texture: Color(0xFF2A1A0F),
     foil: Color(0xFFE0B36B),
     labelBg: Color(0xFFF7F1E7),
   ),
-  // Deep Plum / Rose Gold
   (
     cloth: Color(0xFF3F2340),
     texture: Color(0xFF291428),
     foil: Color(0xFFE8B9A0),
     labelBg: Color(0xFFF7F0F5),
   ),
-  // Obsidian / Copper
   (
     cloth: Color(0xFF1B1B1C),
     texture: Color(0xFF0E0E0F),
     foil: Color(0xFFE8A572),
     labelBg: Color(0xFFF5EFEB),
   ),
-  // Slate Blue / Pale Gold
   (
     cloth: Color(0xFF243844),
     texture: Color(0xFF17262E),
     foil: Color(0xFFE0CA82),
     labelBg: Color(0xFFF0F4F5),
   ),
-  // Wine / Champagne
   (
     cloth: Color(0xFF4B1A2E),
     texture: Color(0xFF30101D),
     foil: Color(0xFFF0DCA8),
     labelBg: Color(0xFFFBF2F0),
   ),
-  // Deep Teal / Ivory
   (
     cloth: Color(0xFF18393C),
     texture: Color(0xFF0F2325),
@@ -104,63 +95,54 @@ const _bookPalettesDark = <_BookPalette>[
 ];
 
 const _bookPalettesLight = <_BookPalette>[
-  // Ruby Cloth
   (
     cloth: Color(0xFF6E2A37),
     texture: Color(0xFF541C27),
     foil: Color(0xFFF4D486),
     labelBg: Color(0xFFFDFBF7),
   ),
-  // Spruce Cloth
   (
     cloth: Color(0xFF2A5040),
     texture: Color(0xFF1C3A2E),
     foil: Color(0xFFF4D486),
     labelBg: Color(0xFFFDFBF7),
   ),
-  // Royal Navy
   (
     cloth: Color(0xFF2C4063),
     texture: Color(0xFF1D2E4A),
     foil: Color(0xFFF2EFE6),
     labelBg: Color(0xFFFAF8F3),
   ),
-  // Warm Leather
   (
     cloth: Color(0xFF4C3425),
     texture: Color(0xFF352115),
     foil: Color(0xFFF4D486),
     labelBg: Color(0xFFFDFBF7),
   ),
-  // Aubergine
   (
     cloth: Color(0xFF4D294B),
     texture: Color(0xFF381B36),
     foil: Color(0xFFF4D486),
     labelBg: Color(0xFFFDFBF7),
   ),
-  // Charcoal
   (
     cloth: Color(0xFF35393C),
     texture: Color(0xFF222527),
     foil: Color(0xFFE89F70),
     labelBg: Color(0xFFFAF6F4),
   ),
-  // Classic Ivory Parchment
   (
     cloth: Color(0xFFF2EADB),
     texture: Color(0xFFE2D7C2),
     foil: Color(0xFF59261E),
     labelBg: Color(0xFFFFFFFF),
   ),
-  // Terracotta
   (
     cloth: Color(0xFF8C4A2F),
     texture: Color(0xFF6E3419),
     foil: Color(0xFFF6DFA6),
     labelBg: Color(0xFFFDF8F2),
   ),
-  // Ink Blue
   (
     cloth: Color(0xFF27364F),
     texture: Color(0xFF182338),
