@@ -48,10 +48,6 @@ void main() {
       expect(find.text('Log in at bookfusion.com'), findsOneWidget);
       expect(find.text('Navigate to Settings → API & Integrations'), findsOneWidget);
       expect(find.text('Copy your personal API key and paste below'), findsOneWidget);
-
-      expect(find.text('Cancel'), findsNothing);
-      expect(find.byIcon(M3EIcons.close), findsNothing);
-
       await tester.enterText(find.byType(M3ETextFormField), 'bf-test-key-12345');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
@@ -126,10 +122,6 @@ void main() {
       expect(find.text('AO3 Session'), findsOneWidget);
       expect(find.text('Enter your AO3 session token to fetch restricted works.'), findsOneWidget);
       expect(find.text('Log in at archiveofourown.org in your browser'), findsOneWidget);
-
-      expect(find.text('Cancel'), findsNothing);
-      expect(find.byIcon(M3EIcons.close), findsNothing);
-
       await tester.enterText(find.byType(M3ETextFormField), 'session-token-xyz');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();

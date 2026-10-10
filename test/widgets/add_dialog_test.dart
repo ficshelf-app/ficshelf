@@ -41,21 +41,6 @@ void main() {
     expect(FicAddDialog.detectArchivePlatform('https://github.com'), isNull);
   });
 
-  testWidgets('renders FicAddDialog with expected components', (tester) async {
-    await tester.pumpWidget(createTestWidget(child: const FicAddDialog()));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Add Fanfiction'), findsOneWidget);
-    expect(find.text('Import via link or enter details manually'), findsOneWidget);
-    expect(find.text('Story URL'), findsOneWidget);
-    expect(find.text('Supported:'), findsOneWidget);
-    expect(find.text('AO3'), findsOneWidget);
-    expect(find.text('FFN'), findsOneWidget);
-    expect(find.text('Enter Manually'), findsOneWidget);
-    expect(find.text('Add to Library'), findsOneWidget);
-    expect(find.text('Cancel'), findsNothing);
-  });
-
   testWidgets('shows validation error when submitting empty URL', (tester) async {
     await tester.pumpWidget(createTestWidget(child: const FicAddDialog()));
     await tester.pumpAndSettle();

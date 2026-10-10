@@ -24,35 +24,7 @@ void main() {
     await db.close();
   });
 
-  testWidgets('DetailsSliverHero renders fic title, author, and back button', (tester) async {
-    final fic = createTestFic(title: 'The Great Adventure', author: 'Jane Doe');
-
-    await tester.pumpWidget(
-      M3ETheme(
-        data: Themes.m3e,
-        child: MaterialApp(
-          home: Scaffold(
-            body: CustomScrollView(
-              slivers: [
-                DetailsSliverHero(
-                  isLoading: false,
-                  fic: fic,
-                  shelves: const [],
-                  manageShelves: () {},
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text('The Great Adventure'), findsWidgets);
-    expect(find.text('Jane Doe'), findsWidgets);
-    expect(find.byType(M3EIconButton), findsWidgets);
-  });
-
-  testWidgets('DetailsSliverHero does not overflow when scrolling and collapsing', (tester) async {
+  testWidgets('DetailsSliverHero renders fic details and collapses on scroll', (tester) async {
     final fic = createTestFic(
       title: 'A Very Long Story Title That Takes Multiple Lines In The Header',
       author: 'A Distinguished Author Name',
@@ -82,6 +54,9 @@ void main() {
       ),
     );
 
+    expect(find.text(fic.title), findsWidgets);
+    expect(find.text(fic.author), findsWidgets);
+    expect(find.byType(M3EIconButton), findsWidgets);
     expect(tester.takeException(), isNull);
 
     scrollController.jumpTo(270.0);
