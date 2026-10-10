@@ -3,25 +3,27 @@
 A Dart library for scraping fanfiction metadata from **AO3** (Archive of Our Own),
 **FanFiction.net**, and **SIYE** (Sink Into Your Eyes).
 
+Part of the [FicShelf](https://github.com/ficshelf-app/ficshelf) monorepo under `packages/ficfetch`.
+
 Designed for use in Flutter — native clients use `IOClient`, web clients inject a
 custom proxy-based `http.Client` to overcome CORS limitations.
 
-## Install
+## Integration
+
+Within the FicShelf monorepo, `ficfetch` is resolved natively via Dart Pub Workspaces:
 
 ```yaml
 # pubspec.yaml
 dependencies:
   ficfetch:
-    git:
-      url: https://github.com/your-org/ficfetch.git
 ```
 
-Or from a local path:
+For external projects or standalone use:
 
 ```yaml
 dependencies:
   ficfetch:
-    path: ../ficfetch
+    path: /path/to/ficshelf/packages/ficfetch
 ```
 
 ## Usage

@@ -25,6 +25,7 @@
 FicShelf is built utilizing modern Flutter architecture principles perfectly suited for 2025:
 
 - **Framework:** [Flutter](https://flutter.dev/) (SDK ^3.10.3)
+- **Metadata Scraping:** [`ficfetch`](packages/ficfetch) (internal monorepo package) for AO3, FanFiction.net, and SIYE
 - **State Management & Lifecycle:** `flutter_hooks`
 - **Database (Local):** `drift` (Type-safe SQLite)
 - **Backend Sync & Auth:** `supabase_flutter`, `local_auth`
@@ -76,6 +77,18 @@ Follow these steps to build and run FicShelf locally.
    flutter run
    ```
 
+### Running Tests
+
+FicShelf is managed as a unified Dart Pub Workspace. Tests can be run directly from the repository root:
+
+```bash
+# Run FicShelf Flutter app tests
+flutter test
+
+# Run FicFetch scraping engine tests
+dart test packages/ficfetch/test
+```
+
 ---
 
 ## ☁️ Deploying Web To Cloudflare Pages
@@ -115,7 +128,7 @@ To create a preview deployment for a branch alias instead of production:
 ./tool/deploy_cloudflare_pages.sh your-pages-project preview-branch
 ```
 
-The repo also includes [`web/_redirects`](/home/user/Documents/ficshelf/web/_redirects) so Cloudflare Pages rewrites unknown paths back to `index.html`, which keeps Flutter routes like `/library/123` working after refreshes and direct visits.
+The repo also includes [`web/_redirects`](web/_redirects) so Cloudflare Pages rewrites unknown paths back to `index.html`, which keeps Flutter routes like `/library/123` working after refreshes and direct visits.
 
 ### Web environment note
 
@@ -125,14 +138,20 @@ This app currently bundles `.env` into the Flutter asset set. On web, that means
 
 ## 📁 Project Structure
 
+FicShelf is a monorepo containing the Flutter client application and the `ficfetch` scraping engine:
+
 ```text
-lib/
-├── components/   # Reusable UI widgets and layout components
-├── database/     # Drift DAOs, tables, and database configuration
-├── hooks/        # Custom Flutter hooks for simplified state management
-├── models/       # Data models and entities
-├── services/     # External API services and Supabase integrations
-└── utils/        # Helper functions, global utilities, & extension methods
+ficshelf/
+├── lib/               # FicShelf Flutter client application
+│   ├── core/          # Database (Drift), network, theme, and shared widgets
+│   ├── features/      # UI features (library, details, download, edit, auth, settings)
+│   └── services/      # Application services (metadata, auto-sync, backup)
+├── packages/
+│   └── ficfetch/      # Fanfiction metadata extraction library & proxy server (AO3, FFN, SIYE)
+│       ├── lib/       # Scraping clients and parsing models
+│       ├── test/      # Scraper test suite & offline fixtures
+│       └── bin/       # CLI scraper & standalone proxy server (server.dart)
+└── test/              # FicShelf integration and widget tests
 ```
 
 ---
