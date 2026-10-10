@@ -106,23 +106,29 @@ class _BookFusionSettingsSheet extends HookWidget {
                     style: typeScale.titleLarge.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
+                if (!inEditMode) const _ConnectedStatusBadge(),
               ],
             ),
-            const SizedBox(height: AppSpacing.sm),
-            if (!isConfigured) ...[
+            const SizedBox(height: AppSpacing.md),
+            if (!inEditMode) ...[
               Text(
-                'Enter your BookFusion API key to upload EPUBs.',
+                'EPUB uploads to BookFusion are active on this device.',
                 style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: AppSpacing.md),
-            ] else if (isEditing.value) ...[
-              Text(
-                'Enter a new API Key to replace the currently saved one.',
-                style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-              ),
+              const _SecurityNotice(),
+            ] else ...[
+              if (!isConfigured)
+                Text(
+                  'Enter your BookFusion API key to upload EPUBs.',
+                  style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
+                )
+              else
+                Text(
+                  'Enter a new API Key to replace the currently saved one.',
+                  style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
+                ),
               const SizedBox(height: AppSpacing.md),
-            ],
-            if (inEditMode)
               Form(
                 key: formKey,
                 child: Column(
@@ -148,71 +154,11 @@ class _BookFusionSettingsSheet extends HookWidget {
                           (value?.trim().isEmpty ?? true) ? 'Enter a BookFusion API key' : null,
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    Row(
-                      children: [
-                        Icon(
-                          M3EIcons.lock,
-                          size: 14,
-                          color: scheme.onSurfaceVariant.alphaPercent(70),
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Expanded(
-                          child: Text(
-                            'Stored securely in your device keychain',
-                            style: typeScale.labelSmall.copyWith(
-                              color: scheme.onSurfaceVariant.alphaPercent(70),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    const _SecurityNotice(),
                   ],
                 ),
-              )
-            else
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(M3EIcons.check_circle, size: 18, color: scheme.success),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        'Connected & Active',
-                        style: typeScale.titleSmall.copyWith(
-                          color: scheme.success,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    'EPUB uploads to BookFusion are active on this device.',
-                    style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Row(
-                    children: [
-                      Icon(
-                        M3EIcons.lock,
-                        size: 14,
-                        color: scheme.onSurfaceVariant.alphaPercent(70),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Expanded(
-                        child: Text(
-                          'Stored securely in your device keychain',
-                          style: typeScale.labelSmall.copyWith(
-                            color: scheme.onSurfaceVariant.alphaPercent(70),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
               ),
+            ],
             const SizedBox(height: AppSpacing.lg),
             Row(
               children: [
@@ -329,23 +275,29 @@ class _Ao3SessionSettingsSheet extends HookWidget {
                     style: typeScale.titleLarge.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
+                if (!inEditMode) const _ConnectedStatusBadge(),
               ],
             ),
-            const SizedBox(height: AppSpacing.sm),
-            if (!isConfigured) ...[
+            const SizedBox(height: AppSpacing.md),
+            if (!inEditMode) ...[
               Text(
-                'Enter your AO3 session token to fetch restricted works.',
+                'Restricted works access on AO3 is active on this device.',
                 style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: AppSpacing.md),
-            ] else if (isEditing.value) ...[
-              Text(
-                'Enter a new Session Token to replace the currently saved one.',
-                style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-              ),
+              const _SecurityNotice(),
+            ] else ...[
+              if (!isConfigured)
+                Text(
+                  'Enter your AO3 session token to fetch restricted works.',
+                  style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
+                )
+              else
+                Text(
+                  'Enter a new Session Token to replace the currently saved one.',
+                  style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
+                ),
               const SizedBox(height: AppSpacing.md),
-            ],
-            if (inEditMode)
               Form(
                 key: formKey,
                 child: Column(
@@ -371,71 +323,11 @@ class _Ao3SessionSettingsSheet extends HookWidget {
                           (value?.trim().isEmpty ?? true) ? 'Enter an AO3 session token' : null,
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    Row(
-                      children: [
-                        Icon(
-                          M3EIcons.lock,
-                          size: 14,
-                          color: scheme.onSurfaceVariant.alphaPercent(70),
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Expanded(
-                          child: Text(
-                            'Stored strictly in on-device secure storage',
-                            style: typeScale.labelSmall.copyWith(
-                              color: scheme.onSurfaceVariant.alphaPercent(70),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    const _SecurityNotice(),
                   ],
                 ),
-              )
-            else
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(M3EIcons.check_circle, size: 18, color: scheme.success),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        'Connected & Active',
-                        style: typeScale.titleSmall.copyWith(
-                          color: scheme.success,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    'Restricted works access on AO3 is active on this device.',
-                    style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Row(
-                    children: [
-                      Icon(
-                        M3EIcons.lock,
-                        size: 14,
-                        color: scheme.onSurfaceVariant.alphaPercent(70),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Expanded(
-                        child: Text(
-                          'Stored strictly in on-device secure storage',
-                          style: typeScale.labelSmall.copyWith(
-                            color: scheme.onSurfaceVariant.alphaPercent(70),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
               ),
+            ],
             const SizedBox(height: AppSpacing.lg),
             Row(
               children: [
@@ -528,6 +420,63 @@ class _InstructionSteps extends StatelessWidget {
               ],
             ),
           ),
+      ],
+    );
+  }
+}
+
+class _ConnectedStatusBadge extends StatelessWidget {
+  const _ConnectedStatusBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+    final typeScale = theme.typeScale;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+      decoration: BoxDecoration(
+        color: scheme.success.alphaPercent(12),
+        borderRadius: BorderRadius.circular(AppRadius.round),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(M3EIcons.check_circle, size: 14, color: scheme.success),
+          const SizedBox(width: AppSpacing.xs),
+          Text(
+            'Connected',
+            style: typeScale.labelSmall.copyWith(
+              color: scheme.success,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SecurityNotice extends StatelessWidget {
+  const _SecurityNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+    final typeScale = theme.typeScale;
+
+    return Row(
+      children: [
+        Icon(M3EIcons.lock, size: 14, color: scheme.onSurfaceVariant.alphaPercent(70)),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Text(
+            'Stored securely in your device keychain',
+            style: typeScale.labelSmall.copyWith(color: scheme.onSurfaceVariant.alphaPercent(70)),
+          ),
+        ),
       ],
     );
   }

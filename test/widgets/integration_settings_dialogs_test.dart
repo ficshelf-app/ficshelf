@@ -74,7 +74,7 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Connected & Active'), findsOneWidget);
+      expect(find.text('Connected'), findsOneWidget);
       expect(find.text('EPUB uploads to BookFusion are active on this device.'), findsOneWidget);
       expect(find.text('Change Key'), findsOneWidget);
       expect(find.text('Clear API Key'), findsOneWidget);
@@ -94,7 +94,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(M3ETextFormField), findsNothing);
-      expect(find.text('Connected & Active'), findsOneWidget);
+      expect(find.text('Connected'), findsOneWidget);
 
       await tester.tap(find.text('Clear API Key'));
       await tester.pumpAndSettle();
@@ -148,7 +148,7 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Connected & Active'), findsOneWidget);
+      expect(find.text('Connected'), findsOneWidget);
       expect(find.text('Restricted works access on AO3 is active on this device.'), findsOneWidget);
       expect(find.text('Change Token'), findsOneWidget);
       expect(find.text('Clear Session'), findsOneWidget);

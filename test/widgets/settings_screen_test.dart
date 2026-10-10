@@ -228,4 +228,31 @@ void main() {
 
     expect(find.text('Enter your AO3 session token to fetch restricted works.'), findsOneWidget);
   });
+
+  testWidgets('renders check icon without connected text when integrations are configured', (
+    tester,
+  ) async {
+    setupViewport(tester);
+    userService.currentUser.value = AppUser(
+      id: 'online-user-123',
+      email: 'reader@example.com',
+      createdAt: DateTime(2025, 1, 15),
+      type: UserType.online,
+    );
+    await settings.saveBookFusionApiKey('bf-key');
+    await settings.saveAo3Session('ao3-token');
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    final integrations = find.byType(SettingsIntegrationsSection);
+    expect(integrations, findsOneWidget);
+
+    expect(
+      find.descendant(of: integrations, matching: find.byIcon(M3EIcons.check_circle)),
+      findsNWidgets(2),
+    );
+    expect(find.descendant(of: integrations, matching: find.text('Connected')), findsNothing);
+    expect(find.descendant(of: integrations, matching: find.text('Not set')), findsNothing);
+  });
 }
