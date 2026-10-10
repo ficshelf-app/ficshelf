@@ -1,6 +1,3 @@
-import 'package:ficshelf/core/utils/date_preset.dart';
-
-import 'filter_state.dart';
 import 'search_criteria.dart';
 
 class LibraryQuery {
@@ -49,19 +46,9 @@ class LibraryQuery {
   String get sortField => sort ?? 'added_at';
   String get sortDirection => order ?? 'desc';
 
-  SearchCriteria get searchCriteria => SearchCriteria(
+  SearchCriteria get searchCriteria => SearchCriteria.fromRouteParams(
     query: q,
-    readStatus: status ?? 'all',
-    ficStatus: ficStatus,
-    ratingMin: rating ?? 0,
-    addedAtFrom: start ?? startDateForPreset(preset ?? 'all'),
-    addedAtTo: end ?? endDateForPreset(preset ?? 'all'),
     shelfId: shelf,
-    wordsMin: wordsMin,
-    wordsMax: wordsMax,
-  );
-
-  FilterState get buildFilterState => FilterState.initial(
     status: status,
     ficStatus: ficStatus,
     rating: rating,
@@ -70,6 +57,19 @@ class LibraryQuery {
     end: end,
     wMin: wordsMin,
     wMax: wordsMax,
+  );
+
+  LibraryQuery withCriteria(SearchCriteria criteria) => copyWith(
+    q: () => criteria.query,
+    shelf: () => criteria.shelfId,
+    status: () => criteria.readStatus?.value,
+    ficStatus: () => criteria.ficStatus?.value,
+    rating: () => criteria.ratingMin,
+    preset: () => criteria.datePreset,
+    start: () => criteria.startDate,
+    end: () => criteria.endDate,
+    wordsMin: () => criteria.wordsMin,
+    wordsMax: () => criteria.wordsMax,
   );
 
   LibraryQuery copyWith({

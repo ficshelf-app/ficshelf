@@ -3,22 +3,22 @@ import 'package:ficshelf/core/utils/date_preset.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/widgets/filter_section.dart';
-import 'package:ficshelf/features/library/data/filter_state.dart';
+import 'package:ficshelf/features/library/data/search_criteria.dart';
 import 'package:ficshelf/features/library/widgets/filter_chip_grids.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 class FilterSheet extends HookWidget {
-  final FilterState initialState;
+  final SearchCriteria initialCriteria;
 
-  const FilterSheet({super.key, required this.initialState});
+  const FilterSheet({super.key, required this.initialCriteria});
 
   @override
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
-    final state = useState<FilterState>(initialState);
+    final state = useState<SearchCriteria>(initialCriteria);
 
     return M3ESurface(
       child: Column(
@@ -41,7 +41,7 @@ class FilterSheet extends HookWidget {
                 M3EButton(
                   style: M3EButtonStyle.text,
                   size: M3EButtonSize.xs,
-                  onPressed: () => state.value = const FilterState(),
+                  onPressed: () => state.value = state.value.clearFilters(),
                   child: const Text('Clear All'),
                 ),
               ],

@@ -4,8 +4,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
-import 'package:ficshelf/features/library/data/filter_state.dart';
 import 'package:ficshelf/features/library/data/library_query.dart';
+import 'package:ficshelf/features/library/data/search_criteria.dart';
 import 'package:ficshelf/features/library/hooks/use_fic_pagination.dart';
 import 'package:ficshelf/features/library/library_search_focus.dart';
 import 'package:ficshelf/features/library/widgets/filter_sheet.dart';
@@ -28,7 +28,7 @@ typedef LibraryControllerState = ({
   String activeShelfName,
   String? activeShelfIcon,
   Color? activeShelfColor,
-  FilterState activeFilterState,
+  SearchCriteria activeFilterState,
   VoidCallback onClearSearch,
   ValueChanged<String> onSearchQueryChanged,
   VoidCallback onOpenFilters,
@@ -110,7 +110,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     return () => scrollController.removeListener(listener);
   }, [scrollController, shouldAnimateItems]);
 
-  final activeFilterState = useMemoized(() => currentQuery.value.buildFilterState, [
+  final activeFilterState = useMemoized(() => currentQuery.value.searchCriteria, [
     query.status,
     query.ficStatus,
     query.rating,
@@ -173,27 +173,14 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
   }, [context, searchController]);
 
   final onOpenFilters = useCallback(() async {
-    final result = await M3EBottomSheet.show<FilterState>(
+    final result = await M3EBottomSheet.show<SearchCriteria>(
       context,
-      builder: (sheetContext) => FilterSheet(initialState: currentQuery.value.buildFilterState),
+      builder: (sheetContext) => FilterSheet(initialCriteria: currentQuery.value.searchCriteria),
     );
 
     if (result == null || !context.mounted) return;
 
-    context.router.navigate(
-      _routeFor(
-        currentQuery.value.copyWith(
-          status: () => result.readStatus?.value,
-          ficStatus: () => result.ficStatus?.value,
-          preset: () => result.datePreset,
-          start: () => result.startDate,
-          end: () => result.endDate,
-          rating: () => result.ratingMin,
-          wordsMin: () => result.wordsMin,
-          wordsMax: () => result.wordsMax,
-        ),
-      ),
-    );
+    context.router.navigate(_routeFor(currentQuery.value.withCriteria(result)));
   }, [context]);
 
   final onOpenSortOptions = useCallback(() async {
