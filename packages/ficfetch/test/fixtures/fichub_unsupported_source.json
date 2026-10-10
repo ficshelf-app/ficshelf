@@ -1,0 +1,26 @@
+{
+  "arg": "https:/example.com/not-a-fic",
+  "err": -1,
+  "fixits": [
+    "<br/>did you mean <a href=/fic/vv4qiel5>Lust Cabin by Dude1024</a>?",
+    "<br/>did you mean <a href=/fic/nbkxqv37>Howl of the Seawolf (OC/SI) by kaizerfox</a>?",
+    "<br/>did you mean <a href=/fic/pHCwEJaE>By One Sting by Elpis</a>?",
+    "<br/>did you mean <a href=/fic/ppMXEmJK>Splintered (Worm QA-Quest) by Alivaril</a>?",
+    "<br/>did you mean <a href=/fic/q5kf8y2j>https://youtu.be/dQw4w9WgXcQ by None_Of_Your_Biscuits</a>?",
+    "<br/>did you mean <a href=/fic/eia3yarr>keeping it between us by bungoustraypups</a>?",
+    "<br/>did you mean <a href=/fic/5vknfaur>A Gamer Odyssey by 0Astor0</a>?",
+    "<br/>did you mean <a href=/fic/dpuottr4>Riding Like Falling Stars by maken.bialy2</a>?",
+    "<br/>did you mean <a href=/fic/c6fbjttr>Other Worlds by fleurjaune (fleur_jaune)</a>?",
+    "<br/>did you mean <a href=/fic/h9tm8hv5>The Unusual Suspects by NOT WRITING FIC ANYMORE</a>?",
+    "<br/>did you mean <a href=/fic/slhjr3zm>Not fic by M0nst3rC00ki3</a>?",
+    "<br/>did you mean <a href=/fic/5lqjhznk>Time Lord of Brockton Bay by Heliel43</a>?",
+    "<br/>did you mean <a href=/fic/c74ipipp>eyes wide open by bungoustraypups</a>?",
+    "<br/>did you mean <a href=/fic/n5agyqie>Not a fic, sorry by Kaftim</a>?",
+    "<br/>did you mean <a href=/fic/6QF3kAUr>Phenomenal Cosmic Power (Worm/Freedom City SI) by Cyclone</a>?"
+  ],
+  "msg": "unable to find fic",
+  "q": "https://example.com/not-a-fic",
+  "res": "unable to parse ident: https://example.com/not-a-fic: unknown source or ident format (do we support it? check below or discord)",
+  "ret": 1,
+  "upstream": true
+}

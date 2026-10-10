@@ -1,0 +1,39 @@
+name: ficfetch
+description: A Dart library for scraping fanfiction metadata from AO3, FanFiction.net, and SIYE.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  html: ^0.15.0
+  json_annotation: ^4.12.0
+  # Deliberately NOT pinned to a commit SHA.
+  #
+  # v0.2.0 (upstream libcurl-impersonate v1.5.6 -> v2.2.3 sync, plus
+  # FingerprintOverrides) is 2e3a5f93eeabffcdd89dfddea18f5329eb57d5a9, but
+  # pinning a library's git dependency to a SHA makes it unresolvable for any
+  # consumer that also depends on the same package: pub treats
+  #   <url>            at HEAD   and
+  #   <url>.git at <sha>          as two different sources, and version
+  # solving fails outright. Verified against FicShelf.
+  #
+  # The package has no pub.dev release and no git tags, so the ref below is
+  # necessarily moving. `docs/research/bot_bypass.md` records the SHA that was
+  # current when the FFN work was done; check it after upgrading.
+  curl_impersonate_dart:
+    git:
+      url: https://github.com/ficshelf-app/curl_impersonate_dart
+
+dev_dependencies:
+  test: ^1.24.0
+  json_serializable: ^6.7.0
+  build_runner: ^2.4.0
+  lints: ^3.0.0
+
+executables:
+  ficfetch: ficfetch
+  ficfetch-server: server
