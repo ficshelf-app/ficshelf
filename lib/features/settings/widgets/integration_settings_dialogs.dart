@@ -265,6 +265,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
             password: password,
           );
           if (context.mounted) {
+            TextInput.finishAutofillContext();
             HapticFeedback.mediumImpact();
             Navigator.pop(context);
             AppNotifications.showSuccess(
@@ -278,6 +279,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
           await settings.saveAo3Credentials(username: username, password: password);
           await settings.saveAo3Session('token-$username', username);
           if (context.mounted) {
+            TextInput.finishAutofillContext();
             HapticFeedback.mediumImpact();
             Navigator.pop(context);
             AppNotifications.showSuccess(context, 'AO3 credentials saved.');
@@ -417,34 +419,36 @@ class _Ao3SessionSettingsSheet extends HookWidget {
                 const SizedBox(height: AppSpacing.md),
                 Form(
                   key: accountFormKey,
-                  child: Column(
-                    mainAxisSize: .min,
-                    crossAxisAlignment: .stretch,
-                    children: [
-                      M3ETextFormField(
-                        controller: usernameController,
-                        label: 'Username or Email',
-                        placeholder: 'Your AO3 username or email...',
-                        leading: const Icon(M3EIcons.person),
-                        autofillHints: const [AutofillHints.username],
-                        validator: (value) =>
-                            (value?.trim().isEmpty ?? true) ? 'Enter your AO3 username' : null,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      M3ETextFormField(
-                        controller: passwordController,
-                        label: 'Password',
-                        obscureText: true,
-                        showPasswordToggle: true,
-                        placeholder: 'Your AO3 password...',
-                        leading: const Icon(M3EIcons.lock),
-                        autofillHints: const [AutofillHints.password],
-                        validator: (value) =>
-                            (value?.trim().isEmpty ?? true) ? 'Enter your AO3 password' : null,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      const _SecurityNotice(),
-                    ],
+                  child: AutofillGroup(
+                    child: Column(
+                      mainAxisSize: .min,
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        M3ETextFormField(
+                          controller: usernameController,
+                          label: 'Username or Email',
+                          placeholder: 'Your AO3 username or email...',
+                          leading: const Icon(M3EIcons.person),
+                          autofillHints: const [AutofillHints.username],
+                          validator: (value) =>
+                              (value?.trim().isEmpty ?? true) ? 'Enter your AO3 username' : null,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        M3ETextFormField(
+                          controller: passwordController,
+                          label: 'Password',
+                          obscureText: true,
+                          showPasswordToggle: true,
+                          placeholder: 'Your AO3 password...',
+                          leading: const Icon(M3EIcons.lock),
+                          autofillHints: const [AutofillHints.password],
+                          validator: (value) =>
+                              (value?.trim().isEmpty ?? true) ? 'Enter your AO3 password' : null,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        const _SecurityNotice(),
+                      ],
+                    ),
                   ),
                 ),
               ] else ...[

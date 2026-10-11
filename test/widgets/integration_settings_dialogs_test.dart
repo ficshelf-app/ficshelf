@@ -160,6 +160,8 @@ void main() {
         findsOneWidget,
       );
 
+      expect(find.byType(AutofillGroup), findsOneWidget);
+
       final textFields = find.byType(M3ETextFormField);
       expect(textFields, findsNWidgets(2));
 
