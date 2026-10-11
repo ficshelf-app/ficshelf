@@ -12,9 +12,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// A Material 3 Expressive bottom sheet for adding fanfiction to the library.
 ///
-/// Features automatic clipboard URL detection on launch, platform source indicators
-/// (AO3, FanFiction.net, Royal Road, Wattpad), instant one-tap link intake, and a dedicated
-/// manual entry route for offline/untracked stories.
+/// Features platform source indicators (AO3, FanFiction.net, SIYE),
+/// instant link intake, and a dedicated manual entry route for offline/untracked stories.
 class FicAddDialog extends HookWidget {
   const FicAddDialog({super.key});
 
@@ -41,14 +40,6 @@ class FicAddDialog extends HookWidget {
     return null;
   }
 
-  static String? detectArchivePlatform(String url) {
-    final lower = url.toLowerCase();
-    if (lower.contains('archiveofourown.org')) return 'Archive of Our Own';
-    if (lower.contains('fanfiction.net')) return 'FanFiction.net';
-    if (lower.contains('siye.co.uk')) return 'SIYE';
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
@@ -58,8 +49,6 @@ class FicAddDialog extends HookWidget {
 
     final urlController = useTextEditingController();
     final urlError = useState<String?>(null);
-    final clipboardUrl = useState<String?>(null);
-    final clipboardDismissed = useState<bool>(false);
     final isUrlEmpty = useState<bool>(true);
 
     useEffect(() {
@@ -73,25 +62,6 @@ class FicAddDialog extends HookWidget {
       urlController.addListener(listener);
       return () => urlController.removeListener(listener);
     }, [urlController]);
-
-    useEffect(() {
-      Future<void> probeClipboard() async {
-        try {
-          final data = await Clipboard.getData('text/plain');
-          final rawText = data?.text?.trim();
-          if (rawText != null &&
-              (rawText.startsWith('http://') || rawText.startsWith('https://'))) {
-            final uri = Uri.tryParse(rawText);
-            if (uri != null && uri.hasAuthority) {
-              clipboardUrl.value = rawText;
-            }
-          }
-        } catch (_) {}
-      }
-
-      probeClipboard();
-      return null;
-    }, const []);
 
     Future<void> onPaste() async {
       try {
@@ -132,119 +102,10 @@ class FicAddDialog extends HookWidget {
       context.router.push(AddRoute());
     }
 
-    void useDetectedClipboard(String url) {
-      HapticFeedback.mediumImpact();
-      Navigator.of(context).pop();
-      context.router.push(AddRoute(url: url));
-    }
-
-    void pasteDetectedToField(String url) {
-      HapticFeedback.selectionClick();
-      urlController.text = url;
-      clipboardDismissed.value = true;
-    }
-
-    final detectedUrl = clipboardUrl.value;
-    final showClipboardHero = detectedUrl != null && !clipboardDismissed.value && isUrlEmpty.value;
-    final detectedPlatform = detectedUrl != null ? detectArchivePlatform(detectedUrl) : null;
-
     final intakeBody = Column(
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
       children: [
-        if (showClipboardHero) ...[
-          Container(
-            padding: const .all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: scheme.primaryContainer.alphaPercent(35),
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-              border: Border.all(color: scheme.primary.alphaPercent(20)),
-            ),
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const .all(AppSpacing.xs),
-                      decoration: BoxDecoration(
-                        color: scheme.primary,
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                      ),
-                      child: Icon(M3EIcons.auto_awesome, size: 16, color: scheme.onPrimary),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        'Link detected on clipboard',
-                        style: typeScale.labelLarge.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    if (detectedPlatform != null)
-                      Container(
-                        padding: const .symmetric(horizontal: AppSpacing.sm, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: scheme.primary.alphaPercent(12),
-                          borderRadius: BorderRadius.circular(AppRadius.xs),
-                        ),
-                        child: Text(
-                          detectedPlatform,
-                          style: typeScale.labelSmall.copyWith(
-                            color: scheme.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    const SizedBox(width: AppSpacing.xs),
-                    M3EIconButton(
-                      icon: const Icon(M3EIcons.close, size: 18),
-                      tooltip: 'Dismiss clipboard preview',
-                      onPressed: () => clipboardDismissed.value = true,
-                      variant: .standard,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  detectedUrl,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: typeScale.bodySmall.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    fontFamily: 'monospace',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    M3EButton.text(
-                      onPressed: () => pasteDetectedToField(detectedUrl),
-                      child: const Text('Edit in Field'),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    M3EButton.filled(
-                      onPressed: () => useDetectedClipboard(detectedUrl),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(M3EIcons.arrow_forward, size: 16),
-                          SizedBox(width: AppSpacing.xs),
-                          Text('Import Now'),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-        ],
-
         M3ETextField(
           controller: urlController,
           label: 'Story URL',

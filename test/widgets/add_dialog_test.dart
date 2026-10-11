@@ -3,6 +3,7 @@ import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/widgets/domain/add_dialog.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,20 +26,23 @@ void main() {
     );
   }
 
-  test('detectArchivePlatform recognizes major fanfiction websites', () {
-    expect(
-      FicAddDialog.detectArchivePlatform('https://archiveofourown.org/works/12345'),
-      'Archive of Our Own',
-    );
-    expect(
-      FicAddDialog.detectArchivePlatform('https://www.fanfiction.net/s/54321'),
-      'FanFiction.net',
-    );
-    expect(
-      FicAddDialog.detectArchivePlatform('https://www.siye.co.uk/viewstory.php?sid=123'),
-      'SIYE',
-    );
-    expect(FicAddDialog.detectArchivePlatform('https://github.com'), isNull);
+  testWidgets('pastes URL from clipboard when paste button is pressed', (tester) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      methodCall,
+    ) async {
+      if (methodCall.method == 'Clipboard.getData') {
+        return <String, dynamic>{'text': 'https://archiveofourown.org/works/12345'};
+      }
+      return null;
+    });
+
+    await tester.pumpWidget(createTestWidget(child: const FicAddDialog()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(M3EIcons.content_paste));
+    await tester.pumpAndSettle();
+
+    expect(find.text('https://archiveofourown.org/works/12345'), findsOneWidget);
   });
 
   testWidgets('shows validation error when submitting empty URL', (tester) async {
