@@ -1,4 +1,10 @@
+import 'dart:convert';
+
 import 'package:http/http.dart';
+
+import 'exceptions.dart';
+import 'models.dart';
+import 'scrapers/common.dart';
 
 /// An [http.BaseClient] that routes all requests through a FicFetch proxy.
 ///
@@ -33,6 +39,43 @@ class FicfetchProxyClient extends BaseClient {
           ? proxyBase.substring(0, proxyBase.length - 1)
           : proxyBase;
 
+  /// Authenticates with AO3 via the proxy server's `/ao3/login` endpoint.
+  Future<Ao3AuthSession> loginAo3({
+    required String username,
+    required String password,
+    bool rememberMe = true,
+  }) async {
+    final proxyUri = Uri.parse('$_proxyBase/ao3/login');
+    final response = await _inner.post(
+      proxyUri,
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: jsonEncode({
+        'username': username,
+        'password': password,
+        'remember_me': rememberMe,
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      final json = jsonDecode(response.body) as Map<String, dynamic>;
+      return Ao3AuthSession.fromJson(json);
+    }
+
+    if (response.statusCode == 401) {
+      final json = jsonDecode(response.body) as Map<String, dynamic>;
+      throw AuthFailedError(
+        json['error'] as String? ?? 'Invalid AO3 credentials',
+      );
+    }
+
+    throw FetchError(
+      'AO3 login proxy failed with status ${response.statusCode}',
+    );
+  }
+
   @override
   Future<StreamedResponse> send(BaseRequest request) async {
     final targetUrl = Uri.encodeComponent(request.url.toString());
@@ -48,11 +91,11 @@ class FicfetchProxyClient extends BaseClient {
     final headers = <String, String>{};
     final cookie = request.headers['cookie'];
     if (cookie != null) {
-      final token = _extractCookie(cookie, '_otwarchive_session');
+      final token = extractCookie(cookie, '_otwarchive_session');
       if (token != null) {
         headers['x-ao3-session'] = token;
       }
-      final tos = _extractCookie(cookie, 'accepted_tos');
+      final tos = extractCookie(cookie, 'accepted_tos');
       if (tos != null) {
         headers['x-ao3-accepted-tos'] = tos;
       }
@@ -73,10 +116,4 @@ class FicfetchProxyClient extends BaseClient {
 
     return _inner.send(proxyRequest);
   }
-}
-
-/// Extracts a named cookie value from a Cookie header string.
-String? _extractCookie(String cookie, String name) {
-  final m = RegExp('$name=([^;]+)').firstMatch(cookie);
-  return m?.group(1);
 }

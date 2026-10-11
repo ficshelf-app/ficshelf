@@ -27,7 +27,14 @@ export 'src/exceptions.dart';
 export 'src/ficfetch_client.dart';
 export 'src/models.dart';
 export 'src/normalize.dart';
-export 'src/scrapers/ao3.dart' show parseAo3, fetchAo3, validateSessionToken;
+export 'src/scrapers/ao3.dart'
+    show
+        parseAo3,
+        fetchAo3,
+        validateSessionToken,
+        extractAo3CsrfToken,
+        loginAo3;
+
 export 'src/scrapers/common.dart';
 export 'src/scrapers/ffn.dart'
     show parseFfn, fetchFfn, ffnGenres, ffnDesktopUserAgent;

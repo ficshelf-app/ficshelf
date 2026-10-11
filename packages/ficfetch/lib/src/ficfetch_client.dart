@@ -6,6 +6,7 @@ import 'exceptions.dart';
 import 'models.dart';
 import 'normalize.dart';
 import 'scrapers/ao3.dart';
+import 'scrapers/ao3.dart' as ao3;
 import 'scrapers/ffn.dart';
 import 'scrapers/fichub.dart';
 import 'scrapers/siye.dart';
@@ -218,7 +219,25 @@ class FicfetchClient {
     );
   }
 
+  /// Authenticates with AO3 using credentials and returns the active [Ao3AuthSession].
+  Future<Ao3AuthSession> loginAo3({
+    required String username,
+    required String password,
+    bool rememberMe = true,
+  }) {
+    // If running on web, _httpClient is FicfetchProxyClient; on native, _proxyClient
+    // may be configured alongside _httpClient. Direct client is preferred on native.
+    final client = _httpClient;
+    return ao3.loginAo3(
+      client,
+      username: username,
+      password: password,
+      rememberMe: rememberMe,
+    );
+  }
+
   /// Closes the primary client and the proxy client, if any.
+
   ///
   /// Callers own the [http.Client] instances they inject, so this is a
   /// convenience for the common case of wanting a single teardown call. It

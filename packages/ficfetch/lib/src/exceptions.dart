@@ -33,8 +33,14 @@ final class FetchException extends FicfetchException {
   const FetchException(super.message);
 }
 
+/// An authentication attempt failed (e.g. invalid username or password).
+final class AuthFailedException extends FicfetchException {
+  const AuthFailedException(super.message);
+}
+
 typedef UnsupportedUrlError = UnsupportedUrlException;
 typedef AuthRequiredError = AuthRequiredException;
 typedef StoryNotFoundError = StoryNotFoundException;
 typedef ParseError = ParseException;
 typedef FetchError = FetchException;
+typedef AuthFailedError = AuthFailedException;

@@ -23,7 +23,26 @@ When the cookie is missing or invalid, AO3 returns HTML containing:
 This work is only available to registered users of the Archive.
 ```
 
-The API must return a 403/401-style error in that case.
+The API must return an `AuthRequiredError` in that case.
+
+### Programmatic Authentication (`loginAo3`)
+
+To avoid requiring users to manually copy session cookies via DevTools,
+`ficfetch` provides `loginAo3`:
+
+1. Sends a `GET` request to `https://archiveofourown.org/users/login` with `Cookie: accepted_tos=20241119`.
+2. Extracts the Rails CSRF token from `input[name="authenticity_token"]` or `meta[name="csrf-token"]`, and preserves the initial `_otwarchive_session` cookie if issued.
+3. Submits a `POST` request to `https://archiveofourown.org/users/login` (without following redirects) with:
+   - `authenticity_token`: extracted CSRF token
+   - `user[login]`: username or email
+   - `user[password]`: password
+   - `user[remember_me]`: `1` (ensuring 14-day persistent cookie)
+   - `commit`: `Log In`
+4. On HTTP 302 redirect, captures `_otwarchive_session` from the `Set-Cookie` header and resolves the user's canonical username from the redirect `Location` header.
+5. On HTTP 200 or invalid credentials, inspects flash messages for error text and throws `AuthFailedError`.
+
+For web clients subject to CORS, `FicfetchProxyClient` routes login through the proxy's `POST /ao3/login` endpoint.
+
 
 ## Example page
 

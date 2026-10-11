@@ -1,8 +1,11 @@
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:test/test.dart';
 
-import 'package:ficfetch/src/models.dart';
-import 'package:ficfetch/src/scrapers/ao3.dart';
 import 'package:ficfetch/src/exceptions.dart';
+import 'package:ficfetch/src/models.dart';
+import 'package:ficfetch/src/proxy_client.dart';
+import 'package:ficfetch/src/scrapers/ao3.dart';
 import '../test_helper.dart';
 
 String _fixture(String name) => fixture(name);
@@ -68,5 +71,184 @@ void main() {
     expect(validateSessionToken('abc123+/=valid'), isTrue);
     expect(validateSessionToken('bad token!'), isFalse);
     expect(validateSessionToken(''), isFalse);
+  });
+
+  group('AO3 authentication', () {
+    test('extractAo3CsrfToken finds token from input or meta tag', () {
+      const htmlInput = '''
+        <form id="new_user_session" action="/users/login" method="post">
+          <input name="authenticity_token" value="test-token-input-123" />
+        </form>
+      ''';
+      expect(extractAo3CsrfToken(htmlInput), 'test-token-input-123');
+
+      const htmlMeta = '''
+        <meta name="csrf-token" content="test-token-meta-456" />
+      ''';
+      expect(extractAo3CsrfToken(htmlMeta), 'test-token-meta-456');
+
+      expect(extractAo3CsrfToken('<div>No token here</div>'), isNull);
+    });
+
+    test(
+      'loginAo3 succeeds and returns Ao3AuthSession with cookie and username',
+      () async {
+        final mockClient = MockClient((request) async {
+          if (request.method == 'GET' &&
+              request.url.toString() ==
+                  'https://archiveofourown.org/users/login') {
+            return http.Response(
+              '<form id="new_user_session" action="/users/login">'
+              '<input name="authenticity_token" value="csrf-abc-123" />'
+              '</form>',
+              200,
+              headers: {
+                'set-cookie': '_otwarchive_session=init_cookie; path=/',
+              },
+            );
+          }
+          if (request.method == 'POST' &&
+              request.url.toString() ==
+                  'https://archiveofourown.org/users/login') {
+            expect(request.bodyFields['authenticity_token'], 'csrf-abc-123');
+            expect(request.bodyFields['user[login]'], 'myuser');
+            expect(request.bodyFields['user[password]'], 'mypassword');
+            expect(request.bodyFields['user[remember_me]'], '1');
+            expect(
+              request.headers['cookie'],
+              contains('_otwarchive_session=init_cookie'),
+            );
+            expect(
+              request.headers['cookie'],
+              contains('accepted_tos=20241119'),
+            );
+
+            return http.Response(
+              '',
+              302,
+              headers: {
+                'location': 'https://archiveofourown.org/users/myuser',
+                'set-cookie':
+                    '_otwarchive_session=new_session_token_xyz; path=/; HttpOnly; Secure',
+              },
+            );
+          }
+          return http.Response('Not found', 404);
+        });
+
+        final session = await loginAo3(
+          mockClient,
+          username: 'myuser',
+          password: 'mypassword',
+        );
+
+        expect(session.sessionToken, 'new_session_token_xyz');
+        expect(session.username, 'myuser');
+      },
+    );
+
+    test(
+      'loginAo3 throws AuthFailedError when credentials are invalid',
+      () async {
+        final mockClient = MockClient((request) async {
+          if (request.method == 'GET') {
+            return http.Response(
+              '<form id="new_user_session" action="/users/login">'
+              '<input name="authenticity_token" value="csrf-abc-123" />'
+              '</form>',
+              200,
+            );
+          }
+          if (request.method == 'POST') {
+            return http.Response(
+              '<html><body>'
+              '<div class="flash error">The password or user name you entered doesn\'t match our records</div>'
+              '</body></html>',
+              200,
+            );
+          }
+          return http.Response('', 404);
+        });
+
+        expect(
+          () => loginAo3(
+            mockClient,
+            username: 'myuser',
+            password: 'wrongpassword',
+          ),
+          throwsA(
+            isA<AuthFailedError>().having(
+              (e) => e.message,
+              'message',
+              contains("doesn't match our records"),
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'loginAo3 throws ParseError when CSRF token cannot be found',
+      () async {
+        final mockClient = MockClient((request) async {
+          return http.Response(
+            '<html><body><div>No form</div></body></html>',
+            200,
+          );
+        });
+
+        expect(
+          () => loginAo3(mockClient, username: 'u', password: 'p'),
+          throwsA(isA<ParseError>()),
+        );
+      },
+    );
+
+    test('loginAo3 throws FetchError on HTTP 429', () async {
+      final mockClient = MockClient((request) async {
+        if (request.method == 'GET') {
+          return http.Response(
+            '<form id="new_user_session"><input name="authenticity_token" value="token"/></form>',
+            200,
+          );
+        }
+        return http.Response('Too many requests', 429);
+      });
+
+      expect(
+        () => loginAo3(mockClient, username: 'u', password: 'p'),
+        throwsA(isA<FetchError>()),
+      );
+    });
+
+    test(
+      'loginAo3 delegates to FicfetchProxyClient when client is proxy',
+      () async {
+        final mockInner = MockClient((request) async {
+          if (request.method == 'POST' && request.url.path == '/ao3/login') {
+            return http.Response(
+              '{"sessionToken": "proxy-token-789", "username": "proxyuser"}',
+              200,
+              headers: {'content-type': 'application/json'},
+            );
+          }
+          return http.Response('', 404);
+        });
+
+        final proxy = FicfetchProxyClient(
+          inner: mockInner,
+          proxyBase: 'https://api.ficshelf.app',
+        );
+
+        final session = await loginAo3(
+          proxy,
+          username: 'proxyuser',
+          password: 'proxypassword',
+        );
+
+        expect(session.sessionToken, 'proxy-token-789');
+        expect(session.username, 'proxyuser');
+      },
+    );
   });
 }

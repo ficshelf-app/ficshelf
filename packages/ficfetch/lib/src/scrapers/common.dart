@@ -214,3 +214,9 @@ Future<Response> retryWithBackoff(
   }
   return lastResponse!;
 }
+
+/// Extracts a named cookie value from a Cookie or Set-Cookie header string.
+String? extractCookie(String cookie, String name) {
+  final m = RegExp('$name=([^;]+)').firstMatch(cookie);
+  return m?.group(1);
+}

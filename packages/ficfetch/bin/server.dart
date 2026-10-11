@@ -38,6 +38,8 @@ Future<void> _run(String host, int port) async {
       req.response.close();
     } else if (req.method == 'GET' && req.uri.path == '/fetch') {
       await _fetch(req, client);
+    } else if (req.method == 'POST' && req.uri.path == '/ao3/login') {
+      await _ao3Login(req, client);
     } else {
       _json(req, 404, {'error': 'Not found'});
     }
@@ -106,6 +108,37 @@ Future<void> _fetch(HttpRequest req, CurlImpersonateClient client) async {
   }
 }
 
+Future<void> _ao3Login(HttpRequest req, CurlImpersonateClient client) async {
+  try {
+    final content = await utf8.decoder.bind(req).join();
+    final body = jsonDecode(content) as Map<String, dynamic>;
+    final username = body['username'] as String?;
+    final password = body['password'] as String?;
+    final rememberMe = body['remember_me'] as bool? ?? true;
+
+    if (username == null ||
+        username.isEmpty ||
+        password == null ||
+        password.isEmpty) {
+      _json(req, 400, {'error': 'Missing "username" or "password"'});
+      return;
+    }
+
+    final session = await loginAo3(
+      client,
+      username: username,
+      password: password,
+      rememberMe: rememberMe,
+    );
+
+    _json(req, 200, session.toJson());
+  } on AuthFailedError catch (e) {
+    _json(req, 401, {'error': e.message});
+  } on Exception catch (e) {
+    _json(req, 502, {'error': 'Upstream AO3 login failed: $e'});
+  }
+}
+
 void _json(HttpRequest req, int status, Object body) {
   final res = req.response;
   res.statusCode = status;
@@ -134,7 +167,10 @@ void _cors(HttpRequest req) {
   final res = req.response;
   res.headers
     ..set('access-control-allow-origin', origin)
-    ..set('access-control-allow-methods', 'GET, OPTIONS')
-    ..set('access-control-allow-headers', 'X-AO3-Session, X-AO3-Accepted-TOS')
+    ..set('access-control-allow-methods', 'GET, POST, OPTIONS')
+    ..set(
+      'access-control-allow-headers',
+      'Content-Type, Accept, X-AO3-Session, X-AO3-Accepted-TOS',
+    )
     ..set('access-control-max-age', '86400');
 }

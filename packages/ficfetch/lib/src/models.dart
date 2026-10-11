@@ -67,3 +67,21 @@ class FicEpub {
 
   const FicEpub({required this.bytes, required this.fileName, this.metadata});
 }
+
+/// Represents an authenticated session with AO3.
+class Ao3AuthSession {
+  final String sessionToken;
+  final String? username;
+
+  const Ao3AuthSession({required this.sessionToken, this.username});
+
+  factory Ao3AuthSession.fromJson(Map<String, dynamic> json) => Ao3AuthSession(
+    sessionToken: json['sessionToken'] as String,
+    username: json['username'] as String?,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'sessionToken': sessionToken,
+    if (username != null) 'username': username,
+  };
+}
