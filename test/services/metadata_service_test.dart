@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:dio/dio.dart';
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
@@ -12,8 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mockito/mockito.dart';
-
-import '../support/dio_stubs.dart';
 
 /// A [FicfetchClient] that returns a fixed [FicMetadata] response.
 class FakeFicfetchClient extends FicfetchClient {
@@ -33,33 +30,6 @@ class FakeFicfetchClient extends FicfetchClient {
     lastUrl = url;
     lastSessionToken = ao3SessionToken;
     return _nextResult!;
-  }
-}
-
-class DownloadDioAdapter implements HttpClientAdapter {
-  @override
-  void close({bool force = false}) {}
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    if (options.uri.path.contains('/api/v0/epub')) {
-      return ResponseBody.fromString(
-        jsonEncode({
-          'err': 0,
-          'epub_url': '/download/123.epub',
-          'meta': {'title': 'Bad/Title', 'author': 'Bad:Author'},
-        }),
-        200,
-        headers: {
-          Headers.contentTypeHeader: [Headers.jsonContentType],
-        },
-      );
-    }
-    return ResponseBody.fromBytes(Uint8List.fromList([1, 2, 3, 4]), 200);
   }
 }
 
@@ -121,12 +91,7 @@ void main() {
         site: Site.ao3,
       );
       final fakeClient = FakeFicfetchClient(fakeResult);
-      final service = MetadataService(
-        _NoSessionSettings(),
-        fakeClient,
-        Dio()..httpClientAdapter = FailingDioAdapter(),
-        fileSaver.call,
-      );
+      final service = MetadataService(_NoSessionSettings(), fakeClient, fileSaver.call);
 
       final meta = await service.fetchFicMetadata(Uri.parse('https://archiveofourown.org/works/1'));
 
@@ -156,7 +121,6 @@ void main() {
       final service = MetadataService(
         _StaticSessionSettings('my-session'),
         fakeClient,
-        Dio()..httpClientAdapter = FailingDioAdapter(),
         fileSaver.call,
       );
 
@@ -178,12 +142,7 @@ void main() {
         site: Site.ao3,
       );
       final fakeClient = FakeFicfetchClient(fakeResult);
-      final service = MetadataService(
-        _NoSessionSettings(),
-        fakeClient,
-        Dio()..httpClientAdapter = FailingDioAdapter(),
-        fileSaver.call,
-      );
+      final service = MetadataService(_NoSessionSettings(), fakeClient, fileSaver.call);
 
       await service.fetchFicMetadata(Uri.parse('https://archiveofourown.org/works/7'));
 
@@ -205,12 +164,7 @@ void main() {
         return http.Response.bytes(Uint8List.fromList([1, 2, 3, 4]), 200);
       });
 
-      final service = MetadataService(
-        getIt<Settings>(),
-        FicfetchClient(mockHttp),
-        Dio()..httpClientAdapter = DownloadDioAdapter(),
-        fileSaver.call,
-      );
+      final service = MetadataService(getIt<Settings>(), FicfetchClient(mockHttp), fileSaver.call);
 
       final downloaded = await service.downloadFic(
         Uri.parse('https://archiveofourown.org/works/2'),
@@ -228,7 +182,6 @@ void main() {
       final service = MetadataService(
         getIt<Settings>(),
         FicfetchClient(dummyClient),
-        Dio()..httpClientAdapter = FailingDioAdapter(),
         fileSaver.call,
       );
       fileSaver.result = '/tmp/downloaded.epub';
@@ -247,7 +200,6 @@ void main() {
       final service = MetadataService(
         getIt<Settings>(),
         FicfetchClient(dummyClient),
-        Dio()..httpClientAdapter = FailingDioAdapter(),
         fileSaver.call,
       );
 

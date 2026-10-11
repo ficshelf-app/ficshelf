@@ -13,13 +13,12 @@ dependencies:
   flutter:
     sdk: flutter
   http: ^1.2.0
-  dio: ^5.9.2
+  http_parser: ^4.1.2
   auto_route: ^11.1.0
   flutter_hooks: ^0.21.3+1
   intl: ^0.20.3
   url_launcher: ^6.3.2
   awesome_extensions: ^2.1.0
-  dio_smart_retry: ^7.0.1
   ficfetch:
   curl_impersonate_dart:
     git:

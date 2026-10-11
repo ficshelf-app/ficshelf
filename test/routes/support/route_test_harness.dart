@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:dio/dio.dart';
 import 'package:ficfetch/ficfetch.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -18,8 +17,6 @@ import 'package:ficshelf/features/trash/trash_screen.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/services/trash_service.dart';
-
-import '../../support/dio_stubs.dart';
 
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
@@ -73,13 +70,10 @@ class FakeFicHubService extends MetadataService {
     required Settings settings,
     required this._onFetchMetadata,
     FicfetchClient? ficfetch,
-    Dio? dio,
     FicFileSaver? fileSaver,
   }) : super(
          settings,
          ficfetch ?? FicfetchClient(MockClient((_) async => http.Response('', 500))),
-         dio ?? Dio()
-           ..httpClientAdapter = FailingDioAdapter(),
          fileSaver ?? platformFileSave,
        );
 
@@ -160,7 +154,9 @@ Future<BasicRouteDeps> registerBasicRouteDeps({MetadataService? ficHubService}) 
         ),
   );
   getIt.registerSingleton<Settings>(settings);
-  getIt.registerSingleton<BookFusionService>(BookFusionService(Dio(), settings));
+  getIt.registerSingleton<BookFusionService>(
+    BookFusionService(MockClient((_) async => http.Response('', 500)), settings),
+  );
 
   return BasicRouteDeps(db: db);
 }

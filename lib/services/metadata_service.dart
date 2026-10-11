@@ -2,7 +2,6 @@ import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
-import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:legalize/legalize.dart';
 
@@ -15,11 +14,11 @@ class MetadataService {
   DownloadedFic? _cachedDownload;
   Uri? _cachedUri;
 
-  MetadataService(this._settings, this._ficfetch, [Dio? _dio, this._fileSaver = platformFileSave]);
+  MetadataService(this._settings, this._ficfetch, [this._fileSaver = platformFileSave]);
 
   @factoryMethod
-  static MetadataService create(Settings settings, FicfetchClient ficfetch, [Dio? dio]) =>
-      MetadataService(settings, ficfetch, dio);
+  static MetadataService create(Settings settings, FicfetchClient ficfetch) =>
+      MetadataService(settings, ficfetch);
 
   Future<Meta> fetchFicMetadata(Uri uri) async {
     final ao3Session = await _settings.readAo3Session();

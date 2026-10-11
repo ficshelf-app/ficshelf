@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:dio/dio.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';
@@ -12,63 +13,53 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_harness.dart';
 
-class RecordingDioAdapter implements HttpClientAdapter {
-  final List<RequestOptions> requests = [];
-  final Map<String, Object?> bodies = {};
+class RecordingHttpClient extends http.BaseClient {
+  final List<http.BaseRequest> requests = [];
+  final Map<String, List<int>> bodies = {};
   bool existingUpload = false;
   int missingUploadStatus = 404;
 
   @override
-  void close({bool force = false}) {}
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    requests.add(request);
+    final path = request.url.toString();
+    final key = '${request.method} $path';
 
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    requests.add(options);
-    if (requestStream != null) {
-      bodies['${options.method} ${options.uri}'] = await requestStream.fold<List<int>>(
-        [],
-        (bytes, chunk) => bytes..addAll(chunk),
-      );
-    }
+    final bytes = await request.finalize().toBytes();
+    bodies[key] = bytes;
 
-    if (options.path.endsWith('/uploads/init')) {
+    if (path.endsWith('/uploads/init')) {
       return _json(200, {
         'url': 'https://storage.example/upload',
         'params': {'key': 'uploads/123/book.epub', 'policy': 'policy'},
-      });
+      }, request);
     }
-    if (options.path == 'https://storage.example/upload') {
-      return ResponseBody.fromString('', 204);
+    if (path == 'https://storage.example/upload') {
+      return http.StreamedResponse(const Stream.empty(), 204, request: request);
     }
-    if (options.path.endsWith('/uploads/finalize')) {
-      return _json(200, {'id': 123});
+    if (path.endsWith('/uploads/finalize') || path.endsWith('/uploads/123')) {
+      return _json(200, {'id': 123}, request);
     }
-    if (options.path.endsWith('/uploads/123')) {
-      return _json(200, {'id': 123});
-    }
-    if (options.method == 'GET' && options.path.contains('/uploads/')) {
+    if (request.method == 'GET' && path.contains('/uploads/')) {
       return existingUpload
-          ? _json(200, {'id': 123})
-          : _json(missingUploadStatus, {'message': 'not found'});
+          ? _json(200, {'id': 123}, request)
+          : _json(missingUploadStatus, {'message': 'not found'}, request);
     }
-    if (options.method == 'PUT' && options.path.endsWith('/uploads/123')) {
-      return _json(200, {'id': 123});
+    if (request.method == 'PUT' && path.endsWith('/uploads/123')) {
+      return _json(200, {'id': 123}, request);
     }
 
-    return _json(500, {'message': 'unexpected ${options.method} ${options.path}'});
+    return _json(500, {'message': 'unexpected ${request.method} $path'}, request);
   }
 
-  ResponseBody _json(int statusCode, Object data) {
-    return ResponseBody.fromString(
-      jsonEncode(data),
+  http.StreamedResponse _json(int statusCode, Object data, http.BaseRequest request) {
+    final bytes = utf8.encode(jsonEncode(data));
+    return http.StreamedResponse(
+      Stream.value(bytes),
       statusCode,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
+      headers: {'content-type': 'application/json'},
+      contentLength: bytes.length,
+      request: request,
     );
   }
 }
@@ -93,9 +84,8 @@ void main() {
       );
       await settings.initialize();
       await settings.saveBookFusionApiKey('bookfusion-key');
-      final adapter = RecordingDioAdapter();
-      final dio = Dio()..httpClientAdapter = adapter;
-      final service = BookFusionService(dio, settings);
+      final client = RecordingHttpClient();
+      final service = BookFusionService(client, settings);
 
       final result = await service.uploadFic(
         DownloadedFic(bytes: Uint8List.fromList([1, 2, 3]), fileName: 'Fic.epub'),
@@ -110,11 +100,10 @@ void main() {
 
       expect(result.alreadyExisted, false);
       expect(result.coverUploaded, true);
-      expect(adapter.requests.map((request) => request.method), ['GET', 'POST', 'POST', 'POST']);
-      expect(adapter.requests.last.path.endsWith('/uploads/finalize'), true);
+      expect(client.requests.map((request) => request.method), ['GET', 'POST', 'POST', 'POST']);
+      expect(client.requests.last.url.path.endsWith('/uploads/finalize'), true);
       final finalizeBody = utf8.decode(
-        adapter.bodies.entries.firstWhere((entry) => entry.key.contains('/uploads/finalize')).value
-            as List<int>,
+        client.bodies.entries.firstWhere((entry) => entry.key.contains('/uploads/finalize')).value,
       );
       expect(finalizeBody, contains('metadata[title]'));
       expect(finalizeBody, contains('metadata[author_list][]'));
@@ -128,9 +117,8 @@ void main() {
       );
       await settings.initialize();
       await settings.saveBookFusionApiKey('bookfusion-key');
-      final adapter = RecordingDioAdapter()..missingUploadStatus = 500;
-      final dio = Dio()..httpClientAdapter = adapter;
-      final service = BookFusionService(dio, settings);
+      final client = RecordingHttpClient()..missingUploadStatus = 500;
+      final service = BookFusionService(client, settings);
 
       final result = await service.uploadFic(
         DownloadedFic(bytes: Uint8List.fromList([1, 2, 3]), fileName: 'Fic.epub'),
@@ -138,7 +126,7 @@ void main() {
       );
 
       expect(result.alreadyExisted, false);
-      expect(adapter.requests.map((request) => request.method), ['GET', 'POST', 'POST', 'POST']);
+      expect(client.requests.map((request) => request.method), ['GET', 'POST', 'POST', 'POST']);
     });
 
     test('updates metadata when upload already exists by digest', () async {
@@ -148,9 +136,8 @@ void main() {
       );
       await settings.initialize();
       await settings.saveBookFusionApiKey('bookfusion-key');
-      final adapter = RecordingDioAdapter()..existingUpload = true;
-      final dio = Dio()..httpClientAdapter = adapter;
-      final service = BookFusionService(dio, settings);
+      final client = RecordingHttpClient()..existingUpload = true;
+      final service = BookFusionService(client, settings);
 
       final result = await service.uploadFic(
         DownloadedFic(bytes: Uint8List.fromList([1, 2, 3]), fileName: 'Fic.epub'),
@@ -158,8 +145,8 @@ void main() {
       );
 
       expect(result.alreadyExisted, true);
-      expect(adapter.requests.map((request) => request.method), ['GET', 'PUT']);
-      expect(adapter.requests.last.path.endsWith('/uploads/123'), true);
+      expect(client.requests.map((request) => request.method), ['GET', 'PUT']);
+      expect(client.requests.last.url.path.endsWith('/uploads/123'), true);
     });
 
     test('throws when API key is missing', () async {
@@ -168,7 +155,7 @@ void main() {
         secureStore: TestSecureSettingsStore(),
       );
       await settings.initialize();
-      final service = BookFusionService(Dio(), settings);
+      final service = BookFusionService(MockClient((_) async => http.Response('', 500)), settings);
 
       await expectLater(
         service.uploadFic(

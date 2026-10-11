@@ -31,7 +31,7 @@ FicShelf is built utilizing modern Flutter architecture principles perfectly sui
 - **Backend Sync & Auth:** `supabase_flutter`, `local_auth`
 - **Routing:** `auto_route`
 - **Dependency Injection:** `get_it`, `injectable`
-- **Networking:** `dio` alongside `dio_smart_retry`
+- **Networking:** `http`
 - **UI & Animations:** `awesome_extensions`, `flutter_animate`, `google_fonts`
 
 ---
