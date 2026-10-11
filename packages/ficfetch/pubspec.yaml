@@ -8,11 +8,8 @@ environment:
 resolution: workspace
 
 dependencies:
-  flutter:
-    sdk: flutter
   http: ^1.2.0
   html: ^0.15.0
-  json_annotation: ^4.12.0
   # Deliberately NOT pinned to a commit SHA.
   #
   # v0.2.0 (upstream libcurl-impersonate v1.5.6 -> v2.2.3 sync, plus
@@ -32,8 +29,6 @@ dependencies:
 
 dev_dependencies:
   test: ^1.24.0
-  json_serializable: ^6.7.0
-  build_runner: ^2.4.0
   lints: ^6.0.0
 
 executables:

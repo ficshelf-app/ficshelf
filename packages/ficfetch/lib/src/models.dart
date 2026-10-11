@@ -1,19 +1,5 @@
-import 'package:json_annotation/json_annotation.dart';
+enum Site { ao3, ffn, siye }
 
-part 'models.g.dart';
-
-enum Site {
-  @JsonValue('ao3')
-  ao3,
-
-  @JsonValue('ffn')
-  ffn,
-
-  @JsonValue('siye')
-  siye,
-}
-
-@JsonSerializable()
 class FicMetadata {
   final String title;
   final String author;
@@ -41,8 +27,33 @@ class FicMetadata {
     this.description,
   });
 
-  factory FicMetadata.fromJson(Map<String, dynamic> json) =>
-      _$FicMetadataFromJson(json);
+  factory FicMetadata.fromJson(Map<String, dynamic> json) => FicMetadata(
+    title: json['title'] as String,
+    author: json['author'] as String,
+    source: json['source'] as String,
+    wordCount: (json['wordCount'] as num?)?.toInt(),
+    chapterCount: (json['chapterCount'] as num?)?.toInt(),
+    tags:
+        (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+        const [],
+    createdDate: json['createdDate'] as String?,
+    updatedDate: json['updatedDate'] as String?,
+    site: Site.values.byName(json['site'] as String),
+    status: json['status'] as String,
+    description: json['description'] as String?,
+  );
 
-  Map<String, dynamic> toJson() => _$FicMetadataToJson(this);
+  Map<String, dynamic> toJson() => {
+    'title': title,
+    'author': author,
+    'source': source,
+    'wordCount': wordCount,
+    'chapterCount': chapterCount,
+    'tags': tags,
+    'createdDate': createdDate,
+    'updatedDate': updatedDate,
+    'site': site.name,
+    'status': status,
+    'description': description,
+  };
 }
