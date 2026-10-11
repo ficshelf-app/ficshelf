@@ -135,7 +135,16 @@ DownloadControllerState useDownloadController({required String ficId, required S
         errorReporter.log(e, stackTrace);
       }
 
-      final result = await bookFusionService.uploadFic(current, activeFic, coverBytes: coverBytes);
+      final result = await bookFusionService.uploadFic(
+        current,
+        activeFic,
+        coverBytes: coverBytes,
+        onProgress: (stage) {
+          if (context.mounted) {
+            AppNotifications.showInfo(context, stage);
+          }
+        },
+      );
 
       if (!context.mounted) return;
 

@@ -11,7 +11,12 @@ import 'package:ficshelf/core/utils/settings.dart';
 import 'package:injectable/injectable.dart';
 
 String calculateBookFusionDigest(Uint8List bytes) {
-  return sha256.convert([...utf8.encode(bytes.length.toString()), 0, ...bytes]).toString();
+  final prefix = utf8.encode(bytes.length.toString());
+  final combined = Uint8List(prefix.length + 1 + bytes.length)
+    ..setRange(0, prefix.length, prefix)
+    ..[prefix.length] = 0
+    ..setRange(prefix.length + 1, prefix.length + 1 + bytes.length, bytes);
+  return sha256.convert(combined).toString();
 }
 
 class BookFusionUploadResult {
@@ -34,6 +39,7 @@ class BookFusionService {
     DownloadedFic download,
     Fic fic, {
     Uint8List? coverBytes,
+    void Function(String message)? onProgress,
   }) async {
     final apiKey = await _settings.readBookFusionApiKey();
     if (apiKey == null || apiKey.trim().isEmpty) {
@@ -42,16 +48,18 @@ class BookFusionService {
 
     final digest = calculateBookFusionDigest(download.bytes);
     final headers = _authHeaders(apiKey);
+    onProgress?.call('Checking BookFusion library...');
     final existingUpload = await _findExistingUpload(digest, headers);
 
     if (existingUpload == null) {
+      onProgress?.call('Preparing upload...');
       final initRequest = _MultipartFormDataRequest('POST', Uri.parse('$_baseUrl/uploads/init'))
         ..headers.addAll(headers)
         ..fields.addAll([MapEntry('filename', download.fileName), MapEntry('digest', digest)]);
 
       final initStreamed = await _client.send(initRequest);
       final initResponse = await http.Response.fromStream(initStreamed);
-      if (initResponse.statusCode != 200) {
+      if (!_isSuccess(initResponse.statusCode)) {
         throw HttpException(
           'BookFusion upload initialization failed (${initResponse.statusCode}).',
         );
@@ -66,8 +74,10 @@ class BookFusionService {
         throw const FormatException('BookFusion upload initialization returned invalid data.');
       }
 
+      onProgress?.call('Uploading book file...');
       await _uploadFileToStorage(uploadUrl, params!, download);
 
+      onProgress?.call('Processing on BookFusion...');
       final finalizeRequest = _buildMetadataRequest(
         'POST',
         Uri.parse('$_baseUrl/uploads/finalize'),
@@ -79,7 +89,7 @@ class BookFusionService {
 
       final finalizeStreamed = await _client.send(finalizeRequest);
       final finalizeResponse = await http.Response.fromStream(finalizeStreamed);
-      if (finalizeResponse.statusCode != 200) {
+      if (!_isSuccess(finalizeResponse.statusCode)) {
         throw HttpException(
           'BookFusion upload finalization failed (${finalizeResponse.statusCode}).',
         );
@@ -96,6 +106,7 @@ class BookFusionService {
       throw const FormatException('BookFusion existing upload did not include an id.');
     }
 
+    onProgress?.call('Updating BookFusion metadata...');
     final updateRequest = _buildMetadataRequest(
       'PUT',
       Uri.parse('$_baseUrl/uploads/$id'),
@@ -105,7 +116,7 @@ class BookFusionService {
 
     final updateStreamed = await _client.send(updateRequest);
     final updateResponse = await http.Response.fromStream(updateStreamed);
-    if (updateResponse.statusCode != 200) {
+    if (!_isSuccess(updateResponse.statusCode)) {
       throw HttpException(
         'BookFusion existing upload update failed (${updateResponse.statusCode}).',
       );
@@ -125,7 +136,7 @@ class BookFusionService {
     if (response.statusCode == 404 || response.statusCode == 500) {
       return null;
     }
-    if (response.statusCode != 200) {
+    if (!_isSuccess(response.statusCode)) {
       throw HttpException('Failed to check existing upload (${response.statusCode}).');
     }
     return jsonDecode(response.body) as Map<String, dynamic>;
@@ -150,7 +161,7 @@ class BookFusionService {
     );
 
     final streamed = await _client.send(request);
-    if (streamed.statusCode != 200 && streamed.statusCode != 204) {
+    if (!_isSuccess(streamed.statusCode)) {
       throw HttpException('BookFusion storage upload failed (${streamed.statusCode}).');
     }
   }
@@ -203,23 +214,50 @@ class BookFusionService {
     if (decoded is! List) return const [];
     return decoded.whereType<String>().toList(growable: false);
   }
+
+  bool _isSuccess(int statusCode) => statusCode >= 200 && statusCode < 300;
 }
 
 class _MultipartFormDataRequest extends http.BaseRequest {
   final List<MapEntry<String, String>> fields = [];
   final List<http.MultipartFile> files = [];
+  final String _boundary;
 
-  _MultipartFormDataRequest(super.method, super.url);
+  _MultipartFormDataRequest(super.method, super.url)
+    : _boundary = '----dart-boundary-${DateTime.now().microsecondsSinceEpoch}';
+
+  @override
+  int get contentLength {
+    var length = 0;
+    final separatorLength = 2 + _boundary.length + 2;
+    for (final field in fields) {
+      length += separatorLength;
+      length += utf8.encode('content-disposition: form-data; name="${field.key}"\r\n\r\n').length;
+      length += utf8.encode(field.value).length;
+      length += 2;
+    }
+    for (final file in files) {
+      length += separatorLength;
+      final fileHeader =
+          'content-type: ${file.contentType}\r\n'
+          'content-disposition: form-data; name="${file.field}"'
+          '${file.filename != null ? '; filename="${file.filename}"' : ''}\r\n\r\n';
+      length += utf8.encode(fileHeader).length;
+      length += file.length;
+      length += 2;
+    }
+    length += 2 + _boundary.length + 4;
+    return length;
+  }
 
   @override
   http.ByteStream finalize() {
-    final boundary = '----dart-boundary-${DateTime.now().microsecondsSinceEpoch}';
-    headers['content-type'] = 'multipart/form-data; boundary=$boundary';
+    headers['content-type'] = 'multipart/form-data; boundary=$_boundary';
     super.finalize();
 
     Stream<List<int>> stream() async* {
       const line = [13, 10];
-      final separator = utf8.encode('--$boundary\r\n');
+      final separator = utf8.encode('--$_boundary\r\n');
       for (final field in fields) {
         yield separator;
         yield utf8.encode('content-disposition: form-data; name="${field.key}"\r\n\r\n');
@@ -236,7 +274,7 @@ class _MultipartFormDataRequest extends http.BaseRequest {
         yield* file.finalize();
         yield line;
       }
-      yield utf8.encode('--$boundary--\r\n');
+      yield utf8.encode('--$_boundary--\r\n');
     }
 
     return http.ByteStream(stream());

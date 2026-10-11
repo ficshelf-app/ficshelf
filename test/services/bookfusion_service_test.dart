@@ -18,6 +18,8 @@ class RecordingHttpClient extends http.BaseClient {
   final Map<String, List<int>> bodies = {};
   bool existingUpload = false;
   int missingUploadStatus = 404;
+  int initStatus = 200;
+  int finalizeStatus = 200;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
@@ -29,7 +31,7 @@ class RecordingHttpClient extends http.BaseClient {
     bodies[key] = bytes;
 
     if (path.endsWith('/uploads/init')) {
-      return _json(200, {
+      return _json(initStatus, {
         'url': 'https://storage.example/upload',
         'params': {'key': 'uploads/123/book.epub', 'policy': 'policy'},
       }, request);
@@ -38,7 +40,7 @@ class RecordingHttpClient extends http.BaseClient {
       return http.StreamedResponse(const Stream.empty(), 204, request: request);
     }
     if (path.endsWith('/uploads/finalize') || path.endsWith('/uploads/123')) {
-      return _json(200, {'id': 123}, request);
+      return _json(finalizeStatus, {'id': 123}, request);
     }
     if (request.method == 'GET' && path.contains('/uploads/')) {
       return existingUpload
@@ -110,6 +112,34 @@ void main() {
       expect(finalizeBody, contains('metadata[cover]'));
     });
 
+    test('uploads a missing fic when init and finalize return 201 Created', () async {
+      final settings = Settings(
+        localAuth: TestLocalAuthentication(false),
+        secureStore: TestSecureSettingsStore(),
+      );
+      await settings.initialize();
+      await settings.saveBookFusionApiKey('bookfusion-key');
+      final client = RecordingHttpClient()
+        ..initStatus = 201
+        ..finalizeStatus = 201;
+      final service = BookFusionService(client, settings);
+
+      final result = await service.uploadFic(
+        DownloadedFic(bytes: Uint8List.fromList([1, 2, 3]), fileName: 'Fic.epub'),
+        createTestFic(
+          title: 'Fic',
+          author: 'Author',
+          description: 'Summary',
+          tags: '["tag-one","tag-two"]',
+        ),
+        coverBytes: Uint8List.fromList([9, 9]),
+      );
+
+      expect(result.alreadyExisted, false);
+      expect(result.coverUploaded, true);
+      expect(client.requests.map((request) => request.method), ['GET', 'POST', 'POST', 'POST']);
+    });
+
     test('continues upload when duplicate check returns server error', () async {
       final settings = Settings(
         localAuth: TestLocalAuthentication(false),
@@ -147,6 +177,39 @@ void main() {
       expect(result.alreadyExisted, true);
       expect(client.requests.map((request) => request.method), ['GET', 'PUT']);
       expect(client.requests.last.url.path.endsWith('/uploads/123'), true);
+    });
+
+    test('reports progress stages and sets accurate contentLength on multipart requests', () async {
+      final settings = Settings(
+        localAuth: TestLocalAuthentication(false),
+        secureStore: TestSecureSettingsStore(),
+      );
+      await settings.initialize();
+      await settings.saveBookFusionApiKey('bookfusion-key');
+      final client = RecordingHttpClient();
+      final service = BookFusionService(client, settings);
+      final stages = <String>[];
+
+      final result = await service.uploadFic(
+        DownloadedFic(bytes: Uint8List.fromList([1, 2, 3]), fileName: 'Fic.epub'),
+        createTestFic(title: 'Fic', author: 'Author'),
+        coverBytes: Uint8List.fromList([4, 5, 6]),
+        onProgress: stages.add,
+      );
+
+      expect(result.alreadyExisted, false);
+      expect(stages, [
+        'Checking BookFusion library...',
+        'Preparing upload...',
+        'Uploading book file...',
+        'Processing on BookFusion...',
+      ]);
+
+      for (final request in client.requests.where((r) => r.method == 'POST')) {
+        expect(request.contentLength, isNotNull);
+        final recordedBytes = client.bodies['${request.method} ${request.url}']!;
+        expect(request.contentLength, recordedBytes.length);
+      }
     });
 
     test('throws when API key is missing', () async {
