@@ -92,7 +92,12 @@ Future<void> _fetch(HttpRequest req, CurlImpersonateClient client) async {
     final upstream = await client.get(target, headers: headers);
     final res = req.response;
     res.statusCode = upstream.statusCode;
-    res.headers.contentType = ContentType.html;
+    final contentType = upstream.headers['content-type'];
+    if (contentType != null) {
+      res.headers.set(HttpHeaders.contentTypeHeader, contentType);
+    } else {
+      res.headers.contentType = ContentType.binary;
+    }
     _cors(req);
     res.add(upstream.bodyBytes);
     unawaited(res.close());

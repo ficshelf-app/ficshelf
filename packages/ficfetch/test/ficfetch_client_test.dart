@@ -40,9 +40,23 @@ class _StubClient extends BaseClient {
     // leaves the host name itself intact — so matching on the whole URL first
     // would answer the FicHub call with the site's HTML fixture.
     if (request.url.host == 'fichub.net') {
+      if (request.url.path.contains('.epub') ||
+          request.url.path.contains('/cache/')) {
+        final bytes = [1, 2, 3, 4];
+        return StreamedResponse(
+          Stream.value(bytes),
+          200,
+          headers: {'content-type': 'application/epub+zip'},
+          contentLength: bytes.length,
+          request: request,
+        );
+      }
       final q = request.url.queryParameters['q'] ?? '';
       fichubRequests.add(Uri.parse(q));
       fichubUserAgents.add(request.headers['user-agent']);
+      if (request.url.path == '/api/v0/epub') {
+        return _jsonResponse(request, _fixture('fichub_epub.json'));
+      }
       final name = forceFichubFixture ?? _fichubFixtureName(q);
       return _jsonResponse(request, _fixture(name));
     }
@@ -508,6 +522,70 @@ void main() {
         _StubClient(),
       ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
       expect(meta.title, 'Harry Potter and the Methods of Rationality');
+    });
+  });
+
+  group('downloadEpub', () {
+    test('downloads EPUB bytes and metadata via FicHub', () async {
+      final stub = _StubClient();
+      final client = FicfetchClient(stub);
+
+      final epub = await client.downloadEpub(
+        'https://archiveofourown.org/works/16957743',
+      );
+
+      expect(epub.bytes, [1, 2, 3, 4]);
+      expect(epub.fileName, 'for as long as you need us - ballerinaroy.epub');
+      expect(epub.metadata?.title, 'for as long as you need us');
+      expect(stub.fichubRequests, isNotEmpty);
+    });
+
+    test('rejects unsupported URL', () async {
+      final client = FicfetchClient(_StubClient());
+      expect(
+        () => client.downloadEpub('https://example.com/story/1'),
+        throwsA(isA<UnsupportedUrlError>()),
+      );
+    });
+
+    test('rejects invalid AO3 session token format', () async {
+      final client = FicfetchClient(_StubClient());
+      expect(
+        () => client.downloadEpub(
+          'https://archiveofourown.org/works/16957743',
+          ao3SessionToken: 'bad;token',
+        ),
+        throwsA(isA<UnsupportedUrlError>()),
+      );
+    });
+
+    test('forwards custom fichubUserAgent', () async {
+      final stub = _StubClient();
+      final client = FicfetchClient(stub);
+
+      await client.downloadEpub(
+        'https://archiveofourown.org/works/16957743',
+        fichubUserAgent: 'custom-app/1.0 (+https://example.com)',
+      );
+
+      expect(
+        stub.fichubUserAgents,
+        contains('custom-app/1.0 (+https://example.com)'),
+      );
+    });
+
+    test('routes through proxy client when provided', () async {
+      final primary = _StubClient();
+      final proxy = _StubClient();
+      final client = FicfetchClient(primary, proxyClient: proxy);
+
+      final epub = await client.downloadEpub(
+        'https://archiveofourown.org/works/16957743',
+      );
+
+      expect(epub.bytes, [1, 2, 3, 4]);
+      expect(proxy.fichubRequests, isNotEmpty);
+      expect(primary.fichubRequests, isEmpty);
     });
   });
 }

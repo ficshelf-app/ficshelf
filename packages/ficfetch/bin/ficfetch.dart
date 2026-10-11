@@ -19,13 +19,17 @@ Usage:
   ficfetch <url> [options]
 
 Options:
-  -t, --token <token>  AO3 session token, for restricted works
-      --compact        Print the JSON on a single line
-  -p, --pretty         Print indented JSON (default)
-  -h, --help           Show this help
+  -t, --token <token>   AO3 session token, for restricted works
+  -e, --epub            Download EPUB rather than metadata JSON
+  -o, --output <path>   Write EPUB output to specified path
+      --compact         Print the JSON on a single line
+  -p, --pretty          Print indented JSON (default)
+  -h, --help            Show this help
 
 Examples:
   ficfetch https://archiveofourown.org/works/16957743
+  ficfetch https://archiveofourown.org/works/16957743 --epub
+  ficfetch https://www.fanfiction.net/s/5782108/1/ -o story.epub
   ficfetch https://www.fanfiction.net/s/5782108/1/ --compact
   ficfetch --token "\$AO3_TOKEN" https://archiveofourown.org/works/12345
 
@@ -43,6 +47,8 @@ Future<void> main(List<String> args) async {
 
   String? url;
   String? token;
+  String? outputPath;
+  var downloadEpub = false;
   var pretty = true;
 
   for (var i = 0; i < args.length; i++) {
@@ -55,6 +61,14 @@ Future<void> main(List<String> args) async {
         pretty = true;
       case '--compact':
         pretty = false;
+      case '-e' || '--epub':
+        downloadEpub = true;
+      case '-o' || '--output':
+        if (++i >= args.length) {
+          stderr.writeln('ficfetch: $arg requires a value');
+          exit(_badUsage);
+        }
+        outputPath = args[i];
       case '-t' || '--token':
         if (++i >= args.length) {
           stderr.writeln('ficfetch: $arg requires a value');
@@ -65,6 +79,8 @@ Future<void> main(List<String> args) async {
         // Support both `--token=x` and `--token x`.
         if (arg.startsWith('--token=')) {
           token = arg.substring('--token='.length);
+        } else if (arg.startsWith('--output=')) {
+          outputPath = arg.substring('--output='.length);
         } else if (arg.startsWith('-')) {
           stderr.writeln('ficfetch: unknown option "$arg"');
           exit(_badUsage);
@@ -104,6 +120,16 @@ Future<void> main(List<String> args) async {
   final client = FicfetchClient(curl);
 
   try {
+    if (downloadEpub || outputPath != null) {
+      final epub = await client.downloadEpub(url, ao3SessionToken: token);
+      final destination = outputPath ?? epub.fileName;
+      await File(destination).writeAsBytes(epub.bytes);
+      stdout.writeln(
+        'Downloaded "${epub.fileName}" to $destination (${epub.bytes.length} bytes)',
+      );
+      exit(_ok);
+    }
+
     final meta = await client.fetchMetadata(url, ao3SessionToken: token);
     final encoder = pretty
         ? const JsonEncoder.withIndent('  ')

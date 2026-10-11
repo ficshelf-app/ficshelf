@@ -187,6 +187,37 @@ class FicfetchClient {
     return _raceFirstSuccess(contestants, debugLog: debugLog);
   }
 
+  /// Downloads an EPUB for the fanfiction at [url].
+  ///
+  /// Currently resolves via the FicHub backend. On web where FicHub lacks CORS
+  /// headers, requests route through [proxyClient] if provided.
+  ///
+  /// Throws [UnsupportedUrlError] if the URL host is not recognized.
+  /// Throws [FetchError] if the fetch or EPUB download fails.
+  Future<FicEpub> downloadEpub(
+    String url, {
+    String? ao3SessionToken,
+    String? fichubUserAgent,
+  }) async {
+    final (:canonicalUrl, :site) = normalizeUrl(url);
+
+    // Validate AO3 session token format if provided
+    if (site == Site.ao3 &&
+        ao3SessionToken != null &&
+        !validateSessionToken(ao3SessionToken)) {
+      throw UnsupportedUrlError('Invalid AO3 session token');
+    }
+
+    final transport = _proxyClient ?? _httpClient;
+    return fetchFichubEpub(
+      transport,
+      canonicalUrl,
+      canonicalUrl: canonicalUrl,
+      site: site,
+      userAgent: fichubUserAgent,
+    );
+  }
+
   /// Closes the primary client and the proxy client, if any.
   ///
   /// Callers own the [http.Client] instances they inject, so this is a
