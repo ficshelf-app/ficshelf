@@ -22,7 +22,6 @@ const _ao3Hosts = {
   var host = uri.host.toLowerCase();
   if (host.startsWith('www.')) host = host.substring(4);
 
-  // AO3
   if (_ao3Hosts.contains(host)) {
     final m = RegExp(r'/works/(\d+)').firstMatch(uri.path);
     if (m == null) {
@@ -34,7 +33,6 @@ const _ao3Hosts = {
     );
   }
 
-  // FanFiction.net
   if (host == 'fanfiction.net' ||
       host == 'www.fanfiction.net' ||
       host == 'm.fanfiction.net') {
@@ -50,7 +48,6 @@ const _ao3Hosts = {
     );
   }
 
-  // SIYE
   if (host == 'siye.co.uk' || host == 'www.siye.co.uk') {
     final sid = uri.queryParameters['sid'];
     if (sid == null || sid.isEmpty) {

@@ -107,15 +107,12 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     );
   }
 
-  // --- Title ---
   final titleEl = profile.querySelector('b.xcontrast_txt');
   final title = titleEl?.text.trim() ?? '';
 
-  // --- Author ---
   final authorEl = profile.querySelector('a.xcontrast_txt[href^="/u/"]');
   final author = authorEl?.text.trim() ?? '';
 
-  // --- Chapter count ---
   int chapterCount;
   final chapterSelect = doc.querySelector('select[name="chapter"]');
   if (chapterSelect != null) {
@@ -124,7 +121,6 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     chapterCount = 1;
   }
 
-  // --- Metadata line ---
   final gray = profile.querySelector('span.xgray.xcontrast_txt');
   var metatext = gray?.text ?? '';
   metatext = metatext.replaceAll('Hurt/Comfort', 'Hurt-Comfort');
@@ -141,7 +137,6 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     parts.removeAt(0); // language
   }
 
-  // --- Genres ---
   List<String> genres = [];
   if (parts.isNotEmpty) {
     final candidates = parts[0].split('/');
@@ -151,7 +146,6 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     }
   }
 
-  // --- Dates ---
   final dateSpans = doc.querySelectorAll('span[data-xutime]');
   String? updated;
   String? created;
@@ -160,7 +154,6 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     created = isoFromTimestamp(dateSpans.last.attributes['data-xutime']);
   }
 
-  // --- Word count & characters/pairings ---
   int? wordCount;
   List<String> charsShips = [];
 
@@ -177,7 +170,6 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     charsShips.add(token.trim());
   }
 
-  // --- Build tags ---
   final tags = <String>[...genres];
 
   if (charsShips.isNotEmpty) {
@@ -196,7 +188,6 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     }
   }
 
-  // --- Description ---
   final descEl = profile.querySelector('div[style*="margin-top:2px"]');
   final description = descEl?.text.trim();
 

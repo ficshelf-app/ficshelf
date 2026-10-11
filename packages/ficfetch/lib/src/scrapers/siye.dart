@@ -65,7 +65,6 @@ FicMetadata parseSiye(
     throw StoryNotFoundError('SIYE metadata table not found');
   }
 
-  // --- Title ---
   final titleEl = metatable.querySelector('h3');
   var title = '';
   if (titleEl != null) {
@@ -78,11 +77,9 @@ FicMetadata parseSiye(
     }
   }
 
-  // --- Author ---
   final authorEl = metatable.querySelector('a[href^="viewuser.php?uid="]');
   final author = authorEl?.text.trim() ?? '';
 
-  // --- Story metadata labels ---
   final labels = _storyLabels(metatable);
   final category = labels['Category'] ?? '';
   final characters = labels['Characters'] ?? '';
@@ -90,7 +87,6 @@ FicMetadata parseSiye(
   final warnings = labels['Warnings'] ?? '';
   final description = labels['Summary'];
 
-  // --- Author page metadata ---
   final sid = _extractSid(canonicalUrl);
   final authorDoc = html_parser.parse(authorHtml);
   final titleA = authorDoc.querySelector('a[href="viewstory.php?sid=$sid"]');
@@ -149,7 +145,6 @@ FicMetadata parseSiye(
     }
   }
 
-  // --- Chapter count fallback ---
   chapterCount ??= (() {
     final links = storyDoc.querySelectorAll(
       'a[href*="viewstory.php?sid=$sid&chapter="]',
@@ -157,10 +152,8 @@ FicMetadata parseSiye(
     return links.isEmpty ? 1 : links.length;
   })();
 
-  // --- Status ---
   final status = completed == 'Yes' ? 'Completed' : 'Ongoing';
 
-  // --- Tags ---
   final tags = <String>[];
   if (category.isNotEmpty) tags.add(category);
   if (genres.isNotEmpty) {

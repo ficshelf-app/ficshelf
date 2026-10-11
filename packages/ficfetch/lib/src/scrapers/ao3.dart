@@ -19,7 +19,6 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
   final body = doc.body;
   final text = body?.text ?? '';
 
-  // --- Restricted / auth-required detection ---
   if (text.contains(
     'This work is only available to registered users of the Archive.',
   )) {
@@ -30,13 +29,11 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
     throw AuthRequiredError('AO3 work requires authentication');
   }
 
-  // --- Adult content warning detection ---
   // When AO3 shows the "proceed to adult content" interstitial, the full
   // work-page markup isn't present. Instead, the work blurb inside
   // <li class="work blurb group"> contains all the metadata we need.
   final isAdultWarning = doc.querySelector('p.caution.notice') != null;
 
-  // --- Title ---
   String title;
   if (isAdultWarning) {
     final blurbTitle = doc.querySelector('li.work.blurb h4.heading a');
@@ -46,11 +43,9 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
     title = titleEl?.text.trim() ?? '';
   }
 
-  // --- Author ---
   final authorEl = doc.querySelector('a[rel="author"]');
   final author = authorEl?.text.trim() ?? 'Anonymous';
 
-  // --- Story not found ---
   if (!isAdultWarning &&
       title.isEmpty &&
       doc.querySelector('dl.stats') == null) {
@@ -60,7 +55,6 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
     throw ParseError('AO3 title missing');
   }
 
-  // --- Stats ---
   int? wordCount;
   int? chapterCount;
   String? created;
@@ -102,10 +96,8 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
     }
   }
 
-  // --- Tags ---
   final tags = doc.querySelectorAll('a.tag').map((a) => a.text.trim()).toList();
 
-  // --- Description ---
   // Try the full-work-page selector first, then the blurb selector.
   final descEl =
       doc.querySelector('div.summary blockquote.userstuff') ??
