@@ -19,7 +19,15 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 
 void main() async {
   if (kDebugMode) {
-    MarionetteBinding.ensureInitialized();
+    final logCollector = PrintLogCollector();
+    final originalDebugPrint = debugPrint;
+    debugPrint = (String? message, {int? wrapWidth}) {
+      if (message != null) {
+        logCollector.addLog(message);
+      }
+      originalDebugPrint(message, wrapWidth: wrapWidth);
+    };
+    MarionetteBinding.ensureInitialized(MarionetteConfiguration(logCollector: logCollector));
   } else {
     WidgetsFlutterBinding.ensureInitialized();
   }
@@ -29,7 +37,7 @@ void main() async {
     publishableKey: _requiredEnv('SUPABASE_ANON_KEY'),
   );
   await configureDependencies();
-  runApp(const FicShelfApp());
+  runApp(kDebugMode ? const MarionetteDeviceConfig(child: FicShelfApp()) : const FicShelfApp());
 }
 
 String _requiredEnv(String name) {
