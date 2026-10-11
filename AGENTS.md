@@ -80,13 +80,14 @@ The best code is the code that never had to be written.
 
 ## 9. Tooling, Formatting & Linting
 
-- **Idiomatic Formatting**: Always run the language's idiomatic formatter (e.g. `dart format .`) before committing.
-- **Strict Linting**: Adhere strictly to the project's linter rules; ensure zero analyzer errors or warnings before handoff.
+- **Automated Guardrails**: Run `./tool/setup_hooks.sh` to configure the repository's git hooks (`core.hooksPath tool/git_hooks`).
+- **Scoped Formatting**: Format modified/staged Dart files (`dart format <files>`) before committing. The pre-commit hook automatically formats staged files.
+- **Strict Linting**: Adhere strictly to the project's linter rules; ensure zero analyzer errors or warnings before handoff (`dart analyze`).
 
 ---
 
 ## 10. Git & Commit Conventions
 
-- **Format**: Conventional Commits using git standard imperative mood (e.g. `feat(scope): add feature`, `fix(scope): resolve bug`, `refactor(scope): streamline handler`).
+- **Format**: Conventional Commits with scope in standard imperative mood (`<type>(<scope>): <subject>`), enforced by the `commit-msg` hook (e.g. `feat(ao3): add feature`, `fix(bookfusion): resolve bug`, `refactor(shell): streamline handler`).
 - **Concise & Single-Line**: Commit messages must be concise, single-line messages.
 - **Atomic Commits**: Keep commits focused and atomic, separating refactors from feature implementations.

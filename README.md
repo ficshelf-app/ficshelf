@@ -53,9 +53,10 @@ Follow these steps to build and run FicShelf locally.
    cd ficshelf
    ```
 
-2. **Install dependencies**
+2. **Install dependencies and configure git hooks**
    ```bash
    flutter pub get
+   ./tool/setup_hooks.sh
    ```
 
 3. **Generate required files**

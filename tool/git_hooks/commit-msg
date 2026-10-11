@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -e
+
+COMMIT_MSG_FILE="$1"
+COMMIT_MSG=$(head -n 1 "$COMMIT_MSG_FILE")
+
+# Allow merge and revert commits
+if [[ "$COMMIT_MSG" =~ ^Merge ]] || [[ "$COMMIT_MSG" =~ ^Revert ]]; then
+  exit 0
+fi
+
+# Format: <type>(<scope>): <subject>
+# Types: feat, fix, refactor, test, docs, chore, perf, style, ci, build
+PATTERN='^(feat|fix|refactor|test|docs|chore|perf|style|ci|build)\([a-z0-9_-]+\): [a-z0-9`].+$'
+
+if ! [[ "$COMMIT_MSG" =~ $PATTERN ]]; then
+  echo "❌ Invalid commit message format!"
+  echo ""
+  echo "Commit message: \"$COMMIT_MSG\""
+  echo ""
+  echo "Commit messages must follow Conventional Commits with a scope in imperative mood:"
+  echo "  <type>(<scope>): <subject>"
+  echo ""
+  echo "Allowed types: feat, fix, refactor, test, docs, chore, perf, style, ci, build"
+  echo "Examples:"
+  echo "  feat(ao3): add session renewal mechanism"
+  echo "  fix(bookfusion): handle 201 status code in upload response"
+  echo "  refactor(shell): simplify fab layout hierarchy"
+  echo ""
+  echo "Common mistakes:"
+  echo "  - Missing scope: 'fix: something' -> 'fix(scope): something'"
+  echo "  - Past tense: 'feat(auth): added login' -> 'feat(auth): add login'"
+  echo "  - Uppercase first letter: 'fix(api): Handle timeout' -> 'fix(api): handle timeout'"
+  exit 1
+fi
+
+# Check for past-tense verbs immediately after colon
+FIRST_WORD=$(echo "$COMMIT_MSG" | sed -E 's/^[a-z]+(\([a-z0-9_-]+\))?: *([a-zA-Z]+).*/\2/')
+case "$FIRST_WORD" in
+  fixed|added|updated|changed|removed|deleted|implemented|migrated|refactored)
+    echo "❌ Commit message uses past tense ('$FIRST_WORD') instead of imperative mood!"
+    echo "Use imperative verbs like 'fix', 'add', 'update', 'remove', 'implement', 'refactor'."
+    exit 1
+    ;;
+esac

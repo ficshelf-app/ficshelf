@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -e
+
+# Format staged Dart files only
+STAGED_DART_FILES=$(git diff --cached --name-only --diff-filter=d -- '*.dart')
+
+if [ -n "$STAGED_DART_FILES" ]; then
+  echo "Formatting staged Dart files..."
+  echo "$STAGED_DART_FILES" | xargs dart format --output=write
+  echo "$STAGED_DART_FILES" | xargs git add
+fi
+
+# Run static analysis across codebase
+echo "Running dart analyze..."
+if ! dart analyze; then
+  echo "❌ dart analyze failed! Please fix analyzer errors before committing."
+  exit 1
+fi
