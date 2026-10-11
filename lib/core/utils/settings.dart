@@ -56,6 +56,8 @@ class Settings {
   final isUnlocked = ValueNotifier(false);
   final hasBookFusionApiKey = ValueNotifier(false);
   final hasAo3SessionToken = ValueNotifier(false);
+  final hasAo3Credentials = ValueNotifier(false);
+  final ao3Username = ValueNotifier<String?>(null);
 
   final LocalAuthentication localAuth;
   final SecureSettingsStore _secureStore;
@@ -111,7 +113,35 @@ class Settings {
 
   Future<String?> readAo3Session() => _secureStore.read(_ao3Session);
 
-  Future<void> saveAo3Session(String value) async {
+  Future<({String username, String password})?> readAo3Credentials() async {
+    final user = await _secureStore.read(_ao3Username);
+    final pass = await _secureStore.read(_ao3Password);
+    if (user != null && user.isNotEmpty && pass != null && pass.isNotEmpty) {
+      return (username: user, password: pass);
+    }
+    return null;
+  }
+
+  Future<void> saveAo3Credentials({required String username, required String password}) async {
+    final trimmedUser = username.trim();
+    final trimmedPass = password.trim();
+    if (trimmedUser.isEmpty || trimmedPass.isEmpty) {
+      await clearAo3Credentials();
+      return;
+    }
+    await _secureStore.write(_ao3Username, trimmedUser);
+    await _secureStore.write(_ao3Password, trimmedPass);
+    hasAo3Credentials.value = true;
+    ao3Username.value = trimmedUser;
+  }
+
+  Future<void> clearAo3Credentials() async {
+    await _secureStore.delete(_ao3Username);
+    await _secureStore.delete(_ao3Password);
+    hasAo3Credentials.value = false;
+  }
+
+  Future<void> saveAo3Session(String value, [String? username]) async {
     final trimmed = value.trim();
     if (trimmed.isEmpty) {
       await clearAo3Session();
@@ -119,11 +149,20 @@ class Settings {
     }
     await _secureStore.write(_ao3Session, Uri.decodeComponent(trimmed));
     hasAo3SessionToken.value = true;
+    if (username != null && username.trim().isNotEmpty) {
+      final trimmedUser = username.trim();
+      await _secureStore.write(_ao3Username, trimmedUser);
+      ao3Username.value = trimmedUser;
+    }
   }
 
   Future<void> clearAo3Session() async {
     await _secureStore.delete(_ao3Session);
+    await _secureStore.delete(_ao3Username);
+    await _secureStore.delete(_ao3Password);
     hasAo3SessionToken.value = false;
+    hasAo3Credentials.value = false;
+    ao3Username.value = null;
   }
 
   void _enabledListener() {
@@ -134,9 +173,15 @@ class Settings {
     final hasBookFusionApiKey =
         (await _secureStore.read(_bookFusionApiKey))?.trim().isNotEmpty == true;
     final hasAo3Session = (await _secureStore.read(_ao3Session))?.trim().isNotEmpty == true;
+    final savedUsername = await _secureStore.read(_ao3Username);
+    final savedPassword = await _secureStore.read(_ao3Password);
+    final hasCredentials =
+        savedUsername?.trim().isNotEmpty == true && savedPassword?.trim().isNotEmpty == true;
 
     this.hasBookFusionApiKey.value = hasBookFusionApiKey;
     hasAo3SessionToken.value = hasAo3Session;
+    hasAo3Credentials.value = hasCredentials;
+    ao3Username.value = savedUsername?.trim().isNotEmpty == true ? savedUsername!.trim() : null;
   }
 
   void dispose() {
@@ -146,3 +191,5 @@ class Settings {
 
 const _bookFusionApiKey = 'bookFusionApiKey';
 const _ao3Session = 'ao3Session';
+const _ao3Username = 'ao3Username';
+const _ao3Password = 'ao3Password';

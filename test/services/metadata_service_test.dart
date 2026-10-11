@@ -17,6 +17,13 @@ class FakeFicfetchClient extends FicfetchClient {
   final FicMetadata? _nextResult;
   String? lastUrl;
   String? lastSessionToken;
+  int loginCalls = 0;
+  Ao3AuthSession? loginResult;
+  Object? nextFetchError;
+  int fetchCalls = 0;
+  Object? nextDownloadError;
+  int downloadCalls = 0;
+  FicEpub? nextEpubResult;
 
   FakeFicfetchClient([this._nextResult]) : super(MockClient((_) async => http.Response('', 500)));
 
@@ -27,9 +34,42 @@ class FakeFicfetchClient extends FicfetchClient {
     Map<String, String>? headers,
     String? fichubUserAgent,
   }) async {
+    fetchCalls++;
     lastUrl = url;
     lastSessionToken = ao3SessionToken;
+    if (nextFetchError != null) {
+      final err = nextFetchError!;
+      nextFetchError = null;
+      throw err;
+    }
     return _nextResult!;
+  }
+
+  @override
+  Future<FicEpub> downloadEpub(
+    String url, {
+    String? ao3SessionToken,
+    String? fichubUserAgent,
+  }) async {
+    downloadCalls++;
+    lastUrl = url;
+    lastSessionToken = ao3SessionToken;
+    if (nextDownloadError != null) {
+      final err = nextDownloadError!;
+      nextDownloadError = null;
+      throw err;
+    }
+    return nextEpubResult ?? FicEpub(bytes: Uint8List.fromList([1, 2, 3]), fileName: 'Test.epub');
+  }
+
+  @override
+  Future<Ao3AuthSession> loginAo3({
+    required String username,
+    required String password,
+    bool rememberMe = true,
+  }) async {
+    loginCalls++;
+    return loginResult ?? Ao3AuthSession(sessionToken: 'token-$username', username: username);
   }
 }
 
@@ -52,6 +92,9 @@ class RecordingFileSaver {
 class _NoSessionSettings extends Mock implements Settings {
   @override
   Future<String?> readAo3Session() async => null;
+
+  @override
+  Future<({String username, String password})?> readAo3Credentials() async => null;
 }
 
 class _StaticSessionSettings extends Mock implements Settings {
@@ -60,6 +103,33 @@ class _StaticSessionSettings extends Mock implements Settings {
 
   @override
   Future<String?> readAo3Session() async => value;
+
+  @override
+  Future<({String username, String password})?> readAo3Credentials() async => null;
+}
+
+class _FakeSettings extends Mock implements Settings {
+  String? session;
+  ({String username, String password})? credentials;
+  String? savedUser;
+
+  @override
+  Future<String?> readAo3Session() async => session;
+
+  @override
+  Future<void> saveAo3Session(String value, [String? username]) async {
+    session = value;
+    if (username != null) savedUser = username;
+  }
+
+  @override
+  Future<({String username, String password})?> readAo3Credentials() async => credentials;
+
+  @override
+  Future<void> saveAo3Credentials({required String username, required String password}) async {
+    credentials = (username: username, password: password);
+    savedUser = username;
+  }
 }
 
 void main() {
@@ -210,6 +280,103 @@ void main() {
       expect(path, isNull);
       expect(fileSaver.lastName, 'Title - Author.epub');
       expect(fileSaver.lastBytes, Uint8List.fromList([9, 8, 7]));
+    });
+
+    test('loginAo3 authenticates with ficfetch and persists credentials and session', () async {
+      final fakeSettings = _FakeSettings();
+      final fakeClient = FakeFicfetchClient();
+      final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+
+      final session = await service.loginAo3(username: 'myuser', password: 'mypassword');
+
+      expect(session.sessionToken, 'token-myuser');
+      expect(fakeSettings.session, 'token-myuser');
+      expect(fakeSettings.savedUser, 'myuser');
+      expect(fakeSettings.credentials, (username: 'myuser', password: 'mypassword'));
+      expect(fakeClient.loginCalls, 1);
+    });
+
+    test(
+      'fetchFicMetadata automatically re-authenticates and retries on AuthRequiredError',
+      () async {
+        final fakeSettings = _FakeSettings()
+          ..session = 'stale-token'
+          ..credentials = (username: 'myuser', password: 'mypassword');
+
+        final fakeResult = const FicMetadata(
+          title: 'Restricted Fic',
+          author: 'Author',
+          source: 'https://archiveofourown.org/works/99',
+          wordCount: 1000,
+          chapterCount: 5,
+          createdDate: '2024-01-01',
+          status: 'Completed',
+          tags: [],
+          site: Site.ao3,
+        );
+
+        final fakeClient = FakeFicfetchClient(fakeResult)
+          ..nextFetchError = const AuthRequiredError('Session expired');
+
+        final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+
+        final meta = await service.fetchFicMetadata(
+          Uri.parse('https://archiveofourown.org/works/99'),
+        );
+
+        expect(meta.title, 'Restricted Fic');
+        expect(fakeClient.fetchCalls, 2);
+        expect(fakeClient.loginCalls, 1);
+        expect(fakeSettings.session, 'token-myuser');
+        expect(fakeClient.lastSessionToken, 'token-myuser');
+      },
+    );
+
+    test('fetchFicMetadata rethrows AuthRequiredError when no credentials exist', () async {
+      final fakeSettings = _FakeSettings()..session = 'expired-token';
+
+      final fakeResult = const FicMetadata(
+        title: 'Restricted Fic',
+        author: 'Author',
+        source: 'https://archiveofourown.org/works/99',
+        tags: [],
+        status: 'Ongoing',
+        site: Site.ao3,
+      );
+
+      final fakeClient = FakeFicfetchClient(fakeResult)
+        ..nextFetchError = const AuthRequiredError('Session expired');
+
+      final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+
+      await expectLater(
+        service.fetchFicMetadata(Uri.parse('https://archiveofourown.org/works/99')),
+        throwsA(isA<AuthRequiredError>()),
+      );
+      expect(fakeClient.fetchCalls, 1);
+      expect(fakeClient.loginCalls, 0);
+    });
+
+    test('downloadFic automatically re-authenticates and retries on AuthRequiredError', () async {
+      final fakeSettings = _FakeSettings()
+        ..session = 'stale-token'
+        ..credentials = (username: 'myuser', password: 'mypassword');
+
+      final fakeClient = FakeFicfetchClient()
+        ..nextDownloadError = const AuthRequiredError('Session expired')
+        ..nextEpubResult = FicEpub(
+          bytes: Uint8List.fromList([1, 2, 3]),
+          fileName: 'Secret Fic.epub',
+        );
+
+      final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+
+      final download = await service.downloadFic(Uri.parse('https://archiveofourown.org/works/55'));
+
+      expect(download.fileName, 'Secret Fic.epub');
+      expect(fakeClient.downloadCalls, 2);
+      expect(fakeClient.loginCalls, 1);
+      expect(fakeSettings.session, 'token-myuser');
     });
   });
 }

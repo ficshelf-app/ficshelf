@@ -226,7 +226,12 @@ void main() {
     await tester.tap(find.text('AO3'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Enter your AO3 session token to fetch restricted works.'), findsOneWidget);
+    expect(
+      find.text(
+        'Log in with your AO3 credentials to automatically fetch restricted works and renew expired sessions.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('renders check icon without connected text when integrations are configured', (

@@ -113,5 +113,30 @@ void main() {
       expect(settings.hasAo3SessionToken.value, false);
       settings.dispose();
     });
+
+    test('saves, reads, and clears AO3 credentials', () async {
+      final secureStore = TestSecureSettingsStore();
+      final settings = Settings(
+        localAuth: FakeLocalAuthentication(false),
+        secureStore: secureStore,
+      );
+      await settings.initialize();
+
+      expect(await settings.readAo3Credentials(), isNull);
+      expect(settings.hasAo3Credentials.value, false);
+      expect(settings.ao3Username.value, isNull);
+
+      await settings.saveAo3Credentials(username: ' myuser ', password: ' secret ');
+      expect(settings.hasAo3Credentials.value, true);
+      expect(settings.ao3Username.value, 'myuser');
+      final creds = await settings.readAo3Credentials();
+      expect(creds?.username, 'myuser');
+      expect(creds?.password, 'secret');
+
+      await settings.clearAo3Credentials();
+      expect(settings.hasAo3Credentials.value, false);
+      expect(await settings.readAo3Credentials(), isNull);
+      settings.dispose();
+    });
   });
 }

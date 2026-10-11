@@ -105,7 +105,9 @@ void main() {
   });
 
   group('AO3 Session Settings Sheet', () {
-    testWidgets('renders bottom sheet when unconfigured and saves session token', (tester) async {
+    testWidgets('renders bottom sheet when unconfigured and can save session token', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         createTestApp(
           builder: (context) => ElevatedButton(
@@ -120,6 +122,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('AO3 Session'), findsOneWidget);
+      expect(find.text('AO3 Account'), findsOneWidget);
+      expect(find.text('Session Token'), findsOneWidget);
+
+      // Switch to manual token tab
+      await tester.tap(find.text('Session Token'));
+      await tester.pumpAndSettle();
+
       expect(find.text('Enter your AO3 session token to fetch restricted works.'), findsOneWidget);
       expect(find.text('Log in at archiveofourown.org in your browser'), findsOneWidget);
       await tester.enterText(find.byType(M3ETextFormField), 'session-token-xyz');
@@ -130,10 +139,46 @@ void main() {
       expect(await settings.readAo3Session(), 'session-token-xyz');
     });
 
-    testWidgets('renders connected summary when configured and can change token or clear', (
-      tester,
-    ) async {
-      await settings.saveAo3Session('existing-token');
+    testWidgets('renders account login by default and saves credentials', (tester) async {
+      await tester.pumpWidget(
+        createTestApp(
+          builder: (context) => ElevatedButton(
+            onPressed: () => showAo3SessionSettingsDialog(context, settings),
+            child: const Text('Open'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Log in with your AO3 credentials to automatically fetch restricted works and renew expired sessions.',
+        ),
+        findsOneWidget,
+      );
+
+      final textFields = find.byType(M3ETextFormField);
+      expect(textFields, findsNWidgets(2));
+
+      await tester.enterText(textFields.at(0), 'my_ao3_user');
+      await tester.enterText(textFields.at(1), 'my_ao3_pass');
+      await tester.tap(find.text('Log In'));
+      await tester.pumpAndSettle();
+
+      expect(settings.hasAo3Credentials.value, isTrue);
+      expect(settings.hasAo3SessionToken.value, isTrue);
+      expect(settings.ao3Username.value, 'my_ao3_user');
+      final creds = await settings.readAo3Credentials();
+      expect(creds?.username, 'my_ao3_user');
+      expect(creds?.password, 'my_ao3_pass');
+    });
+
+    testWidgets('renders auto-renew active badge when configured with credentials', (tester) async {
+      await settings.saveAo3Credentials(username: 'reader1', password: 'pw');
+      await settings.saveAo3Session('token-123', 'reader1');
 
       await tester.pumpWidget(
         createTestApp(
@@ -148,24 +193,52 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Connected'), findsOneWidget);
-      expect(find.text('Restricted works access on AO3 is active on this device.'), findsOneWidget);
-      expect(find.text('Change Token'), findsOneWidget);
+      expect(find.text('Auto-Renew Active'), findsOneWidget);
+      expect(find.textContaining('Connected as @reader1'), findsOneWidget);
+      expect(find.text('Change Account'), findsOneWidget);
       expect(find.text('Clear Session'), findsOneWidget);
-      expect(find.byType(M3ETextFormField), findsNothing);
-
-      await tester.tap(find.text('Change Token'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(M3ETextFormField), findsOneWidget);
-      expect(find.text('Back'), findsOneWidget);
-      expect(find.text('Save'), findsOneWidget);
-
-      await tester.enterText(find.byType(M3ETextFormField), 'new-ao3-token');
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-
-      expect(await settings.readAo3Session(), 'new-ao3-token');
     });
+
+    testWidgets(
+      'renders connected summary when configured with token and can change token or clear',
+      (tester) async {
+        await settings.saveAo3Session('existing-token');
+
+        await tester.pumpWidget(
+          createTestApp(
+            builder: (context) => ElevatedButton(
+              onPressed: () => showAo3SessionSettingsDialog(context, settings),
+              child: const Text('Open'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Connected'), findsOneWidget);
+        expect(
+          find.text('Restricted works access on AO3 is active on this device.'),
+          findsOneWidget,
+        );
+        expect(find.text('Change Token'), findsOneWidget);
+        expect(find.text('Clear Session'), findsOneWidget);
+        expect(find.byType(M3ETextFormField), findsNothing);
+
+        await tester.tap(find.text('Change Token'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Session Token'), findsOneWidget);
+        expect(find.text('Back'), findsOneWidget);
+        expect(find.text('Save'), findsOneWidget);
+
+        await tester.enterText(find.byType(M3ETextFormField), 'new-ao3-token');
+        await tester.tap(find.text('Save'));
+        await tester.pumpAndSettle();
+
+        expect(await settings.readAo3Session(), 'new-ao3-token');
+      },
+    );
   });
 }

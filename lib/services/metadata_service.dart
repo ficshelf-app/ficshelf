@@ -20,15 +20,52 @@ class MetadataService {
   static MetadataService create(Settings settings, FicfetchClient ficfetch) =>
       MetadataService(settings, ficfetch);
 
-  Future<Meta> fetchFicMetadata(Uri uri) async {
+  Future<Ao3AuthSession> loginAo3({required String username, required String password}) async {
+    final session = await _ficfetch.loginAo3(username: username, password: password);
+    await _settings.saveAo3Credentials(username: username, password: password);
+    await _settings.saveAo3Session(session.sessionToken, session.username ?? username);
+    return session;
+  }
+
+  Future<String?> _reauthenticateAo3(({String username, String password}) creds) async {
+    try {
+      final session = await _ficfetch.loginAo3(username: creds.username, password: creds.password);
+      await _settings.saveAo3Session(session.sessionToken, session.username ?? creds.username);
+      return session.sessionToken;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<T> _withAo3SessionRetry<T>({
+    required Uri uri,
+    required Future<T> Function(String? sessionToken) action,
+  }) async {
     final ao3Session = await _settings.readAo3Session();
-    final metadata = await _ficfetch.fetchMetadata(
-      uri.toString(),
-      ao3SessionToken: (ao3Session != null && ao3Session.trim().isNotEmpty)
-          ? ao3Session.trim()
-          : null,
+    final token = (ao3Session != null && ao3Session.trim().isNotEmpty) ? ao3Session.trim() : null;
+
+    try {
+      return await action(token);
+    } on AuthRequiredError {
+      final creds = await _settings.readAo3Credentials();
+      if (creds != null) {
+        final newToken = await _reauthenticateAo3(creds);
+        if (newToken != null) {
+          return await action(newToken);
+        }
+      }
+      rethrow;
+    }
+  }
+
+  Future<Meta> fetchFicMetadata(Uri uri) async {
+    return _withAo3SessionRetry(
+      uri: uri,
+      action: (token) async {
+        final metadata = await _ficfetch.fetchMetadata(uri.toString(), ao3SessionToken: token);
+        return Meta.fromFicMetadata(metadata);
+      },
     );
-    return Meta.fromFicMetadata(metadata);
   }
 
   Future<DownloadedFic> downloadFic(Uri uri) async {
@@ -36,12 +73,9 @@ class MetadataService {
       return _cachedDownload!;
     }
 
-    final ao3Session = await _settings.readAo3Session();
-    final epub = await _ficfetch.downloadEpub(
-      uri.toString(),
-      ao3SessionToken: (ao3Session != null && ao3Session.trim().isNotEmpty)
-          ? ao3Session.trim()
-          : null,
+    final epub = await _withAo3SessionRetry(
+      uri: uri,
+      action: (token) => _ficfetch.downloadEpub(uri.toString(), ao3SessionToken: token),
     );
 
     final extensionIndex = epub.fileName.lastIndexOf('.');
