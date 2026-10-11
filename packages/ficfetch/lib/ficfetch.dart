@@ -35,8 +35,11 @@ export 'src/scrapers/fichub.dart'
     show
         parseFichub,
         fetchFichub,
+        parseFichubEpub,
+        fetchFichubEpub,
         fichubKnownSites,
         fichubMetaEndpoint,
+        fichubEpubEndpoint,
         defaultFichubUserAgent;
 export 'src/scrapers/siye.dart' show parseSiye, fetchSiye;
 export 'src/proxy_client.dart' show FicfetchProxyClient;

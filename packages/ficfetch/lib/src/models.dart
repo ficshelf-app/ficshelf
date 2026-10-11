@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 enum Site { ao3, ffn, siye }
 
 class FicMetadata {
@@ -56,4 +58,12 @@ class FicMetadata {
     'status': status,
     'description': description,
   };
+}
+
+class FicEpub {
+  final Uint8List bytes;
+  final String fileName;
+  final FicMetadata? metadata;
+
+  const FicEpub({required this.bytes, required this.fileName, this.metadata});
 }

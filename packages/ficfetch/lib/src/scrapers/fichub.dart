@@ -10,6 +10,12 @@ import 'common.dart';
 /// FicHub's v0 metadata endpoint. See <https://fichub.net/api>.
 const fichubMetaEndpoint = 'https://fichub.net/api/v0/meta';
 
+/// FicHub's v0 epub endpoint.
+const fichubEpubEndpoint = 'https://fichub.net/api/v0/epub';
+
+/// Base URL for resolving relative FicHub download paths.
+const fichubBaseUrl = 'https://fichub.net';
+
 /// Default `User-Agent` sent to FicHub.
 ///
 /// FicHub's API docs ask callers to identify themselves and to include contact
@@ -87,6 +93,132 @@ Future<FicMetadata> fetchFichub(
   }
 
   return parseFichub(decoded, canonicalUrl: canonicalUrl, site: site);
+}
+
+/// Fetches an EPUB for [url] from FicHub and returns a [FicEpub].
+Future<FicEpub> fetchFichubEpub(
+  Client client,
+  String url, {
+  required String canonicalUrl,
+  required Site site,
+  String? userAgent,
+}) async {
+  final response = await retryWithBackoff(
+    () => client.get(
+      Uri.parse(fichubEpubEndpoint).replace(queryParameters: {'q': url}),
+      headers: {
+        'Accept': 'application/json',
+        'User-Agent': userAgent ?? defaultFichubUserAgent,
+      },
+    ),
+  );
+
+  final body = decodeBody(response);
+  if (response.statusCode != 200) {
+    throw FetchError(
+      isRateLimited(response)
+          ? 'FicHub rate limited the request (HTTP 429). Retry later.'
+          : 'FicHub returned status ${response.statusCode}',
+    );
+  }
+
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(body);
+  } on FormatException {
+    throw FetchError('FicHub returned a non-JSON body');
+  }
+  if (decoded is! Map<String, dynamic>) {
+    throw FetchError(
+      'FicHub returned a JSON ${decoded.runtimeType}, not an object',
+    );
+  }
+
+  final parsed = parseFichubEpub(
+    decoded,
+    canonicalUrl: canonicalUrl,
+    site: site,
+  );
+  final downloadUri = Uri.parse(fichubBaseUrl).resolve(parsed.epubUrl);
+
+  final fileResponse = await retryWithBackoff(
+    () => client.get(
+      downloadUri,
+      headers: {'User-Agent': userAgent ?? defaultFichubUserAgent},
+    ),
+  );
+
+  if (fileResponse.statusCode != 200) {
+    throw FetchError(
+      isRateLimited(fileResponse)
+          ? 'FicHub rate limited the EPUB download (HTTP 429). Retry later.'
+          : 'FicHub returned status ${fileResponse.statusCode} downloading EPUB',
+    );
+  }
+
+  return FicEpub(
+    bytes: fileResponse.bodyBytes,
+    fileName: parsed.fileName,
+    metadata: parsed.metadata,
+  );
+}
+
+/// Maps a decoded FicHub `/api/v0/epub` payload onto EPUB details.
+({String epubUrl, String fileName, FicMetadata? metadata}) parseFichubEpub(
+  Map<String, dynamic> json, {
+  required String canonicalUrl,
+  required Site site,
+}) {
+  final err = json['err'];
+  if (err != null && err != 0) {
+    throw FetchError(
+      'FicHub could not produce this fic '
+      '(err $err, ret ${json['ret']}): ${json['msg'] ?? 'no message'}',
+    );
+  }
+
+  final epubUrl =
+      json['epub_url']?.toString() ??
+      (json['urls'] is Map ? json['urls']['epub']?.toString() : null);
+  if (epubUrl == null || epubUrl.isEmpty) {
+    throw FetchError('FicHub response missing epub_url');
+  }
+
+  FicMetadata? metadata;
+  final rawMeta = json['meta'];
+  if (rawMeta is Map<String, dynamic>) {
+    try {
+      metadata = parseFichub(rawMeta, canonicalUrl: canonicalUrl, site: site);
+    } catch (_) {}
+  }
+
+  String fileName;
+  if (metadata != null &&
+      metadata.title.isNotEmpty &&
+      metadata.author.isNotEmpty) {
+    fileName =
+        '${_sanitizeFilename(metadata.title)} - ${_sanitizeFilename(metadata.author)}.epub';
+  } else if (json['slug'] != null &&
+      json['slug'].toString().trim().isNotEmpty) {
+    fileName = '${_sanitizeFilename(json['slug'].toString().trim())}.epub';
+  } else {
+    final path = Uri.tryParse(epubUrl)?.pathSegments.lastOrNull;
+    fileName = path != null && path.isNotEmpty
+        ? _sanitizeFilename(path)
+        : 'fic.epub';
+  }
+  if (!fileName.toLowerCase().endsWith('.epub')) {
+    fileName = '$fileName.epub';
+  }
+
+  return (epubUrl: epubUrl, fileName: fileName, metadata: metadata);
+}
+
+String _sanitizeFilename(String input) {
+  return input
+      .replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
 }
 
 /// Maps a decoded FicHub `/api/v0/meta` payload onto [FicMetadata].

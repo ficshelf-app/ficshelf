@@ -1,5 +1,8 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:test/test.dart';
 
 import 'package:ficfetch/src/exceptions.dart';
@@ -193,6 +196,168 @@ void main() {
       // on one probe, which wrongly read `ret: 1` as "no adapter".
       expect(fichubKnownSites, contains(Site.siye));
       expect(fichubKnownSites, containsAll(Site.values));
+    });
+  });
+
+  group('parseFichubEpub', () {
+    test('extracts epubUrl and builds fileName from metadata', () {
+      final parsed = parseFichubEpub(
+        _fixture('fichub_epub.json'),
+        canonicalUrl: 'https://archiveofourown.org/works/16957743',
+        site: Site.ao3,
+      );
+
+      expect(
+        parsed.epubUrl,
+        '/cache/epub/3NaKp3U6/for_as_long_as_you_need_us_by_ballerinaroy-3NaKp3U6.epub?h=4e2e120c13f6a26f80da407deae773ad',
+      );
+      expect(parsed.fileName, 'for as long as you need us - ballerinaroy.epub');
+      expect(parsed.metadata?.title, 'for as long as you need us');
+      expect(parsed.metadata?.author, 'ballerinaroy');
+    });
+
+    test('sanitizes illegal filesystem characters in title and author', () {
+      final parsed = parseFichubEpub(
+        {
+          'epub_url': '/download.epub',
+          'meta': {
+            'title': 'Illegal/Title:Special*Chars?',
+            'author': 'Author|Name<X>',
+            'status': 'complete',
+          },
+        },
+        canonicalUrl: 'https://archiveofourown.org/works/1',
+        site: Site.ao3,
+      );
+
+      expect(
+        parsed.fileName,
+        'Illegal_Title_Special_Chars_ - Author_Name_X_.epub',
+      );
+    });
+
+    test('falls back to slug when meta is missing', () {
+      final parsed = parseFichubEpub(
+        {'epub_url': '/download.epub', 'slug': 'story_slug'},
+        canonicalUrl: 'https://archiveofourown.org/works/1',
+        site: Site.ao3,
+      );
+
+      expect(parsed.fileName, 'story_slug.epub');
+    });
+
+    test('throws FetchError when err is non-zero', () {
+      expect(
+        () => parseFichubEpub(
+          {'err': -1, 'ret': 2, 'msg': 'unable to find fic'},
+          canonicalUrl: 'https://archiveofourown.org/works/1',
+          site: Site.ao3,
+        ),
+        throwsA(
+          isA<FetchError>().having(
+            (e) => e.message,
+            'message',
+            contains('unable to find fic'),
+          ),
+        ),
+      );
+    });
+
+    test('throws FetchError when epub_url is missing', () {
+      expect(
+        () => parseFichubEpub(
+          {'err': 0},
+          canonicalUrl: 'https://archiveofourown.org/works/1',
+          site: Site.ao3,
+        ),
+        throwsA(isA<FetchError>()),
+      );
+    });
+  });
+
+  group('fetchFichubEpub', () {
+    test('fetches metadata and downloads epub bytes successfully', () async {
+      final mockClient = MockClient((request) async {
+        if (request.url.path == '/api/v0/epub') {
+          return http.Response(
+            jsonEncode({
+              'err': 0,
+              'epub_url': '/cache/epub/123/story.epub',
+              'meta': {
+                'title': 'Test Story',
+                'author': 'Test Author',
+                'status': 'complete',
+              },
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        if (request.url.path == '/cache/epub/123/story.epub') {
+          return http.Response.bytes(
+            Uint8List.fromList([1, 2, 3, 4]),
+            200,
+            headers: {'content-type': 'application/epub+zip'},
+          );
+        }
+        return http.Response('Not found', 404);
+      });
+
+      final epub = await fetchFichubEpub(
+        mockClient,
+        'https://archiveofourown.org/works/123',
+        canonicalUrl: 'https://archiveofourown.org/works/123',
+        site: Site.ao3,
+      );
+
+      expect(epub.bytes, Uint8List.fromList([1, 2, 3, 4]));
+      expect(epub.fileName, 'Test Story - Test Author.epub');
+      expect(epub.metadata?.title, 'Test Story');
+    });
+
+    test('throws FetchError on rate limit 429', () async {
+      final mockClient = MockClient((request) async {
+        return http.Response('Too Many Requests', 429);
+      });
+
+      expect(
+        () => fetchFichubEpub(
+          mockClient,
+          'https://archiveofourown.org/works/123',
+          canonicalUrl: 'https://archiveofourown.org/works/123',
+          site: Site.ao3,
+        ),
+        throwsA(
+          isA<FetchError>().having(
+            (e) => e.message,
+            'message',
+            contains('rate limited'),
+          ),
+        ),
+      );
+    });
+
+    test('throws FetchError when binary download fails', () async {
+      final mockClient = MockClient((request) async {
+        if (request.url.path == '/api/v0/epub') {
+          return http.Response(
+            jsonEncode({'err': 0, 'epub_url': '/cache/epub/123/missing.epub'}),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        return http.Response('Server Error', 500);
+      });
+
+      expect(
+        () => fetchFichubEpub(
+          mockClient,
+          'https://archiveofourown.org/works/123',
+          canonicalUrl: 'https://archiveofourown.org/works/123',
+          site: Site.ao3,
+        ),
+        throwsA(isA<FetchError>()),
+      );
     });
   });
 }
