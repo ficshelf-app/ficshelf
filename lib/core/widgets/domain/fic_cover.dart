@@ -123,7 +123,7 @@ class FicCover extends StatelessWidget {
       width: width,
       height: height,
       child: ClipRRect(
-        borderRadius: .circular(8),
+        borderRadius: .circular(6),
         child: CustomPaint(
           painter: _CoverMasterPainter(title: fic.title, author: fic.author, isDark: isDark),
         ),

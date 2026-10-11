@@ -130,10 +130,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                               ),
                             ],
                           ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: FicCover(fic: fic!, width: 144, height: 216),
-                          ),
+                          child: FicCover(fic: fic!, width: 144, height: 216),
                         ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
