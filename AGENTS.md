@@ -103,3 +103,14 @@ Consult dedicated reference documents before modifying complex subsystems:
 - **BookFusion API & Lifecycle**: `docs/integrations/bookfusion.md`
 - **AO3 Auth & Scraping**: `docs/integrations/ao3.md` and `packages/ficfetch/docs/specs/ao3.md`
 - **Architecture Migration Plan**: `docs/architecture_migration_plan.md`
+
+---
+
+## 12. MCP Tool Fluency Reference
+
+When invoking lazy MCP tools via `call_mcp_tool`:
+- **Dart Tooling Daemon (`dtd`)**: requires `command` parameter: `listDtdUris` $\rightarrow$ `connect(uri: ...)` $\rightarrow$ `listConnectedApps`.
+- **Codebase Memory (`search_code`)**: requires `pattern` (regex, not `query`) and `project` identifier.
+- **Marionette**:
+  - `take_screenshots`: use default `{}` or `{"inline": true}`. Never use `inline: false` without a session report directory.
+  - `tap`: top-level arguments only (`text`, `key`, `coordinates`). Never pass a `selector` object.
