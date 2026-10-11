@@ -202,7 +202,7 @@ void main() {
             200,
           );
         }
-        return http.Response([1, 2, 3, 4].toString(), 200);
+        return http.Response.bytes(Uint8List.fromList([1, 2, 3, 4]), 200);
       });
 
       final service = MetadataService(
