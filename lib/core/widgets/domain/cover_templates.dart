@@ -18,7 +18,7 @@ const double coverCanvasHeight = 450;
 ///
 /// The v4 "Fine Press Series" unifies all six designs into one cohesive
 /// family of foil-stamped bookbinding styles sharing a single typography
-/// scheme (Cinzel 700/400) and a shared bookcloth/foil palette system.
+/// scheme (Cinzel 700/500) and a shared bookcloth/foil palette system.
 void drawCoverTemplate(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
   switch (rand.nextInt(6)) {
     case 0:
@@ -313,7 +313,7 @@ String coverFontFamily = 'Cinzel';
 FontWeight coverTitleWeight = .w700;
 
 @visibleForTesting
-FontWeight coverAuthorWeight = .w400;
+FontWeight coverAuthorWeight = .w500;
 
 TextStyle _cinzel({double? fontSize, double? letterSpacing, FontWeight? fontWeight}) => TextStyle(
   fontFamily: coverFontFamily,
