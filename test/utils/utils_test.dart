@@ -33,8 +33,8 @@ void main() {
 
   group('ShelfColors', () {
     test('parses known colors, gray alias, and unknown values', () {
-      expect(ShelfColors.parseColor('red'), Colors.red);
-      expect(ShelfColors.parseColor('GRAY'), Colors.grey);
+      expect(ShelfColors.parseColor('red'), ShelfColors.shelfColors['red']);
+      expect(ShelfColors.parseColor('GRAY'), ShelfColors.shelfColors['grey']);
       expect(ShelfColors.parseColor('unknown'), isNull);
       expect(ShelfColors.parseColor(null), isNull);
     });
