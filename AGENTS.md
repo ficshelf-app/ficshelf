@@ -80,7 +80,7 @@ The best code is the code that never had to be written.
 
 ## 9. Tooling, Formatting & Linting
 
-- **Automated Guardrails**: Run `./tool/setup_hooks.sh` to configure the repository's git hooks (`core.hooksPath tool/git_hooks`).
+- **Automated Guardrails**: Run [`./tool/setup_hooks.sh`](tool/setup_hooks.sh) to configure the repository's git hooks (`core.hooksPath tool/git_hooks`).
 - **Scoped Formatting**: Format modified/staged Dart files (`dart format <files>`) before committing. The pre-commit hook automatically formats staged files.
 - **Strict Linting**: Adhere strictly to the project's linter rules; ensure zero analyzer errors or warnings before handoff (`dart analyze`).
 - **Hot Reload Diagnostics**: If `hot_reload` or `hot_restart` fails with RPC error `-32603`, run `dart analyze` immediately before investigating tooling. `-32603` indicates a Dart compilation failure.
@@ -98,11 +98,12 @@ The best code is the code that never had to be written.
 ## 11. Context & Architecture References
 
 Consult dedicated reference documents before modifying complex subsystems:
-- **Design Tokens & UI**: `DESIGN.md`
-- **Product Overview & Scope**: `PRODUCT.md`
-- **BookFusion API & Lifecycle**: `docs/integrations/bookfusion.md`
-- **AO3 Auth & Scraping**: `docs/integrations/ao3.md` and `packages/ficfetch/docs/specs/ao3.md`
-- **Architecture Migration Plan**: `docs/architecture_migration_plan.md`
+- **Design Tokens & UI**: [DESIGN.md](DESIGN.md) and [docs/m3e-migration.md](docs/m3e-migration.md)
+- **Product Overview & Scope**: [PRODUCT.md](PRODUCT.md)
+- **BookFusion API & Lifecycle**: [docs/integrations/bookfusion.md](docs/integrations/bookfusion.md)
+- **AO3 Auth & Scraping**: [docs/integrations/ao3.md](docs/integrations/ao3.md) and [packages/ficfetch/docs/specs/ao3.md](packages/ficfetch/docs/specs/ao3.md)
+- **Scraper Engine (ficfetch)**: [packages/ficfetch/README.md](packages/ficfetch/README.md)
+- **Architecture Migration Plan**: [docs/architecture_migration_plan.md](docs/architecture_migration_plan.md)
 
 ---
 
