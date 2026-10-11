@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/book_add_icon.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,7 +63,7 @@ class ShellBottomBar extends StatelessWidget {
             // height of the toolbar pill and visually swamps it. `regular`
             // (56dp) is the Material baseline and keeps the FAB subordinate to
             // the bar. Matches `LibraryScrollToTopFab`'s smaller secondary FAB.
-            M3EFab(icon: const Icon(M3EIcons.add), size: .regular, onPressed: onAdd),
+            M3EFab(icon: const BookAddIcon(size: 28), size: .regular, onPressed: onAdd),
           ],
         ),
       ),
