@@ -52,6 +52,8 @@ $ dart run ficfetch <url>              # or: dart run bin/ficfetch.dart <url>
 
 | Flag | Description |
 |------|-------------|
+| `-e, --epub` | Download EPUB rather than metadata JSON |
+| `-o, --output <path>` | Write EPUB output to specified path |
 | `-t, --token <t>` | AO3 session token, for restricted works |
 | `--compact` | Print the JSON on a single line (default is indented) |
 | `-p, --pretty` | Print indented JSON |
@@ -98,6 +100,13 @@ void main() async {
     'https://archiveofourown.org/works/12345',
     ao3SessionToken: 'your_otwarchive_session_value',
   );
+
+  // Download EPUB bytes:
+  final epub = await client.downloadEpub(
+    'https://archiveofourown.org/works/16957743',
+  );
+  print(epub.fileName); // "for as long as you need us - ballerinaroy.epub"
+  print(epub.bytes.length);
 }
 ```
 
@@ -232,6 +241,12 @@ class FicMetadata {
   String? description;
 
   Map<String, dynamic> toJson();  // JSON-serializable
+}
+
+class FicEpub {
+  Uint8List bytes;
+  String fileName;
+  FicMetadata? metadata;
 }
 ```
 
