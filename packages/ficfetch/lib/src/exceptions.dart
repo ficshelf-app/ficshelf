@@ -1,41 +1,40 @@
+/// Base class for all exceptions thrown by `ficfetch`.
+sealed class FicfetchException implements Exception {
+  final String message;
+  const FicfetchException(this.message);
+
+  @override
+  String toString() => '$runtimeType: $message';
+}
+
 /// The URL is not supported or malformed.
-class UnsupportedUrlError extends ArgumentError {
-  UnsupportedUrlError(super.message);
+final class UnsupportedUrlException extends FicfetchException {
+  const UnsupportedUrlException(super.message);
 }
 
 /// Authentication is required to access this story.
-class AuthRequiredError implements Exception {
-  final String message;
-  AuthRequiredError(this.message);
-
-  @override
-  String toString() => 'AuthRequiredError: $message';
+final class AuthRequiredException extends FicfetchException {
+  const AuthRequiredException(super.message);
 }
 
 /// The story could not be found on the target site.
-class StoryNotFoundError implements Exception {
-  final String message;
-  StoryNotFoundError(this.message);
-
-  @override
-  String toString() => 'StoryNotFoundError: $message';
+final class StoryNotFoundException extends FicfetchException {
+  const StoryNotFoundException(super.message);
 }
 
 /// A response was received but could not be parsed into metadata.
-class ParseError implements Exception {
-  final String message;
-  ParseError(this.message);
-
-  @override
-  String toString() => 'ParseError: $message';
+final class ParseException extends FicfetchException {
+  const ParseException(super.message);
 }
 
 /// The upstream fetch failed before a response was received
 /// (timeout, block, transport error).
-class FetchError implements Exception {
-  final String message;
-  FetchError(this.message);
-
-  @override
-  String toString() => 'FetchError: $message';
+final class FetchException extends FicfetchException {
+  const FetchException(super.message);
 }
+
+typedef UnsupportedUrlError = UnsupportedUrlException;
+typedef AuthRequiredError = AuthRequiredException;
+typedef StoryNotFoundError = StoryNotFoundException;
+typedef ParseError = ParseException;
+typedef FetchError = FetchException;

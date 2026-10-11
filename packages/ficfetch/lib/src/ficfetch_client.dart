@@ -320,13 +320,10 @@ class FicfetchClient {
       throw UnsupportedUrlError('Invalid AO3 session token');
     }
 
-    switch (site) {
-      case Site.ao3:
-        return fetchAo3(client, canonicalUrl, sessionToken: sessionToken);
-      case Site.ffn:
-        return fetchFfn(client, canonicalUrl, headers: headers);
-      case Site.siye:
-        return fetchSiye(client, canonicalUrl);
-    }
+    return switch (site) {
+      Site.ao3 => fetchAo3(client, canonicalUrl, sessionToken: sessionToken),
+      Site.ffn => fetchFfn(client, canonicalUrl, headers: headers),
+      Site.siye => fetchSiye(client, canonicalUrl),
+    };
   }
 }

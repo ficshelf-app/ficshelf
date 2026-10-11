@@ -1,35 +1,9 @@
+import 'package:ficfetch/ficfetch.dart';
 import 'package:test/test.dart';
 
-import 'test_helper.dart';
-
-/// Extracts the string literals from a `const <name> = { ... };` block.
-///
-/// The proxy allowlist is private to `bin/server.dart` and cannot be imported,
-/// so it is read as source. That is acceptable for a drift test: the thing
-/// being guarded is precisely that two hand-maintained lists agree.
-Set<String> _hostSetFrom(String path, String name) {
-  final source = fixtureFile(path).readAsStringSync();
-  final start = source.indexOf('$name = {');
-  if (start == -1) {
-    throw StateError('$name not found in $path');
-  }
-
-  final open = source.indexOf('{', start);
-  final close = source.indexOf('};', open);
-  // Strip line comments before extracting: an apostrophe inside prose ("FicHub's
-  // …") would otherwise pair with the next quoted string and swallow it.
-  final body = source
-      .substring(open + 1, close)
-      .split('\n')
-      .map((line) => line.contains('//') ? line.split('//').first : line)
-      .join('\n');
-
-  return RegExp(r"'([^']+)'").allMatches(body).map((m) => m.group(1)!).toSet();
-}
-
 void main() {
-  final proxyHosts = _hostSetFrom('bin/server.dart', '_allowedHosts');
-  final normalizeHosts = _hostSetFrom('lib/src/normalize.dart', '_ao3Hosts');
+  final proxyHosts = allowedProxyHosts;
+  final normalizeHosts = supportedHosts;
 
   group('proxy allowlist', () {
     test('covers every host normalizeUrl can accept', () {

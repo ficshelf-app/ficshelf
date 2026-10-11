@@ -1,7 +1,7 @@
 import 'exceptions.dart';
 import 'models.dart';
 
-const _ao3Hosts = {
+const ao3Hosts = {
   'archiveofourown.org',
   'archiveofourown.com',
   'archiveofourown.net',
@@ -11,6 +11,14 @@ const _ao3Hosts = {
   'ao3.org',
   'www.ao3.org',
 };
+
+const ffnHosts = {'fanfiction.net', 'www.fanfiction.net', 'm.fanfiction.net'};
+
+const siyeHosts = {'siye.co.uk', 'www.siye.co.uk'};
+
+const supportedHosts = {...ao3Hosts, ...ffnHosts, ...siyeHosts};
+
+const allowedProxyHosts = {...supportedHosts, 'fichub.net', 'www.fichub.net'};
 
 /// Normalizes a fanfiction URL and identifies which site it belongs to.
 ///
@@ -22,7 +30,7 @@ const _ao3Hosts = {
   var host = uri.host.toLowerCase();
   if (host.startsWith('www.')) host = host.substring(4);
 
-  if (_ao3Hosts.contains(host)) {
+  if (ao3Hosts.contains(host)) {
     final m = RegExp(r'/works/(\d+)').firstMatch(uri.path);
     if (m == null) {
       throw UnsupportedUrlError('Invalid AO3 URL: missing work id');
@@ -33,9 +41,7 @@ const _ao3Hosts = {
     );
   }
 
-  if (host == 'fanfiction.net' ||
-      host == 'www.fanfiction.net' ||
-      host == 'm.fanfiction.net') {
+  if (ffnHosts.contains(uri.host.toLowerCase()) || ffnHosts.contains(host)) {
     final m = RegExp(r'/s/(\d+)').firstMatch(uri.path);
     if (m == null) {
       throw UnsupportedUrlError('Invalid FanFiction.net URL: missing story id');
@@ -48,7 +54,7 @@ const _ao3Hosts = {
     );
   }
 
-  if (host == 'siye.co.uk' || host == 'www.siye.co.uk') {
+  if (siyeHosts.contains(uri.host.toLowerCase()) || siyeHosts.contains(host)) {
     final sid = uri.queryParameters['sid'];
     if (sid == null || sid.isEmpty) {
       throw UnsupportedUrlError('Invalid SIYE URL: missing sid');
