@@ -83,6 +83,7 @@ The best code is the code that never had to be written.
 - **Automated Guardrails**: Run `./tool/setup_hooks.sh` to configure the repository's git hooks (`core.hooksPath tool/git_hooks`).
 - **Scoped Formatting**: Format modified/staged Dart files (`dart format <files>`) before committing. The pre-commit hook automatically formats staged files.
 - **Strict Linting**: Adhere strictly to the project's linter rules; ensure zero analyzer errors or warnings before handoff (`dart analyze`).
+- **Hot Reload Diagnostics**: If `hot_reload` or `hot_restart` fails with RPC error `-32603`, run `dart analyze` immediately before investigating tooling. `-32603` indicates a Dart compilation failure.
 
 ---
 
@@ -91,3 +92,14 @@ The best code is the code that never had to be written.
 - **Format**: Conventional Commits with scope in standard imperative mood (`<type>(<scope>): <subject>`), enforced by the `commit-msg` hook (e.g. `feat(ao3): add feature`, `fix(bookfusion): resolve bug`, `refactor(shell): streamline handler`).
 - **Concise & Single-Line**: Commit messages must be concise, single-line messages.
 - **Atomic Commits**: Keep commits focused and atomic, separating refactors from feature implementations.
+
+---
+
+## 11. Context & Architecture References
+
+Consult dedicated reference documents before modifying complex subsystems:
+- **Design Tokens & UI**: `DESIGN.md`
+- **Product Overview & Scope**: `PRODUCT.md`
+- **BookFusion API & Lifecycle**: `docs/integrations/bookfusion.md`
+- **AO3 Auth & Scraping**: `docs/integrations/ao3.md` and `packages/ficfetch/docs/specs/ao3.md`
+- **Architecture Migration Plan**: `docs/architecture_migration_plan.md`

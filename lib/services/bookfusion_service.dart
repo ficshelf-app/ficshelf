@@ -26,6 +26,8 @@ class BookFusionUploadResult {
   const BookFusionUploadResult({required this.alreadyExisted, required this.coverUploaded});
 }
 
+/// Service for interacting with BookFusion Calibre API.
+/// See `docs/integrations/bookfusion.md` for API specs and status code details.
 @singleton
 class BookFusionService {
   static const _baseUrl = 'https://www.bookfusion.com/calibre-api/v1';

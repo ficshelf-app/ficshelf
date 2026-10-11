@@ -95,7 +95,8 @@ void main() async {
   print(meta.title);  // "for as long as you need us"
   print(meta.author); // "ballerinaroy"
 
-  // For restricted AO3 works, pass a session token:
+  // For restricted AO3 works, pass a session token (or use loginAo3).
+  // See packages/ficfetch/docs/specs/ao3.md and docs/integrations/ao3.md
   final restricted = await client.fetchMetadata(
     'https://archiveofourown.org/works/12345',
     ao3SessionToken: 'your_otwarchive_session_value',
