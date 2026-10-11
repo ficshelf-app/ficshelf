@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
 import 'cover_engine.dart';
@@ -17,7 +18,7 @@ const double coverCanvasHeight = 450;
 ///
 /// The v4 "Fine Press Series" unifies all six designs into one cohesive
 /// family of foil-stamped bookbinding styles sharing a single typography
-/// scheme (Marcellus) and a shared bookcloth/foil palette system.
+/// scheme (Cinzel 700/400) and a shared bookcloth/foil palette system.
 void drawCoverTemplate(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
   switch (rand.nextInt(6)) {
     case 0:
@@ -305,9 +306,18 @@ void _fillBackground(Canvas canvas, Color color) {
   );
 }
 
-TextStyle _marcellus({double? fontSize, double? letterSpacing}) => TextStyle(
-  fontFamily: 'Marcellus',
-  fontWeight: .w400,
+@visibleForTesting
+String coverFontFamily = 'Cinzel';
+
+@visibleForTesting
+FontWeight coverTitleWeight = .w700;
+
+@visibleForTesting
+FontWeight coverAuthorWeight = .w400;
+
+TextStyle _cinzel({double? fontSize, double? letterSpacing, FontWeight? fontWeight}) => TextStyle(
+  fontFamily: coverFontFamily,
+  fontWeight: fontWeight ?? .w400,
   fontSize: fontSize,
   letterSpacing: letterSpacing,
 );
@@ -451,7 +461,7 @@ abstract final class LinenClothCover {
       letterSpacing: 1.2,
       uppercase: true,
       centerY: 210,
-      style: _marcellus(),
+      style: _cinzel(fontWeight: coverTitleWeight),
       color: pal.foil,
     );
     final titleRes = CoverTextEngine.fitText(rawText: title, config: titleConfig);
@@ -469,7 +479,7 @@ abstract final class LinenClothCover {
       letterSpacing: 1.6,
       uppercase: true,
       centerY: ruleY + 30,
-      style: _marcellus(),
+      style: _cinzel(fontWeight: coverAuthorWeight),
       color: pal.foil.alphaPercent(95),
     );
     final authorRes = CoverTextEngine.fitText(rawText: author, config: authorConfig);
@@ -522,7 +532,7 @@ abstract final class QuarterBoundCover {
       letterSpacing: 1.0,
       uppercase: true,
       centerY: 210,
-      style: _marcellus(),
+      style: _cinzel(fontWeight: coverTitleWeight),
       color: labelInk,
     );
     final titleRes = CoverTextEngine.fitText(rawText: title, config: titleConfig);
@@ -540,7 +550,7 @@ abstract final class QuarterBoundCover {
       letterSpacing: 1.6,
       uppercase: true,
       centerY: ruleY + 30,
-      style: _marcellus(),
+      style: _cinzel(fontWeight: coverAuthorWeight),
       color: labelInk,
     );
     final authorRes = CoverTextEngine.fitText(rawText: author, config: authorConfig);
@@ -609,7 +619,7 @@ abstract final class CornerFiligreeCover {
       letterSpacing: 1.2,
       uppercase: true,
       centerY: 212,
-      style: _marcellus(),
+      style: _cinzel(fontWeight: coverTitleWeight),
       color: pal.foil,
     );
     final titleRes = CoverTextEngine.fitText(rawText: title, config: titleConfig);
@@ -627,7 +637,7 @@ abstract final class CornerFiligreeCover {
       letterSpacing: 1.6,
       uppercase: true,
       centerY: ruleY + 30,
-      style: _marcellus(),
+      style: _cinzel(fontWeight: coverAuthorWeight),
       color: pal.foil,
     );
     final authorRes = CoverTextEngine.fitText(rawText: author, config: authorConfig);
@@ -654,7 +664,7 @@ abstract final class FinePressMedallionCover {
     final initialPainter = TextPainter(
       text: TextSpan(
         text: _initial(title),
-        style: _marcellus(fontSize: 26).copyWith(color: pal.foil),
+        style: _cinzel(fontSize: 26, fontWeight: coverTitleWeight).copyWith(color: pal.foil),
       ),
       textDirection: .ltr,
     )..layout();
@@ -675,7 +685,7 @@ abstract final class FinePressMedallionCover {
       letterSpacing: 1.2,
       uppercase: true,
       centerY: 215,
-      style: _marcellus(),
+      style: _cinzel(fontWeight: coverTitleWeight),
       color: pal.foil,
     );
     final titleRes = CoverTextEngine.fitText(rawText: title, config: titleConfig);
@@ -693,7 +703,7 @@ abstract final class FinePressMedallionCover {
       letterSpacing: 1.6,
       uppercase: true,
       centerY: ruleY + 30,
-      style: _marcellus(),
+      style: _cinzel(fontWeight: coverAuthorWeight),
       color: pal.foil,
     );
     final authorRes = CoverTextEngine.fitText(rawText: author, config: authorConfig);
@@ -751,7 +761,7 @@ abstract final class DebossedHeritageCover {
       letterSpacing: 1.2,
       uppercase: true,
       centerY: 212,
-      style: _marcellus(),
+      style: _cinzel(fontWeight: coverTitleWeight),
       color: pal.foil,
     );
     final titleRes = CoverTextEngine.fitText(rawText: title, config: titleConfig);
@@ -769,7 +779,7 @@ abstract final class DebossedHeritageCover {
       letterSpacing: 1.6,
       uppercase: true,
       centerY: ruleY + 30,
-      style: _marcellus(),
+      style: _cinzel(fontWeight: coverAuthorWeight),
       color: pal.foil,
     );
     final authorRes = CoverTextEngine.fitText(rawText: author, config: authorConfig);
@@ -833,7 +843,7 @@ abstract final class CelestialStarlineCover {
       letterSpacing: 1.2,
       uppercase: true,
       centerY: 245,
-      style: _marcellus(),
+      style: _cinzel(fontWeight: coverTitleWeight),
       color: pal.foil,
     );
     final titleRes = CoverTextEngine.fitText(rawText: title, config: titleConfig);
@@ -851,7 +861,7 @@ abstract final class CelestialStarlineCover {
       letterSpacing: 1.6,
       uppercase: true,
       centerY: ruleY + 30,
-      style: _marcellus(),
+      style: _cinzel(fontWeight: coverAuthorWeight),
       color: pal.foil,
     );
     final authorRes = CoverTextEngine.fitText(rawText: author, config: authorConfig);

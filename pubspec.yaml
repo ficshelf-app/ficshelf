@@ -87,8 +87,11 @@ flutter:
     - .env
   # Cover fonts for lib/core/widgets/domain/fic_cover.dart. Bundled so cover
   # rendering works offline (no google_fonts runtime fetching) and never
-  # hangs tests. v4 "Fine Press" covers use Marcellus exclusively.
+  # hangs tests. v4 "Fine Press" covers use Cinzel (Bold 700 / Regular 400).
   fonts:
-    - family: Marcellus
+    - family: Cinzel
       fonts:
-        - asset: assets/fonts/Marcellus-Regular.ttf
+        - asset: assets/fonts/Cinzel-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Cinzel-Bold.ttf
+          weight: 700
