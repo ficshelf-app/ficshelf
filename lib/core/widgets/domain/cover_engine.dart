@@ -50,6 +50,7 @@ class TextPlacementConfig {
   final TextAlign align;
   final TextStyle style;
   final Color color;
+  final bool perLineScale;
 
   const TextPlacementConfig({
     required this.width,
@@ -63,6 +64,7 @@ class TextPlacementConfig {
     this.align = .center,
     required this.style,
     required this.color,
+    this.perLineScale = false,
   });
 }
 
@@ -72,6 +74,7 @@ class TextFitResult {
   final List<double> lineYs;
   final double lineHeight;
   final double totalHeight;
+  final List<double> fontSizes;
 
   const TextFitResult({
     required this.fontSize,
@@ -79,6 +82,7 @@ class TextFitResult {
     required this.lineYs,
     required this.lineHeight,
     required this.totalHeight,
+    this.fontSizes = const [],
   });
 
   double get lastLineCenterY => lineYs.isNotEmpty ? lineYs.last : 0.0;
@@ -100,7 +104,7 @@ abstract final class CoverTextEngine {
 
   static TextFitResult fitText({required String rawText, required TextPlacementConfig config}) {
     final cacheKey =
-        '${config.width}_${config.maxLines}_${config.baseSize}_${config.minSize}_${config.centerY}_${config.letterSpacing}_${config.lineHeight}_${config.uppercase}_$rawText';
+        '${config.width}_${config.maxLines}_${config.baseSize}_${config.minSize}_${config.centerY}_${config.letterSpacing}_${config.lineHeight}_${config.uppercase}_${config.perLineScale}_$rawText';
     final cached = _textFitCache.remove(cacheKey);
     if (cached != null) {
       _textFitCache[cacheKey] = cached;
@@ -115,14 +119,85 @@ abstract final class CoverTextEngine {
     return result;
   }
 
+  static List<String> _tokenize(String text) {
+    final tokens = <String>[];
+    final words = text.split(RegExp(r'\s+')).where((word) => word.isNotEmpty);
+
+    for (final word in words) {
+      var processed = word;
+      if (processed.length > 12 && RegExp(r'[a-z][A-Z]').hasMatch(processed)) {
+        processed = processed.replaceAllMapped(RegExp(r'([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}');
+      }
+      for (final part in processed.split(RegExp(r'\s+')).where((w) => w.isNotEmpty)) {
+        final subparts = RegExp(r'([^\-_—:/]+[\-_—:/]?|[\-_—:/])')
+            .allMatches(part)
+            .map((m) => m.group(0)!)
+            .where((s) => s.isNotEmpty)
+            .toList();
+        tokens.addAll(subparts.isNotEmpty ? subparts : [part]);
+      }
+    }
+    return tokens;
+  }
+
+  static String _joinTokens(String current, String token) {
+    if (current.isEmpty) return token;
+    final noSpace =
+        current.endsWith('-') ||
+        current.endsWith('—') ||
+        current.endsWith('–') ||
+        current.endsWith('_') ||
+        current.endsWith('/');
+    return noSpace ? '$current$token' : '$current $token';
+  }
+
+  static List<String> _wrapTokens(List<String> tokens, double size, TextPlacementConfig config) {
+    final lines = <String>[];
+    var current = '';
+    for (final token in tokens) {
+      final candidate = _joinTokens(current, token);
+      if (current.isEmpty || _measureWidth(candidate, size, config) <= config.width) {
+        current = candidate;
+      } else {
+        lines.add(current);
+        current = token;
+      }
+    }
+    if (current.isNotEmpty) lines.add(current);
+    return lines;
+  }
+
+  static List<String> _balanceLines(List<String> lines, double size, TextPlacementConfig config) {
+    if (lines.length != 2) return lines;
+    final words0 = lines[0].split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    if (words0.length <= 1) return lines;
+
+    final candidateWord = words0.last;
+    final candLine0 = words0.sublist(0, words0.length - 1).join(' ');
+    final candLine1 = '$candidateWord ${lines[1]}';
+
+    final w0 = _measureWidth(candLine0, size, config);
+    final w1 = _measureWidth(candLine1, size, config);
+
+    if (w0 <= config.width && w1 <= config.width) {
+      final oldDiff =
+          (_measureWidth(lines[0], size, config) - _measureWidth(lines[1], size, config)).abs();
+      final newDiff = (w0 - w1).abs();
+      if (newDiff < oldDiff) {
+        return [candLine0, candLine1];
+      }
+    }
+    return lines;
+  }
+
   static TextFitResult _computeFitText({
     required String rawText,
     required TextPlacementConfig config,
   }) {
     final text = config.uppercase ? rawText.toUpperCase() : rawText;
-    final words = text.split(RegExp(r'\s+')).where((word) => word.isNotEmpty).toList();
+    final tokens = _tokenize(text);
 
-    if (words.isEmpty) {
+    if (tokens.isEmpty) {
       return TextFitResult(
         fontSize: config.baseSize,
         lines: const [],
@@ -137,24 +212,12 @@ abstract final class CoverTextEngine {
     int bestSize = low;
 
     bool fitsAt(double size) {
-      var lineCount = 0;
-      var current = '';
-      for (final word in words) {
-        final candidate = current.isEmpty ? word : '$current $word';
-        if (current.isEmpty || _measureWidth(candidate, size, config) <= config.width) {
-          current = candidate;
-        } else {
-          lineCount++;
-          if (lineCount > config.maxLines) return false;
-          current = word;
+      final lines = _wrapTokens(tokens, size, config);
+      if (lines.length > config.maxLines) return false;
+      for (final line in lines) {
+        if (_measureWidth(line, size, config) > config.width + 0.75) {
+          return false;
         }
-      }
-      if (current.isNotEmpty) {
-        lineCount++;
-        if (lineCount > config.maxLines) return false;
-      }
-      if (_measureWidth(current, size, config) > config.width + 0.75) {
-        return false;
       }
       return true;
     }
@@ -170,19 +233,8 @@ abstract final class CoverTextEngine {
     }
 
     final double fontSize = bestSize.toDouble();
-    var fittedLines = <String>[];
-    var current = '';
-
-    for (final word in words) {
-      final candidate = current.isEmpty ? word : '$current $word';
-      if (current.isEmpty || _measureWidth(candidate, fontSize, config) <= config.width) {
-        current = candidate;
-      } else {
-        fittedLines.add(current);
-        current = word;
-      }
-    }
-    if (current.isNotEmpty) fittedLines.add(current);
+    var fittedLines = _wrapTokens(tokens, fontSize, config);
+    fittedLines = _balanceLines(fittedLines, fontSize, config);
 
     if (fittedLines.length > config.maxLines) {
       fittedLines = fittedLines.sublist(0, config.maxLines);
@@ -193,15 +245,43 @@ abstract final class CoverTextEngine {
       fittedLines[fittedLines.length - 1] = '$last…';
     }
 
-    // Hard-truncate any line that still overflows at the minimum size —
-    // a single unbroken word (e.g. a long username) can never be wrapped
-    // and would otherwise spill past the cover edge.
     fittedLines = [for (final line in fittedLines) _truncateToFit(line, fontSize, config)];
 
-    final totalHeight = fittedLines.length * fontSize * config.lineHeight;
-    final lineYs = <double>[];
+    final fontSizes = <double>[];
+    if (!config.perLineScale) {
+      for (var i = 0; i < fittedLines.length; i++) {
+        fontSizes.add(fontSize);
+      }
+    } else {
+      final maxAllowed = math.min(config.baseSize + 2.0, fontSize * 1.35);
+      for (final line in fittedLines) {
+        if (line.isEmpty) {
+          fontSizes.add(fontSize);
+          continue;
+        }
+        var s = fontSize;
+        while (s < maxAllowed) {
+          if (_measureWidth(line, s + 1.0, config) <= config.width * 0.95) {
+            s += 1.0;
+          } else {
+            break;
+          }
+        }
+        fontSizes.add(s);
+      }
+    }
+
+    var totalHeight = 0.0;
     for (var i = 0; i < fittedLines.length; i++) {
-      lineYs.add(config.centerY - (totalHeight / 2.0) + (fontSize * config.lineHeight * (i + 0.5)));
+      totalHeight += fontSizes[i] * config.lineHeight;
+    }
+
+    final lineYs = <double>[];
+    var accumY = config.centerY - (totalHeight / 2.0);
+    for (var i = 0; i < fittedLines.length; i++) {
+      final lh = fontSizes[i] * config.lineHeight;
+      lineYs.add(accumY + (lh / 2.0));
+      accumY += lh;
     }
 
     return TextFitResult(
@@ -210,6 +290,7 @@ abstract final class CoverTextEngine {
       lineYs: lineYs,
       lineHeight: config.lineHeight,
       totalHeight: totalHeight,
+      fontSizes: fontSizes,
     );
   }
 
@@ -246,12 +327,13 @@ abstract final class CoverTextEngine {
     for (var i = 0; i < result.lines.length; i++) {
       final line = result.lines[i];
       final y = result.lineYs[i];
+      final size = result.fontSizes.length > i ? result.fontSizes[i] : result.fontSize;
 
       final painter = TextPainter(
         text: TextSpan(
           text: line,
           style: config.style.copyWith(
-            fontSize: result.fontSize,
+            fontSize: size,
             color: config.color,
             letterSpacing: config.letterSpacing,
             height: config.lineHeight,
