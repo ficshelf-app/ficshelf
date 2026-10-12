@@ -37,16 +37,15 @@ class DetailsScreen extends HookWidget {
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 76),
+              padding: EdgeInsets.only(
+                top: AppSpacing.sm,
+                bottom: MediaQuery.paddingOf(context).bottom + 76,
+              ),
               child: Column(
                 crossAxisAlignment: .stretch,
                 spacing: AppSpacing.md,
                 children: [
-                  DetailsQuickStats(
-                    isLoading: controller.isLoading,
-                    fic: controller.fic,
-                    variant: QuickStatsVariant.chips,
-                  ),
+                  DetailsQuickStats(isLoading: controller.isLoading, fic: controller.fic),
                   DetailsReadingHub(
                     isLoading: controller.isLoading,
                     fic: controller.fic,
@@ -57,7 +56,6 @@ class DetailsScreen extends HookWidget {
                     isLoading: controller.isLoading,
                     tags: controller.tags,
                     onTagTapped: controller.onTagTapped,
-                    variant: TagCloudVariant.categorized,
                   ),
                   DetailsMetadataSection(
                     isLoading: controller.isLoading,

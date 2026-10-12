@@ -5,20 +5,16 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum TagCloudVariant { unified, categorized }
-
 class DetailsTagCloud extends HookWidget {
   final bool isLoading;
   final List<String> tags;
   final void Function(String tag) onTagTapped;
-  final TagCloudVariant variant;
 
   const DetailsTagCloud({
     super.key,
     required this.isLoading,
     required this.tags,
     required this.onTagTapped,
-    this.variant = TagCloudVariant.categorized,
   });
 
   @override
@@ -118,7 +114,7 @@ class DetailsTagCloud extends HookWidget {
         tag == 'Gen' ||
         tag == 'Multi';
 
-    if (variant == TagCloudVariant.categorized && isRelationship) {
+    if (isRelationship) {
       return M3ETheme(
         data: theme.copyWith(
           colorScheme: scheme.copyWith(

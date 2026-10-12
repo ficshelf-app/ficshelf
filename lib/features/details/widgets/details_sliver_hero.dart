@@ -30,7 +30,7 @@ class DetailsSliverHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
     final minExtent = topPadding + kToolbarHeight;
-    final maxExtent = topPadding + 290.0;
+    final maxExtent = topPadding + 284.0;
 
     return SliverPersistentHeader(
       pinned: true,

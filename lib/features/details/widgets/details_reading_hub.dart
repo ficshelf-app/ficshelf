@@ -16,14 +16,12 @@ class DetailsReadingHub extends StatelessWidget {
   final bool isLoading;
   final Fic? fic;
   final Future<void> Function(int rating) onRatingChanged;
-  final bool isFlat;
 
   const DetailsReadingHub({
     super.key,
     required this.isLoading,
     required this.fic,
     required this.onRatingChanged,
-    this.isFlat = false,
   });
 
   @override
@@ -96,10 +94,6 @@ class DetailsReadingHub extends StatelessWidget {
         ),
       ],
     );
-
-    if (isFlat) {
-      return content.paddingHorizontal(AppSpacing.md);
-    }
 
     return M3ECard(
       variant: .filled,

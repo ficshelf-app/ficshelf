@@ -9,14 +9,8 @@ import 'package:material_ui/material_ui.dart';
 class DetailsSynopsisSection extends HookWidget {
   final bool isLoading;
   final Fic? fic;
-  final bool boxed;
 
-  const DetailsSynopsisSection({
-    super.key,
-    required this.isLoading,
-    required this.fic,
-    this.boxed = false,
-  });
+  const DetailsSynopsisSection({super.key, required this.isLoading, required this.fic});
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +41,7 @@ class DetailsSynopsisSection extends HookWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final horizontalPadding = AppSpacing.md * 2 + (boxed ? AppSpacing.md * 2 : 0);
+        final horizontalPadding = AppSpacing.md * 2;
         final availableWidth = (constraints.maxWidth - horizontalPadding).clamp(
           0.0,
           double.infinity,
@@ -107,19 +101,9 @@ class DetailsSynopsisSection extends HookWidget {
                   ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xs),
             textWidget,
           ],
         );
-
-        if (boxed) {
-          return M3ECard(
-            variant: .filled,
-            color: scheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            child: content.paddingAll(AppSpacing.md),
-          ).paddingHorizontal(AppSpacing.md);
-        }
 
         return content.paddingHorizontal(AppSpacing.md);
       },
