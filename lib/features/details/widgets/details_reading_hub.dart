@@ -69,7 +69,7 @@ class DetailsReadingHub extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
         ReadProgressControl(fic: fic!),
         const SizedBox(height: AppSpacing.lg),
         Row(
@@ -85,7 +85,7 @@ class DetailsReadingHub extends StatelessWidget {
             StarRatingFormField(size: 24, value: fic!.rating ?? 0, onChanged: onRatingChanged),
           ],
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
         _ReviewBlock(
           review: fic!.review,
           onTap: () => _openReviewEditor(context, fic!),

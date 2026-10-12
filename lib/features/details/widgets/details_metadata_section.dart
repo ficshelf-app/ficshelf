@@ -37,7 +37,7 @@ class DetailsMetadataSection extends StatelessWidget {
             color: scheme.onSurface,
           ),
         ).paddingHorizontal(AppSpacing.md),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
         if (isLoading)
           const MetadataLoading()
         else ...[

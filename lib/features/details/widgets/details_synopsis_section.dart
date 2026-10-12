@@ -70,36 +70,39 @@ class DetailsSynopsisSection extends HookWidget {
         final content = Column(
           crossAxisAlignment: .start,
           children: [
-            Row(
-              mainAxisAlignment: .spaceBetween,
-              children: [
-                Text(
-                  'Synopsis',
-                  style: typeScale.titleMedium.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: scheme.onSurface,
-                  ),
-                ),
-                if (isOverflowing)
-                  M3EButton(
-                    style: M3EButtonStyle.text,
-                    size: M3EButtonSize.xs,
-                    onPressed: () => isExpanded.value = !isExpanded.value,
-                    child: Row(
-                      mainAxisSize: .min,
-                      children: [
-                        Text(isExpanded.value ? 'Show Less' : 'Read More'),
-                        const SizedBox(width: AppSpacing.xxs),
-                        Icon(
-                          isExpanded.value
-                              ? M3EIcons.expand_less_rounded
-                              : M3EIcons.expand_more_rounded,
-                          size: 16,
-                        ),
-                      ],
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 32, maxHeight: 32),
+              child: Row(
+                mainAxisAlignment: .spaceBetween,
+                children: [
+                  Text(
+                    'Synopsis',
+                    style: typeScale.titleMedium.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: scheme.onSurface,
                     ),
                   ),
-              ],
+                  if (isOverflowing)
+                    M3EButton(
+                      style: M3EButtonStyle.text,
+                      size: M3EButtonSize.xs,
+                      onPressed: () => isExpanded.value = !isExpanded.value,
+                      child: Row(
+                        mainAxisSize: .min,
+                        children: [
+                          Text(isExpanded.value ? 'Show Less' : 'Read More'),
+                          const SizedBox(width: AppSpacing.xxs),
+                          Icon(
+                            isExpanded.value
+                                ? M3EIcons.expand_less_rounded
+                                : M3EIcons.expand_more_rounded,
+                            size: 16,
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
             textWidget,
           ],
