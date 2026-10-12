@@ -1,6 +1,5 @@
 import 'dart:io' show Platform;
 
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.dart';
@@ -8,7 +7,6 @@ import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/features/auth/biometric_gate.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' as legacy;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -102,28 +100,15 @@ class FicShelfApp extends HookWidget {
       data: Themes.m3e,
       autoTheming: true,
       dynamicColoring: true,
-      child: MaterialApp.router(
-        title: 'FicShelf',
-        theme: Themes.light,
-        darkTheme: Themes.dark,
-        themeMode: .system,
-        routerConfig: router.config(includePrefixMatches: true),
-        builder: (context, child) {
-          final brightness = MediaQuery.platformBrightnessOf(context);
-          return legacy.Localizations(
-            locale: legacy.Localizations.maybeLocaleOf(context) ?? const legacy.Locale('en'),
-            delegates: const [
-              legacy.DefaultMaterialLocalizations.delegate,
-              legacy.DefaultWidgetsLocalizations.delegate,
-              DefaultMaterialLocalizations.delegate,
-              DefaultCupertinoLocalizations.delegate,
-            ],
-            child: legacy.Theme(
-              data: Themes.legacyTheme(brightness),
-              child: BiometricGate(child: child!),
-            ),
-          );
-        },
+      child: Builder(
+        builder: (context) => MaterialApp.router(
+          title: 'FicShelf',
+          theme: Theme.of(context),
+          routerConfig: router.config(includePrefixMatches: true),
+          builder: (context, child) {
+            return BiometricGate(child: child!);
+          },
+        ),
       ),
     );
   }

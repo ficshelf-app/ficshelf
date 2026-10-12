@@ -93,7 +93,7 @@ class LibraryScreen extends HookWidget {
             ),
           ],
           bottom: PreferredSize(
-            preferredSize: const .fromHeight(44),
+            preferredSize: const .fromHeight(48),
             child: LibraryFilterBar(query: query, controller: controller),
           ),
         ),
