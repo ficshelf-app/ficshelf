@@ -70,6 +70,7 @@ class LibraryScreen extends HookWidget {
         appBar: AppBar(
           automaticallyImplyLeading: false,
           leading: const ShellDrawerButton(),
+          surfaceTintColor: Colors.transparent,
           title: LibrarySearchBar(
             searchController: controller.searchController,
             searchFocusNode: controller.searchFocusNode,
