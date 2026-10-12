@@ -215,7 +215,7 @@ abstract final class CoverTextEngine {
       final lines = _wrapTokens(tokens, size, config);
       if (lines.length > config.maxLines) return false;
       for (final line in lines) {
-        if (_measureWidth(line, size, config) > config.width + 0.75) {
+        if (_measureWidth(line, size, config) > config.width) {
           return false;
         }
       }
@@ -297,10 +297,14 @@ abstract final class CoverTextEngine {
   /// Returns [line] unchanged if it fits [config.width] at [fontSize];
   /// otherwise hard-trims it and appends an ellipsis.
   static String _truncateToFit(String line, double fontSize, TextPlacementConfig config) {
-    if (_measureWidth(line, fontSize, config) <= config.width) return line;
+    final slackWidth = config.width + math.max(3.0, config.width * 0.015);
+    if (_measureWidth(line, fontSize, config) <= slackWidth) return line;
     var truncated = line;
     while (truncated.isNotEmpty && _measureWidth('$truncated…', fontSize, config) > config.width) {
       truncated = truncated.substring(0, truncated.length - 1).trimRight();
+    }
+    if (truncated.length >= line.length - 1) {
+      return line;
     }
     return '$truncated…';
   }

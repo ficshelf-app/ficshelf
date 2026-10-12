@@ -1,4 +1,5 @@
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/widgets/domain/cover_engine.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,5 +108,24 @@ void main() {
     );
     expect(bytes, isNotNull);
     expect(bytes!.length, greaterThan(0));
+  });
+
+  test('does not truncate with ellipsis when downscaling fits the full text', () {
+    const config = TextPlacementConfig(
+      width: 236,
+      maxLines: 4,
+      baseSize: 36,
+      minSize: 18,
+      lineHeight: 1.18,
+      letterSpacing: 1.2,
+      uppercase: true,
+      centerY: 212,
+      style: TextStyle(fontFamily: 'Cinzel', fontWeight: FontWeight.w700),
+      color: Color(0xFFFFFFFF),
+      perLineScale: true,
+    );
+    final res = CoverTextEngine.fitText(rawText: 'A Name Reclaimed', config: config);
+    expect(res.lines.any((line) => line.contains('…')), isFalse);
+    expect(res.lines, contains('RECLAIMED'));
   });
 }
