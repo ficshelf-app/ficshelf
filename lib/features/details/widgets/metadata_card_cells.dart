@@ -34,7 +34,7 @@ class MetadataStatsBand extends StatelessWidget {
           ),
           const Spacer(),
         ],
-      ).paddingSymmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.md),
+      ).paddingSymmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
     );
   }
 }
@@ -55,7 +55,7 @@ class _BandStat extends StatelessWidget {
       mainAxisSize: .min,
       children: [
         Container(
-          padding: const .all(AppSpacing.sm),
+          padding: const .all(AppSpacing.xs + 2),
           decoration: BoxDecoration(
             color: scheme.tertiaryContainer.alphaPercent(45),
             borderRadius: BorderRadius.circular(M3EShapes.full),
@@ -112,22 +112,22 @@ class MetadataStatusHero extends StatelessWidget {
         children: [
           Container(
             width: 4,
-            height: 40,
+            height: 32,
             decoration: BoxDecoration(
               color: statusColor,
               borderRadius: BorderRadius.circular(M3EShapes.full),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.sm),
           Container(
-            padding: const .all(AppSpacing.md),
+            padding: const .all(AppSpacing.sm),
             decoration: BoxDecoration(
               color: statusColor.alphaPercent(25),
               borderRadius: BorderRadius.circular(M3EShapes.full),
             ),
             child: Icon(icon, size: 20, color: statusColor),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.sm),
           Column(
             crossAxisAlignment: .start,
             children: [
@@ -146,7 +146,7 @@ class MetadataStatusHero extends StatelessWidget {
             ],
           ).expanded(),
         ],
-      ).paddingSymmetric(vertical: AppSpacing.sm).paddingOnly(right: AppSpacing.sm),
+      ).paddingSymmetric(vertical: AppSpacing.xs + 1).paddingOnly(right: AppSpacing.sm),
     );
   }
 }
@@ -202,14 +202,14 @@ class _DatePill extends StatelessWidget {
               fontWeight: .w600,
             ),
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.xxs),
           FittedBox(
             fit: .scaleDown,
             alignment: .centerLeft,
             child: Text(value, style: theme.typeScale.labelLarge.copyWith(fontWeight: .w700)),
           ),
         ],
-      ).paddingAll(AppSpacing.sm),
+      ).paddingSymmetric(horizontal: AppSpacing.sm + AppSpacing.xxs, vertical: AppSpacing.xs + 1),
     );
   }
 }

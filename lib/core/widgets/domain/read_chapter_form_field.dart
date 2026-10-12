@@ -83,7 +83,7 @@ class ReadChapterFormField extends HookWidget {
     final scheme = M3ETheme.of(context).colorScheme;
 
     return Container(
-      height: compact ? 32 : 40,
+      height: 32,
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(M3EShapes.full),

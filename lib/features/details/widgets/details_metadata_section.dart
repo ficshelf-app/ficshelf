@@ -1,8 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/widgets/app_section.dart';
-import 'package:ficshelf/core/widgets/app_section_header.dart';
+
 import 'package:ficshelf/features/details/widgets/metadata_card_cells.dart';
 import 'package:ficshelf/features/details/widgets/metadata_loading.dart';
 import 'package:ficshelf/features/details/widgets/metadata_source_card.dart';
@@ -24,37 +23,50 @@ class DetailsMetadataSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSection(
-      header: const AppSectionHeader(title: "More Details", subtitle: "Additional info"),
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          if (isLoading)
-            const MetadataLoading()
-          else ...[
-            MetadataStatsBand(
-              words: fic!.words,
-              chapters: fic!.chapters?.toString() ?? 'Unknown',
-            ).paddingHorizontal(AppSpacing.sm),
-            const SizedBox(height: AppSpacing.sm),
-            MetadataStatusHero(
-              label: "Status",
-              value: fic!.status.label,
-              icon: switch (fic!.status) {
-                .complete => M3EIcons.done_rounded,
-                .ongoing => M3EIcons.autorenew_rounded,
-              },
-            ).paddingHorizontal(AppSpacing.sm),
-            const SizedBox(height: AppSpacing.sm),
-            MetadataDatePills(
-              created: _formatDate(fic!.createdAt),
-              updated: _formatDate(fic!.updatedAt),
-              added: _formatDate(fic!.addedAt),
-            ).paddingHorizontal(AppSpacing.sm),
-            if (fic!.source != null) MetadataSourceCard(fic: fic!, onOpenSource: onOpenSource),
-          ],
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+    final typeScale = theme.typeScale;
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        Text(
+          'More Details',
+          style: typeScale.titleMedium.copyWith(
+            fontWeight: FontWeight.bold,
+            color: scheme.onSurface,
+          ),
+        ).paddingHorizontal(AppSpacing.md),
+        const SizedBox(height: AppSpacing.xs),
+        if (isLoading)
+          const MetadataLoading()
+        else ...[
+          MetadataStatsBand(
+            words: fic!.words,
+            chapters: fic!.chapters?.toString() ?? 'Unknown',
+          ).paddingHorizontal(AppSpacing.md),
+          const SizedBox(height: AppSpacing.xs + 2),
+          MetadataStatusHero(
+            label: "Status",
+            value: fic!.status.label,
+            icon: switch (fic!.status) {
+              .complete => M3EIcons.done_rounded,
+              .ongoing => M3EIcons.autorenew_rounded,
+            },
+          ).paddingHorizontal(AppSpacing.md),
+          const SizedBox(height: AppSpacing.xs + 2),
+          MetadataDatePills(
+            created: _formatDate(fic!.createdAt),
+            updated: _formatDate(fic!.updatedAt),
+            added: _formatDate(fic!.addedAt),
+          ).paddingHorizontal(AppSpacing.md),
+          if (fic!.source != null)
+            MetadataSourceCard(
+              fic: fic!,
+              onOpenSource: onOpenSource,
+            ).paddingHorizontal(AppSpacing.xs),
         ],
-      ),
+      ],
     );
   }
 
