@@ -43,8 +43,7 @@ class DashboardQuickUpdateCarousel extends StatelessWidget {
           ? AppSection(
               key: const ValueKey('quick-update-visible'),
               header: AppSectionHeader(
-                title: 'Quick Update',
-                subtitle: 'Continue where you left off',
+                title: 'Currently Reading',
                 action: currentlyReading.length <= 5
                     ? null
                     : M3EChip(type: M3EChipType.assist, label: 'View All', onPressed: onViewAll),

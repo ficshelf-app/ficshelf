@@ -90,55 +90,53 @@ class LimitedButtonGroupOverflow extends M3EOverflowStrategy {
   }) {
     final effectiveSelected = selectedIndex ?? selectedIndexHint;
 
-    return M3EBottomSheet.show<int>(
-      context,
+    return showM3EModalBottomSheet<int>(
+      context: context,
       builder: (sheetContext) {
         final sheetTheme = M3ETheme.of(sheetContext);
         final sheetScheme = sheetTheme.colorScheme;
 
-        return M3ESurface(
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 4, 12),
-                child: Text(
-                  'Select Option',
-                  style: sheetTheme.typeScale.headlineSmall.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: sheetScheme.onSurface,
-                  ),
+        return Column(
+          mainAxisSize: .min,
+          crossAxisAlignment: .stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 4, 12),
+              child: Text(
+                'Select Option',
+                style: sheetTheme.typeScale.headlineSmall.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: sheetScheme.onSurface,
                 ),
               ),
-              M3EList(
-                itemCount: actions.length,
-                gap: 2,
-                margin: const .symmetric(horizontal: 16),
-                padding: const .symmetric(horizontal: 16, vertical: 16),
-                onTap: (index) => Navigator.pop(sheetContext, index),
-                itemBuilder: (context, index) {
-                  final action = actions[index];
-                  final isSelected = effectiveSelected == index;
-                  final label = (action.label as Text?)?.data ?? 'Option';
-                  return Row(
-                    children: [
-                      Text(
-                        label,
-                        style: sheetTheme.typeScale.bodyMedium.copyWith(
-                          color: isSelected ? sheetScheme.primary : sheetScheme.onSurface,
-                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                        ),
-                      ).expanded(),
-                      if (isSelected)
-                        Icon(M3EIcons.check_rounded, size: 18, color: sheetScheme.primary),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-            ],
-          ),
+            ),
+            M3EList(
+              itemCount: actions.length,
+              gap: 2,
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              onTap: (index) => Navigator.pop(sheetContext, index),
+              itemBuilder: (context, index) {
+                final action = actions[index];
+                final isSelected = effectiveSelected == index;
+                final label = (action.label as Text?)?.data ?? 'Option';
+                return Row(
+                  children: [
+                    Text(
+                      label,
+                      style: sheetTheme.typeScale.bodyMedium.copyWith(
+                        color: isSelected ? sheetScheme.primary : sheetScheme.onSurface,
+                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                      ),
+                    ).expanded(),
+                    if (isSelected)
+                      Icon(M3EIcons.check_rounded, size: 18, color: sheetScheme.primary),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
         );
       },
     );

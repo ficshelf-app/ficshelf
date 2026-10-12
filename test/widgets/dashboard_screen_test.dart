@@ -118,7 +118,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Quick Update carousel should now be visible
-    expect(find.text('Quick Update'), findsOneWidget);
+    expect(find.text('Currently Reading'), findsOneWidget);
     expect(find.text('Star Wars: A New Dawn'), findsOneWidget);
     expect(find.text('John Doe'), findsOneWidget);
 

@@ -10,7 +10,7 @@ import 'package:ficshelf/features/library/hooks/use_fic_pagination.dart';
 import 'package:ficshelf/features/library/library_search_focus.dart';
 import 'package:ficshelf/features/library/widgets/filter_sheet.dart';
 import 'package:ficshelf/features/library/widgets/sort_sheet.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
@@ -173,8 +173,8 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
   }, [context, searchController]);
 
   final onOpenFilters = useCallback(() async {
-    final result = await M3EBottomSheet.show<SearchCriteria>(
-      context,
+    final result = await showM3EModalBottomSheet<SearchCriteria>(
+      context: context,
       builder: (sheetContext) => FilterSheet(initialCriteria: currentQuery.value.searchCriteria),
     );
 
@@ -185,8 +185,8 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
 
   final onOpenSortOptions = useCallback(() async {
     final queryRef = currentQuery.value;
-    final result = await M3EBottomSheet.show<SortResult>(
-      context,
+    final result = await showM3EModalBottomSheet<SortResult>(
+      context: context,
       builder: (sheetContext) => SortSheet(
         initialField: queryRef.sortField,
         initialAscending: queryRef.sortDirection == 'asc',
@@ -216,8 +216,8 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
   }, [context]);
 
   final onOpenShelfFilter = useCallback(() async {
-    final result = await M3EBottomSheet.show<List<String>?>(
-      context,
+    final result = await showM3EModalBottomSheet<List<String>?>(
+      context: context,
       builder: (sheetContext) => ShelfSelectionSheet(
         initialSelectedShelfIds: currentQuery.value.shelf != null
             ? [currentQuery.value.shelf!]

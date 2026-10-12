@@ -3,6 +3,7 @@ import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
+import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -40,8 +41,8 @@ class ShelfSelectionFormField extends HookWidget {
     }, [initialSelectedShelfIds]);
 
     Future<void> openShelfSelection() async {
-      final result = await M3EBottomSheet.show<List<String>>(
-        context,
+      final result = await showM3EModalBottomSheet<List<String>>(
+        context: context,
         builder: (context) => ShelfSelectionSheet(
           initialSelectedShelfIds: selectedIds.value,
           allowMultiple: allowMultiple,

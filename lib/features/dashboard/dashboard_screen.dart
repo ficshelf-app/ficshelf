@@ -73,10 +73,7 @@ class DashboardScreen extends HookWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               AppSection(
-                header: const AppSectionHeader(
-                  title: "Discovery",
-                  subtitle: "See how your library's changed",
-                ),
+                header: const AppSectionHeader(title: "Discovery"),
                 child: DiscoverySection(
                   category: controller.discoveryCategory,
                   fics: controller.discoveryItems,

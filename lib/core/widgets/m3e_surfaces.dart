@@ -2,8 +2,8 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Wraps [M3EBottomSheet]/[M3EDialog] content in a transparent [Material] so
-/// text picks up the real default text style. M3E's sheet/dialog chrome is
+/// Wraps modal sheet or [M3EDialog] content in a transparent [Material] so
+/// text picks up the real default text style. M3E dialog/sheet chrome can be
 /// built on plain `Container`s, so without this, text falls back to the
 /// debug default (the yellow double-underline) and misses theming.
 class M3ESurface extends StatelessWidget {

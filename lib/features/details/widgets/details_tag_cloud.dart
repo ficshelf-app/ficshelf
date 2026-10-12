@@ -81,7 +81,8 @@ class DetailsTagCloud extends HookWidget {
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
-              for (final tag in visibleTags) _buildTagChip(context, theme, scheme, tag),
+              for (final tag in visibleTags)
+                M3EChip(type: .assist, label: tag, onPressed: () => onTagTapped(tag)),
               if (hasOverflow)
                 M3EChip(
                   type: .assist,
@@ -97,42 +98,5 @@ class DetailsTagCloud extends HookWidget {
         ),
       ],
     ).paddingHorizontal(AppSpacing.md);
-  }
-
-  Widget _buildTagChip(
-    BuildContext context,
-    M3EThemeData theme,
-    M3EColorScheme scheme,
-    String tag,
-  ) {
-    final isRelationship =
-        tag.contains('/') ||
-        tag.contains('&') ||
-        tag == 'F/M' ||
-        tag == 'M/M' ||
-        tag == 'F/F' ||
-        tag == 'Gen' ||
-        tag == 'Multi';
-
-    if (isRelationship) {
-      return M3ETheme(
-        data: theme.copyWith(
-          colorScheme: scheme.copyWith(
-            secondaryContainer: scheme.tertiaryContainer.alphaPercent(65),
-            onSecondaryContainer: scheme.onTertiaryContainer,
-            primary: scheme.tertiary,
-          ),
-        ),
-        child: M3EChip(
-          type: M3EChipType.filter,
-          selected: true,
-          leading: const Icon(M3EIcons.favorite_rounded, size: 14),
-          label: tag,
-          onPressed: () => onTagTapped(tag),
-        ),
-      );
-    }
-
-    return M3EChip(type: .assist, label: tag, onPressed: () => onTagTapped(tag));
   }
 }

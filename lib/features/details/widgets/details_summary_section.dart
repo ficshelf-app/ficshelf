@@ -34,36 +34,34 @@ class DetailsSummarySection extends StatelessWidget {
                   style: TextStyle(fontSize: AppTypeScale.compact, color: metadataTone.color),
                 ),
                 onPressed: () {
-                  M3EBottomSheet.show(
-                    context,
+                  showM3EModalBottomSheet<void>(
+                    context: context,
                     builder: (sheetContext) {
                       final theme = M3ETheme.of(sheetContext);
-                      return M3ESurface(
-                        child: Column(
-                          mainAxisSize: .min,
-                          crossAxisAlignment: .stretch,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(20, 0, 4, 12),
-                              child: Text(
-                                'Summary',
-                                style: theme.typeScale.headlineSmall.copyWith(
-                                  fontWeight: .bold,
-                                  color: theme.colorScheme.onSurface,
-                                ),
+                      return Column(
+                        mainAxisSize: .min,
+                        crossAxisAlignment: .stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 0, 4, 12),
+                            child: Text(
+                              'Summary',
+                              style: theme.typeScale.headlineSmall.copyWith(
+                                fontWeight: .bold,
+                                color: theme.colorScheme.onSurface,
                               ),
                             ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                              child: Text(
-                                fic!.description ?? '',
-                                style: theme.typeScale.bodyMedium.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                            child: Text(
+                              fic!.description ?? '',
+                              style: theme.typeScale.bodyMedium.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       );
                     },
                   );

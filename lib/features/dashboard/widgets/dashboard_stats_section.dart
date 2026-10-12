@@ -37,7 +37,6 @@ class DashboardStatsSection extends StatelessWidget {
     return AppSection(
       header: AppSectionHeader(
         title: 'Statistics',
-        subtitle: 'Based on reading activity',
         action: M3EChip(
           // `filter`, not `assist`: this drives the date filter, matching the
           // other filter chips in filter_section / library_filter_bar. The
