@@ -14,7 +14,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 @RoutePage()
 class EditScreen extends HookWidget {
@@ -91,12 +90,12 @@ class EditScreen extends HookWidget {
               opacity: 0.66,
               child: ModalBarrier(dismissible: false, color: Colors.black),
             ),
-            Column(
+            const Column(
               mainAxisSize: .min,
               children: [
-                LoadingAnimationWidget.staggeredDotsWave(color: Colors.white, size: 72),
-                const SizedBox(height: 16),
-                const Text(
+                M3ELoadingIndicator(color: Colors.white, size: 72),
+                SizedBox(height: 16),
+                Text(
                   'Loading details...',
                   style: TextStyle(color: Colors.white, fontWeight: .w500),
                 ),
