@@ -18,7 +18,7 @@ class MetadataSourceCard extends StatelessWidget {
 
     return M3ECard(
       variant: .outlined,
-      borderRadius: M3EShapes.radiusLarge,
+      borderRadius: BorderRadius.circular(M3EShapes.full),
       border: BorderSide(color: scheme.outlineVariant),
       onPressed: isHttp
           ? () {
@@ -60,7 +60,7 @@ class MetadataSourceCard extends StatelessWidget {
             ],
           ).expanded(),
         ],
-      ).paddingSymmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs),
+      ).paddingSymmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs + 1),
     ).paddingOnly(top: AppSpacing.xs, left: AppSpacing.sm, right: AppSpacing.sm);
   }
 }
