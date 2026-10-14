@@ -22,6 +22,10 @@ class _StubClient extends BaseClient {
   /// Every URL this client was asked for, in order.
   final requests = <Uri>[];
 
+  /// [requests] without the FicHub calls, which now accompany every fetch.
+  List<Uri> get siteRequests =>
+      requests.where((u) => u.host != 'fichub.net').toList();
+
   /// Every `fichub.net` query this client was asked, in order.
   final fichubRequests = <Uri>[];
 
@@ -284,8 +288,8 @@ void main() {
             'proxy — one transport is enough',
       );
       // Story page plus author page, both via the proxy.
-      expect(proxy.requests, hasLength(2));
-      expect(proxy.requests.first.host, 'siye.co.uk');
+      expect(proxy.siteRequests, hasLength(2));
+      expect(proxy.siteRequests.first.host, 'siye.co.uk');
     });
 
     test(
@@ -298,23 +302,12 @@ void main() {
         ).fetchMetadata('https://siye.co.uk/viewstory.php?sid=130812');
 
         expect(meta.title, 'What the Room Required');
-        expect(direct.requests, hasLength(2));
+        expect(direct.siteRequests, hasLength(2));
       },
     );
   });
 
   group('FicHub contestant', () {
-    test('is not contacted unless explicitly enabled', () async {
-      // Off by default: enabling it discloses every URL to a third party.
-      final stub = _StubClient();
-      final meta = await FicfetchClient(
-        stub,
-      ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
-
-      expect(meta.title, 'Harry Potter and the Methods of Rationality');
-      expect(stub.fichubRequests, isEmpty);
-    });
-
     test('rescues a Cloudflare-blocked FFN story', () async {
       // The whole point of the contestant: Cloudflare wins the direct fetch,
       // and FicHub — a different host, with the problem already solved —
@@ -323,7 +316,6 @@ void main() {
 
       final meta = await FicfetchClient(
         blocked,
-        useFicHub: true,
       ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
 
       expect(meta.title, 'Harry Potter and the Methods of Rationality');
@@ -342,7 +334,6 @@ void main() {
 
       final meta = await FicfetchClient(
         blocked,
-        useFicHub: true,
       ).fetchMetadata('https://archiveofourown.org/works/16957743');
 
       expect(meta.title, 'for as long as you need us');
@@ -364,7 +355,6 @@ void main() {
         await expectLater(
           FicfetchClient(
             blocked,
-            useFicHub: true,
           ).fetchMetadata('https://www.fanfiction.net/s/13676003/1/'),
           throwsA(
             isA<FetchError>().having(
@@ -388,7 +378,6 @@ void main() {
 
         final meta = await FicfetchClient(
           stub,
-          useFicHub: true,
         ).fetchMetadata('https://archiveofourown.org/works/16957743');
 
         expect(meta.title, 'for as long as you need us');
@@ -403,7 +392,6 @@ void main() {
 
       final meta = await FicfetchClient(
         stub,
-        useFicHub: true,
       ).fetchMetadata('https://siye.co.uk/viewstory.php?sid=130812');
 
       expect(meta.title, 'What the Room Required');
@@ -421,9 +409,8 @@ void main() {
 
       await FicfetchClient(
         stub,
-        useFicHub: true,
       ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
-      await FicfetchClient(stub, useFicHub: true).fetchMetadata(
+      await FicfetchClient(stub).fetchMetadata(
         'https://www.fanfiction.net/s/5782108/1/',
         fichubUserAgent: 'myapp/1.2 (+https://example.com)',
       );
@@ -442,7 +429,6 @@ void main() {
       await FicfetchClient(
         _StubClient(),
         proxyClient: _StubClient(),
-        useFicHub: true,
         debugLog: log.add,
       ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
 
@@ -471,7 +457,6 @@ void main() {
         FicfetchClient(
           _BlockedDirectClient(),
           proxyClient: _BlockedDirectClient(),
-          useFicHub: true,
           debugLog: log.add,
         ).fetchMetadata('https://www.fanfiction.net/s/13361948/1/'),
         throwsA(isA<FetchError>()),
@@ -498,7 +483,6 @@ void main() {
 
         final meta = await FicfetchClient(
           _BlockedDirectClient(),
-          useFicHub: true,
           debugLog: log.add,
         ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
 

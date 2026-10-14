@@ -21,11 +21,7 @@ Future<void> configureDependencies() =>
           ..registerFactory<Auth>(() => Supabase.instance.client.auth)
           ..registerFactory<http.Client>(createFicfetchHttpClient)
           ..registerSingleton<FicfetchClient>(
-            FicfetchClient(
-              getIt<http.Client>(),
-              proxyClient: createFicfetchProxyClient(),
-              useFicHub: true,
-            ),
+            FicfetchClient(getIt<http.Client>(), proxyClient: createFicfetchProxyClient()),
           )
           ..registerSingleton<AppRouter>(AppRouter()))
         .init()

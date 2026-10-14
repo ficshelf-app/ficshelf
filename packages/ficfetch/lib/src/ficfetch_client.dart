@@ -18,16 +18,15 @@ import 'scrapers/siye.dart';
 /// to overcome CORS limitations.
 ///
 /// Optionally accepts a [proxyClient] for racing. When both clients
-/// are provided, [Future.any] races the direct client against the proxy —
-/// the first successful result wins, so a proxy-backed fetch isn't
-/// slowed down by direct-client Cloudflare retries.
+/// are provided, the direct client races the proxy — the first successful
+/// result wins, so a proxy-backed fetch isn't slowed down by direct-client
+/// Cloudflare retries.
 ///
-/// Set [useFicHub] to add **FicHub** (<https://fichub.net/api>) as a third
+/// **FicHub** (<https://fichub.net/api>) always joins that race as an extra
 /// contestant. FicHub is a third-party archive that has already solved the
 /// anti-bot problems this library scrapes around, so it can answer for fics
-/// that FanFiction.net's Cloudflare blocks. It is off by default because it
-/// means sending the requested URL to another operator; see the constructor
-/// docs for the trade-off.
+/// that FanFiction.net's Cloudflare blocks. Every requested URL is therefore
+/// disclosed to FicHub, a third-party operator.
 ///
 /// ## FanFiction.net and TLS fingerprints
 ///
@@ -64,7 +63,6 @@ import 'scrapers/siye.dart';
 class FicfetchClient {
   final Client _httpClient;
   final Client? _proxyClient;
-  final bool _useFicHub;
   final void Function(String message)? debugLog;
 
   /// Creates a new [FicfetchClient] that uses [httpClient] for all requests.
@@ -73,24 +71,18 @@ class FicfetchClient {
   /// between the two clients so the proxy can win before the direct
   /// client exhausts its retries on Cloudflare blocks.
   ///
-  /// If [useFicHub] is true, FicHub joins the race as a third contestant.
-  /// It is **off by default** because enabling it discloses every requested
-  /// URL to FicHub, a third party. Note also that a racing winner is not
-  /// necessarily a better answer: FicHub's metadata is normalised onto the
+  /// FicHub always joins the race as an extra contestant. A racing winner is
+  /// not necessarily a better answer: FicHub's metadata is normalised onto the
   /// same [FicMetadata] shape, but it is their parse of someone else's site,
-  /// and it can be staler than a fresh direct scrape.  ///
+  /// and it can be staler than a fresh direct scrape.
+  ///
   /// [debugLog], if given, receives one line per event: every contestant
   /// starting, winning, failing, or failing after the race was decided. When
   /// all contestants fail it receives each contestant's error *and stack
   /// trace* — the rethrown error is usually the least interesting one, so this
   /// is the only way to see why the others lost. Costs nothing when null.
-  FicfetchClient(
-    this._httpClient, {
-    Client? proxyClient,
-    bool useFicHub = false,
-    this.debugLog,
-  }) : _proxyClient = proxyClient,
-       _useFicHub = useFicHub;
+  FicfetchClient(this._httpClient, {Client? proxyClient, this.debugLog})
+    : _proxyClient = proxyClient;
 
   /// Fetches metadata for the fanfiction at [url].
   ///
@@ -99,11 +91,9 @@ class FicfetchClient {
   /// return a result wins. This avoids waiting for the direct client's
   /// Cloudflare retries to exhaust when the proxy already has the data.
   ///
-  /// If [FicfetchClient.useFicHub] was enabled, FicHub joins that race as a
-  /// third contestant for AO3 and FanFiction.net URLs — see [fichubSupports]
-  /// for why SIYE is excluded. Its result is normalised onto the same
-  /// [FicMetadata] shape, so a caller cannot tell which contestant won
-  /// except through [FicMetadata.source]'s freshness. [fichubUserAgent]
+  /// FicHub joins that race as an extra contestant. Its result is normalised
+  /// onto the same [FicMetadata] shape, so a caller cannot tell which
+  /// contestant won except through [FicMetadata.source]'s freshness. [fichubUserAgent]
   /// overrides the identifying `User-Agent` sent to FicHub, which their API
   /// docs ask callers to set.  ///
   /// Optionally accepts an [ao3SessionToken] for accessing restricted AO3
@@ -138,10 +128,6 @@ class FicfetchClient {
     final normalized = normalizeUrl(url);
     final useProxyOnly = normalized.site == Site.siye && _proxyClient != null;
 
-    if (_proxyClient == null && !_useFicHub) {
-      return _dispatch(_httpClient, url, ao3SessionToken, headers);
-    }
-
     final contestants = <({String name, Future<FicMetadata> Function() run})>[
       (
         name: useProxyOnly ? 'proxy (SIYE)' : 'direct',
@@ -167,23 +153,21 @@ class FicfetchClient {
     // Listed last so that it never wins the tie-break in [_bestFailure]
     // against an equivalent error from a first-party scraper — our own parse
     // of a site is more authoritative than theirs.
-    if (_useFicHub) {
-      // fichub.net serves no CORS headers, so on web it is unreachable
-      // directly and has to ride the same proxy the fanfiction sites use.
-      final transport = _proxyClient ?? _httpClient;
-      final canonicalUrl = normalized.canonicalUrl;
-      final site = normalized.site;
-      contestants.add((
-        name: 'FicHub',
-        run: () => fetchFichub(
-          transport,
-          canonicalUrl,
-          canonicalUrl: canonicalUrl,
-          site: site,
-          userAgent: fichubUserAgent,
-        ),
-      ));
-    }
+    // fichub.net serves no CORS headers, so on web it is unreachable
+    // directly and has to ride the same proxy the fanfiction sites use.
+    final transport = _proxyClient ?? _httpClient;
+    final canonicalUrl = normalized.canonicalUrl;
+    final site = normalized.site;
+    contestants.add((
+      name: 'FicHub',
+      run: () => fetchFichub(
+        transport,
+        canonicalUrl,
+        canonicalUrl: canonicalUrl,
+        site: site,
+        userAgent: fichubUserAgent,
+      ),
+    ));
 
     return _raceFirstSuccess(contestants, debugLog: debugLog);
   }

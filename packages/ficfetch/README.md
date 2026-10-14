@@ -136,26 +136,23 @@ reads the response body.
 FanFiction.net sits behind Cloudflare, which blocks on TLS fingerprint rather
 than headers — so it goes stale without warning and starts failing
 intermittently. [FicHub](https://fichub.net/api) is a third-party archive that
-has already solved that problem. Opt in and it joins the race:
+has already solved that problem, so it always joins the race:
 
 ```dart
-final client = FicfetchClient(
-  IOClient(),
-  useFicHub: true,
-);
+final client = FicfetchClient(IOClient());
 
 final meta = await client.fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
 ```
 
-`fetchMetadata` then races three contestants — the direct client, the optional
-proxy, and FicHub — and returns the first success. FicHub's payload is mapped
+`fetchMetadata` races the direct client, the optional proxy, and FicHub, and
+returns the first success. FicHub's payload is mapped
 onto the same `FicMetadata` shape, so it is indistinguishable from a
 first-party scrape.
 
-Three things worth knowing before you turn it on:
+Three things worth knowing:
 
-- **It is off by default**, because it discloses every requested URL to
-  FicHub. Your call.
+- **Every requested URL is disclosed to FicHub**, a third-party operator. There
+  is no way to turn this off.
 - **A winner is not a better answer.** FicHub's data is their parse of
   someone else's site and can be staler than a fresh direct scrape. A race
   returns whichever finished first, not whichever is most accurate.
@@ -192,7 +189,6 @@ to see all of it:
 ```dart
 final client = FicfetchClient(
   IOClient(),
-  useFicHub: true,
   debugLog: (line) => developer.log(line, name: 'ficfetch'),
 );
 ```
