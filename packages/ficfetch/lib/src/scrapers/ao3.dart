@@ -120,13 +120,12 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
   );
 }
 
-/// Fetches an AO3 story page via [client] and parses it into [FicMetadata].
-///
-/// Optionally accepts a [sessionToken] for accessing restricted works.
-Future<FicMetadata> fetchAo3(
+Future<String> _fetchAo3Html(
   Client client,
   String url, {
+  required String query,
   String? sessionToken,
+  Duration timeout = defaultRequestTimeout,
 }) async {
   final headers = <String, String>{
     'Accept':
@@ -145,17 +144,33 @@ Future<FicMetadata> fetchAo3(
         'accepted_tos=20241119; _otwarchive_session=$sessionToken';
   }
 
-  final targetUrl = '$url?view_adult=true';
-
   final response = await retryWithBackoff(
-    () => client.get(Uri.parse(targetUrl), headers: headers),
+    () => client.get(Uri.parse('$url?$query'), headers: headers),
+    timeout: timeout,
   );
 
   if (response.statusCode != 200) {
     throw FetchError('AO3 returned status ${response.statusCode}');
   }
-  return parseAo3(decodeBody(response), url);
+  return decodeBody(response);
 }
+
+/// Fetches an AO3 story page via [client] and parses it into [FicMetadata].
+///
+/// Optionally accepts a [sessionToken] for accessing restricted works.
+Future<FicMetadata> fetchAo3(
+  Client client,
+  String url, {
+  String? sessionToken,
+}) async => parseAo3(
+  await _fetchAo3Html(
+    client,
+    url,
+    query: 'view_adult=true',
+    sessionToken: sessionToken,
+  ),
+  url,
+);
 
 /// Extracts the CSRF authenticity token from AO3 login page HTML.
 String? extractAo3CsrfToken(String html) {
