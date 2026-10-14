@@ -32,6 +32,8 @@ export 'src/scrapers/ao3.dart'
     show
         parseAo3,
         fetchAo3,
+        parseAo3Content,
+        fetchAo3Content,
         validateSessionToken,
         extractAo3CsrfToken,
         loginAo3;
@@ -49,5 +51,6 @@ export 'src/scrapers/fichub.dart'
         fichubMetaEndpoint,
         fichubEpubEndpoint,
         defaultFichubUserAgent;
-export 'src/scrapers/siye.dart' show parseSiye, fetchSiye;
+export 'src/scrapers/siye.dart'
+    show parseSiye, fetchSiye, parseSiyeChapters, fetchSiyeContent;
 export 'src/proxy_client.dart' show FicfetchProxyClient;

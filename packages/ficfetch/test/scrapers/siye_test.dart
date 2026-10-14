@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:test/test.dart';
 
 import 'package:ficfetch/src/models.dart';
@@ -25,5 +29,68 @@ void main() {
     expect(meta.site, Site.siye);
     expect(meta.status, 'Completed');
     expect(meta.tags, contains('Romance'));
+  });
+
+  group('parseSiyeChapters', () {
+    test('splits the printable view on chapter markers', () {
+      final chapters = parseSiyeChapters(_fixture('siye_print_130301.html'));
+
+      expect(chapters.map((c) => c.index), [1, 2]);
+      expect(chapters.map((c) => c.title), [
+        'Chapter 1: Grim Old Place',
+        'Chapter 2: Mirror, Mirror on the Wall',
+      ]);
+      expect(chapters.first.html, contains("Author's Notes"));
+      expect(chapters.last.html, contains('Harry and Ron had picked up'));
+    });
+
+    test('drops index links and the trailing disclaimer', () {
+      final chapters = parseSiyeChapters(_fixture('siye_print_130301.html'));
+
+      for (final chapter in chapters) {
+        expect(chapter.html, isNot(contains('Back to index')));
+        expect(chapter.html, isNot(contains('Disclaimer')));
+      }
+    });
+
+    test('falls back to one chapter when there are no markers', () {
+      final chapters = parseSiyeChapters('<p>just text</p>');
+
+      expect(chapters, hasLength(1));
+      expect(chapters.single.html, '<p>just text</p>');
+    });
+  });
+
+  test('fetchSiyeContent adds the print view to the metadata fetch', () async {
+    final printRequests = <Uri>[];
+    final client = MockClient((request) async {
+      final query = request.url.queryParameters;
+      if (query['action'] == 'printable') {
+        printRequests.add(request.url);
+        return http.Response.bytes(
+          utf8.encode(_fixture('siye_print_130301.html')),
+          200,
+        );
+      }
+      return http.Response.bytes(
+        utf8.encode(
+          _fixture(
+            request.url.path.contains('viewuser')
+                ? 'siye_author_130812.html'
+                : 'siye_130812.html',
+          ),
+        ),
+        200,
+      );
+    });
+
+    final content = await fetchSiyeContent(
+      client,
+      'https://siye.co.uk/viewstory.php?sid=130812',
+    );
+
+    expect(printRequests.single.queryParameters['chapter'], 'all');
+    expect(content.metadata.title, 'What the Room Required');
+    expect(content.chapters, hasLength(2));
   });
 }

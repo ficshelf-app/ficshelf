@@ -211,3 +211,66 @@ Future<FicMetadata> fetchSiye(Client client, String url) async {
 
   return parseSiye(storyHtml, decodeBody(authorResp), url);
 }
+
+final _chapterStart = RegExp(
+  r'<p class="chaptertitle"><a name="\d+"></a><h4[^>]*>(.*?)</h4></p>',
+  dotAll: true,
+);
+final _chapterPrefix = RegExp(r'^Chapter \d+:\s*');
+const _chapterEnd = '<p align="right"><a href="#top">';
+
+/// Splits SIYE's printable full-story view (`chapter=all`) into chapters.
+///
+/// The print markup is malformed (a `<h4>` inside a `<p>`), so chapters are
+/// cut from the raw string rather than the DOM. A page with no chapter markers
+/// is returned as a single chapter.
+List<Chapter> parseSiyeChapters(String printHtml) {
+  final starts = _chapterStart.allMatches(printHtml).toList();
+  if (starts.isEmpty) {
+    return [Chapter(index: 1, title: 'Chapter 1', html: printHtml)];
+  }
+  return [
+    for (final (i, start) in starts.indexed)
+      Chapter(
+        index: i + 1,
+        title: html_parser
+            .parseFragment(start.group(1)!)
+            .text!
+            .trim()
+            .replaceFirst(_chapterPrefix, ''),
+        html: _until(
+          printHtml.substring(
+            start.end,
+            i + 1 < starts.length ? starts[i + 1].start : printHtml.length,
+          ),
+          _chapterEnd,
+        ),
+      ),
+  ];
+}
+
+String _until(String text, String marker) {
+  final end = text.indexOf(marker);
+  return end < 0 ? text : text.substring(0, end);
+}
+
+/// Fetches a SIYE story's metadata plus every chapter from its printable view.
+Future<FicContent> fetchSiyeContent(Client client, String url) async {
+  final metadata = await fetchSiye(client, url);
+  final printUrl = Uri.parse(url).replace(
+    queryParameters: {
+      'action': 'printable',
+      'sid': _extractSid(url),
+      'textsize': '0',
+      'chapter': 'all',
+    },
+  );
+  final response = await retryWithBackoff(() => client.get(printUrl));
+  if (response.statusCode != 200) {
+    throw FetchError('SIYE print view returned status ${response.statusCode}');
+  }
+  return FicContent(
+    metadata: metadata,
+    chapters: parseSiyeChapters(decodeBody(response)),
+  );
+}

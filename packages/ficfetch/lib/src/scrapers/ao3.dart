@@ -1,3 +1,4 @@
+import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart';
 
@@ -168,6 +169,72 @@ Future<FicMetadata> fetchAo3(
     url,
     query: 'view_adult=true',
     sessionToken: sessionToken,
+  ),
+  url,
+);
+
+/// Parses a full-work AO3 page (`view_full_work=true`) into [FicContent].
+///
+/// Multi-chapter works carry one `div.chapter` per chapter under `#chapters`;
+/// a single-chapter work puts its `div.userstuff` there directly.
+FicContent parseAo3Content(String html, String canonicalUrl) {
+  final metadata = parseAo3(html, canonicalUrl);
+  final doc = html_parser.parse(html);
+
+  Chapter chapterFrom(int index, String title, Element? body) {
+    body?.querySelector('h3.landmark')?.remove();
+    return Chapter(
+      index: index,
+      title: title,
+      html: body?.innerHtml.trim() ?? '',
+    );
+  }
+
+  final chapterEls = doc.querySelectorAll(
+    '#chapters div.chapter[id^="chapter-"]',
+  );
+  final chapters = chapterEls.isNotEmpty
+      ? [
+          for (final (i, el) in chapterEls.indexed)
+            chapterFrom(
+              i + 1,
+              el
+                      .querySelector('h3.title')
+                      ?.text
+                      .replaceAll(RegExp(r'\s+'), ' ')
+                      .trim() ??
+                  'Chapter ${i + 1}',
+              el.querySelector('div.userstuff'),
+            ),
+        ]
+      : [
+          chapterFrom(
+            1,
+            metadata.title,
+            doc.querySelector('#chapters > div.userstuff'),
+          ),
+        ];
+
+  if (chapters.every((c) => c.html.trim().isEmpty)) {
+    throw ParseError('AO3 work text not found');
+  }
+  return FicContent(metadata: metadata, chapters: chapters);
+}
+
+/// Fetches every chapter of an AO3 work in one request.
+///
+/// Optionally accepts a [sessionToken] for accessing restricted works.
+Future<FicContent> fetchAo3Content(
+  Client client,
+  String url, {
+  String? sessionToken,
+}) async => parseAo3Content(
+  await _fetchAo3Html(
+    client,
+    url,
+    query: 'view_adult=true&view_full_work=true',
+    sessionToken: sessionToken,
+    timeout: const Duration(seconds: 60),
   ),
   url,
 );

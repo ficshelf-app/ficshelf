@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
@@ -250,5 +252,54 @@ void main() {
         expect(session.username, 'proxyuser');
       },
     );
+  });
+
+  group('parseAo3Content', () {
+    test('splits a multi-chapter full-work page into chapters', () {
+      final content = parseAo3Content(
+        _fixture('ao3_multichapter_90934086.html'),
+        'https://archiveofourown.org/works/90934086',
+      );
+
+      expect(content.chapters.map((c) => c.index), [1, 2]);
+      expect(content.chapters.map((c) => c.title), ['Chapter 1', 'Chapter 2']);
+      expect(content.chapters.first.html, startsWith('<p>Hans Capon stares'));
+      expect(content.chapters.last.html, startsWith('<p>"Mutt."</p>'));
+      expect(content.chapters.first.html, isNot(contains('Chapter Text')));
+    });
+
+    test('treats a single-chapter work as one chapter', () {
+      final content = parseAo3Content(_fixture('ao3_16957743.html'), url);
+
+      expect(content.chapters, hasLength(1));
+      expect(content.chapters.single.title, 'for as long as you need us');
+      expect(content.chapters.single.html, isNotEmpty);
+    });
+
+    test('still reports restricted works as AuthRequiredError', () {
+      expect(
+        () => parseAo3Content(_fixture('ao3_restricted.html'), url),
+        throwsA(isA<AuthRequiredError>()),
+      );
+    });
+  });
+
+  test('fetchAo3Content requests the full work', () async {
+    late Uri requested;
+    final client = MockClient((request) async {
+      requested = request.url;
+      return http.Response.bytes(
+        utf8.encode(_fixture('ao3_multichapter_90934086.html')),
+        200,
+      );
+    });
+
+    final content = await fetchAo3Content(
+      client,
+      'https://archiveofourown.org/works/90934086',
+    );
+
+    expect(requested.queryParameters['view_full_work'], 'true');
+    expect(content.chapters, hasLength(2));
   });
 }
