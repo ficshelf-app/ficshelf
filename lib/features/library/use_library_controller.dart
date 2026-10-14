@@ -39,21 +39,6 @@ typedef LibraryControllerState = ({
   RefreshCallback onRefresh,
 });
 
-LibraryRoute _routeFor(LibraryQuery query) => LibraryRoute(
-  q: query.q,
-  status: query.status,
-  ficStatus: query.ficStatus,
-  sort: query.sort,
-  order: query.order,
-  preset: query.preset,
-  start: query.start,
-  end: query.end,
-  rating: query.rating,
-  shelf: query.shelf,
-  wordsMin: query.wordsMin,
-  wordsMax: query.wordsMax,
-);
-
 LibraryControllerState useLibraryController({required LibraryQuery query}) {
   final context = useContext();
 
@@ -157,7 +142,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     searchDebounce.value?.cancel();
     searchDebounce.value = Timer(const Duration(milliseconds: 500), () {
       if (!context.mounted) return;
-      context.router.navigate(_routeFor(currentQuery.value.copyWith(q: () => value)));
+      context.router.navigate(currentQuery.value.copyWith(q: () => value).toRoute());
     });
   }, [context]);
 
@@ -180,7 +165,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
 
     if (result == null || !context.mounted) return;
 
-    context.router.navigate(_routeFor(currentQuery.value.withCriteria(result)));
+    context.router.navigate(currentQuery.value.withCriteria(result).toRoute());
   }, [context]);
 
   final onOpenSortOptions = useCallback(() async {
@@ -206,12 +191,9 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     final (:sortField, :sortAscending) = result;
 
     context.router.navigate(
-      _routeFor(
-        currentQuery.value.copyWith(
-          sort: () => sortField,
-          order: () => sortAscending ? 'asc' : 'desc',
-        ),
-      ),
+      currentQuery.value
+          .copyWith(sort: () => sortField, order: () => sortAscending ? 'asc' : 'desc')
+          .toRoute(),
     );
   }, [context]);
 
@@ -229,7 +211,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     if (result == null || !context.mounted) return;
 
     context.router.navigate(
-      _routeFor(currentQuery.value.copyWith(shelf: () => result.isEmpty ? null : result.first)),
+      currentQuery.value.copyWith(shelf: () => result.isEmpty ? null : result.first).toRoute(),
     );
   }, [context]);
 

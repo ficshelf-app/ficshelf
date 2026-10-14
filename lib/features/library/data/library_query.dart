@@ -1,3 +1,5 @@
+import 'package:ficshelf/router.gr.dart';
+
 import 'search_criteria.dart';
 
 class LibraryQuery {
@@ -28,6 +30,21 @@ class LibraryQuery {
     this.wordsMin,
     this.wordsMax,
   });
+
+  LibraryRoute toRoute() => LibraryRoute(
+    q: q,
+    status: status,
+    ficStatus: ficStatus,
+    sort: sort,
+    order: order,
+    preset: preset,
+    start: start,
+    end: end,
+    rating: rating,
+    shelf: shelf,
+    wordsMin: wordsMin,
+    wordsMax: wordsMax,
+  );
 
   bool get isDefault =>
       q == null &&
