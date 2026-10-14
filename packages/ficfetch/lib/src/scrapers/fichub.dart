@@ -197,14 +197,14 @@ Future<FicEpub> fetchFichubEpub(
       metadata.title.isNotEmpty &&
       metadata.author.isNotEmpty) {
     fileName =
-        '${_sanitizeFilename(metadata.title)} - ${_sanitizeFilename(metadata.author)}.epub';
+        '${sanitizeFilename(metadata.title)} - ${sanitizeFilename(metadata.author)}.epub';
   } else if (json['slug'] != null &&
       json['slug'].toString().trim().isNotEmpty) {
-    fileName = '${_sanitizeFilename(json['slug'].toString().trim())}.epub';
+    fileName = '${sanitizeFilename(json['slug'].toString().trim())}.epub';
   } else {
     final path = Uri.tryParse(epubUrl)?.pathSegments.lastOrNull;
     fileName = path != null && path.isNotEmpty
-        ? _sanitizeFilename(path)
+        ? sanitizeFilename(path)
         : 'fic.epub';
   }
   if (!fileName.toLowerCase().endsWith('.epub')) {
@@ -212,13 +212,6 @@ Future<FicEpub> fetchFichubEpub(
   }
 
   return (epubUrl: epubUrl, fileName: fileName, metadata: metadata);
-}
-
-String _sanitizeFilename(String input) {
-  return input
-      .replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
 }
 
 /// Maps a decoded FicHub `/api/v0/meta` payload onto [FicMetadata].

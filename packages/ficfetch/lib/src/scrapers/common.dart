@@ -220,3 +220,11 @@ String? extractCookie(String cookie, String name) {
   final m = RegExp('$name=([^;]+)').firstMatch(cookie);
   return m?.group(1);
 }
+
+/// Replaces characters that are unsafe in file names and collapses whitespace.
+String sanitizeFilename(String input) {
+  return input
+      .replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+}
