@@ -206,16 +206,15 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
   );
 }
 
-/// Fetches a FanFiction.net story page via [client] and parses it.
+/// Fetches the raw HTML of a FanFiction.net page via [client].
 ///
 /// Sends browser-like headers to help bypass Cloudflare and rate-limiting.
 /// [headers] is merged over the defaults, so a caller on a non-impersonating
 /// client can add a `User-Agent` — see [ffnDesktopUserAgent].
 ///
-/// Throws [FetchError] if the site returns an error status, an anti-bot
-/// challenge, or the request times out; and [StoryNotFoundError] only when
-/// FFN confirms the story id is unknown or deleted.
-Future<FicMetadata> fetchFfn(
+/// Throws [FetchError] if the site returns an error status or an anti-bot
+/// challenge, or the request times out.
+Future<String> fetchFfnPage(
   Client client,
   String url, {
   Map<String, String>? headers,
@@ -235,5 +234,16 @@ Future<FicMetadata> fetchFfn(
           : 'FanFiction.net returned status ${response.statusCode}',
     );
   }
-  return parseFfn(body, url);
+  return body;
 }
+
+/// Fetches a FanFiction.net story page via [client] and parses it.
+///
+/// Throws [FetchError] if the site returns an error status, an anti-bot
+/// challenge, or the request times out; and [StoryNotFoundError] only when
+/// FFN confirms the story id is unknown or deleted.
+Future<FicMetadata> fetchFfn(
+  Client client,
+  String url, {
+  Map<String, String>? headers,
+}) async => parseFfn(await fetchFfnPage(client, url, headers: headers), url);
