@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:archive/archive.dart';
 import 'package:http/http.dart';
 import 'package:test/test.dart';
 
@@ -104,6 +105,26 @@ class _BlockedDirectClient extends _StubClient {
       contentLength: body.length,
       request: request,
     );
+  }
+}
+
+/// Every fanfiction site answers 503 while FicHub is served normally, so the
+/// first-party leg of a download loses and FicHub is the only way to win.
+class _FichubOnlyClient extends _StubClient {
+  @override
+  Future<StreamedResponse> send(BaseRequest request) {
+    if (request.url.host == 'fichub.net') return super.send(request);
+    requests.add(request.url);
+    return Future.value(StreamedResponse(const Stream.empty(), 503));
+  }
+}
+
+/// The reverse: FicHub is down, so only the first-party scrape can win.
+class _FirstPartyOnlyClient extends _StubClient {
+  @override
+  Future<StreamedResponse> send(BaseRequest request) {
+    if (request.url.host != 'fichub.net') return super.send(request);
+    return Future.value(StreamedResponse(const Stream.empty(), 500));
   }
 }
 
@@ -509,9 +530,57 @@ void main() {
     });
   });
 
+  group('fetchContent', () {
+    test('fetches AO3 as one full-work request', () async {
+      final stub = _StubClient();
+
+      final content = await FicfetchClient(
+        stub,
+      ).fetchContent('https://archiveofourown.org/works/16957743');
+
+      expect(content.chapters, hasLength(1));
+      expect(
+        stub.siteRequests.single.queryParameters['view_full_work'],
+        'true',
+      );
+    });
+
+    test('sends SIYE only through the proxy', () async {
+      final direct = _StubClient();
+      final proxy = _StubClient();
+
+      await FicfetchClient(
+        direct,
+        proxyClient: proxy,
+      ).fetchContent('https://siye.co.uk/viewstory.php?sid=130812');
+
+      expect(direct.requests, isEmpty);
+      expect(
+        proxy.siteRequests.map((u) => u.queryParameters['action']),
+        contains('printable'),
+      );
+    });
+
+    test('continues FFN on the client that won the first page', () async {
+      final direct = _StubClient();
+      final proxy = _StubClient();
+
+      final content = await FicfetchClient(direct, proxyClient: proxy)
+          .fetchContent(
+            'https://www.fanfiction.net/s/5782108/1/',
+            chapterDelay: Duration.zero,
+          );
+
+      expect(content.chapters, hasLength(122));
+      final counts = [direct.siteRequests.length, proxy.siteRequests.length]
+        ..sort();
+      expect(counts, [1, 122], reason: 'the loser only sent the first page');
+    });
+  });
+
   group('downloadEpub', () {
     test('downloads EPUB bytes and metadata via FicHub', () async {
-      final stub = _StubClient();
+      final stub = _FichubOnlyClient();
       final client = FicfetchClient(stub);
 
       final epub = await client.downloadEpub(
@@ -522,6 +591,49 @@ void main() {
       expect(epub.fileName, 'for as long as you need us - ballerinaroy.epub');
       expect(epub.metadata?.title, 'for as long as you need us');
       expect(stub.fichubRequests, isNotEmpty);
+    });
+
+    test('builds the EPUB itself when FicHub is unavailable', () async {
+      final epub = await FicfetchClient(
+        _FirstPartyOnlyClient(),
+      ).downloadEpub('https://archiveofourown.org/works/16957743');
+
+      final archive = ZipDecoder().decodeBytes(epub.bytes);
+      expect(archive.files.first.name, 'mimetype');
+      expect(
+        archive.files.map((f) => f.name),
+        contains('OEBPS/chapter_1.xhtml'),
+      );
+      expect(epub.fileName, 'for as long as you need us - ballerinaroy.epub');
+      expect(epub.metadata?.title, 'for as long as you need us');
+    });
+
+    test('fails when both the scrape and FicHub fail', () {
+      final down = _FichubOnlyClient();
+      expect(
+        FicfetchClient(
+          _AllDownClient(),
+        ).downloadEpub('https://archiveofourown.org/works/16957743'),
+        throwsA(isA<FetchError>()),
+      );
+      expect(down.requests, isEmpty);
+    });
+
+    test('cancels the FFN crawl once FicHub has won', () async {
+      final stub = _FichubOnlyFfnClient();
+
+      final epub = await FicfetchClient(stub).downloadEpub(
+        'https://www.fanfiction.net/s/5782108/1/',
+        chapterDelay: const Duration(milliseconds: 20),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+
+      expect(epub.bytes, [1, 2, 3, 4]);
+      expect(
+        stub.siteRequests,
+        hasLength(1),
+        reason: 'only the first page; chapters 2..n must not be requested',
+      );
     });
 
     test('rejects unsupported URL', () async {
@@ -559,8 +671,8 @@ void main() {
     });
 
     test('routes through proxy client when provided', () async {
-      final primary = _StubClient();
-      final proxy = _StubClient();
+      final primary = _FichubOnlyClient();
+      final proxy = _FichubOnlyClient();
       final client = FicfetchClient(primary, proxyClient: proxy);
 
       final epub = await client.downloadEpub(
@@ -572,6 +684,28 @@ void main() {
       expect(primary.fichubRequests, isEmpty);
     });
   });
+}
+
+/// A FanFiction.net client that fails every site request and answers FicHub.
+class _FichubOnlyFfnClient extends _StubClient {
+  @override
+  Future<StreamedResponse> send(BaseRequest request) {
+    if (request.url.host == 'fichub.net') return super.send(request);
+    requests.add(request.url);
+    return Future.value(
+      StreamedResponse(
+        Stream.value(utf8.encode(_fixture('ffn_5782108.html'))),
+        200,
+      ),
+    );
+  }
+}
+
+/// Fails every request outright.
+class _AllDownClient extends BaseClient {
+  @override
+  Future<StreamedResponse> send(BaseRequest request) =>
+      Future.value(StreamedResponse(const Stream.empty(), 503));
 }
 
 /// Records how many times [close] was called.

@@ -49,7 +49,9 @@ class FakeFicfetchClient extends FicfetchClient {
   Future<FicEpub> downloadEpub(
     String url, {
     String? ao3SessionToken,
+    Map<String, String>? headers,
     String? fichubUserAgent,
+    Duration chapterDelay = const Duration(seconds: 1),
   }) async {
     downloadCalls++;
     lastUrl = url;

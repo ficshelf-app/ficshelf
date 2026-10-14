@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:http/http.dart';
 
+import 'epub/epub_builder.dart';
 import 'exceptions.dart';
 import 'models.dart';
 import 'normalize.dart';
@@ -148,35 +149,109 @@ class FicfetchClient {
     return _raceFirstSuccess(contestants, debugLog: debugLog);
   }
 
+  /// Fetches the full text of the fanfiction at [url], chapter by chapter.
+  ///
+  /// AO3 and SIYE are single-request (a full-work page and a print view).
+  /// FanFiction.net needs one request per chapter, [chapterDelay] apart: the
+  /// first page races the direct client against the proxy, and the rest of the
+  /// story then continues on whichever client won. [isCancelled] stops that
+  /// crawl between chapters.
+  ///
+  /// FicHub is not involved: it only returns finished EPUBs, never text.
+  /// See [fetchMetadata] for the errors thrown and the meaning of [headers].
+  Future<FicContent> fetchContent(
+    String url, {
+    String? ao3SessionToken,
+    Map<String, String>? headers,
+    Duration chapterDelay = const Duration(seconds: 1),
+    bool Function() isCancelled = _never,
+  }) async {
+    final (:canonicalUrl, :site) = normalizeUrl(url);
+    _validateAo3Token(site, ao3SessionToken);
+
+    Future<FicContent> race(Future<FicContent> Function(Client) run) =>
+        _raceFirstSuccess(_transportContestants(site, run), debugLog: debugLog);
+
+    switch (site) {
+      case Site.ao3:
+        return race(
+          (client) => fetchAo3Content(
+            client,
+            canonicalUrl,
+            sessionToken: ao3SessionToken,
+          ),
+        );
+      case Site.siye:
+        return race((client) => fetchSiyeContent(client, canonicalUrl));
+      case Site.ffn:
+        final first = await _raceFirstSuccess(
+          _transportContestants(
+            site,
+            (client) async => (
+              client: client,
+              html: await fetchFfnPage(client, canonicalUrl, headers: headers),
+            ),
+          ),
+          debugLog: debugLog,
+        );
+        return fetchFfnContentFrom(
+          first.client,
+          canonicalUrl,
+          first.html,
+          headers: headers,
+          chapterDelay: chapterDelay,
+          isCancelled: isCancelled,
+        );
+    }
+  }
+
   /// Downloads an EPUB for the fanfiction at [url].
   ///
-  /// Currently resolves via the FicHub backend. On web where FicHub lacks CORS
-  /// headers, requests route through [proxyClient] if provided.
+  /// Races two contestants and returns the first success: ficfetch's own
+  /// scrape-and-build ([fetchContent] then [buildEpub]), and the FicHub
+  /// backend. On web where FicHub lacks CORS headers, FicHub requests route
+  /// through [proxyClient] if provided. When FicHub wins, a still-running
+  /// FanFiction.net crawl is cancelled before its next chapter request.
   ///
   /// Throws [UnsupportedUrlError] if the URL host is not recognized.
   /// Throws [FetchError] if the fetch or EPUB download fails.
   Future<FicEpub> downloadEpub(
     String url, {
     String? ao3SessionToken,
+    Map<String, String>? headers,
     String? fichubUserAgent,
+    Duration chapterDelay = const Duration(seconds: 1),
   }) async {
     final (:canonicalUrl, :site) = normalizeUrl(url);
+    _validateAo3Token(site, ao3SessionToken);
 
-    // Validate AO3 session token format if provided
-    if (site == Site.ao3 &&
-        ao3SessionToken != null &&
-        !validateSessionToken(ao3SessionToken)) {
-      throw UnsupportedUrlError('Invalid AO3 session token');
-    }
-
+    final settled = Completer<void>();
     final transport = _proxyClient ?? _httpClient;
-    return fetchFichubEpub(
-      transport,
-      canonicalUrl,
-      canonicalUrl: canonicalUrl,
-      site: site,
-      userAgent: fichubUserAgent,
-    );
+    return _raceFirstSuccess<FicEpub>([
+      (
+        name: 'first-party EPUB',
+        run: () async => buildEpub(
+          await fetchContent(
+            canonicalUrl,
+            ao3SessionToken: ao3SessionToken,
+            headers: headers,
+            chapterDelay: chapterDelay,
+            isCancelled: () => settled.isCompleted,
+          ),
+        ),
+      ),
+      // Listed last for the same tie-break reason as in [fetchMetadata].
+      (
+        name: 'FicHub EPUB',
+        run: () => fetchFichubEpub(
+          transport,
+          canonicalUrl,
+          canonicalUrl: canonicalUrl,
+          site: site,
+          userAgent: fichubUserAgent,
+        ),
+      ),
+    ], debugLog: debugLog).whenComplete(settled.complete);
   }
 
   /// Authenticates with AO3 using credentials and returns the active [Ao3AuthSession].
@@ -334,6 +409,14 @@ class FicfetchClient {
     ];
   }
 
+  static void _validateAo3Token(Site site, String? token) {
+    if (site == Site.ao3 && token != null && !validateSessionToken(token)) {
+      throw UnsupportedUrlError('Invalid AO3 session token');
+    }
+  }
+
+  static bool _never() => false;
+
   /// Routes a URL to the correct scraper using the given [client].
   Future<FicMetadata> _dispatch(
     Client client,
@@ -343,12 +426,7 @@ class FicfetchClient {
   ) async {
     final (:canonicalUrl, :site) = normalizeUrl(url);
 
-    // Validate AO3 session token format if provided
-    if (site == Site.ao3 &&
-        sessionToken != null &&
-        !validateSessionToken(sessionToken)) {
-      throw UnsupportedUrlError('Invalid AO3 session token');
-    }
+    _validateAo3Token(site, sessionToken);
 
     return switch (site) {
       Site.ao3 => fetchAo3(client, canonicalUrl, sessionToken: sessionToken),
