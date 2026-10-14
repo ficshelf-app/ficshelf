@@ -111,6 +111,27 @@ void main() async {
 }
 ```
 
+### Chapter text and EPUB generation
+
+`fetchContent` returns the full text as a `FicContent` (metadata plus a
+`List<Chapter>` of raw site HTML), and `buildEpub` turns that into an EPUB 3:
+
+```dart
+final content = await client.fetchContent('https://siye.co.uk/viewstory.php?sid=130301');
+final epub = buildEpub(content); // FicEpub, same type downloadEpub returns
+```
+
+| Site | Strategy |
+|------|----------|
+| AO3 | One request: `?view_adult=true&view_full_work=true` |
+| SIYE | Story + author pages for metadata, plus one print-view request: `viewstory.php?action=printable&sid=<id>&textsize=0&chapter=all` |
+| FFN | One request per chapter, `chapterDelay` (default 1s) apart. Chapter 1 races direct vs. proxy; the rest continue on the winner. `isCancelled` stops the crawl between chapters |
+
+`downloadEpub` races this first-party path against FicHub's EPUB endpoint and
+returns whichever finishes first. When FicHub wins, an in-flight FFN crawl is
+cancelled. FicHub only ever returns finished EPUBs, so `fetchContent` never
+involves it.
+
 ### Web usage (behind CORS)
 
 On web, same-origin policy prevents direct fetches to fanfiction sites.

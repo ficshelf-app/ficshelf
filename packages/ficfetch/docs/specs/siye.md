@@ -121,3 +121,23 @@ and not auto-expand, to avoid wrong assumptions.
 - Missing author link or title link → treat as story not found, 404.
 - Author page missing `div.desc` → return the fields available from the story
   page and null for the missing fields.
+
+## Full-story fetch (chapter text)
+
+The printable view returns the whole story in one response:
+`viewstory.php?action=printable&sid=<id>&textsize=0&chapter=all`
+(verified: a story with 11 chapters is 377 KB with `chapter=all` and 35 KB
+with `chapter=1`). It has no word count or dates, so metadata still comes from
+the story and author pages.
+
+- Each chapter starts with
+  `<p class="chaptertitle"><a name="N"></a><h4>Chapter N: Title</h4></p>`. The
+  markup is malformed (`<h4>` inside `<p>`), so the scraper splits the raw
+  string on that marker instead of walking the DOM. The leading `Chapter N: `
+  is stripped from the title.
+- Each chapter ends at `<p align="right"><a href="#top">Back to index</a></p>`,
+  which also drops the page footer and the disclaimer after `</html>`.
+- Text before the first marker (summary header, chapter index) is discarded.
+- A page with no markers is treated as a single chapter.
+
+Fixture: `test/fixtures/siye_print_130301.html` (first two chapters).

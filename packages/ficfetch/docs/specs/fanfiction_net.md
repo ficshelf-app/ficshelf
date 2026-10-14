@@ -117,3 +117,19 @@ If the token were `[Harry P., Hermione G.]`, it would become `Harry P/Hermione G
   → 404.
 - Cloudflare challenge page (`Just a moment...`) → retry/fallback with
   CloakBrowser; if it still fails, return 503.
+
+## Chapter-by-chapter fetch (chapter text)
+
+FFN has no full-story view, so text is fetched one chapter at a time.
+
+- Chapter `n` lives at `/s/<id>/<n>/<slug>`; the text is `div#storytext`.
+- Chapter titles come from the selected `<option>` of `select[name=chapter]`
+  (`"2. Everything I Believe Is False"`, with the number prefix stripped). A
+  single-chapter story has no select and uses the story title.
+- Chapters 2..n are requested sequentially with a delay between requests
+  (default 1s) to stay under Cloudflare's radar, and the crawl can be
+  cancelled between chapters.
+- Any failing chapter, including a Cloudflare challenge served with HTTP 200,
+  aborts the whole fetch with a `FetchError`; a partial story is never built.
+
+Fixture: `test/fixtures/ffn_5782108_ch2.html` (chapter 2 of the same story).

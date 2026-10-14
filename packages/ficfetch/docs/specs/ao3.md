@@ -126,3 +126,19 @@ fingerprint (e.g. `curl_cffi`). The initial research showed no Cloudflare
 challenge when using `impersonate="chrome120"`. Because the user has chosen
 CloakBrowser for anti-bot hardening, we will still route AO3 through the same
 fetcher abstraction, but it is expected to work with lightweight HTTP as well.
+
+## Full-work fetch (chapter text)
+
+`GET <canonical>?view_adult=true&view_full_work=true` returns every chapter in
+one response, so EPUB generation needs a single request.
+
+- Multi-chapter works: one `#chapters div.chapter[id^="chapter-"]` per chapter.
+  The title is its `h3.title` text; the body is its `div.userstuff`, minus the
+  `h3.landmark` ("Chapter Text") heading. Chapter summaries and notes are not
+  included.
+- Single-chapter works: the body is `#chapters > div.userstuff`, and the
+  chapter is titled with the work title.
+- Full-work pages for long fics are large, so this request uses a 60s timeout
+  instead of the default 20s.
+
+Fixture: `test/fixtures/ao3_multichapter_90934086.html`.
