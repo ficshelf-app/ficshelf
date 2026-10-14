@@ -32,6 +32,7 @@ Future<T?> showM3EModalBottomSheet<T>({
   final scheme = M3ETheme.of(context).colorScheme;
   return showModalBottomSheet<T>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: useSafeArea,
     showDragHandle: showDragHandle,
