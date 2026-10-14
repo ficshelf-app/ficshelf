@@ -43,6 +43,7 @@ class DashboardStatsSection extends StatelessWidget {
           // leading icon also drops its hard-coded `size: 14` so it picks up
           // the chip theme's default (18) like every other chip in the app.
           type: .filter,
+          elevated: true,
           label: dateFilterLabel,
           leading: const Icon(M3EIcons.calendar_today),
           onPressed: onOpenDateFilter,

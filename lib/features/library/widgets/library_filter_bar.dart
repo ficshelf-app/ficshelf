@@ -37,15 +37,16 @@ class LibraryFilterBar extends StatelessWidget implements PreferredSizeWidget {
                 M3EChip(
                   key: const Key('library-shelves'),
                   type: M3EChipType.filter,
+                  elevated: true,
                   selected: shelfId != null,
                   label: controller.activeShelfName,
                   leading: shelfId != null
                       ? Icon(
                           ShelfIcons.getIcon(controller.activeShelfIcon),
-                          size: 14,
+                          size: 16,
                           color: controller.activeShelfColor,
                         )
-                      : const Icon(M3EIcons.shelves, size: 14),
+                      : const Icon(M3EIcons.shelves, size: 16),
                   onPressed: controller.onOpenShelfFilter,
                 ).animate(target: shelfId != null ? 1 : 0).shake(hz: 3, rotation: 0.01),
                 M3EBadge(
@@ -55,13 +56,14 @@ class LibraryFilterBar extends StatelessWidget implements PreferredSizeWidget {
                       : null,
                   child: M3EChip(
                     type: M3EChipType.filter,
+                    elevated: true,
                     selected: controller.activeFilterState.isActive,
                     label: 'Filters',
                     leading: Icon(
                       controller.activeFilterState.isActive
                           ? M3EIcons.filter_alt
                           : M3EIcons.filter_alt_outlined,
-                      size: 14,
+                      size: 16,
                     ),
                     onPressed: controller.onOpenFilters,
                   ),
@@ -73,8 +75,9 @@ class LibraryFilterBar extends StatelessWidget implements PreferredSizeWidget {
           M3EChip(
             key: const Key('library-sort'),
             type: M3EChipType.assist,
+            elevated: true,
             label: 'Sort',
-            leading: const Icon(M3EIcons.sort, size: 14),
+            leading: const Icon(M3EIcons.sort, size: 16),
             onPressed: controller.onOpenSortOptions,
           ),
         ],
