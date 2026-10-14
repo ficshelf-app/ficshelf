@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:ficshelf/core/widgets/domain/add_dialog.dart';
 import 'package:ficshelf/core/widgets/shell_bottom_bar.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
@@ -44,34 +45,39 @@ class LayoutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ShellDrawerScope(
-      openDrawer: _openDrawer,
-      child: AutoTabsScaffold(
-        scaffoldKey: _shellScaffoldKey,
-        extendBody: true,
-        routes: [
-          DashboardRoute(),
-          LibraryRoute(),
-          const SettingsRoute(),
-          const TrashRoute(),
-          const MilestonesRoute(),
-          const ShelvesRoute(),
-        ],
-        drawer: ShellDrawer(onLucky: () => _showLucky(context)),
-        bottomNavigationBuilder: (context, tabsRouter) {
-          return ShellBottomBar(
-            currentIndex: tabsRouter.activeIndex,
-            onSelect: (index) {
-              if (index == libraryIndex && tabsRouter.activeIndex == libraryIndex) {
-                requestLibrarySearchFocus();
-                return;
-              }
-              tabsRouter.setActiveIndex(index);
-            },
-            onAdd: () => _showAddDialog(context),
-          );
-        },
-      ),
+    return AutoRouter(
+      builder: (context, content) {
+        final router = context.router;
+        return ShellDrawerScope(
+          openDrawer: _openDrawer,
+          child: Scaffold(
+            key: _shellScaffoldKey,
+            extendBody: true,
+            body: content,
+            drawer: ShellDrawer(onLucky: () => _showLucky(context)),
+            bottomNavigationBar: ShellBottomBar(
+              currentIndex: switch (router.topRoute.name) {
+                final name when name == DashboardRoute.name => dashboardIndex,
+                final name when name == LibraryRoute.name => libraryIndex,
+                final name when name == SettingsRoute.name => settingsIndex,
+                _ => -1,
+              },
+              onSelect: (index) {
+                if (index == libraryIndex && router.topRoute.name == LibraryRoute.name) {
+                  requestLibrarySearchFocus();
+                  return;
+                }
+                router.goToShellDestination(switch (index) {
+                  libraryIndex => LibraryRoute(),
+                  settingsIndex => const SettingsRoute(),
+                  _ => DashboardRoute(),
+                });
+              },
+              onAdd: () => _showAddDialog(context),
+            ),
+          ),
+        );
+      },
     );
   }
 }

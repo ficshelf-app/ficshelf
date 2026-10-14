@@ -20,7 +20,7 @@ class ShellBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeIndex = currentIndex <= 2 ? currentIndex : null;
+    final activeIndex = currentIndex >= 0 ? currentIndex : null;
 
     return SizedBox(
       height: AppChrome.toolbarHeight,

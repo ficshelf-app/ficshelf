@@ -1,4 +1,6 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/core/navigation/shell_navigation.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:material_3_expressive/components/navigation_rail/components/m3e_rail_item_button.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,27 +53,21 @@ class ShellDrawer extends StatelessWidget {
 
   final VoidCallback onLucky;
 
-  int _selectedIndexFor(int activeIndex) {
-    return switch (activeIndex) {
-      0 => 0,
-      1 => 1,
-      5 => 2,
-      4 => 3,
-      3 => 4,
-      _ => -1,
-    };
-  }
+  static final _destinations = [
+    DashboardRoute.name,
+    LibraryRoute.name,
+    ShelvesRoute.name,
+    MilestonesRoute.name,
+    TrashRoute.name,
+  ];
 
-  int _tabForDestination(int index) {
-    return switch (index) {
-      0 => 0,
-      1 => 1,
-      2 => 5,
-      3 => 4,
-      4 => 3,
-      _ => 0,
-    };
-  }
+  PageRouteInfo _routeFor(int index) => switch (index) {
+    1 => LibraryRoute(),
+    2 => const ShelvesRoute(),
+    3 => const MilestonesRoute(),
+    4 => const TrashRoute(),
+    _ => DashboardRoute(),
+  };
 
   Future<void> _leaveDrawer(BuildContext context, Future<void> Function() run) async {
     Navigator.of(context).pop();
@@ -86,8 +82,8 @@ class ShellDrawer extends StatelessWidget {
       _leaveDrawer(context, () async => onLucky());
       return;
     }
-    final tab = _tabForDestination(index);
-    _leaveDrawer(context, () async => context.tabsRouter.setActiveIndex(tab));
+    final router = context.router;
+    _leaveDrawer(context, () async => router.goToShellDestination(_routeFor(index)));
   }
 
   @override
@@ -95,7 +91,7 @@ class ShellDrawer extends StatelessWidget {
     final theme = M3ETheme.of(context);
     final sheetTheme = theme.sideSheetTheme;
     final scheme = theme.colorScheme;
-    final activeIndex = context.tabsRouter.activeIndex;
+    final activeRoute = context.router.topRoute.name;
 
     return Container(
       width: sheetTheme.width,
@@ -130,7 +126,7 @@ class ShellDrawer extends StatelessWidget {
                 scrollable: false,
                 type: M3ENavigationRailType.alwaysExpand,
                 labelBehavior: M3ENavigationRailLabelBehavior.alwaysShow,
-                selectedIndex: _selectedIndexFor(activeIndex),
+                selectedIndex: _destinations.indexOf(activeRoute),
                 onDestinationSelected: (index) => _onDestinationSelected(context, index),
                 trailingAtBottom: true,
                 trailing: Padding(
@@ -140,9 +136,11 @@ class ShellDrawer extends StatelessWidget {
                     label: 'Settings',
                     expanded: true,
                     labelBehavior: M3ENavigationRailLabelBehavior.alwaysShow,
-                    isSelected: activeIndex == 2,
-                    onPressed: () =>
-                        _leaveDrawer(context, () async => context.tabsRouter.setActiveIndex(2)),
+                    isSelected: activeRoute == SettingsRoute.name,
+                    onPressed: () => _leaveDrawer(
+                      context,
+                      () async => context.router.goToShellDestination(const SettingsRoute()),
+                    ),
                   ),
                 ),
                 sections: [
