@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/core/navigation/shell_transitions.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -15,12 +16,12 @@ class AppRouter extends RootStackRouter {
       page: LayoutRoute.page,
       guards: [AuthGuard()],
       children: [
-        AutoRoute(path: '', page: DashboardRoute.page),
-        AutoRoute(path: 'library', page: LibraryRoute.page),
-        AutoRoute(path: 'settings', page: SettingsRoute.page),
-        AutoRoute(path: 'trash', page: TrashRoute.page),
-        AutoRoute(path: 'milestones', page: MilestonesRoute.page),
-        AutoRoute(path: 'shelves', page: ShelvesRoute.page),
+        _shellRoute('', DashboardRoute.page),
+        _shellRoute('library', LibraryRoute.page),
+        _shellRoute('settings', SettingsRoute.page),
+        _shellRoute('trash', TrashRoute.page),
+        _shellRoute('milestones', MilestonesRoute.page),
+        _shellRoute('shelves', ShelvesRoute.page),
       ],
     ),
     AutoRoute(path: '/add', page: AddRoute.page, guards: [AuthGuard()]),
@@ -34,6 +35,14 @@ class AppRouter extends RootStackRouter {
     AutoRoute(path: '/logout', page: LogoutRoute.page),
   ];
 }
+
+CustomRoute _shellRoute(String path, PageInfo page) => CustomRoute(
+  path: path,
+  page: page,
+  transitionsBuilder: shellTransition,
+  enablePredictiveBackGesture: true,
+  predictiveBackPageTransitionsBuilder: shellPredictiveBackTransition,
+);
 
 class AuthGuard extends AutoRouteGuard {
   @override
