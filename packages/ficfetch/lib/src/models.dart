@@ -60,6 +60,23 @@ class FicMetadata {
   };
 }
 
+/// One chapter of a fic. [html] is the chapter body as raw site HTML.
+class Chapter {
+  final int index;
+  final String title;
+  final String html;
+
+  const Chapter({required this.index, required this.title, required this.html});
+}
+
+/// A fic's metadata together with its full chapter text.
+class FicContent {
+  final FicMetadata metadata;
+  final List<Chapter> chapters;
+
+  const FicContent({required this.metadata, required this.chapters});
+}
+
 class FicEpub {
   final Uint8List bytes;
   final String fileName;
