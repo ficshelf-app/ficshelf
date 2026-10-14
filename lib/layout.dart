@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
+import 'package:ficshelf/features/library/library_memory.dart';
 import 'package:ficshelf/core/widgets/domain/add_dialog.dart';
 import 'package:ficshelf/core/widgets/shell_bottom_bar.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
@@ -68,7 +69,7 @@ class LayoutScreen extends StatelessWidget {
                   return;
                 }
                 router.goToShellDestination(switch (index) {
-                  libraryIndex => LibraryRoute(),
+                  libraryIndex => libraryMemory.query.toRoute(),
                   settingsIndex => const SettingsRoute(),
                   _ => DashboardRoute(),
                 });

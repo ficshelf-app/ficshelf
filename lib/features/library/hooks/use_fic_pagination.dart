@@ -20,6 +20,7 @@ class FicPaginationResult {
 }
 
 FicPaginationResult useFicPagination({
+  PagingState<int, Fic>? initialState,
   required SearchCriteria criteria,
   required String sortField,
   required String sortDirection,
@@ -39,6 +40,7 @@ FicPaginationResult useFicPagination({
 
   final pagingController = useMemoized(
     () => PagingController<int, Fic>(
+      value: initialState,
       getNextPageKey: (state) => state.lastPageIsEmpty ? null : state.nextIntPageKey,
       fetchPage: (int pageKey) {
         try {
@@ -108,7 +110,7 @@ FicPaginationResult useFicPagination({
     };
   }, [db]);
 
-  final shouldAnimateItems = useValueNotifier(true);
+  final shouldAnimateItems = useValueNotifier(initialState == null);
 
   useEffect(() {
     Timer? disableTimer;

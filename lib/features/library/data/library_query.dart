@@ -31,6 +31,15 @@ class LibraryQuery {
     this.wordsMax,
   });
 
+  Object get _key =>
+      (q, status, ficStatus, sort, order, preset, start, end, rating, shelf, wordsMin, wordsMax);
+
+  @override
+  bool operator ==(Object other) => other is LibraryQuery && other._key == _key;
+
+  @override
+  int get hashCode => _key.hashCode;
+
   LibraryRoute toRoute() => LibraryRoute(
     q: q,
     status: status,

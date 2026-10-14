@@ -7,6 +7,7 @@ import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/features/library/data/library_query.dart';
 import 'package:ficshelf/features/library/data/search_criteria.dart';
 import 'package:ficshelf/features/library/hooks/use_fic_pagination.dart';
+import 'package:ficshelf/features/library/library_memory.dart';
 import 'package:ficshelf/features/library/library_search_focus.dart';
 import 'package:ficshelf/features/library/widgets/filter_sheet.dart';
 import 'package:ficshelf/features/library/widgets/sort_sheet.dart';
@@ -42,7 +43,10 @@ typedef LibraryControllerState = ({
 LibraryControllerState useLibraryController({required LibraryQuery query}) {
   final context = useContext();
 
+  final restored = useMemoized(() => libraryMemory.snapshotFor(query));
+
   final pagination = useFicPagination(
+    initialState: restored?.paging,
     criteria: query.searchCriteria,
     sortField: query.sortField,
     sortDirection: query.sortDirection,
@@ -52,11 +56,18 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
 
   final searchController = useTextEditingController(text: query.q);
   final searchFocusNode = useFocusNode();
-  final scrollController = useScrollController();
+  final scrollController = useScrollController(initialScrollOffset: restored?.scrollOffset ?? 0);
   final showScrollToTop = useValueNotifier(false);
 
   final currentQuery = useRef(query);
   currentQuery.value = query;
+  libraryMemory.query = query;
+
+  useEffect(() {
+    void listener() => libraryMemory.paging = pagingController.value;
+    pagingController.addListener(listener);
+    return () => pagingController.removeListener(listener);
+  }, [pagingController]);
 
   useEffect(() {
     final synced = query.q ?? '';
@@ -80,6 +91,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
   useEffect(() {
     void listener() {
       if (scrollController.hasClients) {
+        libraryMemory.scrollOffset = scrollController.offset;
         // Cancel animations if the user starts scrolling
         if (scrollController.position.userScrollDirection != .idle && shouldAnimateItems.value) {
           shouldAnimateItems.value = false;

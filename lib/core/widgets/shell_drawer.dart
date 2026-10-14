@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
+import 'package:ficshelf/features/library/library_memory.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:material_3_expressive/components/navigation_rail/components/m3e_rail_item_button.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -62,7 +63,7 @@ class ShellDrawer extends StatelessWidget {
   ];
 
   PageRouteInfo _routeFor(int index) => switch (index) {
-    1 => LibraryRoute(),
+    1 => libraryMemory.query.toRoute(),
     2 => const ShelvesRoute(),
     3 => const MilestonesRoute(),
     4 => const TrashRoute(),
