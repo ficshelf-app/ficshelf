@@ -120,35 +120,11 @@ class FicfetchClient {
     Map<String, String>? headers,
     String? fichubUserAgent,
   }) async {
-    // Racing is skipped for SIYE, which has no anti-bot protection: firing the
-    // direct client alongside the proxy would add a second request that can
-    // only lose, since on web the direct one is doomed by CORS anyway. The
-    // proxy *replaces* the direct client rather than joining it. FicHub still
-    // races below, because it may have the fic cached even when SIYE is slow.
     final normalized = normalizeUrl(url);
-    final useProxyOnly = normalized.site == Site.siye && _proxyClient != null;
-
-    final contestants = <({String name, Future<FicMetadata> Function() run})>[
-      (
-        name: useProxyOnly ? 'proxy (SIYE)' : 'direct',
-        run: () => _dispatch(
-          // Non-null whenever useProxyOnly is true; final field promotion
-          // carries that through the closure.
-          useProxyOnly ? _proxyClient : _httpClient,
-          url,
-          ao3SessionToken,
-          headers,
-        ),
-      ),
-    ];
-
-    if (_proxyClient != null && !useProxyOnly) {
-      final proxy = _proxyClient;
-      contestants.add((
-        name: 'proxy',
-        run: () => _dispatch(proxy, url, ao3SessionToken, headers),
-      ));
-    }
+    final contestants = _transportContestants(
+      normalized.site,
+      (client) => _dispatch(client, url, ao3SessionToken, headers),
+    );
 
     // Listed last so that it never wins the tie-break in [_bestFailure]
     // against an equivalent error from a first-party scraper — our own parse
@@ -337,6 +313,26 @@ class FicfetchClient {
   /// Lower rank wins. Non-[FetchError] failures are definitive, so they
   /// outrank a generic fetch failure.
   static int _rank(Object error) => error is FetchError ? 1 : 0;
+
+  /// One contestant per transport that should race to run [run].
+  ///
+  /// Racing is skipped for SIYE, which has no anti-bot protection: firing the
+  /// direct client alongside the proxy would add a second request that can
+  /// only lose, since on web the direct one is doomed by CORS anyway. The
+  /// proxy *replaces* the direct client rather than joining it.
+  List<({String name, Future<T> Function() run})> _transportContestants<T>(
+    Site site,
+    Future<T> Function(Client client) run,
+  ) {
+    final proxy = _proxyClient;
+    if (site == Site.siye && proxy != null) {
+      return [(name: 'proxy (SIYE)', run: () => run(proxy))];
+    }
+    return [
+      (name: 'direct', run: () => run(_httpClient)),
+      if (proxy != null) (name: 'proxy', run: () => run(proxy)),
+    ];
+  }
 
   /// Routes a URL to the correct scraper using the given [client].
   Future<FicMetadata> _dispatch(
