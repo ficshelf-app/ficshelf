@@ -41,23 +41,8 @@ class DetailsMetadataSection extends StatelessWidget {
         if (isLoading)
           const MetadataLoading()
         else ...[
-          MetadataStatsBand(
-            words: fic!.words,
-            chapters: fic!.chapters?.toString() ?? 'Unknown',
-          ).paddingHorizontal(AppSpacing.md),
-          const SizedBox(height: AppSpacing.xs + 2),
-          MetadataStatusHero(
-            label: "Status",
-            value: fic!.status.label,
-            icon: switch (fic!.status) {
-              .complete => M3EIcons.done_rounded,
-              .ongoing => M3EIcons.autorenew_rounded,
-            },
-          ).paddingHorizontal(AppSpacing.md),
-          const SizedBox(height: AppSpacing.xs + 2),
           MetadataDatePills(
             created: _formatDate(fic!.createdAt),
-            updated: _formatDate(fic!.updatedAt),
             added: _formatDate(fic!.addedAt),
           ).paddingHorizontal(AppSpacing.md),
           if (fic!.source != null)
