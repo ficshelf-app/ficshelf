@@ -40,7 +40,15 @@ export 'src/scrapers/ao3.dart'
 
 export 'src/scrapers/common.dart';
 export 'src/scrapers/ffn.dart'
-    show parseFfn, fetchFfn, ffnGenres, ffnDesktopUserAgent;
+    show
+        parseFfn,
+        fetchFfn,
+        fetchFfnPage,
+        parseFfnChapter,
+        fetchFfnContentFrom,
+        ffnChapterUrl,
+        ffnGenres,
+        ffnDesktopUserAgent;
 export 'src/scrapers/fichub.dart'
     show
         parseFichub,

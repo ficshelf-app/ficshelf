@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:http/http.dart';
+import 'package:http/testing.dart';
 import 'package:test/test.dart';
 
 import 'package:ficfetch/src/exceptions.dart';
@@ -148,6 +151,101 @@ void main() {
       expect(
         isCloudflareBlock(withBody('<html>Forbidden</html>', 403)),
         isFalse,
+      );
+    });
+  });
+
+  group('chapter content', () {
+    const url = 'https://www.fanfiction.net/s/5782108/1/Harry-Potter';
+
+    /// The captured first page, with its chapter list cut down to [n] entries.
+    String firstPage(int n) => _fixture('ffn_5782108.html').replaceAllMapped(
+      RegExp(r'<option\s+value=(\d+)[^>]*>[^<]*'),
+      (m) => int.parse(m[1]!) > n ? '' : m[0]!,
+    );
+
+    /// Serves chapter 2's capture for every chapter after the first.
+    MockClient chapterClient(List<Uri> requests, {int failOn = -1}) =>
+        MockClient((request) async {
+          requests.add(request.url);
+          final chapter = request.url.pathSegments[2];
+          return Response.bytes(
+            utf8.encode(_fixture('ffn_5782108_ch2.html')),
+            chapter == '$failOn' ? 503 : 200,
+          );
+        });
+
+    test('fetches chapters 2..n in order after the first page', () async {
+      final requests = <Uri>[];
+
+      final content = await fetchFfnContentFrom(
+        chapterClient(requests),
+        url,
+        firstPage(3),
+        chapterDelay: Duration.zero,
+      );
+
+      expect(requests.map((u) => u.pathSegments[2]), ['2', '3']);
+      expect(content.chapters.map((c) => c.index), [1, 2, 3]);
+      expect(content.chapters.first.title, 'A Day of Very Low Probability');
+      expect(content.chapters[1].title, 'Everything I Believe Is False');
+      expect(content.chapters.first.html, contains('Disclaimer'));
+    });
+
+    test('a failing chapter aborts the whole fetch', () {
+      expect(
+        fetchFfnContentFrom(
+          chapterClient([], failOn: 3),
+          url,
+          firstPage(4),
+          chapterDelay: Duration.zero,
+        ),
+        throwsA(isA<FetchError>()),
+      );
+    });
+
+    test('stops requesting chapters once cancelled', () async {
+      final requests = <Uri>[];
+
+      await expectLater(
+        fetchFfnContentFrom(
+          chapterClient(requests),
+          url,
+          firstPage(5),
+          chapterDelay: Duration.zero,
+          isCancelled: () => requests.isNotEmpty,
+        ),
+        throwsA(isA<FetchError>()),
+      );
+      expect(requests, hasLength(1));
+    });
+
+    test('builds chapter URLs from the canonical URL', () {
+      expect(
+        ffnChapterUrl(url, 7),
+        'https://www.fanfiction.net/s/5782108/7/Harry-Potter',
+      );
+    });
+
+    test('uses the fallback title when there is no chapter list', () {
+      final chapter = parseFfnChapter(
+        '<div id="storytext"><p>x</p></div>',
+        1,
+        fallbackTitle: 'Solo',
+      );
+
+      expect(chapter.title, 'Solo');
+      expect(chapter.html, '<p>x</p>');
+    });
+
+    test('reports a challenge page as a FetchError', () {
+      expect(
+        () => parseFfnChapter(
+          _fixture('ffn_cloudflare_200.html'),
+          2,
+          fallbackTitle: 'x',
+        ),
+        throwsA(isA<FetchError>()),
       );
     });
   });

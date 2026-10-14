@@ -247,3 +247,78 @@ Future<FicMetadata> fetchFfn(
   String url, {
   Map<String, String>? headers,
 }) async => parseFfn(await fetchFfnPage(client, url, headers: headers), url);
+
+final _chapterNumberPrefix = RegExp(r'^\d+\.\s*');
+
+/// Builds the URL of chapter [chapter] from a canonical FFN story URL.
+String ffnChapterUrl(String canonicalUrl, int chapter) =>
+    canonicalUrl.replaceFirstMapped(
+      RegExp(r'/s/(\d+)/\d+'),
+      (m) => '/s/${m.group(1)}/$chapter',
+    );
+
+/// Parses one FanFiction.net chapter page into a [Chapter].
+///
+/// The title comes from the selected entry of the chapter `<select>`; a
+/// single-chapter story has none, so [fallbackTitle] is used instead.
+Chapter parseFfnChapter(
+  String html,
+  int index, {
+  required String fallbackTitle,
+}) {
+  if (looksLikeChallenge(html)) {
+    throw FetchError(
+      'FanFiction.net returned an anti-bot challenge instead of chapter '
+      '$index. Retry, or use a client that impersonates a browser TLS '
+      'fingerprint.',
+    );
+  }
+  final doc = html_parser.parse(html);
+  final text = doc.querySelector('div#storytext');
+  if (text == null) {
+    throw ParseError('FanFiction.net chapter $index has no story text');
+  }
+  final selected = doc.querySelector('select[name="chapter"] option[selected]');
+  return Chapter(
+    index: index,
+    title:
+        selected?.text.trim().replaceFirst(_chapterNumberPrefix, '') ??
+        fallbackTitle,
+    html: text.innerHtml,
+  );
+}
+
+/// Builds [FicContent] from an already-fetched first page, then fetches
+/// chapters 2..n one at a time, waiting [chapterDelay] between requests.
+///
+/// [isCancelled] is checked before every delay and request; once it returns
+/// true the crawl stops with a [FetchError], so a caller whose answer is no
+/// longer needed does not keep hitting FanFiction.net. Any failing chapter
+/// aborts the whole fetch rather than yielding a partial story.
+Future<FicContent> fetchFfnContentFrom(
+  Client client,
+  String url,
+  String firstPageHtml, {
+  Map<String, String>? headers,
+  Duration chapterDelay = const Duration(seconds: 1),
+  bool Function() isCancelled = _never,
+}) async {
+  final metadata = parseFfn(firstPageHtml, url);
+  final chapters = [
+    parseFfnChapter(firstPageHtml, 1, fallbackTitle: metadata.title),
+  ];
+  for (var n = 2; n <= (metadata.chapterCount ?? 1); n++) {
+    if (isCancelled()) throw FetchError('FanFiction.net fetch cancelled');
+    await Future<void>.delayed(chapterDelay);
+    if (isCancelled()) throw FetchError('FanFiction.net fetch cancelled');
+    final page = await fetchFfnPage(
+      client,
+      ffnChapterUrl(url, n),
+      headers: headers,
+    );
+    chapters.add(parseFfnChapter(page, n, fallbackTitle: 'Chapter $n'));
+  }
+  return FicContent(metadata: metadata, chapters: chapters);
+}
+
+bool _never() => false;
