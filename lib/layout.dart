@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
+import 'package:ficshelf/core/navigation/shell_transitions.dart';
 import 'package:ficshelf/features/library/library_memory.dart';
 import 'package:ficshelf/core/widgets/domain/add_dialog.dart';
 import 'package:ficshelf/core/widgets/shell_bottom_bar.dart';
@@ -54,7 +55,7 @@ class LayoutScreen extends StatelessWidget {
           child: Scaffold(
             key: _shellScaffoldKey,
             extendBody: true,
-            body: content,
+            body: ShellCoverScope(covered: ModalRoute.isCurrentOf(context) != true, child: content),
             drawer: ShellDrawer(onLucky: () => _showLucky(context)),
             bottomNavigationBar: ShellBottomBar(
               currentIndex: switch (router.topRoute.name) {

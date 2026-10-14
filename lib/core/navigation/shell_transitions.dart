@@ -30,16 +30,31 @@ Widget shellTransition(
   final route = ModalRoute.of(context)!;
   final direction = _routeDirections[route] ??= _consumePendingDirection();
 
-  return _SlideFade(
-    animation: secondaryAnimation,
-    offset: Offset(-_activeDirection * _slideFraction, 0),
-    reverse: true,
+  return PopScope(
+    canPop: !ShellCoverScope.isCovered(context),
     child: _SlideFade(
-      animation: animation,
-      offset: Offset(direction * _slideFraction, 0),
-      child: child,
+      animation: secondaryAnimation,
+      offset: Offset(-_activeDirection * _slideFraction, 0),
+      reverse: true,
+      child: _SlideFade(
+        animation: animation,
+        offset: Offset(direction * _slideFraction, 0),
+        child: child,
+      ),
     ),
   );
+}
+
+class ShellCoverScope extends InheritedWidget {
+  const ShellCoverScope({required this.covered, required super.child, super.key});
+
+  final bool covered;
+
+  static bool isCovered(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ShellCoverScope>()?.covered ?? false;
+
+  @override
+  bool updateShouldNotify(ShellCoverScope oldWidget) => covered != oldWidget.covered;
 }
 
 Widget shellPredictiveBackTransition(

@@ -28,6 +28,11 @@ typedef DownloadControllerState = ({
   VoidCallback onRetry,
 });
 
+String _displayPath(String path) {
+  final uri = Uri.tryParse(path);
+  return uri != null && uri.isScheme('file') ? uri.toFilePath() : path;
+}
+
 DownloadControllerState useDownloadController({required String ficId, required String source}) {
   final context = useContext();
   final db = getIt<FicsDao>();
@@ -77,7 +82,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
       if (!context.mounted) return;
 
       if (path != null && path.isNotEmpty) {
-        AppNotifications.showSuccess(context, 'Fic saved to $path');
+        AppNotifications.showSuccess(context, 'Fic saved to ${_displayPath(path)}');
       } else {
         AppNotifications.showInfo(context, 'Save cancelled.');
       }
