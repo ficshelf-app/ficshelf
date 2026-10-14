@@ -38,29 +38,41 @@ class DetailsScreen extends HookWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.only(
-                top: AppSpacing.sm,
+                top: AppSpacing.md,
                 bottom: MediaQuery.paddingOf(context).bottom + 76,
               ),
               child: Column(
                 crossAxisAlignment: .stretch,
-                spacing: AppSpacing.md,
+                spacing: AppSpacing.lg,
                 children: [
                   DetailsQuickStats(isLoading: controller.isLoading, fic: controller.fic),
-                  DetailsReadingHub(
-                    isLoading: controller.isLoading,
-                    fic: controller.fic,
-                    onRatingChanged: controller.onRatingChanged,
-                  ),
-                  DetailsSynopsisSection(isLoading: controller.isLoading, fic: controller.fic),
-                  DetailsTagCloud(
-                    isLoading: controller.isLoading,
-                    tags: controller.tags,
-                    onTagTapped: controller.onTagTapped,
-                  ),
-                  DetailsMetadataSection(
-                    isLoading: controller.isLoading,
-                    fic: controller.fic,
-                    onOpenSource: controller.onOpenSource,
+                  Padding(
+                    padding: const .symmetric(horizontal: AppSpacing.lg),
+                    child: Column(
+                      crossAxisAlignment: .stretch,
+                      spacing: AppSpacing.xl,
+                      children: [
+                        DetailsReadingHub(
+                          isLoading: controller.isLoading,
+                          fic: controller.fic,
+                          onRatingChanged: controller.onRatingChanged,
+                        ),
+                        DetailsSynopsisSection(
+                          isLoading: controller.isLoading,
+                          fic: controller.fic,
+                        ),
+                        DetailsTagCloud(
+                          isLoading: controller.isLoading,
+                          tags: controller.tags,
+                          onTagTapped: controller.onTagTapped,
+                        ),
+                        DetailsMetadataSection(
+                          isLoading: controller.isLoading,
+                          fic: controller.fic,
+                          onOpenSource: controller.onOpenSource,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

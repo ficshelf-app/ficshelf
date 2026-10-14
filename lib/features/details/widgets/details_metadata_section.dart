@@ -1,4 +1,3 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 
@@ -36,20 +35,13 @@ class DetailsMetadataSection extends StatelessWidget {
             fontWeight: FontWeight.bold,
             color: scheme.onSurface,
           ),
-        ).paddingHorizontal(AppSpacing.md),
-        const SizedBox(height: AppSpacing.sm),
+        ),
+        const SizedBox(height: AppSpacing.md),
         if (isLoading)
           const MetadataLoading()
         else ...[
-          MetadataDatePills(
-            created: _formatDate(fic!.createdAt),
-            added: _formatDate(fic!.addedAt),
-          ).paddingHorizontal(AppSpacing.md),
-          if (fic!.source != null)
-            MetadataSourceCard(
-              fic: fic!,
-              onOpenSource: onOpenSource,
-            ).paddingHorizontal(AppSpacing.xs),
+          MetadataDatePills(created: _formatDate(fic!.createdAt), added: _formatDate(fic!.addedAt)),
+          if (fic!.source != null) MetadataSourceCard(fic: fic!, onOpenSource: onOpenSource),
         ],
       ],
     );

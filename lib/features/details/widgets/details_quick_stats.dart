@@ -20,7 +20,7 @@ class DetailsQuickStats extends StatelessWidget {
         height: 64,
         width: .infinity,
         radius: AppRadius.lg,
-      ).paddingHorizontal(AppSpacing.md);
+      ).paddingHorizontal(AppSpacing.lg);
     }
 
     if (fic == null) return const SizedBox.shrink();
@@ -39,9 +39,9 @@ class DetailsQuickStats extends StatelessWidget {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const .symmetric(horizontal: AppSpacing.md),
+      padding: const .symmetric(horizontal: AppSpacing.lg),
       child: Row(
-        spacing: AppSpacing.xs,
+        spacing: AppSpacing.sm,
         children: [
           _StatChip(
             icon: M3EIcons.notes_rounded,

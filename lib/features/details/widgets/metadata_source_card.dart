@@ -61,6 +61,6 @@ class MetadataSourceCard extends StatelessWidget {
           ).expanded(),
         ],
       ).paddingSymmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs + 1),
-    ).paddingOnly(top: AppSpacing.xs, left: AppSpacing.sm, right: AppSpacing.sm);
+    ).paddingOnly(top: AppSpacing.sm);
   }
 }

@@ -1,4 +1,3 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -31,8 +30,8 @@ class DetailsTagCloud extends HookWidget {
         children: [
           Text('Tags', style: typeScale.titleMedium.copyWith(fontWeight: FontWeight.bold)),
           const Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
             children: [
               CustomShimmer(height: 32, width: 70, radius: AppRadius.sm),
               CustomShimmer(height: 32, width: 110, radius: AppRadius.sm),
@@ -41,7 +40,7 @@ class DetailsTagCloud extends HookWidget {
             ],
           ),
         ],
-      ).paddingHorizontal(AppSpacing.md);
+      );
     }
 
     if (tags.isEmpty) return const SizedBox.shrink();
@@ -72,14 +71,14 @@ class DetailsTagCloud extends HookWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.md),
         AnimatedSize(
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeInOut,
           alignment: Alignment.topLeft,
           child: Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
             children: [
               for (final tag in visibleTags)
                 M3EChip(type: .assist, label: tag, onPressed: () => onTagTapped(tag)),
@@ -97,6 +96,6 @@ class DetailsTagCloud extends HookWidget {
           ),
         ),
       ],
-    ).paddingHorizontal(AppSpacing.md);
+    );
   }
 }

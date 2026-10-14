@@ -1,4 +1,3 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
@@ -29,7 +28,7 @@ class DetailsSynopsisSection extends HookWidget {
           const CustomShimmer(height: 14, width: .infinity),
           const CustomShimmer(height: 14, width: 220),
         ],
-      ).paddingHorizontal(AppSpacing.md);
+      );
     }
 
     final description = fic?.description?.trim();
@@ -41,11 +40,7 @@ class DetailsSynopsisSection extends HookWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final horizontalPadding = AppSpacing.md * 2;
-        final availableWidth = (constraints.maxWidth - horizontalPadding).clamp(
-          0.0,
-          double.infinity,
-        );
+        final availableWidth = constraints.maxWidth;
 
         final textPainter = TextPainter(
           text: TextSpan(text: description, style: textStyle),
@@ -67,7 +62,7 @@ class DetailsSynopsisSection extends HookWidget {
           ),
         );
 
-        final content = Column(
+        return Column(
           crossAxisAlignment: .start,
           children: [
             ConstrainedBox(
@@ -104,11 +99,10 @@ class DetailsSynopsisSection extends HookWidget {
                 ],
               ),
             ),
+            const SizedBox(height: AppSpacing.xs),
             textWidget,
           ],
         );
-
-        return content.paddingHorizontal(AppSpacing.md);
       },
     );
   }

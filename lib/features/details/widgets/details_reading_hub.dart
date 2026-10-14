@@ -31,11 +31,7 @@ class DetailsReadingHub extends StatelessWidget {
     final typeScale = theme.typeScale;
 
     if (isLoading) {
-      return const CustomShimmer(
-        height: 160,
-        width: .infinity,
-        radius: AppRadius.lg,
-      ).paddingHorizontal(AppSpacing.md);
+      return const CustomShimmer(height: 160, width: .infinity, radius: AppRadius.lg);
     }
 
     if (fic == null) return const SizedBox.shrink();
@@ -99,8 +95,8 @@ class DetailsReadingHub extends StatelessWidget {
       variant: .filled,
       color: scheme.surfaceContainerLow,
       borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: content.paddingSymmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.sm),
-    ).paddingHorizontal(AppSpacing.md);
+      child: content.paddingSymmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.md),
+    );
   }
 
   Future<void> _openReviewEditor(BuildContext context, Fic fic) async {

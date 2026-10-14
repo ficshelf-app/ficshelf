@@ -14,7 +14,7 @@ class MetadataDatePills extends StatelessWidget {
     return Row(
       children: [
         _DatePill(label: 'Created', value: created).expanded(),
-        const SizedBox(width: AppSpacing.xs),
+        const SizedBox(width: AppSpacing.sm),
         _DatePill(label: 'Added', value: added).expanded(),
       ],
     );
