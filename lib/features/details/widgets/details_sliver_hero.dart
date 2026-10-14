@@ -148,11 +148,11 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                             ] else if (fic != null) ...[
                               Text(
                                 fic!.title,
-                                style: theme.typeScale.titleLarge.copyWith(
-                                  fontWeight: FontWeight.bold,
+                                style: theme.typeScale.headlineSmall.copyWith(
+                                  fontWeight: FontWeight.w600,
                                   height: 1.15,
                                 ),
-                                maxLines: 2,
+                                maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: AppSpacing.xs),
@@ -160,17 +160,28 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                                 onTap: () {
                                   context.router.navigate(LibraryRoute(q: fic!.author));
                                 },
-                                builder: (context, state) => Text(
-                                  fic!.author,
-                                  style: theme.typeScale.bodyMedium.copyWith(
-                                    color: state.hovered || state.pressed
-                                        ? scheme.primary
-                                        : scheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                                builder: (context, state) {
+                                  final color = state.hovered || state.pressed
+                                      ? scheme.primary
+                                      : scheme.onSurfaceVariant;
+                                  return Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          fic!.author,
+                                          style: theme.typeScale.bodyMedium.copyWith(
+                                            color: color,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      Icon(M3EIcons.chevron_right_rounded, size: 18, color: color),
+                                    ],
+                                  );
+                                },
                               ),
                               const SizedBox(height: AppSpacing.sm),
                               _buildShelvesSummary(context, scheme, theme),
@@ -231,6 +242,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                       icon: const Icon(M3EIcons.open_in_browser_rounded),
                       tooltip: 'Open in Browser',
                       onPressed: () => onOpenSource!(fic!.source!),
+                      variant: .standard,
                     ),
                   const SizedBox(width: AppSpacing.xs),
                 ],
@@ -248,6 +260,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
         type: .assist,
         leading: const Icon(M3EIcons.add_rounded, size: 16),
         label: 'Add to shelf',
+        elevated: true,
         onPressed: manageShelves,
       );
     }
@@ -265,6 +278,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                 color: ShelfColors.parseColor(shelf.color) ?? scheme.secondary,
               ),
               label: shelf.name,
+              elevated: true,
               onPressed: manageShelves,
             ),
             const SizedBox(width: 6),
