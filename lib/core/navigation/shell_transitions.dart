@@ -66,7 +66,7 @@ int _consumePendingDirection() {
   return _activeDirection;
 }
 
-class _SlideFade extends StatelessWidget {
+class _SlideFade extends StatefulWidget {
   const _SlideFade({
     required this.animation,
     required this.enterOffset,
@@ -82,20 +82,39 @@ class _SlideFade extends StatelessWidget {
   final Widget child;
 
   @override
+  State<_SlideFade> createState() => _SlideFadeState();
+}
+
+class _SlideFadeState extends State<_SlideFade> {
+  double? _valueAtGestureRelease;
+
+  double _effectiveValue(bool gestureInProgress) {
+    final animation = widget.animation;
+    final status = animation.status;
+    final committed = status == AnimationStatus.reverse;
+    if (gestureInProgress && !committed) return _valueAtGestureRelease = animation.value;
+    if (committed && _valueAtGestureRelease != null) {
+      return _valueAtGestureRelease! * animation.value;
+    }
+    if (!gestureInProgress && !committed) _valueAtGestureRelease = null;
+    return animation.value;
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: animation,
-      child: child,
+      animation: widget.animation,
+      child: widget.child,
       builder: (context, child) {
-        final popping =
-            animation.status == AnimationStatus.reverse ||
-            Navigator.of(context).userGestureInProgress;
-        final progress = Curves.easeInOutCubic.transform(animation.value);
-        final displacement = isPrimary ? 1 - progress : progress;
+        final gestureInProgress = Navigator.of(context).userGestureInProgress;
+        final popping = gestureInProgress || widget.animation.status == AnimationStatus.reverse;
+        final effective = _effectiveValue(gestureInProgress);
+        final progress = Curves.easeInOutCubic.transform(effective);
+        final displacement = widget.isPrimary ? 1 - progress : progress;
         return Opacity(
-          opacity: isPrimary ? progress : 1 - progress,
+          opacity: widget.isPrimary ? progress : 1 - progress,
           child: FractionalTranslation(
-            translation: (popping ? exitOffset : enterOffset) * displacement,
+            translation: (popping ? widget.exitOffset : widget.enterOffset) * displacement,
             child: child,
           ),
         );
