@@ -34,11 +34,14 @@ Widget shellTransition(
     canPop: !ShellCoverScope.isCovered(context),
     child: _SlideFade(
       animation: secondaryAnimation,
-      offset: Offset(-_activeDirection * _slideFraction, 0),
-      reverse: true,
+      enterOffset: Offset(-_activeDirection * _slideFraction, 0),
+      exitOffset: const Offset(-_slideFraction, 0),
+      isPrimary: false,
       child: _SlideFade(
         animation: animation,
-        offset: Offset(direction * _slideFraction, 0),
+        enterOffset: Offset(direction * _slideFraction, 0),
+        exitOffset: const Offset(_slideFraction, 0),
+        isPrimary: true,
         child: child,
       ),
     ),
@@ -57,19 +60,6 @@ class ShellCoverScope extends InheritedWidget {
   bool updateShouldNotify(ShellCoverScope oldWidget) => covered != oldWidget.covered;
 }
 
-Widget shellPredictiveBackTransition(
-  BuildContext context,
-  Animation<double> animation,
-  Animation<double> secondaryAnimation,
-  Widget child,
-) => const PredictiveBackPageTransitionsBuilder().buildTransitions(
-  ModalRoute.of(context)! as PageRoute<dynamic>,
-  context,
-  animation,
-  secondaryAnimation,
-  child,
-);
-
 int _consumePendingDirection() {
   _activeDirection = _pendingDirection;
   _pendingDirection = 1;
@@ -79,26 +69,37 @@ int _consumePendingDirection() {
 class _SlideFade extends StatelessWidget {
   const _SlideFade({
     required this.animation,
-    required this.offset,
+    required this.enterOffset,
+    required this.exitOffset,
+    required this.isPrimary,
     required this.child,
-    this.reverse = false,
   });
 
   final Animation<double> animation;
-  final Offset offset;
-  final bool reverse;
+  final Offset enterOffset;
+  final Offset exitOffset;
+  final bool isPrimary;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final curve = CurveTween(curve: Curves.easeInOutCubic);
-    final slide = reverse
-        ? Tween(begin: Offset.zero, end: offset)
-        : Tween(begin: offset, end: Offset.zero);
-    final fade = reverse ? Tween(begin: 1.0, end: 0.0) : Tween(begin: 0.0, end: 1.0);
-    return FadeTransition(
-      opacity: fade.chain(curve).animate(animation),
-      child: SlideTransition(position: slide.chain(curve).animate(animation), child: child),
+    return AnimatedBuilder(
+      animation: animation,
+      child: child,
+      builder: (context, child) {
+        final popping =
+            animation.status == AnimationStatus.reverse ||
+            Navigator.of(context).userGestureInProgress;
+        final progress = Curves.easeInOutCubic.transform(animation.value);
+        final displacement = isPrimary ? 1 - progress : progress;
+        return Opacity(
+          opacity: isPrimary ? progress : 1 - progress,
+          child: FractionalTranslation(
+            translation: (popping ? exitOffset : enterOffset) * displacement,
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

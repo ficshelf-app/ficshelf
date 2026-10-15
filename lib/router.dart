@@ -41,7 +41,7 @@ CustomRoute _shellRoute(String path, PageInfo page) => CustomRoute(
   page: page,
   transitionsBuilder: shellTransition,
   enablePredictiveBackGesture: true,
-  predictiveBackPageTransitionsBuilder: shellPredictiveBackTransition,
+  predictiveBackPageTransitionsBuilder: shellTransition,
 );
 
 class AuthGuard extends AutoRouteGuard {
