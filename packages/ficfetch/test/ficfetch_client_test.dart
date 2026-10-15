@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:http/http.dart';
@@ -606,6 +607,18 @@ void main() {
       );
       expect(epub.fileName, 'for as long as you need us - ballerinaroy.epub');
       expect(epub.metadata?.title, 'for as long as you need us');
+    });
+
+    test('puts the supplied cover on the first-party EPUB', () async {
+      final png = Uint8List.fromList([1, 2, 3]);
+
+      final epub = await FicfetchClient(_FirstPartyOnlyClient()).downloadEpub(
+        'https://archiveofourown.org/works/16957743',
+        coverImage: png,
+      );
+
+      final archive = ZipDecoder().decodeBytes(epub.bytes);
+      expect(archive.findFile('OEBPS/cover_ficfetch.png')!.content, png);
     });
 
     test('fails when both the scrape and FicHub fail', () {

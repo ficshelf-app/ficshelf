@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:http/http.dart';
 
 import 'epub/epub_builder.dart';
+import 'epub/epub_cover.dart';
 import 'exceptions.dart';
 import 'models.dart';
 import 'normalize.dart';
@@ -210,7 +212,9 @@ class FicfetchClient {
   /// Races two contestants and returns the first success: ficfetch's own
   /// scrape-and-build ([fetchContent] then [buildEpub]), and the FicHub
   /// backend. On web where FicHub lacks CORS headers, FicHub requests route
-  /// through [proxyClient] if provided. When FicHub wins, a still-running
+  /// through [proxyClient] if provided. [coverImage] (PNG bytes) becomes the
+  /// cover of whichever EPUB wins; a FicHub EPUB that already has a cover keeps
+  /// its own. When FicHub wins, a still-running
   /// FanFiction.net crawl is cancelled before its next chapter request.
   ///
   /// Throws [UnsupportedUrlError] if the URL host is not recognized.
@@ -221,6 +225,7 @@ class FicfetchClient {
     Map<String, String>? headers,
     String? fichubUserAgent,
     Duration chapterDelay = const Duration(seconds: 1),
+    Uint8List? coverImage,
   }) async {
     final (:canonicalUrl, :site) = normalizeUrl(url);
     _validateAo3Token(site, ao3SessionToken);
@@ -238,18 +243,28 @@ class FicfetchClient {
             chapterDelay: chapterDelay,
             isCancelled: () => settled.isCompleted,
           ),
+          coverPng: coverImage,
         ),
       ),
       // Listed last for the same tie-break reason as in [fetchMetadata].
       (
         name: 'FicHub EPUB',
-        run: () => fetchFichubEpub(
-          transport,
-          canonicalUrl,
-          canonicalUrl: canonicalUrl,
-          site: site,
-          userAgent: fichubUserAgent,
-        ),
+        run: () async {
+          final epub = await fetchFichubEpub(
+            transport,
+            canonicalUrl,
+            canonicalUrl: canonicalUrl,
+            site: site,
+            userAgent: fichubUserAgent,
+          );
+          return coverImage == null
+              ? epub
+              : FicEpub(
+                  bytes: addEpubCover(epub.bytes, coverImage),
+                  fileName: epub.fileName,
+                  metadata: epub.metadata,
+                );
+        },
       ),
     ], debugLog: debugLog).whenComplete(settled.complete);
   }

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:archive/archive.dart';
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficfetch/src/epub/xhtml.dart';
@@ -78,6 +80,57 @@ void main() {
         toXhtml('<a href="https://e.com/?a=1&b=2">a</a>'),
         '<a href="https://e.com/?a=1&amp;b=2">a</a>',
       );
+    });
+  });
+
+  group('cover', () {
+    final png = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 1, 2, 3]);
+
+    String read(Archive archive, String name) =>
+        String.fromCharCodes(archive.findFile(name)!.content);
+
+    test('buildEpub embeds the cover and declares it in the OPF', () {
+      final archive = ZipDecoder().decodeBytes(
+        buildEpub(_content, coverPng: png).bytes,
+      );
+
+      expect(archive.findFile('OEBPS/cover_ficfetch.png')!.content, png);
+      final opf = XmlDocument.parse(read(archive, 'OEBPS/content.opf'));
+      expect(
+        opf
+            .findAllElements('item')
+            .where((i) => i.getAttribute('properties') == 'cover-image'),
+        hasLength(1),
+      );
+      expect(
+        opf
+            .findAllElements('meta')
+            .any((m) => m.getAttribute('name') == 'cover'),
+        isTrue,
+      );
+    });
+
+    test('addEpubCover adds a cover to an EPUB that has none', () {
+      final plain = buildEpub(_content).bytes;
+
+      final archive = ZipDecoder().decodeBytes(addEpubCover(plain, png));
+
+      expect(archive.files.first.name, 'mimetype');
+      expect(archive.files.first.compression, CompressionType.none);
+      expect(archive.findFile('OEBPS/cover_ficfetch.png')!.content, png);
+      expect(read(archive, 'OEBPS/content.opf'), contains('cover-image'));
+      expect(
+        () => XmlDocument.parse(read(archive, 'OEBPS/content.opf')),
+        returnsNormally,
+      );
+    });
+
+    test('addEpubCover keeps an existing cover and ignores non-EPUBs', () {
+      final covered = buildEpub(_content, coverPng: png).bytes;
+      final other = Uint8List.fromList([9, 9, 9]);
+
+      expect(addEpubCover(covered, other), covered);
+      expect(addEpubCover(other, png), other);
     });
   });
 }

@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 
 import '../models.dart';
 import '../scrapers/common.dart';
+import 'epub_cover.dart';
 import 'xhtml.dart';
 
 const _xmlDecl = '<?xml version="1.0" encoding="utf-8"?>\n';
@@ -11,17 +13,25 @@ const _xhtmlNs = 'xmlns="http://www.w3.org/1999/xhtml"';
 const _epubNs = 'xmlns:epub="http://www.idpf.org/2007/ops"';
 
 /// Builds an EPUB 3 from [content]: a title page, a navigation document, and
-/// one XHTML file per chapter.
-FicEpub buildEpub(FicContent content) {
+/// one XHTML file per chapter. [coverPng], if given, becomes the cover image.
+FicEpub buildEpub(FicContent content, {Uint8List? coverPng}) {
   final meta = content.metadata;
   final chapters = content.chapters;
 
   final archive = Archive()
     ..addFile(_stored('mimetype', 'application/epub+zip'))
     ..addFile(ArchiveFile.string('META-INF/container.xml', _container))
-    ..addFile(ArchiveFile.string('OEBPS/content.opf', _opf(content)))
+    ..addFile(
+      ArchiveFile.string(
+        'OEBPS/content.opf',
+        _opf(content, hasCover: coverPng != null),
+      ),
+    )
     ..addFile(ArchiveFile.string('OEBPS/nav.xhtml', _nav(chapters)))
     ..addFile(ArchiveFile.string('OEBPS/title.xhtml', _titlePage(meta)));
+  if (coverPng != null) {
+    archive.addFile(ArchiveFile.bytes('OEBPS/$coverFileName', coverPng));
+  }
   for (final chapter in chapters) {
     archive.addFile(
       ArchiveFile.string(
@@ -62,7 +72,7 @@ const _container =
     '<rootfile full-path="OEBPS/content.opf" '
     'media-type="application/oebps-package+xml"/></rootfiles></container>';
 
-String _opf(FicContent content) {
+String _opf(FicContent content, {required bool hasCover}) {
   final meta = content.metadata;
   final modified =
       '${DateTime.now().toUtc().toIso8601String().split('.').first}Z';
@@ -75,6 +85,7 @@ String _opf(FicContent content) {
       '<item id="title" href="title.xhtml" '
       'media-type="application/xhtml+xml"/>',
     );
+  if (hasCover) manifest.write(coverManifestItem(epub3: true));
   final spine = StringBuffer('<itemref idref="title"/>');
   for (final chapter in content.chapters) {
     manifest.write(
@@ -91,6 +102,7 @@ String _opf(FicContent content) {
       '<dc:creator>${escapeXml(meta.author)}</dc:creator>'
       '<dc:language>en</dc:language>'
       '<meta property="dcterms:modified">$modified</meta>'
+      '${hasCover ? coverMetaElement : ''}'
       '</metadata><manifest>$manifest</manifest>'
       '<spine>$spine</spine></package>';
 }

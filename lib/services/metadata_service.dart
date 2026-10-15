@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/settings.dart';
@@ -68,14 +70,15 @@ class MetadataService {
     );
   }
 
-  Future<DownloadedFic> downloadFic(Uri uri) async {
+  Future<DownloadedFic> downloadFic(Uri uri, {Uint8List? coverImage}) async {
     if (uri == _cachedUri && _cachedDownload != null) {
       return _cachedDownload!;
     }
 
     final epub = await _withAo3SessionRetry(
       uri: uri,
-      action: (token) => _ficfetch.downloadEpub(uri.toString(), ao3SessionToken: token),
+      action: (token) =>
+          _ficfetch.downloadEpub(uri.toString(), ao3SessionToken: token, coverImage: coverImage),
     );
 
     final extensionIndex = epub.fileName.lastIndexOf('.');

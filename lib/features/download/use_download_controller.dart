@@ -57,7 +57,9 @@ DownloadControllerState useDownloadController({required String ficId, required S
 
     () async {
       try {
-        final result = await ficHub.downloadFic(Uri.parse(source));
+        final fic = await db.queryFic(ficId).getSingleOrNull();
+        final cover = fic == null ? null : await renderFicCoverPng(fic, width: 800, height: 1200);
+        final result = await ficHub.downloadFic(Uri.parse(source), coverImage: cover);
         if (cancelled) return;
         download.value = result;
       } catch (e, stackTrace) {

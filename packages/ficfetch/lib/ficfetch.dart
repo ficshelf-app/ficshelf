@@ -24,6 +24,7 @@
 library;
 
 export 'src/epub/epub_builder.dart' show buildEpub;
+export 'src/epub/epub_cover.dart' show addEpubCover;
 export 'src/exceptions.dart';
 export 'src/ficfetch_client.dart';
 export 'src/models.dart';

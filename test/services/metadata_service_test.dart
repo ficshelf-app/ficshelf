@@ -52,6 +52,7 @@ class FakeFicfetchClient extends FicfetchClient {
     Map<String, String>? headers,
     String? fichubUserAgent,
     Duration chapterDelay = const Duration(seconds: 1),
+    Uint8List? coverImage,
   }) async {
     downloadCalls++;
     lastUrl = url;
