@@ -10,10 +10,11 @@ import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/features/library/library_search_focus.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 
 @RoutePage()
-class LayoutScreen extends StatelessWidget {
+class LayoutScreen extends HookWidget {
   static const dashboardIndex = 0;
   static const libraryIndex = 1;
   static const settingsIndex = 2;
@@ -47,7 +48,17 @@ class LayoutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final routeChanges = useValueNotifier(0);
+    useListenable(routeChanges);
+
     return AutoRouter(
+      navigatorObservers: () => [
+        _RouteChangeObserver(() {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) routeChanges.value++;
+          });
+        }),
+      ],
       builder: (context, content) {
         final router = context.router;
         return ShellDrawerScope(
@@ -82,4 +93,22 @@ class LayoutScreen extends StatelessWidget {
       },
     );
   }
+}
+
+class _RouteChangeObserver extends NavigatorObserver {
+  _RouteChangeObserver(this.onChange);
+
+  final VoidCallback onChange;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => onChange();
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => onChange();
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => onChange();
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) => onChange();
 }
