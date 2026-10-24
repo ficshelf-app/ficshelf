@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/features/milestones/use_milestones_controller.dart';
@@ -23,7 +24,7 @@ class MilestonesScreen extends HookWidget {
         onRefresh: controller.onRefresh,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: .only(bottom: MediaQuery.paddingOf(context).bottom),
+          padding: .only(bottom: AppChrome.shellScrollClearance(context)),
           child: Column(
             crossAxisAlignment: .stretch,
             children: [

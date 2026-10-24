@@ -32,10 +32,10 @@ class TrashScreen extends HookWidget {
               AppSpacing.xl,
               AppSpacing.xl,
               AppSpacing.xl,
-              MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
+              AppChrome.shellScrollClearance(context),
             )
           : SingleChildScrollView(
-              padding: .only(bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.sm),
+              padding: .only(bottom: AppChrome.shellScrollClearance(context)),
               child: Column(
                 crossAxisAlignment: .stretch,
                 children: [
