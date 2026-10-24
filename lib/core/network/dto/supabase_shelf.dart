@@ -7,12 +7,13 @@ part 'supabase_shelf.g.dart';
 
 @freezed
 abstract class SupabaseShelf with _$SupabaseShelf {
-  const SupabaseShelf._();
-
-  const factory SupabaseShelf({
+  const factory({
     required String id,
     @JsonKey(name: 'user_id') required String userId,
     required String name,
+    @JsonKey(name: 'modified_at', fromJson: dateTimeFromJson, toJson: dateTimeToJson)
+    required DateTime modifiedAt,
+    @JsonKey(name: 'is_deleted', defaultValue: false) required bool isDeleted,
     String? color,
     String? description,
     String? icon,
@@ -20,12 +21,10 @@ abstract class SupabaseShelf with _$SupabaseShelf {
     DateTime? createdAt,
     @JsonKey(name: 'updated_at', fromJson: nullableDateTimeFromJson, toJson: nullableDateTimeToJson)
     DateTime? updatedAt,
-    @JsonKey(name: 'modified_at', fromJson: dateTimeFromJson, toJson: dateTimeToJson)
-    required DateTime modifiedAt,
-    @JsonKey(name: 'is_deleted', defaultValue: false) required bool isDeleted,
   }) = _SupabaseShelf;
+  const new _();
 
-  factory SupabaseShelf.fromJson(Map<String, dynamic> json) => _$SupabaseShelfFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$SupabaseShelfFromJson(json);
 
   static SupabaseShelf fromShelf(Shelf shelf, String userId) {
     return SupabaseShelf(

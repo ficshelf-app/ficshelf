@@ -4,12 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 @singleton
 class MilestoneService {
+  new();
   static const _prefsKey = 'seenMilestones';
 
   final Set<String> _seenIds = {};
   late SharedPreferences _prefs;
-
-  MilestoneService();
 
   @factoryMethod
   static Future<MilestoneService> create() async {

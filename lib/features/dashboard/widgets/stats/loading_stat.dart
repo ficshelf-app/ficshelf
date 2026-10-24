@@ -1,23 +1,22 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/features/dashboard/widgets/stats/stat_tile.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LoadingStat extends StatelessWidget {
+  const new({
+    required this.title,
+    required this.icon,
+    super.key,
+    this.hasSubtitle = true,
+    this.corners = const StatCorners(),
+  });
   final String title;
   final IconData icon;
   final bool hasSubtitle;
   final StatCorners corners;
-
-  const LoadingStat({
-    super.key,
-    required this.title,
-    required this.icon,
-    this.hasSubtitle = true,
-    this.corners = const StatCorners(),
-  });
 
   @override
   Widget build(BuildContext context) {

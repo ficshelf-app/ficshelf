@@ -7,16 +7,10 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DetailsChapterProgress extends HookWidget {
+  const new({required this.fic, required this.foreground, super.key, this.trailing});
   final Fic fic;
   final Color foreground;
   final Widget? trailing;
-
-  const DetailsChapterProgress({
-    super.key,
-    required this.fic,
-    required this.foreground,
-    this.trailing,
-  });
 
   @override
   Widget build(BuildContext context) {

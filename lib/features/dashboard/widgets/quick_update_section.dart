@@ -3,18 +3,17 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/core/widgets/domain/change_read_status.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
+import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/core/widgets/domain/save_read_chapter.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class QuickUpdateSection extends StatelessWidget {
+  const new({required this.fic, super.key});
   final Fic fic;
-
-  const QuickUpdateSection({super.key, required this.fic});
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +33,7 @@ class QuickUpdateSection extends StatelessWidget {
         crossAxisAlignment: .stretch,
         spacing: AppSpacing.md,
         children: [
-          Align(child: FicCover(fic: fic, width: 80, height: 126)),
+          Align(child: FicCover(fic: fic, height: 126)),
           Column(
             crossAxisAlignment: .stretch,
             children: [
@@ -96,7 +95,6 @@ class QuickUpdateSection extends StatelessWidget {
                     onPressed: () => changeReadStatus(context, fic, ReadStatus.finished),
                     icon: const Icon(M3EIcons.check_rounded),
                     label: const Text('Finish'),
-                    size: M3EButtonSize.sm,
                     decoration: M3EButtonDecoration(
                       backgroundColor: WidgetStateProperty.all(scheme.primary),
                       foregroundColor: WidgetStateProperty.all(scheme.onPrimary),
@@ -110,14 +108,14 @@ class QuickUpdateSection extends StatelessWidget {
                       variant: .standard,
                       onPressed: open,
                     ),
-                    entries: [
-                      const M3EMenuEntry(
+                    entries: const [
+                      M3EMenuEntry(
                         label: 'Mark as abandoned',
                         trailing: Icon(Icons.block_rounded),
                         value: ReadStatus.abandoned,
                       ),
                     ],
-                    onSelected: (status) => changeReadStatus(context, fic, status as ReadStatus),
+                    onSelected: (status) => changeReadStatus(context, fic, status! as ReadStatus),
                   ),
                 ],
               ),

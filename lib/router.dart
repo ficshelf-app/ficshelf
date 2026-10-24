@@ -1,8 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/navigation/shell_transitions.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/services/user_service.dart';
 import 'package:ficshelf/router.gr.dart';
+import 'package:ficshelf/services/user_service.dart';
 
 @AutoRouterConfig(replaceInRouteName: 'Screen,Route')
 class AppRouter extends RootStackRouter {
@@ -47,13 +47,13 @@ CustomRoute _shellRoute(String path, PageInfo page) => CustomRoute(
 class AuthGuard extends AutoRouteGuard {
   @override
   void onNavigation(NavigationResolver resolver, StackRouter router) {
-    final bool loggedIn = getIt<UserService>().currentUser.value != null;
-    final String path = resolver.route.path;
-    final bool isAuthRoute = path == '/login' || path == '/register';
+    final loggedIn = getIt<UserService>().currentUser.value != null;
+    final path = resolver.route.path;
+    final isAuthRoute = path == '/login' || path == '/register';
 
     if (!loggedIn) {
       if (isAuthRoute) {
-        resolver.next(true);
+        resolver.next();
       } else {
         router.replace(const LoginRoute());
       }
@@ -61,7 +61,7 @@ class AuthGuard extends AutoRouteGuard {
       if (isAuthRoute) {
         router.replace(DashboardRoute());
       } else {
-        resolver.next(true);
+        resolver.next();
       }
     }
   }

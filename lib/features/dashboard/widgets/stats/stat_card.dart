@@ -3,12 +3,24 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/features/dashboard/widgets/stats/error_stat.dart';
 import 'package:ficshelf/features/dashboard/widgets/stats/loading_stat.dart';
 import 'package:ficshelf/features/dashboard/widgets/stats/stat_tile.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
 
 class StatCard extends StatelessWidget {
+  const new({
+    required this.title,
+    required this.icon,
+    required this.snapshot,
+    super.key,
+    this.previousSnapshot,
+    this.periodDescription,
+    this.isUnlocked = true,
+    this.tone = StatTone.secondary,
+    this.lead = false,
+    this.corners = const StatCorners(),
+  });
   final String title;
   final IconData icon;
   final AsyncSnapshot<int?> snapshot;
@@ -18,19 +30,6 @@ class StatCard extends StatelessWidget {
   final StatTone tone;
   final bool lead;
   final StatCorners corners;
-
-  const StatCard({
-    super.key,
-    required this.title,
-    required this.icon,
-    required this.snapshot,
-    this.previousSnapshot,
-    this.periodDescription,
-    this.isUnlocked = true,
-    this.tone = StatTone.secondary,
-    this.lead = false,
-    this.corners = const StatCorners(),
-  });
 
   @override
   Widget build(BuildContext context) {

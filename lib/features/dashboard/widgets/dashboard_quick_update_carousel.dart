@@ -8,14 +8,9 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DashboardQuickUpdateCarousel extends StatelessWidget {
+  const new({required this.currentlyReading, required this.onViewAll, super.key});
   final List<Fic> currentlyReading;
   final VoidCallback? onViewAll;
-
-  const DashboardQuickUpdateCarousel({
-    super.key,
-    required this.currentlyReading,
-    required this.onViewAll,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -46,12 +41,7 @@ class DashboardQuickUpdateCarousel extends StatelessWidget {
                 title: 'Currently Reading',
                 action: currentlyReading.length <= 5
                     ? null
-                    : M3EChip(
-                        type: M3EChipType.assist,
-                        elevated: true,
-                        label: 'View All',
-                        onPressed: onViewAll,
-                      ),
+                    : M3EChip(elevated: true, label: 'View All', onPressed: onViewAll),
               ),
               child: SizedBox(
                 height: 174,

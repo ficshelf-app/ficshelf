@@ -6,23 +6,17 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditSourceSection extends StatelessWidget {
+  const new({required this.form, required this.isLoading, required this.onFetch, super.key});
   final FicFormController form;
   final bool isLoading;
   final Future<void> Function(String url) onFetch;
-
-  const EditSourceSection({
-    super.key,
-    required this.form,
-    required this.isLoading,
-    required this.onFetch,
-  });
 
   @override
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
 
     return EditSection(
-      title: "Source",
+      title: 'Source',
       child: Column(
         crossAxisAlignment: .stretch,
         spacing: AppSpacing.sm,
@@ -61,7 +55,6 @@ class EditSourceSection extends StatelessWidget {
                       : null,
                   icon: const Icon(M3EIcons.refresh_rounded),
                   label: const Text('Fetch details'),
-                  size: M3EButtonSize.sm,
                 ),
               ],
             ),

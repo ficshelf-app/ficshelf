@@ -4,10 +4,9 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MetadataDatePills extends StatelessWidget {
+  const new({required this.created, required this.added, super.key});
   final String created;
   final String added;
-
-  const MetadataDatePills({super.key, required this.created, required this.added});
 
   @override
   Widget build(BuildContext context) {
@@ -22,10 +21,9 @@ class MetadataDatePills extends StatelessWidget {
 }
 
 class _DatePill extends StatelessWidget {
+  const new({required this.label, required this.value});
   final String label;
   final String value;
-
-  const _DatePill({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {

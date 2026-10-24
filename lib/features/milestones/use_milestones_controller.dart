@@ -1,9 +1,8 @@
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
-import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef MilestonesControllerState = ({
   AsyncSnapshot<MilestoneStats?> statsSnapshot,
@@ -16,7 +15,7 @@ typedef MilestonesControllerState = ({
 
 MilestonesControllerState useMilestonesController() {
   final db = getIt<FicsDao>();
-  final milestoneService = useMemoized(() => getIt<MilestoneService>());
+  final milestoneService = useMemoized(getIt.call);
 
   final statsSnapshot = useStream(useMemoized(() => db.queryMilestoneStats().watchSingleOrNull()));
   final stats = statsSnapshot.data;
@@ -47,7 +46,7 @@ MilestonesControllerState useMilestonesController() {
     [stats],
   );
 
-  final onRefresh = useCallback(() => db.triggerRefresh(), [db]);
+  final onRefresh = useCallback(db.triggerRefresh, [db]);
 
   return (
     statsSnapshot: statsSnapshot,

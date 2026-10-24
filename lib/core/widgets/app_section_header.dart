@@ -4,20 +4,19 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppSectionHeader extends StatelessWidget {
-  final String title;
-  final String? subtitle;
-  final Widget? action;
-  final VoidCallback? onActionPressed;
-  final String? actionLabel;
-
-  const AppSectionHeader({
-    super.key,
+  const new({
     required this.title,
+    super.key,
     this.subtitle,
     this.action,
     this.onActionPressed,
     this.actionLabel,
   });
+  final String title;
+  final String? subtitle;
+  final Widget? action;
+  final VoidCallback? onActionPressed;
+  final String? actionLabel;
 
   @override
   Widget build(BuildContext context) {

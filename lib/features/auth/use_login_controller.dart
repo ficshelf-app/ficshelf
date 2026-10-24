@@ -8,8 +8,8 @@ import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 typedef LoginControllerState = ({
@@ -41,7 +41,7 @@ LoginControllerState useLoginController() {
   final emailController = useTextEditingController();
   final passwordController = useTextEditingController();
   final emailFocusNode = useFocusNode();
-  final formKey = useMemoized(() => GlobalKey<FormState>());
+  final formKey = useMemoized(GlobalKey<FormState>.new);
   final isOfflineLoading = useState(false);
   final isAuthLoading = useState(false);
   final isWaitingForSync = useState(false);
@@ -85,7 +85,7 @@ LoginControllerState useLoginController() {
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
         void onSyncChanged() {
-          if (syncService.isSyncing.value == false) {
+          if (!syncService.isSyncing.value) {
             syncService.isSyncing.removeListener(onSyncChanged);
             isWaitingForSync.value = false;
             if (context.mounted) {

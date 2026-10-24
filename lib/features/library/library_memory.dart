@@ -8,7 +8,7 @@ import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 typedef LibrarySnapshot = ({PagingState<int, Fic> paging, double scrollOffset});
 
 class LibraryMemory {
-  LibraryMemory() {
+  new() {
     final db = getIt<FicsDao>();
     db.tableUpdates(TableUpdateQuery.onTable(db.fics)).listen((_) => _paging = null);
     db.tableUpdates(TableUpdateQuery.onTable(db.ficShelves)).listen((_) => _paging = null);

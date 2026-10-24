@@ -1,41 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 class MilestoneStats {
-  final int totalFicCount;
-  final int finishedCount;
-  final int unreadCount;
-  final int abandonedCount;
-  final int totalWordsRead;
-  final int uniqueAuthorsRead;
-  final int finishedOver100kWords;
-  final int finishedOver500kWords;
-  final int finishedOver1mWords;
-  final int finishedOver50Chapters;
-  final int finishedOver100Chapters;
-  final int finishedOver200Chapters;
-  final int ratedCount;
-  final int topRatedCount;
-  final int reviewedCount;
-  final int finishedAo3Count;
-  final int finishedFfnCount;
-  final int ongoingReadingCount;
-  final int maxFicsPerDay;
-  final int finishedShortFics;
-  final int finishedSameDay;
-  final int maxFicsSameAuthor;
-  final int shelfCount;
-  final int finishedPastMidnight;
-  final int finishedEarlyMorning;
-  final int finishedOnWeekend;
-  final int finishedOnNewYear;
-  final int finishedOnValentines;
-  final int finishedOnHalloween;
-  final int finishedOnChristmas;
-  final int finishedOnNye;
-  final int finishedOnStPatricks;
-  final int finishedOnAprilFools;
-
-  const MilestoneStats({
+  const new({
     required this.totalFicCount,
     required this.finishedCount,
     required this.unreadCount,
@@ -70,9 +36,50 @@ class MilestoneStats {
     required this.finishedOnStPatricks,
     required this.finishedOnAprilFools,
   });
+  final int totalFicCount;
+  final int finishedCount;
+  final int unreadCount;
+  final int abandonedCount;
+  final int totalWordsRead;
+  final int uniqueAuthorsRead;
+  final int finishedOver100kWords;
+  final int finishedOver500kWords;
+  final int finishedOver1mWords;
+  final int finishedOver50Chapters;
+  final int finishedOver100Chapters;
+  final int finishedOver200Chapters;
+  final int ratedCount;
+  final int topRatedCount;
+  final int reviewedCount;
+  final int finishedAo3Count;
+  final int finishedFfnCount;
+  final int ongoingReadingCount;
+  final int maxFicsPerDay;
+  final int finishedShortFics;
+  final int finishedSameDay;
+  final int maxFicsSameAuthor;
+  final int shelfCount;
+  final int finishedPastMidnight;
+  final int finishedEarlyMorning;
+  final int finishedOnWeekend;
+  final int finishedOnNewYear;
+  final int finishedOnValentines;
+  final int finishedOnHalloween;
+  final int finishedOnChristmas;
+  final int finishedOnNye;
+  final int finishedOnStPatricks;
+  final int finishedOnAprilFools;
 }
 
 class Milestone {
+  const new({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.isUnlocked,
+    this.isHidden = false,
+  });
   final String id;
   final String title;
   final String description;
@@ -82,15 +89,6 @@ class Milestone {
   /// with its title and description hidden.
   final bool isHidden;
   final bool Function(MilestoneStats) isUnlocked;
-
-  const Milestone({
-    required this.id,
-    required this.title,
-    required this.description,
-    required this.icon,
-    this.isHidden = false,
-    required this.isUnlocked,
-  });
 }
 
 final List<Milestone> kAllMilestones = [

@@ -1,3 +1,4 @@
+import 'package:ficshelf/core/theme/themes.dart' show Themes;
 import 'package:material_ui/material_ui.dart';
 
 class AppSpacing {
@@ -41,28 +42,20 @@ class AppChrome {
 }
 
 class AppSemanticColorRole {
-  final Color color;
-  final Color onColor;
-  final Color container;
-  final Color onContainer;
-
-  const AppSemanticColorRole({
+  const new({
     required this.color,
     required this.onColor,
     required this.container,
     required this.onContainer,
   });
+  final Color color;
+  final Color onColor;
+  final Color container;
+  final Color onContainer;
 }
 
 class AppSemanticColors {
-  final AppSemanticColorRole metadata;
-  final AppSemanticColorRole shelf;
-  final AppSemanticColorRole reading;
-  final AppSemanticColorRole finished;
-  final AppSemanticColorRole abandoned;
-  final AppSemanticColorRole milestone;
-
-  const AppSemanticColors({
+  const new({
     required this.metadata,
     required this.shelf,
     required this.reading,
@@ -71,7 +64,7 @@ class AppSemanticColors {
     required this.milestone,
   });
 
-  factory AppSemanticColors.fromScheme(ColorScheme scheme) {
+  factory fromScheme(ColorScheme scheme) {
     return AppSemanticColors(
       metadata: AppSemanticColorRole(
         color: scheme.secondary,
@@ -111,6 +104,12 @@ class AppSemanticColors {
       ),
     );
   }
+  final AppSemanticColorRole metadata;
+  final AppSemanticColorRole shelf;
+  final AppSemanticColorRole reading;
+  final AppSemanticColorRole finished;
+  final AppSemanticColorRole abandoned;
+  final AppSemanticColorRole milestone;
 }
 
 extension AppSemanticColorsContext on BuildContext {

@@ -3,18 +3,17 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TagListFormField extends HookWidget {
-  final ValueChanged<List<String>> onChanged;
-  final List<String> initialTags;
-  final String? labelText;
-  final String? helperText;
-
-  const TagListFormField({
+  const new({
     required this.onChanged,
     required this.labelText,
     required this.helperText,
     required this.initialTags,
     super.key,
   });
+  final ValueChanged<List<String>> onChanged;
+  final List<String> initialTags;
+  final String? labelText;
+  final String? helperText;
 
   @override
   Widget build(BuildContext context) {

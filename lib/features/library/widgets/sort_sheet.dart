@@ -1,24 +1,22 @@
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/filter_section.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
-
-import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef SortResult = ({String sortField, bool sortAscending});
 
 class SortSheet extends HookWidget {
-  final String initialField;
-  final bool initialAscending;
-  final Map<String, String> sortOptions;
-
-  const SortSheet({
-    super.key,
+  const new({
     required this.initialField,
     required this.initialAscending,
     required this.sortOptions,
+    super.key,
   });
+  final String initialField;
+  final bool initialAscending;
+  final Map<String, String> sortOptions;
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +84,6 @@ class SortSheet extends HookWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
             child: M3EButton(
-              style: M3EButtonStyle.filled,
               size: M3EButtonSize.md,
               onPressed: apply,
               child: const Text('Apply Sort'),

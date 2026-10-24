@@ -7,9 +7,8 @@ import 'package:material_ui/material_ui.dart';
 /// built on plain `Container`s, so without this, text falls back to the
 /// debug default (the yellow double-underline) and misses theming.
 class M3ESurface extends StatelessWidget {
+  const new({required this.child, super.key});
   final Widget child;
-
-  const M3ESurface({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {

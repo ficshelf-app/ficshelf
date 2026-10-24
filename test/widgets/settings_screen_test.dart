@@ -29,7 +29,7 @@ class FakeSyncService extends Mock implements SyncService {
   final isSyncing = ValueNotifier<bool>(false);
 
   @override
-  final lastSyncAt = ValueNotifier<DateTime?>(DateTime(2026, 10, 7, 12, 0));
+  final lastSyncAt = ValueNotifier<DateTime?>(DateTime(2026, 10, 7, 12));
 
   @override
   final lastError = ValueNotifier<String?>(null);
@@ -50,9 +50,9 @@ class FakeUserService extends Mock implements UserService {
   final currentUser = ValueNotifier<AppUser?>(null);
 }
 
-class FakeTrashService extends Mock implements TrashService {}
+class FakeTrashService extends Mock implements TrashService;
 
-class FakeAuth extends Mock implements Auth {}
+class FakeAuth extends Mock implements Auth;
 
 void main() {
   late Database database;
@@ -158,7 +158,7 @@ void main() {
     userService.currentUser.value = AppUser(
       id: 'offline-guest-id',
       email: '',
-      createdAt: DateTime(2025, 2, 1),
+      createdAt: DateTime(2025, 2),
       type: UserType.offline,
     );
 

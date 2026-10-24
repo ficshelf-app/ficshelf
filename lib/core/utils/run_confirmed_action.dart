@@ -1,6 +1,6 @@
-import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,10 +10,10 @@ Future<bool> runConfirmedAction(
   required String title,
   required String body,
   required String confirmLabel,
+  required Future<void> Function() action,
   IconData? confirmIcon,
   bool isDestructive = false,
   bool barrierDismissible = true,
-  required Future<void> Function() action,
   String? successMessage,
   String? errorMessage,
   ErrorReporter? errorReporter,

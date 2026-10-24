@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 @RoutePage()
 class ShelvesScreen extends HookWidget {
-  const ShelvesScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +38,7 @@ class ShelvesScreen extends HookWidget {
         action: M3EButton.filled(
           icon: const Icon(M3EIcons.add),
           label: const Text('Add Shelf'),
-          onPressed: () => controller.onOpenShelfDialog(),
+          onPressed: controller.onOpenShelfDialog,
         ),
       ).paddingLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, bottomInset);
     } else {
@@ -60,14 +60,13 @@ class ShelvesScreen extends HookWidget {
 
     return Scaffold(
       appBar: M3EAppBar.top(
-        automaticallyImplyLeading: false,
         leading: const ShellDrawerButton(),
         title: const Text('Shelves'),
         actions: [
           M3EIconButton(
             icon: const Icon(M3EIcons.add),
             tooltip: 'Add Shelf',
-            onPressed: () => controller.onOpenShelfDialog(),
+            onPressed: controller.onOpenShelfDialog,
             variant: .standard,
           ).paddingOnly(right: AppSpacing.md),
         ],

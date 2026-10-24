@@ -6,16 +6,10 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ShelfPreview extends StatelessWidget {
+  const new({required this.shelfColor, required this.previewFics, super.key, this.totalFics = 0});
   final Color shelfColor;
   final List<Fic> previewFics;
   final int totalFics;
-
-  const ShelfPreview({
-    super.key,
-    required this.shelfColor,
-    required this.previewFics,
-    this.totalFics = 0,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +24,7 @@ class ShelfPreview extends StatelessWidget {
         decoration: BoxDecoration(
           color: scheme.surfaceContainer.alphaPercent(50),
           borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: scheme.outlineVariant.alphaPercent(30), width: 1),
+          border: Border.all(color: scheme.outlineVariant.alphaPercent(30)),
         ),
         alignment: Alignment.center,
         child: Row(
@@ -82,7 +76,6 @@ class ShelfPreview extends StatelessWidget {
 
           return Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               for (int i = 0; i < visibleFics.length; i++) ...[
                 if (i > 0) const SizedBox(width: gap),
@@ -108,7 +101,7 @@ class ShelfPreview extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: scheme.surfaceContainerHighest.alphaPercent(65),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
-                    border: Border.all(color: scheme.outlineVariant.alphaPercent(35), width: 1),
+                    border: Border.all(color: scheme.outlineVariant.alphaPercent(35)),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,

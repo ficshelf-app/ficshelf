@@ -1,11 +1,11 @@
-import 'package:ficshelf/core/widgets/domain/celebration_overlay.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
-import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:ficshelf/core/widgets/domain/celebration_overlay.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatus) async {
   final db = getIt<FicsDao>();
@@ -31,7 +31,7 @@ Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatu
     }
   } catch (e, stackTrace) {
     if (context.mounted) {
-      errorReporter.handle(e, stackTrace, context: context, message: "Error updating status");
+      errorReporter.handle(e, stackTrace, context: context, message: 'Error updating status');
     }
   }
 }

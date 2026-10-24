@@ -8,19 +8,7 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DashboardStatsSection extends StatelessWidget {
-  final AsyncSnapshot<int?> ficsReadSnapshot;
-  final AsyncSnapshot<int?>? ficsReadPreviousSnapshot;
-  final AsyncSnapshot<int?> authorsReadSnapshot;
-  final AsyncSnapshot<int?>? authorsReadPreviousSnapshot;
-  final AsyncSnapshot<int?> wordsReadSnapshot;
-  final AsyncSnapshot<int?>? wordsReadPreviousSnapshot;
-  final String dateFilterLabel;
-  final String? periodDescription;
-  final bool isUnlocked;
-  final VoidCallback onOpenDateFilter;
-
-  const DashboardStatsSection({
-    super.key,
+  const new({
     required this.ficsReadSnapshot,
     required this.ficsReadPreviousSnapshot,
     required this.authorsReadSnapshot,
@@ -31,7 +19,18 @@ class DashboardStatsSection extends StatelessWidget {
     required this.periodDescription,
     required this.isUnlocked,
     required this.onOpenDateFilter,
+    super.key,
   });
+  final AsyncSnapshot<int?> ficsReadSnapshot;
+  final AsyncSnapshot<int?>? ficsReadPreviousSnapshot;
+  final AsyncSnapshot<int?> authorsReadSnapshot;
+  final AsyncSnapshot<int?>? authorsReadPreviousSnapshot;
+  final AsyncSnapshot<int?> wordsReadSnapshot;
+  final AsyncSnapshot<int?>? wordsReadPreviousSnapshot;
+  final String dateFilterLabel;
+  final String? periodDescription;
+  final bool isUnlocked;
+  final VoidCallback onOpenDateFilter;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +84,6 @@ class DashboardStatsSection extends StatelessWidget {
                     previousSnapshot: wordsReadPreviousSnapshot,
                     periodDescription: periodDescription,
                     isUnlocked: isUnlocked,
-                    tone: .secondary,
                     corners: const StatCorners(top: false, left: false),
                   ),
                 ),

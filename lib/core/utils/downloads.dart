@@ -2,10 +2,9 @@ import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart';
 
 class DownloadedFic {
+  const new({required this.bytes, required this.fileName});
   final Uint8List bytes;
   final String fileName;
-
-  const DownloadedFic({required this.bytes, required this.fileName});
 }
 
 typedef FicFileSaver = Future<String?> Function({

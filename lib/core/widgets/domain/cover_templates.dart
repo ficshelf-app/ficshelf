@@ -1,10 +1,10 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui show Picture;
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/widgets/domain/cover_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
-
-import 'cover_engine.dart';
 
 /// Virtual cover canvas every template paints into. Real widgets scale-blit
 /// this onto their actual size.
@@ -158,7 +158,7 @@ const _bookPalettesLight = <_BookPalette>[
 abstract final class CoverTextures {
   static final Path _linenWeavePath = () {
     final path = Path();
-    for (double x = -450; x < coverCanvasWidth + 450; x += 20) {
+    for (var x = -450; x < coverCanvasWidth + 450; x += 20) {
       path.moveTo(x, 0);
       path.lineTo(x + 450, coverCanvasHeight);
       path.moveTo(x + 450, 0);
@@ -172,12 +172,12 @@ abstract final class CoverTextures {
     for (double y = 0; y < coverCanvasHeight; y += 13) {
       final rowIndex = (y / 13).floor();
       final xShift = (rowIndex % 2 == 0) ? 0.0 : 6.5;
-      for (double x = -10; x < coverCanvasWidth + 10; x += 13) {
+      for (var x = -10; x < coverCanvasWidth + 10; x += 13) {
         final cx = x + xShift;
         path.addOval(Rect.fromCircle(center: Offset(cx + 2.5, y + 2.5), radius: 1.3));
         path.addOval(Rect.fromCircle(center: Offset(cx + 9.0, y + 3.5), radius: 1.1));
         path.addOval(Rect.fromCircle(center: Offset(cx + 6.0, y + 7.5), radius: 1.4));
-        path.addOval(Rect.fromCircle(center: Offset(cx + 1.5, y + 10.5), radius: 1.0));
+        path.addOval(Rect.fromCircle(center: Offset(cx + 1.5, y + 10.5), radius: 1));
         path.addOval(Rect.fromCircle(center: Offset(cx + 10.5, y + 10.0), radius: 1.3));
       }
     }
@@ -237,7 +237,7 @@ abstract final class CoverTextures {
       final row = (y / 18).floor();
       final phase = (row % 4) * 6.0;
       final amp = (row % 2 == 0) ? 5.5 : 3.5;
-      for (double x = -24; x < coverCanvasWidth + 24; x += 24) {
+      for (var x = -24; x < coverCanvasWidth + 24; x += 24) {
         final px = x + phase;
         path.moveTo(px, y + 4);
         path.quadraticBezierTo(px + 12, y + 4 - amp, px + 24, y + 4);
@@ -484,7 +484,7 @@ void _drawStampedEmblem(Canvas canvas, CoverRandom rand, Offset center, Color fo
       );
 
     case 1: // Classical Laurel Wreath with naturalistic paired leaves.
-      canvas.drawCircle(Offset(center.dx, center.dy - 12), 2.0, fillPaint);
+      canvas.drawCircle(Offset(center.dx, center.dy - 12), 2, fillPaint);
       final stemL = Path()
         ..moveTo(center.dx, center.dy - 10)
         ..quadraticBezierTo(center.dx - 14, center.dy - 2, center.dx - 11, center.dy + 12);
@@ -540,7 +540,7 @@ void _drawStampedEmblem(Canvas canvas, CoverRandom rand, Offset center, Color fo
         Offset(center.dx, center.dy + 16),
         strokePaint..strokeWidth = 1.0,
       );
-      canvas.drawCircle(center, 2.0, fillPaint);
+      canvas.drawCircle(center, 2, fillPaint);
 
     default: // Armorial Seal / Heraldic Fleur-de-lis.
       canvas.drawCircle(center, 13, strokePaint..strokeWidth = 1.4);
@@ -591,7 +591,7 @@ abstract final class LinenClothCover {
 
     const emblemCenter = Offset(150, 84);
     _drawStampedEmblem(canvas, rand, emblemCenter, pal.foil);
-    _drawRule(canvas, 150, 106, 32, 1.4, pal.foil, opacityPercent: 75);
+    _drawRule(canvas, 150, 106, 32, 1.4, pal.foil);
 
     final titleConfig = TextPlacementConfig(
       width: 242,
@@ -697,7 +697,7 @@ abstract final class QuarterBoundCover {
         Paint()..color = labelInk,
       );
     }
-    canvas.drawCircle(rosetteCenter, 2.0, Paint()..color = labelInk);
+    canvas.drawCircle(rosetteCenter, 2, Paint()..color = labelInk);
 
     final titleConfig = TextPlacementConfig(
       width: 236,
@@ -705,7 +705,7 @@ abstract final class QuarterBoundCover {
       baseSize: 34,
       minSize: 18,
       lineHeight: 1.15,
-      letterSpacing: 1.0,
+      letterSpacing: 1,
       uppercase: true,
       centerY: 210,
       style: _cinzel(fontWeight: coverTitleWeight),
@@ -716,7 +716,7 @@ abstract final class QuarterBoundCover {
     CoverTextEngine.drawFittedText(canvas, result: titleRes, config: titleConfig, x: clothCenterX);
 
     final ruleY = titleRes.lastLineCenterY + (titleRes.fontSize * 1.15 * 0.9) + 20;
-    _drawRule(canvas, clothCenterX, ruleY, 44, 1.4, labelInk, opacityPercent: 75);
+    _drawRule(canvas, clothCenterX, ruleY, 44, 1.4, labelInk);
 
     final authorConfig = TextPlacementConfig(
       width: 228,
@@ -864,7 +864,7 @@ abstract final class CornerFiligreeCover {
     CoverTextEngine.drawFittedText(canvas, result: titleRes, config: titleConfig, x: 150);
 
     final ruleY = titleRes.lastLineCenterY + (titleRes.fontSize * 1.18 * 0.9) + 22;
-    _drawRule(canvas, 150, ruleY, 50, 1.4, pal.foil, opacityPercent: 75);
+    _drawRule(canvas, 150, ruleY, 50, 1.4, pal.foil);
 
     final authorConfig = TextPlacementConfig(
       width: 226,
@@ -1010,24 +1010,24 @@ abstract final class DebossedHeritageCover {
     canvas.drawLine(
       const Offset(18, 19),
       const Offset(282, 19),
-      _stroke(shadowColor, 2.0, opacityPercent: 65),
+      _stroke(shadowColor, 2, opacityPercent: 65),
     );
     canvas.drawLine(
       const Offset(19, 18),
       const Offset(19, 432),
-      _stroke(shadowColor, 2.0, opacityPercent: 65),
+      _stroke(shadowColor, 2, opacityPercent: 65),
     );
 
     // Bottom and right recessed bevel (ambient highlight sheen).
     canvas.drawLine(
       const Offset(19, 432),
       const Offset(282, 432),
-      _stroke(pal.foil, 1.0, opacityPercent: 35),
+      _stroke(pal.foil, 1, opacityPercent: 35),
     );
     canvas.drawLine(
       const Offset(282, 19),
       const Offset(282, 432),
-      _stroke(pal.foil, 1.0, opacityPercent: 35),
+      _stroke(pal.foil, 1, opacityPercent: 35),
     );
 
     // Inner gold hairline frame.
@@ -1125,7 +1125,7 @@ abstract final class CelestialStarlineCover {
       canvas.drawLine(
         Offset(domeCenter.dx + 86 * dx, domeCenter.dy + 86 * dy),
         Offset(domeCenter.dx + 90 * dx, domeCenter.dy + 90 * dy),
-        _stroke(pal.foil, 1.0, opacityPercent: 75),
+        _stroke(pal.foil, 1, opacityPercent: 75),
       );
     }
 
@@ -1137,7 +1137,7 @@ abstract final class CelestialStarlineCover {
       canvas.drawLine(
         Offset(domeCenter.dx + 14 * dx, domeCenter.dy + 14 * dy),
         Offset(domeCenter.dx + 88 * dx, domeCenter.dy + 88 * dy),
-        _stroke(pal.foil, 1.0, opacityPercent: 80),
+        _stroke(pal.foil, 1, opacityPercent: 80),
       );
     }
 
@@ -1151,12 +1151,12 @@ abstract final class CelestialStarlineCover {
         ..quadraticBezierTo(cx, cy, cx, cy - r)
         ..close();
       canvas.drawPath(star, Paint()..color = pal.foil);
-      canvas.drawCircle(Offset(cx, cy), 1.0, Paint()..color = pal.cloth);
+      canvas.drawCircle(Offset(cx, cy), 1, Paint()..color = pal.cloth);
     }
 
-    drawStar(150, 74, 7.0, 2.4);
-    drawStar(112, 94, 5.0, 1.8);
-    drawStar(188, 94, 5.0, 1.8);
+    drawStar(150, 74, 7, 2.4);
+    drawStar(112, 94, 5, 1.8);
+    drawStar(188, 94, 5, 1.8);
     canvas.drawCircle(const Offset(82, 114), 1.6, Paint()..color = pal.foil);
     canvas.drawCircle(const Offset(218, 114), 1.6, Paint()..color = pal.foil);
 

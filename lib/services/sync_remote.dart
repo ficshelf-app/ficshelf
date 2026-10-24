@@ -2,6 +2,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
 import 'package:ficshelf/core/network/dto/supabase_shelf.dart';
+import 'package:ficshelf/services/sync_service.dart' show SyncService;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Supabase transport for the sync pipeline.
@@ -16,9 +17,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// independently, and a DI registration for it would be a second instance
 /// nobody uses. Reach for injection only if a second consumer appears.
 class SyncRemote {
+  new(this._supabase);
   final SupabaseClient _supabase;
-
-  SyncRemote(this._supabase);
 
   Future<List<Fic>> fetchFics(String userId) async {
     final response = await _supabase.from('fics').select().eq('user_id', userId);

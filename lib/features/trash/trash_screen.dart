@@ -1,18 +1,18 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
+import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/trash/use_trash_controller.dart';
-import 'package:ficshelf/features/trash/widgets/trash_summary.dart';
 import 'package:ficshelf/features/trash/widgets/trash_fic_tile.dart';
+import 'package:ficshelf/features/trash/widgets/trash_summary.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 
 @RoutePage()
 class TrashScreen extends HookWidget {
-  const TrashScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +46,6 @@ class TrashScreen extends HookWidget {
                   ),
                   M3EList(
                     itemCount: controller.fics.length,
-                    gap: AppSpacing.xxs,
                     color: M3ETheme.of(context).colorScheme.surfaceContainerLow,
                     margin: const .symmetric(horizontal: AppSpacing.sm),
                     padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),

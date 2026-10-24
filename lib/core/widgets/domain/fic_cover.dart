@@ -3,10 +3,9 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/widgets/domain/cover_engine.dart';
+import 'package:ficshelf/core/widgets/domain/cover_templates.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'cover_engine.dart';
-import 'cover_templates.dart';
 
 /// Virtual canvas every cover is painted into once, then scale-blitted.
 const double _coverCanvasWidth = coverCanvasWidth;
@@ -109,11 +108,10 @@ Future<Uint8List?> renderFicCoverPng(
 /// [ui.Picture]; painting this widget is a sub-millisecond scale blit, which
 /// keeps infinite scroll lists jank-free.
 class FicCover extends StatelessWidget {
+  const new({required this.fic, super.key, this.width = 80, this.height = 120});
   final Fic fic;
   final double width;
   final double height;
-
-  const FicCover({super.key, required this.fic, this.width = 80, this.height = 120});
 
   @override
   Widget build(BuildContext context) {
@@ -133,11 +131,10 @@ class FicCover extends StatelessWidget {
 }
 
 class _CoverMasterPainter extends CustomPainter {
+  const new({required this.title, required this.author, required this.isDark});
   final String title;
   final String author;
   final bool isDark;
-
-  const _CoverMasterPainter({required this.title, required this.author, required this.isDark});
 
   @override
   void paint(Canvas canvas, Size size) {

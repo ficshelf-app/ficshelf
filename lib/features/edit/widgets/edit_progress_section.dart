@@ -11,9 +11,8 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditProgressSection extends StatelessWidget {
+  const new({required this.form, super.key});
   final FicFormController form;
-
-  const EditProgressSection({super.key, required this.form});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +22,7 @@ class EditProgressSection extends StatelessWidget {
     final foreground = scheme.readStatusForeground(status);
 
     return EditSection(
-      title: "Reading progress",
+      title: 'Reading progress',
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOutCubic,
@@ -65,17 +64,16 @@ class EditProgressSection extends StatelessWidget {
 }
 
 class _ChapterProgress extends StatelessWidget {
-  final int chapter;
-  final Color foreground;
-  final int? total;
-  final ValueChanged<int> onChanged;
-
-  const _ChapterProgress({
+  const new({
     required this.chapter,
     required this.foreground,
     required this.total,
     required this.onChanged,
   });
+  final int chapter;
+  final Color foreground;
+  final int? total;
+  final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -124,10 +122,9 @@ class _ChapterProgress extends StatelessWidget {
 }
 
 class _FinishedDate extends StatelessWidget {
+  const new({required this.form, required this.foreground});
   final FicFormController form;
   final Color foreground;
-
-  const _FinishedDate({required this.form, required this.foreground});
 
   @override
   Widget build(BuildContext context) {

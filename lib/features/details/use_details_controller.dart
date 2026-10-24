@@ -8,11 +8,11 @@ import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
+import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
-import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 typedef DetailsControllerState = ({
@@ -64,21 +64,21 @@ DetailsControllerState useDetailsController({required String ficId}) {
     }
   }, [context, ficId, shelves]);
 
-  final onRatingChanged = useCallback((int rating) async {
+  final onRatingChanged = useCallback((rating) async {
     try {
       await db.updateRating(ficId, rating == 0 ? null : rating);
     } catch (e, stackTrace) {
       if (context.mounted) {
-        errorReporter.handle(e, stackTrace, context: context, message: "Error updating rating");
+        errorReporter.handle(e, stackTrace, context: context, message: 'Error updating rating');
       }
     }
   }, [context, db, ficId]);
 
-  final onTagTapped = useCallback((String tag) {
+  final onTagTapped = useCallback((tag) {
     context.router.navigate(LibraryRoute(q: tag));
   }, [context]);
 
-  final onOpenSource = useCallback((String url) async {
+  final onOpenSource = useCallback((url) async {
     final uri = Uri.parse(url);
     if (!await launchUrl(uri)) {
       if (context.mounted) {

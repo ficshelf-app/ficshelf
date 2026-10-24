@@ -1,22 +1,8 @@
+import 'package:ficshelf/features/library/data/search_criteria.dart';
 import 'package:ficshelf/router.gr.dart';
 
-import 'search_criteria.dart';
-
 class LibraryQuery {
-  final String? q;
-  final String? status;
-  final String? ficStatus;
-  final String? sort;
-  final String? order;
-  final String? preset;
-  final DateTime? start;
-  final DateTime? end;
-  final int? rating;
-  final String? shelf;
-  final int? wordsMin;
-  final int? wordsMax;
-
-  const LibraryQuery({
+  const new({
     this.q,
     this.status,
     this.ficStatus,
@@ -30,6 +16,18 @@ class LibraryQuery {
     this.wordsMin,
     this.wordsMax,
   });
+  final String? q;
+  final String? status;
+  final String? ficStatus;
+  final String? sort;
+  final String? order;
+  final String? preset;
+  final DateTime? start;
+  final DateTime? end;
+  final int? rating;
+  final String? shelf;
+  final int? wordsMin;
+  final int? wordsMax;
 
   Object get _key =>
       (q, status, ficStatus, sort, order, preset, start, end, rating, shelf, wordsMin, wordsMax);

@@ -2,31 +2,25 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
-import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/utils/scheme_colors.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
-import 'package:ficshelf/features/details/widgets/details_chapter_progress.dart';
 import 'package:ficshelf/core/widgets/domain/change_read_status.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+import 'package:ficshelf/features/details/widgets/details_chapter_progress.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DetailsReadingHub extends StatelessWidget {
+  const new({required this.isLoading, required this.fic, required this.onRatingChanged, super.key});
   final bool isLoading;
   final Fic? fic;
   final Future<void> Function(int rating) onRatingChanged;
-
-  const DetailsReadingHub({
-    super.key,
-    required this.isLoading,
-    required this.fic,
-    required this.onRatingChanged,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +141,6 @@ class DetailsReadingHub extends StatelessWidget {
                 spacing: AppSpacing.sm,
                 children: [
                   StarRatingFormField(
-                    size: 32,
                     color: scheme.warning,
                     value: fic.rating ?? 0,
                     onChanged: onRatingChanged,
@@ -223,13 +216,10 @@ class DetailsReadingHub extends StatelessWidget {
                 children: [
                   M3EButton(
                     style: M3EButtonStyle.text,
-                    size: M3EButtonSize.sm,
                     onPressed: () => Navigator.of(sheetContext).pop(),
                     child: const Text('Cancel'),
                   ),
                   M3EButton(
-                    style: M3EButtonStyle.filled,
-                    size: M3EButtonSize.sm,
                     onPressed: () async {
                       final updatedText = textController.text.trim();
                       try {
@@ -267,10 +257,9 @@ class DetailsReadingHub extends StatelessWidget {
 }
 
 class _StatusMenu extends StatelessWidget {
+  const new({required this.fic, required this.color});
   final Fic fic;
   final Color color;
-
-  const _StatusMenu({required this.fic, required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -291,11 +280,11 @@ class _StatusMenu extends StatelessWidget {
               value: status,
             ),
       ],
-      onSelected: (status) => changeReadStatus(context, fic, status as ReadStatus),
+      onSelected: (status) => changeReadStatus(context, fic, status! as ReadStatus),
     );
   }
 
-  static const _options = [
+  static const List<(ReadStatus, IconData)> _options = [
     (ReadStatus.unread, M3EIcons.autorenew_rounded),
     (ReadStatus.reading, M3EIcons.play_arrow_rounded),
     (ReadStatus.finished, M3EIcons.check_rounded),
@@ -304,13 +293,12 @@ class _StatusMenu extends StatelessWidget {
 }
 
 class _Review extends StatelessWidget {
+  const new({required this.review, required this.foreground, required this.onTap});
   final String? review;
   final Color foreground;
   final VoidCallback onTap;
 
   static const _lineHeight = 24.0;
-
-  const _Review({required this.review, required this.foreground, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -332,7 +320,6 @@ class _Review extends StatelessWidget {
           onPressed: onTap,
           icon: const Icon(M3EIcons.edit_note_rounded),
           label: const Text('Write a review'),
-          size: M3EButtonSize.sm,
           decoration: M3EButtonDecoration(
             backgroundColor: WidgetStateProperty.all(foreground.alphaPercent(14)),
             foregroundColor: WidgetStateProperty.all(foreground),

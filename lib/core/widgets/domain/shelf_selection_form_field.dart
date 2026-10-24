@@ -1,21 +1,15 @@
-import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
-import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
+import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 
 class ShelfSelectionFormField extends HookWidget {
-  final List<String> initialSelectedShelfIds;
-  final ValueChanged<List<String>> onChanged;
-  final String? labelText;
-  final String? helperText;
-  final bool allowMultiple;
-
-  const ShelfSelectionFormField({
+  const new({
     required this.initialSelectedShelfIds,
     required this.onChanged,
     this.labelText = 'Shelves',
@@ -23,6 +17,11 @@ class ShelfSelectionFormField extends HookWidget {
     this.allowMultiple = true,
     super.key,
   });
+  final List<String> initialSelectedShelfIds;
+  final ValueChanged<List<String>> onChanged;
+  final String? labelText;
+  final String? helperText;
+  final bool allowMultiple;
 
   @override
   Widget build(BuildContext context) {

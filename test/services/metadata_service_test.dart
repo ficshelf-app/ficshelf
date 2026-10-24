@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:ficfetch/ficfetch.dart';
-import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
-import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/core/utils/settings.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/services/metadata_service.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -14,6 +14,7 @@ import 'package:mockito/mockito.dart';
 
 /// A [FicfetchClient] that returns a fixed [FicMetadata] response.
 class FakeFicfetchClient extends FicfetchClient {
+  new([this._nextResult]) : super(MockClient((_) async => http.Response('', 500)));
   final FicMetadata? _nextResult;
   String? lastUrl;
   String? lastSessionToken;
@@ -24,8 +25,6 @@ class FakeFicfetchClient extends FicfetchClient {
   Object? nextDownloadError;
   int downloadCalls = 0;
   FicEpub? nextEpubResult;
-
-  FakeFicfetchClient([this._nextResult]) : super(MockClient((_) async => http.Response('', 500)));
 
   @override
   Future<FicMetadata> fetchMetadata(
@@ -101,8 +100,8 @@ class _NoSessionSettings extends Mock implements Settings {
 }
 
 class _StaticSessionSettings extends Mock implements Settings {
+  new(this.value);
   final String value;
-  _StaticSessionSettings(this.value);
 
   @override
   Future<String?> readAo3Session() async => value;
@@ -150,7 +149,7 @@ void main() {
 
   group('MetadataService', () {
     test('fetchFicMetadata maps FicMetadata payloads to Meta', () async {
-      final fakeResult = const FicMetadata(
+      const fakeResult = FicMetadata(
         title: 'Example Fic',
         author: 'Author',
         source: 'https://archiveofourown.org/works/1',
@@ -179,7 +178,7 @@ void main() {
     });
 
     test('fetchFicMetadata forwards AO3 session token to ficfetch', () async {
-      final fakeResult = const FicMetadata(
+      const fakeResult = FicMetadata(
         title: 'Restricted',
         author: 'Author',
         source: 'https://archiveofourown.org/works/42',
@@ -187,7 +186,6 @@ void main() {
         chapterCount: 1,
         status: 'Ongoing',
         tags: [],
-        description: null,
         site: Site.ao3,
       );
       final fakeClient = FakeFicfetchClient(fakeResult);
@@ -203,7 +201,7 @@ void main() {
     });
 
     test('fetchFicMetadata passes null session when no AO3 session', () async {
-      final fakeResult = const FicMetadata(
+      const fakeResult = FicMetadata(
         title: 'Open',
         author: 'Author',
         source: 'https://archiveofourown.org/works/7',
@@ -211,7 +209,6 @@ void main() {
         chapterCount: 1,
         status: 'Ongoing',
         tags: [],
-        description: null,
         site: Site.ao3,
       );
       final fakeClient = FakeFicfetchClient(fakeResult);
@@ -306,7 +303,7 @@ void main() {
           ..session = 'stale-token'
           ..credentials = (username: 'myuser', password: 'mypassword');
 
-        final fakeResult = const FicMetadata(
+        const fakeResult = FicMetadata(
           title: 'Restricted Fic',
           author: 'Author',
           source: 'https://archiveofourown.org/works/99',
@@ -338,7 +335,7 @@ void main() {
     test('fetchFicMetadata rethrows AuthRequiredError when no credentials exist', () async {
       final fakeSettings = _FakeSettings()..session = 'expired-token';
 
-      final fakeResult = const FicMetadata(
+      const fakeResult = FicMetadata(
         title: 'Restricted Fic',
         author: 'Author',
         source: 'https://archiveofourown.org/works/99',

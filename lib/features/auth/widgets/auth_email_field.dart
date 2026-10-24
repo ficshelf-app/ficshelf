@@ -1,22 +1,21 @@
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AuthEmailField extends StatelessWidget {
+  const new({
+    required this.fieldKey,
+    required this.controller,
+    required this.focusNode,
+    super.key,
+    this.requireValue = false,
+    this.animate = false,
+  });
   final Key fieldKey;
   final TextEditingController controller;
   final FocusNode focusNode;
   final bool requireValue;
   final bool animate;
-
-  const AuthEmailField({
-    super.key,
-    required this.fieldKey,
-    required this.controller,
-    required this.focusNode,
-    this.requireValue = false,
-    this.animate = false,
-  });
 
   @override
   Widget build(BuildContext context) {

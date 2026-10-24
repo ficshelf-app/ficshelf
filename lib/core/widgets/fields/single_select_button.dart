@@ -3,16 +3,10 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SingleSelectButton extends StatelessWidget {
+  const new({required this.selected, required this.options, required this.onChanged, super.key});
   final String? selected;
   final Map<String, String> options;
   final ValueChanged<String> onChanged;
-
-  const SingleSelectButton({
-    super.key,
-    required this.selected,
-    required this.options,
-    required this.onChanged,
-  });
 
   @override
   Widget build(BuildContext context) {

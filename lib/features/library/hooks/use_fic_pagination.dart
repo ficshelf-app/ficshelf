@@ -1,29 +1,28 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/features/library/data/search_criteria.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 
 const _pageSize = 20;
 
 class FicPaginationResult {
+  const new({required this.pagingController, required this.shouldAnimateItems});
   final PagingController<int, Fic> pagingController;
   final ValueNotifier<bool> shouldAnimateItems;
-
-  const FicPaginationResult({required this.pagingController, required this.shouldAnimateItems});
 }
 
 FicPaginationResult useFicPagination({
-  PagingState<int, Fic>? initialState,
   required SearchCriteria criteria,
   required String sortField,
   required String sortDirection,
+  PagingState<int, Fic>? initialState,
 }) {
   final db = getIt<FicsDao>();
   final errorReporter = getIt<ErrorReporter>();
@@ -42,7 +41,7 @@ FicPaginationResult useFicPagination({
     () => PagingController<int, Fic>(
       value: initialState,
       getNextPageKey: (state) => state.lastPageIsEmpty ? null : state.nextIntPageKey,
-      fetchPage: (int pageKey) {
+      fetchPage: (pageKey) {
         try {
           return db
               .searchFics(

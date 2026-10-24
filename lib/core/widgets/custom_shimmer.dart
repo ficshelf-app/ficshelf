@@ -3,7 +3,7 @@ import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CustomShimmer extends StatelessWidget {
-  const CustomShimmer({super.key, required this.height, required this.width, this.radius});
+  const new({required this.height, required this.width, super.key, this.radius});
 
   final double height;
   final double width;

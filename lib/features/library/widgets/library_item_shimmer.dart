@@ -4,10 +4,9 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LibraryItemShimmer extends StatelessWidget {
+  const new({super.key, this.first = false, this.last = false});
   final bool first;
   final bool last;
-
-  const LibraryItemShimmer({super.key, this.first = false, this.last = false});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +18,6 @@ class LibraryItemShimmer extends StatelessWidget {
     );
 
     return M3ECard(
-      variant: M3ECardVariant.elevated,
       borderRadius: borderRadius,
       padding: EdgeInsets.zero,
       child: Row(

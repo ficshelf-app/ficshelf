@@ -22,13 +22,8 @@ void main() {
                   onPressed: () async {
                     popped = await Navigator.of(context).push<DateFilterResult>(
                       MaterialPageRoute<DateFilterResult>(
-                        builder: (_) => const Scaffold(
-                          body: DateFilterSheet(
-                            initialPreset: 'month',
-                            initialStartDate: null,
-                            initialEndDate: null,
-                          ),
-                        ),
+                        builder: (_) =>
+                            const Scaffold(body: DateFilterSheet(initialPreset: 'month')),
                       ),
                     );
                   },

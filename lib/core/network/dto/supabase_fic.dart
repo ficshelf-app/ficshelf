@@ -7,41 +7,40 @@ part 'supabase_fic.g.dart';
 
 @freezed
 abstract class SupabaseFic with _$SupabaseFic {
-  const SupabaseFic._();
-
-  const factory SupabaseFic({
+  const factory({
     required String id,
     @JsonKey(name: 'user_id') required String userId,
     required String title,
     required String author,
     required int words,
+    required String status,
+    @JsonKey(name: 'read_status') required String readStatus,
+    required String tags,
+    @JsonKey(name: 'added_at', fromJson: dateTimeFromJson, toJson: dateTimeToJson)
+    required DateTime addedAt,
+    @JsonKey(name: 'modified_at', fromJson: dateTimeFromJson, toJson: dateTimeToJson)
+    required DateTime modifiedAt,
+    @JsonKey(name: 'is_deleted') required bool isDeleted,
     String? source,
     String? description,
     int? chapters,
-    required String status,
-    @JsonKey(name: 'read_status') required String readStatus,
     @JsonKey(name: 'read_chapter') int? readChapter,
     int? rating,
     String? review,
-    required String tags,
     @JsonKey(name: 'created_at', fromJson: nullableDateTimeFromJson, toJson: nullableDateTimeToJson)
     DateTime? createdAt,
     @JsonKey(name: 'updated_at', fromJson: nullableDateTimeFromJson, toJson: nullableDateTimeToJson)
     DateTime? updatedAt,
-    @JsonKey(name: 'added_at', fromJson: dateTimeFromJson, toJson: dateTimeToJson)
-    required DateTime addedAt,
     @JsonKey(
       name: 'finished_at',
       fromJson: nullableDateTimeFromJson,
       toJson: nullableDateTimeToJson,
     )
     DateTime? finishedAt,
-    @JsonKey(name: 'modified_at', fromJson: dateTimeFromJson, toJson: dateTimeToJson)
-    required DateTime modifiedAt,
-    @JsonKey(name: 'is_deleted') required bool isDeleted,
   }) = _SupabaseFic;
+  const new _();
 
-  factory SupabaseFic.fromJson(Map<String, dynamic> json) => _$SupabaseFicFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$SupabaseFicFromJson(json);
 
   static SupabaseFic fromFic(Fic fic, String userId) {
     return SupabaseFic(

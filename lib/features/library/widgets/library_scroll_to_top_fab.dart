@@ -5,10 +5,9 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LibraryScrollToTopFab extends HookWidget {
+  const new({required this.visible, required this.onPressed, super.key});
   final ValueListenable<bool> visible;
   final VoidCallback onPressed;
-
-  const LibraryScrollToTopFab({super.key, required this.visible, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {

@@ -9,10 +9,10 @@ import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+import 'package:ficshelf/features/auth/logout_screen.dart' show LogoutScreen;
 import 'package:ficshelf/features/settings/widgets/integration_settings_dialogs.dart';
 import 'package:ficshelf/features/settings/widgets/settings_word_cloud.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
@@ -22,9 +22,10 @@ import 'package:ficshelf/services/user_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:legalize/legalize.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 typedef SettingsControllerState = ({
@@ -82,7 +83,7 @@ SettingsControllerState useSettingsController() {
     context.navigateTo(const AboutRoute());
   }, [context]);
 
-  final onBiometricsToggled = useCallback((bool value) {
+  final onBiometricsToggled = useCallback((value) {
     settings.biometricsEnabled.value = value;
   }, [settings]);
 
@@ -107,7 +108,7 @@ SettingsControllerState useSettingsController() {
         'ficshelf_export_${DateTime.now().toIso8601String().split('.').first}',
       );
 
-      final String? path = await (kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs)(
+      final path = await (kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs)(
         name: fileName,
         bytes: utf8.encode(jsonString),
         fileExtension: 'json',

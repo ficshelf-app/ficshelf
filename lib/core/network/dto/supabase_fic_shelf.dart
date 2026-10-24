@@ -7,9 +7,7 @@ part 'supabase_fic_shelf.g.dart';
 
 @freezed
 abstract class SupabaseFicShelf with _$SupabaseFicShelf {
-  const SupabaseFicShelf._();
-
-  const factory SupabaseFicShelf({
+  const factory({
     @JsonKey(name: 'fic_id') required String ficId,
     @JsonKey(name: 'shelf_id') required String shelfId,
     @JsonKey(name: 'user_id') required String userId,
@@ -17,8 +15,9 @@ abstract class SupabaseFicShelf with _$SupabaseFicShelf {
     required DateTime modifiedAt,
     @JsonKey(name: 'is_deleted', defaultValue: false) required bool isDeleted,
   }) = _SupabaseFicShelf;
+  const new _();
 
-  factory SupabaseFicShelf.fromJson(Map<String, dynamic> json) => _$SupabaseFicShelfFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$SupabaseFicShelfFromJson(json);
 
   static SupabaseFicShelf fromFicShelf(FicShelf ficShelf, String userId) {
     return SupabaseFicShelf(

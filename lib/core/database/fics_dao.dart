@@ -1,14 +1,13 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
-// ignore: experimental_member_use
 import 'package:drift/extensions/json1.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_table.dart';
 import 'package:ficshelf/core/database/shelves_table.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
-import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/features/library/data/search_criteria.dart';
+import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 
@@ -17,7 +16,7 @@ part 'fics_dao.g.dart';
 @singleton
 @DriftAccessor(tables: [Fics, FicShelves])
 class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
-  FicsDao(super.attachedDatabase);
+  new(super.attachedDatabase);
 
   Future<Fic> createFic(Insertable<Fic> fic) {
     return into(fics).insertReturning(fic);
@@ -66,7 +65,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     }
 
     if (criteria.ficStatus != null) {
-      dbQuery.where(fics.status.equalsValue(criteria.ficStatus!));
+      dbQuery.where(fics.status.equalsValue(criteria.ficStatus));
     }
 
     if (criteria.ratingMin != null && criteria.ratingMin! > 0) {
@@ -288,15 +287,15 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         json.map(
           (map) => Fic.fromJson({
             ...map,
-            "id": map["id"] is String && Uuid.isValidUUID(fromString: map["id"])
-                ? map["id"]
+            'id': map['id'] is String && Uuid.isValidUUID(fromString: map['id'])
+                ? map['id']
                 : const Uuid().v4(),
-            "tags": map["tags"] is List<dynamic>
-                ? jsonEncode((map["tags"] as List<dynamic>).cast<String>())
+            'tags': map['tags'] is List<dynamic>
+                ? jsonEncode((map['tags'] as List<dynamic>).cast<String>())
                 : '[]',
-            "added_at": map["added_at"] ?? DateTime.now().toUtc().toIso8601String(),
-            "modified_at": DateTime.now().toUtc().toIso8601String(),
-            "is_deleted": switch (map['is_deleted']) {
+            'added_at': map['added_at'] ?? DateTime.now().toUtc().toIso8601String(),
+            'modified_at': DateTime.now().toUtc().toIso8601String(),
+            'is_deleted': switch (map['is_deleted']) {
               0 => false,
               1 => true,
               true => true,
@@ -312,8 +311,8 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
 
   Future<List<Map<String, dynamic>>> exportFics() async {
     return select(fics)
-        .map((row) => row.toJson()..remove("id"))
-        .map((row) => row..["tags"] = jsonDecode(row["tags"]) as List<dynamic>)
+        .map((row) => row.toJson()..remove('id'))
+        .map((row) => row..['tags'] = jsonDecode(row['tags']) as List<dynamic>)
         .get();
   }
 

@@ -3,7 +3,7 @@ import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MetadataLoading extends StatelessWidget {
-  const MetadataLoading({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

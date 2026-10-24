@@ -3,10 +3,9 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LibraryErrorIndicator extends StatelessWidget {
+  const new({required this.error, required this.onRetry, super.key});
   final String error;
   final VoidCallback onRetry;
-
-  const LibraryErrorIndicator({super.key, required this.error, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -26,9 +25,8 @@ class LibraryErrorIndicator extends StatelessWidget {
 }
 
 class LibraryNoResultsIndicator extends StatelessWidget {
+  const new({required this.onClearFilters, super.key});
   final VoidCallback onClearFilters;
-
-  const LibraryNoResultsIndicator({super.key, required this.onClearFilters});
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +45,7 @@ class LibraryNoResultsIndicator extends StatelessWidget {
 }
 
 class LibraryEmptyIndicator extends StatelessWidget {
-  const LibraryEmptyIndicator({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

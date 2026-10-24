@@ -83,7 +83,7 @@ void main() {
         userMetadata: const {'name': 'Mapped User'},
         aud: 'authenticated',
         email: 'mapped@example.com',
-        createdAt: DateTime(2024, 3, 1).toIso8601String(),
+        createdAt: DateTime(2024, 3).toIso8601String(),
       );
       final mapped = AppUser.fromSupabaseUser(supabaseUser);
 

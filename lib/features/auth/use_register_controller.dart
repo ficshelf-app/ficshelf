@@ -6,8 +6,8 @@ import 'package:ficshelf/features/auth/auth_flow_helpers.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 typedef RegisterControllerState = ({
@@ -35,7 +35,7 @@ RegisterControllerState useRegisterController() {
   final confirmPasswordController = useTextEditingController();
   final emailFocusNode = useFocusNode();
 
-  final formKey = useMemoized(() => GlobalKey<FormState>());
+  final formKey = useMemoized(GlobalKey<FormState>.new);
   final isOfflineLoading = useState(false);
   final isAuthLoading = useState(false);
   final authErrorMessage = useState<String?>(null);

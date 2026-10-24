@@ -16,7 +16,7 @@ Future<void> seedAuthUser(SupabaseClient supabase, String userId) async {
     userMetadata: const {},
     aud: 'authenticated',
     email: '$userId@example.com',
-    createdAt: DateTime(2024, 1, 1).toIso8601String(),
+    createdAt: DateTime(2024).toIso8601String(),
   );
 
   await supabase.auth.setInitialSession(

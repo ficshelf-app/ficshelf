@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CelebrationOverlay extends HookWidget {
-  const CelebrationOverlay({super.key, this.onDismiss});
+  const new({super.key, this.onDismiss});
 
   final VoidCallback? onDismiss;
 
@@ -54,7 +54,7 @@ class CelebrationOverlay extends HookWidget {
 enum _KudosShape { heart, star, sparkle }
 
 class _KudosParticle {
-  const _KudosParticle({
+  const new({
     required this.angle,
     required this.distance,
     required this.size,
@@ -84,7 +84,7 @@ List<_KudosParticle> _spawnParticles() {
 }
 
 class _KudosBurstPainter extends CustomPainter {
-  _KudosBurstPainter({required this.animation, required this.particles, required this.colors})
+  new({required this.animation, required this.particles, required this.colors})
     : super(repaint: animation);
 
   final Animation<double> animation;
@@ -164,7 +164,6 @@ Future<void> showCelebrationOverlay(BuildContext context) async {
     context: context,
     barrierColor: Colors.black26,
     barrierDismissible: false,
-    useRootNavigator: true,
     builder: (dialogContext) => CelebrationOverlay(
       onDismiss: () {
         final route = ModalRoute.of(dialogContext);

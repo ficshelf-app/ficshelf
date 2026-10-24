@@ -15,9 +15,8 @@ import 'package:material_ui/material_ui.dart';
 
 @RoutePage()
 class DetailsScreen extends HookWidget {
+  const new({@PathParam() required this.ficId, super.key});
   final String ficId;
-
-  const DetailsScreen({super.key, @PathParam() required this.ficId});
 
   @override
   Widget build(BuildContext context) {

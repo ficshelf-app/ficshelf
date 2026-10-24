@@ -1,9 +1,10 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/features/auth/logout_screen.dart' show LogoutScreen;
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef LogoutControllerState = ({VoidCallback onLogoutRequested});
 

@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 @singleton
 class UserService {
+  new(this._db, this._syncService, this._supabase);
   static const String _userTypeKey = 'user_type';
   static const String _userIdKey = 'user_id';
   static const String _userEmailKey = 'user_email';
@@ -19,8 +20,6 @@ class UserService {
   final SupabaseClient _supabase;
 
   final currentUser = ValueNotifier<AppUser?>(null);
-
-  UserService(this._db, this._syncService, this._supabase);
 
   /// The id to sync against, or null when there is no online user.
   ///
@@ -80,7 +79,7 @@ class UserService {
       throw Exception('No Supabase user found');
     }
 
-    final AppUser user = .fromSupabaseUser(supabaseUser);
+    final user = AppUser.fromSupabaseUser(supabaseUser);
 
     final previousUser = currentUser.value;
     final switchedAccount = previousUser?.isOnline == true && previousUser!.id != user.id;
@@ -95,7 +94,7 @@ class UserService {
   }
 
   Future<void> loginAsOfflineUser() async {
-    final AppUser user = .createOfflineUser();
+    final user = AppUser.createOfflineUser();
     await _persistUser(user);
     currentUser.value = user;
   }

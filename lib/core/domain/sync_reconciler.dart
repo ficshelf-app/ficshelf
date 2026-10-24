@@ -7,7 +7,7 @@ import 'package:ficshelf/core/database/database.dart';
 /// which to apply locally, and it normalizes fic_shelves assignments against
 /// the winning fic/shelf states.
 class SyncReconciler {
-  const SyncReconciler();
+  const new();
 
   SyncPlan<K, T> reconcile<K, T>({
     required Map<K, T> localByKey,
@@ -154,11 +154,10 @@ class SyncReconciler {
 }
 
 class SyncPlan<K, T> {
+  const new({required this.pushLocal, required this.applyRemote, required this.winners});
   final List<T> pushLocal;
   final List<T> applyRemote;
   final Map<K, T> winners;
-
-  const SyncPlan({required this.pushLocal, required this.applyRemote, required this.winners});
 
   int get changeCount => pushLocal.length + applyRemote.length;
 }

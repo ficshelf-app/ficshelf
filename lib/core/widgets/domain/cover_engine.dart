@@ -7,9 +7,8 @@ import 'package:flutter/painting.dart';
 /// templates. The same string always produces the same cover across
 /// platforms, sessions, and restarts.
 class CoverRandom {
+  new(int seed) : _a = seed & 0xFFFFFFFF;
   int _a;
-
-  CoverRandom(int seed) : _a = seed & 0xFFFFFFFF;
 
   double nextDouble() {
     _a = (_a + 0x6D2B79F5) & 0xFFFFFFFF;
@@ -39,6 +38,20 @@ class CoverRandom {
 }
 
 class TextPlacementConfig {
+  const new({
+    required this.width,
+    required this.maxLines,
+    required this.baseSize,
+    required this.minSize,
+    required this.lineHeight,
+    required this.centerY,
+    required this.style,
+    required this.color,
+    this.letterSpacing = 0.0,
+    this.uppercase = false,
+    this.align = .center,
+    this.perLineScale = false,
+  });
   final double width;
   final int maxLines;
   final double baseSize;
@@ -51,32 +64,10 @@ class TextPlacementConfig {
   final TextStyle style;
   final Color color;
   final bool perLineScale;
-
-  const TextPlacementConfig({
-    required this.width,
-    required this.maxLines,
-    required this.baseSize,
-    required this.minSize,
-    required this.lineHeight,
-    this.letterSpacing = 0.0,
-    this.uppercase = false,
-    required this.centerY,
-    this.align = .center,
-    required this.style,
-    required this.color,
-    this.perLineScale = false,
-  });
 }
 
 class TextFitResult {
-  final double fontSize;
-  final List<String> lines;
-  final List<double> lineYs;
-  final double lineHeight;
-  final double totalHeight;
-  final List<double> fontSizes;
-
-  const TextFitResult({
+  const new({
     required this.fontSize,
     required this.lines,
     required this.lineYs,
@@ -84,6 +75,12 @@ class TextFitResult {
     required this.totalHeight,
     this.fontSizes = const [],
   });
+  final double fontSize;
+  final List<String> lines;
+  final List<double> lineYs;
+  final double lineHeight;
+  final double totalHeight;
+  final List<double> fontSizes;
 
   double get lastLineCenterY => lineYs.isNotEmpty ? lineYs.last : 0.0;
 }
@@ -125,8 +122,8 @@ abstract final class CoverTextEngine {
 
     for (final word in words) {
       var processed = word;
-      if (processed.length > 12 && RegExp(r'[a-z][A-Z]').hasMatch(processed)) {
-        processed = processed.replaceAllMapped(RegExp(r'([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}');
+      if (processed.length > 12 && RegExp('[a-z][A-Z]').hasMatch(processed)) {
+        processed = processed.replaceAllMapped(RegExp('([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}');
       }
       for (final part in processed.split(RegExp(r'\s+')).where((w) => w.isNotEmpty)) {
         final subparts = RegExp(r'([^\-_—:/]+[\-_—:/]?|[\-_—:/])')
@@ -207,9 +204,9 @@ abstract final class CoverTextEngine {
       );
     }
 
-    int low = config.minSize.round();
-    int high = config.baseSize.round();
-    int bestSize = low;
+    var low = config.minSize.round();
+    var high = config.baseSize.round();
+    var bestSize = low;
 
     bool fitsAt(double size) {
       final lines = _wrapTokens(tokens, size, config);
@@ -232,7 +229,7 @@ abstract final class CoverTextEngine {
       }
     }
 
-    final double fontSize = bestSize.toDouble();
+    final fontSize = bestSize.toDouble();
     var fittedLines = _wrapTokens(tokens, fontSize, config);
     fittedLines = _balanceLines(fittedLines, fontSize, config);
 

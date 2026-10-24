@@ -10,9 +10,9 @@ import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/metadata_service.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef EditControllerState = ({
   FicFormController form,
@@ -28,7 +28,7 @@ typedef EditControllerState = ({
 
 EditControllerState useEditController({String? ficId, String? url}) {
   final context = useContext();
-  final formKey = useMemoized(() => GlobalKey<FormState>());
+  final formKey = useMemoized(GlobalKey<FormState>.new);
   final form = useFicFormController();
   final db = getIt<FicsDao>();
   final ficHub = getIt<MetadataService>();
@@ -94,7 +94,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
       if (context.mounted) {
         AppNotifications.showError(
           context,
-          'This URL isn\'t supported yet. Currently supports AO3, FanFiction.net, and SIYE.',
+          "This URL isn't supported yet. Currently supports AO3, FanFiction.net, and SIYE.",
         );
       }
     } on AuthRequiredError {
@@ -164,9 +164,9 @@ EditControllerState useEditController({String? ficId, String? url}) {
     return null;
   }, [url, ficId]);
 
-  final onSave = useCallback(() => saveFic(), [db, ficId, form, formKey]);
+  final onSave = useCallback(saveFic, [db, ficId, form, formKey]);
 
-  final onLoadFromUrl = useCallback((String source) => loadFieldsFromUrl(source), [ficHub, form]);
+  final onLoadFromUrl = useCallback(loadFieldsFromUrl, [ficHub, form]);
 
   final onDelete = useCallback(() async {
     final didDelete = await runConfirmedAction(

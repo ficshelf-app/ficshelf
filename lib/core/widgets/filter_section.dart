@@ -4,11 +4,10 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FilterSection extends StatelessWidget {
+  const new({required this.title, required this.icon, required this.child, super.key});
   final String title;
   final IconData icon;
   final Widget child;
-
-  const FilterSection({super.key, required this.title, required this.icon, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -54,18 +53,17 @@ class FilterSection extends StatelessWidget {
 }
 
 class SelectionChip extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+    super.key,
+    this.leading,
+  });
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
   final Widget? leading;
-
-  const SelectionChip({
-    super.key,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-    this.leading,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -80,28 +78,26 @@ class SelectionChip extends StatelessWidget {
 }
 
 class SelectionChipOption<T> {
+  const new({required this.value, required this.label, this.leading});
   final T value;
   final String label;
   final Widget? leading;
-
-  const SelectionChipOption({required this.value, required this.label, this.leading});
 }
 
 class SelectionChipGroup<T> extends StatelessWidget {
+  const new({
+    required this.options,
+    required this.selected,
+    required this.onChanged,
+    super.key,
+    this.spacing = 6,
+    this.runSpacing = 6,
+  });
   final Iterable<SelectionChipOption<T>> options;
   final T selected;
   final ValueChanged<T> onChanged;
   final double spacing;
   final double runSpacing;
-
-  const SelectionChipGroup({
-    super.key,
-    required this.options,
-    required this.selected,
-    required this.onChanged,
-    this.spacing = 6,
-    this.runSpacing = 6,
-  });
 
   @override
   Widget build(BuildContext context) {

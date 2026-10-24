@@ -6,24 +6,23 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DiscoverySection extends StatelessWidget {
+  const new({
+    required this.category,
+    required this.fics,
+    required this.isLoading,
+    required this.onCategoryChanged,
+    super.key,
+    this.onSeeAll,
+  });
   final String category;
   final List<Fic> fics;
   final bool isLoading;
   final ValueChanged<String?> onCategoryChanged;
   final VoidCallback? onSeeAll;
 
-  const DiscoverySection({
-    super.key,
-    required this.category,
-    required this.fics,
-    required this.isLoading,
-    required this.onCategoryChanged,
-    this.onSeeAll,
-  });
-
   @override
   Widget build(BuildContext context) {
-    final options = const {"latest": "Just Added", "finished": "Recently Finished"};
+    const options = {'latest': 'Just Added', 'finished': 'Recently Finished'};
     final selectedIndex = options.keys.toList().indexOf(category);
 
     return Column(

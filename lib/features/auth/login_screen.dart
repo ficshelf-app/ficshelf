@@ -4,16 +4,16 @@ import 'package:ficshelf/features/auth/use_login_controller.dart';
 import 'package:ficshelf/features/auth/widgets/auth_email_field.dart';
 import 'package:ficshelf/features/auth/widgets/auth_form_controls.dart';
 import 'package:ficshelf/features/auth/widgets/auth_form_scaffold.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
 
 @RoutePage()
 class LoginScreen extends HookWidget {
+  const new({super.key});
   static const String _emailFieldKey = 'login_email_field';
   static const String _passwordFieldKey = 'login_password_field';
-  const LoginScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

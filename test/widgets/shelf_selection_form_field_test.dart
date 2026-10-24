@@ -5,9 +5,9 @@ import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_selection_form_field.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_harness.dart';
 

@@ -85,7 +85,7 @@ void main() {
     );
     await dao.createShelf(createTestShelfCompanion(name: 'To Read', color: const Value('blue')));
 
-    await pumpSheet(tester, initialSelected: [s1.id], allowMultiple: true);
+    await pumpSheet(tester, initialSelected: [s1.id]);
 
     expect(find.text('1'), findsOneWidget); // badge count
     expect(find.text('Save (1)'), findsOneWidget);
@@ -171,7 +171,7 @@ void main() {
     await dao.createShelf(createTestShelfCompanion(name: 'One', color: const Value('red')));
     await dao.createShelf(createTestShelfCompanion(name: 'Two', color: const Value('blue')));
 
-    await pumpSheet(tester, allowMultiple: true);
+    await pumpSheet(tester);
 
     expect(find.text('Select all'), findsOneWidget);
 

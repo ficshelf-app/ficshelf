@@ -10,11 +10,10 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ShelfBrowseCard extends StatelessWidget {
+  const new({required this.shelfData, required this.onEdit, super.key, this.onTap});
   final ShelfBrowseData shelfData;
   final VoidCallback onEdit;
   final VoidCallback? onTap;
-
-  const ShelfBrowseCard({super.key, required this.shelfData, required this.onEdit, this.onTap});
 
   @override
   Widget build(BuildContext context) {

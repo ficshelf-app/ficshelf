@@ -1,22 +1,21 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:intl/intl.dart';
-import 'package:ficshelf/core/network/dto/read_status.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LibraryItem extends StatelessWidget {
+  const new({required this.fic, super.key, this.first = false, this.last = false});
   static final _wordCountFormat = NumberFormat.compact();
 
   final Fic fic;
   final bool first;
   final bool last;
-
-  const LibraryItem({super.key, required this.fic, this.first = false, this.last = false});
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +43,6 @@ class LibraryItem extends StatelessWidget {
     );
 
     return M3ECard(
-      variant: M3ECardVariant.elevated,
       borderRadius: borderRadius,
       padding: EdgeInsets.zero,
       onPressed: () {
@@ -54,7 +52,7 @@ class LibraryItem extends StatelessWidget {
       child: Row(
         crossAxisAlignment: .start,
         children: [
-          FicCover(fic: fic, width: 80, height: 120),
+          FicCover(fic: fic),
           const SizedBox(width: AppSpacing.md),
           SizedBox(
             height: 120,

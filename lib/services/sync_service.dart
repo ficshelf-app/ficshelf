@@ -4,8 +4,8 @@ import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/domain/sync_reconciler.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/services/sync_remote.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
@@ -14,13 +14,20 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 @singleton
 class SyncService {
+  new(
+    this._ficsDao,
+    this._shelvesDao,
+    SupabaseClient supabase,
+    this._errorReporter, [
+    this._reconciler = const SyncReconciler(),
+  ]) : _remote = SyncRemote(supabase);
   final FicsDao _ficsDao;
   final ShelvesDao _shelvesDao;
   final SyncRemote _remote;
   final ErrorReporter _errorReporter;
   final SyncReconciler _reconciler;
 
-  final isSyncing = ValueNotifier(false);
+  final ValueNotifier<bool> isSyncing = ValueNotifier(false);
   final lastSyncAt = ValueNotifier<DateTime?>(null);
   final lastError = ValueNotifier<String?>(null);
 
@@ -30,14 +37,6 @@ class SyncService {
   String? _pendingUserId;
   int _remoteApplyDepth = 0;
   int _generation = 0;
-
-  SyncService(
-    this._ficsDao,
-    this._shelvesDao,
-    SupabaseClient supabase,
-    this._errorReporter, [
-    this._reconciler = const SyncReconciler(),
-  ]) : _remote = SyncRemote(supabase);
 
   bool get isApplyingRemoteChanges => _remoteApplyDepth > 0;
 

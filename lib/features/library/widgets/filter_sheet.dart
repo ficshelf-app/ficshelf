@@ -1,18 +1,17 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/date_preset.dart';
-import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/widgets/filter_section.dart';
+import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/features/library/data/search_criteria.dart';
 import 'package:ficshelf/features/library/widgets/filter_chip_grids.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 
 class FilterSheet extends HookWidget {
+  const new({required this.initialCriteria, super.key});
   final SearchCriteria initialCriteria;
-
-  const FilterSheet({super.key, required this.initialCriteria});
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +116,6 @@ class FilterSheet extends HookWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
             child: M3EButton(
-              style: M3EButtonStyle.filled,
               size: M3EButtonSize.md,
               onPressed: () => Navigator.pop(context, state.value),
               child: const Text('Apply Filters'),

@@ -7,12 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// Shell bottom chrome: an expressive floating [M3EToolbar] with the three
 /// primary destinations next to an inline [M3EFab] for adding a fic.
 class ShellBottomBar extends StatelessWidget {
-  const ShellBottomBar({
-    super.key,
-    required this.currentIndex,
-    required this.onSelect,
-    required this.onAdd,
-  });
+  const new({required this.currentIndex, required this.onSelect, required this.onAdd, super.key});
 
   final int currentIndex;
   final ValueChanged<int> onSelect;

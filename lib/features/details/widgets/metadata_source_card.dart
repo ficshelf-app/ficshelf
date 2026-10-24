@@ -5,10 +5,9 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MetadataSourceCard extends StatelessWidget {
+  const new({required this.fic, required this.onOpenSource, super.key});
   final Fic fic;
   final Future<void> Function(String url) onOpenSource;
-
-  const MetadataSourceCard({super.key, required this.fic, required this.onOpenSource});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +25,6 @@ class MetadataSourceCard extends StatelessWidget {
             }
           : null,
       child: Row(
-        crossAxisAlignment: .center,
         children: [
           Container(
             padding: const .all(AppSpacing.xs + AppSpacing.xxs),
@@ -41,7 +39,7 @@ class MetadataSourceCard extends StatelessWidget {
             crossAxisAlignment: .start,
             children: [
               Text(
-                "Source",
+                'Source',
                 style: theme.typeScale.labelMedium.copyWith(
                   color: scheme.onSurfaceVariant,
                   fontWeight: .w600,

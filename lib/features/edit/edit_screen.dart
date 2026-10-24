@@ -9,17 +9,16 @@ import 'package:ficshelf/features/edit/widgets/edit_progress_section.dart';
 import 'package:ficshelf/features/edit/widgets/edit_review_section.dart';
 import 'package:ficshelf/features/edit/widgets/edit_section.dart';
 import 'package:ficshelf/features/edit/widgets/edit_source_section.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
 
 @RoutePage()
 class EditScreen extends HookWidget {
+  const new({super.key, @QueryParam() this.url, @PathParam() this.ficId});
   final String? url;
   final String? ficId;
-
-  const EditScreen({super.key, @QueryParam() this.url, @PathParam() this.ficId});
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +34,7 @@ class EditScreen extends HookWidget {
       child: Scaffold(
         extendBody: true,
         appBar: AppBar(
-          title: Text(ficId != null ? "Edit Fic" : "Add Fic"),
+          title: Text(ficId != null ? 'Edit Fic' : 'Add Fic'),
           leading: IconButton(icon: const Icon(Icons.close), onPressed: controller.onClose),
         ),
         body: Stack(
@@ -63,7 +62,7 @@ class EditScreen extends HookWidget {
                           EditDetailsSection(form: form).paddingOnly(bottom: AppSpacing.lg),
                           EditProgressSection(form: form).paddingOnly(bottom: AppSpacing.lg),
                           EditSection(
-                            title: "Shelves",
+                            title: 'Shelves',
                             child: ShelfSelectionFormField(
                               labelText: 'Add to shelves',
                               initialSelectedShelfIds: form.selectedShelfIds.value,
@@ -143,5 +142,5 @@ class EditScreen extends HookWidget {
 
 @RoutePage()
 class AddScreen extends EditScreen {
-  const AddScreen({super.key, @QueryParam() super.url}) : super(ficId: null);
+  const new({super.key, @QueryParam() super.url}) : super(ficId: null);
 }

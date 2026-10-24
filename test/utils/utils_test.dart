@@ -1,8 +1,8 @@
 import 'package:ficshelf/core/utils/date_preset.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('date_preset', () {
@@ -16,11 +16,11 @@ void main() {
     test('date ranges and previous periods align with the current runtime date', () {
       final now = DateTime.now();
 
-      expect(startDateForPreset('month'), DateTime(now.year, now.month, 1));
+      expect(startDateForPreset('month'), DateTime(now.year, now.month));
       expect(endDateForPreset('month'), DateTime(now.year, now.month + 1, 1, 0, 0, -1));
-      expect(startDateForPreset('last_month'), DateTime(now.year, now.month - 1, 1));
+      expect(startDateForPreset('last_month'), DateTime(now.year, now.month - 1));
       expect(endDateForPreset('year'), DateTime(now.year + 1, 1, 1, 0, 0, -1));
-      expect(previousStartDateForPreset('month'), DateTime(now.year, now.month - 1, 1));
+      expect(previousStartDateForPreset('month'), DateTime(now.year, now.month - 1));
       expect(previousEndDateForPreset('last_year'), DateTime(now.year - 1, 1, 1, 0, 0, -1));
     });
 

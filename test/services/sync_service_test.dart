@@ -2,8 +2,8 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
 import 'package:ficshelf/core/network/dto/supabase_shelf.dart';
-import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/services/sync_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mock_supabase_http_client/mock_supabase_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -128,8 +128,8 @@ void main() {
 
     test('prefers the newer modifiedAt value when the same fic changed on both sides', () async {
       final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
-      final older = DateTime.utc(2024, 1, 1);
-      final newer = DateTime.utc(2024, 2, 1);
+      final older = DateTime.utc(2024);
+      final newer = DateTime.utc(2024, 2);
 
       await db.ficsDao.createFic(
         createTestFicsCompanion(id: 'fic-1', title: 'Local Winner', modifiedAt: newer),
@@ -154,7 +154,7 @@ void main() {
 
     test('prefers the remote record when modifiedAt timestamps are equal', () async {
       final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
-      final timestamp = DateTime.utc(2024, 3, 1);
+      final timestamp = DateTime.utc(2024, 3);
 
       await db.ficsDao.createFic(
         createTestFicsCompanion(id: 'fic-1', title: 'Local Title', modifiedAt: timestamp),
@@ -195,7 +195,7 @@ void main() {
 
     test('applies remote shelf and assignment tombstones locally', () async {
       final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
-      final older = DateTime.utc(2024, 4, 1);
+      final older = DateTime.utc(2024, 4);
       final newer = DateTime.utc(2024, 4, 2);
 
       await db.ficsDao.createFic(
@@ -264,7 +264,7 @@ void main() {
       await (db.update(db.ficShelves)
             ..where((t) => t.ficId.equals(fic.id))
             ..where((t) => t.shelfId.equals(shelf.id)))
-          .write(FicShelfCompanion(modifiedAt: Value(DateTime.utc(2024, 5, 1))));
+          .write(FicShelfCompanion(modifiedAt: Value(DateTime.utc(2024, 5))));
       await service.sync('user-1');
       await db.shelvesDao.assignFicToShelf(fic.id, shelf.id);
       await (db.update(db.ficShelves)

@@ -1,17 +1,16 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/features/library/data/library_query.dart';
-import 'package:ficshelf/features/library/use_library_controller.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
+import 'package:ficshelf/features/library/data/library_query.dart';
+import 'package:ficshelf/features/library/use_library_controller.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LibraryFilterBar extends StatelessWidget implements PreferredSizeWidget {
+  const new({required this.query, required this.controller, super.key});
   final LibraryQuery query;
   final LibraryControllerState controller;
-
-  const LibraryFilterBar({super.key, required this.query, required this.controller});
 
   @override
   Size get preferredSize => const .fromHeight(44);
@@ -74,7 +73,6 @@ class LibraryFilterBar extends StatelessWidget implements PreferredSizeWidget {
           const SizedBox(width: AppSpacing.sm),
           M3EChip(
             key: const Key('library-sort'),
-            type: M3EChipType.assist,
             elevated: true,
             label: 'Sort',
             leading: const Icon(M3EIcons.sort, size: 16),

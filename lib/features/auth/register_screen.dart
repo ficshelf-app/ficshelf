@@ -4,16 +4,16 @@ import 'package:ficshelf/features/auth/use_register_controller.dart';
 import 'package:ficshelf/features/auth/widgets/auth_email_field.dart';
 import 'package:ficshelf/features/auth/widgets/auth_form_controls.dart';
 import 'package:ficshelf/features/auth/widgets/auth_form_scaffold.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 
 @RoutePage()
 class RegisterScreen extends HookWidget {
+  const new({super.key});
   static const String _emailFieldKey = 'register_email_field';
   static const String _passwordFieldKey = 'register_password_field';
   static const String _confirmPasswordFieldKey = 'register_confirm_password_field';
-  const RegisterScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

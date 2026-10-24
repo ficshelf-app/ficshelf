@@ -2,10 +2,9 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppNotificationAction {
+  const new({required this.label, required this.onPressed});
   final String label;
   final VoidCallback onPressed;
-
-  const AppNotificationAction({required this.label, required this.onPressed});
 }
 
 /// Thin facade over the stock M3E snackbar. Tones/icons were dropped with

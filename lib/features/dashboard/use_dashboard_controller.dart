@@ -1,19 +1,17 @@
-import 'package:ficshelf/core/database/database.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/date_preset.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
-import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/domain/date_filter_sheet.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
-import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef DashboardControllerState = ({
   List<Fic> currentlyReading,
@@ -50,7 +48,7 @@ DashboardControllerState useDashboardController({
 }) {
   final context = useContext();
   final db = getIt<FicsDao>();
-  final milestoneService = useMemoized(() => getIt<MilestoneService>());
+  final milestoneService = useMemoized(getIt.call);
   final errorReporter = getIt<ErrorReporter>();
 
   final datePreset = preset ?? 'month';
@@ -61,7 +59,7 @@ DashboardControllerState useDashboardController({
 
   final dateFilterLabel = useMemoized(
     () => datePreset == 'custom'
-        ? "${DateFormat.yMd().format(startDate)} - ${DateFormat.yMd().format(endDate)}"
+        ? '${DateFormat.yMd().format(startDate)} - ${DateFormat.yMd().format(endDate)}'
         : labelForPreset(datePreset),
     [datePreset],
   );
@@ -102,10 +100,7 @@ DashboardControllerState useDashboardController({
     if (stats == null) return null;
 
     final existingIds = pendingMilestoneIds.value.toSet();
-    final nextIds = milestoneService
-        .checkUnlocked(stats)
-        .where((id) => existingIds.add(id))
-        .toList();
+    final nextIds = milestoneService.checkUnlocked(stats).where(existingIds.add).toList();
 
     if (nextIds.isNotEmpty) {
       pendingMilestoneIds.value = [...pendingMilestoneIds.value, ...nextIds];
@@ -122,7 +117,7 @@ DashboardControllerState useDashboardController({
       ? null
       : kAllMilestones.firstWhere((milestone) => milestone.id == activeMilestoneId);
 
-  final onDismissMilestone = useCallback((String id) async {
+  final onDismissMilestone = useCallback((id) async {
     await milestoneService.markSeen(id);
     pendingMilestoneIds.value = pendingMilestoneIds.value.where((mid) => mid != id).toList();
   }, [milestoneService]);
@@ -168,7 +163,7 @@ DashboardControllerState useDashboardController({
       (finishedSnapshot.isLoading && !finishedSnapshot.hasData) ||
       (latestSnapshot.isLoading && !latestSnapshot.hasData);
 
-  final onDiscoveryCategoryChanged = useCallback((String? value) {
+  final onDiscoveryCategoryChanged = useCallback((value) {
     context.router.navigate(
       DashboardRoute(
         start: start,
@@ -233,10 +228,10 @@ DashboardControllerState useDashboardController({
     ),
   );
 
-  final settings = useMemoized(() => getIt<Settings>());
+  final settings = useMemoized(getIt.call);
   final isUnlocked = useValueListenable(settings.isUnlocked);
 
-  final onRefresh = useCallback(() => db.triggerRefresh(), [db]);
+  final onRefresh = useCallback(db.triggerRefresh, [db]);
 
   return (
     currentlyReading: currentlyReading,

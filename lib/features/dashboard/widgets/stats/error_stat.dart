@@ -5,10 +5,9 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ErrorStat extends StatelessWidget {
+  const new({required this.title, super.key, this.corners = const StatCorners()});
   final String title;
   final StatCorners corners;
-
-  const ErrorStat({super.key, required this.title, this.corners = const StatCorners()});
 
   @override
   Widget build(BuildContext context) {

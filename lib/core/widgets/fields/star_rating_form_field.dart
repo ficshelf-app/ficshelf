@@ -1,18 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 class StarRatingFormField extends StatelessWidget {
+  const new({required this.value, super.key, this.onChanged, this.size = 32.0, this.color})
+    : assert(value >= 0 && value <= 10, 'Value must be between 0 and 10');
   final int value;
   final ValueChanged<int>? onChanged;
   final double size;
   final Color? color;
-
-  const StarRatingFormField({
-    super.key,
-    required this.value,
-    this.onChanged,
-    this.size = 32.0,
-    this.color,
-  }) : assert(value >= 0 && value <= 10, 'Value must be between 0 and 10');
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +49,7 @@ class StarRatingFormField extends StatelessWidget {
               onChanged!(newValue);
             }
           },
-          child: Container(color: Colors.transparent, child: widget),
+          child: ColoredBox(color: Colors.transparent, child: widget),
         );
       }),
     );

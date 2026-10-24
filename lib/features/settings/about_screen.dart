@@ -7,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
 class AboutScreen extends StatelessWidget {
-  const AboutScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

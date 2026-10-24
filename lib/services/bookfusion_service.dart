@@ -3,11 +3,11 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:http/http.dart' as http;
-import 'package:http_parser/http_parser.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/settings.dart';
+import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:injectable/injectable.dart';
 
 String calculateBookFusionDigest(Uint8List bytes) {
@@ -20,22 +20,20 @@ String calculateBookFusionDigest(Uint8List bytes) {
 }
 
 class BookFusionUploadResult {
+  const new({required this.alreadyExisted, required this.coverUploaded});
   final bool alreadyExisted;
   final bool coverUploaded;
-
-  const BookFusionUploadResult({required this.alreadyExisted, required this.coverUploaded});
 }
 
 /// Service for interacting with BookFusion Calibre API.
 /// See `docs/integrations/bookfusion.md` for API specs and status code details.
 @singleton
 class BookFusionService {
+  new(http.Client client, Settings settings) : _client = client, _settings = settings;
   static const _baseUrl = 'https://www.bookfusion.com/calibre-api/v1';
 
   final http.Client _client;
   final Settings _settings;
-
-  BookFusionService(http.Client client, Settings settings) : _client = client, _settings = settings;
 
   Future<BookFusionUploadResult> uploadFic(
     DownloadedFic download,
@@ -221,12 +219,11 @@ class BookFusionService {
 }
 
 class _MultipartFormDataRequest extends http.BaseRequest {
+  new(super.method, super.url)
+    : _boundary = '----dart-boundary-${DateTime.now().microsecondsSinceEpoch}';
   final List<MapEntry<String, String>> fields = [];
   final List<http.MultipartFile> files = [];
   final String _boundary;
-
-  _MultipartFormDataRequest(super.method, super.url)
-    : _boundary = '----dart-boundary-${DateTime.now().microsecondsSinceEpoch}';
 
   @override
   int get contentLength {

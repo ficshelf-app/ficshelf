@@ -25,10 +25,10 @@ DateTime startDateForPreset(String preset) {
 
   return switch (preset) {
     'all' => DateTime(2000),
-    'month' => DateTime(now.year, now.month, 1),
-    'year' => DateTime(now.year, 1, 1),
-    'last_month' => DateTime(now.year, now.month - 1, 1),
-    'last_year' => DateTime(now.year - 1, 1, 1),
+    'month' => DateTime(now.year, now.month),
+    'year' => DateTime(now.year),
+    'last_month' => DateTime(now.year, now.month - 1),
+    'last_year' => DateTime(now.year - 1),
     _ => throw ArgumentError('Invalid preset: $preset'),
   };
 }

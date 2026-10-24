@@ -5,9 +5,9 @@ import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 
 /// Popped back to the caller when a shelf is created from the edit screen.
 /// Update/delete refresh callers through Drift streams, so only creation
@@ -30,7 +30,7 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
   final scheme = M3ETheme.of(context).colorScheme;
   final typeScale = M3ETheme.of(context).typeScale;
 
-  final formKey = useMemoized(() => GlobalKey<FormState>());
+  final formKey = useMemoized(GlobalKey<FormState>.new);
   final nameController = useTextEditingController();
   final descriptionController = useTextEditingController();
   final selectedIcon = useState<String?>(null);

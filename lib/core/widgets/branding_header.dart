@@ -1,21 +1,20 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 class BrandingHeader extends StatelessWidget {
-  final String? title;
-  final String? subtitle;
-  final double iconSize;
-  final CrossAxisAlignment crossAxisAlignment;
-
-  const BrandingHeader({
+  const new({
     super.key,
     this.title,
     this.subtitle,
     this.iconSize = 64,
     this.crossAxisAlignment = .center,
   });
+  final String? title;
+  final String? subtitle;
+  final double iconSize;
+  final CrossAxisAlignment crossAxisAlignment;
 
   @override
   Widget build(BuildContext context) {

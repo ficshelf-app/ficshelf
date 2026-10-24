@@ -9,10 +9,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// directly and this service stays dormant.
 @singleton
 class TrashService {
+  new(this._ficsDao, this._supabase);
   final FicsDao _ficsDao;
   final SupabaseClient _supabase;
-
-  TrashService(this._ficsDao, this._supabase);
 
   Future<void> deleteAllFics() async {
     await _supabase.from('fics').delete().eq('user_id', _supabase.auth.currentUser!.id);

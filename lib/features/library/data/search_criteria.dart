@@ -5,18 +5,7 @@ import 'package:ficshelf/core/utils/date_preset.dart';
 const Object _sentinel = Object();
 
 class SearchCriteria {
-  final String? query;
-  final String? shelfId;
-  final ReadStatus? readStatus;
-  final FicStatus? ficStatus;
-  final int? ratingMin;
-  final String? datePreset;
-  final DateTime? startDate;
-  final DateTime? endDate;
-  final int? wordsMin;
-  final int? wordsMax;
-
-  const SearchCriteria({
+  const new({
     this.query,
     this.shelfId,
     this.readStatus,
@@ -32,7 +21,7 @@ class SearchCriteria {
   }) : startDate = startDate ?? addedAtFrom,
        endDate = endDate ?? addedAtTo;
 
-  factory SearchCriteria.fromRouteParams({
+  factory fromRouteParams({
     String? query,
     String? shelfId,
     String? status,
@@ -57,6 +46,16 @@ class SearchCriteria {
       wordsMax: wMax,
     );
   }
+  final String? query;
+  final String? shelfId;
+  final ReadStatus? readStatus;
+  final FicStatus? ficStatus;
+  final int? ratingMin;
+  final String? datePreset;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final int? wordsMin;
+  final int? wordsMax;
 
   DateTime? get addedAtFrom =>
       startDate ??
@@ -78,7 +77,7 @@ class SearchCriteria {
       wordsMax != null;
 
   int get activeCount {
-    int count = 0;
+    var count = 0;
     if (readStatus != null) {
       count++;
     }

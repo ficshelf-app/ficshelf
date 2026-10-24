@@ -11,9 +11,8 @@ abstract class SecureSettingsStore {
 }
 
 class FlutterSecureSettingsStore implements SecureSettingsStore {
+  const new([this._storage = const FlutterSecureStorage()]);
   final FlutterSecureStorage _storage;
-
-  const FlutterSecureSettingsStore([this._storage = const FlutterSecureStorage()]);
 
   @override
   Future<void> delete(String key) => _storage.delete(key: key);
@@ -26,7 +25,7 @@ class FlutterSecureSettingsStore implements SecureSettingsStore {
 }
 
 class SharedPreferencesSecureSettingsStore implements SecureSettingsStore {
-  const SharedPreferencesSecureSettingsStore();
+  const new();
 
   String _storageKey(String key) => 'secure.$key';
 
@@ -51,25 +50,24 @@ class SharedPreferencesSecureSettingsStore implements SecureSettingsStore {
 
 @singleton
 class Settings {
-  final biometricsEnabled = ValueNotifier(false);
-  final biometricsAvailable = ValueNotifier(false);
-  final isUnlocked = ValueNotifier(false);
-  final hasBookFusionApiKey = ValueNotifier(false);
-  final hasAo3SessionToken = ValueNotifier(false);
-  final hasAo3Credentials = ValueNotifier(false);
-  final ao3Username = ValueNotifier<String?>(null);
-
-  final LocalAuthentication localAuth;
-  final SecureSettingsStore _secureStore;
-  late SharedPreferences _settingsPrefs;
-
-  Settings({LocalAuthentication? localAuth, SecureSettingsStore? secureStore})
+  new({LocalAuthentication? localAuth, SecureSettingsStore? secureStore})
     : localAuth = localAuth ?? LocalAuthentication(),
       _secureStore =
           secureStore ??
           (kIsWeb
               ? const SharedPreferencesSecureSettingsStore()
               : const FlutterSecureSettingsStore());
+  final ValueNotifier<bool> biometricsEnabled = ValueNotifier(false);
+  final ValueNotifier<bool> biometricsAvailable = ValueNotifier(false);
+  final ValueNotifier<bool> isUnlocked = ValueNotifier(false);
+  final ValueNotifier<bool> hasBookFusionApiKey = ValueNotifier(false);
+  final ValueNotifier<bool> hasAo3SessionToken = ValueNotifier(false);
+  final ValueNotifier<bool> hasAo3Credentials = ValueNotifier(false);
+  final ao3Username = ValueNotifier<String?>(null);
+
+  final LocalAuthentication localAuth;
+  final SecureSettingsStore _secureStore;
+  late SharedPreferences _settingsPrefs;
 
   @factoryMethod
   static Future<Settings> create() async {

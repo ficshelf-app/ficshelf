@@ -1,26 +1,25 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 class AppStateView extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.title,
+    required this.message,
+    super.key,
+    this.action,
+    this.iconColor,
+    this.animated = true,
+  });
   final IconData icon;
   final String title;
   final String message;
   final Widget? action;
   final Color? iconColor;
   final bool animated;
-
-  const AppStateView({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.message,
-    this.action,
-    this.iconColor,
-    this.animated = true,
-  });
 
   @override
   Widget build(BuildContext context) {

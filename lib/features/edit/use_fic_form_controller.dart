@@ -5,33 +5,12 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 class FicFormController {
-  final TextEditingController titleController;
-  final TextEditingController authorController;
-  final TextEditingController chaptersController;
-  final TextEditingController createdController;
-  final TextEditingController sourceController;
-  final TextEditingController descriptionController;
-  final TextEditingController updatedController;
-  final TextEditingController wordsController;
-  final TextEditingController reviewController;
-  final FocusNode wordsFocusNode;
-  final ValueNotifier<DateTime?> createdDate;
-  final ValueNotifier<DateTime?> updatedDate;
-  final ValueNotifier<DateTime?> finishedDate;
-  final ValueNotifier<FicStatus> status;
-  final ValueNotifier<ReadStatus> readStatus;
-  final ValueNotifier<int> rating;
-  final ValueNotifier<List<String>> tags;
-  final ValueNotifier<List<String>> selectedShelfIds;
-  final ValueNotifier<int> readChapter;
-  final NumberFormat wordsFormatter;
-
-  const FicFormController({
+  const new({
     required this.titleController,
     required this.authorController,
     required this.chaptersController,
@@ -53,6 +32,26 @@ class FicFormController {
     required this.readChapter,
     required this.wordsFormatter,
   });
+  final TextEditingController titleController;
+  final TextEditingController authorController;
+  final TextEditingController chaptersController;
+  final TextEditingController createdController;
+  final TextEditingController sourceController;
+  final TextEditingController descriptionController;
+  final TextEditingController updatedController;
+  final TextEditingController wordsController;
+  final TextEditingController reviewController;
+  final FocusNode wordsFocusNode;
+  final ValueNotifier<DateTime?> createdDate;
+  final ValueNotifier<DateTime?> updatedDate;
+  final ValueNotifier<DateTime?> finishedDate;
+  final ValueNotifier<FicStatus> status;
+  final ValueNotifier<ReadStatus> readStatus;
+  final ValueNotifier<int> rating;
+  final ValueNotifier<List<String>> tags;
+  final ValueNotifier<List<String>> selectedShelfIds;
+  final ValueNotifier<int> readChapter;
+  final NumberFormat wordsFormatter;
 
   Listenable get changes => Listenable.merge([
     titleController,
@@ -75,7 +74,7 @@ class FicFormController {
 
   bool get hasSource => sourceController.text.isNotEmpty;
 
-  static const _maxInt = -1 >>> 1;
+  static const int _maxInt = -1 >>> 1;
 
   int get maxChapters => int.tryParse(chaptersController.text) ?? _maxInt;
 
@@ -144,7 +143,7 @@ class FicFormController {
   static String _dateText(DateTime? date) => date?.toIso8601String().substring(0, 10) ?? '';
 
   static String _plainTextDescription(String? text) =>
-      text?.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '') ?? '';
+      text?.replaceAll(RegExp('<[^>]*>|&[^;]+;'), '') ?? '';
 }
 
 FicFormController useFicFormController() {

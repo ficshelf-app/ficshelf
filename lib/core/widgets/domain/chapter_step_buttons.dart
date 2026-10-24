@@ -3,16 +3,10 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ChapterStepButtons extends StatelessWidget {
+  const new({required this.current, required this.max, required this.onChanged, super.key});
   final int current;
   final int max;
   final ValueChanged<int> onChanged;
-
-  const ChapterStepButtons({
-    super.key,
-    required this.current,
-    required this.max,
-    required this.onChanged,
-  });
 
   @override
   Widget build(BuildContext context) {

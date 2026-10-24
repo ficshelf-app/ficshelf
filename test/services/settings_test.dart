@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../support/test_harness.dart';
 
 class FakeLocalAuthentication extends LocalAuthentication {
-  FakeLocalAuthentication(this.available);
+  new(this.available);
 
   final bool available;
 

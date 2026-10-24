@@ -6,18 +6,17 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DashboardMilestoneSection extends StatelessWidget {
-  final Milestone? activeMilestone;
-  final bool hasMultipleMilestones;
-  final void Function(String id) onDismissMilestone;
-  final VoidCallback onDismissAllMilestones;
-
-  const DashboardMilestoneSection({
-    super.key,
+  const new({
     required this.activeMilestone,
     required this.hasMultipleMilestones,
     required this.onDismissMilestone,
     required this.onDismissAllMilestones,
+    super.key,
   });
+  final Milestone? activeMilestone;
+  final bool hasMultipleMilestones;
+  final void Function(String id) onDismissMilestone;
+  final VoidCallback onDismissAllMilestones;
 
   @override
   Widget build(BuildContext context) {

@@ -9,11 +9,10 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DiscoveryList extends StatelessWidget {
+  const new({required this.fics, required this.isLoading, super.key, this.onSeeAll});
   final List<Fic> fics;
   final bool isLoading;
   final VoidCallback? onSeeAll;
-
-  const DiscoveryList({super.key, required this.fics, required this.isLoading, this.onSeeAll});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +26,6 @@ class DiscoveryList extends StatelessWidget {
     if (isLoading) {
       return M3EList(
         itemCount: 3,
-        gap: AppSpacing.xxs,
         color: listColor,
         margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -67,7 +65,6 @@ class DiscoveryList extends StatelessWidget {
     final rowCount = totalItems;
     return M3EList(
       itemCount: rowCount,
-      gap: AppSpacing.xxs,
       color: listColor,
       margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

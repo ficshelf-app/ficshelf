@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// Features platform source indicators (AO3, FanFiction.net, SIYE),
 /// instant link intake, and a dedicated manual entry route for offline/untracked stories.
 class FicAddDialog extends HookWidget {
-  const FicAddDialog({super.key});
+  const new({super.key});
 
   /// Presents the add dialog as an M3E bottom sheet.
   static Future<void> show(BuildContext context) async {
@@ -250,11 +250,10 @@ class FicAddDialog extends HookWidget {
 }
 
 class _SourceTag extends StatelessWidget {
+  const new({required this.label, required this.scheme, required this.typeScale});
   final String label;
   final M3EColorScheme scheme;
   final M3ETypeScale typeScale;
-
-  const _SourceTag({required this.label, required this.scheme, required this.typeScale});
 
   @override
   Widget build(BuildContext context) {

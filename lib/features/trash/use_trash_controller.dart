@@ -5,9 +5,9 @@ import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/trash_service.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef TrashControllerState = ({
   AsyncSnapshot<List<Fic>> deletedSnapshot,
@@ -28,14 +28,14 @@ TrashControllerState useTrashController() {
   final deletedSnapshot = useStream(useMemoized(() => db.queryDeleted().watch()));
   final fics = deletedSnapshot.data ?? const <Fic>[];
 
-  final onRestore = useCallback((Fic fic) async {
+  final onRestore = useCallback((fic) async {
     await db.restoreFic(fic.id);
     await HapticFeedback.mediumImpact();
     if (!context.mounted) return;
     AppNotifications.showSuccess(context, 'Restored "${fic.title}"');
   }, [context, db]);
 
-  final onPermanentDelete = useCallback((Fic fic) async {
+  final onPermanentDelete = useCallback((fic) async {
     await runConfirmedAction(
       context,
       icon: Icons.delete_forever_rounded,

@@ -57,7 +57,7 @@ void main() {
       userMetadata: const {'name': 'Supa User'},
       aud: 'authenticated',
       email: 'user@example.com',
-      createdAt: DateTime(2024, 1, 1).toIso8601String(),
+      createdAt: DateTime(2024).toIso8601String(),
     );
 
     await supabase.auth.setInitialSession(
@@ -152,8 +152,7 @@ void main() {
       final firstLogin = AppUser(
         id: 'other-online-user',
         email: 'first@example.com',
-        name: null,
-        createdAt: DateTime(2024, 1, 1),
+        createdAt: DateTime(2024),
         type: .online,
       );
       SharedPreferences.setMockInitialValues({

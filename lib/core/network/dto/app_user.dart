@@ -8,17 +8,16 @@ enum UserType { online, offline }
 
 @freezed
 abstract class AppUser with _$AppUser {
-  const AppUser._();
-
-  const factory AppUser({
+  const factory({
     required String id,
     required String email,
-    String? name,
     @JsonKey(fromJson: dateTimeFromJson, toJson: dateTimeToJson) required DateTime createdAt,
     required UserType type,
+    String? name,
   }) = _AppUser;
+  const new _();
 
-  factory AppUser.fromJson(Map<String, dynamic> json) => _$AppUserFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$AppUserFromJson(json);
 
   bool get isOnline => type == .online;
   bool get isOffline => type == .offline;

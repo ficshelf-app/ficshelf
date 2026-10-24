@@ -4,29 +4,16 @@ import 'package:ficshelf/features/library/data/library_query.dart';
 import 'package:ficshelf/features/library/use_library_controller.dart';
 import 'package:ficshelf/features/library/widgets/library_filter_bar.dart';
 import 'package:ficshelf/features/library/widgets/library_paged_list.dart';
-import 'package:ficshelf/features/library/widgets/library_search_bar.dart';
 import 'package:ficshelf/features/library/widgets/library_scroll_to_top_fab.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:ficshelf/features/library/widgets/library_search_bar.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
 
 @RoutePage()
 class LibraryScreen extends HookWidget {
-  final String? q;
-  final String? status;
-  final String? ficStatus;
-  final String? sort;
-  final String? order;
-  final String? preset;
-  final DateTime? start;
-  final DateTime? end;
-  final int? rating;
-  final String? shelf;
-  final int? wordsMin;
-  final int? wordsMax;
-
-  const LibraryScreen({
+  const new({
     super.key,
     @QueryParam('q') this.q,
     @QueryParam('status') this.status,
@@ -41,6 +28,18 @@ class LibraryScreen extends HookWidget {
     @QueryParam('wMin') this.wordsMin,
     @QueryParam('wMax') this.wordsMax,
   });
+  final String? q;
+  final String? status;
+  final String? ficStatus;
+  final String? sort;
+  final String? order;
+  final String? preset;
+  final DateTime? start;
+  final DateTime? end;
+  final int? rating;
+  final String? shelf;
+  final int? wordsMin;
+  final int? wordsMax;
 
   @override
   Widget build(BuildContext context) {

@@ -59,7 +59,7 @@ void main() {
     expect(find.byType(M3EIconButton), findsWidgets);
     expect(tester.takeException(), isNull);
 
-    scrollController.jumpTo(270.0);
+    scrollController.jumpTo(270);
     await tester.pump();
     expect(tester.takeException(), isNull);
   });

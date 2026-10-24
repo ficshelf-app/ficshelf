@@ -13,7 +13,7 @@ void main() {
         ficStatus: 'complete',
         rating: 4,
         preset: 'month',
-        start: DateTime.utc(2024, 1, 1),
+        start: DateTime.utc(2024),
         end: DateTime.utc(2024, 1, 31),
         wMin: 1000,
         wMax: 5000,

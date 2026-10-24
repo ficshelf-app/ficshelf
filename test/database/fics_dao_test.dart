@@ -130,7 +130,7 @@ void main() {
 
       final restored = await dao.restoreAllDeleted();
       expect(restored, hasLength(2));
-      expect(restored.every((fic) => fic.isDeleted == false), true);
+      expect(restored.every((fic) => !fic.isDeleted), true);
 
       await dao.deleteFic(deletedA.id);
       await dao.deleteFic(deletedB.id);
@@ -202,7 +202,7 @@ void main() {
           author: 'Author D',
           words: 4000,
           readStatus: .finished,
-          finishedAt: Value(DateTime(2024, 4, 1)),
+          finishedAt: Value(DateTime(2024, 4)),
         ),
       );
       await dao.createFic(
@@ -225,7 +225,7 @@ void main() {
         ),
       );
 
-      final start = DateTime(2024, 3, 1);
+      final start = DateTime(2024, 3);
       final end = DateTime(2024, 3, 31, 23, 59, 59);
 
       final readCount = await dao.queryReadCount(startDate: start, endDate: end).getSingle();
@@ -259,7 +259,7 @@ void main() {
         ),
       );
 
-      final fromMarch = await dao.queryReadCount(startDate: DateTime(2024, 3, 1)).getSingle();
+      final fromMarch = await dao.queryReadCount(startDate: DateTime(2024, 3)).getSingle();
       final untilJanuary = await dao
           .queryWordsRead(endDate: DateTime(2024, 1, 31, 23, 59, 59))
           .getSingle();

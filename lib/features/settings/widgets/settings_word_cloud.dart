@@ -2,13 +2,12 @@ import 'dart:math';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_scatter/flutter_scatter.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SettingsWordCloud extends StatelessWidget {
+  const new({required this.tagsFuture, super.key});
   final Future<Map<String, int>> tagsFuture;
-
-  const SettingsWordCloud({super.key, required this.tagsFuture});
 
   @override
   Widget build(BuildContext context) {
@@ -25,21 +24,21 @@ class SettingsWordCloud extends StatelessWidget {
                 width: .infinity,
               ).paddingSymmetric(horizontal: 24).expanded()
             else if (snapshot.hasError)
-              Text("Error: ${snapshot.error}").toCenter().paddingSymmetric(vertical: 48).expanded()
+              Text('Error: ${snapshot.error}').toCenter().paddingSymmetric(vertical: 48).expanded()
             else if (!snapshot.hasData || snapshot.data!.isEmpty)
-              const Text("No tags found in your library.")
+              const Text('No tags found in your library.')
                   .toCenter()
                   .paddingSymmetric(vertical: 48)
                   .expanded()
             else
               InteractiveViewer(
-                maxScale: 4.0,
+                maxScale: 4,
                 minScale: 0.5,
                 child: FittedBox(
                   fit: .scaleDown,
                   child: Scatter(
                     fillGaps: true,
-                    delegate: ArchimedeanSpiralScatterDelegate(ratio: 1.0),
+                    delegate: ArchimedeanSpiralScatterDelegate(ratio: 1),
                     children: _buildScatterItems(context, snapshot.data!),
                   ),
                 ).paddingAll(16).toCenter(),
@@ -54,8 +53,8 @@ class SettingsWordCloud extends StatelessWidget {
     final items = <Widget>[];
     if (tagCounts.isEmpty) return items;
 
-    int maxCount = tagCounts.values.reduce(max);
-    int minCount = tagCounts.values.reduce(min);
+    final maxCount = tagCounts.values.reduce(max);
+    var minCount = tagCounts.values.reduce(min);
 
     // Safety check to avoid division by zero
     if (maxCount == minCount) {

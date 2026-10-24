@@ -1,25 +1,25 @@
 import 'dart:io' show Platform;
 
 import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/theme/themes.dart';
+import 'package:ficshelf/features/auth/biometric_gate.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.dart';
 import 'package:ficshelf/router.gr.dart';
-import 'package:ficshelf/features/auth/biometric_gate.dart';
-import 'package:ficshelf/core/theme/themes.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:share_handler/share_handler.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:share_handler/share_handler.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() async {
   if (kDebugMode) {
     final logCollector = PrintLogCollector();
     final originalDebugPrint = debugPrint;
-    debugPrint = (String? message, {int? wrapWidth}) {
+    debugPrint = (message, {wrapWidth}) {
       if (message != null) {
         logCollector.addLog(message);
       }
@@ -29,7 +29,7 @@ void main() async {
   } else {
     WidgetsFlutterBinding.ensureInitialized();
   }
-  await dotenv.load(fileName: ".env", isOptional: true);
+  await dotenv.load(isOptional: true);
   await Supabase.initialize(
     url: _requiredEnv('SUPABASE_URL'),
     publishableKey: _requiredEnv('SUPABASE_ANON_KEY'),
@@ -55,7 +55,7 @@ String _requiredEnv(String name) {
 }
 
 class FicShelfApp extends HookWidget {
-  const FicShelfApp({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +65,7 @@ class FicShelfApp extends HookWidget {
     useEffect(() {
       if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return null;
 
-      final sub = ShareHandlerPlatform.instance.sharedMediaStream.listen((SharedMedia media) async {
+      final sub = ShareHandlerPlatform.instance.sharedMediaStream.listen((media) async {
         final url = media.content;
         if (url != null) {
           final fic = await db.queryFicForSource(url).getSingleOrNull();
@@ -93,7 +93,7 @@ class FicShelfApp extends HookWidget {
         }
       });
 
-      return () => sub.cancel();
+      return sub.cancel;
     }, const []);
 
     return M3ETheme(

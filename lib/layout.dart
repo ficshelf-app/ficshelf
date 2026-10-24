@@ -2,26 +2,25 @@ import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:ficshelf/core/navigation/shell_transitions.dart';
-import 'package:ficshelf/features/library/library_memory.dart';
+import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/widgets/domain/add_dialog.dart';
 import 'package:ficshelf/core/widgets/shell_bottom_bar.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
+import 'package:ficshelf/features/library/library_memory.dart';
+import 'package:ficshelf/features/library/library_search_focus.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
-import 'package:ficshelf/features/library/library_search_focus.dart';
-import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 
 @RoutePage()
 class LayoutScreen extends HookWidget {
+  const new({super.key});
   static const dashboardIndex = 0;
   static const libraryIndex = 1;
   static const settingsIndex = 2;
 
   static final _shellScaffoldKey = GlobalKey<ScaffoldState>();
-
-  const LayoutScreen({super.key});
 
   void _openDrawer() => _shellScaffoldKey.currentState?.openDrawer();
 
@@ -96,7 +95,7 @@ class LayoutScreen extends HookWidget {
 }
 
 class _RouteChangeObserver extends NavigatorObserver {
-  _RouteChangeObserver(this.onChange);
+  new(this.onChange);
 
   final VoidCallback onChange;
 

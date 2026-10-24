@@ -3,21 +3,13 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_table.dart';
-import 'package:uuid/uuid.dart';
 import 'package:injectable/injectable.dart';
+import 'package:uuid/uuid.dart';
 
 part 'shelves_dao.g.dart';
 
 class ShelfWithStats {
-  final Shelf shelf;
-  final int ficCount;
-  final int totalWords;
-  final int unreadCount;
-  final int readingCount;
-  final int finishedCount;
-  final int abandonedCount;
-
-  const ShelfWithStats({
+  const new({
     required this.shelf,
     required this.ficCount,
     this.totalWords = 0,
@@ -26,6 +18,13 @@ class ShelfWithStats {
     this.finishedCount = 0,
     this.abandonedCount = 0,
   });
+  final Shelf shelf;
+  final int ficCount;
+  final int totalWords;
+  final int unreadCount;
+  final int readingCount;
+  final int finishedCount;
+  final int abandonedCount;
 }
 
 typedef ShelfBrowseData = ({ShelfWithStats stats, List<Fic> previewFics});
@@ -33,7 +32,7 @@ typedef ShelfBrowseData = ({ShelfWithStats stats, List<Fic> previewFics});
 @singleton
 @DriftAccessor(tables: [Shelves, FicShelves])
 class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
-  ShelvesDao(super.attachedDatabase);
+  new(super.attachedDatabase);
 
   Selectable<Shelf> getAllShelves() {
     return select(shelves)..where((t) => t.isDeleted.equals(false));

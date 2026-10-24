@@ -1,16 +1,14 @@
 import 'package:ficfetch/ficfetch.dart';
+import 'package:ficshelf/core/network/ficfetch_http_client_web.dart'
+    if (dart.library.ffi) 'package:ficshelf/core/network/ficfetch_http_client_io.dart';
+import 'package:ficshelf/injector.config.dart';
+import 'package:ficshelf/router.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:ficshelf/router.dart';
-import 'package:ficshelf/core/network/ficfetch_http_client_web.dart'
-    if (dart.library.ffi) 'package:ficshelf/core/network/ficfetch_http_client_io.dart';
-
-import 'injector.config.dart';
-
-final getIt = GetIt.instance;
+final GetIt getIt = GetIt.instance;
 
 typedef Auth = GoTrueClient;
 

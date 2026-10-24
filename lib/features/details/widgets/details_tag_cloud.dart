@@ -5,16 +5,10 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DetailsTagCloud extends HookWidget {
+  const new({required this.isLoading, required this.tags, required this.onTagTapped, super.key});
   final bool isLoading;
   final List<String> tags;
   final void Function(String tag) onTagTapped;
-
-  const DetailsTagCloud({
-    super.key,
-    required this.isLoading,
-    required this.tags,
-    required this.onTagTapped,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +39,7 @@ class DetailsTagCloud extends HookWidget {
 
     if (tags.isEmpty) return const SizedBox.shrink();
 
-    final maxInitial = 8;
+    const maxInitial = 8;
     final hasOverflow = tags.length > maxInitial;
     final visibleTags = (hasOverflow && !isExpanded.value) ? tags.take(maxInitial).toList() : tags;
 
@@ -81,15 +75,9 @@ class DetailsTagCloud extends HookWidget {
             runSpacing: AppSpacing.sm,
             children: [
               for (final tag in visibleTags)
-                M3EChip(
-                  type: .assist,
-                  elevated: true,
-                  label: tag,
-                  onPressed: () => onTagTapped(tag),
-                ),
+                M3EChip(elevated: true, label: tag, onPressed: () => onTagTapped(tag)),
               if (hasOverflow)
                 M3EChip(
-                  type: .assist,
                   elevated: true,
                   label: isExpanded.value ? 'Show less' : '+${tags.length - maxInitial} more',
                   leading: Icon(

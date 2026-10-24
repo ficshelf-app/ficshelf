@@ -1,24 +1,17 @@
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-
 import 'package:ficshelf/features/details/widgets/metadata_card_cells.dart';
 import 'package:ficshelf/features/details/widgets/metadata_loading.dart';
 import 'package:ficshelf/features/details/widgets/metadata_source_card.dart';
+import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 
 class DetailsMetadataSection extends StatelessWidget {
+  const new({required this.isLoading, required this.fic, required this.onOpenSource, super.key});
   final bool isLoading;
   final Fic? fic;
   final Future<void> Function(String url) onOpenSource;
-
-  const DetailsMetadataSection({
-    super.key,
-    required this.isLoading,
-    required this.fic,
-    required this.onOpenSource,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +41,7 @@ class DetailsMetadataSection extends StatelessWidget {
   }
 
   String _formatDate(DateTime? value) {
-    if (value == null) return "Unknown";
+    if (value == null) return 'Unknown';
     return DateFormat.yMMMd().format(value.toLocal());
   }
 }

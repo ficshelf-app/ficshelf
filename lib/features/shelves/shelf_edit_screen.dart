@@ -1,20 +1,19 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:ficshelf/features/shelves/use_shelf_edit_controller.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
 
 @RoutePage()
 class ShelfEditScreen extends HookWidget {
+  const new({super.key, @QueryParam() this.shelfId});
   final String? shelfId;
-
-  const ShelfEditScreen({super.key, @QueryParam() this.shelfId});
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +57,6 @@ class ShelfEditScreen extends HookWidget {
                 controller: controller.descriptionController,
                 label: 'Description (Optional)',
                 supportingText: 'What kind of fics go here?',
-                maxLines: 1,
                 showClearButton: true,
               ),
               const SizedBox(height: 24),
@@ -164,7 +162,7 @@ class ShelfEditScreen extends HookWidget {
                         if (controller.isExisting)
                           M3EToolbarAction(
                             icon: M3EIcons.delete_rounded,
-                            onPressed: () => controller.delete(),
+                            onPressed: controller.delete,
                             enabled: !controller.isWorking.value,
                             isDestructive: true,
                           ),

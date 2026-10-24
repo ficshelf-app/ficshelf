@@ -1,22 +1,21 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/features/edit/widgets/edit_section.dart';
+import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/fields/single_select_button.dart';
-import 'package:ficshelf/core/network/dto/fic_status.dart';
-import 'package:ficshelf/features/edit/widgets/tag_list_form_field.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
+import 'package:ficshelf/features/edit/widgets/edit_section.dart';
+import 'package:ficshelf/features/edit/widgets/tag_list_form_field.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditMetadataSection extends StatelessWidget {
+  const new({required this.form, super.key});
   final FicFormController form;
-
-  const EditMetadataSection({super.key, required this.form});
 
   @override
   Widget build(BuildContext context) {
     return EditSection(
-      title: "Content metadata",
+      title: 'Content metadata',
       child: Column(
         spacing: AppSpacing.sm,
         children: [
@@ -56,11 +55,10 @@ class EditMetadataSection extends StatelessWidget {
 }
 
 class _DateField extends StatelessWidget {
+  const new({required this.label, required this.controller, required this.date});
   final String label;
   final TextEditingController controller;
   final ValueNotifier<DateTime?> date;
-
-  const _DateField({required this.label, required this.controller, required this.date});
 
   @override
   Widget build(BuildContext context) {

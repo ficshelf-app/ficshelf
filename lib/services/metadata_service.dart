@@ -1,22 +1,21 @@
 import 'dart:typed_data';
 
 import 'package:ficfetch/ficfetch.dart';
+import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/settings.dart';
-import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:injectable/injectable.dart';
 import 'package:legalize/legalize.dart';
 
 @singleton
 class MetadataService {
+  new(this._settings, this._ficfetch, [this._fileSaver = platformFileSave]);
   final FicfetchClient _ficfetch;
   final FicFileSaver _fileSaver;
   final Settings _settings;
 
   DownloadedFic? _cachedDownload;
   Uri? _cachedUri;
-
-  MetadataService(this._settings, this._ficfetch, [this._fileSaver = platformFileSave]);
 
   @factoryMethod
   static MetadataService create(Settings settings, FicfetchClient ficfetch) =>

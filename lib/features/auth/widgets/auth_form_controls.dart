@@ -5,9 +5,8 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AuthErrorText extends StatelessWidget {
+  const new({required this.message, super.key});
   final String? message;
-
-  const AuthErrorText({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -24,23 +23,21 @@ class AuthErrorText extends StatelessWidget {
 }
 
 class AuthSubmitButton extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.isSubmitting,
+    required this.onPressed,
+    super.key,
+    this.animate = false,
+  });
   final String label;
   final bool isSubmitting;
   final VoidCallback onPressed;
   final bool animate;
 
-  const AuthSubmitButton({
-    super.key,
-    required this.label,
-    required this.isSubmitting,
-    required this.onPressed,
-    this.animate = false,
-  });
-
   @override
   Widget build(BuildContext context) {
     Widget button = M3EButton(
-      style: M3EButtonStyle.filled,
       size: M3EButtonSize.md,
       onPressed: isSubmitting ? null : onPressed,
       child: isSubmitting
@@ -60,22 +57,15 @@ class AuthSubmitButton extends StatelessWidget {
 }
 
 class AuthOfflineButton extends StatelessWidget {
+  const new({required this.isSubmitting, required this.onPressed, super.key, this.animate = false});
   final bool isSubmitting;
   final VoidCallback onPressed;
   final bool animate;
-
-  const AuthOfflineButton({
-    super.key,
-    required this.isSubmitting,
-    required this.onPressed,
-    this.animate = false,
-  });
 
   @override
   Widget build(BuildContext context) {
     Widget button = M3EButton.icon(
       style: M3EButtonStyle.text,
-      size: M3EButtonSize.sm,
       onPressed: isSubmitting ? null : onPressed,
       icon: const Icon(M3EIcons.wifi_off),
       label: const Text('Use Offline Account'),
@@ -90,18 +80,17 @@ class AuthOfflineButton extends StatelessWidget {
 }
 
 class AuthRouteLink extends StatelessWidget {
+  const new({
+    required this.prompt,
+    required this.label,
+    required this.onPressed,
+    super.key,
+    this.animate = false,
+  });
   final String prompt;
   final String label;
   final VoidCallback onPressed;
   final bool animate;
-
-  const AuthRouteLink({
-    super.key,
-    required this.prompt,
-    required this.label,
-    required this.onPressed,
-    this.animate = false,
-  });
 
   @override
   Widget build(BuildContext context) {

@@ -5,16 +5,10 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TrashSummary extends StatelessWidget {
+  const new({required this.count, required this.onRestoreAll, required this.onClearAll, super.key});
   final int count;
   final VoidCallback onRestoreAll;
   final VoidCallback onClearAll;
-
-  const TrashSummary({
-    super.key,
-    required this.count,
-    required this.onRestoreAll,
-    required this.onClearAll,
-  });
 
   @override
   Widget build(BuildContext context) {

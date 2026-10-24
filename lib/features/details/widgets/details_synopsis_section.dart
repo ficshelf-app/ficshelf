@@ -6,10 +6,9 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DetailsSynopsisSection extends HookWidget {
+  const new({required this.isLoading, required this.fic, super.key});
   final bool isLoading;
   final Fic? fic;
-
-  const DetailsSynopsisSection({super.key, required this.isLoading, required this.fic});
 
   @override
   Widget build(BuildContext context) {

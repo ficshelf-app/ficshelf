@@ -36,13 +36,12 @@ class FakeUserService extends Mock implements UserService {
 
 /// A controllable [InternetConnection] for testing.
 class TestInternetConnection extends InternetConnection {
-  final StreamController<InternetStatus> _controller = StreamController<InternetStatus>.broadcast();
-  InternetStatus _currentStatus = .disconnected;
-
-  TestInternetConnection()
+  new()
     : super.createInstance(
         customCheckOptions: [InternetCheckOption(uri: Uri.parse('http://127.0.0.1:1'))],
       );
+  final StreamController<InternetStatus> _controller = StreamController<InternetStatus>.broadcast();
+  InternetStatus _currentStatus = .disconnected;
 
   void emit(InternetStatus status) {
     _currentStatus = status;

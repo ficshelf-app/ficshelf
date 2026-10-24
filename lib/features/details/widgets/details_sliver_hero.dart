@@ -11,20 +11,19 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DetailsSliverHero extends StatelessWidget {
+  const new({
+    required this.isLoading,
+    required this.fic,
+    required this.shelves,
+    required this.manageShelves,
+    super.key,
+    this.onOpenSource,
+  });
   final bool isLoading;
   final Fic? fic;
   final List<Shelf> shelves;
   final VoidCallback manageShelves;
   final Future<void> Function(String url)? onOpenSource;
-
-  const DetailsSliverHero({
-    super.key,
-    required this.isLoading,
-    required this.fic,
-    required this.shelves,
-    required this.manageShelves,
-    this.onOpenSource,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +47,15 @@ class DetailsSliverHero extends StatelessWidget {
 }
 
 class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
+  new({
+    required this.minExtent,
+    required this.maxExtent,
+    required this.isLoading,
+    required this.fic,
+    required this.shelves,
+    required this.manageShelves,
+    this.onOpenSource,
+  });
   @override
   final double minExtent;
   @override
@@ -58,16 +66,6 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
   final List<Shelf> shelves;
   final VoidCallback manageShelves;
   final Future<void> Function(String url)? onOpenSource;
-
-  _DetailsHeroDelegate({
-    required this.minExtent,
-    required this.maxExtent,
-    required this.isLoading,
-    required this.fic,
-    required this.shelves,
-    required this.manageShelves,
-    this.onOpenSource,
-  });
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
@@ -110,11 +108,10 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                 top: topPadding + kToolbarHeight - (shrinkOffset * 0.4),
                 left: AppSpacing.lg,
                 right: AppSpacing.lg,
-                height: 226.0,
+                height: 226,
                 child: Opacity(
                   opacity: (progress - 0.25).clamp(0.0, 1.0) / 0.75,
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       if (isLoading)
                         const CustomShimmer(width: 144, height: 216, radius: 16)
@@ -257,7 +254,6 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
   Widget _buildShelvesSummary(BuildContext context, M3EColorScheme scheme, M3EThemeData theme) {
     if (shelves.isEmpty) {
       return M3EChip(
-        type: .assist,
         leading: const Icon(M3EIcons.add_rounded, size: 16),
         label: 'Add to shelf',
         elevated: true,
@@ -271,7 +267,6 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
         children: [
           for (final shelf in shelves) ...[
             M3EChip(
-              type: .assist,
               leading: Icon(
                 ShelfIcons.getIcon(shelf.icon),
                 size: 14,

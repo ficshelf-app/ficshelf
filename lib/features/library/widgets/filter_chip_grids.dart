@@ -1,13 +1,12 @@
-import 'package:ficshelf/core/widgets/filter_section.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
+import 'package:ficshelf/core/widgets/filter_section.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FilterStatusGrid extends StatelessWidget {
+  const new({required this.selectedStatus, required this.onChanged, super.key});
   final ReadStatus? selectedStatus;
   final ValueChanged<ReadStatus?> onChanged;
-
-  const FilterStatusGrid({super.key, required this.selectedStatus, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -28,16 +27,10 @@ class FilterStatusGrid extends StatelessWidget {
 }
 
 class FilterWordCountGrid extends StatelessWidget {
+  const new({required this.wordsMin, required this.wordsMax, required this.onChanged, super.key});
   final int? wordsMin;
   final int? wordsMax;
   final void Function(int? min, int? max) onChanged;
-
-  const FilterWordCountGrid({
-    super.key,
-    required this.wordsMin,
-    required this.wordsMax,
-    required this.onChanged,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -58,10 +51,9 @@ class FilterWordCountGrid extends StatelessWidget {
 }
 
 class FilterFicStatusGrid extends StatelessWidget {
+  const new({required this.selectedStatus, required this.onChanged, super.key});
   final FicStatus? selectedStatus;
   final ValueChanged<FicStatus?> onChanged;
-
-  const FilterFicStatusGrid({super.key, required this.selectedStatus, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {

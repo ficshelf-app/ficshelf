@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:ficshelf/features/library/library_memory.dart';
+import 'package:ficshelf/layout.dart' show LayoutScreen;
 import 'package:ficshelf/router.gr.dart';
 import 'package:material_3_expressive/components/navigation_rail/components/m3e_rail_item_button.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -10,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// drawer. Installed by [LayoutScreen] above [AutoTabsScaffold] so tab
 /// screens can open the drawer from their own AppBars.
 class ShellDrawerScope extends InheritedWidget {
-  const ShellDrawerScope({required this.openDrawer, required super.child, super.key});
+  const new({required this.openDrawer, required super.child, super.key});
 
   final VoidCallback openDrawer;
 
@@ -31,7 +32,7 @@ class ShellDrawerScope extends InheritedWidget {
 /// Hamburger that opens the shell navigation drawer. Rendered as the
 /// leading widget of each tab screen's AppBar.
 class ShellDrawerButton extends StatelessWidget {
-  const ShellDrawerButton({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -50,11 +51,11 @@ class ShellDrawerButton extends StatelessWidget {
 /// (separated from the primary destinations), and the random-unread action
 /// ([onLucky]) is a rail destination.
 class ShellDrawer extends StatelessWidget {
-  const ShellDrawer({super.key, required this.onLucky});
+  const new({required this.onLucky, super.key});
 
   final VoidCallback onLucky;
 
-  static final _destinations = [
+  static final List<String> _destinations = [
     DashboardRoute.name,
     LibraryRoute.name,
     ShelvesRoute.name,
@@ -126,10 +127,8 @@ class ShellDrawer extends StatelessWidget {
               child: M3ENavigationRail(
                 scrollable: false,
                 type: M3ENavigationRailType.alwaysExpand,
-                labelBehavior: M3ENavigationRailLabelBehavior.alwaysShow,
                 selectedIndex: _destinations.indexOf(activeRoute),
                 onDestinationSelected: (index) => _onDestinationSelected(context, index),
-                trailingAtBottom: true,
                 trailing: Padding(
                   padding: const .only(bottom: 8),
                   child: M3ERailItemButton(
@@ -144,8 +143,8 @@ class ShellDrawer extends StatelessWidget {
                     ),
                   ),
                 ),
-                sections: [
-                  const M3ENavigationRailSection(
+                sections: const [
+                  M3ENavigationRailSection(
                     destinations: [
                       M3ENavigationRailDestination(
                         icon: Icon(M3EIcons.dashboard),

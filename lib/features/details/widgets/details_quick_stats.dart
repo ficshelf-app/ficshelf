@@ -8,10 +8,9 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DetailsQuickStats extends StatelessWidget {
+  const new({required this.isLoading, required this.fic, super.key});
   final bool isLoading;
   final Fic? fic;
-
-  const DetailsQuickStats({super.key, required this.isLoading, required this.fic});
 
   @override
   Widget build(BuildContext context) {

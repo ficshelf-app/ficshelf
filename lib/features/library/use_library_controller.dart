@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
+import 'package:ficshelf/core/utils/shelf_colors.dart';
+import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
+import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/features/library/data/library_query.dart';
 import 'package:ficshelf/features/library/data/search_criteria.dart';
 import 'package:ficshelf/features/library/hooks/use_fic_pagination.dart';
@@ -11,13 +13,11 @@ import 'package:ficshelf/features/library/library_memory.dart';
 import 'package:ficshelf/features/library/library_search_focus.dart';
 import 'package:ficshelf/features/library/widgets/filter_sheet.dart';
 import 'package:ficshelf/features/library/widgets/sort_sheet.dart';
-import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
-import 'package:ficshelf/core/utils/shelf_colors.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef LibraryControllerState = ({
   PagingController<int, Fic> pagingController,
@@ -150,7 +150,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     [],
   );
 
-  final onSearchQueryChanged = useCallback((String value) {
+  final onSearchQueryChanged = useCallback((value) {
     searchDebounce.value?.cancel();
     searchDebounce.value = Timer(const Duration(milliseconds: 500), () {
       if (!context.mounted) return;
@@ -187,7 +187,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
       builder: (sheetContext) => SortSheet(
         initialField: queryRef.sortField,
         initialAscending: queryRef.sortDirection == 'asc',
-        sortOptions: {
+        sortOptions: const {
           'added_at': 'Date Added',
           'finished_at': 'Date Finished',
           'title': 'Title',

@@ -1,21 +1,20 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/widgets/sealed_header.dart';
 import 'package:ficshelf/core/utils/scheme_colors.dart';
+import 'package:ficshelf/core/widgets/sealed_header.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MilestonesProgress extends StatelessWidget {
-  final int unlockedCount;
-  final int totalCount;
-  final int newCount;
-
-  const MilestonesProgress({
-    super.key,
+  const new({
     required this.unlockedCount,
     required this.totalCount,
     required this.newCount,
+    super.key,
   });
+  final int unlockedCount;
+  final int totalCount;
+  final int newCount;
 
   @override
   Widget build(BuildContext context) {

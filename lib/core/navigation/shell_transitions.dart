@@ -1,7 +1,7 @@
 import 'package:ficshelf/router.gr.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _destinationOrder = [
+const List<String> _destinationOrder = [
   DashboardRoute.name,
   LibraryRoute.name,
   ShelvesRoute.name,
@@ -49,7 +49,7 @@ Widget shellTransition(
 }
 
 class ShellCoverScope extends InheritedWidget {
-  const ShellCoverScope({required this.covered, required super.child, super.key});
+  const new({required this.covered, required super.child, super.key});
 
   final bool covered;
 
@@ -67,7 +67,7 @@ int _consumePendingDirection() {
 }
 
 class _SlideFade extends StatefulWidget {
-  const _SlideFade({
+  const new({
     required this.animation,
     required this.enterOffset,
     required this.exitOffset,

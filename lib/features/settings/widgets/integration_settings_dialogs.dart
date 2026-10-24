@@ -41,9 +41,8 @@ Future<void> _pasteFromClipboard(TextEditingController controller) async {
 }
 
 class _BookFusionSettingsSheet extends HookWidget {
+  const new({required this.settings});
   final Settings settings;
-
-  const _BookFusionSettingsSheet({required this.settings});
 
   static const _instructions = [
     'Log in at bookfusion.com',
@@ -212,10 +211,9 @@ class _BookFusionSettingsSheet extends HookWidget {
 enum _Ao3AuthMode { account, token }
 
 class _Ao3SessionSettingsSheet extends HookWidget {
+  const new({required this.settings, this.metadataService});
   final Settings settings;
   final MetadataService? metadataService;
-
-  const _Ao3SessionSettingsSheet({required this.settings, this.metadataService});
 
   static const _instructions = [
     'Log in at archiveofourown.org in your browser',
@@ -544,9 +542,8 @@ class _Ao3SessionSettingsSheet extends HookWidget {
 }
 
 class _InstructionSteps extends StatelessWidget {
+  const new({required this.steps});
   final List<String> steps;
-
-  const _InstructionSteps({required this.steps});
 
   @override
   Widget build(BuildContext context) {
@@ -599,9 +596,8 @@ class _InstructionSteps extends StatelessWidget {
 }
 
 class _ConnectedStatusBadge extends StatelessWidget {
+  const new({this.label = 'Connected'});
   final String label;
-
-  const _ConnectedStatusBadge({this.label = 'Connected'});
 
   @override
   Widget build(BuildContext context) {
@@ -634,7 +630,7 @@ class _ConnectedStatusBadge extends StatelessWidget {
 }
 
 class _SecurityNotice extends StatelessWidget {
-  const _SecurityNotice();
+  const new();
 
   @override
   Widget build(BuildContext context) {

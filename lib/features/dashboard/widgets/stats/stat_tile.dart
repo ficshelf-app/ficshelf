@@ -32,27 +32,25 @@ enum StatTone {
 }
 
 class StatCorners {
+  const new({this.top = true, this.bottom = true, this.left = true, this.right = true});
   final bool top;
   final bool bottom;
   final bool left;
   final bool right;
-
-  const StatCorners({this.top = true, this.bottom = true, this.left = true, this.right = true});
 }
 
 class StatTile extends StatelessWidget {
+  const new({
+    required this.tone,
+    required this.corners,
+    required this.child,
+    super.key,
+    this.sealIcon,
+  });
   final StatTone tone;
   final IconData? sealIcon;
   final StatCorners corners;
   final Widget child;
-
-  const StatTile({
-    super.key,
-    required this.tone,
-    this.sealIcon,
-    required this.corners,
-    required this.child,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +62,6 @@ class StatTile extends StatelessWidget {
       variant: .filled,
       elevation: 0,
       padding: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
       color: colors.container,
       borderRadius: BorderRadius.only(
         topLeft: corners.top && corners.left ? outer : joined,

@@ -1,28 +1,27 @@
 import 'dart:typed_data';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:ficfetch/ficfetch.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:drift/drift.dart';
-import 'package:ficshelf/core/widgets/custom_shimmer.dart';
+import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/utils/downloads.dart';
-import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
-import 'package:ficshelf/router.gr.dart';
+import 'package:ficshelf/core/utils/downloads.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/settings.dart';
+import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/features/edit/edit_screen.dart';
 import 'package:ficshelf/features/trash/trash_screen.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/services/trash_service.dart';
-
-import 'package:ficshelf/core/utils/error_reporter.dart';
-import 'package:ficshelf/core/utils/settings.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/test_harness.dart';
@@ -64,9 +63,7 @@ class MemorySecureSettingsStore implements SecureSettingsStore {
 }
 
 class FakeFicHubService extends MetadataService {
-  final Future<Meta> Function(Uri uri) _onFetchMetadata;
-
-  FakeFicHubService({
+  new({
     required Settings settings,
     required this._onFetchMetadata,
     FicfetchClient? ficfetch,
@@ -76,17 +73,14 @@ class FakeFicHubService extends MetadataService {
          ficfetch ?? FicfetchClient(MockClient((_) async => http.Response('', 500))),
          fileSaver ?? platformFileSave,
        );
+  final Future<Meta> Function(Uri uri) _onFetchMetadata;
 
   @override
   Future<Meta> fetchFicMetadata(Uri uri) => _onFetchMetadata(uri);
 }
 
 class RecordingTrashService extends TrashService {
-  final Database db;
-  int permanentlyDeleteFicCalls = 0;
-  int permanentlyDeleteAllDeletedCalls = 0;
-
-  RecordingTrashService(this.db)
+  new(this.db)
     : super(
         db.ficsDao,
         SupabaseClient(
@@ -95,6 +89,9 @@ class RecordingTrashService extends TrashService {
           authOptions: const AuthClientOptions(autoRefreshToken: false),
         ),
       );
+  final Database db;
+  int permanentlyDeleteFicCalls = 0;
+  int permanentlyDeleteAllDeletedCalls = 0;
 
   @override
   Future<void> permanentlyDeleteFic(String ficId) async {
@@ -110,9 +107,8 @@ class RecordingTrashService extends TrashService {
 }
 
 class BasicRouteDeps {
+  const new({required this.db});
   final Database db;
-
-  const BasicRouteDeps({required this.db});
 
   Future<void> dispose() async {
     await resetTestDependencies();
@@ -123,10 +119,9 @@ class BasicRouteDeps {
 }
 
 class TrashRouteDeps {
+  const new({required this.harness, required this.trashService});
   final TestAppHarness harness;
   final RecordingTrashService trashService;
-
-  const TrashRouteDeps({required this.harness, required this.trashService});
 
   Future<void> dispose() async {
     await harness.dispose();

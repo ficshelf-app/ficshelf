@@ -1,15 +1,14 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/scheme_colors.dart';
+import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MilestoneBanner extends StatelessWidget {
+  const new({required this.milestone, required this.onDismiss, super.key});
   final Milestone milestone;
   final VoidCallback onDismiss;
-
-  const MilestoneBanner({super.key, required this.milestone, required this.onDismiss});
 
   @override
   Widget build(BuildContext context) {

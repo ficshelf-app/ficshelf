@@ -3,16 +3,15 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/features/download/use_download_controller.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 
 @RoutePage()
 class DownloadScreen extends HookWidget {
+  const new({@PathParam() required this.ficId, required this.source, super.key});
   final String ficId;
   final String source;
-
-  const DownloadScreen({super.key, @PathParam() required this.ficId, required this.source});
 
   String _formatBytes(int bytes) {
     if (bytes < 1024) return '$bytes B';
@@ -42,16 +41,14 @@ class DownloadScreen extends HookWidget {
 }
 
 class _FicHeader extends StatelessWidget {
+  const new({required this.controller});
   final DownloadControllerState controller;
-
-  const _FicHeader({required this.controller});
 
   @override
   Widget build(BuildContext context) {
     final fic = controller.fic;
 
     return Column(
-      crossAxisAlignment: .center,
       mainAxisAlignment: .center,
       mainAxisSize: .min,
       children: [
@@ -62,7 +59,7 @@ class _FicHeader extends StatelessWidget {
 }
 
 class _CoverPlaceholder extends StatelessWidget {
-  const _CoverPlaceholder();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -77,9 +74,8 @@ class _CoverPlaceholder extends StatelessWidget {
 }
 
 class _DownloadingView extends StatelessWidget {
+  const new({required this.controller});
   final DownloadControllerState controller;
-
-  const _DownloadingView({required this.controller});
 
   @override
   Widget build(BuildContext context) {
@@ -108,10 +104,9 @@ class _DownloadingView extends StatelessWidget {
 }
 
 class _ErrorView extends StatelessWidget {
+  const new({required this.message, required this.onRetry});
   final String message;
   final VoidCallback onRetry;
-
-  const _ErrorView({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -144,10 +139,9 @@ class _ErrorView extends StatelessWidget {
 }
 
 class _ReadyView extends StatelessWidget {
+  const new({required this.controller, required this.formatBytes});
   final DownloadControllerState controller;
   final String Function(int bytes) formatBytes;
-
-  const _ReadyView({required this.controller, required this.formatBytes});
 
   @override
   Widget build(BuildContext context) {
@@ -184,7 +178,7 @@ class _ReadyView extends StatelessWidget {
           children: [
             Expanded(
               child: M3EButton.filled(
-                onPressed: controller.isWorking ? null : () => controller.onSave(),
+                onPressed: controller.isWorking ? null : controller.onSave,
                 child: const Row(
                   mainAxisSize: .min,
                   children: [
@@ -198,7 +192,7 @@ class _ReadyView extends StatelessWidget {
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: M3EButton.tonal(
-                onPressed: controller.isWorking ? null : () => controller.onShare(),
+                onPressed: controller.isWorking ? null : controller.onShare,
                 child: const Row(
                   mainAxisSize: .min,
                   children: [
@@ -214,7 +208,7 @@ class _ReadyView extends StatelessWidget {
         if (controller.bookFusionEnabled) ...[
           const SizedBox(height: AppSpacing.sm),
           M3EButton.text(
-            onPressed: controller.isWorking ? null : () => controller.onUploadToBookFusion(),
+            onPressed: controller.isWorking ? null : controller.onUploadToBookFusion,
             child: const Row(
               mainAxisSize: .min,
               children: [

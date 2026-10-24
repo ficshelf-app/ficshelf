@@ -13,18 +13,14 @@ import 'package:material_ui/material_ui.dart';
 
 @RoutePage()
 class SettingsScreen extends HookWidget {
-  const SettingsScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
     final controller = useSettingsController();
 
     return Scaffold(
-      appBar: const M3EAppBar.top(
-        automaticallyImplyLeading: false,
-        leading: ShellDrawerButton(),
-        title: Text('Settings'),
-      ),
+      appBar: const M3EAppBar.top(leading: ShellDrawerButton(), title: Text('Settings')),
       body: SingleChildScrollView(
         padding: const .symmetric(horizontal: AppSpacing.md),
         child: Column(

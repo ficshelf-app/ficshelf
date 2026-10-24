@@ -6,10 +6,9 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MilestoneSections extends StatelessWidget {
+  const new({required this.stats, required this.seenIds, super.key});
   final MilestoneStats? stats;
   final Set<String> seenIds;
-
-  const MilestoneSections({super.key, required this.stats, required this.seenIds});
 
   @override
   Widget build(BuildContext context) {
@@ -64,11 +63,10 @@ enum _MilestoneTone { fresh, earned, locked }
 typedef _Row = (String title, String description, IconData icon);
 
 class _MilestoneSection extends StatelessWidget {
+  const new({required this.title, required this.tone, required this.rows});
   final String title;
   final _MilestoneTone tone;
   final List<_Row> rows;
-
-  const _MilestoneSection({required this.title, required this.tone, required this.rows});
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +97,6 @@ class _MilestoneSection extends StatelessWidget {
       header: AppSectionHeader(title: title),
       child: M3EList(
         itemCount: rows.length,
-        gap: AppSpacing.xxs,
         color: listColor,
         margin: const .symmetric(horizontal: AppSpacing.sm),
         padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),

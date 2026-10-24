@@ -4,18 +4,11 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ShelfMetaStat extends StatelessWidget {
+  const new({required this.label, required this.value, required this.icon, super.key, this.color});
   final String label;
   final String value;
   final IconData icon;
   final Color? color;
-
-  const ShelfMetaStat({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.icon,
-    this.color,
-  });
 
   @override
   Widget build(BuildContext context) {

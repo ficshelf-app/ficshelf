@@ -11,22 +11,16 @@ import 'package:material_ui/material_ui.dart';
 typedef DateFilterResult = ({String preset, DateTime? startDate, DateTime? endDate});
 
 class DateFilterSheet extends HookWidget {
+  const new({required this.initialPreset, super.key, this.initialStartDate, this.initialEndDate});
   final DateTime? initialStartDate;
   final DateTime? initialEndDate;
   final String initialPreset;
 
-  const DateFilterSheet({
-    super.key,
-    this.initialStartDate,
-    this.initialEndDate,
-    required this.initialPreset,
-  });
-
   static Future<DateFilterResult?> show({
     required BuildContext context,
+    required String initialPreset,
     DateTime? initialStartDate,
     DateTime? initialEndDate,
-    required String initialPreset,
   }) {
     return showM3EModalBottomSheet<DateFilterResult>(
       context: context,
@@ -56,8 +50,8 @@ class DateFilterSheet extends HookWidget {
     // Presets outside this window are clamped for display only — the applied
     // filter still uses the preset's real bounds.
     final now = DateTime.now();
-    final firstDate = DateTime(now.year - 3, now.month, 1);
-    final lastDate = DateTime(now.year + 1, now.month, 1);
+    final firstDate = DateTime(now.year - 3, now.month);
+    final lastDate = DateTime(now.year + 1, now.month);
     final startDate = useState<DateTime?>(initialStartDate);
     final endDate = useState<DateTime?>(initialEndDate);
     final preset = useState<String>(initialPreset);
@@ -147,7 +141,6 @@ class DateFilterSheet extends HookWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: M3EButton(
-                style: .filled,
                 size: .md,
                 onPressed: canApply ? apply : null,
                 child: const Text('Apply Range'),

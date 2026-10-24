@@ -4,18 +4,12 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:injectable/injectable.dart';
+import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 @singleton
 class ConnectionService {
-  StreamSubscription? _subscription;
-  final AutoSyncService _autoSyncService;
-  final UserService _userService;
-  final InternetConnection _connection;
-  final isConnected = ValueNotifier(false);
-
-  ConnectionService(this._autoSyncService, this._userService, [InternetConnection? connection])
+  new(this._autoSyncService, this._userService, [InternetConnection? connection])
     : _connection =
           connection ??
           InternetConnection.createInstance(
@@ -33,6 +27,11 @@ class ConnectionService {
                 InternetCheckOption(uri: .parse('http://www.apple.com/library/test/success.html')),
             ],
           );
+  StreamSubscription? _subscription;
+  final AutoSyncService _autoSyncService;
+  final UserService _userService;
+  final InternetConnection _connection;
+  final ValueNotifier<bool> isConnected = ValueNotifier(false);
 
   @factoryMethod
   static Future<ConnectionService> create(
@@ -45,7 +44,7 @@ class ConnectionService {
   }
 
   Future<void> initialize() async {
-    _subscription = _connection.onStatusChange.listen((InternetStatus status) {
+    _subscription = _connection.onStatusChange.listen((status) {
       isConnected.value = status == .connected;
       _evaluateAutoSync();
     });

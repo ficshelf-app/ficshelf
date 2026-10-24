@@ -18,14 +18,9 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ShelfSelectionSheet extends HookWidget {
+  const new({required this.initialSelectedShelfIds, super.key, this.allowMultiple = true});
   final List<String> initialSelectedShelfIds;
   final bool allowMultiple;
-
-  const ShelfSelectionSheet({
-    super.key,
-    required this.initialSelectedShelfIds,
-    this.allowMultiple = true,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +146,6 @@ class ShelfSelectionSheet extends HookWidget {
                   ),
                   M3EButton.icon(
                     style: .tonal,
-                    size: .sm,
                     icon: const Icon(M3EIcons.add_rounded, size: 18),
                     label: const Text('New Shelf'),
                     onPressed: createNewShelf,
@@ -240,9 +234,7 @@ class ShelfSelectionSheet extends HookWidget {
 
             Container(
               decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: scheme.outlineVariant.alphaPercent(20), width: 1.0),
-                ),
+                border: Border(top: BorderSide(color: scheme.outlineVariant.alphaPercent(20))),
               ),
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.md,
@@ -261,7 +253,6 @@ class ShelfSelectionSheet extends HookWidget {
                     ),
                     const Spacer(),
                     M3EButton.icon(
-                      style: .filled,
                       size: .md,
                       icon: const Icon(M3EIcons.check_rounded, size: 18),
                       label: Text(selectedCount == 0 ? 'Save Selection' : 'Save ($selectedCount)'),
@@ -282,7 +273,6 @@ class ShelfSelectionSheet extends HookWidget {
                     ),
                     const Spacer(),
                     M3EButton.icon(
-                      style: .filled,
                       size: .md,
                       icon: const Icon(M3EIcons.filter_list_rounded, size: 18),
                       label: Text(selectedCount == 0 ? 'Show All Fics' : 'Apply Filter'),
@@ -300,17 +290,7 @@ class ShelfSelectionSheet extends HookWidget {
 }
 
 class _ShelvesListContent extends StatelessWidget {
-  final List<ShelfWithStats> shelves;
-  final Set<String> selectedIds;
-  final bool allowMultiple;
-  final bool isLoading;
-  final String searchQuery;
-  final int totalShelvesCount;
-  final void Function(String id) onToggleShelf;
-  final VoidCallback onCreateShelf;
-  final VoidCallback onClearSearch;
-
-  const _ShelvesListContent({
+  const new({
     required this.shelves,
     required this.selectedIds,
     required this.allowMultiple,
@@ -321,6 +301,15 @@ class _ShelvesListContent extends StatelessWidget {
     required this.onCreateShelf,
     required this.onClearSearch,
   });
+  final List<ShelfWithStats> shelves;
+  final Set<String> selectedIds;
+  final bool allowMultiple;
+  final bool isLoading;
+  final String searchQuery;
+  final int totalShelvesCount;
+  final void Function(String id) onToggleShelf;
+  final VoidCallback onCreateShelf;
+  final VoidCallback onClearSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -366,7 +355,6 @@ class _ShelvesListContent extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
               M3EButton.icon(
-                style: .filled,
                 size: .md,
                 icon: const Icon(M3EIcons.add_rounded, size: 18),
                 label: const Text('Create First Shelf'),
@@ -393,12 +381,7 @@ class _ShelvesListContent extends StatelessWidget {
                 style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: AppSpacing.sm),
-              M3EButton(
-                style: .text,
-                size: .sm,
-                onPressed: onClearSearch,
-                child: const Text('Clear Search'),
-              ),
+              M3EButton(style: .text, onPressed: onClearSearch, child: const Text('Clear Search')),
             ],
           ),
         ),
@@ -431,20 +414,19 @@ class _ShelvesListContent extends StatelessWidget {
 }
 
 class _ShelfCard extends StatelessWidget {
-  final Shelf shelf;
-  final int ficCount;
-  final bool isSelected;
-  final bool allowMultiple;
-  final VoidCallback onTap;
-
-  const _ShelfCard({
-    super.key,
+  const new({
     required this.shelf,
     required this.ficCount,
     required this.isSelected,
     required this.allowMultiple,
     required this.onTap,
+    super.key,
   });
+  final Shelf shelf;
+  final int ficCount;
+  final bool isSelected;
+  final bool allowMultiple;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -547,15 +529,10 @@ class _ShelfCard extends StatelessWidget {
 }
 
 class _SelectionIndicator extends StatelessWidget {
+  const new({required this.isSelected, required this.allowMultiple, required this.color});
   final bool isSelected;
   final bool allowMultiple;
   final Color color;
-
-  const _SelectionIndicator({
-    required this.isSelected,
-    required this.allowMultiple,
-    required this.color,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -587,10 +564,7 @@ class _SelectionIndicator extends StatelessWidget {
         height: 24,
         decoration: BoxDecoration(
           shape: .circle,
-          border: Border.all(
-            color: isSelected ? color : scheme.outline.alphaPercent(40),
-            width: 2.0,
-          ),
+          border: Border.all(color: isSelected ? color : scheme.outline.alphaPercent(40), width: 2),
         ),
         child: isSelected
             ? Center(

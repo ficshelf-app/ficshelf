@@ -1,23 +1,22 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/widgets/branding_header.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/branding_header.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AuthFormScaffold extends StatelessWidget {
+  const new({
+    required this.formKey,
+    required this.title,
+    required this.subtitle,
+    required this.children,
+    super.key,
+    this.headerGap = 32,
+  });
   final GlobalKey<FormState> formKey;
   final String title;
   final String subtitle;
   final double headerGap;
   final List<Widget> children;
-
-  const AuthFormScaffold({
-    super.key,
-    required this.formKey,
-    required this.title,
-    required this.subtitle,
-    required this.children,
-    this.headerGap = 32,
-  });
 
   @override
   Widget build(BuildContext context) {

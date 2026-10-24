@@ -1,6 +1,6 @@
 import 'package:ficshelf/core/utils/app_notifications.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:injectable/injectable.dart';
+import 'package:material_ui/material_ui.dart';
 
 @singleton
 class ErrorReporter {
@@ -17,7 +17,7 @@ class ErrorReporter {
   }
 
   void log(dynamic error, StackTrace? stackTrace) {
-    debugPrint("Error: $error");
+    debugPrint('Error: $error');
     if (stackTrace != null) {
       debugPrintStack(stackTrace: stackTrace, label: error.toString());
     }

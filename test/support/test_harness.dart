@@ -2,22 +2,22 @@ import 'package:auto_route/auto_route.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:ficshelf/core/database/database.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/features/milestones/milestone_service.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/trash_service.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
-import 'package:ficshelf/core/utils/settings.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -45,7 +45,7 @@ class TestSecureSettingsStore implements SecureSettingsStore {
 }
 
 class TestLocalAuthentication extends LocalAuthentication {
-  TestLocalAuthentication(this.available);
+  new(this.available);
 
   final bool available;
 
@@ -68,14 +68,7 @@ Future<void> resetTestDependencies() async {
 }
 
 class TestAppHarness {
-  final Database database;
-  final SupabaseClient supabase;
-  final SyncService syncService;
-  final UserService userService;
-  final MilestoneService milestoneService;
-  final AppRouter router;
-
-  const TestAppHarness({
+  const new({
     required this.database,
     required this.supabase,
     required this.syncService,
@@ -83,6 +76,12 @@ class TestAppHarness {
     required this.milestoneService,
     required this.router,
   });
+  final Database database;
+  final SupabaseClient supabase;
+  final SyncService syncService;
+  final UserService userService;
+  final MilestoneService milestoneService;
+  final AppRouter router;
 
   Future<void> dispose() async {
     await resetTestDependencies();
@@ -239,8 +238,6 @@ FicsCompanion createTestFicsCompanion({
     rating: rating ?? const Value.absent(),
     review: review ?? const Value.absent(),
     tags: Value(tags ?? '[]'),
-    createdAt: const .absent(),
-    updatedAt: const .absent(),
     addedAt: addedAt != null ? Value(addedAt) : Value(now),
     finishedAt: finishedAt ?? const Value.absent(),
     modifiedAt: modifiedAt != null ? Value(modifiedAt) : Value(now),

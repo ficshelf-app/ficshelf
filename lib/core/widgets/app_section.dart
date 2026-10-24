@@ -1,11 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppSection extends StatelessWidget {
+  const new({required this.header, required this.child, super.key});
   final Widget header;
   final Widget child;
-
-  const AppSection({super.key, required this.header, required this.child});
 
   @override
   Widget build(BuildContext context) {
