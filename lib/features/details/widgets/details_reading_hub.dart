@@ -55,14 +55,36 @@ class DetailsReadingHub extends StatelessWidget {
     };
     final foreground = status == ReadStatus.reading ? scheme.onPrimaryContainer : scheme.onSurface;
 
-    final finishButton = M3EButton.icon(
-      onPressed: () => changeReadStatus(context, fic, ReadStatus.finished.value),
-      icon: const Icon(M3EIcons.check_rounded),
-      label: const Text('Mark finished'),
+    final onSuccess = Color.lerp(scheme.success, scheme.surface, 0.8)!;
+    final statusMenu = _StatusMenu(fic: fic, color: foreground);
+
+    M3EButton pill({
+      required IconData icon,
+      required String label,
+      required VoidCallback onPressed,
+      required Color color,
+      required Color onColor,
+    }) => M3EButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon),
+      label: Text(label),
       decoration: M3EButtonDecoration(
-        backgroundColor: WidgetStateProperty.all(scheme.primary),
-        foregroundColor: WidgetStateProperty.all(scheme.onPrimary),
+        backgroundColor: WidgetStateProperty.all(color),
+        foregroundColor: WidgetStateProperty.all(onColor),
       ),
+    );
+
+    Widget headline(String text, List<Widget> actions) => Row(
+      spacing: AppSpacing.sm,
+      children: [
+        Text(
+          text,
+          maxLines: 1,
+          overflow: .ellipsis,
+          style: typeScale.headlineMedium.copyWith(fontWeight: .w800, color: foreground),
+        ).expanded(),
+        ...actions,
+      ],
     );
 
     return AnimatedContainer(
@@ -82,43 +104,45 @@ class DetailsReadingHub extends StatelessWidget {
               DetailsChapterProgress(
                 fic: fic,
                 foreground: foreground,
-                trailing: status == ReadStatus.reading ? finishButton : null,
+                trailing: Row(
+                  spacing: AppSpacing.sm,
+                  children: [
+                    if (status == ReadStatus.reading)
+                      pill(
+                        icon: M3EIcons.check_rounded,
+                        label: 'Mark finished',
+                        onPressed: () => changeReadStatus(context, fic, ReadStatus.finished.value),
+                        color: scheme.primary,
+                        onColor: scheme.onPrimary,
+                      ),
+                    statusMenu,
+                  ],
+                ),
               )
             else if (isFinished)
-              Row(
-                spacing: AppSpacing.md,
-                children: [
-                  Text(
-                    'Finished',
-                    style: typeScale.headlineMedium.copyWith(fontWeight: .w800, color: foreground),
-                  ),
-                  const Spacer(),
-                  M3EChip(
-                    type: .assist,
-                    leading: const Icon(M3EIcons.calendar_today),
-                    label: fic.finishedAt == null
-                        ? 'Set date'
-                        : DateFormat.yMMMd().format(fic.finishedAt!.toLocal()),
-                    onPressed: () => _pickFinishedDate(context, fic),
-                  ),
-                ],
-              )
+              headline('Finished', [
+                pill(
+                  icon: M3EIcons.calendar_today,
+                  label: fic.finishedAt == null
+                      ? 'Set date'
+                      : DateFormat.yMMMd().format(fic.finishedAt!.toLocal()),
+                  onPressed: () => _pickFinishedDate(context, fic),
+                  color: scheme.success,
+                  onColor: onSuccess,
+                ),
+                statusMenu,
+              ])
             else
-              Row(
-                spacing: AppSpacing.md,
-                children: [
-                  Text(
-                    'Not started',
-                    style: typeScale.headlineMedium.copyWith(fontWeight: .w800, color: foreground),
-                  ),
-                  const Spacer(),
-                  M3EButton.icon(
-                    onPressed: () => changeReadStatus(context, fic, ReadStatus.reading.value),
-                    icon: const Icon(M3EIcons.play_arrow_rounded),
-                    label: const Text('Start reading'),
-                  ),
-                ],
-              ),
+              headline('Not started', [
+                pill(
+                  icon: M3EIcons.play_arrow_rounded,
+                  label: 'Start reading',
+                  onPressed: () => changeReadStatus(context, fic, ReadStatus.reading.value),
+                  color: scheme.primary,
+                  onColor: scheme.onPrimary,
+                ),
+                statusMenu,
+              ]),
             if (isFinished || hasTake)
               Column(
                 crossAxisAlignment: .start,
@@ -137,7 +161,6 @@ class DetailsReadingHub extends StatelessWidget {
                   ),
                 ],
               ),
-            ReadStatusSelect(fic: fic, compact: true),
           ],
         ),
       ),
@@ -241,6 +264,32 @@ class DetailsReadingHub extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _StatusMenu extends StatelessWidget {
+  final Fic fic;
+  final Color color;
+
+  const _StatusMenu({required this.fic, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<ReadStatus>(
+      tooltip: 'Change reading status',
+      icon: Icon(M3EIcons.more_vert, color: color),
+      onSelected: (status) => changeReadStatus(context, fic, status.value),
+      itemBuilder: (_) => [
+        for (final status in const [
+          ReadStatus.unread,
+          ReadStatus.reading,
+          ReadStatus.finished,
+          ReadStatus.abandoned,
+        ])
+          if (status != fic.readStatus)
+            PopupMenuItem(value: status, child: Text('Mark as ${status.label.toLowerCase()}')),
+      ],
     );
   }
 }
