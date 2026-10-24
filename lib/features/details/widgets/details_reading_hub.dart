@@ -316,11 +316,20 @@ class _Review extends StatelessWidget {
   final Color foreground;
   final VoidCallback onTap;
 
+  static const _lineHeight = 24.0;
+
   const _Review({required this.review, required this.foreground, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final typeScale = M3ETheme.of(context).typeScale;
+    final bodyStyle = typeScale.bodyMedium.copyWith(
+      height: _lineHeight / typeScale.bodyMedium.fontSize!,
+    );
+    Widget lineIcon(IconData icon) => SizedBox(
+      height: _lineHeight,
+      child: Icon(icon, size: 20, color: foreground.alphaPercent(70)),
+    );
     final text = review?.trim();
     final hasReview = text != null && text.isNotEmpty;
 
@@ -349,14 +358,14 @@ class _Review extends StatelessWidget {
           crossAxisAlignment: .start,
           spacing: AppSpacing.sm,
           children: [
-            Icon(M3EIcons.format_quote_rounded, color: foreground.alphaPercent(70)),
+            lineIcon(M3EIcons.format_quote_rounded),
             Text(
               text,
-              style: typeScale.bodyMedium.copyWith(color: foreground),
+              style: bodyStyle.copyWith(color: foreground),
               maxLines: 4,
               overflow: .ellipsis,
             ).expanded(),
-            Icon(M3EIcons.edit_rounded, size: 18, color: foreground.alphaPercent(70)),
+            lineIcon(M3EIcons.edit_rounded),
           ],
         ),
       ),
