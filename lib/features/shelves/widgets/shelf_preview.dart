@@ -31,7 +31,7 @@ class ShelfPreview extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              Icons.auto_stories_outlined,
+              M3EIcons.auto_stories_outlined,
               color: scheme.onSurfaceVariant.alphaPercent(60),
               size: 20,
             ),

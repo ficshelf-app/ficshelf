@@ -22,7 +22,7 @@ class ShelvesScreen extends HookWidget {
     Widget body;
     if (snapshot.hasError) {
       body = AppStateView(
-        icon: Icons.error_outline_rounded,
+        icon: M3EIcons.error_outline_rounded,
         iconColor: context.error,
         title: 'Unable to load shelves',
         message: 'Unable to load shelves right now.',
@@ -31,7 +31,7 @@ class ShelvesScreen extends HookWidget {
       body = const M3EProgressIndicator.circular().toCenter();
     } else if (snapshot.data!.isEmpty) {
       body = AppStateView(
-        icon: Icons.shelves,
+        icon: M3EIcons.shelves,
         title: 'No shelves yet',
         message: 'Create a shelf to group fics into favorites, moods, or reading projects.',
         action: M3EButton.filled(

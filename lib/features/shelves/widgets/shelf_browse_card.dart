@@ -100,18 +100,18 @@ class ShelfBrowseCard extends StatelessWidget {
                   ShelfMetaStat(
                     label: 'Fics',
                     value: numberFormat.format(stats.ficCount),
-                    icon: Icons.auto_stories_rounded,
+                    icon: M3EIcons.auto_stories_rounded,
                   ),
                   ShelfMetaStat(
                     label: 'Words',
                     value: numberFormat.format(stats.totalWords),
-                    icon: Icons.notes_rounded,
+                    icon: M3EIcons.notes_rounded,
                   ),
                   if (stats.readingCount > 0)
                     ShelfMetaStat(
                       label: 'Reading',
                       value: numberFormat.format(stats.readingCount),
-                      icon: Icons.bookmark_rounded,
+                      icon: M3EIcons.bookmark_rounded,
                       color: scheme.emphasis,
                     ),
                 ],

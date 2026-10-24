@@ -269,7 +269,7 @@ class _ShelvesListContent extends StatelessWidget {
                   color: scheme.primaryContainer.alphaPercent(30),
                   shape: .circle,
                 ),
-                child: Icon(Icons.shelves, size: 32, color: scheme.primary),
+                child: Icon(M3EIcons.shelves, size: 32, color: scheme.primary),
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
@@ -426,7 +426,7 @@ class _ShelfCard extends StatelessWidget {
                       Row(
                         children: [
                           Icon(
-                            Icons.auto_stories_rounded,
+                            M3EIcons.auto_stories_rounded,
                             size: 13,
                             color: scheme.onSurfaceVariant.alphaPercent(70),
                           ),
