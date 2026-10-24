@@ -137,16 +137,8 @@ class StatCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
-        if (lead)
-          Row(
-            crossAxisAlignment: .end,
-            spacing: AppSpacing.md,
-            children: [value, if (subtitleWidget != null) subtitleWidget.flexible()],
-          ).paddingOnly(right: 72)
-        else ...[
-          value,
-          if (subtitleWidget != null) ...[const SizedBox(height: AppSpacing.xs), subtitleWidget],
-        ],
+        value,
+        if (subtitleWidget != null) ...[const SizedBox(height: AppSpacing.xs), subtitleWidget],
       ],
     ).paddingAll(lead ? AppSpacing.lg : AppSpacing.md);
 
