@@ -70,10 +70,7 @@ class QuickUpdateSection extends StatelessWidget {
                   const Spacer(),
                   Text(
                     '${(chapter / total * 100).round()}%',
-                    style: typeScale.titleSmall.copyWith(
-                      fontWeight: .w700,
-                      color: scheme.onSurface,
-                    ),
+                    style: typeScale.bodyMedium.copyWith(color: scheme.onSurface),
                   ),
                 ],
               ),
