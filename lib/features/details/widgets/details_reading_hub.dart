@@ -169,8 +169,8 @@ class DetailsReadingHub extends StatelessWidget {
 
   Future<void> _pickFinishedDate(BuildContext context, Fic fic) async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await M3EDatePicker.show(
+      context,
       initialDate: fic.finishedAt?.toLocal() ?? now,
       firstDate: DateTime(2000),
       lastDate: now,
@@ -269,7 +269,7 @@ class _StatusMenu extends StatelessWidget {
     (ReadStatus.unread, M3EIcons.autorenew_rounded),
     (ReadStatus.reading, M3EIcons.play_arrow_rounded),
     (ReadStatus.finished, M3EIcons.check_rounded),
-    (ReadStatus.abandoned, Icons.block_rounded),
+    (ReadStatus.abandoned, M3EIcons.block_rounded),
   ];
 }
 
