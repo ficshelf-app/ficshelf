@@ -77,7 +77,7 @@ class QuickUpdateSection extends StatelessWidget {
                 children: [
                   Text(
                     '$chapter',
-                    style: typeScale.headlineMedium.copyWith(
+                    style: typeScale.headlineSmall.copyWith(
                       fontWeight: .w800,
                       height: 1,
                       color: foreground,
@@ -124,6 +124,24 @@ class QuickUpdateSection extends StatelessWidget {
                       backgroundColor: WidgetStateProperty.all(scheme.primary),
                       foregroundColor: WidgetStateProperty.all(scheme.onPrimary),
                     ),
+                  ),
+                  M3EMenu.entries(
+                    position: .bottomEnd,
+                    anchorBuilder: (context, open) => M3EIconButton(
+                      icon: const Icon(M3EIcons.more_vert),
+                      tooltip: 'More actions',
+                      variant: .standard,
+                      onPressed: open,
+                    ),
+                    entries: [
+                      const M3EMenuEntry(
+                        label: 'Mark as abandoned',
+                        trailing: Icon(Icons.block_rounded),
+                        value: ReadStatus.abandoned,
+                      ),
+                    ],
+                    onSelected: (status) =>
+                        changeReadStatus(context, fic, (status as ReadStatus).value),
                   ),
                 ],
               ),
