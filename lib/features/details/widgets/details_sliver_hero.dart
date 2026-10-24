@@ -88,6 +88,22 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
           fit: StackFit.expand,
           children: [
             if (progress > 0.05)
+              Positioned.fill(
+                child: Opacity(
+                  opacity: progress,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [scheme.surfaceContainerLow, scheme.surface],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+            if (progress > 0.05)
               Positioned(
                 top: topPadding + kToolbarHeight - (shrinkOffset * 0.4),
                 left: AppSpacing.lg,

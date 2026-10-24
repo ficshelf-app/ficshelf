@@ -14,9 +14,6 @@ class DetailsTagCloud extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-    final typeScale = theme.typeScale;
     final isExpanded = useState(false);
 
     if (isLoading) {
@@ -48,13 +45,7 @@ class DetailsTagCloud extends HookWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        AppSectionHeader(
-          title: 'Tags',
-          action: Text(
-            '${tags.length}',
-            style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-          ).paddingOnly(right: AppSpacing.sm),
-        ),
+        AppSectionHeader(title: 'Tags', count: tags.length),
         AnimatedSize(
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeInOut,

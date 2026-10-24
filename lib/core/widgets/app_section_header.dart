@@ -4,8 +4,9 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppSectionHeader extends StatelessWidget {
-  const new({required this.title, super.key, this.action});
+  const new({required this.title, super.key, this.count, this.action});
   final String title;
+  final int? count;
   final Widget? action;
 
   @override
@@ -15,12 +16,26 @@ class AppSectionHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: .spaceBetween,
       children: [
-        Text(
-          title,
-          style: theme.typeScale.titleMedium.copyWith(
-            fontWeight: .bold,
-            color: theme.colorScheme.onSurface,
-          ),
+        Row(
+          crossAxisAlignment: .baseline,
+          textBaseline: .alphabetic,
+          spacing: AppSpacing.xs,
+          children: [
+            Text(
+              title,
+              style: theme.typeScale.titleMedium.copyWith(
+                fontWeight: .bold,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+            if (count != null)
+              Text(
+                '($count)',
+                style: theme.typeScale.bodySmall.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+          ],
         ).expanded(),
         ?action,
       ],
