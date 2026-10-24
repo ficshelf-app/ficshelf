@@ -1,0 +1,58 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Plain sheet title with an optional trailing status.
+class SheetTitle extends StatelessWidget {
+  const new(this.title, {super.key, this.trailing});
+  final String title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+
+    return Row(
+      spacing: AppSpacing.md,
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: theme.typeScale.titleLarge.copyWith(
+              fontWeight: .w700,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+        ),
+        ?trailing,
+      ],
+    ).paddingLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.md);
+  }
+}
+
+/// Divider-topped footer: one optional quiet action on the left, the primary
+/// action on the right.
+class SheetActionBar extends StatelessWidget {
+  const new({required this.primary, super.key, this.secondary});
+  final Widget primary;
+  final Widget? secondary;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = M3ETheme.of(context).colorScheme;
+
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: scheme.outlineVariant.alphaPercent(20))),
+      ),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
+      ),
+      child: Row(children: [?secondary, const Spacer(), primary]),
+    );
+  }
+}

@@ -208,7 +208,7 @@ void main() {
     await tester.tap(find.text('BookFusion'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Enter your BookFusion API key to upload EPUBs.'), findsOneWidget);
+    expect(find.text('Where do I find my key?'), findsOneWidget);
   });
 
   testWidgets('tapping AO3 card opens settings dialog', (tester) async {
@@ -227,12 +227,8 @@ void main() {
     await tester.tap(find.text('AO3'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text(
-        'Log in with your AO3 credentials to automatically fetch restricted works and renew expired sessions.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('AO3 Session'), findsOneWidget);
+    expect(find.text('Log In'), findsOneWidget);
   });
 
   testWidgets('renders check icon without connected text when integrations are configured', (

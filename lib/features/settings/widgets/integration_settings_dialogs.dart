@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:flutter/services.dart';
@@ -31,6 +31,8 @@ Future<void> showAo3SessionSettingsDialog(
         _Ao3SessionSettingsSheet(settings: settings, metadataService: metadataService),
   );
 }
+
+const _keychainNote = 'Stored securely in your device keychain';
 
 Future<void> _pasteFromClipboard(TextEditingController controller) async {
   try {
@@ -86,126 +88,86 @@ class _BookFusionSettingsSheet extends HookWidget {
       }
     }
 
-    return Container(
-      padding: EdgeInsets.only(
-        left: AppSpacing.lg,
-        right: AppSpacing.lg,
-        top: AppSpacing.sm,
-        bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.lg,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: .min,
-          crossAxisAlignment: .stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const .all(AppSpacing.xs + 2),
-                  decoration: BoxDecoration(
-                    color: scheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                  child: Icon(M3EIcons.cloud_upload, color: scheme.onPrimaryContainer, size: 20),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    'BookFusion',
-                    style: typeScale.titleLarge.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                ),
-                if (!inEditMode) const _ConnectedStatusBadge(),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (!inEditMode) ...[
-              Text(
-                'EPUB uploads to BookFusion are active on this device.',
-                style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              const _SecurityNotice(),
-            ] else ...[
-              if (!isConfigured)
-                Text(
-                  'Enter your BookFusion API key to upload EPUBs.',
-                  style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-                )
-              else
-                Text(
-                  'Enter a new API Key to replace the currently saved one.',
-                  style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-                ),
-              const SizedBox(height: AppSpacing.md),
-              Form(
-                key: formKey,
-                child: Column(
-                  mainAxisSize: .min,
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    const _InstructionSteps(steps: _instructions),
-                    const SizedBox(height: AppSpacing.md),
-                    M3ETextFormField(
-                      controller: controller,
-                      label: isConfigured ? 'New API Key' : 'API Key',
-                      obscureText: true,
-                      showPasswordToggle: true,
-                      placeholder: 'Paste your API key here...',
-                      leading: const Icon(M3EIcons.vpn_key),
-                      trailing: M3EIconButton(
-                        icon: const Icon(M3EIcons.content_paste, size: 20),
-                        tooltip: 'Paste from clipboard',
-                        onPressed: () => _pasteFromClipboard(controller),
-                        variant: .standard,
-                      ),
-                      validator: (value) =>
-                          (value?.trim().isEmpty ?? true) ? 'Enter a BookFusion API key' : null,
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        SheetTitle('BookFusion', trailing: inEditMode ? null : const _ConnectedStatus()),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const .fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+            child: inEditMode
+                ? Form(
+                    key: formKey,
+                    child: Column(
+                      crossAxisAlignment: .stretch,
+                      spacing: AppSpacing.md,
+                      children: [
+                        _InstructionDisclosure(
+                          title: 'Where do I find my key?',
+                          steps: _instructions,
+                          initiallyExpanded: !isConfigured,
+                        ),
+                        M3ETextFormField(
+                          controller: controller,
+                          label: isConfigured ? 'New API Key' : 'API Key',
+                          obscureText: true,
+                          showPasswordToggle: true,
+                          supportingText: _keychainNote,
+                          leading: const Icon(M3EIcons.vpn_key),
+                          trailing: M3EIconButton(
+                            icon: const Icon(M3EIcons.content_paste, size: 20),
+                            tooltip: 'Paste from clipboard',
+                            onPressed: () => _pasteFromClipboard(controller),
+                            variant: .standard,
+                          ),
+                          validator: (value) =>
+                              (value?.trim().isEmpty ?? true) ? 'Enter a BookFusion API key' : null,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    const _SecurityNotice(),
-                  ],
-                ),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.lg),
-            Row(
-              children: [
-                if (!inEditMode) ...[
-                  M3EButton.text(
-                    onPressed: clear,
-                    decoration: M3EButtonDecoration(
-                      foregroundColor: WidgetStateProperty.all(scheme.error),
-                    ),
-                    child: const Text('Clear API Key'),
+                  )
+                : Text(
+                    'EPUB uploads to BookFusion are active on this device.',
+                    style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
                   ),
-                  const Spacer(),
-                  M3EButton.icon(
-                    style: M3EButtonStyle.tonal,
-                    onPressed: () => isEditing.value = true,
-                    icon: const Icon(M3EIcons.edit, size: 16),
-                    label: const Text('Change Key'),
-                  ),
-                ] else ...[
-                  if (isConfigured) ...[
-                    M3EButton.text(
-                      onPressed: () => isEditing.value = false,
-                      child: const Text('Back'),
-                    ),
-                    const Spacer(),
-                  ] else
-                    const Spacer(),
-                  M3EButton.icon(
-                    onPressed: save,
-                    icon: const Icon(M3EIcons.check),
-                    label: const Text('Save'),
-                  ),
-                ],
-              ],
-            ),
-          ],
+          ),
         ),
-      ),
+        SheetActionBar(
+          secondary: inEditMode
+              ? (isConfigured
+                    ? M3EButton(
+                        style: .text,
+                        size: .md,
+                        onPressed: () => isEditing.value = false,
+                        child: const Text('Back'),
+                      )
+                    : null)
+              : M3EButton(
+                  style: .text,
+                  size: .md,
+                  onPressed: clear,
+                  decoration: M3EButtonDecoration(
+                    foregroundColor: WidgetStateProperty.all(scheme.error),
+                  ),
+                  child: const Text('Disconnect'),
+                ),
+          primary: inEditMode
+              ? M3EButton.icon(
+                  size: .md,
+                  onPressed: save,
+                  icon: const Icon(M3EIcons.check, size: 18),
+                  label: const Text('Save Key'),
+                )
+              : M3EButton.icon(
+                  style: .tonal,
+                  size: .md,
+                  onPressed: () => isEditing.value = true,
+                  icon: const Icon(M3EIcons.edit, size: 18),
+                  label: const Text('Change Key'),
+                ),
+        ),
+      ],
     );
   }
 }
@@ -328,276 +290,164 @@ class _Ao3SessionSettingsSheet extends HookWidget {
       }
     }
 
-    return Container(
-      padding: EdgeInsets.only(
-        left: AppSpacing.lg,
-        right: AppSpacing.lg,
-        top: AppSpacing.sm,
-        bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.lg,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: .min,
-          crossAxisAlignment: .stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const .all(AppSpacing.xs + 2),
-                  decoration: BoxDecoration(
-                    color: scheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                  child: Icon(M3EIcons.vpn_key, color: scheme.onPrimaryContainer, size: 20),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    'AO3 Session',
-                    style: typeScale.titleLarge.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                ),
-                if (!inEditMode)
-                  _ConnectedStatusBadge(label: hasCredentials ? 'Auto-Renew Active' : 'Connected'),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (!inEditMode) ...[
-              if (hasCredentials && settings.ao3Username.value != null)
-                Text(
-                  'Connected as @${settings.ao3Username.value}.\nRestricted works access on AO3 is active with automatic session renewal.',
-                  style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-                )
-              else
-                Text(
-                  'Restricted works access on AO3 is active on this device.',
-                  style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-                ),
-              const SizedBox(height: AppSpacing.md),
-              const _SecurityNotice(),
-            ] else ...[
-              Container(
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest.alphaPercent(50),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                padding: const .all(AppSpacing.xxs),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: M3EButton(
-                        style: authMode.value == _Ao3AuthMode.account
-                            ? M3EButtonStyle.filled
-                            : M3EButtonStyle.text,
-                        onPressed: () {
-                          authMode.value = _Ao3AuthMode.account;
-                        },
-                        child: const Text('AO3 Account'),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      child: M3EButton(
-                        style: authMode.value == _Ao3AuthMode.token
-                            ? M3EButtonStyle.filled
-                            : M3EButtonStyle.text,
-                        onPressed: () {
-                          authMode.value = _Ao3AuthMode.token;
-                        },
-                        child: const Text('Session Token'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              if (authMode.value == _Ao3AuthMode.account) ...[
-                Text(
-                  'Log in with your AO3 credentials to automatically fetch restricted works and renew expired sessions.',
-                  style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Form(
-                  key: accountFormKey,
-                  child: AutofillGroup(
-                    child: Column(
-                      mainAxisSize: .min,
-                      crossAxisAlignment: .stretch,
-                      children: [
-                        M3ETextFormField(
-                          controller: usernameController,
-                          label: 'Username or Email',
-                          placeholder: 'Your AO3 username or email...',
-                          leading: const Icon(M3EIcons.person),
-                          autofillHints: const [AutofillHints.username],
-                          validator: (value) =>
-                              (value?.trim().isEmpty ?? true) ? 'Enter your AO3 username' : null,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        M3ETextFormField(
-                          controller: passwordController,
-                          label: 'Password',
-                          obscureText: true,
-                          showPasswordToggle: true,
-                          placeholder: 'Your AO3 password...',
-                          leading: const Icon(M3EIcons.lock),
-                          autofillHints: const [AutofillHints.password],
-                          validator: (value) =>
-                              (value?.trim().isEmpty ?? true) ? 'Enter your AO3 password' : null,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        const _SecurityNotice(),
-                      ],
-                    ),
-                  ),
-                ),
-              ] else ...[
-                if (!isConfigured)
-                  Text(
-                    'Enter your AO3 session token to fetch restricted works.',
-                    style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-                  )
-                else
-                  Text(
-                    'Enter a new Session Token to replace the currently saved one.',
-                    style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-                  ),
-                const SizedBox(height: AppSpacing.md),
-                Form(
-                  key: tokenFormKey,
-                  child: Column(
-                    mainAxisSize: .min,
-                    crossAxisAlignment: .stretch,
-                    children: [
-                      const _InstructionSteps(steps: _instructions),
-                      const SizedBox(height: AppSpacing.md),
-                      M3ETextFormField(
-                        controller: tokenController,
-                        label: isConfigured ? 'New Session Token' : 'Session Token',
-                        obscureText: true,
-                        showPasswordToggle: true,
-                        placeholder: 'Paste _otwarchive_session value...',
-                        leading: const Icon(M3EIcons.vpn_key),
-                        trailing: M3EIconButton(
-                          icon: const Icon(M3EIcons.content_paste, size: 20),
-                          tooltip: 'Paste from clipboard',
-                          onPressed: () => _pasteFromClipboard(tokenController),
-                          variant: .standard,
-                        ),
-                        validator: (value) =>
-                            (value?.trim().isEmpty ?? true) ? 'Enter an AO3 session token' : null,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      const _SecurityNotice(),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-            const SizedBox(height: AppSpacing.lg),
-            Row(
-              children: [
-                if (!inEditMode) ...[
-                  M3EButton.text(
-                    onPressed: clear,
-                    decoration: M3EButtonDecoration(
-                      foregroundColor: WidgetStateProperty.all(scheme.error),
-                    ),
-                    child: const Text('Clear Session'),
-                  ),
-                  const Spacer(),
-                  M3EButton.icon(
-                    style: M3EButtonStyle.tonal,
-                    onPressed: () => isEditing.value = true,
-                    icon: const Icon(M3EIcons.edit, size: 16),
-                    label: Text(hasCredentials ? 'Change Account' : 'Change Token'),
-                  ),
-                ] else ...[
-                  if (isConfigured) ...[
-                    M3EButton.text(
-                      onPressed: () => isEditing.value = false,
-                      child: const Text('Back'),
-                    ),
-                    const Spacer(),
-                  ] else
-                    const Spacer(),
-                  if (authMode.value == _Ao3AuthMode.account)
-                    M3EButton.icon(
-                      onPressed: isLoading.value ? null : saveAccount,
-                      icon: const Icon(M3EIcons.check),
-                      label: Text(isLoading.value ? 'Logging in...' : 'Log In'),
-                    )
-                  else
-                    M3EButton.icon(
-                      onPressed: saveToken,
-                      icon: const Icon(M3EIcons.check),
-                      label: const Text('Save'),
-                    ),
-                ],
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _InstructionSteps extends StatelessWidget {
-  const new({required this.steps});
-  final List<String> steps;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-    final typeScale = theme.typeScale;
+    final isAccountMode = authMode.value == _Ao3AuthMode.account;
+    final connectedMessage = hasCredentials && settings.ao3Username.value != null
+        ? 'Connected as @${settings.ao3Username.value}. Restricted works are available and your session renews automatically.'
+        : 'Restricted works access on AO3 is active on this device.';
 
     return Column(
-      crossAxisAlignment: .start,
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
       children: [
-        for (int i = 0; i < steps.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 18,
-                  height: 18,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: scheme.primary.alphaPercent(12),
-                    shape: BoxShape.circle,
+        SheetTitle(
+          'AO3 Session',
+          trailing: inEditMode
+              ? null
+              : _ConnectedStatus(label: hasCredentials ? 'Auto-Renew Active' : 'Connected'),
+        ),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const .fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+            child: !inEditMode
+                ? Text(
+                    connectedMessage,
+                    style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
+                  )
+                : Column(
+                    crossAxisAlignment: .stretch,
+                    spacing: AppSpacing.md,
+                    children: [
+                      M3EButtonGroup(
+                        type: .connected,
+                        selectionRequired: true,
+                        haptic: .light,
+                        actions: const [
+                          M3EButtonGroupAction(label: Text('AO3 Account')),
+                          M3EButtonGroupAction(label: Text('Session Token')),
+                        ],
+                        selectedIndex: authMode.value.index,
+                        onSelectedIndexChanged: (index) {
+                          if (index != null) authMode.value = _Ao3AuthMode.values[index];
+                        },
+                      ),
+                      if (isAccountMode)
+                        Form(
+                          key: accountFormKey,
+                          child: AutofillGroup(
+                            child: Column(
+                              crossAxisAlignment: .stretch,
+                              spacing: AppSpacing.md,
+                              children: [
+                                M3ETextFormField(
+                                  controller: usernameController,
+                                  label: 'Username or Email',
+                                  leading: const Icon(M3EIcons.person),
+                                  autofillHints: const [AutofillHints.username],
+                                  validator: (value) => (value?.trim().isEmpty ?? true)
+                                      ? 'Enter your AO3 username'
+                                      : null,
+                                ),
+                                M3ETextFormField(
+                                  controller: passwordController,
+                                  label: 'Password',
+                                  obscureText: true,
+                                  showPasswordToggle: true,
+                                  supportingText: _keychainNote,
+                                  leading: const Icon(M3EIcons.lock),
+                                  autofillHints: const [AutofillHints.password],
+                                  validator: (value) => (value?.trim().isEmpty ?? true)
+                                      ? 'Enter your AO3 password'
+                                      : null,
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      else
+                        Form(
+                          key: tokenFormKey,
+                          child: Column(
+                            crossAxisAlignment: .stretch,
+                            spacing: AppSpacing.md,
+                            children: [
+                              _InstructionDisclosure(
+                                title: 'Where do I find my token?',
+                                steps: _instructions,
+                                initiallyExpanded: !isConfigured,
+                              ),
+                              M3ETextFormField(
+                                controller: tokenController,
+                                label: isConfigured ? 'New Session Token' : 'Session Token',
+                                obscureText: true,
+                                showPasswordToggle: true,
+                                supportingText: _keychainNote,
+                                leading: const Icon(M3EIcons.vpn_key),
+                                trailing: M3EIconButton(
+                                  icon: const Icon(M3EIcons.content_paste, size: 20),
+                                  tooltip: 'Paste from clipboard',
+                                  onPressed: () => _pasteFromClipboard(tokenController),
+                                  variant: .standard,
+                                ),
+                                validator: (value) => (value?.trim().isEmpty ?? true)
+                                    ? 'Enter an AO3 session token'
+                                    : null,
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
-                  child: Text(
-                    '${i + 1}',
-                    style: typeScale.labelSmall.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 10,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    steps[i],
-                    style: typeScale.bodySmall.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      height: 1.35,
-                    ),
-                  ),
-                ),
-              ],
-            ),
           ),
+        ),
+        SheetActionBar(
+          secondary: inEditMode
+              ? (isConfigured
+                    ? M3EButton(
+                        style: .text,
+                        size: .md,
+                        onPressed: () => isEditing.value = false,
+                        child: const Text('Back'),
+                      )
+                    : null)
+              : M3EButton(
+                  style: .text,
+                  size: .md,
+                  onPressed: clear,
+                  decoration: M3EButtonDecoration(
+                    foregroundColor: WidgetStateProperty.all(scheme.error),
+                  ),
+                  child: const Text('Disconnect'),
+                ),
+          primary: !inEditMode
+              ? M3EButton.icon(
+                  style: .tonal,
+                  size: .md,
+                  onPressed: () => isEditing.value = true,
+                  icon: const Icon(M3EIcons.edit, size: 18),
+                  label: Text(hasCredentials ? 'Change Account' : 'Change Token'),
+                )
+              : isAccountMode
+              ? M3EButton.icon(
+                  size: .md,
+                  onPressed: isLoading.value ? null : saveAccount,
+                  icon: isLoading.value
+                      ? M3ELoadingIndicator(size: 24, color: scheme.primary)
+                      : const Icon(M3EIcons.check, size: 18),
+                  label: const Text('Log In'),
+                )
+              : M3EButton.icon(
+                  size: .md,
+                  onPressed: saveToken,
+                  icon: const Icon(M3EIcons.check, size: 18),
+                  label: const Text('Save Token'),
+                ),
+        ),
       ],
     );
   }
 }
 
-class _ConnectedStatusBadge extends StatelessWidget {
+class _ConnectedStatus extends StatelessWidget {
   const new({this.label = 'Connected'});
   final String label;
 
@@ -605,34 +455,26 @@ class _ConnectedStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
-    final typeScale = theme.typeScale;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-      decoration: BoxDecoration(
-        color: scheme.success.alphaPercent(12),
-        borderRadius: BorderRadius.circular(AppRadius.round),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(M3EIcons.check_circle, size: 14, color: scheme.success),
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            label,
-            style: typeScale.labelSmall.copyWith(
-              color: scheme.success,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
+    return Row(
+      mainAxisSize: .min,
+      spacing: AppSpacing.xs,
+      children: [
+        Icon(M3EIcons.check_circle, size: 18, color: scheme.success),
+        Text(
+          label,
+          style: theme.typeScale.labelLarge.copyWith(color: scheme.success, fontWeight: .w600),
+        ),
+      ],
     );
   }
 }
 
-class _SecurityNotice extends StatelessWidget {
-  const new();
+class _InstructionDisclosure extends StatelessWidget {
+  const new({required this.title, required this.steps, required this.initiallyExpanded});
+  final String title;
+  final List<String> steps;
+  final bool initiallyExpanded;
 
   @override
   Widget build(BuildContext context) {
@@ -640,17 +482,45 @@ class _SecurityNotice extends StatelessWidget {
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
 
-    return Row(
-      children: [
-        Icon(M3EIcons.lock, size: 14, color: scheme.onSurfaceVariant.alphaPercent(70)),
-        const SizedBox(width: AppSpacing.xs),
-        Expanded(
-          child: Text(
-            'Stored securely in your device keychain',
-            style: typeScale.labelSmall.copyWith(color: scheme.onSurfaceVariant.alphaPercent(70)),
+    return M3EList(
+      itemCount: 1,
+      color: scheme.surfaceContainerHigh,
+      initiallyExpanded: initiallyExpanded ? const {0} : const {},
+      itemBuilder: (context, _) => M3EListItem(
+        headline: title,
+        leading: const Icon(M3EIcons.help_outline),
+        expanded: M3EExpandableExpanded.content(
+          Padding(
+            padding: const .fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: .start,
+              spacing: AppSpacing.xs,
+              children: [
+                for (final (i, step) in steps.indexed)
+                  Row(
+                    crossAxisAlignment: .start,
+                    spacing: AppSpacing.sm,
+                    children: [
+                      Text(
+                        '${i + 1}.',
+                        style: typeScale.bodyMedium.copyWith(
+                          color: scheme.primary,
+                          fontWeight: .w700,
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          step,
+                          style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
