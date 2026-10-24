@@ -7,6 +7,7 @@ import 'package:ficshelf/services/trash_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef TrashControllerState = ({
@@ -38,12 +39,12 @@ TrashControllerState useTrashController() {
   final onPermanentDelete = useCallback((Fic fic) async {
     await runConfirmedAction(
       context,
-      icon: Icons.delete_forever_rounded,
+      icon: M3EIcons.delete_forever_rounded,
       title: 'Permanently Delete?',
       body:
           'Are you sure you want to permanently delete "${fic.title}" by ${fic.author}?\n\nThis action cannot be undone.',
       confirmLabel: 'Delete Permanently',
-      confirmIcon: Icons.delete_forever_outlined,
+      confirmIcon: M3EIcons.delete_forever_outlined,
       isDestructive: true,
       action: () async {
         if (user?.isOnline == true) {
@@ -60,11 +61,11 @@ TrashControllerState useTrashController() {
   final onRestoreAll = useCallback(() async {
     await runConfirmedAction(
       context,
-      icon: Icons.settings_backup_restore_rounded,
+      icon: M3EIcons.settings_backup_restore_rounded,
       title: 'Restore All Fics?',
       body: 'Are you sure you want to restore all fics from the trash?',
       confirmLabel: 'Restore All',
-      confirmIcon: Icons.restore_rounded,
+      confirmIcon: M3EIcons.restore_rounded,
       action: () async {
         await db.restoreAllDeleted();
         await HapticFeedback.mediumImpact();
@@ -77,11 +78,11 @@ TrashControllerState useTrashController() {
   final onClearAll = useCallback(() async {
     await runConfirmedAction(
       context,
-      icon: Icons.delete_sweep_rounded,
+      icon: M3EIcons.delete_sweep_rounded,
       title: 'Clear All Deleted?',
       body: 'This will permanently delete ${fics.length} fics. This action cannot be undone.',
       confirmLabel: 'Clear Everything',
-      confirmIcon: Icons.auto_delete_outlined,
+      confirmIcon: M3EIcons.auto_delete_outlined,
       isDestructive: true,
       action: () async {
         if (user?.isOnline == true) {

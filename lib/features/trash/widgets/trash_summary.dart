@@ -28,7 +28,7 @@ class TrashSummary extends StatelessWidget {
         child: Padding(
           padding: const .only(top: 12, right: 4),
           child: Center(
-            child: Icon(Icons.delete_outline_rounded, size: 40, color: scheme.onTertiary),
+            child: Icon(M3EIcons.delete_outline_rounded, size: 40, color: scheme.onTertiary),
           ),
         ),
       ),
@@ -70,7 +70,7 @@ class TrashSummary extends StatelessWidget {
             children: [
               M3EButton.icon(
                 onPressed: onRestoreAll,
-                icon: const Icon(Icons.settings_backup_restore_rounded),
+                icon: const Icon(M3EIcons.settings_backup_restore_rounded),
                 label: const Text('Restore all'),
                 decoration: M3EButtonDecoration(
                   backgroundColor: WidgetStateProperty.all(scheme.tertiary),
@@ -80,7 +80,7 @@ class TrashSummary extends StatelessWidget {
               M3EButton.icon(
                 style: M3EButtonStyle.tonal,
                 onPressed: onClearAll,
-                icon: const Icon(Icons.delete_sweep_rounded),
+                icon: const Icon(M3EIcons.delete_sweep_rounded),
                 label: const Text('Clear all'),
                 decoration: M3EButtonDecoration(
                   backgroundColor: WidgetStateProperty.all(

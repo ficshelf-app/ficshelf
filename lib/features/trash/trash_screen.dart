@@ -24,7 +24,7 @@ class TrashScreen extends HookWidget {
           ? const M3EProgressIndicator.circular().toCenter()
           : controller.fics.isEmpty
           ? const AppStateView(
-              icon: Icons.restore_from_trash_rounded,
+              icon: M3EIcons.restore_from_trash_rounded,
               title: 'Trash is empty',
               message:
                   'Deleted fics will appear here until you restore them or clear them permanently.',
