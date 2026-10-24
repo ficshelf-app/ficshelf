@@ -1,4 +1,3 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
@@ -15,18 +14,10 @@ class EditReviewSection extends StatelessWidget {
     return EditSection(
       title: 'Review',
       child: Column(
+        crossAxisAlignment: .stretch,
         spacing: AppSpacing.sm,
         children: [
-          Text(
-            'Your rating',
-            style: M3ETheme.of(context).typeScale.labelLarge
-                .copyWith(color: M3ETheme.of(context).colorScheme.onSurfaceVariant),
-          ).toCenter(),
-          StarRatingFormField(
-            value: form.rating.value,
-            onChanged: (v) => form.rating.value = v,
-            size: 40,
-          ).toCenter(),
+          StarRatingFormField(value: form.rating.value, onChanged: (v) => form.rating.value = v),
           M3ETextFormField(
             controller: form.reviewController,
             label: 'Write a review',

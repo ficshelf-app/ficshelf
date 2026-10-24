@@ -30,7 +30,7 @@ class DetailsReadingHub extends StatelessWidget {
     final typeScale = theme.typeScale;
 
     if (isLoading) {
-      return const CustomShimmer(height: 160, width: .infinity, radius: AppRadius.lg);
+      return const CustomShimmer(height: 160, width: .infinity, radius: AppRadius.xl);
     }
 
     final fic = this.fic;
@@ -149,11 +149,7 @@ class DetailsReadingHub extends StatelessWidget {
                 crossAxisAlignment: .start,
                 spacing: AppSpacing.sm,
                 children: [
-                  StarRatingFormField(
-                    color: scheme.warning,
-                    value: fic.rating ?? 0,
-                    onChanged: onRatingChanged,
-                  ),
+                  StarRatingFormField(value: fic.rating ?? 0, onChanged: onRatingChanged),
                   _Review(
                     review: fic.review,
                     foreground: foreground,

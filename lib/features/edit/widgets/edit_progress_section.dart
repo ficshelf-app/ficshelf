@@ -2,6 +2,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/scheme_colors.dart';
+import 'package:ficshelf/core/widgets/domain/chapter_count.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
 import 'package:ficshelf/core/widgets/fields/single_select_button.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
@@ -77,31 +78,13 @@ class _ChapterProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final typeScale = theme.typeScale;
     final max = total ?? 1 << 31;
     final current = chapter.clamp(1, max);
 
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        Row(
-          crossAxisAlignment: .baseline,
-          textBaseline: .alphabetic,
-          spacing: AppSpacing.sm,
-          children: [
-            Text(
-              '$current',
-              style: typeScale.displaySmall.copyWith(
-                fontWeight: .w700,
-                height: 1,
-                color: foreground,
-              ),
-            ),
-            if (total != null)
-              Text('of $total chapters', style: typeScale.titleMedium.copyWith(color: foreground)),
-          ],
-        ),
+        ChapterCount(current: current, total: total, color: foreground),
         if (total != null && total! > 1)
           M3ESlider(
             value: current.toDouble(),
@@ -145,7 +128,9 @@ class _FinishedDate extends StatelessWidget {
         icon: const Icon(M3EIcons.calendar_today),
         label: Text('Finished ${DateFormat.yMMMd().format(date.toLocal())}'),
         decoration: M3EButtonDecoration(
-          backgroundColor: WidgetStateProperty.all(foreground.alphaPercent(14)),
+          backgroundColor: WidgetStateProperty.all(
+            M3ETheme.of(context).colorScheme.success.alphaPercent(26),
+          ),
           foregroundColor: WidgetStateProperty.all(foreground),
         ),
       ),

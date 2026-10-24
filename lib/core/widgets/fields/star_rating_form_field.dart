@@ -2,16 +2,15 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class StarRatingFormField extends StatelessWidget {
-  const new({required this.value, super.key, this.onChanged, this.size = 32.0, this.color})
+  const new({required this.value, super.key, this.onChanged, this.size = 32.0})
     : assert(value >= 0 && value <= 10, 'Value must be between 0 and 10');
   final int value;
   final ValueChanged<int>? onChanged;
   final double size;
-  final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = color ?? Colors.amber;
+    final scheme = M3ETheme.of(context).colorScheme;
 
     return Row(
       mainAxisSize: .min,
@@ -26,11 +25,7 @@ class StarRatingFormField extends StatelessWidget {
           icon = M3EIcons.star_border;
         }
 
-        final widget = Icon(
-          icon,
-          size: size,
-          color: value == 0 ? Theme.of(context).colorScheme.outline : effectiveColor,
-        );
+        final widget = Icon(icon, size: size, color: value == 0 ? scheme.outline : scheme.warning);
 
         if (onChanged == null) return widget;
 

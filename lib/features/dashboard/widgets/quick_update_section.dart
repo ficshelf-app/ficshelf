@@ -4,6 +4,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/domain/change_read_status.dart';
+import 'package:ficshelf/core/widgets/domain/chapter_count.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/core/widgets/domain/save_read_chapter.dart';
@@ -50,30 +51,7 @@ class QuickUpdateSection extends StatelessWidget {
                 overflow: .ellipsis,
               ),
               const Spacer(),
-              Row(
-                crossAxisAlignment: .baseline,
-                textBaseline: .alphabetic,
-                spacing: AppSpacing.xs,
-                children: [
-                  Text(
-                    '$chapter',
-                    style: typeScale.headlineSmall.copyWith(
-                      fontWeight: .w700,
-                      height: 1,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                  Text(
-                    'of $total',
-                    style: typeScale.bodyMedium.copyWith(color: scheme.onSurface.alphaPercent(75)),
-                  ),
-                  const Spacer(),
-                  Text(
-                    '${(chapter / total * 100).round()}%',
-                    style: typeScale.bodyMedium.copyWith(color: scheme.onSurface),
-                  ),
-                ],
-              ),
+              ChapterCount(current: chapter, total: total, color: scheme.onSurface, compact: true),
               M3EProgressIndicator.linear(
                 value: chapter / total,
                 color: scheme.primary,

@@ -1,5 +1,5 @@
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/domain/chapter_count.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
 import 'package:ficshelf/core/widgets/domain/save_read_chapter.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -14,7 +14,6 @@ class DetailsChapterProgress extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final typeScale = M3ETheme.of(context).typeScale;
     final total = fic.chapters ?? 1;
     final persisted = (fic.readChapter ?? 1).clamp(1, total);
     final chapter = useState(persisted);
@@ -31,27 +30,7 @@ class DetailsChapterProgress extends HookWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        Row(
-          crossAxisAlignment: .baseline,
-          textBaseline: .alphabetic,
-          spacing: AppSpacing.sm,
-          children: [
-            Text(
-              '${chapter.value}',
-              style: typeScale.displayMedium.copyWith(
-                fontWeight: .w700,
-                height: 1,
-                color: foreground,
-              ),
-            ),
-            Text('of $total chapters', style: typeScale.titleMedium.copyWith(color: foreground)),
-            const Spacer(),
-            Text(
-              '${(chapter.value / total * 100).round()}%',
-              style: typeScale.titleLarge.copyWith(fontWeight: .w700, color: foreground),
-            ),
-          ],
-        ),
+        ChapterCount(current: chapter.value, total: total, color: foreground),
         if (total > 1)
           M3ESlider(
             value: chapter.value.toDouble(),

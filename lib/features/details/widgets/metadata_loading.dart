@@ -10,11 +10,11 @@ class MetadataLoading extends StatelessWidget {
     return const Row(
       children: [
         Expanded(
-          child: CustomShimmer(height: 64, width: .infinity, radius: AppRadius.lg),
+          child: CustomShimmer(height: 64, width: .infinity, radius: AppRadius.round),
         ),
         SizedBox(width: AppSpacing.sm),
         Expanded(
-          child: CustomShimmer(height: 64, width: .infinity, radius: AppRadius.lg),
+          child: CustomShimmer(height: 64, width: .infinity, radius: AppRadius.round),
         ),
       ],
     );
