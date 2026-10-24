@@ -4,11 +4,14 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
+import 'package:ficshelf/features/details/widgets/details_chapter_progress.dart';
 import 'package:ficshelf/core/widgets/domain/read_progress_control.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,69 +37,122 @@ class DetailsReadingHub extends StatelessWidget {
       return const CustomShimmer(height: 160, width: .infinity, radius: AppRadius.lg);
     }
 
+    final fic = this.fic;
     if (fic == null) return const SizedBox.shrink();
 
-    final content = Column(
-      crossAxisAlignment: .stretch,
-      children: [
-        Row(
-          mainAxisAlignment: .spaceBetween,
-          children: [
-            Row(
-              children: [
-                Icon(M3EIcons.bookmark_rounded, size: 20, color: scheme.primary),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  'Reading Progress',
-                  style: typeScale.titleMedium.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: scheme.onSurface,
-                  ),
-                ),
-              ],
-            ),
-            if (fic!.readChapter != null && (fic!.chapters ?? 0) > 0)
-              Text(
-                '${((fic!.readChapter! / fic!.chapters!) * 100).round()}% completed',
-                style: typeScale.labelSmall.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        ReadProgressControl(fic: fic!),
-        const SizedBox(height: AppSpacing.lg),
-        Row(
-          mainAxisAlignment: .spaceBetween,
-          children: [
-            Text(
-              'Your Rating',
-              style: typeScale.labelMedium.copyWith(
-                fontWeight: FontWeight.w600,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            StarRatingFormField(size: 24, value: fic!.rating ?? 0, onChanged: onRatingChanged),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        _ReviewBlock(
-          review: fic!.review,
-          onTap: () => _openReviewEditor(context, fic!),
-          scheme: scheme,
-          typeScale: typeScale,
-        ),
-      ],
+    final status = fic.readStatus;
+    final isFinished = status == ReadStatus.finished;
+    final inProgress = status == ReadStatus.reading || status == ReadStatus.abandoned;
+    final hasTake = (fic.rating ?? 0) > 0 || (fic.review?.trim().isNotEmpty ?? false);
+
+    final surface = switch (status) {
+      ReadStatus.reading => scheme.primaryContainer,
+      ReadStatus.finished => Color.alphaBlend(
+        scheme.success.alphaPercent(28),
+        scheme.surfaceContainerHigh,
+      ),
+      _ => scheme.surfaceContainerLow,
+    };
+    final foreground = status == ReadStatus.reading ? scheme.onPrimaryContainer : scheme.onSurface;
+
+    final finishButton = M3EButton.icon(
+      onPressed: () => changeReadStatus(context, fic, ReadStatus.finished.value),
+      icon: const Icon(M3EIcons.check_rounded),
+      label: const Text('Mark finished'),
+      decoration: M3EButtonDecoration(
+        backgroundColor: WidgetStateProperty.all(scheme.primary),
+        foregroundColor: WidgetStateProperty.all(scheme.onPrimary),
+      ),
     );
 
-    return M3ECard(
-      variant: .filled,
-      color: scheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: content.paddingSymmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.md),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+      decoration: BoxDecoration(color: surface, borderRadius: .circular(AppRadius.xl)),
+      padding: const .all(AppSpacing.lg),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+        alignment: .topCenter,
+        child: Column(
+          crossAxisAlignment: .stretch,
+          spacing: AppSpacing.lg,
+          children: [
+            if (inProgress)
+              DetailsChapterProgress(
+                fic: fic,
+                foreground: foreground,
+                trailing: status == ReadStatus.reading ? finishButton : null,
+              )
+            else if (isFinished)
+              Row(
+                spacing: AppSpacing.md,
+                children: [
+                  Text(
+                    'Finished',
+                    style: typeScale.headlineMedium.copyWith(fontWeight: .w800, color: foreground),
+                  ),
+                  const Spacer(),
+                  M3EChip(
+                    type: .assist,
+                    leading: const Icon(M3EIcons.calendar_today),
+                    label: fic.finishedAt == null
+                        ? 'Set date'
+                        : DateFormat.yMMMd().format(fic.finishedAt!.toLocal()),
+                    onPressed: () => _pickFinishedDate(context, fic),
+                  ),
+                ],
+              )
+            else
+              Row(
+                spacing: AppSpacing.md,
+                children: [
+                  Text(
+                    'Not started',
+                    style: typeScale.headlineMedium.copyWith(fontWeight: .w800, color: foreground),
+                  ),
+                  const Spacer(),
+                  M3EButton.icon(
+                    onPressed: () => changeReadStatus(context, fic, ReadStatus.reading.value),
+                    icon: const Icon(M3EIcons.play_arrow_rounded),
+                    label: const Text('Start reading'),
+                  ),
+                ],
+              ),
+            if (isFinished || hasTake)
+              Column(
+                crossAxisAlignment: .start,
+                spacing: AppSpacing.sm,
+                children: [
+                  StarRatingFormField(
+                    size: 32,
+                    color: scheme.warning,
+                    value: fic.rating ?? 0,
+                    onChanged: onRatingChanged,
+                  ),
+                  _Review(
+                    review: fic.review,
+                    foreground: foreground,
+                    onTap: () => _openReviewEditor(context, fic),
+                  ),
+                ],
+              ),
+            ReadStatusSelect(fic: fic, compact: true),
+          ],
+        ),
+      ),
     );
+  }
+
+  Future<void> _pickFinishedDate(BuildContext context, Fic fic) async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: fic.finishedAt?.toLocal() ?? now,
+      firstDate: DateTime(2000),
+      lastDate: now,
+    );
+    if (picked != null) await getIt<FicsDao>().updateFinishedAt(fic.id, picked.toUtc());
   }
 
   Future<void> _openReviewEditor(BuildContext context, Fic fic) async {
@@ -189,52 +245,41 @@ class DetailsReadingHub extends StatelessWidget {
   }
 }
 
-class _ReviewBlock extends StatelessWidget {
+class _Review extends StatelessWidget {
   final String? review;
+  final Color foreground;
   final VoidCallback onTap;
-  final M3EColorScheme scheme;
-  final M3ETypeScale typeScale;
 
-  const _ReviewBlock({
-    required this.review,
-    required this.onTap,
-    required this.scheme,
-    required this.typeScale,
-  });
+  const _Review({required this.review, required this.foreground, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final hasReview = review != null && review!.trim().isNotEmpty;
+    final typeScale = M3ETheme.of(context).typeScale;
+    final text = review?.trim();
+    final hasReview = text != null && text.isNotEmpty;
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs + 2),
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerHighest.alphaPercent(40),
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
+      borderRadius: .circular(AppRadius.md),
+      child: Padding(
+        padding: const .symmetric(vertical: AppSpacing.xs),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: .start,
+          spacing: AppSpacing.sm,
           children: [
             Icon(
               hasReview ? M3EIcons.format_quote_rounded : M3EIcons.edit_note_rounded,
-              size: 20,
-              color: scheme.onSurfaceVariant,
+              color: foreground.alphaPercent(70),
             ),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: Text(
-                hasReview ? review! : 'Tap to add your review...',
-                style: typeScale.bodySmall.copyWith(
-                  fontStyle: hasReview ? FontStyle.normal : FontStyle.italic,
-                  color: hasReview ? scheme.onSurface : scheme.onSurfaceVariant,
-                ),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
+            Text(
+              hasReview ? text : 'Add a review',
+              style: typeScale.bodyMedium.copyWith(
+                fontStyle: hasReview ? .normal : .italic,
+                color: hasReview ? foreground : foreground.alphaPercent(70),
               ),
-            ),
+              maxLines: 4,
+              overflow: .ellipsis,
+            ).expanded(),
           ],
         ),
       ),
