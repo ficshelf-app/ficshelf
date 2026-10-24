@@ -1,6 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:ficshelf/core/widgets/sealed_header.dart';
 import 'package:ficshelf/features/settings/use_settings_controller.dart';
 import 'package:intl/intl.dart';
@@ -32,13 +31,6 @@ class SettingsAccountHero extends StatelessWidget {
         scheme.onError,
         M3EIcons.sync_problem,
       ),
-      (true, true, _) => (
-        scheme.successSurface,
-        scheme.onSurface,
-        scheme.success,
-        scheme.onSuccessSeal,
-        M3EIcons.cloud_done,
-      ),
       (true, false, _) => (
         scheme.surfaceContainerHigh,
         scheme.onSurface,
@@ -51,7 +43,7 @@ class SettingsAccountHero extends StatelessWidget {
         scheme.onPrimaryContainer,
         scheme.primary,
         scheme.onPrimary,
-        M3EIcons.smartphone,
+        isOnline ? M3EIcons.cloud_done : M3EIcons.smartphone,
       ),
     };
 
@@ -67,9 +59,10 @@ class SettingsAccountHero extends StatelessWidget {
           child: Center(child: Icon(sealIcon, size: 36, color: onSeal)),
         ),
       ),
+      padding: const .fromLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, AppSpacing.md),
       child: Column(
         crossAxisAlignment: .start,
-        spacing: AppSpacing.xl,
+        spacing: AppSpacing.lg,
         children: [
           Column(
             crossAxisAlignment: .start,
@@ -84,15 +77,7 @@ class SettingsAccountHero extends StatelessWidget {
                   maxLines: 1,
                 ),
               ).paddingOnly(right: 88),
-              if (_statusTitle(isOnline) case final title?)
-                Text(
-                  title,
-                  style: typeScale.titleMedium.copyWith(fontWeight: .w600, color: onSurface),
-                ),
-              Text(
-                _statusSubtitle(isOnline),
-                style: typeScale.bodyMedium.copyWith(color: onSurface),
-              ),
+              Text(_statusText(isOnline), style: typeScale.bodyMedium.copyWith(color: onSurface)),
               InkWell(
                 onTap: controller.onOpenWordCloud,
                 borderRadius: .circular(AppRadius.sm),
@@ -102,7 +87,7 @@ class SettingsAccountHero extends StatelessWidget {
                   children: [
                     Text(
                       controller.ficCount.hasData ? '${controller.ficCount.data} fics' : '... fics',
-                      style: typeScale.bodyMedium.copyWith(fontWeight: .w600, color: onSurface),
+                      style: typeScale.bodyMedium.copyWith(color: onSurface),
                     ),
                     Icon(M3EIcons.chevron_right, size: 18, color: onSurface),
                   ],
@@ -120,8 +105,10 @@ class SettingsAccountHero extends StatelessWidget {
                   onPressed: controller.isConnected && !controller.isSyncing
                       ? controller.onSyncNow
                       : null,
-                  icon: const Icon(M3EIcons.sync),
-                  label: Text(controller.isSyncing ? 'Syncing...' : 'Sync now'),
+                  icon: controller.isSyncing
+                      ? M3ELoadingIndicator(size: 20, color: onSeal)
+                      : const Icon(M3EIcons.sync),
+                  label: const Text('Sync now'),
                   decoration: M3EButtonDecoration(
                     backgroundColor: WidgetStateProperty.all(seal),
                     foregroundColor: WidgetStateProperty.all(onSeal),
@@ -157,18 +144,11 @@ class SettingsAccountHero extends StatelessWidget {
     );
   }
 
-  String? _statusTitle(bool isOnline) {
-    if (!isOnline) return 'Offline mode';
-    if (!controller.isConnected) return 'Offline';
-    if (controller.syncError != null) return 'Sync error';
-    if (controller.isSyncing) return 'Syncing...';
-    return null;
-  }
-
-  String _statusSubtitle(bool isOnline) {
-    if (!isOnline) return 'Stored locally on this device.';
+  String _statusText(bool isOnline) {
+    if (!isOnline) return 'Offline mode · Stored locally on this device';
     if (controller.syncError != null) return controller.syncError!;
-    if (!controller.isConnected) return 'Connect to sync';
+    if (!controller.isConnected) return 'Offline · Connect to sync';
+    if (controller.isSyncing) return 'Syncing...';
     final lastSyncAt = controller.lastSyncAt;
     if (lastSyncAt != null) {
       return 'Last synced ${DateFormat.yMMMd().add_jm().format(lastSyncAt.toLocal())}';

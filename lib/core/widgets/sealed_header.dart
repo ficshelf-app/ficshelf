@@ -9,12 +9,14 @@ class SealedHeader extends StatelessWidget {
     super.key,
     this.sealTop = -24,
     this.sealRight = -24,
+    this.padding = const .all(AppSpacing.xl),
   });
   final Color color;
   final Widget seal;
   final double sealTop;
   final double sealRight;
   final Widget child;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
@@ -22,12 +24,7 @@ class SealedHeader extends StatelessWidget {
       borderRadius: .circular(AppRadius.xl + 8),
       child: Stack(
         children: [
-          Container(
-            width: double.infinity,
-            color: color,
-            padding: const .all(AppSpacing.xl),
-            child: child,
-          ),
+          Container(width: double.infinity, color: color, padding: padding, child: child),
           Positioned(top: sealTop, right: sealRight, child: seal),
         ],
       ),
