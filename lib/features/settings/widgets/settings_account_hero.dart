@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/sealed_header.dart';
 import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:ficshelf/features/settings/use_settings_controller.dart';
 import 'package:intl/intl.dart';
@@ -55,123 +56,102 @@ class SettingsAccountHero extends StatelessWidget {
       ),
     };
 
-    return ClipRRect(
-      borderRadius: .circular(AppRadius.xl + 8),
-      child: Stack(
+    return SealedHeader(
+      color: surface,
+      seal: M3EShapeContainer(
+        kind: M3EShapeKind.cookie12Sided,
+        width: 120,
+        height: 120,
+        color: seal,
+        child: Padding(
+          padding: const .only(top: 12, right: 16),
+          child: Center(child: Icon(sealIcon, size: 36, color: onSeal)),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: .start,
+        spacing: AppSpacing.xl,
         children: [
-          Container(
-            width: double.infinity,
-            color: surface,
-            padding: const .all(AppSpacing.xl),
-            child: Column(
-              crossAxisAlignment: .start,
-              spacing: AppSpacing.xl,
-              children: [
-                Column(
-                  crossAxisAlignment: .start,
+          Column(
+            crossAxisAlignment: .start,
+            spacing: AppSpacing.xs,
+            children: [
+              FittedBox(
+                fit: .scaleDown,
+                alignment: .centerLeft,
+                child: Text(
+                  isOnline ? (user?.email ?? 'Account') : 'Local Library',
+                  style: typeScale.headlineSmall.copyWith(fontWeight: .w700, color: onSurface),
+                  maxLines: 1,
+                ),
+              ).paddingOnly(right: 88),
+              if (_statusTitle(isOnline) case final title?)
+                Text(
+                  title,
+                  style: typeScale.titleMedium.copyWith(fontWeight: .w600, color: onSurface),
+                ),
+              Text(
+                _statusSubtitle(isOnline),
+                style: typeScale.bodyMedium.copyWith(color: onSurface),
+              ),
+              InkWell(
+                onTap: controller.onOpenWordCloud,
+                borderRadius: .circular(AppRadius.sm),
+                child: Row(
+                  mainAxisSize: .min,
                   spacing: AppSpacing.xs,
                   children: [
-                    FittedBox(
-                      fit: .scaleDown,
-                      alignment: .centerLeft,
-                      child: Text(
-                        isOnline ? (user?.email ?? 'Account') : 'Local Library',
-                        style: typeScale.headlineSmall.copyWith(
-                          fontWeight: .w700,
-                          color: onSurface,
-                        ),
-                        maxLines: 1,
-                      ),
-                    ).paddingOnly(right: 88),
-                    if (_statusTitle(isOnline) case final title?)
-                      Text(
-                        title,
-                        style: typeScale.titleMedium.copyWith(fontWeight: .w600, color: onSurface),
-                      ),
                     Text(
-                      _statusSubtitle(isOnline),
-                      style: typeScale.bodyMedium.copyWith(color: onSurface),
+                      controller.ficCount.hasData ? '${controller.ficCount.data} fics' : '... fics',
+                      style: typeScale.bodyMedium.copyWith(fontWeight: .w600, color: onSurface),
                     ),
-                    InkWell(
-                      onTap: controller.onOpenWordCloud,
-                      borderRadius: .circular(AppRadius.sm),
-                      child: Row(
-                        mainAxisSize: .min,
-                        spacing: AppSpacing.xs,
-                        children: [
-                          Text(
-                            controller.ficCount.hasData
-                                ? '${controller.ficCount.data} fics'
-                                : '... fics',
-                            style: typeScale.bodyMedium.copyWith(
-                              fontWeight: .w600,
-                              color: onSurface,
-                            ),
-                          ),
-                          Icon(M3EIcons.chevron_right, size: 18, color: onSurface),
-                        ],
-                      ),
-                    ),
+                    Icon(M3EIcons.chevron_right, size: 18, color: onSurface),
                   ],
                 ),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  crossAxisAlignment: .center,
-                  children: [
-                    if (isOnline)
-                      M3EButton.icon(
-                        size: M3EButtonSize.xs,
-                        onPressed: controller.isConnected && !controller.isSyncing
-                            ? controller.onSyncNow
-                            : null,
-                        icon: const Icon(M3EIcons.sync),
-                        label: Text(controller.isSyncing ? 'Syncing...' : 'Sync now'),
-                        decoration: M3EButtonDecoration(
-                          backgroundColor: WidgetStateProperty.all(seal),
-                          foregroundColor: WidgetStateProperty.all(onSeal),
-                        ),
-                      ),
-                    if (isOnline)
-                      M3EButton.icon(
-                        size: M3EButtonSize.xs,
-                        style: M3EButtonStyle.tonal,
-                        onPressed: controller.isConnected ? controller.onChangePassword : null,
-                        icon: const Icon(M3EIcons.lock_reset),
-                        label: const Text('Password'),
-                        decoration: M3EButtonDecoration(
-                          backgroundColor: WidgetStateProperty.all(onSurface.alphaPercent(12)),
-                          foregroundColor: WidgetStateProperty.all(onSurface),
-                        ),
-                      ),
-                    M3EButton.icon(
-                      size: M3EButtonSize.xs,
-                      style: M3EButtonStyle.tonal,
-                      onPressed: controller.onLogout,
-                      icon: const Icon(M3EIcons.logout),
-                      label: Text(user?.isOffline == true ? 'Exit Guest' : 'Sign Out'),
-                      decoration: M3EButtonDecoration(
-                        backgroundColor: WidgetStateProperty.all(onSurface.alphaPercent(12)),
-                        foregroundColor: WidgetStateProperty.all(onSurface),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            top: -24,
-            right: -24,
-            child: M3EShapeContainer(
-              kind: M3EShapeKind.cookie12Sided,
-              width: 120,
-              height: 120,
-              color: seal,
-              child: Padding(
-                padding: const .only(top: 12, right: 16),
-                child: Center(child: Icon(sealIcon, size: 36, color: onSeal)),
               ),
-            ),
+            ],
+          ),
+          Wrap(
+            spacing: AppSpacing.sm,
+            crossAxisAlignment: .center,
+            children: [
+              if (isOnline)
+                M3EButton.icon(
+                  size: M3EButtonSize.xs,
+                  onPressed: controller.isConnected && !controller.isSyncing
+                      ? controller.onSyncNow
+                      : null,
+                  icon: const Icon(M3EIcons.sync),
+                  label: Text(controller.isSyncing ? 'Syncing...' : 'Sync now'),
+                  decoration: M3EButtonDecoration(
+                    backgroundColor: WidgetStateProperty.all(seal),
+                    foregroundColor: WidgetStateProperty.all(onSeal),
+                  ),
+                ),
+              if (isOnline)
+                M3EButton.icon(
+                  size: M3EButtonSize.xs,
+                  style: M3EButtonStyle.tonal,
+                  onPressed: controller.isConnected ? controller.onChangePassword : null,
+                  icon: const Icon(M3EIcons.lock_reset),
+                  label: const Text('Password'),
+                  decoration: M3EButtonDecoration(
+                    backgroundColor: WidgetStateProperty.all(onSurface.alphaPercent(12)),
+                    foregroundColor: WidgetStateProperty.all(onSurface),
+                  ),
+                ),
+              M3EButton.icon(
+                size: M3EButtonSize.xs,
+                style: M3EButtonStyle.tonal,
+                onPressed: controller.onLogout,
+                icon: const Icon(M3EIcons.logout),
+                label: Text(user?.isOffline == true ? 'Exit Guest' : 'Sign Out'),
+                decoration: M3EButtonDecoration(
+                  backgroundColor: WidgetStateProperty.all(onSurface.alphaPercent(12)),
+                  foregroundColor: WidgetStateProperty.all(onSurface),
+                ),
+              ),
+            ],
           ),
         ],
       ),
