@@ -28,3 +28,6 @@ linter:
     prefer_int_literals: false
     unnecessary_lambdas: false
     discarded_futures: false
+    avoid_catches_without_on_clauses: false
+    avoid_positional_boolean_parameters: false
+    prefer_constructors_over_static_methods: false
