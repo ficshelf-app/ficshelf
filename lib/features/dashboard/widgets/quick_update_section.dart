@@ -1,15 +1,13 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/core/widgets/domain/change_read_status.dart';
-import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
+import 'package:ficshelf/core/widgets/domain/save_read_chapter.dart';
 import 'package:ficshelf/router.gr.dart';
-import 'package:flutter/services.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,25 +21,8 @@ class QuickUpdateSection extends StatelessWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
-    final foreground = scheme.onSurface;
     final total = fic.chapters ?? 1;
     final chapter = (fic.readChapter ?? 1).clamp(1, total);
-
-    Future<void> step(int delta) async {
-      try {
-        await getIt<FicsDao>().updateReadChapter(fic.id, chapter + delta);
-        await HapticFeedback.lightImpact();
-      } catch (e, st) {
-        if (context.mounted) {
-          getIt<ErrorReporter>().handle(
-            e,
-            st,
-            context: context,
-            message: "Error updating read chapter",
-          );
-        }
-      }
-    }
 
     return M3ECard(
       variant: .filled,
@@ -59,13 +40,13 @@ class QuickUpdateSection extends StatelessWidget {
             children: [
               Text(
                 fic.title,
-                style: typeScale.titleSmall.copyWith(fontWeight: .bold, color: foreground),
+                style: typeScale.titleSmall.copyWith(fontWeight: .bold, color: scheme.onSurface),
                 maxLines: 1,
                 overflow: .ellipsis,
               ),
               Text(
                 fic.author,
-                style: typeScale.bodySmall.copyWith(color: foreground.alphaPercent(75)),
+                style: typeScale.bodySmall.copyWith(color: scheme.onSurface.alphaPercent(75)),
                 maxLines: 1,
                 overflow: .ellipsis,
               ),
@@ -80,17 +61,20 @@ class QuickUpdateSection extends StatelessWidget {
                     style: typeScale.headlineSmall.copyWith(
                       fontWeight: .w800,
                       height: 1,
-                      color: foreground,
+                      color: scheme.onSurface,
                     ),
                   ),
                   Text(
                     'of $total',
-                    style: typeScale.bodyMedium.copyWith(color: foreground.alphaPercent(75)),
+                    style: typeScale.bodyMedium.copyWith(color: scheme.onSurface.alphaPercent(75)),
                   ),
                   const Spacer(),
                   Text(
                     '${(chapter / total * 100).round()}%',
-                    style: typeScale.titleSmall.copyWith(fontWeight: .w700, color: foreground),
+                    style: typeScale.titleSmall.copyWith(
+                      fontWeight: .w700,
+                      color: scheme.onSurface,
+                    ),
                   ),
                 ],
               ),
@@ -102,17 +86,10 @@ class QuickUpdateSection extends StatelessWidget {
               Row(
                 spacing: AppSpacing.xs,
                 children: [
-                  M3EIconButton(
-                    icon: const Icon(M3EIcons.remove_rounded),
-                    tooltip: 'Previous chapter',
-                    variant: .tonal,
-                    onPressed: chapter > 1 ? () => step(-1) : null,
-                  ),
-                  M3EIconButton(
-                    icon: const Icon(M3EIcons.add_rounded),
-                    tooltip: 'Next chapter',
-                    variant: .tonal,
-                    onPressed: chapter < total ? () => step(1) : null,
+                  ChapterStepButtons(
+                    current: chapter,
+                    max: total,
+                    onChanged: (value) => saveReadChapter(context, fic, value),
                   ),
                   const Spacer(),
                   M3EButton.icon(

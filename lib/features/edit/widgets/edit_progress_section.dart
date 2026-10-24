@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
 import 'package:ficshelf/core/widgets/fields/single_select_button.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:ficshelf/features/edit/widgets/edit_section.dart';
@@ -83,7 +84,6 @@ class _ChapterProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
     final typeScale = theme.typeScale;
-    final onSurface = foreground;
     final max = total ?? 1 << 31;
     final current = chapter.clamp(1, max);
 
@@ -100,11 +100,11 @@ class _ChapterProgress extends StatelessWidget {
               style: typeScale.displaySmall.copyWith(
                 fontWeight: .w800,
                 height: 1,
-                color: onSurface,
+                color: foreground,
               ),
             ),
             if (total != null)
-              Text('of $total chapters', style: typeScale.titleMedium.copyWith(color: onSurface)),
+              Text('of $total chapters', style: typeScale.titleMedium.copyWith(color: foreground)),
           ],
         ),
         if (total != null && total! > 1)
@@ -116,22 +116,10 @@ class _ChapterProgress extends StatelessWidget {
             semanticLabel: 'Chapter read',
             onChanged: (v) => onChanged(v.round()),
           ),
-        Row(
-          spacing: AppSpacing.xs,
-          children: [
-            M3EIconButton(
-              icon: const Icon(M3EIcons.remove_rounded),
-              tooltip: 'Previous chapter',
-              variant: .tonal,
-              onPressed: current > 1 ? () => onChanged(current - 1) : null,
-            ),
-            M3EIconButton(
-              icon: const Icon(M3EIcons.add_rounded),
-              tooltip: 'Next chapter',
-              variant: .tonal,
-              onPressed: current < max ? () => onChanged(current + 1) : null,
-            ),
-          ],
+        ChapterStepButtons(
+          current: current,
+          max: max,
+          onChanged: onChanged,
         ).paddingOnly(top: AppSpacing.sm),
       ],
     );

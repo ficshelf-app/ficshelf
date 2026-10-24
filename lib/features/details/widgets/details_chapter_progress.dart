@@ -1,9 +1,7 @@
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
-import 'package:ficshelf/injector.dart';
-import 'package:flutter/services.dart';
+import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
+import 'package:ficshelf/core/widgets/domain/save_read_chapter.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,27 +29,9 @@ class DetailsChapterProgress extends HookWidget {
       return null;
     }, [persisted]);
 
-    Future<void> save(int value) async {
-      try {
-        await getIt<FicsDao>().updateReadChapter(fic.id, value);
-        await HapticFeedback.lightImpact();
-      } catch (e, st) {
-        if (context.mounted) {
-          getIt<ErrorReporter>().handle(
-            e,
-            st,
-            context: context,
-            message: "Error updating read chapter",
-          );
-        }
-      }
-    }
-
-    void step(int delta) {
-      final next = (chapter.value + delta).clamp(1, total);
-      if (next == chapter.value) return;
-      chapter.value = next;
-      save(next);
+    void update(int value) {
+      chapter.value = value;
+      saveReadChapter(context, fic, value);
     }
 
     return Column(
@@ -86,23 +66,11 @@ class DetailsChapterProgress extends HookWidget {
             label: '${chapter.value}',
             semanticLabel: 'Chapter read',
             onChanged: (v) => chapter.value = v.round(),
-            onChangeEnd: (v) => save(v.round()),
+            onChangeEnd: (v) => update(v.round()),
           ),
         Row(
-          spacing: AppSpacing.xs,
           children: [
-            M3EIconButton(
-              icon: const Icon(M3EIcons.remove_rounded),
-              tooltip: 'Previous chapter',
-              variant: .tonal,
-              onPressed: chapter.value > 1 ? () => step(-1) : null,
-            ),
-            M3EIconButton(
-              icon: const Icon(M3EIcons.add_rounded),
-              tooltip: 'Next chapter',
-              variant: .tonal,
-              onPressed: chapter.value < total ? () => step(1) : null,
-            ),
+            ChapterStepButtons(current: chapter.value, max: total, onChanged: update),
             const Spacer(),
             ?trailing,
           ],
