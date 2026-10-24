@@ -46,6 +46,7 @@ dependencies:
   # Local checkout (~/Development/material_3_expressive) — upstream 1.1.6
   # merged, carrying FicShelf contributions that are not upstream:
   # M3ETextFormField (form wrapper with cursor-safe controller mutex),
+  # onTap for read-only fields that show only `content` (no EditableText),
   # toolbar label modes + per-action color/destructive, and range-calendar
   # month anchoring. Re-apply them on every upstream merge.
   # See docs/m3e-migration.md.
