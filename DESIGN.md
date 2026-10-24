@@ -28,7 +28,7 @@ rounded:
   sm: "8px"
   md: "12px"
   lg: "16px"
-  xl: "28px"
+  xl: "24px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -62,20 +62,23 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 
 ## Layout
 - Mobile-first adaptive layout with standard content insets (`AppSpacing.md` / `AppSpacing.lg`).
+- **Page inset:** section headers at 16dp, grouped lists and cards at 8dp margin (`AppSpacing.sm`), forms (Details, Edit, Add) at 16dp.
+- **Scroll clearance:** any scroll view under the floating shell bar or page toolbar pads its bottom with `AppChrome.shellScrollClearance(context)`.
+- **App bars:** `M3EAppBar.top` everywhere, with `AppBackButton` on pushed routes. Library keeps the classic `AppBar` because `M3EAppBar.top` has no `bottom` slot for its filter bar and `M3EAppBar.search` is read-only.
 - Grouped list paradigm: Inset container lists with rounded corner groups (`M3EList`), separated by section headers (`AppSectionHeader`).
 - Safe areas and bottom bar padding accounted for with generous scroll clearance.
 
 - **Section headers** use `AppSectionHeader` (title only, no subtitle) everywhere, including forms. Subtitles and example-text helpers are removed unless they prevent a real mistake.
 - **No nested boxes.** Do not put filled fields inside a rounded card. Sections are a header over content on the page background. The only tinted panel on a form is the status-driven reading panel.
-- **Stable layout.** Anything that changes during an async operation (sync, save, fetch) must not move the surrounding UI: keep labels constant, swap an icon for a spinner (`M3ELoadingIndicator`, size 20) instead of changing text, and fold optional status lines into one fixed subtitle.
+- **Stable layout.** Anything that changes during an async operation (sync, save, fetch) must not move the surrounding UI: keep labels constant, swap an icon for a spinner (`M3ELoadingIndicator`, size 24) instead of changing text, and fold optional status lines into one fixed subtitle.
 
 ## Elevation & Depth
 - Tonal elevation hierarchy governed by `surfaceContainer` colors instead of arbitrary box-shadows.
 - Cards utilize `M3ECardVariant.filled` or `M3ECardVariant.outlined` for clear boundary definition.
 
 ## Shapes
-- Outer list containers and hero cards use large rounded corners (`AppRadius.lg` = 16dp or `AppRadius.xl` = 28dp).
-- Inner items in grouped lists have subtle corner joins (`innerRadius` = 4dp) with 2dp gaps.
+- Outer list containers and hero cards use large rounded corners (`AppRadius.lg` = 16dp or `AppRadius.xl` = 24dp). Modal sheet top corners are 28dp (`m3e_surfaces.dart`)..
+- Inner items in grouped lists have subtle corner joins (`AppRadius.cornerJoin` = 3dp) with 2dp gaps.
 - Buttons, chips, and switches follow expressive pill/stadium shapes.
 
 ## Motifs & Patterns
@@ -85,6 +88,8 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - **Progress is static.** Use `M3ESlider` and `M3EProgressIndicator.linear` for reading progress. Wavy and animated variants are too busy for a state that is always on screen.
 - **Status control:** `SingleSelectButton` is a plain `M3EButtonGroup` sized to its labels. Show every option; do not hide one behind an overflow.
 - **Edit form:** filled `M3ETextFormField`s under `AppSectionHeader`s, a status-tinted Reading progress panel, a "Fetch details" button inside the Source section that says what it replaces, and a floating `M3EToolbar` for Save and Delete.
+- **Sheets:** open with `showM3EModalBottomSheet`, which already wraps content in `M3ESurface` and pads for the keyboard; do not add either again. Build them from `SheetTitle` and `SheetActionBar`.
+- **Filter groups:** `FilterSection` (an `AppSectionHeader` over the content), 16dp apart.
 - **Forms must protect work:** validate on Save and show the inline error plus a notification; ask "Discard changes?" on ✕ or system back when the form is dirty; read validator input from the controller, not the field value.
 
 ## Components
