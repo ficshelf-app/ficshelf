@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_back_button.dart';
+import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/features/download/use_download_controller.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -111,30 +112,18 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = M3ETheme.of(context).colorScheme;
-    final typeScale = M3ETheme.of(context).typeScale;
-
-    return Column(
-      mainAxisSize: .min,
-      children: [
-        Icon(M3EIcons.error_outline_rounded, size: 56, color: scheme.error),
-        const SizedBox(height: AppSpacing.lg),
-        Text('Download failed', style: typeScale.titleMedium),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          message,
-          style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-          textAlign: .center,
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        M3EButton.tonal(
-          onPressed: onRetry,
-          child: const Row(
-            mainAxisSize: .min,
-            children: [Icon(M3EIcons.refresh_rounded, size: 18), SizedBox(width: 8), Text('Retry')],
-          ),
-        ),
-      ],
+    return AppStateView(
+      icon: M3EIcons.error_outline_rounded,
+      iconColor: M3ETheme.of(context).colorScheme.error,
+      title: 'Download failed',
+      message: message,
+      compact: true,
+      action: M3EButton.icon(
+        style: .tonal,
+        onPressed: onRetry,
+        icon: const Icon(M3EIcons.refresh_rounded),
+        label: const Text('Retry'),
+      ),
     );
   }
 }
@@ -178,46 +167,30 @@ class _ReadyView extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: M3EButton.filled(
+              child: M3EButton.icon(
                 onPressed: controller.isWorking ? null : controller.onSave,
-                child: const Row(
-                  mainAxisSize: .min,
-                  children: [
-                    Icon(M3EIcons.save_rounded, size: 18),
-                    SizedBox(width: 8),
-                    Text('Save'),
-                  ],
-                ),
+                icon: const Icon(M3EIcons.save_rounded),
+                label: const Text('Save'),
               ),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: M3EButton.tonal(
+              child: M3EButton.icon(
+                style: .tonal,
                 onPressed: controller.isWorking ? null : controller.onShare,
-                child: const Row(
-                  mainAxisSize: .min,
-                  children: [
-                    Icon(M3EIcons.ios_share_rounded, size: 18),
-                    SizedBox(width: 8),
-                    Text('Share'),
-                  ],
-                ),
+                icon: const Icon(M3EIcons.ios_share_rounded),
+                label: const Text('Share'),
               ),
             ),
           ],
         ),
         if (controller.bookFusionEnabled) ...[
           const SizedBox(height: AppSpacing.sm),
-          M3EButton.text(
+          M3EButton.icon(
+            style: .text,
             onPressed: controller.isWorking ? null : controller.onUploadToBookFusion,
-            child: const Row(
-              mainAxisSize: .min,
-              children: [
-                Icon(M3EIcons.cloud_upload_rounded, size: 18),
-                SizedBox(width: 8),
-                Text('Upload to BookFusion'),
-              ],
-            ),
+            icon: const Icon(M3EIcons.cloud_upload_rounded),
+            label: const Text('Upload to BookFusion'),
           ),
         ],
       ],
