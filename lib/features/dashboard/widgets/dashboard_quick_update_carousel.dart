@@ -57,7 +57,7 @@ class DashboardQuickUpdateCarousel extends StatelessWidget {
                 // Tall enough for the cover plus the title/author and
                 // ReadProgressControl column on mobile, where comfortable
                 // visualDensity makes text lines taller than on desktop.
-                height: 168,
+                height: 196,
                 child: LayoutBuilder(
                   builder: (context, constraints) => CarouselView(
                     itemExtent: currentlyReading.length > 1
@@ -77,7 +77,6 @@ class DashboardQuickUpdateCarousel extends StatelessWidget {
                         QuickUpdateSection(
                           key: ValueKey(fic.id),
                           fic: fic,
-                          flat: true,
                         ).paddingVertical(AppSpacing.xs),
                     ],
                   ).paddingHorizontal(AppSpacing.xs),
