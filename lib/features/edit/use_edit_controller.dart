@@ -19,7 +19,7 @@ typedef EditControllerState = ({
   GlobalKey<FormState> formKey,
   bool isLoading,
   bool isInitialLoadComplete,
-  bool hasSource,
+  bool hasUnsavedChanges,
   VoidCallback onClose,
   Future<void> Function(String url) onLoadFromUrl,
   VoidCallback onSave,
@@ -37,9 +37,20 @@ EditControllerState useEditController({String? ficId, String? url}) {
 
   final isLoading = useState(false);
   final isInitialLoadComplete = useState(ficId == null && url == null);
+  final hasUnsavedChanges = useState(false);
+
+  useEffect(() {
+    if (!isInitialLoadComplete.value) return null;
+    void markDirty() => hasUnsavedChanges.value = true;
+    form.changes.addListener(markDirty);
+    return () => form.changes.removeListener(markDirty);
+  }, [isInitialLoadComplete.value]);
 
   Future<void> saveFic() async {
-    if (!formKey.currentState!.validate()) return;
+    if (!formKey.currentState!.validate()) {
+      AppNotifications.showError(context, 'Fix the highlighted fields to save.');
+      return;
+    }
 
     isLoading.value = true;
     try {
@@ -64,7 +75,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
       await HapticFeedback.mediumImpact();
 
       if (!context.mounted) return;
-      context.router.maybePop();
+      context.router.pop();
     } catch (e, stackTrace) {
       errorReporter.handle(e, stackTrace, context: context, message: 'Error saving fic');
     } finally {
@@ -181,17 +192,30 @@ EditControllerState useEditController({String? ficId, String? url}) {
 
   final onClose = useCallback(() async {
     await HapticFeedback.selectionClick();
-    if (context.mounted) {
-      context.router.maybePop();
+    if (!context.mounted) return;
+    if (!hasUnsavedChanges.value) {
+      context.router.pop();
+      return;
     }
-  }, [context]);
+    final discard = await runConfirmedAction(
+      context,
+      icon: Icons.edit_off_rounded,
+      title: 'Discard changes?',
+      body: "Your edits to this fic haven't been saved.",
+      confirmLabel: 'Discard',
+      confirmIcon: Icons.delete_sweep_outlined,
+      isDestructive: true,
+      action: () async {},
+    );
+    if (discard && context.mounted) context.router.pop();
+  }, [context, hasUnsavedChanges.value]);
 
   return (
     form: form,
     formKey: formKey,
     isLoading: isLoading.value,
     isInitialLoadComplete: isInitialLoadComplete.value,
-    hasSource: form.hasSource,
+    hasUnsavedChanges: hasUnsavedChanges.value,
     onClose: onClose,
     onLoadFromUrl: onLoadFromUrl,
     onSave: onSave,

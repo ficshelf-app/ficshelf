@@ -54,6 +54,25 @@ class FicFormController {
     required this.wordsFormatter,
   });
 
+  Listenable get changes => Listenable.merge([
+    titleController,
+    authorController,
+    chaptersController,
+    createdController,
+    sourceController,
+    descriptionController,
+    updatedController,
+    wordsController,
+    reviewController,
+    finishedDate,
+    status,
+    readStatus,
+    rating,
+    tags,
+    selectedShelfIds,
+    readChapter,
+  ]);
+
   bool get hasSource => sourceController.text.isNotEmpty;
 
   static const _maxInt = -1 >>> 1;

@@ -1,7 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/widgets/app_section.dart';
-import 'package:ficshelf/core/widgets/app_section_header.dart';
+import 'package:ficshelf/features/edit/widgets/edit_section.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,47 +13,45 @@ class EditDetailsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSection(
-      header: const AppSectionHeader(title: "Details", subtitle: "Basic information about the fic"),
+    return EditSection(
+      title: "Details",
       child: Column(
-        spacing: 6,
+        spacing: AppSpacing.sm,
         children: [
           M3ETextFormField(
             controller: form.titleController,
             label: 'Title',
-            supportingText: 'e.g., The Adventures of Sherlock Holmes',
             isRequired: true,
             showClearButton: true,
-            validator: (value) => value!.isEmpty ? 'Please enter a title' : null,
+            validator: (_) =>
+                form.titleController.text.trim().isEmpty ? 'Please enter a title' : null,
           ),
           M3ETextFormField(
             controller: form.authorController,
             label: 'Author',
-            supportingText: 'e.g., Arthur Conan Doyle',
             isRequired: true,
             showClearButton: true,
-            validator: (value) => value!.isEmpty ? 'Please enter an author' : null,
+            validator: (_) =>
+                form.authorController.text.trim().isEmpty ? 'Please enter an author' : null,
           ),
           M3ETextFormField(
             controller: form.descriptionController,
             label: 'Description',
-            supportingText: 'A brief summary of the fanfiction',
             maxLines: 5,
             showClearButton: true,
           ),
           Row(
-            spacing: 6,
+            spacing: AppSpacing.sm,
             children: [
               M3ETextFormField(
                 controller: form.wordsController,
                 focusNode: form.wordsFocusNode,
                 label: 'Words',
                 isRequired: true,
-                supportingText: 'Number of words in the fic',
                 keyboardType: .number,
-                showClearButton: true,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
+                validator: (_) {
+                  final value = form.wordsController.text;
+                  if (value.isEmpty) {
                     return 'Required';
                   }
                   final plainValue = value.replaceAll(',', '');
@@ -66,12 +64,11 @@ class EditDetailsSection extends StatelessWidget {
               M3ETextFormField(
                 controller: form.chaptersController,
                 label: 'Chapters',
-                supportingText: 'Number of chapters',
                 keyboardType: .number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                showClearButton: true,
-                validator: (value) {
-                  if (value != null && value.isNotEmpty) {
+                validator: (_) {
+                  final value = form.chaptersController.text;
+                  if (value.isNotEmpty) {
                     if (int.tryParse(value) == null) {
                       return 'Invalid number';
                     }
@@ -82,7 +79,7 @@ class EditDetailsSection extends StatelessWidget {
             ],
           ),
         ],
-      ).paddingSymmetric(horizontal: 12),
+      ),
     );
   }
 }

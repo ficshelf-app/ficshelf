@@ -1,6 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/widgets/app_section.dart';
-import 'package:ficshelf/core/widgets/app_section_header.dart';
+import 'package:ficshelf/features/edit/widgets/edit_section.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/fields/single_select_button.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/features/edit/widgets/tag_list_form_field.dart';
@@ -15,13 +15,10 @@ class EditMetadataSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSection(
-      header: const AppSectionHeader(
-        title: "Content Metadata",
-        subtitle: "Status, dates, and tags",
-      ),
+    return EditSection(
+      title: "Content metadata",
       child: Column(
-        spacing: 12,
+        spacing: AppSpacing.sm,
         children: [
           SingleSelectButton(
             label: 'Fic Status',
@@ -32,53 +29,19 @@ class EditMetadataSection extends StatelessWidget {
               FicStatus.complete.value: FicStatus.complete.label,
             },
             onChanged: (value) => form.status.value = .fromValue(value!),
-          ).paddingOnly(bottom: 12),
+          ).paddingOnly(bottom: AppSpacing.md),
           Row(
-            spacing: 12,
+            spacing: AppSpacing.sm,
             children: [
-              M3ETextFormField(
-                controller: form.createdController,
+              _DateField(
                 label: 'Created',
-                readOnly: true,
-                showClearButton: true,
-                onChanged: (val) {
-                  if (val.isEmpty) form.createdDate.value = null;
-                },
-                onTap: () async {
-                  DateTime? pickedDate = await M3EDatePicker.show(
-                    context,
-                    initialDate: form.createdDate.value ?? DateTime.now().toUtc(),
-                    firstDate: DateTime(1970),
-                    lastDate: DateTime.now().toUtc(),
-                  );
-                  if (pickedDate != null) {
-                    pickedDate = pickedDate.toUtc();
-                    form.createdDate.value = pickedDate;
-                    form.createdController.text = pickedDate.toIso8601String().substring(0, 10);
-                  }
-                },
+                controller: form.createdController,
+                date: form.createdDate,
               ).expanded(),
-              M3ETextFormField(
-                controller: form.updatedController,
+              _DateField(
                 label: 'Updated',
-                readOnly: true,
-                showClearButton: true,
-                onChanged: (val) {
-                  if (val.isEmpty) form.updatedDate.value = null;
-                },
-                onTap: () async {
-                  DateTime? pickedDate = await M3EDatePicker.show(
-                    context,
-                    initialDate: form.updatedDate.value ?? DateTime.now().toUtc(),
-                    firstDate: DateTime(1970),
-                    lastDate: DateTime.now().toUtc(),
-                  );
-                  if (pickedDate != null) {
-                    pickedDate = pickedDate.toUtc();
-                    form.updatedDate.value = pickedDate;
-                    form.updatedController.text = pickedDate.toIso8601String().substring(0, 10);
-                  }
-                },
+                controller: form.updatedController,
+                date: form.updatedDate,
               ).expanded(),
             ],
           ),
@@ -89,7 +52,39 @@ class EditMetadataSection extends StatelessWidget {
             labelText: 'Tags',
           ),
         ],
-      ).paddingSymmetric(horizontal: 12),
+      ),
+    );
+  }
+}
+
+class _DateField extends StatelessWidget {
+  final String label;
+  final TextEditingController controller;
+  final ValueNotifier<DateTime?> date;
+
+  const _DateField({required this.label, required this.controller, required this.date});
+
+  @override
+  Widget build(BuildContext context) {
+    return M3ETextFormField(
+      controller: controller,
+      label: label,
+      readOnly: true,
+      showClearButton: true,
+      onChanged: (val) {
+        if (val.isEmpty) date.value = null;
+      },
+      onTap: () async {
+        final picked = await M3EDatePicker.show(
+          context,
+          initialDate: date.value ?? DateTime.now().toUtc(),
+          firstDate: DateTime(1970),
+          lastDate: DateTime.now().toUtc(),
+        );
+        if (picked == null) return;
+        date.value = picked.toUtc();
+        controller.text = picked.toUtc().toIso8601String().substring(0, 10);
+      },
     );
   }
 }

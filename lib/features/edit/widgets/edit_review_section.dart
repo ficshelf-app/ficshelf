@@ -1,6 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/widgets/app_section.dart';
-import 'package:ficshelf/core/widgets/app_section_header.dart';
+import 'package:ficshelf/features/edit/widgets/edit_section.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -13,11 +13,16 @@ class EditReviewSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSection(
-      header: const AppSectionHeader(title: "Review", subtitle: "Your personal thoughts"),
+    return EditSection(
+      title: "Review",
       child: Column(
-        spacing: 12,
+        spacing: AppSpacing.sm,
         children: [
+          Text(
+            'Your rating',
+            style: M3ETheme.of(context).typeScale.labelLarge
+                .copyWith(color: M3ETheme.of(context).colorScheme.onSurfaceVariant),
+          ).toCenter(),
           StarRatingFormField(
             value: form.rating.value,
             onChanged: (v) => form.rating.value = v,
@@ -25,13 +30,12 @@ class EditReviewSection extends StatelessWidget {
           ).toCenter(),
           M3ETextFormField(
             controller: form.reviewController,
-            label: 'Review',
-            supportingText: 'Your thoughts on this fic',
+            label: 'Write a review',
             maxLines: 5,
             showClearButton: true,
           ),
         ],
-      ).paddingSymmetric(horizontal: 12),
+      ),
     );
   }
 }
