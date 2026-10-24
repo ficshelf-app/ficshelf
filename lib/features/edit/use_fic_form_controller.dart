@@ -136,7 +136,8 @@ class FicFormController {
 
   static String? _nullIfEmpty(String? value) => value == null || value.isEmpty ? null : value;
 
-  static String _dateText(DateTime? date) => date?.toIso8601String().substring(0, 10) ?? '';
+  static String _dateText(DateTime? date) =>
+      date == null ? '' : DateFormat.yMMMd().format(date.toLocal());
 
   static String _plainTextDescription(String? text) =>
       text?.replaceAll(RegExp('<[^>]*>|&[^;]+;'), '') ?? '';

@@ -6,14 +6,12 @@ class TagListFormField extends HookWidget {
   const new({
     required this.onChanged,
     required this.labelText,
-    required this.helperText,
     required this.initialTags,
     super.key,
   });
   final ValueChanged<List<String>> onChanged;
   final List<String> initialTags;
   final String? labelText;
-  final String? helperText;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +60,6 @@ class TagListFormField extends HookWidget {
       focusNode: focusNode,
       label: labelText,
       placeholder: hasTags ? 'Add another tag...' : null,
-      supportingText: helperText,
       iconAlignment: .firstLine,
       onSubmitted: addTag,
       onChanged: (text) {

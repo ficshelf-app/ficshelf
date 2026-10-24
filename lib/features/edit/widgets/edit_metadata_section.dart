@@ -5,6 +5,7 @@ import 'package:ficshelf/core/widgets/fields/single_select_button.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:ficshelf/features/edit/widgets/edit_section.dart';
 import 'package:ficshelf/features/edit/widgets/tag_list_form_field.dart';
+import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,7 +46,6 @@ class EditMetadataSection extends StatelessWidget {
           TagListFormField(
             initialTags: form.tags.value,
             onChanged: (value) => form.tags.value = value,
-            helperText: 'e.g., Angst, F/M, Ship, etc.',
             labelText: 'Tags',
           ),
         ],
@@ -79,7 +79,7 @@ class _DateField extends StatelessWidget {
         );
         if (picked == null) return;
         date.value = picked.toUtc();
-        controller.text = picked.toUtc().toIso8601String().substring(0, 10);
+        controller.text = DateFormat.yMMMd().format(picked.toLocal());
       },
     );
   }
