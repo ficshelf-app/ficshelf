@@ -10,6 +10,60 @@ import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+Future<void> changeReadStatus(BuildContext context, Fic fic, String? newStatus) async {
+  if (newStatus == null) return;
+
+  final db = getIt<FicsDao>();
+  final errorReporter = getIt<ErrorReporter>();
+  final isFinishing = newStatus == ReadStatus.finished.value && fic.readStatus != .finished;
+
+  try {
+    await db.updateReadStatus(
+      fic.id,
+      .fromValue(newStatus),
+      finishedAt: newStatus == ReadStatus.finished.value ? DateTime.now().toUtc() : null,
+      readChapter: newStatus == ReadStatus.finished.value ? fic.chapters : fic.readChapter,
+    );
+
+    if (isFinishing) {
+      await HapticFeedback.heavyImpact();
+      if (context.mounted) {
+        await showCelebrationOverlay(context);
+      }
+    } else {
+      await HapticFeedback.mediumImpact();
+    }
+  } catch (e, stackTrace) {
+    if (context.mounted) {
+      errorReporter.handle(e, stackTrace, context: context, message: "Error updating status");
+    }
+  }
+}
+
+class ReadStatusSelect extends StatelessWidget {
+  final Fic fic;
+  final bool compact;
+
+  const ReadStatusSelect({super.key, required this.fic, this.compact = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleSelectButton(
+      label: "Reading Status",
+      showLabel: false,
+      selected: fic.readStatus.value,
+      options: {
+        ReadStatus.unread.value: ReadStatus.unread.label,
+        ReadStatus.reading.value: ReadStatus.reading.label,
+        ReadStatus.finished.value: ReadStatus.finished.label,
+      },
+      hiddenOptions: {ReadStatus.abandoned.value: ReadStatus.abandoned.label},
+      compact: compact,
+      onChanged: (newStatus) => changeReadStatus(context, fic, newStatus),
+    );
+  }
+}
+
 class ReadProgressControl extends StatelessWidget {
   final Fic fic;
   final bool compact;
@@ -26,53 +80,7 @@ class ReadProgressControl extends StatelessWidget {
       mainAxisAlignment: .spaceEvenly,
       crossAxisAlignment: .stretch,
       children: [
-        SingleSelectButton(
-          label: "Reading Status",
-          showLabel: false,
-          selected: fic.readStatus.value,
-          options: {
-            ReadStatus.unread.value: ReadStatus.unread.label,
-            ReadStatus.reading.value: ReadStatus.reading.label,
-            ReadStatus.finished.value: ReadStatus.finished.label,
-          },
-          hiddenOptions: {ReadStatus.abandoned.value: ReadStatus.abandoned.label},
-          compact: compact,
-          onChanged: (newStatus) async {
-            if (newStatus == null) return;
-
-            final isFinishing =
-                newStatus == ReadStatus.finished.value && fic.readStatus != .finished;
-
-            try {
-              await db.updateReadStatus(
-                fic.id,
-                .fromValue(newStatus),
-                finishedAt: newStatus == ReadStatus.finished.value ? DateTime.now().toUtc() : null,
-                readChapter: newStatus == ReadStatus.finished.value
-                    ? fic.chapters
-                    : fic.readChapter,
-              );
-
-              if (isFinishing) {
-                await HapticFeedback.heavyImpact();
-                if (context.mounted) {
-                  await showCelebrationOverlay(context);
-                }
-              } else {
-                await HapticFeedback.mediumImpact();
-              }
-            } catch (e, stackTrace) {
-              if (context.mounted) {
-                errorReporter.handle(
-                  e,
-                  stackTrace,
-                  context: context,
-                  message: "Error updating status",
-                );
-              }
-            }
-          },
-        ),
+        ReadStatusSelect(fic: fic, compact: compact),
         if (!compact && fic.readStatus != .unread) const SizedBox(height: 8),
         if (fic.readStatus == .reading || fic.readStatus == .abandoned)
           ReadChapterFormField(
