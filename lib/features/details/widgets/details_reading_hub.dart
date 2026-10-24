@@ -340,7 +340,6 @@ class _Review extends StatelessWidget {
             Text(
               hasReview ? text : 'Add a review',
               style: typeScale.bodyMedium.copyWith(
-                fontStyle: hasReview ? .normal : .italic,
                 color: hasReview ? foreground : foreground.alphaPercent(70),
               ),
               maxLines: 4,
