@@ -1,12 +1,10 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
-import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/widgets/app_section.dart';
-import 'package:ficshelf/core/widgets/app_section_header.dart';
+import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/features/milestones/use_milestones_controller.dart';
-import 'package:ficshelf/features/milestones/widgets/milestone_grid.dart';
-import 'package:ficshelf/features/milestones/widgets/milestones_summary_row.dart';
+import 'package:ficshelf/features/milestones/widgets/milestone_sections.dart';
+import 'package:ficshelf/features/milestones/widgets/milestones_progress.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -18,7 +16,6 @@ class MilestonesScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final controller = useMilestonesController();
-    final newCount = controller.newCount;
 
     return Scaffold(
       appBar: AppBar(leading: const ShellDrawerButton(), title: const Text('Milestones')),
@@ -30,29 +27,19 @@ class MilestonesScreen extends HookWidget {
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              MilestonesSummaryRow(
+              MilestonesProgress(
                 unlockedCount: controller.unlockedCount,
+                totalCount: kAllMilestones.length,
                 newCount: controller.newCount,
-                lockedCount: controller.lockedCount,
               ),
-              AppSection(
-                header: AppSectionHeader(
-                  title: 'Milestones',
-                  subtitle: newCount > 0
-                      ? '$newCount new milestone${newCount == 1 ? '' : 's'} waiting for you'
-                      : 'Everything you have unlocked and what comes next',
+              switch (controller.statsSnapshot.connectionState) {
+                .waiting =>
+                  const M3EProgressIndicator.circular().paddingOnly(top: 20, bottom: 20).toCenter(),
+                _ => MilestoneSections(
+                  stats: controller.statsSnapshot.data,
+                  seenIds: controller.seenIds,
                 ),
-                child: switch (controller.statsSnapshot.connectionState) {
-                  .waiting =>
-                    const M3EProgressIndicator.circular()
-                        .paddingOnly(top: 20, bottom: 20)
-                        .toCenter(),
-                  _ => MilestoneGrid(
-                    stats: controller.statsSnapshot.data,
-                    seenIds: controller.seenIds,
-                  ).paddingOnly(bottom: AppSpacing.xs),
-                },
-              ),
+              },
             ],
           ),
         ),
