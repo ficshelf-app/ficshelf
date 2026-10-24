@@ -41,7 +41,12 @@ class DashboardQuickUpdateCarousel extends StatelessWidget {
                 title: 'Currently Reading',
                 action: currentlyReading.length <= 5
                     ? null
-                    : M3EChip(elevated: true, label: 'View All', onPressed: onViewAll),
+                    : M3EChip(
+                        type: .filter,
+                        elevated: true,
+                        label: 'View All',
+                        onPressed: onViewAll,
+                      ),
               ),
               child: SizedBox(
                 height: 174,
