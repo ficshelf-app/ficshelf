@@ -34,8 +34,7 @@ class MilestonesScreen extends HookWidget {
                 newCount: controller.newCount,
               ),
               switch (controller.statsSnapshot.connectionState) {
-                .waiting =>
-                  const M3EProgressIndicator.circular().paddingOnly(top: 20, bottom: 20).toCenter(),
+                .waiting => const M3ELoadingIndicator().paddingVertical(AppSpacing.lg).toCenter(),
                 _ => MilestoneSections(
                   stats: controller.statsSnapshot.data,
                   seenIds: controller.seenIds,

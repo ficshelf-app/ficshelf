@@ -13,6 +13,6 @@ class LogoutScreen extends HookWidget {
   Widget build(BuildContext context) {
     useLogoutController();
 
-    return Scaffold(body: const M3EProgressIndicator.circularWavy(size: 32).toCenter());
+    return Scaffold(body: const M3ELoadingIndicator().toCenter());
   }
 }

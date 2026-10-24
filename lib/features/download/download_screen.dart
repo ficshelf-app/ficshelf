@@ -91,7 +91,7 @@ class _DownloadingView extends StatelessWidget {
         const SizedBox(height: AppSpacing.xxl),
         Column(
           children: [
-            const M3EProgressIndicator.circularWavy(size: 48),
+            const M3ELoadingIndicator(),
             const SizedBox(height: AppSpacing.lg),
             Text(
               'Downloading your eBook…',

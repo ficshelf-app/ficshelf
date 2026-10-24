@@ -28,7 +28,7 @@ class ShelvesScreen extends HookWidget {
         message: 'Unable to load shelves right now.',
       );
     } else if (!snapshot.hasData) {
-      body = const M3EProgressIndicator.circular().toCenter();
+      body = const M3ELoadingIndicator().toCenter();
     } else if (snapshot.data!.isEmpty) {
       body = AppStateView(
         icon: M3EIcons.shelves,

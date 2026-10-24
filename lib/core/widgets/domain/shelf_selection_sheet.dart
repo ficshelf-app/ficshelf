@@ -251,7 +251,7 @@ class _ShelvesListContent extends StatelessWidget {
 
     if (isLoading) {
       return const Center(
-        child: Padding(padding: .all(AppSpacing.xl), child: M3EProgressIndicator.circular()),
+        child: Padding(padding: .all(AppSpacing.xl), child: M3ELoadingIndicator()),
       );
     }
 
