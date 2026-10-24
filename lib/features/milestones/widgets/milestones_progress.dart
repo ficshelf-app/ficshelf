@@ -64,7 +64,6 @@ class MilestonesProgress extends StatelessWidget {
             color: scheme.warning,
             trackColor: scheme.onSurface.alphaPercent(15),
             semanticsLabel: 'Milestones unlocked',
-            semanticsValue: '$unlockedCount of $totalCount',
           ),
           if (newCount > 0)
             Text(
