@@ -37,84 +37,21 @@ class DetailsQuickStats extends StatelessWidget {
         ? DateFormat('MMM y').format(fic!.updatedAt!)
         : 'Unknown';
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const .symmetric(horizontal: AppSpacing.lg),
-      child: Row(
-        spacing: AppSpacing.sm,
+    final base = typeScale.labelLarge.copyWith(color: scheme.onSurfaceVariant);
+    final statusColor = isComplete ? scheme.success : scheme.tertiary;
+
+    return Text.rich(
+      TextSpan(
+        style: base,
         children: [
-          _StatChip(
-            icon: M3EIcons.notes_rounded,
-            label: '$wordCount words',
-            scheme: scheme,
-            typeScale: typeScale,
+          TextSpan(text: '$wordCount words · $chapterCount chapters · '),
+          TextSpan(
+            text: statusLabel,
+            style: base.copyWith(color: statusColor, fontWeight: .w700),
           ),
-          _StatChip(
-            icon: M3EIcons.format_list_numbered_rounded,
-            label: '$chapterCount chs',
-            scheme: scheme,
-            typeScale: typeScale,
-          ),
-          _StatChip(
-            icon: isComplete ? M3EIcons.done_rounded : M3EIcons.autorenew_rounded,
-            label: statusLabel,
-            color: isComplete ? scheme.success : scheme.tertiary,
-            scheme: scheme,
-            typeScale: typeScale,
-          ),
-          _StatChip(
-            icon: M3EIcons.schedule_rounded,
-            label: 'Updated $updatedDate',
-            scheme: scheme,
-            typeScale: typeScale,
-          ),
+          TextSpan(text: ' · Updated $updatedDate'),
         ],
       ),
-    );
-  }
-}
-
-class _StatChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color? color;
-  final M3EColorScheme scheme;
-  final M3ETypeScale typeScale;
-
-  const _StatChip({
-    required this.icon,
-    required this.label,
-    this.color,
-    required this.scheme,
-    required this.typeScale,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final effectiveColor = color ?? scheme.onSurfaceVariant;
-    return Container(
-      padding: const .symmetric(
-        horizontal: AppSpacing.sm + AppSpacing.xxs,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppRadius.round),
-      ),
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          Icon(icon, size: 14, color: effectiveColor),
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            label,
-            style: typeScale.labelSmall.copyWith(
-              fontWeight: FontWeight.w600,
-              color: effectiveColor,
-            ),
-          ),
-        ],
-      ),
-    );
+    ).paddingHorizontal(AppSpacing.lg);
   }
 }
