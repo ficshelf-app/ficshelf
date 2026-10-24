@@ -1,58 +1,46 @@
 import 'package:ficshelf/core/database/database.dart';
+import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-class TrashFicTile extends StatelessWidget {
-  final Fic fic;
-  final VoidCallback onRestore;
-  final VoidCallback onPermanentDelete;
+final _wordCountFormat = NumberFormat.compact();
 
-  const TrashFicTile({
-    super.key,
-    required this.fic,
-    required this.onRestore,
-    required this.onPermanentDelete,
-  });
+/// A function, not a widget: [M3EList] reads `swipe` off the item it is handed.
+M3EListItem buildTrashFicItem(
+  BuildContext context, {
+  required Fic fic,
+  required VoidCallback onRestore,
+  required VoidCallback onPermanentDelete,
+}) {
+  final scheme = M3ETheme.of(context).colorScheme;
 
-  @override
-  Widget build(BuildContext context) {
-    final scheme = M3ETheme.of(context).colorScheme;
-    final typeScale = M3ETheme.of(context).typeScale;
-
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: .start,
-            children: [
-              Text(
-                fic.title,
-                style: typeScale.bodyMedium.copyWith(fontWeight: .bold),
-                maxLines: 2,
-                overflow: .ellipsis,
-              ),
-              Text(
-                'by ${fic.author}',
-                style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                maxLines: 1,
-                overflow: .ellipsis,
-              ),
-            ],
-          ),
-        ),
-        M3EIconButton(
+  return M3EListItem(
+    headline: fic.title,
+    supportingText:
+        'by ${fic.author} · ${_wordCountFormat.format(fic.words)} words · ${fic.readStatus.label}',
+    trailing: M3EIconButton(
+      icon: const Icon(M3EIcons.restore_from_trash),
+      tooltip: 'Restore',
+      onPressed: onRestore,
+      variant: .tonal,
+    ),
+    swipe: M3EListItemSwipe(
+      mode: .reveal,
+      leading: [
+        M3EListSwipeAction(
           icon: const Icon(M3EIcons.restore_from_trash),
-          tooltip: 'Restore',
           onPressed: onRestore,
-          variant: .standard,
-        ),
-        M3EIconButton(
-          icon: Icon(M3EIcons.delete_forever, color: scheme.error),
-          tooltip: 'Permanently Delete',
-          onPressed: onPermanentDelete,
-          variant: .standard,
+          isPrimary: true,
         ),
       ],
-    );
-  }
+      trailing: [
+        M3EListSwipeAction(
+          icon: const Icon(M3EIcons.delete_forever),
+          backgroundColor: scheme.error,
+          foregroundColor: scheme.onError,
+          onPressed: onPermanentDelete,
+        ),
+      ],
+    ),
+  );
 }
