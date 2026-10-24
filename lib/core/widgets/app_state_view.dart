@@ -13,6 +13,7 @@ class AppStateView extends StatelessWidget {
     this.action,
     this.iconColor,
     this.animated = true,
+    this.compact = false,
   });
   final IconData icon;
   final String title;
@@ -20,39 +21,45 @@ class AppStateView extends StatelessWidget {
   final Widget? action;
   final Color? iconColor;
   final bool animated;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
     final effectiveIconColor = iconColor ?? theme.colorScheme.primary;
+    final titleStyle = compact ? theme.typeScale.titleMedium : theme.typeScale.headlineSmall;
+    final messageStyle = compact ? theme.typeScale.bodyMedium : theme.typeScale.bodyLarge;
+    final titleGap = compact ? AppSpacing.md : AppSpacing.xl;
+    final isAnimated = animated && !compact;
+    final sectionGap = compact ? AppSpacing.lg : AppSpacing.xl;
 
     Widget content = Column(
       mainAxisAlignment: .center,
       children: [
-        Icon(icon, size: 120, color: effectiveIconColor.alphaPercent(50))
+        Icon(icon, size: compact ? 40 : 120, color: effectiveIconColor.alphaPercent(50))
             .animate(
               onPlay: (controller) {
-                if (animated) controller.repeat(reverse: true);
+                if (isAnimated) controller.repeat(reverse: true);
               },
             )
             .shimmer(duration: 2.seconds, color: effectiveIconColor.alphaPercent(16))
             .moveY(begin: -4, end: 4, duration: 2.seconds, curve: Curves.easeInOut),
         Text(
           title,
-          style: theme.typeScale.headlineSmall.copyWith(color: theme.colorScheme.onSurface),
+          style: titleStyle.copyWith(color: theme.colorScheme.onSurface),
           textAlign: .center,
-        ).paddingOnly(top: AppSpacing.xl),
+        ).paddingOnly(top: titleGap),
         Text(
           message,
-          style: theme.typeScale.bodyLarge.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          style: messageStyle.copyWith(color: theme.colorScheme.onSurfaceVariant),
           textAlign: .center,
         ).paddingOnly(top: AppSpacing.sm).paddingHorizontal(AppSpacing.xl),
-        if (action != null) action!.paddingOnly(top: AppSpacing.xl),
+        if (action != null) action!.paddingOnly(top: sectionGap),
       ],
     );
 
     content = content.toCenter();
-    if (animated) {
+    if (isAnimated) {
       content = content
           .animate()
           .fadeIn(duration: 600.ms)
