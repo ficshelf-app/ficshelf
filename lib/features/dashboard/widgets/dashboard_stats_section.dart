@@ -49,10 +49,10 @@ class DashboardStatsSection extends StatelessWidget {
         spacing: AppSpacing.xxs,
         children: [
           StatCard(
-            title: 'Fics Read',
-            icon: M3EIcons.menu_book,
-            snapshot: ficsReadSnapshot,
-            previousSnapshot: ficsReadPreviousSnapshot,
+            title: 'Words Read',
+            icon: M3EIcons.font_download,
+            snapshot: wordsReadSnapshot,
+            previousSnapshot: wordsReadPreviousSnapshot,
             periodDescription: periodDescription,
             isUnlocked: isUnlocked,
             tone: .primary,
@@ -66,22 +66,21 @@ class DashboardStatsSection extends StatelessWidget {
               children: [
                 Expanded(
                   child: StatCard(
-                    title: 'Authors Read',
-                    icon: M3EIcons.people,
-                    snapshot: authorsReadSnapshot,
-                    previousSnapshot: authorsReadPreviousSnapshot,
+                    title: 'Fics Read',
+                    icon: M3EIcons.menu_book,
+                    snapshot: ficsReadSnapshot,
+                    previousSnapshot: ficsReadPreviousSnapshot,
                     periodDescription: periodDescription,
                     isUnlocked: isUnlocked,
-                    tone: .tertiary,
                     corners: const StatCorners(top: false, right: false),
                   ),
                 ),
                 Expanded(
                   child: StatCard(
-                    title: 'Words Read',
-                    icon: M3EIcons.font_download,
-                    snapshot: wordsReadSnapshot,
-                    previousSnapshot: wordsReadPreviousSnapshot,
+                    title: 'Authors Read',
+                    icon: M3EIcons.people,
+                    snapshot: authorsReadSnapshot,
+                    previousSnapshot: authorsReadPreviousSnapshot,
                     periodDescription: periodDescription,
                     isUnlocked: isUnlocked,
                     corners: const StatCorners(top: false, left: false),
