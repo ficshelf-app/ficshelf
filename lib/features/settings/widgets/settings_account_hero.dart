@@ -17,199 +17,181 @@ class SettingsAccountHero extends StatelessWidget {
     final typeScale = theme.typeScale;
     final user = controller.user;
     final isOnline = user?.isOnline == true;
+    final hasError = isOnline && controller.syncError != null;
 
-    final emailInitial = (user?.email != null && user!.email.isNotEmpty)
-        ? user.email[0].toUpperCase()
-        : null;
+    final (surface, onSurface, seal, onSeal, sealIcon) = switch ((
+      isOnline,
+      controller.isConnected,
+      hasError,
+    )) {
+      (true, _, true) => (
+        scheme.errorContainer,
+        scheme.onErrorContainer,
+        scheme.error,
+        scheme.onError,
+        M3EIcons.sync_problem,
+      ),
+      (true, true, _) => (
+        Color.alphaBlend(scheme.success.alphaPercent(28), scheme.surfaceContainerHigh),
+        scheme.onSurface,
+        scheme.success,
+        Color.lerp(scheme.success, scheme.surface, 0.8)!,
+        M3EIcons.cloud_done,
+      ),
+      (true, false, _) => (
+        scheme.surfaceContainerHigh,
+        scheme.onSurface,
+        scheme.outline,
+        scheme.surface,
+        M3EIcons.cloud_off,
+      ),
+      _ => (
+        scheme.primaryContainer,
+        scheme.onPrimaryContainer,
+        scheme.primary,
+        scheme.onPrimary,
+        M3EIcons.smartphone,
+      ),
+    };
 
-    return M3ECard(
-      variant: M3ECardVariant.filled,
-      color: scheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      padding: const .fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xs),
-      child: Column(
-        crossAxisAlignment: .stretch,
+    return ClipRRect(
+      borderRadius: .circular(AppRadius.xl + 8),
+      child: Stack(
         children: [
-          Row(
-            spacing: AppSpacing.md,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
-                alignment: Alignment.center,
-                child: emailInitial != null
-                    ? Text(
-                        emailInitial,
-                        style: typeScale.titleLarge.copyWith(
-                          color: scheme.onPrimaryContainer,
-                          fontWeight: .bold,
+          Container(
+            width: double.infinity,
+            color: surface,
+            padding: const .all(AppSpacing.xl),
+            child: Column(
+              crossAxisAlignment: .start,
+              spacing: AppSpacing.xl,
+              children: [
+                Column(
+                  crossAxisAlignment: .start,
+                  spacing: AppSpacing.xs,
+                  children: [
+                    FittedBox(
+                      fit: .scaleDown,
+                      alignment: .centerLeft,
+                      child: Text(
+                        isOnline ? (user?.email ?? 'Account') : 'Local Library',
+                        style: typeScale.headlineSmall.copyWith(
+                          fontWeight: .w700,
+                          color: onSurface,
                         ),
-                      )
-                    : Icon(M3EIcons.person_outline, color: scheme.onPrimaryContainer, size: 26),
-              ),
-              Column(
-                crossAxisAlignment: .start,
-                children: [
-                  Text(
-                    isOnline ? (user?.email ?? 'Account') : 'Local Library',
-                    style: typeScale.titleMedium.copyWith(
-                      fontWeight: .bold,
-                      color: scheme.onSurface,
+                        maxLines: 1,
+                      ),
+                    ).paddingOnly(right: 88),
+                    if (_statusTitle(isOnline) case final title?)
+                      Text(
+                        title,
+                        style: typeScale.titleMedium.copyWith(fontWeight: .w600, color: onSurface),
+                      ),
+                    Text(
+                      _statusSubtitle(isOnline),
+                      style: typeScale.bodyMedium.copyWith(color: onSurface),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    isOnline ? 'Cloud Account' : 'Offline Mode',
-                    style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                  ),
-                ],
-              ).expanded(),
-              M3EChip(
-                label: controller.ficCount.hasData
-                    ? '${controller.ficCount.data} fics'
-                    : '... fics',
-                leading: const Icon(M3EIcons.auto_stories, size: 16),
-                type: M3EChipType.assist,
-                onPressed: controller.onOpenWordCloud,
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          if (isOnline) ...[
-            Material(
-              color: scheme.surfaceContainerHigh.alphaPercent(55),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                onTap: (controller.isConnected && !controller.isSyncing)
-                    ? controller.onSyncNow
-                    : null,
-                child: Padding(
-                  padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                  child: Row(
-                    children: [
-                      _buildSyncIcon(scheme),
-                      const SizedBox(width: AppSpacing.sm),
-                      Column(
-                        crossAxisAlignment: .start,
+                    InkWell(
+                      onTap: controller.onOpenWordCloud,
+                      borderRadius: .circular(AppRadius.sm),
+                      child: Row(
+                        mainAxisSize: .min,
+                        spacing: AppSpacing.xs,
                         children: [
                           Text(
-                            _buildSyncTitle(),
-                            style: typeScale.labelMedium.copyWith(
+                            controller.ficCount.hasData
+                                ? '${controller.ficCount.data} fics'
+                                : '... fics',
+                            style: typeScale.bodyMedium.copyWith(
                               fontWeight: .w600,
-                              color: scheme.onSurface,
+                              color: onSurface,
                             ),
                           ),
-                          Text(
-                            _buildSyncSubtitle(),
-                            style: typeScale.bodySmall.copyWith(
-                              color: controller.syncError != null
-                                  ? scheme.error
-                                  : scheme.onSurfaceVariant,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                          Icon(M3EIcons.chevron_right, size: 18, color: onSurface),
                         ],
-                      ).expanded(),
-                      const SizedBox(width: AppSpacing.sm),
-                      if (controller.isSyncing)
-                        const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: M3EProgressIndicator.circular(),
-                        )
-                      else
-                        Icon(
-                          M3EIcons.sync,
-                          size: 18,
-                          color: controller.isConnected
-                              ? scheme.primary
-                              : scheme.onSurfaceVariant.alphaPercent(38),
-                        ),
-                    ],
-                  ),
+                      ),
+                    ),
+                  ],
                 ),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  crossAxisAlignment: .center,
+                  children: [
+                    if (isOnline)
+                      M3EButton.icon(
+                        size: M3EButtonSize.xs,
+                        onPressed: controller.isConnected && !controller.isSyncing
+                            ? controller.onSyncNow
+                            : null,
+                        icon: const Icon(M3EIcons.sync),
+                        label: Text(controller.isSyncing ? 'Syncing...' : 'Sync now'),
+                        decoration: M3EButtonDecoration(
+                          backgroundColor: WidgetStateProperty.all(seal),
+                          foregroundColor: WidgetStateProperty.all(onSeal),
+                        ),
+                      ),
+                    if (isOnline)
+                      M3EButton.icon(
+                        size: M3EButtonSize.xs,
+                        style: M3EButtonStyle.tonal,
+                        onPressed: controller.isConnected ? controller.onChangePassword : null,
+                        icon: const Icon(M3EIcons.lock_reset),
+                        label: const Text('Password'),
+                        decoration: M3EButtonDecoration(
+                          backgroundColor: WidgetStateProperty.all(onSurface.alphaPercent(12)),
+                          foregroundColor: WidgetStateProperty.all(onSurface),
+                        ),
+                      ),
+                    M3EButton.icon(
+                      size: M3EButtonSize.xs,
+                      style: M3EButtonStyle.tonal,
+                      onPressed: controller.onLogout,
+                      icon: const Icon(M3EIcons.logout),
+                      label: Text(user?.isOffline == true ? 'Exit Guest' : 'Sign Out'),
+                      decoration: M3EButtonDecoration(
+                        backgroundColor: WidgetStateProperty.all(onSurface.alphaPercent(12)),
+                        foregroundColor: WidgetStateProperty.all(onSurface),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            top: -24,
+            right: -24,
+            child: M3EShapeContainer(
+              kind: M3EShapeKind.cookie12Sided,
+              width: 120,
+              height: 120,
+              color: seal,
+              child: Padding(
+                padding: const .only(top: 18, right: 16),
+                child: Center(child: Icon(sealIcon, size: 36, color: onSeal)),
               ),
             ),
-          ] else ...[
-            Container(
-              padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHigh.alphaPercent(55),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: Row(
-                children: [
-                  Icon(M3EIcons.info_outline, color: scheme.primary, size: 20),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    'Stored locally on this device.',
-                    style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                  ).expanded(),
-                ],
-              ),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          M3EDivider(color: scheme.outlineVariant.alphaPercent(35)),
-          const SizedBox(height: AppSpacing.xs),
-          Row(
-            mainAxisAlignment: .spaceBetween,
-            children: [
-              if (isOnline)
-                M3EButton.icon(
-                  style: M3EButtonStyle.text,
-                  size: M3EButtonSize.xs,
-                  onPressed: controller.isConnected ? controller.onChangePassword : null,
-                  icon: const Icon(M3EIcons.lock_reset, size: 16),
-                  label: const Text('Password'),
-                )
-              else
-                const SizedBox.shrink(),
-              M3EButton.icon(
-                style: M3EButtonStyle.text,
-                size: M3EButtonSize.xs,
-                onPressed: controller.onLogout,
-                icon: const Icon(M3EIcons.logout, size: 16),
-                label: Text(user?.isOffline == true ? 'Exit Guest' : 'Sign Out'),
-              ),
-            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSyncIcon(M3EColorScheme scheme) {
-    if (!controller.isConnected) {
-      return Icon(M3EIcons.cloud_off, size: 20, color: scheme.onSurfaceVariant);
-    }
-    if (controller.syncError != null) {
-      return Icon(M3EIcons.sync_problem, size: 20, color: scheme.error);
-    }
-    if (controller.isSyncing) {
-      return Icon(M3EIcons.sync, size: 20, color: scheme.primary);
-    }
-    return Icon(M3EIcons.cloud_done, size: 20, color: scheme.success);
-  }
-
-  String _buildSyncTitle() {
+  String? _statusTitle(bool isOnline) {
+    if (!isOnline) return 'Offline mode';
     if (!controller.isConnected) return 'Offline';
-    if (controller.syncError != null) return 'Sync Error';
+    if (controller.syncError != null) return 'Sync error';
     if (controller.isSyncing) return 'Syncing...';
-    return controller.autoSyncRunning ? 'Cloud Sync Active' : 'Cloud Sync';
+    return null;
   }
 
-  String _buildSyncSubtitle() {
+  String _statusSubtitle(bool isOnline) {
+    if (!isOnline) return 'Stored locally on this device.';
     if (controller.syncError != null) return controller.syncError!;
     if (!controller.isConnected) return 'Connect to sync';
-    if (controller.lastSyncAt != null) {
-      return 'Last synced ${DateFormat.yMMMd().add_jm().format(controller.lastSyncAt!.toLocal())}';
+    final lastSyncAt = controller.lastSyncAt;
+    if (lastSyncAt != null) {
+      return 'Last synced ${DateFormat.yMMMd().add_jm().format(lastSyncAt.toLocal())}';
     }
     return 'Never synced';
   }
