@@ -32,14 +32,11 @@ class BiometricGate extends HookWidget {
                     const SizedBox(height: 24),
                     M3EButton.icon(
                       onPressed: controller.isAuthenticating ? null : controller.onAuthenticate,
-                      style: M3EButtonStyle.elevated,
                       size: M3EButtonSize.md,
                       icon: controller.isAuthenticating
-                          ? const M3EProgressIndicator.circular(size: 20, strokeWidth: 2.5)
+                          ? const M3ELoadingIndicator(size: 24)
                           : const Icon(M3EIcons.fingerprint),
-                      label: Text(
-                        controller.isAuthenticating ? 'Authenticating...' : 'Authenticate',
-                      ),
+                      label: const Text('Authenticate'),
                     ),
                   ],
                 ).toCenter(),
