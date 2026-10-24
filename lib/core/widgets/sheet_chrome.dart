@@ -3,10 +3,11 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Plain sheet title with an optional trailing status.
+/// Sheet title with an optional leading icon and trailing status or action.
 class SheetTitle extends StatelessWidget {
-  const new(this.title, {super.key, this.trailing});
+  const new(this.title, {super.key, this.leading, this.trailing});
   final String title;
+  final Widget? leading;
   final Widget? trailing;
 
   @override
@@ -16,6 +17,7 @@ class SheetTitle extends StatelessWidget {
     return Row(
       spacing: AppSpacing.md,
       children: [
+        ?leading,
         Expanded(
           child: Text(
             title,
