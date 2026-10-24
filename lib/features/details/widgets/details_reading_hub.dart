@@ -289,7 +289,7 @@ class _StatusMenu extends StatelessWidget {
           if (status != fic.readStatus)
             M3EMenuEntry(
               label: 'Mark as ${status.label.toLowerCase()}',
-              leading: Icon(icon),
+              trailing: Icon(icon),
               value: status,
             ),
       ],
