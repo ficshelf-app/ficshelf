@@ -9,24 +9,14 @@ class LoadingStat extends StatelessWidget {
   final String title;
   final IconData icon;
   final bool hasSubtitle;
-  final StatTone tone;
-  final bool lead;
-  final bool isTop;
-  final bool isBottom;
-  final bool isLeft;
-  final bool isRight;
+  final StatCorners corners;
 
   const LoadingStat({
     super.key,
     required this.title,
     required this.icon,
     this.hasSubtitle = true,
-    this.tone = StatTone.secondary,
-    this.lead = false,
-    this.isTop = true,
-    this.isBottom = true,
-    this.isLeft = true,
-    this.isRight = true,
+    this.corners = const StatCorners(),
   });
 
   @override
@@ -34,7 +24,7 @@ class LoadingStat extends StatelessWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
-    final colors = tone.colorsOf(scheme);
+    final colors = StatTone.secondary.colorsOf(scheme);
 
     final content = Column(
       crossAxisAlignment: .start,
@@ -44,7 +34,7 @@ class LoadingStat extends StatelessWidget {
           mainAxisAlignment: .spaceBetween,
           children: [
             Text(title, style: typeScale.titleSmall.copyWith(color: colors.onContainer)),
-            if (!lead) Icon(icon, size: 20, color: colors.onContainer.alphaPercent(70)),
+            Icon(icon, size: 20, color: colors.onContainer.alphaPercent(70)),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -56,14 +46,6 @@ class LoadingStat extends StatelessWidget {
       ],
     ).paddingAll(AppSpacing.lg);
 
-    return StatTile(
-      tone: tone,
-      sealIcon: lead ? icon : null,
-      isTop: isTop,
-      isBottom: isBottom,
-      isLeft: isLeft,
-      isRight: isRight,
-      child: content,
-    );
+    return StatTile(tone: StatTone.secondary, corners: corners, child: content);
   }
 }

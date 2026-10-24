@@ -31,23 +31,26 @@ enum StatTone {
   };
 }
 
+class StatCorners {
+  final bool top;
+  final bool bottom;
+  final bool left;
+  final bool right;
+
+  const StatCorners({this.top = true, this.bottom = true, this.left = true, this.right = true});
+}
+
 class StatTile extends StatelessWidget {
   final StatTone tone;
   final IconData? sealIcon;
-  final bool isTop;
-  final bool isBottom;
-  final bool isLeft;
-  final bool isRight;
+  final StatCorners corners;
   final Widget child;
 
   const StatTile({
     super.key,
     required this.tone,
     this.sealIcon,
-    required this.isTop,
-    required this.isBottom,
-    required this.isLeft,
-    required this.isRight,
+    required this.corners,
     required this.child,
   });
 
@@ -64,10 +67,10 @@ class StatTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       color: colors.container,
       borderRadius: BorderRadius.only(
-        topLeft: isTop && isLeft ? outer : joined,
-        topRight: isTop && isRight ? outer : joined,
-        bottomLeft: isBottom && isLeft ? outer : joined,
-        bottomRight: isBottom && isRight ? outer : joined,
+        topLeft: corners.top && corners.left ? outer : joined,
+        topRight: corners.top && corners.right ? outer : joined,
+        bottomLeft: corners.bottom && corners.left ? outer : joined,
+        bottomRight: corners.bottom && corners.right ? outer : joined,
       ),
       child: Stack(
         children: [

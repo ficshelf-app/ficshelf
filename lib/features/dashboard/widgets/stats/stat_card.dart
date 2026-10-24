@@ -17,10 +17,7 @@ class StatCard extends StatelessWidget {
   final bool isUnlocked;
   final StatTone tone;
   final bool lead;
-  final bool isTop;
-  final bool isBottom;
-  final bool isLeft;
-  final bool isRight;
+  final StatCorners corners;
 
   const StatCard({
     super.key,
@@ -32,10 +29,7 @@ class StatCard extends StatelessWidget {
     this.isUnlocked = true,
     this.tone = StatTone.secondary,
     this.lead = false,
-    this.isTop = true,
-    this.isBottom = true,
-    this.isLeft = true,
-    this.isRight = true,
+    this.corners = const StatCorners(),
   });
 
   @override
@@ -48,21 +42,12 @@ class StatCard extends StatelessWidget {
         title: title,
         icon: icon,
         hasSubtitle: periodDescription != null,
-        isTop: isTop,
-        isBottom: isBottom,
-        isLeft: isLeft,
-        isRight: isRight,
+        corners: corners,
       );
     }
 
     if (snapshot.error != null) {
-      return ErrorStat(
-        title: title,
-        isTop: isTop,
-        isBottom: isBottom,
-        isLeft: isLeft,
-        isRight: isRight,
-      );
+      return ErrorStat(title: title, corners: corners);
     }
 
     final theme = M3ETheme.of(context);
@@ -142,14 +127,6 @@ class StatCard extends StatelessWidget {
       ],
     ).paddingAll(lead ? AppSpacing.lg : AppSpacing.md);
 
-    return StatTile(
-      tone: tone,
-      sealIcon: lead ? icon : null,
-      isTop: isTop,
-      isBottom: isBottom,
-      isLeft: isLeft,
-      isRight: isRight,
-      child: content,
-    );
+    return StatTile(tone: tone, sealIcon: lead ? icon : null, corners: corners, child: content);
   }
 }
