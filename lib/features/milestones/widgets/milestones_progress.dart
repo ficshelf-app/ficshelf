@@ -41,9 +41,10 @@ class MilestonesProgress extends StatelessWidget {
         crossAxisAlignment: .start,
         spacing: AppSpacing.lg,
         children: [
-          Column(
-            crossAxisAlignment: .start,
-            spacing: AppSpacing.xs,
+          Row(
+            crossAxisAlignment: .baseline,
+            textBaseline: .alphabetic,
+            spacing: AppSpacing.sm,
             children: [
               Text(
                 '$unlockedCount',
@@ -55,7 +56,7 @@ class MilestonesProgress extends StatelessWidget {
               ),
               Text(
                 'of $totalCount unlocked',
-                style: typeScale.titleLarge.copyWith(fontWeight: .w700, color: scheme.onSurface),
+                style: typeScale.bodyLarge.copyWith(color: scheme.onSurface.alphaPercent(75)),
               ),
             ],
           ),
