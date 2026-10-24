@@ -4,53 +4,25 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppSectionHeader extends StatelessWidget {
-  const new({
-    required this.title,
-    super.key,
-    this.subtitle,
-    this.action,
-    this.onActionPressed,
-    this.actionLabel,
-  });
+  const new({required this.title, super.key, this.action});
   final String title;
-  final String? subtitle;
   final Widget? action;
-  final VoidCallback? onActionPressed;
-  final String? actionLabel;
 
   @override
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-    final typeScale = theme.typeScale;
 
     return Row(
       mainAxisAlignment: .spaceBetween,
       children: [
-        Column(
-          crossAxisAlignment: .start,
-          children: [
-            Text(
-              title,
-              style: typeScale.titleMedium.copyWith(fontWeight: .bold, color: scheme.onSurface),
-            ),
-            if (subtitle != null)
-              Text(subtitle!, style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant)),
-          ],
+        Text(
+          title,
+          style: theme.typeScale.titleMedium.copyWith(
+            fontWeight: .bold,
+            color: theme.colorScheme.onSurface,
+          ),
         ).expanded(),
-        Row(
-          spacing: AppSpacing.sm,
-          children: [
-            ?action,
-            if (onActionPressed != null)
-              M3EButton(
-                style: M3EButtonStyle.text,
-                size: M3EButtonSize.xs,
-                onPressed: onActionPressed,
-                child: Text(actionLabel ?? 'View All'),
-              ),
-          ],
-        ),
+        ?action,
       ],
     ).paddingLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.sm, AppSpacing.sm);
   }
