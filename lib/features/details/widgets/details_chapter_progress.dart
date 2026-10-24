@@ -83,6 +83,7 @@ class DetailsChapterProgress extends HookWidget {
             value: chapter.value.toDouble(),
             min: 1,
             max: total.toDouble(),
+            label: '${chapter.value}',
             semanticLabel: 'Chapter read',
             onChanged: (v) => chapter.value = v.round(),
             onChangeEnd: (v) => save(v.round()),
