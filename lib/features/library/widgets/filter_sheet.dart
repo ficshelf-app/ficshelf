@@ -1,8 +1,9 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/date_preset.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/widgets/filter_section.dart';
-import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:ficshelf/features/library/data/search_criteria.dart';
 import 'package:ficshelf/features/library/widgets/filter_chip_grids.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -15,114 +16,90 @@ class FilterSheet extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
     final state = useState<SearchCriteria>(initialCriteria);
 
-    return M3ESurface(
-      child: Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 8, 12),
-            child: Row(
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        SheetTitle(
+          'Filters',
+          trailing: M3EButton(
+            style: .text,
+            size: .xs,
+            onPressed: () => state.value = state.value.clearFilters(),
+            child: const Text('Clear All'),
+          ),
+        ),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const .only(bottom: AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              spacing: AppSpacing.lg,
               children: [
-                Expanded(
-                  child: Text(
-                    'Filters',
-                    style: theme.typeScale.headlineSmall.copyWith(
-                      fontWeight: .bold,
-                      color: scheme.onSurface,
-                    ),
+                FilterSection(
+                  title: 'Read Status',
+                  child: FilterStatusGrid(
+                    selectedStatus: state.value.readStatus,
+                    onChanged: (status) => state.value = state.value.copyWith(readStatus: status),
                   ),
                 ),
-                M3EButton(
-                  style: M3EButtonStyle.text,
-                  size: M3EButtonSize.xs,
-                  onPressed: () => state.value = state.value.clearFilters(),
-                  child: const Text('Clear All'),
+                FilterSection(
+                  title: 'Fic Status',
+                  child: FilterFicStatusGrid(
+                    selectedStatus: state.value.ficStatus,
+                    onChanged: (ficStatus) =>
+                        state.value = state.value.copyWith(ficStatus: ficStatus),
+                  ),
+                ),
+                FilterSection(
+                  title: 'Rating',
+                  child: StarRatingFormField(
+                    value: state.value.ratingMin ?? 0,
+                    size: 36,
+                    onChanged: (v) =>
+                        state.value = state.value.copyWith(ratingMin: v == 0 ? null : v),
+                  ).toCenter(),
+                ),
+                FilterSection(
+                  title: 'Word Count',
+                  child: FilterWordCountGrid(
+                    wordsMin: state.value.wordsMin,
+                    wordsMax: state.value.wordsMax,
+                    onChanged: (min, max) =>
+                        state.value = state.value.copyWith(wordsMin: min, wordsMax: max),
+                  ),
+                ),
+                FilterSection(
+                  title: 'Date Added',
+                  child: SelectionChipGroup<String>(
+                    selected: state.value.datePreset ?? 'all',
+                    options: const ['all', 'month', 'year', 'last_month', 'last_year'].map(
+                      (preset) => SelectionChipOption(value: preset, label: labelForPreset(preset)),
+                    ),
+                    onChanged: (preset) {
+                      state.value = state.value.copyWith(
+                        datePreset: preset,
+                        // Presets own their bounds; drop any custom range.
+                        startDate: null,
+                        endDate: null,
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
           ),
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                spacing: 8,
-                children: [
-                  FilterSection(
-                    title: 'Read Status',
-                    icon: M3EIcons.auto_stories_rounded,
-                    child: FilterStatusGrid(
-                      selectedStatus: state.value.readStatus,
-                      onChanged: (status) => state.value = state.value.copyWith(readStatus: status),
-                    ),
-                  ),
-                  FilterSection(
-                    title: 'Fic Status',
-                    icon: M3EIcons.pending_actions_rounded,
-                    child: FilterFicStatusGrid(
-                      selectedStatus: state.value.ficStatus,
-                      onChanged: (ficStatus) =>
-                          state.value = state.value.copyWith(ficStatus: ficStatus),
-                    ),
-                  ),
-                  FilterSection(
-                    title: 'Rating',
-                    icon: M3EIcons.star_rounded,
-                    child: StarRatingFormField(
-                      value: state.value.ratingMin ?? 0,
-                      size: 36,
-                      onChanged: (v) =>
-                          state.value = state.value.copyWith(ratingMin: v == 0 ? null : v),
-                    ).toCenter(),
-                  ),
-                  FilterSection(
-                    title: 'Word Count',
-                    icon: M3EIcons.reorder_rounded,
-                    child: FilterWordCountGrid(
-                      wordsMin: state.value.wordsMin,
-                      wordsMax: state.value.wordsMax,
-                      onChanged: (min, max) =>
-                          state.value = state.value.copyWith(wordsMin: min, wordsMax: max),
-                    ),
-                  ),
-                  FilterSection(
-                    title: 'Date Added',
-                    icon: M3EIcons.calendar_today_rounded,
-                    child: SelectionChipGroup<String>(
-                      selected: state.value.datePreset ?? 'all',
-                      options: const ['all', 'month', 'year', 'last_month', 'last_year'].map(
-                        (preset) =>
-                            SelectionChipOption(value: preset, label: labelForPreset(preset)),
-                      ),
-                      onChanged: (preset) {
-                        state.value = state.value.copyWith(
-                          datePreset: preset,
-                          // Presets own their bounds; drop any custom range.
-                          startDate: null,
-                          endDate: null,
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
+        ),
+        SheetActionBar(
+          primary: M3EButton(
+            size: .md,
+            onPressed: () => Navigator.pop(context, state.value),
+            child: const Text('Apply Filters'),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-            child: M3EButton(
-              size: M3EButtonSize.md,
-              onPressed: () => Navigator.pop(context, state.value),
-              child: const Text('Apply Filters'),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

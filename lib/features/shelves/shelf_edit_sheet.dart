@@ -5,6 +5,7 @@ import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:ficshelf/features/shelves/use_shelf_edit_controller.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -27,12 +28,10 @@ class ShelfEditSheet extends HookWidget {
     final controller = useShelfEditController(shelfId: shelfId);
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
-    final typeScale = theme.typeScale;
 
     final shelfColor = ShelfColors.parseColor(controller.selectedColor.value) ?? scheme.primary;
     final colorNames = ShelfColors.shelfColors.keys.toList();
     final iconNames = ShelfIcons.icons.keys.toList();
-    final bottomInset = MediaQuery.paddingOf(context).bottom + AppSpacing.sm;
 
     void select(ValueNotifier<String?> notifier, String value) {
       HapticFeedback.selectionClick();
@@ -43,31 +42,19 @@ class ShelfEditSheet extends HookWidget {
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
       children: [
-        Padding(
-          padding: const .fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.sm),
-          child: Row(
-            spacing: AppSpacing.md,
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOutCubic,
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(color: shelfColor.alphaPercent(18), shape: .circle),
-                child: Icon(
-                  ShelfIcons.getIcon(controller.selectedIcon.value),
-                  size: 22,
-                  color: shelfColor,
-                ),
-              ),
-              Text(
-                controller.isExisting ? 'Edit Shelf' : 'New Shelf',
-                style: typeScale.titleLarge.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: scheme.onSurface,
-                ),
-              ),
-            ],
+        SheetTitle(
+          controller.isExisting ? 'Edit Shelf' : 'New Shelf',
+          leading: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(color: shelfColor.alphaPercent(18), shape: .circle),
+            child: Icon(
+              ShelfIcons.getIcon(controller.selectedIcon.value),
+              size: 22,
+              color: shelfColor,
+            ),
           ),
         ),
         Flexible(
@@ -130,15 +117,9 @@ class ShelfEditSheet extends HookWidget {
             ),
           ),
         ),
-        Container(
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: scheme.outlineVariant.alphaPercent(20))),
-          ),
-          padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, bottomInset),
-          child: Row(
-            children: [
-              if (controller.isExisting)
-                M3EButton(
+        SheetActionBar(
+          secondary: controller.isExisting
+              ? M3EButton(
                   style: .text,
                   size: .md,
                   onPressed: controller.isWorking.value ? null : controller.delete,
@@ -147,23 +128,19 @@ class ShelfEditSheet extends HookWidget {
                   ),
                   child: const Text('Delete'),
                 )
-              else
-                M3EButton(
+              : M3EButton(
                   style: .text,
                   size: .md,
                   onPressed: () => Navigator.pop(context),
                   child: const Text('Cancel'),
                 ),
-              const Spacer(),
-              M3EButton.icon(
-                size: .md,
-                icon: controller.isWorking.value
-                    ? M3ELoadingIndicator(size: 24, color: scheme.primary)
-                    : const Icon(M3EIcons.check_rounded, size: 18),
-                label: Text(controller.isExisting ? 'Save' : 'Create Shelf'),
-                onPressed: controller.isWorking.value ? null : controller.save,
-              ),
-            ],
+          primary: M3EButton.icon(
+            size: .md,
+            icon: controller.isWorking.value
+                ? M3ELoadingIndicator(size: 24, color: scheme.primary)
+                : const Icon(M3EIcons.check_rounded, size: 18),
+            label: Text(controller.isExisting ? 'Save' : 'Create Shelf'),
+            onPressed: controller.isWorking.value ? null : controller.save,
           ),
         ),
       ],

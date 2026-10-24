@@ -10,6 +10,7 @@ import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/change_read_status.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:ficshelf/features/details/widgets/details_chapter_progress.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:intl/intl.dart';
@@ -182,84 +183,56 @@ class DetailsReadingHub extends StatelessWidget {
 
     await showM3EModalBottomSheet<void>(
       context: context,
-      builder: (sheetContext) {
-        final theme = M3ETheme.of(sheetContext);
-        final scheme = theme.colorScheme;
-        final typeScale = theme.typeScale;
-
-        return Padding(
-          padding: const .fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .stretch,
-            children: [
-              Text(
-                'Personal Review & Notes',
-                style: typeScale.titleLarge.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Write your thoughts, memorable quotes, or reading notes.',
-                style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextField(
-                controller: textController,
-                maxLines: 5,
-                autofocus: true,
-                decoration: InputDecoration(
-                  hintText: 'What did you think of this fic?',
-                  filled: true,
-                  fillColor: scheme.surfaceContainerHighest.alphaPercent(40),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                mainAxisAlignment: .end,
-                spacing: AppSpacing.sm,
-                children: [
-                  M3EButton(
-                    style: M3EButtonStyle.text,
-                    onPressed: () => Navigator.of(sheetContext).pop(),
-                    child: const Text('Cancel'),
-                  ),
-                  M3EButton(
-                    onPressed: () async {
-                      final updatedText = textController.text.trim();
-                      try {
-                        final db = getIt<FicsDao>();
-                        await db.updateFic(
-                          FicsCompanion(
-                            id: drift.Value(fic.id),
-                            review: drift.Value(updatedText.isEmpty ? null : updatedText),
-                          ),
-                        );
-                      } catch (e, st) {
-                        if (context.mounted) {
-                          getIt<ErrorReporter>().handle(
-                            e,
-                            st,
-                            context: context,
-                            message: 'Could not save review',
-                          );
-                        }
-                      }
-                      if (sheetContext.mounted) {
-                        Navigator.of(sheetContext).pop();
-                      }
-                    },
-                    child: const Text('Save Note'),
-                  ),
-                ],
-              ),
-            ],
+      builder: (sheetContext) => Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
+        children: [
+          const SheetTitle('Personal Review & Notes'),
+          M3ETextFormField(
+            controller: textController,
+            label: 'Review',
+            placeholder: 'What did you think of this fic?',
+            minLines: 3,
+            maxLines: 5,
+            autofocus: true,
+          ).paddingLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+          SheetActionBar(
+            secondary: M3EButton(
+              style: .text,
+              size: .md,
+              onPressed: () => Navigator.of(sheetContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            primary: M3EButton(
+              size: .md,
+              onPressed: () async {
+                final updatedText = textController.text.trim();
+                try {
+                  await getIt<FicsDao>().updateFic(
+                    FicsCompanion(
+                      id: drift.Value(fic.id),
+                      review: drift.Value(updatedText.isEmpty ? null : updatedText),
+                    ),
+                  );
+                } catch (e, st) {
+                  if (context.mounted) {
+                    getIt<ErrorReporter>().handle(
+                      e,
+                      st,
+                      context: context,
+                      message: 'Could not save review',
+                    );
+                  }
+                }
+                if (sheetContext.mounted) {
+                  Navigator.of(sheetContext).pop();
+                }
+              },
+              child: const Text('Save Note'),
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
