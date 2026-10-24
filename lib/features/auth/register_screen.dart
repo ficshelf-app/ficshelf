@@ -69,6 +69,7 @@ class RegisterScreen extends HookWidget {
         AuthErrorText(message: controller.authErrorMessage),
         AuthSubmitButton(
           label: 'Sign Up',
+          icon: M3EIcons.person_add_rounded,
           isSubmitting: controller.isSubmitting,
           onPressed: controller.onRegister,
         ),

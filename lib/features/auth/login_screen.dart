@@ -70,6 +70,7 @@ class LoginScreen extends HookWidget {
         AuthErrorText(message: controller.authErrorMessage),
         AuthSubmitButton(
           label: 'Login',
+          icon: M3EIcons.login,
           isSubmitting: controller.isSubmitting,
           onPressed: controller.onLogin,
           animate: true,

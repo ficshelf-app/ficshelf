@@ -25,24 +25,25 @@ class AuthErrorText extends StatelessWidget {
 class AuthSubmitButton extends StatelessWidget {
   const new({
     required this.label,
+    required this.icon,
     required this.isSubmitting,
     required this.onPressed,
     super.key,
     this.animate = false,
   });
   final String label;
+  final IconData icon;
   final bool isSubmitting;
   final VoidCallback onPressed;
   final bool animate;
 
   @override
   Widget build(BuildContext context) {
-    Widget button = M3EButton(
+    Widget button = M3EButton.icon(
       size: M3EButtonSize.md,
       onPressed: isSubmitting ? null : onPressed,
-      child: isSubmitting
-          ? const M3EProgressIndicator.circular(size: 24, strokeWidth: 2.5)
-          : Text(label),
+      icon: isSubmitting ? const M3ELoadingIndicator(size: 24) : Icon(icon),
+      label: Text(label),
     );
 
     if (animate) {
