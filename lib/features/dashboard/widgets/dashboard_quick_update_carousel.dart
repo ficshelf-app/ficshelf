@@ -54,9 +54,6 @@ class DashboardQuickUpdateCarousel extends StatelessWidget {
                       ),
               ),
               child: SizedBox(
-                // Tall enough for the cover plus the title/author and
-                // ReadProgressControl column on mobile, where comfortable
-                // visualDensity makes text lines taller than on desktop.
                 height: 174,
                 child: LayoutBuilder(
                   builder: (context, constraints) => CarouselView(

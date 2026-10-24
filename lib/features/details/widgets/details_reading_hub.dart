@@ -7,7 +7,7 @@ import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/features/details/widgets/details_chapter_progress.dart';
-import 'package:ficshelf/core/widgets/domain/read_progress_control.dart';
+import 'package:ficshelf/core/widgets/domain/change_read_status.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/injector.dart';

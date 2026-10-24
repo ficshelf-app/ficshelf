@@ -6,7 +6,7 @@ import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
-import 'package:ficshelf/core/widgets/domain/read_progress_control.dart';
+import 'package:ficshelf/core/widgets/domain/change_read_status.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter/services.dart';
