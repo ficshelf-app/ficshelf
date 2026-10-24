@@ -276,22 +276,33 @@ class _StatusMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<ReadStatus>(
-      tooltip: 'Change reading status',
-      icon: Icon(M3EIcons.more_vert, color: color),
-      onSelected: (status) => changeReadStatus(context, fic, status.value),
-      itemBuilder: (_) => [
-        for (final status in const [
-          ReadStatus.unread,
-          ReadStatus.reading,
-          ReadStatus.finished,
-          ReadStatus.abandoned,
-        ])
+    return M3EMenu.entries(
+      position: .bottomEnd,
+      anchorBuilder: (context, open) => M3EIconButton(
+        icon: Icon(M3EIcons.more_vert, color: color),
+        tooltip: 'Change reading status',
+        variant: .standard,
+        onPressed: open,
+      ),
+      entries: [
+        for (final (status, icon) in _options)
           if (status != fic.readStatus)
-            PopupMenuItem(value: status, child: Text('Mark as ${status.label.toLowerCase()}')),
+            M3EMenuEntry(
+              label: 'Mark as ${status.label.toLowerCase()}',
+              leading: Icon(icon),
+              value: status,
+            ),
       ],
+      onSelected: (status) => changeReadStatus(context, fic, (status as ReadStatus).value),
     );
   }
+
+  static const _options = [
+    (ReadStatus.unread, M3EIcons.autorenew_rounded),
+    (ReadStatus.reading, M3EIcons.play_arrow_rounded),
+    (ReadStatus.finished, M3EIcons.check_rounded),
+    (ReadStatus.abandoned, Icons.block_rounded),
+  ];
 }
 
 class _Review extends StatelessWidget {
