@@ -122,3 +122,20 @@ class _SlideFadeState extends State<_SlideFade> {
     );
   }
 }
+
+Widget slideUpTransition(
+  BuildContext context,
+  Animation<double> animation,
+  Animation<double> secondaryAnimation,
+  Widget child,
+) {
+  final curved = CurvedAnimation(
+    parent: animation,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeInCubic,
+  );
+  return SlideTransition(
+    position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(curved),
+    child: child,
+  );
+}

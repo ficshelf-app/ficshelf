@@ -58,7 +58,12 @@ class EditScreen extends HookWidget {
                             form: form,
                             isLoading: controller.isLoading,
                             onFetch: controller.onLoadFromUrl,
-                          ).paddingOnly(top: 8, bottom: 16),
+                            onPasteAndFetch: ficId == null ? controller.onPasteAndFetch : null,
+                          ).paddingOnly(top: 8),
+                          const Divider(
+                            indent: AppSpacing.lg,
+                            endIndent: AppSpacing.lg,
+                          ).paddingSymmetric(vertical: AppSpacing.lg),
                           EditDetailsSection(form: form).paddingOnly(bottom: AppSpacing.lg),
                           EditProgressSection(form: form).paddingOnly(bottom: AppSpacing.lg),
                           EditSection(

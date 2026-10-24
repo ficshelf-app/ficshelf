@@ -24,6 +24,7 @@ typedef EditControllerState = ({
   bool hasUnsavedChanges,
   VoidCallback onClose,
   Future<void> Function(String url) onLoadFromUrl,
+  Future<void> Function() onPasteAndFetch,
   VoidCallback onSave,
   VoidCallback onDelete,
 });
@@ -141,6 +142,18 @@ EditControllerState useEditController({String? ficId, String? url}) {
     }
   }
 
+  Future<void> pasteAndFetch() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final text = data?.text?.trim() ?? '';
+    final isLink = Uri.tryParse(text)?.hasAuthority == true && text.startsWith('http');
+    if (!isLink) {
+      if (context.mounted) AppNotifications.showError(context, 'No story link on your clipboard.');
+      return;
+    }
+    form.sourceController.text = text;
+    await loadFieldsFromUrl(text);
+  }
+
   Future<void> initializeFields() async {
     if (ficId != null) {
       final fic = await db.queryFic(ficId).getSingleOrNull();
@@ -220,6 +233,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
     hasUnsavedChanges: hasUnsavedChanges.value,
     onClose: onClose,
     onLoadFromUrl: onLoadFromUrl,
+    onPasteAndFetch: pasteAndFetch,
     onSave: onSave,
     onDelete: onDelete,
   );

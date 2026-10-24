@@ -5,7 +5,6 @@ import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:ficshelf/core/navigation/shell_transitions.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
-import 'package:ficshelf/core/widgets/domain/add_dialog.dart';
 import 'package:ficshelf/core/widgets/shell_bottom_bar.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/library/library_memory.dart';
@@ -43,8 +42,8 @@ class LayoutScreen extends HookWidget {
     }
   }
 
-  void _showAddDialog(BuildContext context) {
-    FicAddDialog.show(context);
+  void _openAdd(BuildContext context) {
+    context.router.push(AddRoute());
   }
 
   @override
@@ -87,7 +86,7 @@ class LayoutScreen extends HookWidget {
                   _ => DashboardRoute(),
                 });
               },
-              onAdd: () => _showAddDialog(context),
+              onAdd: () => _openAdd(context),
             ),
           ),
         );
