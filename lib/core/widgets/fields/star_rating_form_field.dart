@@ -31,7 +31,11 @@ class StarRatingFormField extends StatelessWidget {
           icon = Icons.star_border;
         }
 
-        final widget = Icon(icon, size: size, color: value == 0 ? Colors.grey : effectiveColor);
+        final widget = Icon(
+          icon,
+          size: size,
+          color: value == 0 ? Theme.of(context).colorScheme.outline : effectiveColor,
+        );
 
         if (onChanged == null) return widget;
 
