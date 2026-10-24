@@ -44,12 +44,12 @@ class MilestoneSections extends StatelessWidget {
             title: 'Still to find',
             tone: _MilestoneTone.locked,
             rows: [
-              for (final m in next) (m.title, m.description, Icons.lock_outline_rounded),
+              for (final m in next) (m.title, m.description, M3EIcons.lock_outline_rounded),
               if (secretCount > 0)
                 (
                   secretCount == 1 ? '1 secret milestone' : '$secretCount secret milestones',
                   'Hidden until you earn them',
-                  Icons.question_mark_rounded,
+                  M3EIcons.question_mark_rounded,
                 ),
             ],
           ),
