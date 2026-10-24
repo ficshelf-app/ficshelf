@@ -245,12 +245,12 @@ SettingsControllerState useSettingsController() {
 
     final didDelete = await runConfirmedAction(
       context,
-      icon: Icons.person_remove_rounded,
+      icon: M3EIcons.person_remove_rounded,
       title: 'Delete Account?',
       body:
           'This action is irreversible and will delete all your fic data. Are you absolutely sure?',
       confirmLabel: 'Delete Permanently',
-      confirmIcon: Icons.delete_forever_rounded,
+      confirmIcon: M3EIcons.delete_forever_rounded,
       isDestructive: true,
       action: () async {
         await Supabase.instance.client.rpc<void>('delete_user');
@@ -268,11 +268,11 @@ SettingsControllerState useSettingsController() {
   final onDeleteAllData = useCallback(() async {
     await runConfirmedAction(
       context,
-      icon: Icons.auto_delete_rounded,
+      icon: M3EIcons.auto_delete_rounded,
       title: 'Delete All Data?',
       body: 'This will permanently remove all fics from your library. This cannot be undone.',
       confirmLabel: 'Delete All',
-      confirmIcon: Icons.delete_sweep_rounded,
+      confirmIcon: M3EIcons.delete_sweep_rounded,
       isDestructive: true,
       action: () async {
         if (user?.isOnline == true) {
@@ -357,11 +357,11 @@ Future<void> confirmLogoutAndLeave(BuildContext context, {required bool isOfflin
   if (isOffline) {
     final confirmed = await runConfirmedAction(
       context,
-      icon: Icons.warning_rounded,
+      icon: M3EIcons.warning_rounded,
       title: 'Data Loss Warning',
       body: 'You are using the app in offline mode. Logging out will permanently delete all your data as there is no cloud backup.',
       confirmLabel: 'Delete Everything',
-      confirmIcon: Icons.delete_forever_outlined,
+      confirmIcon: M3EIcons.delete_forever_outlined,
       isDestructive: true,
       barrierDismissible: false,
       action: () async {},
