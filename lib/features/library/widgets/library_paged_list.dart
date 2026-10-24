@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/features/library/widgets/library_indicators.dart';
 import 'package:ficshelf/features/library/widgets/library_item.dart';
 import 'package:ficshelf/features/library/widgets/library_item_shimmer.dart';
@@ -62,7 +63,8 @@ class LibraryPagedList extends StatelessWidget {
             }
             return const LibraryEmptyIndicator();
           },
-          noMoreItemsIndicatorBuilder: (context) => const SizedBox(height: 120),
+          noMoreItemsIndicatorBuilder: (context) =>
+              SizedBox(height: AppChrome.shellScrollClearance(context)),
           firstPageProgressIndicatorBuilder: (context) => nil,
           newPageProgressIndicatorBuilder: (context) => const LibraryItemShimmer(last: true),
         ),

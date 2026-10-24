@@ -77,7 +77,7 @@ class DashboardScreen extends HookWidget {
                   onSeeAll: controller.onDiscoverySeeAll,
                 ),
               ),
-              const SizedBox(height: 120),
+              SizedBox(height: AppChrome.shellScrollClearance(context)),
             ],
           ),
         ),

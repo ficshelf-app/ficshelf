@@ -1,4 +1,5 @@
 import 'package:ficshelf/core/theme/themes.dart' show Themes;
+import 'package:flutter/widgets.dart';
 
 class AppSpacing {
   static const double xxs = 2;
@@ -34,4 +35,7 @@ class AppChrome {
   /// off-centre in the slot. [Themes.m3e] sets the matching container size —
   /// change both together.
   static const double toolbarHeight = 64;
+
+  static double shellScrollClearance(BuildContext context) =>
+      MediaQuery.paddingOf(context).bottom + toolbarHeight + AppSpacing.xl;
 }

@@ -42,7 +42,7 @@ class EditScreen extends HookWidget {
             Column(
               children: [
                 SingleChildScrollView(
-                  padding: .only(bottom: MediaQuery.paddingOf(context).bottom + 76),
+                  padding: .only(bottom: AppChrome.shellScrollClearance(context)),
                   child: Form(
                     key: controller.formKey,
                     child: Column(

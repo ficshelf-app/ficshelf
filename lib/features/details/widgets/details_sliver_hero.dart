@@ -4,6 +4,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
+import 'package:ficshelf/core/widgets/app_back_button.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -199,12 +200,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
               child: Row(
                 children: [
                   const SizedBox(width: AppSpacing.xs),
-                  M3EIconButton(
-                    icon: const Icon(M3EIcons.arrow_back_rounded),
-                    tooltip: 'Back',
-                    onPressed: () => context.router.maybePop(),
-                    variant: .standard,
-                  ),
+                  const AppBackButton(),
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Opacity(

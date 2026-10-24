@@ -38,7 +38,7 @@ class DetailsScreen extends HookWidget {
             child: Padding(
               padding: EdgeInsets.only(
                 top: AppSpacing.md,
-                bottom: MediaQuery.paddingOf(context).bottom + 76,
+                bottom: AppChrome.shellScrollClearance(context),
               ),
               child: Column(
                 crossAxisAlignment: .stretch,

@@ -32,7 +32,7 @@ class SettingsScreen extends HookWidget {
             SettingsDataSection(controller: controller),
             SettingsSecuritySection(controller: controller),
             SettingsDangerZoneSection(controller: controller),
-            const SizedBox(height: 100),
+            SizedBox(height: AppChrome.shellScrollClearance(context)),
           ],
         ),
       ),

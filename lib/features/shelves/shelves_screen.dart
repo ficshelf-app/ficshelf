@@ -17,8 +17,7 @@ class ShelvesScreen extends HookWidget {
   Widget build(BuildContext context) {
     final controller = useShelvesController();
     final snapshot = controller.browseSnapshot;
-    final bottomInset =
-        MediaQuery.paddingOf(context).bottom + AppChrome.toolbarHeight + AppSpacing.xl;
+    final bottomInset = AppChrome.shellScrollClearance(context);
 
     Widget body;
     if (snapshot.hasError) {
