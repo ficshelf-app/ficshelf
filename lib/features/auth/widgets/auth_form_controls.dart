@@ -16,7 +16,7 @@ class AuthErrorText extends StatelessWidget {
     final theme = M3ETheme.of(context);
     return Text(
       text,
-      style: theme.typeScale.bodyMedium.copyWith(color: theme.colorScheme.error, fontWeight: .bold),
+      style: theme.typeScale.bodyMedium.copyWith(color: theme.colorScheme.error),
       textAlign: .center,
     ).paddingOnly(bottom: AppSpacing.lg);
   }
@@ -104,7 +104,7 @@ class AuthRouteLink extends StatelessWidget {
           style: M3EButtonStyle.text,
           size: M3EButtonSize.xs,
           onPressed: onPressed,
-          child: Text(label, style: const TextStyle(fontWeight: .bold)),
+          child: Text(label),
         ),
       ],
     );
