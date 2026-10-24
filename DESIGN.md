@@ -48,6 +48,8 @@ FicShelf's visual design is rooted in the Material 3 Expressive design system. I
   - `warning`: Offline alerts and unsynced state notices.
   - `error`: Destructive zones and critical deletion confirmations.
 - **Transparency Convention:** Strictly use `.alphaPercent(...)` for alpha channel manipulation.
+- **Reading status colour (`scheme.readStatusSurface` / `readStatusForeground`):** the one place a status owns a whole surface. Reading is `primaryContainer`, Finished is a 14% `success` wash over `surfaceContainerHigh`, Unread and Abandoned are neutral `surfaceContainerLow`. Keep the finished wash quiet; a 28% tint read as too bold. Accent chips inside a status surface use the foreground at low alpha or `success.alphaPercent(26)`, never a solid saturated fill.
+- **Status vs. identity:** primary is the default identity colour. The account header uses primary for both local and signed-in states. Reserve `error` and neutral grey for states that need attention (sync error, cloud offline).
 
 ## Typography
 Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
@@ -55,11 +57,17 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - `titleMedium` / `titleSmall` with `FontWeight.w600` for list headlines and card titles.
 - `bodyMedium` / `bodySmall` for descriptions and supporting text.
 - `labelSmall` for tags, badges, and metadata chips.
+- **Few sizes, few weights.** A surface uses one display style (a bold headline or the chapter number at `w800`) and one regular body style. Do not stack a titleMedium `w600` status line between them; fold status into the body line.
+- **Numbers lead.** Progress surfaces lead with the chapter number in a large display style (`displaySmall`/`headlineSmall`, `w800`, `height: 1`), baseline-aligned with a quieter "of N chapters" and a percentage at the far end.
 
 ## Layout
 - Mobile-first adaptive layout with standard content insets (`AppSpacing.md` / `AppSpacing.lg`).
 - Grouped list paradigm: Inset container lists with rounded corner groups (`M3EList`), separated by section headers (`AppSectionHeader`).
 - Safe areas and bottom bar padding accounted for with generous scroll clearance.
+
+- **Section headers** use `AppSectionHeader` (title only, no subtitle) everywhere, including forms. Subtitles and example-text helpers are removed unless they prevent a real mistake.
+- **No nested boxes.** Do not put filled fields inside a rounded card. Sections are a header over content on the page background. The only tinted panel on a form is the status-driven reading panel.
+- **Stable layout.** Anything that changes during an async operation (sync, save, fetch) must not move the surrounding UI: keep labels constant, swap an icon for a spinner (`M3ELoadingIndicator`, size 20) instead of changing text, and fold optional status lines into one fixed subtitle.
 
 ## Elevation & Depth
 - Tonal elevation hierarchy governed by `surfaceContainer` colors instead of arbitrary box-shadows.
@@ -70,6 +78,15 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - Inner items in grouped lists have subtle corner joins (`innerRadius` = 4dp) with 2dp gaps.
 - Buttons, chips, and switches follow expressive pill/stadium shapes.
 
+## Motifs & Patterns
+- **Sealed header (`SealedHeader`):** a large rounded block with a cookie-shaped seal (`M3EShapeContainer`, `cookie12Sided`, 120dp) cropped into the top-right corner, holding one icon. Used for the Settings account, Trash summary and Milestones progress. Takes an optional `padding`; Settings uses a tighter bottom (`AppSpacing.md`) so buttons do not float above empty space. Text inside reserves right padding so it never runs under the seal.
+- **Reading hub (Details):** one card whose colour and content follow read status: Start reading (unread), chapter display with slider, steppers, Mark finished (reading), Continue reading (abandoned), Finished with date chip and rating (finished). It animates size and colour on change. Overflow actions go in a ⋮ `M3EMenu` ("Mark as ...").
+- **Compact reading card (Dashboard quick update):** neutral `surfaceContainerHigh`, the cover unstretched (`Align` inside a stretched row) and the same vocabulary as the hub: chapter-led number, a static progress bar, tonal −/+ buttons, a Finish pill and a ⋮ menu with abandon. Never reuse the status tint here, since these cards are always Reading.
+- **Progress is static.** Use `M3ESlider` and `M3EProgressIndicator.linear` for reading progress. Wavy and animated variants are too busy for a state that is always on screen.
+- **Status control:** `SingleSelectButton` is a plain `M3EButtonGroup` sized to its labels. Show every option; do not hide one behind an overflow.
+- **Edit form:** filled `M3ETextFormField`s under `AppSectionHeader`s, a status-tinted Reading progress panel, a "Fetch details" button inside the Source section that says what it replaces, and a floating `M3EToolbar` for Save and Delete.
+- **Forms must protect work:** validate on Save and show the inline error plus a notification; ask "Discard changes?" on ✕ or system back when the form is dirty; read validator input from the controller, not the field value.
+
 ## Components
 - **M3EAppBar.top**: Primary screen app bar with drawer trigger and title.
 - **M3ECard**: Used for top hero identity cards and danger zone containers.
@@ -77,6 +94,9 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - **M3ESwitch**: Material 3 Expressive spring-animated toggle with distinct handle icons.
 - **M3EButton & M3EIconButton**: Standard filled, tonal, text, and outlined action triggers.
 - **M3EChip**: Status indicators and easter egg stats.
+- **M3EButtonGroup (`SingleSelectButton`):** segmented single choice, e.g. read status and fic status.
+- **M3EMenu.entries:** overflow actions behind a `standard` ⋮ `M3EIconButton` (`position: .bottomEnd`).
+- **M3ESlider / M3EProgressIndicator.linear:** static progress, never wavy.
 - **M3EDialog & showM3EModalBottomSheet**: Adaptive modal surfaces wrapped in `M3ESurface`, providing hero status banners, clear instructional guides, and tactile keyboard ergonomics.
 
 ## Do's and Don'ts
@@ -85,4 +105,11 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - **DO** wrap any dialog or sheet subtree in `M3ESurface`.
 - **DON'T** manually hack asymmetric border radii with custom tile wrappers.
 - **DON'T** mix classic Material 2/3 widgets with M3E components on the same surface.
+- **DO** keep async states layout-stable (spinner for icon, constant labels, one subtitle line).
+- **DO** use primary for default identity and keep `error` and neutral grey for exceptions.
+- **DO** make the primary action of a surface obvious: a filled pill labelled with a verb ("Continue reading", "Fetch details"), not an icon alone.
+- **DON'T** place filled fields inside a card, or stack cards inside cards.
+- **DON'T** hide a primary option (such as Abandoned) behind an overflow glyph.
+- **DON'T** use saturated solid fills for status chips; tint the surface and keep text on `onSurface`/foreground.
+- **DON'T** add decorative gradients, glow, side stripes, or icon-in-circle on every row. Tonal colour, shape and type carry hierarchy.
 - **DON'T** use `.withAlpha(...)` or `.withValues(...)`; always use `.alphaPercent(...)`.
