@@ -108,11 +108,7 @@ class FicCover extends StatelessWidget {
 
   static double heightFor(double width) => width * aspectRatio;
 
-  static double radiusFor(double width) => switch (width) {
-    < 60 => AppRadius.xs,
-    < 120 => AppRadius.sm,
-    _ => AppRadius.md,
-  };
+  static double radiusFor(double width) => width < 60 ? AppRadius.xs : AppRadius.sm;
 
   static Widget placeholder(double width) =>
       CustomShimmer(width: width, height: heightFor(width), radius: radiusFor(width));
