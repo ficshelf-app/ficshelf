@@ -115,7 +115,7 @@ class SettingsDangerZoneSection extends StatelessWidget {
             ],
           ],
         ),
-      ),
+      ).paddingSymmetric(horizontal: AppSpacing.sm),
     );
   }
 }

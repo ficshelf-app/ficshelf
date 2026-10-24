@@ -19,6 +19,7 @@ class SettingsIntegrationsSection extends StatelessWidget {
     return AppSection(
       header: const AppSectionHeader(title: 'Integrations'),
       child: M3EList(
+        margin: const .symmetric(horizontal: AppSpacing.sm),
         color: scheme.surfaceContainerLow,
         itemCount: 2,
         onTap: (index) {

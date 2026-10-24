@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/settings/use_settings_controller.dart';
@@ -22,12 +23,11 @@ class SettingsScreen extends HookWidget {
     return Scaffold(
       appBar: const M3EAppBar.top(leading: ShellDrawerButton(), title: Text('Settings')),
       body: SingleChildScrollView(
-        padding: const .symmetric(horizontal: AppSpacing.md),
         child: Column(
           crossAxisAlignment: .stretch,
           spacing: AppSpacing.md,
           children: [
-            SettingsAccountHero(controller: controller),
+            SettingsAccountHero(controller: controller).paddingSymmetric(horizontal: AppSpacing.sm),
             SettingsIntegrationsSection(controller: controller),
             SettingsDataSection(controller: controller),
             SettingsSecuritySection(controller: controller),

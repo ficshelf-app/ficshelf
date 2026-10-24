@@ -43,7 +43,7 @@ class ShelvesScreen extends HookWidget {
     } else {
       final shelves = snapshot.data!;
       body = ListView.separated(
-        padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, bottomInset),
+        padding: EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.sm, bottomInset),
         itemCount: shelves.length,
         separatorBuilder: (context, index) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (context, index) {

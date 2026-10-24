@@ -1,3 +1,4 @@
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/settings/use_settings_controller.dart';
@@ -15,6 +16,7 @@ class SettingsSecuritySection extends StatelessWidget {
     return AppSection(
       header: const AppSectionHeader(title: 'Security'),
       child: M3EList(
+        margin: const .symmetric(horizontal: AppSpacing.sm),
         color: scheme.surfaceContainerLow,
         itemCount: 2,
         onTap: (index) {

@@ -120,6 +120,6 @@ class LibraryItem extends StatelessWidget {
           ).expanded(),
         ],
       ).paddingAll(12),
-    ).paddingSymmetric(horizontal: 8, vertical: 1.5);
+    ).paddingSymmetric(horizontal: AppSpacing.sm, vertical: 1.5);
   }
 }
