@@ -111,7 +111,7 @@ class QuickUpdateSection extends StatelessWidget {
                     entries: const [
                       M3EMenuEntry(
                         label: 'Mark as abandoned',
-                        trailing: Icon(Icons.block_rounded),
+                        trailing: Icon(M3EIcons.block_rounded),
                         value: ReadStatus.abandoned,
                       ),
                     ],
