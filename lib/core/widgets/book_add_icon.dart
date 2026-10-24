@@ -10,7 +10,7 @@ class BookAddIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme =  M3ETheme.of(context);
+    final theme = M3ETheme.of(context);
     final effectiveSize = size ?? 26.0;
     final effectiveColor = color ?? theme.colorScheme.onSurface;
     final effectiveBadgeBg = badgeBackgroundColor ?? theme.colorScheme.primaryContainer;
