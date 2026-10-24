@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/features/dashboard/widgets/stats/stat_tile.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,26 +51,11 @@ class LoadingStat extends StatelessWidget {
       ],
     ).paddingAll(AppSpacing.lg);
 
-    return M3ECard(
-      variant: .filled,
-      elevation: 0,
-      padding: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      color: scheme.surfaceContainerLow,
-      borderRadius: BorderRadius.only(
-        topLeft: isTop && isLeft
-            ? const Radius.circular(AppRadius.lg)
-            : const Radius.circular(AppRadius.cornerJoin),
-        topRight: isTop && isRight
-            ? const Radius.circular(AppRadius.lg)
-            : const Radius.circular(AppRadius.cornerJoin),
-        bottomLeft: isBottom && isLeft
-            ? const Radius.circular(AppRadius.lg)
-            : const Radius.circular(AppRadius.cornerJoin),
-        bottomRight: isBottom && isRight
-            ? const Radius.circular(AppRadius.lg)
-            : const Radius.circular(AppRadius.cornerJoin),
-      ),
+    return StatTile(
+      isTop: isTop,
+      isBottom: isBottom,
+      isLeft: isLeft,
+      isRight: isRight,
       child: content,
     );
   }
