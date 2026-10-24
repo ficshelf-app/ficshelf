@@ -81,10 +81,16 @@ class DetailsTagCloud extends HookWidget {
             runSpacing: AppSpacing.sm,
             children: [
               for (final tag in visibleTags)
-                M3EChip(type: .assist, label: tag, onPressed: () => onTagTapped(tag)),
+                M3EChip(
+                  type: .assist,
+                  elevated: true,
+                  label: tag,
+                  onPressed: () => onTagTapped(tag),
+                ),
               if (hasOverflow)
                 M3EChip(
                   type: .assist,
+                  elevated: true,
                   label: isExpanded.value ? 'Show less' : '+${tags.length - maxInitial} more',
                   leading: Icon(
                     isExpanded.value ? M3EIcons.expand_less_rounded : M3EIcons.expand_more_rounded,
