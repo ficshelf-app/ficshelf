@@ -17,7 +17,6 @@ class AppSectionHeader extends StatelessWidget {
       mainAxisAlignment: .spaceBetween,
       children: [
         Row(
-          crossAxisAlignment: .baseline,
           textBaseline: .alphabetic,
           spacing: AppSpacing.xs,
           children: [
