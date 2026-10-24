@@ -98,7 +98,7 @@ The best code is the code that never had to be written.
 ## 11. Context & Architecture References
 
 Consult dedicated reference documents before modifying complex subsystems:
-- **Design Tokens & UI**: [DESIGN.md](DESIGN.md) and [docs/m3e-migration.md](docs/m3e-migration.md)
+- **Design Tokens & UI**: [DESIGN.md](DESIGN.md)
 - **Product Overview & Scope**: [PRODUCT.md](PRODUCT.md)
 - **BookFusion API & Lifecycle**: [docs/integrations/bookfusion.md](docs/integrations/bookfusion.md)
 - **AO3 Auth & Scraping**: [docs/integrations/ao3.md](docs/integrations/ao3.md) and [packages/ficfetch/docs/specs/ao3.md](packages/ficfetch/docs/specs/ao3.md)

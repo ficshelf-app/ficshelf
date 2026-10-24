@@ -49,7 +49,6 @@ dependencies:
   # onTap for read-only fields that show only `content` (no EditableText),
   # toolbar label modes + per-action color/destructive, and range-calendar
   # month anchoring. Re-apply them on every upstream merge.
-  # See docs/m3e-migration.md.
   material_3_expressive:
     path: ../material_3_expressive
   material_ui: ^1.4.0
