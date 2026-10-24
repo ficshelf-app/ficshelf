@@ -27,3 +27,4 @@ linter:
     omit_local_variable_types: false
     prefer_int_literals: false
     unnecessary_lambdas: false
+    discarded_futures: false
