@@ -14,61 +14,41 @@ class MilestoneBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = M3ETheme.of(context).colorScheme;
     final typeScale = M3ETheme.of(context).typeScale;
+    final surface = Color.alphaBlend(scheme.warning.alphaPercent(40), scheme.surfaceContainerLow);
+    final onSeal = Color.lerp(scheme.warning, scheme.surface, 0.8)!;
 
     return Padding(
       padding: const .symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       child: M3ECard(
         variant: M3ECardVariant.filled,
-        color: scheme.primaryContainer,
-        // The row below carries its own banner padding; the card default
-        // (16 all around) would double it.
+        color: surface,
         padding: EdgeInsets.zero,
         child: Row(
+          spacing: AppSpacing.md,
           children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: scheme.primary.alphaPercent(15),
-                borderRadius: .circular(M3EShapes.medium),
-              ),
-              child: Icon(milestone.icon, color: scheme.primary, size: 22),
+            M3EShapeContainer(
+              kind: M3EShapeKind.sunny,
+              width: 52,
+              height: 52,
+              color: scheme.warning,
+              child: Center(child: Icon(milestone.icon, color: onSeal, size: 24)),
             ),
-            const SizedBox(width: AppSpacing.md),
             Column(
               crossAxisAlignment: .start,
               mainAxisSize: .min,
               children: [
-                Row(
-                  children: [
-                    Icon(Icons.emoji_events_outlined, size: 13, color: scheme.primary),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(
-                      'Milestone Unlocked!',
-                      style: typeScale.labelSmall.copyWith(
-                        color: scheme.primary,
-                        fontWeight: .w600,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   milestone.title,
-                  style: typeScale.titleSmall.copyWith(
-                    fontWeight: .bold,
-                    color: scheme.onPrimaryContainer,
-                  ),
+                  style: typeScale.titleMedium.copyWith(fontWeight: .w700, color: scheme.onSurface),
                 ),
                 Text(
                   milestone.description,
-                  style: typeScale.bodySmall.copyWith(color: scheme.onPrimaryContainer),
+                  style: typeScale.bodySmall.copyWith(color: scheme.onSurface),
                 ),
               ],
             ).expanded(),
             M3EIconButton(
-              icon: Icon(Icons.close, size: 18, color: scheme.onPrimaryContainer),
+              icon: Icon(Icons.close, size: 18, color: scheme.onSurface),
               onPressed: onDismiss,
               variant: .standard,
             ),
