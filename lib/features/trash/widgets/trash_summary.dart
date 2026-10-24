@@ -93,14 +93,14 @@ class TrashSummary extends StatelessWidget {
           ),
           Positioned(
             top: -28,
-            right: -20,
+            right: -14,
             child: M3EShapeContainer(
               kind: M3EShapeKind.ghostish,
-              width: 132,
+              width: 100,
               height: 132,
               color: scheme.tertiary,
               child: Padding(
-                padding: const .only(top: 12, right: 20),
+                padding: const .only(top: 12, right: 4),
                 child: Center(
                   child: Icon(Icons.delete_outline_rounded, size: 40, color: scheme.onTertiary),
                 ),

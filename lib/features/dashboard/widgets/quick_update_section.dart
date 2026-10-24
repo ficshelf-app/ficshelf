@@ -94,7 +94,7 @@ class QuickUpdateSection extends StatelessWidget {
                   ),
                 ],
               ),
-              M3EProgressIndicator.linearWavy(
+              M3EProgressIndicator.linear(
                 value: chapter / total,
                 color: scheme.primary,
                 trackColor: scheme.primary.alphaPercent(24),

@@ -79,7 +79,7 @@ class DetailsChapterProgress extends HookWidget {
           ],
         ),
         if (total > 1)
-          M3ESlider.wavy(
+          M3ESlider(
             value: chapter.value.toDouble(),
             min: 1,
             max: total.toDouble(),
