@@ -7,19 +7,18 @@ import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-Future<void> changeReadStatus(BuildContext context, Fic fic, String? newStatus) async {
-  if (newStatus == null) return;
-
+Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatus) async {
   final db = getIt<FicsDao>();
   final errorReporter = getIt<ErrorReporter>();
-  final isFinishing = newStatus == ReadStatus.finished.value && fic.readStatus != .finished;
+  final isFinished = newStatus == .finished;
+  final isFinishing = isFinished && fic.readStatus != .finished;
 
   try {
     await db.updateReadStatus(
       fic.id,
-      .fromValue(newStatus),
-      finishedAt: newStatus == ReadStatus.finished.value ? DateTime.now().toUtc() : null,
-      readChapter: newStatus == ReadStatus.finished.value ? fic.chapters : fic.readChapter,
+      newStatus,
+      finishedAt: isFinished ? DateTime.now().toUtc() : null,
+      readChapter: isFinished ? fic.chapters : fic.readChapter,
     );
 
     if (isFinishing) {

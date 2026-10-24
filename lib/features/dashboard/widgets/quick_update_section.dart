@@ -116,7 +116,7 @@ class QuickUpdateSection extends StatelessWidget {
                   ),
                   const Spacer(),
                   M3EButton.icon(
-                    onPressed: () => changeReadStatus(context, fic, ReadStatus.finished.value),
+                    onPressed: () => changeReadStatus(context, fic, ReadStatus.finished),
                     icon: const Icon(M3EIcons.check_rounded),
                     label: const Text('Finish'),
                     size: M3EButtonSize.sm,
@@ -140,8 +140,7 @@ class QuickUpdateSection extends StatelessWidget {
                         value: ReadStatus.abandoned,
                       ),
                     ],
-                    onSelected: (status) =>
-                        changeReadStatus(context, fic, (status as ReadStatus).value),
+                    onSelected: (status) => changeReadStatus(context, fic, status as ReadStatus),
                   ),
                 ],
               ),

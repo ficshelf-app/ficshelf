@@ -114,7 +114,7 @@ class DetailsReadingHub extends StatelessWidget {
                       pill(
                         icon: M3EIcons.check_rounded,
                         label: 'Mark finished',
-                        onPressed: () => changeReadStatus(context, fic, ReadStatus.finished.value),
+                        onPressed: () => changeReadStatus(context, fic, ReadStatus.finished),
                         color: scheme.primary,
                         onColor: scheme.onPrimary,
                       ),
@@ -142,7 +142,7 @@ class DetailsReadingHub extends StatelessWidget {
                   pill(
                     icon: M3EIcons.play_arrow_rounded,
                     label: 'Start reading',
-                    onPressed: () => changeReadStatus(context, fic, ReadStatus.reading.value),
+                    onPressed: () => changeReadStatus(context, fic, ReadStatus.reading),
                     color: scheme.primary,
                     onColor: scheme.onPrimary,
                   ).expanded(),
@@ -299,7 +299,7 @@ class _StatusMenu extends StatelessWidget {
               value: status,
             ),
       ],
-      onSelected: (status) => changeReadStatus(context, fic, (status as ReadStatus).value),
+      onSelected: (status) => changeReadStatus(context, fic, status as ReadStatus),
     );
   }
 
