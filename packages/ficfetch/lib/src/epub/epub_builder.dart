@@ -12,7 +12,7 @@ const _xmlDecl = '<?xml version="1.0" encoding="utf-8"?>\n';
 const _xhtmlNs = 'xmlns="http://www.w3.org/1999/xhtml"';
 const _epubNs = 'xmlns:epub="http://www.idpf.org/2007/ops"';
 
-/// Builds an EPUB 3 from [content]: a title page, a navigation document, and
+/// Builds an EPUB 3 from [content]: an introduction page, a navigation document, and
 /// one XHTML file per chapter. [coverPng], if given, becomes the cover image.
 FicEpub buildEpub(FicContent content, {Uint8List? coverPng}) {
   final meta = content.metadata;
@@ -28,7 +28,10 @@ FicEpub buildEpub(FicContent content, {Uint8List? coverPng}) {
       ),
     )
     ..addFile(ArchiveFile.string('OEBPS/nav.xhtml', _nav(chapters)))
-    ..addFile(ArchiveFile.string('OEBPS/title.xhtml', _titlePage(meta)));
+    ..addFile(ArchiveFile.string('OEBPS/style/main.css', _css))
+    ..addFile(
+      ArchiveFile.string('OEBPS/introduction.xhtml', _introduction(meta)),
+    );
   if (coverPng != null) {
     archive.addFile(ArchiveFile.bytes('OEBPS/$coverFileName', coverPng));
   }
@@ -63,8 +66,15 @@ String _chapterFile(Chapter chapter) => 'chapter_${chapter.index}.xhtml';
 String _page(String title, String body) =>
     '$_xmlDecl<!DOCTYPE html>\n'
     '<html $_xhtmlNs $_epubNs lang="en"><head><meta charset="utf-8"/>'
-    '<title>${escapeXml(title)}</title></head>'
+    '<title>${escapeXml(title)}</title>'
+    '<link href="style/main.css" rel="stylesheet" type="text/css"/></head>'
     '<body>\n$body\n</body></html>';
+
+const _css = '''
+body { font-family: Verdana, Helvetica, Arial, sans-serif; }
+h1 { text-align: center; }
+h2 { text-align: left; font-weight: bold; }
+''';
 
 const _container =
     '$_xmlDecl<container version="1.0" '
@@ -82,11 +92,12 @@ String _opf(FicContent content, {required bool hasCover}) {
       'properties="nav"/>',
     )
     ..write(
-      '<item id="title" href="title.xhtml" '
+      '<item id="introduction" href="introduction.xhtml" '
       'media-type="application/xhtml+xml"/>',
-    );
+    )
+    ..write('<item id="css" href="style/main.css" media-type="text/css"/>');
   if (hasCover) manifest.write(coverManifestItem(epub3: true));
-  final spine = StringBuffer('<itemref idref="title"/>');
+  final spine = StringBuffer('<itemref idref="introduction"/>');
   for (final chapter in content.chapters) {
     manifest.write(
       '<item id="c${chapter.index}" '
@@ -108,26 +119,35 @@ String _opf(FicContent content, {required bool hasCover}) {
 }
 
 String _nav(List<Chapter> chapters) {
-  final items = chapters
-      .map(
-        (c) =>
-            '<li><a href="${_chapterFile(c)}">${escapeXml(c.title)}</a></li>',
-      )
-      .join();
+  final items = [
+    '<li><a href="introduction.xhtml">Introduction</a></li>',
+    ...chapters.map(
+      (c) => '<li><a href="${_chapterFile(c)}">${escapeXml(c.title)}</a></li>',
+    ),
+  ].join();
   return _page(
     'Contents',
     '<nav epub:type="toc"><h2>Contents</h2><ol>$items</ol></nav>',
   );
 }
 
-String _titlePage(FicMetadata meta) {
+String _introduction(FicMetadata meta) {
+  String line(String label, String? value) =>
+      value == null ? '' : '<p>$label: ${escapeXml(value)}</p>\n';
   final description = meta.description;
+  final source = escapeXml(meta.source);
   return _page(
-    meta.title,
+    'Introduction',
     '<h1>${escapeXml(meta.title)}</h1>\n'
-    '<p>by ${escapeXml(meta.author)}</p>\n'
-    '${description == null ? '' : '<p>${escapeXml(description)}</p>\n'}'
-    '${meta.tags.isEmpty ? '' : '<p>${escapeXml(meta.tags.join(', '))}</p>\n'}'
-    '<p><a href="${escapeXml(meta.source)}">${escapeXml(meta.source)}</a></p>',
+        '<p><b>By: ${escapeXml(meta.author)}</b></p>\n'
+        '${description == null ? '' : '<p>${escapeXml(description)}</p>\n'}'
+        '${line('Status', meta.status)}'
+        '${line('Published', meta.createdDate)}'
+        '${line('Updated', meta.updatedDate)}'
+        '${line('Words', meta.wordCount?.toString())}'
+        '${line('Chapters', meta.chapterCount?.toString())}'
+        '${line('Tags', meta.tags.isEmpty ? null : meta.tags.join(', '))}'
+        '<p>Original source: <a href="$source">$source</a></p>\n'
+        '<p>Exported with ficshelf</p>',
   );
 }

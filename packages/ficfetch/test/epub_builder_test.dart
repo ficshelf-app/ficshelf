@@ -41,7 +41,9 @@ void main() {
     });
 
     test('every XML part is well formed', () {
-      for (final file in archive.files.where((f) => f.name != 'mimetype')) {
+      for (final file in archive.files.where(
+        (f) => f.name != 'mimetype' && !f.name.endsWith('.css'),
+      )) {
         expect(
           () => XmlDocument.parse(String.fromCharCodes(file.content)),
           returnsNormally,
@@ -57,8 +59,24 @@ void main() {
       final opf = XmlDocument.parse(read('OEBPS/content.opf'));
       expect(opf.findAllElements('itemref'), hasLength(3));
       final nav = XmlDocument.parse(read('OEBPS/nav.xhtml'));
-      expect(nav.findAllElements('a'), hasLength(2));
+      expect(nav.findAllElements('a'), hasLength(3));
       expect(read('OEBPS/chapter_2.xhtml'), contains('Two &amp; Three'));
+    });
+  });
+
+  group('introduction', () {
+    test('lists byline, summary, stats and source like FicHub', () {
+      final archive = ZipDecoder().decodeBytes(buildEpub(_content).bytes);
+      final page = String.fromCharCodes(
+        archive.findFile('OEBPS/introduction.xhtml')!.content,
+      );
+      expect(page, contains('<h1>A &lt;Tale&gt; &amp; More</h1>'));
+      expect(page, contains('<b>By: Some/One</b>'));
+      expect(page, contains('<p>Summary &amp; stuff</p>'));
+      expect(page, contains('<p>Status: Completed</p>'));
+      expect(page, contains('<p>Tags: Fluff, Angst</p>'));
+      expect(page, isNot(contains('Words:')));
+      expect(page, contains('Original source: <a href="https://'));
     });
   });
 
