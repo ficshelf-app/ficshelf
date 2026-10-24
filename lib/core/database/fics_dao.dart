@@ -29,22 +29,21 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     required int pageKey,
     required int pageSize,
   }) {
-    final dbQuery = select(fics).join([]);
-
-    dbQuery.where(fics.isDeleted.equals(false));
+    final dbQuery = select(fics).join([])..where(fics.isDeleted.equals(false));
 
     if (criteria.shelfId != null) {
-      dbQuery.join([innerJoin(ficShelves, ficShelves.ficId.equalsExp(fics.id))]);
-      dbQuery.where(ficShelves.shelfId.equals(criteria.shelfId!));
+      dbQuery
+        ..join([innerJoin(ficShelves, ficShelves.ficId.equalsExp(fics.id))])
+        ..where(ficShelves.shelfId.equals(criteria.shelfId!));
     }
-
-    dbQuery.limit(pageSize, offset: (pageKey - 1) * pageSize);
-    dbQuery.orderBy([
-      OrderingTerm(
-        expression: fics.columnsByName[sortField]!,
-        mode: sortDirection == 'desc' ? OrderingMode.desc : OrderingMode.asc,
-      ),
-    ]);
+    dbQuery
+      ..limit(pageSize, offset: (pageKey - 1) * pageSize)
+      ..orderBy([
+        OrderingTerm(
+          expression: fics.columnsByName[sortField]!,
+          mode: sortDirection == 'desc' ? OrderingMode.desc : OrderingMode.asc,
+        ),
+      ]);
 
     if (criteria.query != null && criteria.query!.isNotEmpty) {
       dbQuery.where(

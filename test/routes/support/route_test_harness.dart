@@ -136,11 +136,11 @@ Future<BasicRouteDeps> registerBasicRouteDeps({MetadataService? ficHubService}) 
     secureStore: MemorySecureSettingsStore(),
   );
   await settings.initialize();
-
-  getIt.registerSingleton<Database>(db);
-  getIt.registerSingleton(db.ficsDao);
-  getIt.registerSingleton(db.shelvesDao);
-  getIt.registerSingleton<ErrorReporter>(ErrorReporter());
+  getIt
+    ..registerSingleton<Database>(db)
+    ..registerSingleton(db.ficsDao)
+    ..registerSingleton(db.shelvesDao)
+    ..registerSingleton<ErrorReporter>(ErrorReporter());
   getIt.registerSingleton<MetadataService>(
     ficHubService ??
         FakeFicHubService(
@@ -159,9 +159,9 @@ Future<BasicRouteDeps> registerBasicRouteDeps({MetadataService? ficHubService}) 
 Future<TrashRouteDeps> registerTrashRouteDeps({required AppUser currentUser}) async {
   final harness = await registerTestAppHarness(currentUser: currentUser);
   final trashService = RecordingTrashService(harness.database);
-
-  getIt.unregister<TrashService>();
-  getIt.registerSingleton<TrashService>(trashService);
+  getIt
+    ..unregister<TrashService>()
+    ..registerSingleton<TrashService>(trashService);
 
   return TrashRouteDeps(harness: harness, trashService: trashService);
 }

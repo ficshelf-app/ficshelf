@@ -20,9 +20,9 @@ class FakeFicfetchClient extends FicfetchClient {
   String? lastSessionToken;
   int loginCalls = 0;
   Ao3AuthSession? loginResult;
-  Object? nextFetchError;
+  Exception? nextFetchError;
   int fetchCalls = 0;
-  Object? nextDownloadError;
+  Exception? nextDownloadError;
   int downloadCalls = 0;
   FicEpub? nextEpubResult;
 

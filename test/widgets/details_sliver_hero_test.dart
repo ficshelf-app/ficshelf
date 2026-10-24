@@ -15,8 +15,9 @@ void main() {
 
   setUp(() {
     db = createInMemoryDatabase();
-    getIt.registerSingleton<FicsDao>(db.ficsDao);
-    getIt.registerSingleton<ErrorReporter>(ErrorReporter());
+    getIt
+      ..registerSingleton<FicsDao>(db.ficsDao)
+      ..registerSingleton<ErrorReporter>(ErrorReporter());
   });
 
   tearDown(() async {

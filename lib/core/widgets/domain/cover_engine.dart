@@ -291,7 +291,7 @@ abstract final class CoverTextEngine {
     );
   }
 
-  /// Returns [line] unchanged if it fits [config.width] at [fontSize];
+  /// Returns [line] unchanged if it fits `config.width` at [fontSize];
   /// otherwise hard-trims it and appends an ellipsis.
   static String _truncateToFit(String line, double fontSize, TextPlacementConfig config) {
     final slackWidth = config.width + math.max(3.0, config.width * 0.015);

@@ -59,12 +59,11 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
   final scrollController = useScrollController(initialScrollOffset: restored?.scrollOffset ?? 0);
   final showScrollToTop = useValueNotifier(false);
 
-  final currentQuery = useRef(query);
-  currentQuery.value = query;
+  final currentQuery = useRef(query)..value = query;
   libraryMemory.query = query;
 
   useEffect(() {
-    void listener() => libraryMemory.paging = pagingController.value;
+    void listener() => libraryMemory.savePaging(pagingController.value);
     pagingController.addListener(listener);
     return () => pagingController.removeListener(listener);
   }, [pagingController]);

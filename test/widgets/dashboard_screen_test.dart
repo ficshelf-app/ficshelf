@@ -35,12 +35,12 @@ void main() {
       secureStore: TestSecureSettingsStore(),
     );
     await settings.initialize();
-
-    getIt.registerSingleton<Database>(database);
-    getIt.registerSingleton<FicsDao>(database.ficsDao);
-    getIt.registerSingleton<MilestoneService>(milestoneService);
-    getIt.registerSingleton<Settings>(settings);
-    getIt.registerSingleton<ErrorReporter>(errorReporter);
+    getIt
+      ..registerSingleton<Database>(database)
+      ..registerSingleton<FicsDao>(database.ficsDao)
+      ..registerSingleton<MilestoneService>(milestoneService)
+      ..registerSingleton<Settings>(settings)
+      ..registerSingleton<ErrorReporter>(errorReporter);
   });
 
   tearDown(() async {

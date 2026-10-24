@@ -28,14 +28,11 @@ FicPaginationResult useFicPagination({
   final errorReporter = getIt<ErrorReporter>();
   final context = useContext();
 
-  final savedSearchCriteria = useRef(criteria);
-  savedSearchCriteria.value = criteria;
+  final savedSearchCriteria = useRef(criteria)..value = criteria;
 
-  final savedSortField = useRef(sortField);
-  savedSortField.value = sortField;
+  final savedSortField = useRef(sortField)..value = sortField;
 
-  final savedSortDirection = useRef(sortDirection);
-  savedSortDirection.value = sortDirection;
+  final savedSortDirection = useRef(sortDirection)..value = sortDirection;
 
   final pagingController = useMemoized(
     () => PagingController<int, Fic>(

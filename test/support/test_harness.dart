@@ -116,18 +116,18 @@ Future<TestAppHarness> registerTestAppHarness({AppUser? currentUser}) async {
   if (currentUser != null) {
     userService.currentUser.value = currentUser;
   }
-
-  getIt.registerSingleton<Database>(database);
-  getIt.registerSingleton(database.ficsDao);
-  getIt.registerSingleton(database.shelvesDao);
-  getIt.registerSingleton<ErrorReporter>(errorReporter);
-  getIt.registerSingleton<Settings>(settings);
-  getIt.registerSingleton<MilestoneService>(milestoneService);
-  getIt.registerSingleton<SupabaseClient>(supabase);
-  getIt.registerSingleton<Auth>(supabase.auth);
-  getIt.registerSingleton<SyncService>(syncService);
-  getIt.registerSingleton<TrashService>(TrashService(database.ficsDao, supabase));
-  getIt.registerSingleton<UserService>(userService);
+  getIt
+    ..registerSingleton<Database>(database)
+    ..registerSingleton(database.ficsDao)
+    ..registerSingleton(database.shelvesDao)
+    ..registerSingleton<ErrorReporter>(errorReporter)
+    ..registerSingleton<Settings>(settings)
+    ..registerSingleton<MilestoneService>(milestoneService)
+    ..registerSingleton<SupabaseClient>(supabase)
+    ..registerSingleton<Auth>(supabase.auth)
+    ..registerSingleton<SyncService>(syncService)
+    ..registerSingleton<TrashService>(TrashService(database.ficsDao, supabase))
+    ..registerSingleton<UserService>(userService);
 
   final router = AppRouter();
   getIt.registerSingleton<AppRouter>(router);

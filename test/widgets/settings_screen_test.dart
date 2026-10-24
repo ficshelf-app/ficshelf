@@ -76,17 +76,17 @@ void main() {
       secureStore: TestSecureSettingsStore(),
     );
     await settings.initialize();
-
-    getIt.registerSingleton<Database>(database);
-    getIt.registerSingleton<FicsDao>(database.ficsDao);
-    getIt.registerSingleton<SyncService>(syncService);
-    getIt.registerSingleton<ConnectionService>(connectionService);
-    getIt.registerSingleton<AutoSyncService>(autoSyncService);
-    getIt.registerSingleton<UserService>(userService);
-    getIt.registerSingleton<TrashService>(FakeTrashService());
-    getIt.registerSingleton<Auth>(FakeAuth());
-    getIt.registerSingleton<Settings>(settings);
-    getIt.registerSingleton<ErrorReporter>(errorReporter);
+    getIt
+      ..registerSingleton<Database>(database)
+      ..registerSingleton<FicsDao>(database.ficsDao)
+      ..registerSingleton<SyncService>(syncService)
+      ..registerSingleton<ConnectionService>(connectionService)
+      ..registerSingleton<AutoSyncService>(autoSyncService)
+      ..registerSingleton<UserService>(userService)
+      ..registerSingleton<TrashService>(FakeTrashService())
+      ..registerSingleton<Auth>(FakeAuth())
+      ..registerSingleton<Settings>(settings)
+      ..registerSingleton<ErrorReporter>(errorReporter);
   });
 
   tearDown(() async {

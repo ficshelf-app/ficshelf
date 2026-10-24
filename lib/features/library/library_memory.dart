@@ -18,7 +18,7 @@ class LibraryMemory {
   double scrollOffset = 0;
   PagingState<int, Fic>? _paging;
 
-  set paging(PagingState<int, Fic> state) => _paging = state.copyWith(isLoading: false);
+  void savePaging(PagingState<int, Fic> state) => _paging = state.copyWith(isLoading: false);
 
   LibrarySnapshot? snapshotFor(LibraryQuery requested) {
     final paging = _paging;

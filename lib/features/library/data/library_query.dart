@@ -1,6 +1,8 @@
 import 'package:ficshelf/features/library/data/search_criteria.dart';
 import 'package:ficshelf/router.gr.dart';
+import 'package:flutter/foundation.dart';
 
+@immutable
 class LibraryQuery {
   const new({
     this.q,

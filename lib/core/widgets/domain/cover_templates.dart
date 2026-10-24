@@ -159,10 +159,11 @@ abstract final class CoverTextures {
   static final Path _linenWeavePath = () {
     final path = Path();
     for (double x = -450; x < coverCanvasWidth + 450; x += 20) {
-      path.moveTo(x, 0);
-      path.lineTo(x + 450, coverCanvasHeight);
-      path.moveTo(x + 450, 0);
-      path.lineTo(x, coverCanvasHeight);
+      path
+        ..moveTo(x, 0)
+        ..lineTo(x + 450, coverCanvasHeight)
+        ..moveTo(x + 450, 0)
+        ..lineTo(x, coverCanvasHeight);
     }
     return path;
   }();
@@ -171,14 +172,15 @@ abstract final class CoverTextures {
     final path = Path();
     for (double y = 0; y < coverCanvasHeight; y += 13) {
       final rowIndex = (y / 13).floor();
-      final xShift = (rowIndex % 2 == 0) ? 0.0 : 6.5;
+      final xShift = rowIndex.isEven ? 0.0 : 6.5;
       for (double x = -10; x < coverCanvasWidth + 10; x += 13) {
         final cx = x + xShift;
-        path.addOval(Rect.fromCircle(center: Offset(cx + 2.5, y + 2.5), radius: 1.3));
-        path.addOval(Rect.fromCircle(center: Offset(cx + 9.0, y + 3.5), radius: 1.1));
-        path.addOval(Rect.fromCircle(center: Offset(cx + 6.0, y + 7.5), radius: 1.4));
-        path.addOval(Rect.fromCircle(center: Offset(cx + 1.5, y + 10.5), radius: 1));
-        path.addOval(Rect.fromCircle(center: Offset(cx + 10.5, y + 10.0), radius: 1.3));
+        path
+          ..addOval(Rect.fromCircle(center: Offset(cx + 2.5, y + 2.5), radius: 1.3))
+          ..addOval(Rect.fromCircle(center: Offset(cx + 9.0, y + 3.5), radius: 1.1))
+          ..addOval(Rect.fromCircle(center: Offset(cx + 6.0, y + 7.5), radius: 1.4))
+          ..addOval(Rect.fromCircle(center: Offset(cx + 1.5, y + 10.5), radius: 1))
+          ..addOval(Rect.fromCircle(center: Offset(cx + 10.5, y + 10.0), radius: 1.3));
       }
     }
     return path;
@@ -187,8 +189,9 @@ abstract final class CoverTextures {
   static final Path _laidRibPath = () {
     final path = Path();
     for (double y = 0; y < coverCanvasHeight; y += 6) {
-      path.moveTo(0, y);
-      path.lineTo(coverCanvasWidth, y);
+      path
+        ..moveTo(0, y)
+        ..lineTo(coverCanvasWidth, y);
     }
     return path;
   }();
@@ -196,8 +199,9 @@ abstract final class CoverTextures {
   static final Path _laidChainPath = () {
     final path = Path();
     for (double x = 0; x < coverCanvasWidth; x += 28) {
-      path.moveTo(x, 0);
-      path.lineTo(x, coverCanvasHeight);
+      path
+        ..moveTo(x, 0)
+        ..lineTo(x, coverCanvasHeight);
     }
     return path;
   }();
@@ -206,11 +210,12 @@ abstract final class CoverTextures {
     final path = Path();
     for (double y = 0; y < coverCanvasHeight; y += 12) {
       for (double x = 0; x < coverCanvasWidth; x += 12) {
-        path.moveTo(x + 6, y);
-        path.lineTo(x + 12, y + 6);
-        path.lineTo(x + 6, y + 12);
-        path.lineTo(x, y + 6);
-        path.close();
+        path
+          ..moveTo(x + 6, y)
+          ..lineTo(x + 12, y + 6)
+          ..lineTo(x + 6, y + 12)
+          ..lineTo(x, y + 6)
+          ..close();
       }
     }
     return path;
@@ -220,12 +225,13 @@ abstract final class CoverTextures {
     final path = Path();
     for (double y = 0; y < coverCanvasHeight; y += 12) {
       for (double x = 0; x < coverCanvasWidth; x += 12) {
-        path.moveTo(x, y);
-        path.lineTo(x + 6, y + 6);
-        path.lineTo(x + 12, y);
-        path.moveTo(x, y + 12);
-        path.lineTo(x + 6, y + 6);
-        path.lineTo(x + 12, y + 12);
+        path
+          ..moveTo(x, y)
+          ..lineTo(x + 6, y + 6)
+          ..lineTo(x + 12, y)
+          ..moveTo(x, y + 12)
+          ..lineTo(x + 6, y + 6)
+          ..lineTo(x + 12, y + 12);
       }
     }
     return path;
@@ -236,13 +242,14 @@ abstract final class CoverTextures {
     for (double y = 0; y < coverCanvasHeight; y += 18) {
       final row = (y / 18).floor();
       final phase = (row % 4) * 6.0;
-      final amp = (row % 2 == 0) ? 5.5 : 3.5;
+      final amp = row.isEven ? 5.5 : 3.5;
       for (double x = -24; x < coverCanvasWidth + 24; x += 24) {
         final px = x + phase;
-        path.moveTo(px, y + 4);
-        path.quadraticBezierTo(px + 12, y + 4 - amp, px + 24, y + 4);
-        path.moveTo(px, y + 13);
-        path.quadraticBezierTo(px + 12, y + 13 + amp, px + 24, y + 13);
+        path
+          ..moveTo(px, y + 4)
+          ..quadraticBezierTo(px + 12, y + 4 - amp, px + 24, y + 4)
+          ..moveTo(px, y + 13)
+          ..quadraticBezierTo(px + 12, y + 13 + amp, px + 24, y + 13);
       }
     }
     return path;
@@ -273,9 +280,9 @@ abstract final class CoverTextures {
     final chainPaint = Paint()
       ..color = color.alphaPercent(18)
       ..strokeWidth = 0.5;
-
-    canvas.drawPath(_laidRibPath, ribPaint);
-    canvas.drawPath(_laidChainPath, chainPaint);
+    canvas
+      ..drawPath(_laidRibPath, ribPaint)
+      ..drawPath(_laidChainPath, chainPaint);
   }
 
   /// 4. Diamond Buckram (Fine Press Medallion).
@@ -434,7 +441,7 @@ void _drawStampedEmblem(Canvas canvas, CoverRandom rand, Offset center, Color fo
       const rMinor = 8.5;
       const rInner = 3.5;
       for (var i = 0; i < 8; i++) {
-        final isMajor = i % 2 == 0;
+        final isMajor = i.isEven;
         final r = isMajor ? rMajor : rMinor;
         final angle = i * math.pi / 4;
         final nextAngle = angle + math.pi / 8;
@@ -461,27 +468,28 @@ void _drawStampedEmblem(Canvas canvas, CoverRandom rand, Offset center, Color fo
           ..close();
         canvas.drawPath(leftFacet, _stroke(foil, 0.8));
       }
-      canvas.drawCircle(center, 1.8, fillPaint);
-      canvas.drawLine(
-        Offset(center.dx, center.dy - 17),
-        Offset(center.dx, center.dy - 20),
-        strokePaint,
-      );
-      canvas.drawLine(
-        Offset(center.dx, center.dy + 17),
-        Offset(center.dx, center.dy + 20),
-        strokePaint,
-      );
-      canvas.drawLine(
-        Offset(center.dx - 17, center.dy),
-        Offset(center.dx - 20, center.dy),
-        strokePaint,
-      );
-      canvas.drawLine(
-        Offset(center.dx + 17, center.dy),
-        Offset(center.dx + 20, center.dy),
-        strokePaint,
-      );
+      canvas
+        ..drawCircle(center, 1.8, fillPaint)
+        ..drawLine(
+          Offset(center.dx, center.dy - 17),
+          Offset(center.dx, center.dy - 20),
+          strokePaint,
+        )
+        ..drawLine(
+          Offset(center.dx, center.dy + 17),
+          Offset(center.dx, center.dy + 20),
+          strokePaint,
+        )
+        ..drawLine(
+          Offset(center.dx - 17, center.dy),
+          Offset(center.dx - 20, center.dy),
+          strokePaint,
+        )
+        ..drawLine(
+          Offset(center.dx + 17, center.dy),
+          Offset(center.dx + 20, center.dy),
+          strokePaint,
+        );
 
     case 1: // Classical Laurel Wreath with naturalistic paired leaves.
       canvas.drawCircle(Offset(center.dx, center.dy - 12), 2, fillPaint);
@@ -491,20 +499,23 @@ void _drawStampedEmblem(Canvas canvas, CoverRandom rand, Offset center, Color fo
       final stemR = Path()
         ..moveTo(center.dx, center.dy - 10)
         ..quadraticBezierTo(center.dx + 14, center.dy - 2, center.dx + 11, center.dy + 12);
-      canvas.drawPath(stemL, strokePaint);
-      canvas.drawPath(stemR, strokePaint);
+      canvas
+        ..drawPath(stemL, strokePaint)
+        ..drawPath(stemR, strokePaint);
 
       void drawLeaf(double x, double y, double angle, double scale) {
-        canvas.save();
-        canvas.translate(x, y);
-        canvas.rotate(angle);
+        canvas
+          ..save()
+          ..translate(x, y)
+          ..rotate(angle);
         final leaf = Path()
           ..moveTo(0, 0)
           ..quadraticBezierTo(3.5 * scale, 3.5 * scale, 0, 7 * scale)
           ..quadraticBezierTo(-3.5 * scale, 3.5 * scale, 0, 0)
           ..close();
-        canvas.drawPath(leaf, fillPaint);
-        canvas.restore();
+        canvas
+          ..drawPath(leaf, fillPaint)
+          ..restore();
       }
 
       drawLeaf(center.dx - 6, center.dy - 7, -0.7, 0.9);
@@ -521,26 +532,27 @@ void _drawStampedEmblem(Canvas canvas, CoverRandom rand, Offset center, Color fo
       canvas.drawPath(tie, strokePaint..strokeWidth = 1.0);
 
     case 2: // Armillary Astrolabe sphere.
-      canvas.drawCircle(center, 12, strokePaint..strokeWidth = 1.3);
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.rotate(-math.pi / 6);
-      canvas.drawOval(
-        Rect.fromCenter(center: .zero, width: 24, height: 9),
-        strokePaint..strokeWidth = 1.0,
-      );
-      canvas.restore();
-      canvas.drawLine(
-        Offset(center.dx - 16, center.dy),
-        Offset(center.dx + 16, center.dy),
-        strokePaint..strokeWidth = 1.0,
-      );
-      canvas.drawLine(
-        Offset(center.dx, center.dy - 16),
-        Offset(center.dx, center.dy + 16),
-        strokePaint..strokeWidth = 1.0,
-      );
-      canvas.drawCircle(center, 2, fillPaint);
+      canvas
+        ..drawCircle(center, 12, strokePaint..strokeWidth = 1.3)
+        ..save()
+        ..translate(center.dx, center.dy)
+        ..rotate(-math.pi / 6)
+        ..drawOval(
+          Rect.fromCenter(center: .zero, width: 24, height: 9),
+          strokePaint..strokeWidth = 1.0,
+        )
+        ..restore()
+        ..drawLine(
+          Offset(center.dx - 16, center.dy),
+          Offset(center.dx + 16, center.dy),
+          strokePaint..strokeWidth = 1.0,
+        )
+        ..drawLine(
+          Offset(center.dx, center.dy - 16),
+          Offset(center.dx, center.dy + 16),
+          strokePaint..strokeWidth = 1.0,
+        )
+        ..drawCircle(center, 2, fillPaint);
 
     default: // Armorial Seal / Heraldic Fleur-de-lis.
       canvas.drawCircle(center, 13, strokePaint..strokeWidth = 1.4);
@@ -567,14 +579,15 @@ void _drawStampedEmblem(Canvas canvas, CoverRandom rand, Offset center, Color fo
         ..moveTo(center.dx, center.dy)
         ..quadraticBezierTo(center.dx + 6, center.dy - 3, center.dx + 5.5, center.dy - 6)
         ..quadraticBezierTo(center.dx + 4, center.dy - 1, center.dx, center.dy + 1);
-      canvas.drawPath(wingL, strokePaint..strokeWidth = 1.1);
-      canvas.drawPath(wingR, strokePaint..strokeWidth = 1.1);
-      canvas.drawLine(
-        Offset(center.dx - 4, center.dy + 1),
-        Offset(center.dx + 4, center.dy + 1),
-        strokePaint..strokeWidth = 1.5,
-      );
-      canvas.drawCircle(Offset(center.dx, center.dy + 4), 1.2, fillPaint);
+      canvas
+        ..drawPath(wingL, strokePaint..strokeWidth = 1.1)
+        ..drawPath(wingR, strokePaint..strokeWidth = 1.1)
+        ..drawLine(
+          Offset(center.dx - 4, center.dy + 1),
+          Offset(center.dx + 4, center.dy + 1),
+          strokePaint..strokeWidth = 1.5,
+        )
+        ..drawCircle(Offset(center.dx, center.dy + 4), 1.2, fillPaint);
   }
 }
 
@@ -653,31 +666,33 @@ abstract final class QuarterBoundCover {
       ..lineTo(300, 450)
       ..lineTo(300, 414)
       ..close();
-    canvas.drawPath(cornerTopRight, Paint()..color = spineColor);
-    canvas.drawPath(cornerBottomRight, Paint()..color = spineColor);
-    canvas.drawLine(
-      const Offset(264, 0),
-      const Offset(300, 36),
-      _stroke(pal.foil, 1.2, opacityPercent: 80),
-    );
-    canvas.drawLine(
-      const Offset(264, 450),
-      const Offset(300, 414),
-      _stroke(pal.foil, 1.2, opacityPercent: 80),
-    );
+    canvas
+      ..drawPath(cornerTopRight, Paint()..color = spineColor)
+      ..drawPath(cornerBottomRight, Paint()..color = spineColor)
+      ..drawLine(
+        const Offset(264, 0),
+        const Offset(300, 36),
+        _stroke(pal.foil, 1.2, opacityPercent: 80),
+      )
+      ..drawLine(
+        const Offset(264, 450),
+        const Offset(300, 414),
+        _stroke(pal.foil, 1.2, opacityPercent: 80),
+      );
 
     // Spine tooling: blind groove, gold fillet line, and saddle stitching.
     final blindGrooveColor = isDark ? const Color(0xFF26160F) : const Color(0xFF20120B);
-    canvas.drawLine(
-      const Offset(41, 0),
-      const Offset(41, 450),
-      _stroke(blindGrooveColor, 1.6, opacityPercent: 60),
-    );
-    canvas.drawLine(
-      const Offset(44, 0),
-      const Offset(44, 450),
-      _stroke(pal.foil, 1.5, opacityPercent: 85),
-    );
+    canvas
+      ..drawLine(
+        const Offset(41, 0),
+        const Offset(41, 450),
+        _stroke(blindGrooveColor, 1.6, opacityPercent: 60),
+      )
+      ..drawLine(
+        const Offset(44, 0),
+        const Offset(44, 450),
+        _stroke(pal.foil, 1.5, opacityPercent: 85),
+      );
 
     final stitchPaint = _stroke(pal.foil, 0.8, opacityPercent: 50);
     _drawDashedLine(canvas, const Offset(37, 0), const Offset(37, 450), stitchPaint);
@@ -748,9 +763,9 @@ abstract final class CornerFiligreeCover {
 
     _fillBackground(canvas, pal.cloth);
     CoverTextures.drawLaidRib(canvas, pal.texture);
-
-    canvas.drawRect(const .fromLTWH(12, 12, 276, 426), _stroke(pal.foil, 1.4, opacityPercent: 88));
-    canvas.drawRect(const .fromLTWH(18, 18, 264, 414), _stroke(pal.foil, 0.8, opacityPercent: 55));
+    canvas
+      ..drawRect(const .fromLTWH(12, 12, 276, 426), _stroke(pal.foil, 1.4, opacityPercent: 88))
+      ..drawRect(const .fromLTWH(18, 18, 264, 414), _stroke(pal.foil, 0.8, opacityPercent: 55));
 
     // Four Art Nouveau corner cartouches: flowing scrolled vines and leaf cusps.
     const corners = [
@@ -764,17 +779,19 @@ abstract final class CornerFiligreeCover {
         ..moveTo(x + 36 * sx, y)
         ..quadraticBezierTo(x + 5 * sx, y, x, y + 5 * sy)
         ..lineTo(x, y + 36 * sy);
-      canvas.drawPath(vine, _stroke(pal.foil, 1.3));
-      canvas.drawCircle(Offset(x + 36 * sx, y), 1.5, Paint()..color = pal.foil);
-      canvas.drawCircle(Offset(x, y + 36 * sy), 1.5, Paint()..color = pal.foil);
+      canvas
+        ..drawPath(vine, _stroke(pal.foil, 1.3))
+        ..drawCircle(Offset(x + 36 * sx, y), 1.5, Paint()..color = pal.foil)
+        ..drawCircle(Offset(x, y + 36 * sy), 1.5, Paint()..color = pal.foil);
 
       final cusp = Path()
         ..moveTo(x + 16 * sx, y)
         ..quadraticBezierTo(x + 12 * sx, y + 12 * sy, x, y + 16 * sy)
         ..quadraticBezierTo(x + 8 * sx, y + 8 * sy, x + 16 * sx, y)
         ..close();
-      canvas.drawPath(cusp, Paint()..color = pal.foil.alphaPercent(90));
-      canvas.drawCircle(Offset(x + 20 * sx, y + 20 * sy), 1.8, Paint()..color = pal.foil);
+      canvas
+        ..drawPath(cusp, Paint()..color = pal.foil.alphaPercent(90))
+        ..drawCircle(Offset(x + 20 * sx, y + 20 * sy), 1.8, Paint()..color = pal.foil);
     }
 
     // Printer's arabesque fleuron headpiece.
@@ -823,29 +840,29 @@ abstract final class CornerFiligreeCover {
         headpieceCenter.dx + 54,
         headpieceCenter.dy,
       );
-    canvas.drawPath(voluteL, _stroke(pal.foil, 1.2));
-    canvas.drawPath(voluteR, _stroke(pal.foil, 1.2));
-
-    canvas.drawCircle(
-      Offset(headpieceCenter.dx - 56, headpieceCenter.dy),
-      1.8,
-      Paint()..color = pal.foil,
-    );
-    canvas.drawCircle(
-      Offset(headpieceCenter.dx + 56, headpieceCenter.dy),
-      1.8,
-      Paint()..color = pal.foil,
-    );
-    canvas.drawCircle(
-      Offset(headpieceCenter.dx - 24, headpieceCenter.dy - 2.5),
-      1.3,
-      Paint()..color = pal.foil,
-    );
-    canvas.drawCircle(
-      Offset(headpieceCenter.dx + 24, headpieceCenter.dy - 2.5),
-      1.3,
-      Paint()..color = pal.foil,
-    );
+    canvas
+      ..drawPath(voluteL, _stroke(pal.foil, 1.2))
+      ..drawPath(voluteR, _stroke(pal.foil, 1.2))
+      ..drawCircle(
+        Offset(headpieceCenter.dx - 56, headpieceCenter.dy),
+        1.8,
+        Paint()..color = pal.foil,
+      )
+      ..drawCircle(
+        Offset(headpieceCenter.dx + 56, headpieceCenter.dy),
+        1.8,
+        Paint()..color = pal.foil,
+      )
+      ..drawCircle(
+        Offset(headpieceCenter.dx - 24, headpieceCenter.dy - 2.5),
+        1.3,
+        Paint()..color = pal.foil,
+      )
+      ..drawCircle(
+        Offset(headpieceCenter.dx + 24, headpieceCenter.dy - 2.5),
+        1.3,
+        Paint()..color = pal.foil,
+      );
 
     final titleConfig = TextPlacementConfig(
       width: 236,
@@ -914,16 +931,17 @@ abstract final class FinePressMedallionCover {
     _drawDashedCircle(canvas, medallionCenter, 23.5, _stroke(pal.foil, 0.9), dash: 2.5, gap: 2.5);
 
     // Flanking horizontal ornament rules with diamond terminals.
-    canvas.drawLine(
-      const Offset(65, 84),
-      const Offset(108, 84),
-      _stroke(pal.foil, 1.2, opacityPercent: 80),
-    );
-    canvas.drawLine(
-      const Offset(192, 84),
-      const Offset(235, 84),
-      _stroke(pal.foil, 1.2, opacityPercent: 80),
-    );
+    canvas
+      ..drawLine(
+        const Offset(65, 84),
+        const Offset(108, 84),
+        _stroke(pal.foil, 1.2, opacityPercent: 80),
+      )
+      ..drawLine(
+        const Offset(192, 84),
+        const Offset(235, 84),
+        _stroke(pal.foil, 1.2, opacityPercent: 80),
+      );
     final termL = Path()
       ..moveTo(65, 81)
       ..lineTo(68, 84)
@@ -936,8 +954,9 @@ abstract final class FinePressMedallionCover {
       ..lineTo(235, 87)
       ..lineTo(232, 84)
       ..close();
-    canvas.drawPath(termL, Paint()..color = pal.foil);
-    canvas.drawPath(termR, Paint()..color = pal.foil);
+    canvas
+      ..drawPath(termL, Paint()..color = pal.foil)
+      ..drawPath(termR, Paint()..color = pal.foil);
 
     final initialPainter = TextPainter(
       text: TextSpan(
@@ -1001,47 +1020,44 @@ abstract final class DebossedHeritageCover {
     CoverTextures.drawHerringboneTwill(canvas, pal.texture);
 
     // Sunken inner field with 3D tactile deboss bevel shading.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const .fromLTWH(18, 18, 264, 414), const .circular(3)),
-      Paint()..color = shadowColor.alphaPercent(22),
-    );
-
-    // Top and left recessed lip (ambient overhead shadow).
-    canvas.drawLine(
-      const Offset(18, 19),
-      const Offset(282, 19),
-      _stroke(shadowColor, 2, opacityPercent: 65),
-    );
-    canvas.drawLine(
-      const Offset(19, 18),
-      const Offset(19, 432),
-      _stroke(shadowColor, 2, opacityPercent: 65),
-    );
-
-    // Bottom and right recessed bevel (ambient highlight sheen).
-    canvas.drawLine(
-      const Offset(19, 432),
-      const Offset(282, 432),
-      _stroke(pal.foil, 1, opacityPercent: 35),
-    );
-    canvas.drawLine(
-      const Offset(282, 19),
-      const Offset(282, 432),
-      _stroke(pal.foil, 1, opacityPercent: 35),
-    );
-
-    // Inner gold hairline frame.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const .fromLTWH(24, 24, 252, 402), const .circular(2)),
-      _stroke(pal.foil, 1.1, opacityPercent: 85),
-    );
-
-    // Header diamond ornament: faceted Oxford diamond with wing rules and pearls.
-    canvas.drawLine(
-      const Offset(105, 84),
-      const Offset(195, 84),
-      _stroke(pal.foil, 1.2, opacityPercent: 80),
-    );
+    canvas
+      ..drawRRect(
+        RRect.fromRectAndRadius(const .fromLTWH(18, 18, 264, 414), const .circular(3)),
+        Paint()..color = shadowColor.alphaPercent(22),
+      )
+      // Top and left recessed lip (ambient overhead shadow).
+      ..drawLine(
+        const Offset(18, 19),
+        const Offset(282, 19),
+        _stroke(shadowColor, 2, opacityPercent: 65),
+      )
+      ..drawLine(
+        const Offset(19, 18),
+        const Offset(19, 432),
+        _stroke(shadowColor, 2, opacityPercent: 65),
+      )
+      // Bottom and right recessed bevel (ambient highlight sheen).
+      ..drawLine(
+        const Offset(19, 432),
+        const Offset(282, 432),
+        _stroke(pal.foil, 1, opacityPercent: 35),
+      )
+      ..drawLine(
+        const Offset(282, 19),
+        const Offset(282, 432),
+        _stroke(pal.foil, 1, opacityPercent: 35),
+      )
+      // Inner gold hairline frame.
+      ..drawRRect(
+        RRect.fromRectAndRadius(const .fromLTWH(24, 24, 252, 402), const .circular(2)),
+        _stroke(pal.foil, 1.1, opacityPercent: 85),
+      )
+      // Header diamond ornament: faceted Oxford diamond with wing rules and pearls.
+      ..drawLine(
+        const Offset(105, 84),
+        const Offset(195, 84),
+        _stroke(pal.foil, 1.2, opacityPercent: 80),
+      );
     final diamond = Path()
       ..moveTo(150, 74)
       ..lineTo(160, 84)
@@ -1055,10 +1071,11 @@ abstract final class DebossedHeritageCover {
       ..lineTo(150, 91)
       ..lineTo(143, 84)
       ..close();
-    canvas.drawPath(innerDiamond, Paint()..color = pal.cloth);
-    canvas.drawCircle(const Offset(150, 84), 1.8, Paint()..color = pal.foil);
-    canvas.drawCircle(const Offset(100, 84), 1.6, Paint()..color = pal.foil);
-    canvas.drawCircle(const Offset(200, 84), 1.6, Paint()..color = pal.foil);
+    canvas
+      ..drawPath(innerDiamond, Paint()..color = pal.cloth)
+      ..drawCircle(const Offset(150, 84), 1.8, Paint()..color = pal.foil)
+      ..drawCircle(const Offset(100, 84), 1.6, Paint()..color = pal.foil)
+      ..drawCircle(const Offset(200, 84), 1.6, Paint()..color = pal.foil);
 
     final titleConfig = TextPlacementConfig(
       width: 234,
@@ -1109,8 +1126,9 @@ abstract final class CelestialStarlineCover {
 
     // Celestial astrolabe dome, clipped to the upper hemisphere.
     const domeCenter = Offset(150, 138);
-    canvas.save();
-    canvas.clipRect(const .fromLTWH(0, 0, coverCanvasWidth, 140));
+    canvas
+      ..save()
+      ..clipRect(const .fromLTWH(0, 0, coverCanvasWidth, 140));
 
     const domeArcs = [(90.0, 1.4), (68.0, 0.9), (48.0, 0.9), (28.0, 0.9)];
     for (final (radius, strokeWidth) in domeArcs) {
@@ -1150,24 +1168,24 @@ abstract final class CelestialStarlineCover {
         ..quadraticBezierTo(cx, cy, cx - w, cy)
         ..quadraticBezierTo(cx, cy, cx, cy - r)
         ..close();
-      canvas.drawPath(star, Paint()..color = pal.foil);
-      canvas.drawCircle(Offset(cx, cy), 1, Paint()..color = pal.cloth);
+      canvas
+        ..drawPath(star, Paint()..color = pal.foil)
+        ..drawCircle(Offset(cx, cy), 1, Paint()..color = pal.cloth);
     }
 
     drawStar(150, 74, 7, 2.4);
     drawStar(112, 94, 5, 1.8);
     drawStar(188, 94, 5, 1.8);
-    canvas.drawCircle(const Offset(82, 114), 1.6, Paint()..color = pal.foil);
-    canvas.drawCircle(const Offset(218, 114), 1.6, Paint()..color = pal.foil);
-
-    canvas.restore();
-
-    // Horizon line below the dome.
-    canvas.drawLine(
-      const Offset(36, 144),
-      const Offset(264, 144),
-      _stroke(pal.foil, 1.2, opacityPercent: 80),
-    );
+    canvas
+      ..drawCircle(const Offset(82, 114), 1.6, Paint()..color = pal.foil)
+      ..drawCircle(const Offset(218, 114), 1.6, Paint()..color = pal.foil)
+      ..restore()
+      // Horizon line below the dome.
+      ..drawLine(
+        const Offset(36, 144),
+        const Offset(264, 144),
+        _stroke(pal.foil, 1.2, opacityPercent: 80),
+      );
 
     final titleConfig = TextPlacementConfig(
       width: 236,

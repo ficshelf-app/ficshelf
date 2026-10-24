@@ -56,7 +56,7 @@ class DashboardQuickUpdateCarousel extends StatelessWidget {
                       elevation: 0,
                       backgroundColor: Colors.transparent,
                       shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.lg)),
-                      padding: const .all(0),
+                      padding: .zero,
                       children: [
                         for (final fic in currentlyReading.take(5))
                           QuickUpdateSection(

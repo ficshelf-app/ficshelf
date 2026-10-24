@@ -1,5 +1,5 @@
-/// Web / Wasm implementation: returns a [FicfetchProxyClient] that routes
-/// requests through the proxy at [proxyBase] using [BrowserClient].
+/// Web / Wasm implementation: returns a `FicfetchProxyClient` that routes
+/// requests through the proxy at `proxyBase` using `BrowserClient`.
 ///
 /// Never imports `curl_impersonate_dart` or `dart:ffi`.
 library;

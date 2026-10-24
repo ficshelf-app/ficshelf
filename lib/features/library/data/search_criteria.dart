@@ -1,9 +1,11 @@
 import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/date_preset.dart';
+import 'package:flutter/foundation.dart';
 
 const Object _sentinel = Object();
 
+@immutable
 class SearchCriteria {
   const new({
     this.query,

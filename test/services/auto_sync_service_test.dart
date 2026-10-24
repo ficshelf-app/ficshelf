@@ -12,7 +12,7 @@ import '../support/test_harness.dart';
 
 class RecordingSyncService extends Mock implements SyncService {
   final List<String> syncCalls = [];
-  Object? error;
+  Exception? error;
   bool applyingRemoteChanges = false;
 
   @override

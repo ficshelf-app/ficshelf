@@ -10,7 +10,7 @@ http.Client createFicfetchHttpClient() {
 
 /// Returns a [FicfetchProxyClient] that races requests through the API proxy.
 ///
-/// Used as the [FicfetchClient.proxyClient] so that proxy-backed fetches
+/// Used as the `FicfetchClient.proxyClient` so that proxy-backed fetches
 /// can win the race before the direct client exhausts its Cloudflare retries.
 http.Client? createFicfetchProxyClient() {
   return FicfetchProxyClient(

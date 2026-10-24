@@ -127,20 +127,20 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
   Selectable<ShelfWithStats> getAllShelvesWithFicCount() {
     final countColumn = db.fics.id.count();
 
-    final query = select(shelves).join([
-      leftOuterJoin(
-        ficShelves,
-        ficShelves.shelfId.equalsExp(shelves.id) & ficShelves.isDeleted.equals(false),
-      ),
-      leftOuterJoin(
-        db.fics,
-        db.fics.id.equalsExp(ficShelves.ficId) & db.fics.isDeleted.equals(false),
-      ),
-    ]);
-
-    query.addColumns([countColumn]);
-    query.where(shelves.isDeleted.equals(false));
-    query.groupBy([shelves.id]);
+    final query =
+        select(shelves).join([
+            leftOuterJoin(
+              ficShelves,
+              ficShelves.shelfId.equalsExp(shelves.id) & ficShelves.isDeleted.equals(false),
+            ),
+            leftOuterJoin(
+              db.fics,
+              db.fics.id.equalsExp(ficShelves.ficId) & db.fics.isDeleted.equals(false),
+            ),
+          ])
+          ..addColumns([countColumn])
+          ..where(shelves.isDeleted.equals(false))
+          ..groupBy([shelves.id]);
 
     return query.map((row) {
       final count = row.read(countColumn) ?? 0;

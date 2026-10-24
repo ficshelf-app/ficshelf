@@ -2,7 +2,7 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BookAddIcon extends StatelessWidget {
-  const BookAddIcon({super.key, this.size, this.color, this.badgeBackgroundColor});
+  const new({super.key, this.size, this.color, this.badgeBackgroundColor});
 
   final double? size;
   final Color? color;

@@ -245,8 +245,7 @@ class _MultipartFormDataRequest extends http.BaseRequest {
       length += file.length;
       length += 2;
     }
-    length += 2 + _boundary.length + 4;
-    return length;
+    return length + 2 + _boundary.length + 4;
   }
 
   @override
