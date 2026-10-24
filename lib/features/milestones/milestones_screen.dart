@@ -19,7 +19,7 @@ class MilestonesScreen extends HookWidget {
     final controller = useMilestonesController();
 
     return Scaffold(
-      appBar: AppBar(leading: const ShellDrawerButton(), title: const Text('Milestones')),
+      appBar: const M3EAppBar.top(leading: ShellDrawerButton(), title: Text('Milestones')),
       body: M3ERefreshIndicator.contained(
         onRefresh: controller.onRefresh,
         child: SingleChildScrollView(

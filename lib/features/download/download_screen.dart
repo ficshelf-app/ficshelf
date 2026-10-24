@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/app_back_button.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/features/download/use_download_controller.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -25,7 +26,7 @@ class DownloadScreen extends HookWidget {
     final download = controller.download;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Download eBook')),
+      appBar: const M3EAppBar.top(leading: AppBackButton(), title: Text('Download eBook')),
       body: Center(
         child: SingleChildScrollView(
           padding: const .symmetric(horizontal: AppSpacing.xl),

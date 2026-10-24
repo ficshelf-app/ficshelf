@@ -33,9 +33,14 @@ class EditScreen extends HookWidget {
       },
       child: Scaffold(
         extendBody: true,
-        appBar: AppBar(
+        appBar: M3EAppBar.top(
           title: Text(ficId != null ? 'Edit Fic' : 'Add Fic'),
-          leading: IconButton(icon: const Icon(Icons.close), onPressed: controller.onClose),
+          leading: M3EIconButton(
+            icon: const Icon(M3EIcons.close),
+            tooltip: 'Close',
+            onPressed: controller.onClose,
+            variant: .standard,
+          ),
         ),
         body: Stack(
           children: [

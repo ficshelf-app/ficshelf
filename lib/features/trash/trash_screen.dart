@@ -19,7 +19,7 @@ class TrashScreen extends HookWidget {
     final controller = useTrashController();
 
     return Scaffold(
-      appBar: AppBar(leading: const ShellDrawerButton(), title: const Text('Trash')),
+      appBar: const M3EAppBar.top(leading: ShellDrawerButton(), title: Text('Trash')),
       body: controller.deletedSnapshot.connectionState == .waiting
           ? const M3EProgressIndicator.circular().toCenter()
           : controller.fics.isEmpty

@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/widgets/app_back_button.dart';
 import 'package:ficshelf/core/widgets/branding_header.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +17,7 @@ class AboutScreen extends StatelessWidget {
     final typeScale = M3ETheme.of(context).typeScale;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('About')),
+      appBar: const M3EAppBar.top(leading: AppBackButton(), title: Text('About')),
       body: SingleChildScrollView(
         padding: .fromLTRB(24, 24, 24, bottomContentPadding),
         child: Column(

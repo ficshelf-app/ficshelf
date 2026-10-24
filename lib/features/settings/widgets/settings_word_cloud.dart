@@ -1,8 +1,10 @@
 import 'dart:math';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/widgets/app_back_button.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:flutter_scatter/flutter_scatter.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsWordCloud extends StatelessWidget {
@@ -12,7 +14,7 @@ class SettingsWordCloud extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Your Library's Tags")),
+      appBar: const M3EAppBar.top(leading: AppBackButton(), title: Text("Your Library's Tags")),
       body: FutureBuilder<Map<String, int>>(
         future: tagsFuture,
         builder: (context, snapshot) => Column(
