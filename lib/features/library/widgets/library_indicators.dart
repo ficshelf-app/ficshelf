@@ -12,7 +12,7 @@ class LibraryErrorIndicator extends StatelessWidget {
     return AppStateView(
       icon: M3EIcons.error_outline,
       iconColor: M3ETheme.of(context).colorScheme.error,
-      title: 'Error!',
+      title: 'Something went wrong',
       message: error,
       action: M3EButton.icon(
         style: M3EButtonStyle.text,
