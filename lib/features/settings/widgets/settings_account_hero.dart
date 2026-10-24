@@ -106,7 +106,7 @@ class SettingsAccountHero extends StatelessWidget {
                       ? controller.onSyncNow
                       : null,
                   icon: controller.isSyncing
-                      ? M3ELoadingIndicator(size: 20, color: onSeal)
+                      ? M3ELoadingIndicator(size: 24, color: onSeal)
                       : const Icon(M3EIcons.sync),
                   label: const Text('Sync now'),
                   decoration: M3EButtonDecoration(

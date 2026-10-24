@@ -158,7 +158,7 @@ class ShelfEditSheet extends HookWidget {
               M3EButton.icon(
                 size: .md,
                 icon: controller.isWorking.value
-                    ? M3ELoadingIndicator(size: 20, color: scheme.onPrimary)
+                    ? M3ELoadingIndicator(size: 24, color: scheme.primary)
                     : const Icon(M3EIcons.check_rounded, size: 18),
                 label: Text(controller.isExisting ? 'Save' : 'Create Shelf'),
                 onPressed: controller.isWorking.value ? null : controller.save,
