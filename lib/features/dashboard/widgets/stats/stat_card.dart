@@ -86,16 +86,14 @@ class StatCard extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.xs),
             Text(
-              difference > 0
-                  ? 'Up $formattedDifference from $periodDescription'
-                  : 'Down $formattedDifference from $periodDescription',
+              '$formattedDifference vs $periodDescription',
               style: typeScale.bodySmall.copyWith(color: colors.onContainer),
             ).expanded(),
           ],
         );
       } else {
         subtitleWidget = Text(
-          'No change from $periodDescription',
+          'Same as $periodDescription',
           style: typeScale.bodySmall.copyWith(color: colors.onContainer),
         );
       }
@@ -105,6 +103,27 @@ class StatCard extends StatelessWidget {
           .fadeIn(duration: 400.ms)
           .slideY(begin: 0.2, end: 0, curve: Curves.easeOutQuad);
     }
+
+    final value = Animate(
+      key: ValueKey('value_${currentValue}_$title'),
+      target: isUnlocked ? 1 : 0,
+      effects: [
+        CustomEffect(
+          duration: 1500.ms,
+          begin: animationStartValue.toDouble(),
+          end: currentValue.toDouble(),
+          curve: Curves.easeOut,
+          builder: (context, value, child) => Text(
+            NumberFormat.decimalPattern().format(value.toInt()),
+            style: (lead ? typeScale.displayMedium : typeScale.headlineLarge).copyWith(
+              fontWeight: .w800,
+              height: 1.1,
+              color: colors.onContainer,
+            ),
+          ),
+        ),
+      ],
+    );
 
     final content = Column(
       crossAxisAlignment: .start,
@@ -118,28 +137,18 @@ class StatCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
-        Animate(
-          key: ValueKey('value_${currentValue}_$title'),
-          target: isUnlocked ? 1 : 0,
-          effects: [
-            CustomEffect(
-              duration: 1500.ms,
-              begin: animationStartValue.toDouble(),
-              end: currentValue.toDouble(),
-              curve: Curves.easeOut,
-              builder: (context, value, child) => Text(
-                NumberFormat.decimalPattern().format(value.toInt()),
-                style: (lead ? typeScale.displayMedium : typeScale.headlineLarge).copyWith(
-                  fontWeight: .w800,
-                  color: colors.onContainer,
-                ),
-              ),
-            ),
-          ],
-        ),
-        if (subtitleWidget != null) ...[const SizedBox(height: AppSpacing.xs), subtitleWidget],
+        if (lead)
+          Row(
+            crossAxisAlignment: .end,
+            spacing: AppSpacing.md,
+            children: [value, if (subtitleWidget != null) subtitleWidget.flexible()],
+          ).paddingOnly(right: 72)
+        else ...[
+          value,
+          if (subtitleWidget != null) ...[const SizedBox(height: AppSpacing.xs), subtitleWidget],
+        ],
       ],
-    ).paddingAll(AppSpacing.lg);
+    ).paddingAll(lead ? AppSpacing.lg : AppSpacing.md);
 
     return StatTile(
       tone: tone,

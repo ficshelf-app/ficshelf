@@ -70,7 +70,7 @@ class DiscoveryList extends StatelessWidget {
       gap: AppSpacing.xxs,
       color: listColor,
       margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       onTap: onSeeAll != null && fics.isNotEmpty
           ? (index) {
               if (index == fics.length) {
@@ -100,7 +100,7 @@ class DiscoveryList extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: .circular(AppRadius.sm),
-              child: FicCover(fic: fic, width: 44, height: 66),
+              child: FicCover(fic: fic, width: 36, height: 54),
             ),
             Column(
               crossAxisAlignment: .start,
@@ -108,7 +108,7 @@ class DiscoveryList extends StatelessWidget {
                 Text(
                   fic.title,
                   style: typeScale.bodyMedium.copyWith(fontWeight: .w600, color: scheme.onSurface),
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: .ellipsis,
                 ),
                 Text(
