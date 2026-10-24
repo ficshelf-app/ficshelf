@@ -26,7 +26,7 @@ class AuthEmailField extends StatelessWidget {
       autofillHints: const [AutofillHints.email],
       keyboardType: .emailAddress,
       label: 'Email',
-      leading: const Icon(Icons.email_outlined, size: 20),
+      leading: const Icon(M3EIcons.email_outlined, size: 20),
       validator: (value) {
         if (requireValue && (value == null || value.isEmpty)) {
           return 'Please enter your email';

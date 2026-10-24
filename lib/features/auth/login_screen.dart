@@ -39,7 +39,7 @@ class LoginScreen extends HookWidget {
               obscureText: true,
               showPasswordToggle: true,
               autofillHints: const [AutofillHints.password],
-              leading: const Icon(Icons.lock_outline, size: 20),
+              leading: const Icon(M3EIcons.lock_outline, size: 20),
               validator: (value) {
                 if (value == null || value.length < 6) {
                   return 'Password must be at least 6 characters';
