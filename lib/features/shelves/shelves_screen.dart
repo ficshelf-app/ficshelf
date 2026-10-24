@@ -5,7 +5,6 @@ import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/shelves/use_shelves_controller.dart';
 import 'package:ficshelf/features/shelves/widgets/shelf_browse_card.dart';
-import 'package:ficshelf/features/shelves/widgets/shelves_summary.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,16 +45,10 @@ class ShelvesScreen extends HookWidget {
       final shelves = snapshot.data!;
       body = ListView.separated(
         padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, bottomInset),
-        itemCount: shelves.length + 1,
+        itemCount: shelves.length,
         separatorBuilder: (context, index) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (context, index) {
-          if (index == 0) {
-            return ShelvesSummary(
-              count: shelves.length,
-              onAdd: () => controller.onOpenShelfDialog(),
-            );
-          }
-          final shelfData = shelves[index - 1];
+          final shelfData = shelves[index];
           return ShelfBrowseCard(
             shelfData: shelfData,
             onTap: () => controller.onOpenShelf(shelfData.stats.shelf),
@@ -66,10 +59,18 @@ class ShelvesScreen extends HookWidget {
     }
 
     return Scaffold(
-      appBar: const M3EAppBar.top(
+      appBar: M3EAppBar.top(
         automaticallyImplyLeading: false,
-        leading: ShellDrawerButton(),
-        title: Text('Shelves'),
+        leading: const ShellDrawerButton(),
+        title: const Text('Shelves'),
+        actions: [
+          M3EIconButton(
+            icon: const Icon(M3EIcons.add),
+            tooltip: 'Add Shelf',
+            onPressed: () => controller.onOpenShelfDialog(),
+            variant: .standard,
+          ).paddingOnly(right: AppSpacing.md),
+        ],
       ),
       body: body,
     );
