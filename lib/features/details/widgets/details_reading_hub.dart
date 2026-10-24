@@ -103,6 +103,14 @@ class DetailsReadingHub extends StatelessWidget {
                         onPressed: () => changeReadStatus(context, fic, ReadStatus.finished),
                         color: scheme.primary,
                         onColor: scheme.onPrimary,
+                      )
+                    else
+                      pill(
+                        icon: M3EIcons.play_arrow_rounded,
+                        label: 'Continue reading',
+                        onPressed: () => changeReadStatus(context, fic, ReadStatus.reading),
+                        color: scheme.primary,
+                        onColor: scheme.onPrimary,
                       ),
                     statusMenu,
                   ],
@@ -116,8 +124,8 @@ class DetailsReadingHub extends StatelessWidget {
                       ? 'Set date'
                       : DateFormat.yMMMd().format(fic.finishedAt!.toLocal()),
                   onPressed: () => _pickFinishedDate(context, fic),
-                  color: scheme.success,
-                  onColor: scheme.onSuccessSeal,
+                  color: scheme.success.alphaPercent(26),
+                  onColor: foreground,
                 ),
                 statusMenu,
               ])
