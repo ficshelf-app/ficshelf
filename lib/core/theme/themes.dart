@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 class Themes {
   static const seedColor = Color(0xFF00306B);
 
-  // M3EToolbar container size matches [AppChrome.toolbarHeight] (64dp).
   // screenOffset is set to 0 because FicShelf slots already manage their own
   // outer padding and placement.
   static final M3EThemeData m3e = M3EThemeData.light(seedColor: seedColor).copyWith(
