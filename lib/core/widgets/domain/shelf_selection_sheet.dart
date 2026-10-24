@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
@@ -9,8 +8,8 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+import 'package:ficshelf/features/shelves/shelf_edit_sheet.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/router.gr.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -80,7 +79,7 @@ class ShelfSelectionSheet extends HookWidget {
     }
 
     Future<void> createNewShelf() async {
-      final created = await context.router.push<Shelf>(ShelfEditRoute());
+      final created = await ShelfEditSheet.show(context);
       if (created != null && context.mounted) {
         toggleShelf(created.id);
       }

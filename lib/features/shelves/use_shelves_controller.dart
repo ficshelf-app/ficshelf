@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
+import 'package:ficshelf/features/shelves/shelf_edit_sheet.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -19,7 +20,7 @@ ShelvesControllerState useShelvesController() {
   final browseSnapshot = useStream(useMemoized(shelvesDao.queryShelfBrowseData));
 
   final onOpenShelfDialog = useCallback(([Shelf? shelf]) async {
-    await context.router.push<Shelf>(ShelfEditRoute(shelfId: shelf?.id));
+    await ShelfEditSheet.show(context, shelfId: shelf?.id);
   }, [context]);
 
   final onOpenShelf = useCallback((Shelf shelf) {

@@ -1,4 +1,3 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
@@ -9,7 +8,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Popped back to the caller when a shelf is created from the edit screen.
+/// Popped back to the caller when a shelf is created from the edit sheet.
 /// Update/delete refresh callers through Drift streams, so only creation
 /// carries a result (the shelf-selection sheet auto-selects it).
 typedef ShelfEditControllerState = ({
@@ -73,7 +72,7 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
           );
           if (context.mounted) {
             AppNotifications.showSuccess(context, 'Shelf created');
-            context.router.pop<Shelf>(created);
+            Navigator.of(context).pop<Shelf>(created);
           }
         } else {
           await shelvesDao.updateShelf(
@@ -89,7 +88,7 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
           );
           if (context.mounted) {
             AppNotifications.showSuccess(context, 'Shelf updated');
-            context.router.pop<Shelf>();
+            Navigator.of(context).pop<Shelf>();
           }
         }
       } finally {
@@ -135,7 +134,7 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
       await shelvesDao.deleteShelf(shelfId);
       if (context.mounted) {
         AppNotifications.showSuccess(context, 'Shelf deleted');
-        context.router.pop<Shelf>();
+        Navigator.of(context).pop<Shelf>();
       }
     } finally {
       isWorking.value = false;
