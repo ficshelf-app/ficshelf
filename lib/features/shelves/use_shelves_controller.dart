@@ -18,11 +18,11 @@ ShelvesControllerState useShelvesController() {
 
   final browseSnapshot = useStream(useMemoized(shelvesDao.queryShelfBrowseData));
 
-  final onOpenShelfDialog = useCallback(([shelf]) async {
+  final onOpenShelfDialog = useCallback(([Shelf? shelf]) async {
     await context.router.push<Shelf>(ShelfEditRoute(shelfId: shelf?.id));
   }, [context]);
 
-  final onOpenShelf = useCallback((shelf) {
+  final onOpenShelf = useCallback((Shelf shelf) {
     context.router.navigate(LibraryRoute(shelf: shelf.id));
   }, [context]);
 

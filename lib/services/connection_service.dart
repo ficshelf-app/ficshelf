@@ -27,7 +27,7 @@ class ConnectionService {
                 InternetCheckOption(uri: .parse('http://www.apple.com/library/test/success.html')),
             ],
           );
-  StreamSubscription? _subscription;
+  StreamSubscription<InternetStatus>? _subscription;
   final AutoSyncService _autoSyncService;
   final UserService _userService;
   final InternetConnection _connection;

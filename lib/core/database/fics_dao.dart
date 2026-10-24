@@ -287,9 +287,10 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         json.map(
           (map) => Fic.fromJson({
             ...map,
-            'id': map['id'] is String && Uuid.isValidUUID(fromString: map['id'])
-                ? map['id']
-                : const Uuid().v4(),
+            'id': switch (map['id']) {
+              final String id when Uuid.isValidUUID(fromString: id) => id,
+              _ => const Uuid().v4(),
+            },
             'tags': map['tags'] is List<dynamic>
                 ? jsonEncode((map['tags'] as List<dynamic>).cast<String>())
                 : '[]',
@@ -312,7 +313,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   Future<List<Map<String, dynamic>>> exportFics() async {
     return select(fics)
         .map((row) => row.toJson()..remove('id'))
-        .map((row) => row..['tags'] = jsonDecode(row['tags']) as List<dynamic>)
+        .map((row) => row..['tags'] = jsonDecode(row['tags'] as String) as List<dynamic>)
         .get();
   }
 

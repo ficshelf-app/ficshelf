@@ -48,7 +48,9 @@ DetailsControllerState useDetailsController({required String ficId}) {
   final source = ficSnapshot.data?.source;
   final canDownload = !isLoading && source != null && source.isNotEmpty;
   final tags = useMemoized(
-    () => fic == null ? const <String>[] : [for (final tag in jsonDecode(fic.tags)) tag as String],
+    () => fic == null
+        ? const <String>[]
+        : [for (final tag in jsonDecode(fic.tags) as List<dynamic>) tag as String],
     [fic?.tags],
   );
 
@@ -64,7 +66,7 @@ DetailsControllerState useDetailsController({required String ficId}) {
     }
   }, [context, ficId, shelves]);
 
-  final onRatingChanged = useCallback((rating) async {
+  final onRatingChanged = useCallback((int? rating) async {
     try {
       await db.updateRating(ficId, rating == 0 ? null : rating);
     } catch (e, stackTrace) {
@@ -74,11 +76,11 @@ DetailsControllerState useDetailsController({required String ficId}) {
     }
   }, [context, db, ficId]);
 
-  final onTagTapped = useCallback((tag) {
+  final onTagTapped = useCallback((String tag) {
     context.router.navigate(LibraryRoute(q: tag));
   }, [context]);
 
-  final onOpenSource = useCallback((url) async {
+  final onOpenSource = useCallback((String url) async {
     final uri = Uri.parse(url);
     if (!await launchUrl(uri)) {
       if (context.mounted) {

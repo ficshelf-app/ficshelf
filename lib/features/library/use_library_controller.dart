@@ -150,7 +150,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     [],
   );
 
-  final onSearchQueryChanged = useCallback((value) {
+  final onSearchQueryChanged = useCallback((String value) {
     searchDebounce.value?.cancel();
     searchDebounce.value = Timer(const Duration(milliseconds: 500), () {
       if (!context.mounted) return;

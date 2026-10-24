@@ -1,5 +1,6 @@
 import 'package:ficshelf/core/network/dto/json_converters.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show User;
 
 part 'app_user.freezed.dart';
 part 'app_user.g.dart';
@@ -35,7 +36,7 @@ abstract class AppUser with _$AppUser {
     );
   }
 
-  static AppUser fromSupabaseUser(dynamic supabaseUser) {
+  static AppUser fromSupabaseUser(User supabaseUser) {
     return AppUser(
       id: supabaseUser.id,
       email: supabaseUser.email ?? '',

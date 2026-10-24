@@ -158,7 +158,7 @@ const _bookPalettesLight = <_BookPalette>[
 abstract final class CoverTextures {
   static final Path _linenWeavePath = () {
     final path = Path();
-    for (var x = -450; x < coverCanvasWidth + 450; x += 20) {
+    for (double x = -450; x < coverCanvasWidth + 450; x += 20) {
       path.moveTo(x, 0);
       path.lineTo(x + 450, coverCanvasHeight);
       path.moveTo(x + 450, 0);
@@ -172,7 +172,7 @@ abstract final class CoverTextures {
     for (double y = 0; y < coverCanvasHeight; y += 13) {
       final rowIndex = (y / 13).floor();
       final xShift = (rowIndex % 2 == 0) ? 0.0 : 6.5;
-      for (var x = -10; x < coverCanvasWidth + 10; x += 13) {
+      for (double x = -10; x < coverCanvasWidth + 10; x += 13) {
         final cx = x + xShift;
         path.addOval(Rect.fromCircle(center: Offset(cx + 2.5, y + 2.5), radius: 1.3));
         path.addOval(Rect.fromCircle(center: Offset(cx + 9.0, y + 3.5), radius: 1.1));
@@ -237,7 +237,7 @@ abstract final class CoverTextures {
       final row = (y / 18).floor();
       final phase = (row % 4) * 6.0;
       final amp = (row % 2 == 0) ? 5.5 : 3.5;
-      for (var x = -24; x < coverCanvasWidth + 24; x += 24) {
+      for (double x = -24; x < coverCanvasWidth + 24; x += 24) {
         final px = x + phase;
         path.moveTo(px, y + 4);
         path.quadraticBezierTo(px + 12, y + 4 - amp, px + 24, y + 4);

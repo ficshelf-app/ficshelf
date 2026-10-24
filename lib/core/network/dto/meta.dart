@@ -18,14 +18,14 @@ class Meta {
   factory fromJson(Map<String, dynamic> json) => Meta(
     author: json['author'] as String,
     chapters: (json['chapter_count'] as num?)?.toInt(),
-    created: _parseDate(json['created_date']),
+    created: _parseDate(json['created_date'] as String?),
     description: json['description'] as String?,
     // FicFetch payloads key the origin as "url"; synced payloads use "source".
     source: (json['source'] ?? json['url']) as String? ?? '',
     status: _normalizeStatus(json['status'] as String?),
     tags: (json['tags'] as List<dynamic>?)?.cast<String>() ?? const [],
     title: json['title'] as String,
-    updated: _parseDate(json['updated_date']),
+    updated: _parseDate(json['updated_date'] as String?),
     words: (json['word_count'] as num?)?.toInt() ?? 0,
   );
 

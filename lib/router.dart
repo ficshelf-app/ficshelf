@@ -36,7 +36,7 @@ class AppRouter extends RootStackRouter {
   ];
 }
 
-CustomRoute _shellRoute(String path, PageInfo page) => CustomRoute(
+CustomRoute<void> _shellRoute(String path, PageInfo page) => CustomRoute<void>(
   path: path,
   page: page,
   transitionsBuilder: shellTransition,

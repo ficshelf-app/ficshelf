@@ -5,8 +5,10 @@ import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/date_preset.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/domain/date_filter_sheet.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
+import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -48,7 +50,7 @@ DashboardControllerState useDashboardController({
 }) {
   final context = useContext();
   final db = getIt<FicsDao>();
-  final milestoneService = useMemoized(getIt.call);
+  final milestoneService = useMemoized(() => getIt<MilestoneService>());
   final errorReporter = getIt<ErrorReporter>();
 
   final datePreset = preset ?? 'month';
@@ -117,7 +119,7 @@ DashboardControllerState useDashboardController({
       ? null
       : kAllMilestones.firstWhere((milestone) => milestone.id == activeMilestoneId);
 
-  final onDismissMilestone = useCallback((id) async {
+  final onDismissMilestone = useCallback((String id) async {
     await milestoneService.markSeen(id);
     pendingMilestoneIds.value = pendingMilestoneIds.value.where((mid) => mid != id).toList();
   }, [milestoneService]);
@@ -163,7 +165,7 @@ DashboardControllerState useDashboardController({
       (finishedSnapshot.isLoading && !finishedSnapshot.hasData) ||
       (latestSnapshot.isLoading && !latestSnapshot.hasData);
 
-  final onDiscoveryCategoryChanged = useCallback((value) {
+  final onDiscoveryCategoryChanged = useCallback((String? value) {
     context.router.navigate(
       DashboardRoute(
         start: start,
@@ -228,7 +230,7 @@ DashboardControllerState useDashboardController({
     ),
   );
 
-  final settings = useMemoized(getIt.call);
+  final settings = useMemoized(() => getIt<Settings>());
   final isUnlocked = useValueListenable(settings.isUnlocked);
 
   final onRefresh = useCallback(db.triggerRefresh, [db]);

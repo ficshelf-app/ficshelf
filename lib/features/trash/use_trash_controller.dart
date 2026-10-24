@@ -28,14 +28,14 @@ TrashControllerState useTrashController() {
   final deletedSnapshot = useStream(useMemoized(() => db.queryDeleted().watch()));
   final fics = deletedSnapshot.data ?? const <Fic>[];
 
-  final onRestore = useCallback((fic) async {
+  final onRestore = useCallback((Fic fic) async {
     await db.restoreFic(fic.id);
     await HapticFeedback.mediumImpact();
     if (!context.mounted) return;
     AppNotifications.showSuccess(context, 'Restored "${fic.title}"');
   }, [context, db]);
 
-  final onPermanentDelete = useCallback((fic) async {
+  final onPermanentDelete = useCallback((Fic fic) async {
     await runConfirmedAction(
       context,
       icon: Icons.delete_forever_rounded,

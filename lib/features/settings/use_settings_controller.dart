@@ -83,7 +83,7 @@ SettingsControllerState useSettingsController() {
     context.navigateTo(const AboutRoute());
   }, [context]);
 
-  final onBiometricsToggled = useCallback((value) {
+  final onBiometricsToggled = useCallback((bool value) {
     settings.biometricsEnabled.value = value;
   }, [settings]);
 
@@ -92,7 +92,7 @@ SettingsControllerState useSettingsController() {
     if (tapCount.value < 5) return;
     tapCount.value = 0;
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (dialogContext) => SettingsWordCloud(tagsFuture: ficsDao.getTagWordCloud()),
       ),
     );
@@ -252,7 +252,7 @@ SettingsControllerState useSettingsController() {
       confirmIcon: Icons.delete_forever_rounded,
       isDestructive: true,
       action: () async {
-        await Supabase.instance.client.rpc('delete_user');
+        await Supabase.instance.client.rpc<void>('delete_user');
         await auth.signOut();
       },
       errorMessage: 'Error deleting account',

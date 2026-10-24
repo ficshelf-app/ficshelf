@@ -237,9 +237,10 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
         json.map(
           (map) => Shelf.fromJson({
             ...map,
-            'id': map['id'] is String && Uuid.isValidUUID(fromString: map['id'])
-                ? map['id']
-                : const Uuid().v4(),
+            'id': switch (map['id']) {
+              final String id when Uuid.isValidUUID(fromString: id) => id,
+              _ => const Uuid().v4(),
+            },
             'created_at': map['created_at'] ?? DateTime.now().toUtc().toIso8601String(),
             'modified_at': map['modified_at'] ?? DateTime.now().toUtc().toIso8601String(),
             'is_deleted': map['is_deleted'] ?? false,

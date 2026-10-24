@@ -42,7 +42,7 @@ void main() {
         'created_date': null,
         'updated_date': null,
         'status': 'Ongoing',
-        'tags': [],
+        'tags': <String>[],
         'description': null,
       });
 
@@ -65,7 +65,7 @@ void main() {
         'created_date': null,
         'updated_date': null,
         'status': null,
-        'tags': [],
+        'tags': <String>[],
         'description': null,
       });
 
