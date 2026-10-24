@@ -56,27 +56,26 @@ class DashboardQuickUpdateCarousel extends StatelessWidget {
               child: SizedBox(
                 height: 174,
                 child: LayoutBuilder(
-                  builder: (context, constraints) => CarouselView(
-                    itemExtent: currentlyReading.length > 1
-                        ? constraints.maxWidth - 20
-                        : constraints.maxWidth - 8,
-                    shrinkExtent: currentlyReading.length > 1
-                        ? constraints.maxWidth - 20
-                        : constraints.maxWidth - 8,
-                    itemSnapping: true,
-                    enableSplash: false,
-                    elevation: 0,
-                    backgroundColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.lg)),
-                    padding: const .all(0),
-                    children: [
-                      for (final fic in currentlyReading.take(5))
-                        QuickUpdateSection(
-                          key: ValueKey(fic.id),
-                          fic: fic,
-                        ).paddingVertical(AppSpacing.xs),
-                    ],
-                  ).paddingHorizontal(AppSpacing.xs),
+                  builder: (context, constraints) {
+                    final extent = constraints.maxWidth - (currentlyReading.length > 1 ? 20 : 8);
+                    return CarouselView(
+                      itemExtent: extent,
+                      shrinkExtent: extent,
+                      itemSnapping: true,
+                      enableSplash: false,
+                      elevation: 0,
+                      backgroundColor: Colors.transparent,
+                      shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.lg)),
+                      padding: const .all(0),
+                      children: [
+                        for (final fic in currentlyReading.take(5))
+                          QuickUpdateSection(
+                            key: ValueKey(fic.id),
+                            fic: fic,
+                          ).paddingVertical(AppSpacing.xs),
+                      ],
+                    ).paddingHorizontal(AppSpacing.xs);
+                  },
                 ),
               ),
             )

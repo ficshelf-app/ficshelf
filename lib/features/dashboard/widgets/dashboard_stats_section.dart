@@ -3,6 +3,7 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/dashboard/widgets/stats/stat_card.dart';
+import 'package:ficshelf/features/dashboard/widgets/stats/stat_tile.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,10 +39,6 @@ class DashboardStatsSection extends StatelessWidget {
       header: AppSectionHeader(
         title: 'Statistics',
         action: M3EChip(
-          // `filter`, not `assist`: this drives the date filter, matching the
-          // other filter chips in filter_section / library_filter_bar. The
-          // leading icon also drops its hard-coded `size: 14` so it picks up
-          // the chip theme's default (18) like every other chip in the app.
           type: .filter,
           elevated: true,
           label: dateFilterLabel,
@@ -61,10 +58,7 @@ class DashboardStatsSection extends StatelessWidget {
             isUnlocked: isUnlocked,
             tone: .primary,
             lead: true,
-            isTop: true,
-            isBottom: false,
-            isLeft: true,
-            isRight: true,
+            corners: const StatCorners(bottom: false),
           ),
           IntrinsicHeight(
             child: Row(
@@ -80,10 +74,7 @@ class DashboardStatsSection extends StatelessWidget {
                     periodDescription: periodDescription,
                     isUnlocked: isUnlocked,
                     tone: .tertiary,
-                    isTop: false,
-                    isBottom: true,
-                    isLeft: true,
-                    isRight: false,
+                    corners: const StatCorners(top: false, right: false),
                   ),
                 ),
                 Expanded(
@@ -95,10 +86,7 @@ class DashboardStatsSection extends StatelessWidget {
                     periodDescription: periodDescription,
                     isUnlocked: isUnlocked,
                     tone: .secondary,
-                    isTop: false,
-                    isBottom: true,
-                    isLeft: false,
-                    isRight: true,
+                    corners: const StatCorners(top: false, left: false),
                   ),
                 ),
               ],
