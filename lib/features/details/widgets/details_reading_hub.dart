@@ -71,7 +71,7 @@ class DetailsReadingHub extends StatelessWidget {
           text,
           maxLines: 1,
           overflow: .ellipsis,
-          style: typeScale.headlineMedium.copyWith(fontWeight: .w800, color: foreground),
+          style: typeScale.headlineMedium.copyWith(fontWeight: .w700, color: foreground),
         ).expanded(),
         ...actions,
       ],

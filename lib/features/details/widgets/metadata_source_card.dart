@@ -42,7 +42,7 @@ class MetadataSourceCard extends StatelessWidget {
                 'Source',
                 style: theme.typeScale.labelMedium.copyWith(
                   color: scheme.onSurfaceVariant,
-                  fontWeight: .w600,
+                  fontWeight: .w700,
                 ),
               ),
               const SizedBox(height: AppSpacing.xxs),

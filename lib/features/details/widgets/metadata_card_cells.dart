@@ -41,7 +41,7 @@ class _DatePill extends StatelessWidget {
             label,
             style: theme.typeScale.labelSmall.copyWith(
               color: scheme.onSurfaceVariant,
-              fontWeight: .w600,
+              fontWeight: .w700,
             ),
           ),
           const SizedBox(height: AppSpacing.xxs),

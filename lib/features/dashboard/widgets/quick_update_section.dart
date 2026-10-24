@@ -58,7 +58,7 @@ class QuickUpdateSection extends StatelessWidget {
                   Text(
                     '$chapter',
                     style: typeScale.headlineSmall.copyWith(
-                      fontWeight: .w800,
+                      fontWeight: .w700,
                       height: 1,
                       color: scheme.onSurface,
                     ),

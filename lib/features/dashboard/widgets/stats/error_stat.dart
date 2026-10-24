@@ -30,7 +30,7 @@ class ErrorStat extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         Text(
           '—',
-          style: typeScale.headlineLarge.copyWith(fontWeight: .w800, color: colors.onContainer),
+          style: typeScale.headlineLarge.copyWith(fontWeight: .w700, color: colors.onContainer),
         ),
         const SizedBox(height: AppSpacing.xs),
         Text('Unavailable', style: typeScale.bodySmall.copyWith(color: colors.onContainer)),

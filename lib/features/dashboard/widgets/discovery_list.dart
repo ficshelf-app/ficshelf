@@ -77,7 +77,7 @@ class DiscoveryList extends StatelessWidget {
             children: [
               Text(
                 'View All',
-                style: typeScale.bodySmall.copyWith(color: scheme.primary, fontWeight: .w600),
+                style: typeScale.bodySmall.copyWith(color: scheme.primary, fontWeight: .w700),
               ),
               const SizedBox(width: AppSpacing.xs),
               Icon(M3EIcons.arrow_forward_rounded, size: 16, color: scheme.primary),
@@ -95,7 +95,7 @@ class DiscoveryList extends StatelessWidget {
               children: [
                 Text(
                   fic.title,
-                  style: typeScale.bodyMedium.copyWith(fontWeight: .w600, color: scheme.onSurface),
+                  style: typeScale.bodyMedium.copyWith(fontWeight: .w700, color: scheme.onSurface),
                   maxLines: 1,
                   overflow: .ellipsis,
                 ),

@@ -48,14 +48,14 @@ class MilestonesProgress extends StatelessWidget {
               Text(
                 '$unlockedCount',
                 style: typeScale.displayLarge.copyWith(
-                  fontWeight: .w800,
+                  fontWeight: .w700,
                   height: 1,
                   color: scheme.onSurface,
                 ),
               ),
               Text(
                 'of $totalCount unlocked',
-                style: typeScale.titleLarge.copyWith(fontWeight: .w600, color: scheme.onSurface),
+                style: typeScale.titleLarge.copyWith(fontWeight: .w700, color: scheme.onSurface),
               ),
             ],
           ),

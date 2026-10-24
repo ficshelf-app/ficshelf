@@ -32,7 +32,7 @@ class ShelfMetaStat extends StatelessWidget {
             '$value $label',
             style: typeScale.labelSmall.copyWith(
               color: scheme.onSurface,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

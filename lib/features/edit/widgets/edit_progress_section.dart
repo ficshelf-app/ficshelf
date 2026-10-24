@@ -93,7 +93,7 @@ class _ChapterProgress extends StatelessWidget {
             Text(
               '$current',
               style: typeScale.displaySmall.copyWith(
-                fontWeight: .w800,
+                fontWeight: .w700,
                 height: 1,
                 color: foreground,
               ),

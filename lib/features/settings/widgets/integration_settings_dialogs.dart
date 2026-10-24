@@ -463,7 +463,7 @@ class _ConnectedStatus extends StatelessWidget {
         Icon(M3EIcons.check_circle, size: 18, color: scheme.success),
         Text(
           label,
-          style: theme.typeScale.labelLarge.copyWith(color: scheme.success, fontWeight: .w600),
+          style: theme.typeScale.labelLarge.copyWith(color: scheme.success, fontWeight: .w700),
         ),
       ],
     );

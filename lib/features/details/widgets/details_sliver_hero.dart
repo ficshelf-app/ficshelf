@@ -147,7 +147,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                               Text(
                                 fic!.title,
                                 style: theme.typeScale.headlineSmall.copyWith(
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
                                   height: 1.15,
                                 ),
                                 maxLines: 3,

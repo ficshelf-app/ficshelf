@@ -368,7 +368,7 @@ class _ShelfCard extends StatelessWidget {
                       Text(
                         shelf.name,
                         style: typeScale.titleMedium.copyWith(
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           color: scheme.onSurface,
                         ),
                         maxLines: 1,

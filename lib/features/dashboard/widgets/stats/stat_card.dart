@@ -100,7 +100,7 @@ class StatCard extends StatelessWidget {
           builder: (context, value, child) => Text(
             NumberFormat.decimalPattern().format(value.toInt()),
             style: (lead ? typeScale.displayMedium : typeScale.headlineLarge).copyWith(
-              fontWeight: .w800,
+              fontWeight: .w700,
               height: 1.1,
               color: colors.onContainer,
             ),

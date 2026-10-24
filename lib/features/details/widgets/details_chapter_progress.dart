@@ -39,7 +39,7 @@ class DetailsChapterProgress extends HookWidget {
             Text(
               '${chapter.value}',
               style: typeScale.displayMedium.copyWith(
-                fontWeight: .w800,
+                fontWeight: .w700,
                 height: 1,
                 color: foreground,
               ),

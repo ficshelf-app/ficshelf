@@ -49,7 +49,7 @@ class SettingsDangerZoneSection extends StatelessWidget {
                     Text(
                       'Clear Library',
                       style: typeScale.titleSmall.copyWith(
-                        fontWeight: .w600,
+                        fontWeight: .w700,
                         color: scheme.onSurface,
                       ),
                     ),
@@ -86,7 +86,7 @@ class SettingsDangerZoneSection extends StatelessWidget {
                       Text(
                         isOnline ? 'Delete Account' : 'Reset Guest Data',
                         style: typeScale.titleSmall.copyWith(
-                          fontWeight: .w600,
+                          fontWeight: .w700,
                           color: scheme.onSurface,
                         ),
                       ),
