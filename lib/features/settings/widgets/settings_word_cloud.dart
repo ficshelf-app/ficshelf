@@ -94,7 +94,8 @@ class SettingsWordCloud extends StatelessWidget {
 
       Widget text = Text(
         tag,
-        style: TextStyle(fontSize: fontSize, fontWeight: .bold, color: color),
+        style: M3ETheme.of(context).typeScale.bodyMedium
+            .copyWith(fontSize: fontSize, fontWeight: .w700, color: color),
       );
 
       if (isRotated) {
