@@ -167,7 +167,7 @@ class SettingsAccountHero extends StatelessWidget {
               height: 120,
               color: seal,
               child: Padding(
-                padding: const .only(top: 18, right: 16),
+                padding: const .only(top: 12, right: 16),
                 child: Center(child: Icon(sealIcon, size: 36, color: onSeal)),
               ),
             ),
