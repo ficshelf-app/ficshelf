@@ -98,7 +98,7 @@ class QuickUpdateSection extends StatelessWidget {
                 value: chapter / total,
                 color: scheme.primary,
                 trackColor: scheme.primary.alphaPercent(24),
-              ).paddingVertical(AppSpacing.xs),
+              ).paddingOnly(top: AppSpacing.xxs),
               Row(
                 spacing: AppSpacing.xs,
                 children: [
