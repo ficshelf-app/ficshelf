@@ -1,3 +1,4 @@
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class StarRatingFormField extends StatelessWidget {
@@ -18,11 +19,11 @@ class StarRatingFormField extends StatelessWidget {
         final starValue = (index + 1) * 2;
         IconData icon;
         if (value >= starValue) {
-          icon = Icons.star;
+          icon = M3EIcons.star;
         } else if (value >= starValue - 1) {
-          icon = Icons.star_half;
+          icon = M3EIcons.star_half;
         } else {
-          icon = Icons.star_border;
+          icon = M3EIcons.star_border;
         }
 
         final widget = Icon(

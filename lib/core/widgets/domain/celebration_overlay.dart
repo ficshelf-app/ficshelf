@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CelebrationOverlay extends HookWidget {
@@ -43,7 +44,7 @@ class CelebrationOverlay extends HookWidget {
             width: 80,
             height: 80,
             decoration: BoxDecoration(color: context.primary, shape: .circle),
-            child: Icon(Icons.check_rounded, size: 48, color: context.colorScheme.onPrimary),
+            child: Icon(M3EIcons.check_rounded, size: 48, color: context.colorScheme.onPrimary),
           ),
         ),
       ],
