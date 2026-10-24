@@ -59,7 +59,7 @@ class TrashSummary extends StatelessWidget {
                 ),
               ),
               Text(
-                'Restore what you want back. Clearing is permanent.',
+                'Restore what you want back, or swipe a fic left to delete it permanently.',
                 style: typeScale.bodyMedium.copyWith(color: scheme.onTertiaryContainer),
               ),
             ],

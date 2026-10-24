@@ -26,13 +26,7 @@ M3EListItem buildTrashFicItem(
     ),
     swipe: M3EListItemSwipe(
       mode: .reveal,
-      leading: [
-        M3EListSwipeAction(
-          icon: const Icon(M3EIcons.restore_from_trash),
-          onPressed: onRestore,
-          isPrimary: true,
-        ),
-      ],
+      edge: .end,
       trailing: [
         M3EListSwipeAction(
           icon: const Icon(M3EIcons.delete_forever),
