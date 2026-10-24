@@ -1,10 +1,8 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
-import 'package:ficshelf/features/auth/auth_flow_helpers.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/user_service.dart';
@@ -30,7 +28,6 @@ RegisterControllerState useRegisterController() {
   final auth = getIt<Auth>();
   final userService = getIt<UserService>();
   final errorReporter = getIt<ErrorReporter>();
-  final shelvesDao = getIt<ShelvesDao>();
 
   final emailController = useTextEditingController();
   final passwordController = useTextEditingController();
@@ -45,7 +42,7 @@ RegisterControllerState useRegisterController() {
   Future<void> loginAsOffline() async {
     isOfflineLoading.value = true;
     try {
-      await loginAsOfflineUser(userService: userService, shelvesDao: shelvesDao);
+      await userService.loginAsOfflineUser();
       if (!context.mounted) return;
       unawaited(context.router.replace(DashboardRoute()));
     } catch (e, stackTrace) {
@@ -68,7 +65,6 @@ RegisterControllerState useRegisterController() {
 
       try {
         await userService.loginWithSupabaseUser();
-        await createDefaultFavoritesShelf(shelvesDao);
       } catch (e, stackTrace) {
         errorReporter.log(e, stackTrace);
       }

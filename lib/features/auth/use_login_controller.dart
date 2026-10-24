@@ -1,11 +1,9 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
-import 'package:ficshelf/features/auth/auth_flow_helpers.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/sync_service.dart';
@@ -38,7 +36,6 @@ LoginControllerState useLoginController() {
   final biometricsEnabled = useValueListenable(settings.biometricsEnabled);
   final syncService = getIt<SyncService>();
   final errorReporter = getIt<ErrorReporter>();
-  final shelvesDao = getIt<ShelvesDao>();
 
   final emailController = useTextEditingController();
   final passwordController = useTextEditingController();
@@ -52,7 +49,7 @@ LoginControllerState useLoginController() {
   Future<void> loginAsOffline() async {
     isOfflineLoading.value = true;
     try {
-      await loginAsOfflineUser(userService: userService, shelvesDao: shelvesDao);
+      await userService.loginAsOfflineUser();
       if (!context.mounted) return;
       unawaited(context.router.replace(DashboardRoute()));
     } catch (e, stackTrace) {
