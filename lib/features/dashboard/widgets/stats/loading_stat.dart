@@ -9,6 +9,8 @@ class LoadingStat extends StatelessWidget {
   final String title;
   final IconData icon;
   final bool hasSubtitle;
+  final StatTone tone;
+  final bool lead;
   final bool isTop;
   final bool isBottom;
   final bool isLeft;
@@ -19,6 +21,8 @@ class LoadingStat extends StatelessWidget {
     required this.title,
     required this.icon,
     this.hasSubtitle = true,
+    this.tone = StatTone.secondary,
+    this.lead = false,
     this.isTop = true,
     this.isBottom = true,
     this.isLeft = true,
@@ -30,6 +34,7 @@ class LoadingStat extends StatelessWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
+    final colors = tone.colorsOf(scheme);
 
     final content = Column(
       crossAxisAlignment: .start,
@@ -38,8 +43,8 @@ class LoadingStat extends StatelessWidget {
         Row(
           mainAxisAlignment: .spaceBetween,
           children: [
-            Text(title, style: typeScale.titleSmall.copyWith(color: scheme.onSurfaceVariant)),
-            Icon(icon, size: 20, color: scheme.onSurfaceVariant.alphaPercent(59)),
+            Text(title, style: typeScale.titleSmall.copyWith(color: colors.onContainer)),
+            if (!lead) Icon(icon, size: 20, color: colors.onContainer.alphaPercent(70)),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -52,6 +57,8 @@ class LoadingStat extends StatelessWidget {
     ).paddingAll(AppSpacing.lg);
 
     return StatTile(
+      tone: tone,
+      sealIcon: lead ? icon : null,
       isTop: isTop,
       isBottom: isBottom,
       isLeft: isLeft,

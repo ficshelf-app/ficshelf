@@ -15,6 +15,8 @@ class StatCard extends StatelessWidget {
   final AsyncSnapshot<int?>? previousSnapshot;
   final String? periodDescription;
   final bool isUnlocked;
+  final StatTone tone;
+  final bool lead;
   final bool isTop;
   final bool isBottom;
   final bool isLeft;
@@ -28,6 +30,8 @@ class StatCard extends StatelessWidget {
     this.previousSnapshot,
     this.periodDescription,
     this.isUnlocked = true,
+    this.tone = StatTone.secondary,
+    this.lead = false,
     this.isTop = true,
     this.isBottom = true,
     this.isLeft = true,
@@ -64,6 +68,7 @@ class StatCard extends StatelessWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
+    final colors = tone.colorsOf(scheme);
 
     Widget? subtitleWidget;
     final previousValue = previousSnapshot?.data;
@@ -77,19 +82,22 @@ class StatCard extends StatelessWidget {
             Icon(
               difference > 0 ? M3EIcons.arrow_upward : M3EIcons.arrow_downward,
               size: 14,
-              color: difference > 0 ? scheme.success : scheme.danger,
+              color: colors.onContainer,
             ),
             const SizedBox(width: AppSpacing.xs),
             Text(
               difference > 0
                   ? 'Up $formattedDifference from $periodDescription'
                   : 'Down $formattedDifference from $periodDescription',
-              style: typeScale.bodySmall,
+              style: typeScale.bodySmall.copyWith(color: colors.onContainer),
             ).expanded(),
           ],
         );
       } else {
-        subtitleWidget = Text('No change from $periodDescription', style: typeScale.bodySmall);
+        subtitleWidget = Text(
+          'No change from $periodDescription',
+          style: typeScale.bodySmall.copyWith(color: colors.onContainer),
+        );
       }
 
       subtitleWidget = subtitleWidget
@@ -105,8 +113,8 @@ class StatCard extends StatelessWidget {
         Row(
           mainAxisAlignment: .spaceBetween,
           children: [
-            Text(title, style: typeScale.titleSmall.copyWith(color: scheme.onSurfaceVariant)),
-            Icon(icon, size: 20, color: scheme.onSurfaceVariant.alphaPercent(59)),
+            Text(title, style: typeScale.titleSmall.copyWith(color: colors.onContainer)),
+            if (!lead) Icon(icon, size: 20, color: colors.onContainer.alphaPercent(70)),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -121,7 +129,10 @@ class StatCard extends StatelessWidget {
               curve: Curves.easeOut,
               builder: (context, value, child) => Text(
                 NumberFormat.decimalPattern().format(value.toInt()),
-                style: typeScale.headlineLarge.copyWith(fontWeight: .w800, color: scheme.onSurface),
+                style: (lead ? typeScale.displayMedium : typeScale.headlineLarge).copyWith(
+                  fontWeight: .w800,
+                  color: colors.onContainer,
+                ),
               ),
             ),
           ],
@@ -131,6 +142,8 @@ class StatCard extends StatelessWidget {
     ).paddingAll(AppSpacing.lg);
 
     return StatTile(
+      tone: tone,
+      sealIcon: lead ? icon : null,
       isTop: isTop,
       isBottom: isBottom,
       isLeft: isLeft,
