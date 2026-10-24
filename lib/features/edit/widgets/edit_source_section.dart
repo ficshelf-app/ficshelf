@@ -39,7 +39,9 @@ class EditSourceSection extends StatelessWidget {
               showClearButton: true,
               trailing: isNew && !form.hasSource
                   ? M3EIconButton(
-                      icon: const Icon(M3EIcons.content_paste, size: 20),
+                      icon: isLoading
+                          ? const M3ELoadingIndicator(size: 24)
+                          : const Icon(M3EIcons.content_paste, size: 20),
                       tooltip: 'Paste link and fetch details',
                       onPressed: isLoading ? null : onPasteAndFetch,
                       variant: .standard,
@@ -80,7 +82,9 @@ class EditSourceSection extends StatelessWidget {
                           onPressed: form.hasSource && !isLoading
                               ? () => onFetch(form.sourceController.text)
                               : null,
-                          icon: const Icon(M3EIcons.refresh_rounded),
+                          icon: isLoading
+                              ? const M3ELoadingIndicator(size: 24)
+                              : const Icon(M3EIcons.refresh_rounded),
                           label: const Text('Fetch details'),
                         ),
                       ],

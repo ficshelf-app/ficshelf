@@ -24,7 +24,6 @@ class EditScreen extends HookWidget {
   Widget build(BuildContext context) {
     final controller = useEditController(ficId: ficId, url: url);
     final form = controller.form;
-    final scheme = M3ETheme.of(context).colorScheme;
 
     return PopScope(
       canPop: !controller.hasUnsavedChanges,
@@ -42,67 +41,51 @@ class EditScreen extends HookWidget {
             variant: .standard,
           ),
         ),
-        body: Stack(
+        body: Column(
           children: [
-            Column(
-              children: [
-                SingleChildScrollView(
-                  padding: .only(bottom: AppChrome.shellScrollClearance(context)),
-                  child: Form(
-                    key: controller.formKey,
-                    child: Column(
-                      crossAxisAlignment: .stretch,
-                      children: AnimateList(
-                        interval: 50.ms,
-                        effects: [
-                          const FadeEffect(duration: Duration(milliseconds: 400)),
-                          const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
-                        ],
-                        children: [
-                          EditSourceSection(
-                            form: form,
-                            isLoading: controller.isLoading,
-                            onFetch: controller.onLoadFromUrl,
-                            onPasteAndFetch: ficId == null ? controller.onPasteAndFetch : null,
-                          ).paddingOnly(top: 8),
-                          const M3EDivider(
-                            indent: AppSpacing.lg,
-                            endIndent: AppSpacing.lg,
-                          ).paddingSymmetric(vertical: AppSpacing.lg),
-                          EditDetailsSection(form: form).paddingOnly(bottom: AppSpacing.lg),
-                          EditProgressSection(form: form).paddingOnly(bottom: AppSpacing.lg),
-                          EditSection(
-                            title: 'Shelves',
-                            child: ShelfSelectionFormField(
-                              labelText: 'Add to shelves',
-                              initialSelectedShelfIds: form.selectedShelfIds.value,
-                              onChanged: (value) => form.selectedShelfIds.value = value,
-                            ),
-                          ).paddingOnly(bottom: AppSpacing.lg),
-                          EditReviewSection(form: form).paddingOnly(bottom: AppSpacing.lg),
-                          EditMetadataSection(form: form),
-                        ],
-                      ),
+            SingleChildScrollView(
+              padding: .only(bottom: AppChrome.shellScrollClearance(context)),
+              child: IgnorePointer(
+                ignoring: controller.isLoading,
+                child: Form(
+                  key: controller.formKey,
+                  child: Column(
+                    crossAxisAlignment: .stretch,
+                    children: AnimateList(
+                      interval: 50.ms,
+                      effects: [
+                        const FadeEffect(duration: Duration(milliseconds: 400)),
+                        const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
+                      ],
+                      children: [
+                        EditSourceSection(
+                          form: form,
+                          isLoading: controller.isLoading,
+                          onFetch: controller.onLoadFromUrl,
+                          onPasteAndFetch: ficId == null ? controller.onPasteAndFetch : null,
+                        ).paddingOnly(top: 8),
+                        const M3EDivider(
+                          indent: AppSpacing.lg,
+                          endIndent: AppSpacing.lg,
+                        ).paddingSymmetric(vertical: AppSpacing.lg),
+                        EditDetailsSection(form: form).paddingOnly(bottom: AppSpacing.lg),
+                        EditProgressSection(form: form).paddingOnly(bottom: AppSpacing.lg),
+                        EditSection(
+                          title: 'Shelves',
+                          child: ShelfSelectionFormField(
+                            labelText: 'Add to shelves',
+                            initialSelectedShelfIds: form.selectedShelfIds.value,
+                            onChanged: (value) => form.selectedShelfIds.value = value,
+                          ),
+                        ).paddingOnly(bottom: AppSpacing.lg),
+                        EditReviewSection(form: form).paddingOnly(bottom: AppSpacing.lg),
+                        EditMetadataSection(form: form),
+                      ],
                     ),
                   ),
-                ).expanded(),
-              ],
-            ),
-            if (controller.isLoading) ...[
-              ModalBarrier(dismissible: false, color: scheme.scrim.alphaPercent(66)),
-              Column(
-                mainAxisSize: .min,
-                spacing: AppSpacing.lg,
-                children: [
-                  M3ELoadingIndicator(color: scheme.primary, size: 72),
-                  Text(
-                    'Loading details...',
-                    style: M3ETheme.of(context).typeScale.titleMedium
-                        .copyWith(color: scheme.onSurface),
-                  ),
-                ],
-              ).toCenter(),
-            ],
+                ),
+              ),
+            ).expanded(),
           ],
         ),
         bottomNavigationBar:
