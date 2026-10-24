@@ -3,6 +3,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
@@ -47,18 +48,9 @@ class DetailsReadingHub extends StatelessWidget {
 
     final isBare = status == ReadStatus.unread && !hasTake;
 
-    final surface = switch (status) {
-      ReadStatus.reading => scheme.primaryContainer,
-      ReadStatus.finished => Color.alphaBlend(
-        scheme.success.alphaPercent(28),
-        scheme.surfaceContainerHigh,
-      ),
-      _ when isBare => Colors.transparent,
-      _ => scheme.surfaceContainerLow,
-    };
-    final foreground = status == ReadStatus.reading ? scheme.onPrimaryContainer : scheme.onSurface;
+    final surface = isBare ? Colors.transparent : scheme.readStatusSurface(status);
+    final foreground = scheme.readStatusForeground(status);
 
-    final onSuccess = Color.lerp(scheme.success, scheme.surface, 0.8)!;
     final statusMenu = _StatusMenu(fic: fic, color: foreground);
 
     M3EButton pill({
@@ -131,7 +123,7 @@ class DetailsReadingHub extends StatelessWidget {
                       : DateFormat.yMMMd().format(fic.finishedAt!.toLocal()),
                   onPressed: () => _pickFinishedDate(context, fic),
                   color: scheme.success,
-                  onColor: onSuccess,
+                  onColor: scheme.onSuccessSeal,
                 ),
                 statusMenu,
               ])

@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
 import 'package:ficshelf/core/widgets/fields/single_select_button.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
@@ -18,12 +19,8 @@ class EditProgressSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final status = form.readStatus.value;
     final scheme = M3ETheme.of(context).colorScheme;
-    final surface = switch (status) {
-      .reading => scheme.primaryContainer,
-      .finished => Color.alphaBlend(scheme.success.alphaPercent(28), scheme.surfaceContainerHigh),
-      _ => scheme.surfaceContainerLow,
-    };
-    final foreground = status == .reading ? scheme.onPrimaryContainer : scheme.onSurface;
+    final surface = scheme.readStatusSurface(status);
+    final foreground = scheme.readStatusForeground(status);
 
     return EditSection(
       title: "Reading progress",

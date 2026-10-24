@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,8 +15,8 @@ class MilestoneBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = M3ETheme.of(context).colorScheme;
     final typeScale = M3ETheme.of(context).typeScale;
-    final surface = Color.alphaBlend(scheme.warning.alphaPercent(40), scheme.surfaceContainerLow);
-    final onSeal = Color.lerp(scheme.warning, scheme.surface, 0.8)!;
+    final surface = scheme.warningSurface;
+    final onSeal = scheme.onWarningSeal;
 
     return Padding(
       padding: const .symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),

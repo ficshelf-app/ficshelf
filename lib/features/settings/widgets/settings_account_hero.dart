@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:ficshelf/features/settings/use_settings_controller.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -32,10 +33,10 @@ class SettingsAccountHero extends StatelessWidget {
         M3EIcons.sync_problem,
       ),
       (true, true, _) => (
-        Color.alphaBlend(scheme.success.alphaPercent(28), scheme.surfaceContainerHigh),
+        scheme.successSurface,
         scheme.onSurface,
         scheme.success,
-        Color.lerp(scheme.success, scheme.surface, 0.8)!,
+        scheme.onSuccessSeal,
         M3EIcons.cloud_done,
       ),
       (true, false, _) => (

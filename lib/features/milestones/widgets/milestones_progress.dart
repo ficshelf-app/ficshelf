@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,8 +22,8 @@ class MilestonesProgress extends StatelessWidget {
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
 
-    final surface = Color.alphaBlend(scheme.warning.alphaPercent(40), scheme.surfaceContainerLow);
-    final onSeal = Color.lerp(scheme.warning, scheme.surface, 0.8)!;
+    final surface = scheme.warningSurface;
+    final onSeal = scheme.onWarningSeal;
 
     return ClipRRect(
       borderRadius: .circular(AppRadius.xl + 8),
