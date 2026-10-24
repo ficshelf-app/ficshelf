@@ -21,14 +21,12 @@ class EditMetadataSection extends StatelessWidget {
         spacing: AppSpacing.sm,
         children: [
           SingleSelectButton(
-            label: 'Fic Status',
-            showLabel: false,
             selected: form.status.value.value,
             options: {
               FicStatus.ongoing.value: FicStatus.ongoing.label,
               FicStatus.complete.value: FicStatus.complete.label,
             },
-            onChanged: (value) => form.status.value = .fromValue(value!),
+            onChanged: (value) => form.status.value = .fromValue(value),
           ).paddingOnly(bottom: AppSpacing.md),
           Row(
             spacing: AppSpacing.sm,

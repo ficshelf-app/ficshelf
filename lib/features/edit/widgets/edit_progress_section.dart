@@ -1,18 +1,12 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/fields/single_select_button.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:ficshelf/features/edit/widgets/edit_section.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-
-const _statusOptions = [
-  ReadStatus.unread,
-  ReadStatus.reading,
-  ReadStatus.finished,
-  ReadStatus.abandoned,
-];
 
 class EditProgressSection extends StatelessWidget {
   final FicFormController form;
@@ -45,19 +39,13 @@ class EditProgressSection extends StatelessWidget {
             crossAxisAlignment: .stretch,
             spacing: AppSpacing.lg,
             children: [
-              M3EButtonGroup(
-                spacing: AppSpacing.xs,
-                size: M3EButtonSize.custom(height: 34, hPadding: 8),
-                actions: [
-                  for (final option in _statusOptions)
-                    M3EButtonGroupAction(
-                      label: Text(option.label, maxLines: 1, overflow: .ellipsis),
-                    ),
-                ],
-                selectedIndex: _statusOptions.indexOf(status),
-                onSelectedIndexChanged: (index) {
-                  if (index != null) form.readStatus.value = _statusOptions[index];
+              SingleSelectButton(
+                selected: status.value,
+                options: {
+                  for (final option in ReadStatus.values)
+                    if (option != .all) option.value: option.label,
                 },
+                onChanged: (value) => form.readStatus.value = .fromValue(value),
               ),
               if (status == .reading || status == .abandoned)
                 ListenableBuilder(
