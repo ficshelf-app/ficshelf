@@ -53,24 +53,7 @@ class _FicHeader extends StatelessWidget {
     return Column(
       mainAxisAlignment: .center,
       mainAxisSize: .min,
-      children: [
-        if (fic != null) FicCover(fic: fic, width: 200, height: 300) else const _CoverPlaceholder(),
-      ],
-    );
-  }
-}
-
-class _CoverPlaceholder extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = M3ETheme.of(context).colorScheme;
-    return Container(
-      width: 120,
-      height: 180,
-      decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: .circular(8)),
-      child: Icon(M3EIcons.menu_book_rounded, size: 40, color: scheme.onSurfaceVariant),
+      children: [if (fic != null) FicCover(fic: fic, width: 200) else FicCover.placeholder(200)],
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
+import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,7 +24,7 @@ class LibraryItemShimmer extends StatelessWidget {
       child: Row(
         crossAxisAlignment: .start,
         children: [
-          const CustomShimmer(width: 80, height: 120, radius: 8),
+          FicCover.placeholder(80),
           const SizedBox(width: 12),
           SizedBox(
             height: 120,

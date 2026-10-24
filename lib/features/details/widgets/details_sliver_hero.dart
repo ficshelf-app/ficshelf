@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
@@ -89,22 +88,6 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
           fit: StackFit.expand,
           children: [
             if (progress > 0.05)
-              Positioned.fill(
-                child: Opacity(
-                  opacity: progress,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [scheme.surfaceContainerLow, scheme.surface],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-            if (progress > 0.05)
               Positioned(
                 top: topPadding + kToolbarHeight - (shrinkOffset * 0.4),
                 left: AppSpacing.lg,
@@ -115,21 +98,9 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                   child: Row(
                     children: [
                       if (isLoading)
-                        const CustomShimmer(width: 144, height: 216, radius: 16)
+                        FicCover.placeholder(144)
                       else if (fic != null)
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: scheme.shadow.alphaPercent(20),
-                                blurRadius: 14,
-                                offset: const Offset(0, 5),
-                              ),
-                            ],
-                          ),
-                          child: FicCover(fic: fic!, width: 144, height: 216),
-                        ),
+                        FicCover(fic: fic!, width: 144),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Column(

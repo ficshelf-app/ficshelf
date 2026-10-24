@@ -33,7 +33,7 @@ class QuickUpdateSection extends StatelessWidget {
         crossAxisAlignment: .stretch,
         spacing: AppSpacing.md,
         children: [
-          Align(child: FicCover(fic: fic, height: 126)),
+          Align(child: FicCover(fic: fic)),
           Column(
             crossAxisAlignment: .stretch,
             children: [

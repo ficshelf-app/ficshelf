@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/cover_engine.dart';
 import 'package:ficshelf/core/widgets/domain/cover_templates.dart';
 import 'package:material_ui/material_ui.dart';
@@ -98,10 +100,22 @@ Future<Uint8List?> renderFicCoverPng(
 /// [ui.Picture]; painting this widget is a sub-millisecond scale blit, which
 /// keeps infinite scroll lists jank-free.
 class FicCover extends StatelessWidget {
-  const new({required this.fic, super.key, this.width = 80, this.height = 120});
+  const new({required this.fic, super.key, this.width = 80});
   final Fic fic;
   final double width;
-  final double height;
+
+  static const double aspectRatio = 1.5;
+
+  static double heightFor(double width) => width * aspectRatio;
+
+  static double radiusFor(double width) => switch (width) {
+    < 60 => AppRadius.xs,
+    < 120 => AppRadius.sm,
+    _ => AppRadius.md,
+  };
+
+  static Widget placeholder(double width) =>
+      CustomShimmer(width: width, height: heightFor(width), radius: radiusFor(width));
 
   @override
   Widget build(BuildContext context) {
@@ -109,9 +123,9 @@ class FicCover extends StatelessWidget {
 
     return SizedBox(
       width: width,
-      height: height,
+      height: heightFor(width),
       child: ClipRRect(
-        borderRadius: .circular(6),
+        borderRadius: .circular(radiusFor(width)),
         child: CustomPaint(
           painter: _CoverMasterPainter(title: fic.title, author: fic.author, isDark: isDark),
         ),

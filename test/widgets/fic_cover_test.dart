@@ -55,7 +55,7 @@ void main() {
           MaterialApp(
             home: Scaffold(
               body: Center(
-                child: FicCover(fic: buildFic(title), width: size.width, height: size.height),
+                child: FicCover(fic: buildFic(title), width: size.width),
               ),
             ),
           ),
@@ -76,7 +76,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: Center(
-              child: FicCover(fic: buildFic(title, author: ''), width: 140, height: 210),
+              child: FicCover(fic: buildFic(title, author: ''), width: 140),
             ),
           ),
         ),
@@ -93,7 +93,6 @@ void main() {
             child: FicCover(
               fic: buildFic('Some Title', author: 'HarryPotterFanFicArchive_Archivist'),
               width: 140,
-              height: 210,
             ),
           ),
         ),

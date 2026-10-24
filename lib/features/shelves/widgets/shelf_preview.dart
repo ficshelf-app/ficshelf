@@ -16,7 +16,6 @@ class ShelfPreview extends StatelessWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (previewFics.isEmpty) {
       return Container(
@@ -72,26 +71,14 @@ class ShelfPreview extends StatelessWidget {
                   ? ((maxAvailableWidth - 52.0 - (gap * 3)) / 3).clamp(76.0, 92.0)
                   : ((maxAvailableWidth - (gap * 2)) / 3).clamp(84.0, 102.0),
           };
-          final targetHeight = targetWidth * 1.52;
+          final targetHeight = FicCover.heightFor(targetWidth);
 
           return Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               for (int i = 0; i < visibleFics.length; i++) ...[
                 if (i > 0) const SizedBox(width: gap),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.alphaPercent(isDark ? 32 : 14),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: FicCover(fic: visibleFics[i], width: targetWidth, height: targetHeight),
-                ),
+                FicCover(fic: visibleFics[i], width: targetWidth),
               ],
               if (hasMore) ...[
                 const SizedBox(width: gap),
@@ -100,7 +87,7 @@ class ShelfPreview extends StatelessWidget {
                   height: targetHeight,
                   decoration: BoxDecoration(
                     color: scheme.surfaceContainerHighest.alphaPercent(65),
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    borderRadius: BorderRadius.circular(FicCover.radiusFor(targetWidth)),
                     border: Border.all(color: scheme.outlineVariant.alphaPercent(35)),
                   ),
                   child: Column(

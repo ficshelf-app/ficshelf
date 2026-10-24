@@ -89,7 +89,7 @@ class DiscoveryList extends StatelessWidget {
         return Row(
           spacing: AppSpacing.md,
           children: [
-            FicCover(fic: fic, width: 36, height: 54),
+            FicCover(fic: fic, width: 36),
             Column(
               crossAxisAlignment: .start,
               children: [
