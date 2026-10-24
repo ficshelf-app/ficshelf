@@ -14,6 +14,7 @@ import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef EditControllerState = ({
@@ -186,12 +187,12 @@ EditControllerState useEditController({String? ficId, String? url}) {
   final onDelete = useCallback(() async {
     final didDelete = await runConfirmedAction(
       context,
-      icon: Icons.delete_outline_rounded,
+      icon: M3EIcons.delete_outline_rounded,
       title: 'Delete Fic?',
       body:
           'Are you sure you want to delete "${form.titleController.text}" by ${form.authorController.text}?\n\nYou can restore it later from Settings > Deleted Fics.',
       confirmLabel: 'Move to Trash',
-      confirmIcon: Icons.delete_sweep_outlined,
+      confirmIcon: M3EIcons.delete_sweep_outlined,
       isDestructive: true,
       action: () => db.deleteFic(ficId!),
       successMessage: 'Fic deleted successfully!',
@@ -214,11 +215,11 @@ EditControllerState useEditController({String? ficId, String? url}) {
     }
     final discard = await runConfirmedAction(
       context,
-      icon: Icons.edit_off_rounded,
+      icon: M3EIcons.edit_off_rounded,
       title: 'Discard changes?',
       body: "Your edits to this fic haven't been saved.",
       confirmLabel: 'Discard',
-      confirmIcon: Icons.delete_sweep_outlined,
+      confirmIcon: M3EIcons.delete_sweep_outlined,
       isDestructive: true,
       action: () async {},
     );

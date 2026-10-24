@@ -65,7 +65,7 @@ class EditScreen extends HookWidget {
                             onFetch: controller.onLoadFromUrl,
                             onPasteAndFetch: ficId == null ? controller.onPasteAndFetch : null,
                           ).paddingOnly(top: 8),
-                          const Divider(
+                          const M3EDivider(
                             indent: AppSpacing.lg,
                             endIndent: AppSpacing.lg,
                           ).paddingSymmetric(vertical: AppSpacing.lg),
