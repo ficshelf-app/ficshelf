@@ -324,6 +324,22 @@ class _Review extends StatelessWidget {
     final text = review?.trim();
     final hasReview = text != null && text.isNotEmpty;
 
+    if (!hasReview) {
+      return Align(
+        alignment: .centerLeft,
+        child: M3EButton.icon(
+          onPressed: onTap,
+          icon: const Icon(M3EIcons.edit_note_rounded),
+          label: const Text('Write a review'),
+          size: M3EButtonSize.sm,
+          decoration: M3EButtonDecoration(
+            backgroundColor: WidgetStateProperty.all(foreground.alphaPercent(14)),
+            foregroundColor: WidgetStateProperty.all(foreground),
+          ),
+        ),
+      );
+    }
+
     return InkWell(
       onTap: onTap,
       borderRadius: .circular(AppRadius.md),
@@ -333,18 +349,14 @@ class _Review extends StatelessWidget {
           crossAxisAlignment: .start,
           spacing: AppSpacing.sm,
           children: [
-            Icon(
-              hasReview ? M3EIcons.format_quote_rounded : M3EIcons.edit_note_rounded,
-              color: foreground.alphaPercent(70),
-            ),
+            Icon(M3EIcons.format_quote_rounded, color: foreground.alphaPercent(70)),
             Text(
-              hasReview ? text : 'Add a review',
-              style: typeScale.bodyMedium.copyWith(
-                color: hasReview ? foreground : foreground.alphaPercent(70),
-              ),
+              text,
+              style: typeScale.bodyMedium.copyWith(color: foreground),
               maxLines: 4,
               overflow: .ellipsis,
             ).expanded(),
+            Icon(M3EIcons.edit_rounded, size: 18, color: foreground.alphaPercent(70)),
           ],
         ),
       ),
