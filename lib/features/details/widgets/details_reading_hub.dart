@@ -45,12 +45,15 @@ class DetailsReadingHub extends StatelessWidget {
     final inProgress = status == ReadStatus.reading || status == ReadStatus.abandoned;
     final hasTake = (fic.rating ?? 0) > 0 || (fic.review?.trim().isNotEmpty ?? false);
 
+    final isBare = status == ReadStatus.unread && !hasTake;
+
     final surface = switch (status) {
       ReadStatus.reading => scheme.primaryContainer,
       ReadStatus.finished => Color.alphaBlend(
         scheme.success.alphaPercent(28),
         scheme.surfaceContainerHigh,
       ),
+      _ when isBare => Colors.transparent,
       _ => scheme.surfaceContainerLow,
     };
     final foreground = status == ReadStatus.reading ? scheme.onPrimaryContainer : scheme.onSurface;
@@ -91,7 +94,7 @@ class DetailsReadingHub extends StatelessWidget {
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(color: surface, borderRadius: .circular(AppRadius.xl)),
-      padding: const .all(AppSpacing.lg),
+      padding: .all(isBare ? 0 : AppSpacing.lg),
       child: AnimatedSize(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOutCubic,
@@ -133,16 +136,19 @@ class DetailsReadingHub extends StatelessWidget {
                 statusMenu,
               ])
             else
-              headline('Not started', [
-                pill(
-                  icon: M3EIcons.play_arrow_rounded,
-                  label: 'Start reading',
-                  onPressed: () => changeReadStatus(context, fic, ReadStatus.reading.value),
-                  color: scheme.primary,
-                  onColor: scheme.onPrimary,
-                ),
-                statusMenu,
-              ]),
+              Row(
+                spacing: AppSpacing.sm,
+                children: [
+                  pill(
+                    icon: M3EIcons.play_arrow_rounded,
+                    label: 'Start reading',
+                    onPressed: () => changeReadStatus(context, fic, ReadStatus.reading.value),
+                    color: scheme.primary,
+                    onColor: scheme.onPrimary,
+                  ).expanded(),
+                  statusMenu,
+                ],
+              ),
             if (isFinished || hasTake)
               Column(
                 crossAxisAlignment: .start,
