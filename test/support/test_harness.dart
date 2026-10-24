@@ -1,4 +1,3 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:ficshelf/core/database/database.dart';
@@ -6,20 +5,9 @@ import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
-import 'package:ficshelf/features/milestones/milestone_service.dart';
-import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/router.dart';
-import 'package:ficshelf/services/sync_service.dart';
-import 'package:ficshelf/services/trash_service.dart';
-import 'package:ficshelf/services/user_service.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 Database createInMemoryDatabase() {
@@ -56,107 +44,6 @@ class TestLocalAuthentication extends LocalAuthentication {
   Future<List<BiometricType>> getAvailableBiometrics() async {
     return available ? [BiometricType.fingerprint] : [];
   }
-}
-
-Future<void> resetTestPreferences([Map<String, Object> initialValues = const {}]) async {
-  SharedPreferences.setMockInitialValues(initialValues);
-}
-
-Future<void> resetTestDependencies() async {
-  await dotenv.load(isOptional: true);
-  await getIt.reset();
-}
-
-class TestAppHarness {
-  const new({
-    required this.database,
-    required this.supabase,
-    required this.syncService,
-    required this.userService,
-    required this.milestoneService,
-    required this.router,
-  });
-  final Database database;
-  final SupabaseClient supabase;
-  final SyncService syncService;
-  final UserService userService;
-  final MilestoneService milestoneService;
-  final AppRouter router;
-
-  Future<void> dispose() async {
-    await resetTestDependencies();
-    await database.close();
-  }
-}
-
-Future<TestAppHarness> registerTestAppHarness({AppUser? currentUser}) async {
-  await resetTestDependencies();
-
-  final database = createInMemoryDatabase();
-  final errorReporter = ErrorReporter();
-  final settings = Settings(
-    localAuth: TestLocalAuthentication(false),
-    secureStore: TestSecureSettingsStore(),
-  );
-  await settings.initialize();
-  final milestoneService = await MilestoneService.create();
-  final supabase = SupabaseClient(
-    'https://test.supabase.co',
-    'test-anon-key',
-    authOptions: const AuthClientOptions(autoRefreshToken: false),
-  );
-  final syncService = await SyncService.create(
-    database.ficsDao,
-    database.shelvesDao,
-    supabase,
-    errorReporter,
-  );
-  final userService = await UserService.create(database.ficsDao, syncService, supabase);
-
-  if (currentUser != null) {
-    userService.currentUser.value = currentUser;
-  }
-  getIt
-    ..registerSingleton<Database>(database)
-    ..registerSingleton(database.ficsDao)
-    ..registerSingleton(database.shelvesDao)
-    ..registerSingleton<ErrorReporter>(errorReporter)
-    ..registerSingleton<Settings>(settings)
-    ..registerSingleton<MilestoneService>(milestoneService)
-    ..registerSingleton<SupabaseClient>(supabase)
-    ..registerSingleton<Auth>(supabase.auth)
-    ..registerSingleton<SyncService>(syncService)
-    ..registerSingleton<TrashService>(TrashService(database.ficsDao, supabase))
-    ..registerSingleton<UserService>(userService);
-
-  final router = AppRouter();
-  getIt.registerSingleton<AppRouter>(router);
-
-  return TestAppHarness(
-    database: database,
-    supabase: supabase,
-    syncService: syncService,
-    userService: userService,
-    milestoneService: milestoneService,
-    router: router,
-  );
-}
-
-Future<void> pumpRouterApp(
-  WidgetTester tester, {
-  required RootStackRouter router,
-  Size size = const Size(1200, 1200),
-}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1.0;
-
-  addTearDown(() {
-    tester.view.resetPhysicalSize();
-    tester.view.resetDevicePixelRatio();
-  });
-
-  await tester.pumpWidget(MaterialApp.router(routerConfig: router.config()));
-  await tester.pumpAndSettle();
 }
 
 Fic createTestFic({

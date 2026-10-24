@@ -52,16 +52,6 @@ ui.Picture acquireCoverPicture({
   return picture;
 }
 
-/// Disposes every cached cover picture. Only needed when tearing down the
-/// app or invalidating all covers at once.
-void clearCoverPictureCache() {
-  for (final picture in _pictureCache.values) {
-    picture.dispose();
-  }
-  _pictureCache.clear();
-  CoverTextEngine.clearCache();
-}
-
 /// Rasterizes the deterministic cover for [fic] to PNG bytes without any
 /// widget tree, overlay, or [BuildContext]. Used for the BookFusion upload.
 ///

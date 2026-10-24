@@ -74,10 +74,6 @@ class FicFormController {
 
   bool get hasSource => sourceController.text.isNotEmpty;
 
-  static const int _maxInt = -1 >>> 1;
-
-  int get maxChapters => int.tryParse(chaptersController.text) ?? _maxInt;
-
   FicsCompanion toCompanion() {
     return FicsCompanion(
       title: Value(titleController.text),

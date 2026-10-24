@@ -20,8 +20,6 @@ class CoverRandom {
 
   int nextInt(int max) => (nextDouble() * max).floor();
 
-  double range(double min, double max) => min + nextDouble() * (max - min);
-
   T pick<T>(List<T> list) => list[nextInt(list.length)];
 
   static int _imul(int a, int b) => ((a & 0xFFFFFFFF) * (b & 0xFFFFFFFF)) & 0xFFFFFFFF;
@@ -94,10 +92,6 @@ abstract final class CoverTextEngine {
     textDirection: TextDirection.ltr,
     maxLines: 1,
   );
-
-  static void clearCache() {
-    _textFitCache.clear();
-  }
 
   static TextFitResult fitText({required String rawText, required TextPlacementConfig config}) {
     final cacheKey =
@@ -353,7 +347,4 @@ abstract final class CoverTextEngine {
       painter.paint(canvas, Offset(drawX, y - (painter.height / 2.0)));
     }
   }
-
-  static double clampScale(double value, double min, double max) =>
-      math.min(max, math.max(min, value));
 }

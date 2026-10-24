@@ -305,10 +305,6 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
     return select(ficShelves).get();
   }
 
-  Future<void> deleteAssignmentsForFic(String ficId) {
-    return (delete(ficShelves)..where((t) => t.ficId.equals(ficId))).go();
-  }
-
   String? _readAssignmentId(Map<String, dynamic> map, String prefix) {
     final snakeCase = map['${prefix}_id'];
     if (snakeCase is String && snakeCase.isNotEmpty) {
