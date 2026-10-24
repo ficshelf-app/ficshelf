@@ -14,11 +14,11 @@ typography:
   headline:
     fontFamily: "Roboto, sans-serif"
     fontSize: "24px"
-    fontWeight: 600
+    fontWeight: 700
   title:
     fontFamily: "Roboto, sans-serif"
     fontSize: "16px"
-    fontWeight: 600
+    fontWeight: 700
   body:
     fontFamily: "Roboto, sans-serif"
     fontSize: "14px"
@@ -54,11 +54,12 @@ FicShelf's visual design is rooted in the Material 3 Expressive design system. I
 ## Typography
 Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - `headlineLarge` / `headlineMedium` for screen heroes.
-- `titleMedium` / `titleSmall` with `FontWeight.w600` for list headlines and card titles.
+- `titleMedium` / `titleSmall` with `FontWeight.w700` for list headlines and card titles. Section and sheet titles are also `w700`; `M3EListItem` headlines keep the regular default.
 - `bodyMedium` / `bodySmall` for descriptions and supporting text.
 - `labelSmall` for tags, badges, and metadata chips.
-- **Few sizes, few weights.** A surface uses one display style (a bold headline or the chapter number at `w800`) and one regular body style. Do not stack a titleMedium `w600` status line between them; fold status into the body line.
-- **Numbers lead.** Progress surfaces lead with the chapter number in a large display style (`displaySmall`/`headlineSmall`, `w800`, `height: 1`), baseline-aligned with a quieter "of N chapters" and a percentage at the far end.
+- **Supported weights only.** Roboto comes from the system and has no real w600 or w800: use `w400`, `w500` or `w700`. Adding w600 means bundling Roboto in each weight (see the Cinzel assets).
+- **Few sizes, few weights.** A surface uses one display style (a bold headline or the chapter number at `w700`) and one regular body style. Do not stack a titleMedium `w700` status line between them; fold status into the body line.
+- **Numbers lead.** Progress surfaces lead with the chapter number in a large display style (`displaySmall`/`headlineSmall`, `w700`, `height: 1`), baseline-aligned with a quieter "of N chapters" and a percentage at the far end.
 
 ## Layout
 - Mobile-first adaptive layout with standard content insets (`AppSpacing.md` / `AppSpacing.lg`).
