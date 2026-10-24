@@ -86,142 +86,137 @@ class ShelfSelectionSheet extends HookWidget {
     }
 
     final selectedCount = selectedIds.value.length;
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 150),
-      curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .stretch,
-        children: [
-          SheetTitle(
-            allowMultiple ? 'Select Shelves' : 'Filter by Shelf',
-            trailing: Row(
-              mainAxisSize: .min,
-              spacing: AppSpacing.sm,
-              children: [
-                if (selectedCount > 0)
-                  Container(
-                    padding: const .symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs),
-                    decoration: BoxDecoration(
-                      color: scheme.secondaryContainer,
-                      borderRadius: .circular(AppRadius.round),
-                    ),
-                    child: Text(
-                      '$selectedCount',
-                      style: typeScale.labelSmall.copyWith(
-                        color: scheme.onSecondaryContainer,
-                        fontWeight: FontWeight.w700,
-                      ),
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        SheetTitle(
+          allowMultiple ? 'Select Shelves' : 'Filter by Shelf',
+          trailing: Row(
+            mainAxisSize: .min,
+            spacing: AppSpacing.sm,
+            children: [
+              if (selectedCount > 0)
+                Container(
+                  padding: const .symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs),
+                  decoration: BoxDecoration(
+                    color: scheme.secondaryContainer,
+                    borderRadius: .circular(AppRadius.round),
+                  ),
+                  child: Text(
+                    '$selectedCount',
+                    style: typeScale.labelSmall.copyWith(
+                      color: scheme.onSecondaryContainer,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                M3EButton.icon(
-                  style: .tonal,
-                  icon: const Icon(M3EIcons.add_rounded, size: 18),
-                  label: const Text('New Shelf'),
-                  onPressed: createNewShelf,
                 ),
+              M3EButton.icon(
+                style: .tonal,
+                icon: const Icon(M3EIcons.add_rounded, size: 18),
+                label: const Text('New Shelf'),
+                onPressed: createNewShelf,
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+          child: M3ESearchBar(
+            controller: searchController,
+            focusNode: searchFocusNode,
+            hintText: 'Search shelves...',
+            leading: const Icon(M3EIcons.search_rounded),
+            showClearButton: true,
+            margin: 0,
+            focusedMargin: 0,
+            onChanged: (value) {
+              debounceTimer.value?.cancel();
+              if (value.isEmpty) {
+                searchQuery.value = '';
+              } else {
+                debounceTimer.value = Timer(const Duration(milliseconds: 200), () {
+                  searchQuery.value = value;
+                });
+              }
+            },
+          ),
+        ),
+
+        if (allowMultiple && allShelves.length > 1)
+          Padding(
+            padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
+            child: Row(
+              children: [
+                Text(
+                  '${filteredShelves.length} of ${allShelves.length} shelves',
+                  style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
+                ),
+                const Spacer(),
+                if (selectedCount < allShelves.length)
+                  M3EButton(
+                    style: .text,
+                    size: .xs,
+                    onPressed: selectAll,
+                    child: const Text('Select all'),
+                  ),
+                if (selectedCount > 0)
+                  M3EButton(
+                    style: .text,
+                    size: .xs,
+                    onPressed: clearAll,
+                    child: const Text('Clear all'),
+                  ),
               ],
             ),
           ),
-          Padding(
-            padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-            child: M3ESearchBar(
-              controller: searchController,
-              focusNode: searchFocusNode,
-              hintText: 'Search shelves...',
-              leading: const Icon(M3EIcons.search_rounded),
-              showClearButton: true,
-              margin: 0,
-              focusedMargin: 0,
-              onChanged: (value) {
-                debounceTimer.value?.cancel();
-                if (value.isEmpty) {
-                  searchQuery.value = '';
-                } else {
-                  debounceTimer.value = Timer(const Duration(milliseconds: 200), () {
-                    searchQuery.value = value;
-                  });
-                }
-              },
-            ),
-          ),
 
-          if (allowMultiple && allShelves.length > 1)
-            Padding(
-              padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
-              child: Row(
-                children: [
-                  Text(
-                    '${filteredShelves.length} of ${allShelves.length} shelves',
-                    style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                  ),
-                  const Spacer(),
-                  if (selectedCount < allShelves.length)
-                    M3EButton(
-                      style: .text,
-                      size: .xs,
-                      onPressed: selectAll,
-                      child: const Text('Select all'),
-                    ),
-                  if (selectedCount > 0)
-                    M3EButton(
-                      style: .text,
-                      size: .xs,
-                      onPressed: clearAll,
-                      child: const Text('Clear all'),
-                    ),
-                ],
-              ),
-            ),
-
-          Flexible(
-            child: _ShelvesListContent(
-              shelves: filteredShelves,
-              selectedIds: selectedIds.value,
-              allowMultiple: allowMultiple,
-              isLoading: shelvesSnapshot.isLoading,
-              searchQuery: searchQuery.value,
-              totalShelvesCount: allShelves.length,
-              onToggleShelf: toggleShelf,
-              onCreateShelf: createNewShelf,
-              onClearSearch: () {
-                searchController.clear();
-                searchQuery.value = '';
-              },
-            ),
+        Flexible(
+          child: _ShelvesListContent(
+            shelves: filteredShelves,
+            selectedIds: selectedIds.value,
+            allowMultiple: allowMultiple,
+            isLoading: shelvesSnapshot.isLoading,
+            searchQuery: searchQuery.value,
+            totalShelvesCount: allShelves.length,
+            onToggleShelf: toggleShelf,
+            onCreateShelf: createNewShelf,
+            onClearSearch: () {
+              searchController.clear();
+              searchQuery.value = '';
+            },
           ),
+        ),
 
-          SheetActionBar(
-            secondary: allowMultiple
-                ? M3EButton(
-                    style: .text,
-                    size: .md,
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel'),
-                  )
-                : M3EButton(
-                    style: .text,
-                    size: .md,
-                    onPressed: () => Navigator.pop(context, selectedCount > 0 ? <String>[] : null),
-                    child: Text(selectedCount > 0 ? 'Clear Filter' : 'Cancel'),
-                  ),
-            primary: allowMultiple
-                ? M3EButton.icon(
-                    size: .md,
-                    icon: const Icon(M3EIcons.check_rounded, size: 18),
-                    label: Text(selectedCount == 0 ? 'Save Selection' : 'Save ($selectedCount)'),
-                    onPressed: () => Navigator.pop(context, selectedIds.value.toList()),
-                  )
-                : M3EButton.icon(
-                    size: .md,
-                    icon: const Icon(M3EIcons.filter_list_rounded, size: 18),
-                    label: Text(selectedCount == 0 ? 'Show All Fics' : 'Apply Filter'),
-                    onPressed: () => Navigator.pop(context, selectedIds.value.toList()),
-                  ),
-          ),
-        ],
-      ),
+        SheetActionBar(
+          secondary: allowMultiple
+              ? M3EButton(
+                  style: .text,
+                  size: .md,
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                )
+              : M3EButton(
+                  style: .text,
+                  size: .md,
+                  onPressed: () => Navigator.pop(context, selectedCount > 0 ? <String>[] : null),
+                  child: Text(selectedCount > 0 ? 'Clear Filter' : 'Cancel'),
+                ),
+          primary: allowMultiple
+              ? M3EButton.icon(
+                  size: .md,
+                  icon: const Icon(M3EIcons.check_rounded, size: 18),
+                  label: Text(selectedCount == 0 ? 'Save Selection' : 'Save ($selectedCount)'),
+                  onPressed: () => Navigator.pop(context, selectedIds.value.toList()),
+                )
+              : M3EButton.icon(
+                  size: .md,
+                  icon: const Icon(M3EIcons.filter_list_rounded, size: 18),
+                  label: Text(selectedCount == 0 ? 'Show All Fics' : 'Apply Filter'),
+                  onPressed: () => Navigator.pop(context, selectedIds.value.toList()),
+                ),
+        ),
+      ],
     );
   }
 }
