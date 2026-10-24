@@ -59,7 +59,7 @@ class MilestonesProgress extends StatelessWidget {
               ),
             ],
           ),
-          M3EProgressIndicator.linearWavy(
+          M3EProgressIndicator.linear(
             value: totalCount == 0 ? 0 : unlockedCount / totalCount,
             color: scheme.warning,
             trackColor: scheme.onSurface.alphaPercent(15),
