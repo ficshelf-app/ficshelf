@@ -23,7 +23,7 @@ class QuickUpdateSection extends StatelessWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
-    final foreground = scheme.onPrimaryContainer;
+    final foreground = scheme.onSurface;
     final total = fic.chapters ?? 1;
     final chapter = (fic.readChapter ?? 1).clamp(1, total);
 
@@ -45,7 +45,7 @@ class QuickUpdateSection extends StatelessWidget {
 
     return M3ECard(
       variant: .filled,
-      color: scheme.primaryContainer,
+      color: scheme.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(AppRadius.lg),
       padding: EdgeInsets.zero,
       onPressed: () => context.router.navigate(DetailsRoute(ficId: fic.id)),
@@ -53,7 +53,7 @@ class QuickUpdateSection extends StatelessWidget {
         crossAxisAlignment: .stretch,
         spacing: AppSpacing.md,
         children: [
-          FicCover(fic: fic, width: 80, height: 126),
+          Align(child: FicCover(fic: fic, width: 80, height: 126)),
           Column(
             crossAxisAlignment: .stretch,
             children: [
