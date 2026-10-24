@@ -7,6 +7,7 @@ import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
+import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:ficshelf/features/shelves/shelf_edit_sheet.dart';
 import 'package:ficshelf/injector.dart';
@@ -245,10 +246,6 @@ class _ShelvesListContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-    final typeScale = theme.typeScale;
-
     if (isLoading) {
       return const Center(
         child: Padding(padding: .all(AppSpacing.xl), child: M3ELoadingIndicator()),
@@ -256,68 +253,32 @@ class _ShelvesListContent extends StatelessWidget {
     }
 
     if (totalShelvesCount == 0) {
-      return Center(
-        child: Padding(
-          padding: const .symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.lg),
-          child: Column(
-            mainAxisSize: .min,
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: scheme.primaryContainer.alphaPercent(30),
-                  shape: .circle,
-                ),
-                child: Icon(M3EIcons.shelves, size: 32, color: scheme.primary),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                'No shelves yet',
-                style: typeScale.titleMedium.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: scheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Create shelves to organize your fics into custom reading lists, favorites, and themes.',
-                textAlign: TextAlign.center,
-                style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              M3EButton.icon(
-                size: .md,
-                icon: const Icon(M3EIcons.add_rounded, size: 18),
-                label: const Text('Create First Shelf'),
-                onPressed: onCreateShelf,
-              ),
-            ],
-          ),
+      return AppStateView(
+        icon: M3EIcons.shelves,
+        title: 'No shelves yet',
+        message: 'Create shelves to organize your fics into custom reading lists, favorites, and themes.',
+        compact: true,
+        action: M3EButton.icon(
+          size: .md,
+          icon: const Icon(M3EIcons.add_rounded),
+          label: const Text('Create First Shelf'),
+          onPressed: onCreateShelf,
         ),
-      );
+      ).paddingAll(AppSpacing.xl);
     }
 
     if (shelves.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const .all(AppSpacing.xl),
-          child: Column(
-            mainAxisSize: .min,
-            children: [
-              Icon(M3EIcons.search_off_rounded, size: 40, color: scheme.outlineVariant),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                'No shelves matching "$searchQuery"',
-                textAlign: TextAlign.center,
-                style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              M3EButton(style: .text, onPressed: onClearSearch, child: const Text('Clear Search')),
-            ],
-          ),
+      return AppStateView(
+        icon: M3EIcons.search_off_rounded,
+        title: 'No matches',
+        message: 'No shelves matching "$searchQuery"',
+        compact: true,
+        action: M3EButton(
+          style: .text,
+          onPressed: onClearSearch,
+          child: const Text('Clear Search'),
         ),
-      );
+      ).paddingAll(AppSpacing.xl);
     }
 
     return ListView.separated(

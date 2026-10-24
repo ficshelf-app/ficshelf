@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/app_back_button.dart';
+import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:flutter_scatter/flutter_scatter.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -26,12 +27,18 @@ class SettingsWordCloud extends StatelessWidget {
                 width: .infinity,
               ).paddingSymmetric(horizontal: 24).expanded()
             else if (snapshot.hasError)
-              Text('Error: ${snapshot.error}').toCenter().paddingSymmetric(vertical: 48).expanded()
+              AppStateView(
+                icon: M3EIcons.error_outline_rounded,
+                iconColor: context.error,
+                title: "Couldn't load tags",
+                message: '${snapshot.error}',
+              ).expanded()
             else if (!snapshot.hasData || snapshot.data!.isEmpty)
-              const Text('No tags found in your library.')
-                  .toCenter()
-                  .paddingSymmetric(vertical: 48)
-                  .expanded()
+              const AppStateView(
+                icon: M3EIcons.sell_outlined,
+                title: 'No tags yet',
+                message: 'Tags from the fics in your library will appear here.',
+              ).expanded()
             else
               InteractiveViewer(
                 maxScale: 4,

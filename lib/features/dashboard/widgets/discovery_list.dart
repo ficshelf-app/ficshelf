@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -46,18 +47,11 @@ class DiscoveryList extends StatelessWidget {
         color: listColor,
         borderRadius: .circular(AppRadius.lg),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xl),
-        child: Center(
-          child: Column(
-            mainAxisSize: .min,
-            children: [
-              Icon(M3EIcons.inbox, size: 32, color: scheme.onSurfaceVariant.alphaPercent(50)),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                'No fics in this category yet',
-                style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-              ),
-            ],
-          ),
+        child: const AppStateView(
+          icon: M3EIcons.inbox,
+          title: 'Nothing here yet',
+          message: 'No fics in this category yet.',
+          compact: true,
         ),
       ).paddingHorizontal(AppSpacing.sm);
     }
