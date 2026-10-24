@@ -185,7 +185,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         .then((updated) => updated.firstOrNull);
   }
 
-  Future<Fic?> updateRating(String id, int? rating) async {
+  Future<Fic?> updateRating(String id, int? rating) {
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
           FicsCompanion(rating: Value(rating), modifiedAt: Value(DateTime.now().toUtc())),
@@ -198,7 +198,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     ReadStatus status, {
     DateTime? finishedAt,
     int? readChapter,
-  }) async {
+  }) {
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
           FicsCompanion(
@@ -211,7 +211,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         .then((updated) => updated.firstOrNull);
   }
 
-  Future<Fic?> updateReadChapter(String id, int readChapter) async {
+  Future<Fic?> updateReadChapter(String id, int readChapter) {
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
           FicsCompanion(readChapter: Value(readChapter), modifiedAt: Value(DateTime.now().toUtc())),
@@ -219,7 +219,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         .then((updated) => updated.firstOrNull);
   }
 
-  Future<Fic?> updateFinishedAt(String id, DateTime? finishedAt) async {
+  Future<Fic?> updateFinishedAt(String id, DateTime? finishedAt) {
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
           FicsCompanion(
@@ -230,7 +230,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         .then((updated) => updated.firstOrNull);
   }
 
-  Future<Fic?> deleteFic(String id) async {
+  Future<Fic?> deleteFic(String id) {
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
           FicsCompanion(isDeleted: const Value(true), modifiedAt: Value(DateTime.now().toUtc())),
@@ -242,9 +242,8 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     return transaction(() async {
       await (delete(ficShelves)..where((t) => t.ficId.equals(id))).go();
 
-      return (delete(
-        fics,
-      )..where((fics) => fics.id.equals(id))).goAndReturn().then((deleted) => deleted.firstOrNull);
+      final deleted = await (delete(fics)..where((fics) => fics.id.equals(id))).goAndReturn();
+      return deleted.firstOrNull;
     });
   }
 
@@ -261,11 +260,11 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         await (delete(ficShelves)..where((t) => t.ficId.isIn(deletedIds.nonNulls))).go();
       }
 
-      return (delete(fics)..where((fics) => fics.isDeleted.equals(true))).goAndReturn();
+      return await (delete(fics)..where((fics) => fics.isDeleted.equals(true))).goAndReturn();
     });
   }
 
-  Future<Fic?> restoreFic(String id) async {
+  Future<Fic?> restoreFic(String id) {
     return (update(fics)..where((fics) => fics.id.equals(id)))
         .writeReturning(
           FicsCompanion(isDeleted: const Value(false), modifiedAt: Value(DateTime.now().toUtc())),
@@ -310,7 +309,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     });
   }
 
-  Future<List<Map<String, dynamic>>> exportFics() async {
+  Future<List<Map<String, dynamic>>> exportFics() {
     return select(fics)
         .map((row) => row.toJson()..remove('id'))
         .map((row) => row..['tags'] = jsonDecode(row['tags'] as String) as List<dynamic>)

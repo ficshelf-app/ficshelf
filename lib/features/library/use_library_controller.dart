@@ -177,7 +177,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
 
     if (result == null || !context.mounted) return;
 
-    context.router.navigate(currentQuery.value.withCriteria(result).toRoute());
+    unawaited(context.router.navigate(currentQuery.value.withCriteria(result).toRoute()));
   }, [context]);
 
   final onOpenSortOptions = useCallback(() async {
@@ -202,10 +202,12 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
 
     final (:sortField, :sortAscending) = result;
 
-    context.router.navigate(
-      currentQuery.value
-          .copyWith(sort: () => sortField, order: () => sortAscending ? 'asc' : 'desc')
-          .toRoute(),
+    unawaited(
+      context.router.navigate(
+        currentQuery.value
+            .copyWith(sort: () => sortField, order: () => sortAscending ? 'asc' : 'desc')
+            .toRoute(),
+      ),
     );
   }, [context]);
 
@@ -222,8 +224,10 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
 
     if (result == null || !context.mounted) return;
 
-    context.router.navigate(
-      currentQuery.value.copyWith(shelf: () => result.isEmpty ? null : result.first).toRoute(),
+    unawaited(
+      context.router.navigate(
+        currentQuery.value.copyWith(shelf: () => result.isEmpty ? null : result.first).toRoute(),
+      ),
     );
   }, [context]);
 

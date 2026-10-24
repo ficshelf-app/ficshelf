@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
@@ -64,10 +66,10 @@ class _BookFusionSettingsSheet extends HookWidget {
 
     Future<void> save() async {
       if (!formKey.currentState!.validate()) {
-        HapticFeedback.vibrate();
+        unawaited(HapticFeedback.vibrate());
         return;
       }
-      HapticFeedback.mediumImpact();
+      unawaited(HapticFeedback.mediumImpact());
       await settings.saveBookFusionApiKey(controller.text);
       if (context.mounted) {
         Navigator.pop(context);
@@ -76,7 +78,7 @@ class _BookFusionSettingsSheet extends HookWidget {
     }
 
     Future<void> clear() async {
-      HapticFeedback.selectionClick();
+      unawaited(HapticFeedback.selectionClick());
       await settings.clearBookFusionApiKey();
       if (context.mounted) {
         Navigator.pop(context);
@@ -249,7 +251,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
 
     Future<void> saveAccount() async {
       if (!accountFormKey.currentState!.validate()) {
-        HapticFeedback.vibrate();
+        unawaited(HapticFeedback.vibrate());
         return;
       }
       final username = usernameController.text.trim();
@@ -264,7 +266,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
           );
           if (context.mounted) {
             TextInput.finishAutofillContext();
-            HapticFeedback.mediumImpact();
+            unawaited(HapticFeedback.mediumImpact());
             Navigator.pop(context);
             AppNotifications.showSuccess(
               context,
@@ -278,24 +280,24 @@ class _Ao3SessionSettingsSheet extends HookWidget {
           await settings.saveAo3Session('token-$username', username);
           if (context.mounted) {
             TextInput.finishAutofillContext();
-            HapticFeedback.mediumImpact();
+            unawaited(HapticFeedback.mediumImpact());
             Navigator.pop(context);
             AppNotifications.showSuccess(context, 'AO3 credentials saved.');
           }
         }
       } on AuthFailedError catch (e) {
         if (context.mounted) {
-          HapticFeedback.vibrate();
+          unawaited(HapticFeedback.vibrate());
           AppNotifications.showError(context, e.message);
         }
       } on FetchError catch (e) {
         if (context.mounted) {
-          HapticFeedback.vibrate();
+          unawaited(HapticFeedback.vibrate());
           AppNotifications.showError(context, 'Network error: ${e.message}');
         }
       } catch (e) {
         if (context.mounted) {
-          HapticFeedback.vibrate();
+          unawaited(HapticFeedback.vibrate());
           AppNotifications.showError(context, 'Unable to log in to AO3. Check credentials.');
         }
       } finally {
@@ -305,10 +307,10 @@ class _Ao3SessionSettingsSheet extends HookWidget {
 
     Future<void> saveToken() async {
       if (!tokenFormKey.currentState!.validate()) {
-        HapticFeedback.vibrate();
+        unawaited(HapticFeedback.vibrate());
         return;
       }
-      HapticFeedback.mediumImpact();
+      unawaited(HapticFeedback.mediumImpact());
       await settings.saveAo3Session(tokenController.text);
       await settings.clearAo3Credentials();
       if (context.mounted) {
@@ -318,7 +320,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
     }
 
     Future<void> clear() async {
-      HapticFeedback.selectionClick();
+      unawaited(HapticFeedback.selectionClick());
       await settings.clearAo3Session();
       if (context.mounted) {
         Navigator.pop(context);

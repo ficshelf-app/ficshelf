@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:auto_route/auto_route.dart';
@@ -260,7 +261,7 @@ SettingsControllerState useSettingsController() {
     );
 
     if (didDelete && context.mounted) {
-      context.router.replaceAll([const LoginRoute()]);
+      unawaited(context.router.replaceAll([const LoginRoute()]));
     }
   }, [context, auth, errorReporter, user]);
 
@@ -370,6 +371,6 @@ Future<void> confirmLogoutAndLeave(BuildContext context, {required bool isOfflin
   }
 
   if (context.mounted) {
-    context.router.replaceAll([const LogoutRoute()]);
+    unawaited(context.router.replaceAll([const LogoutRoute()]));
   }
 }

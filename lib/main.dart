@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:ficshelf/core/database/fics_dao.dart';
@@ -71,9 +72,9 @@ class FicShelfApp extends HookWidget {
           final fic = await db.queryFicForSource(url).getSingleOrNull();
           if (context.mounted) {
             if (fic != null) {
-              router.push(EditRoute(ficId: fic.id));
+              unawaited(router.push(EditRoute(ficId: fic.id)));
             } else {
-              router.push(EditRoute(url: url));
+              unawaited(router.push(EditRoute(url: url)));
             }
           }
         }
@@ -85,9 +86,9 @@ class FicShelfApp extends HookWidget {
           if (url != null) {
             final fic = await db.queryFicForSource(url).getSingleOrNull();
             if (fic != null) {
-              router.push(EditRoute(ficId: fic.id));
+              unawaited(router.push(EditRoute(ficId: fic.id)));
             } else {
-              router.push(EditRoute(url: url));
+              unawaited(router.push(EditRoute(url: url)));
             }
           }
         }

@@ -59,7 +59,7 @@ class MetadataService {
     }
   }
 
-  Future<Meta> fetchFicMetadata(Uri uri) async {
+  Future<Meta> fetchFicMetadata(Uri uri) {
     return _withAo3SessionRetry(
       uri: uri,
       action: (token) async {
@@ -92,7 +92,7 @@ class MetadataService {
     return download;
   }
 
-  Future<String?> saveDownloadedFic(DownloadedFic download) async {
+  Future<String?> saveDownloadedFic(DownloadedFic download) {
     final extensionIndex = download.fileName.lastIndexOf('.');
     final name = extensionIndex == -1
         ? download.fileName

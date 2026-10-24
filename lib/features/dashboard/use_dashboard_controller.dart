@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
@@ -79,10 +81,12 @@ DashboardControllerState useDashboardController({
 
     final (:preset, startDate: newStart, endDate: newEnd) = result;
 
-    context.router.navigate(
-      preset == 'month'
-          ? DashboardRoute(category: category)
-          : DashboardRoute(start: newStart, end: newEnd, preset: preset, category: category),
+    unawaited(
+      context.router.navigate(
+        preset == 'month'
+            ? DashboardRoute(category: category)
+            : DashboardRoute(start: newStart, end: newEnd, preset: preset, category: category),
+      ),
     );
   }, [startDate, endDate, datePreset, category]);
 

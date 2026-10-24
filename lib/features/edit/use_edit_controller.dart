@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:ficfetch/ficfetch.dart';
@@ -146,7 +148,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
       if (fic == null) {
         if (!context.mounted) return;
         AppNotifications.showError(context, 'Fic not found');
-        context.router.maybePop();
+        unawaited(context.router.maybePop());
         return;
       }
 

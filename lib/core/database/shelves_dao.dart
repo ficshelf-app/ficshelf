@@ -54,7 +54,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
         .then((updated) => updated.firstOrNull);
   }
 
-  Future<Shelf?> deleteShelf(String id) async {
+  Future<Shelf?> deleteShelf(String id) {
     return transaction(() async {
       final shelf = await (select(shelves)..where((t) => t.id.equals(id))).getSingleOrNull();
 

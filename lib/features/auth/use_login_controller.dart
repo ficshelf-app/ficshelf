@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
@@ -52,7 +54,7 @@ LoginControllerState useLoginController() {
     try {
       await loginAsOfflineUser(userService: userService, shelvesDao: shelvesDao);
       if (!context.mounted) return;
-      context.router.replace(DashboardRoute());
+      unawaited(context.router.replace(DashboardRoute()));
     } catch (e, stackTrace) {
       if (!context.mounted) return;
       errorReporter.handle(e, stackTrace, context: context, message: 'Error logging in offline');

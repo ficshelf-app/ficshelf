@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/features/auth/logout_screen.dart' show LogoutScreen;
 import 'package:ficshelf/injector.dart';
@@ -29,7 +31,7 @@ LogoutControllerState useLogoutController() {
     await userService.logout();
 
     if (context.mounted) {
-      context.router.replaceAll([const LoginRoute()]);
+      unawaited(context.router.replaceAll([const LoginRoute()]));
     }
   }
 

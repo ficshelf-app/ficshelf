@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
@@ -32,7 +34,7 @@ class LayoutScreen extends HookWidget {
       if (fic == null) {
         AppNotifications.showInfo(context, 'No unread fics to discover! Add some to get started.');
       } else {
-        context.router.push(DetailsRoute(ficId: fic.id));
+        unawaited(context.router.push(DetailsRoute(ficId: fic.id)));
       }
     } finally {
       if (context.mounted) {

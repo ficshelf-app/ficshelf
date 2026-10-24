@@ -159,7 +159,7 @@ class _KudosBurstPainter extends CustomPainter {
   }
 }
 
-Future<void> showCelebrationOverlay(BuildContext context) async {
+Future<void> showCelebrationOverlay(BuildContext context) {
   return showDialog<void>(
     context: context,
     barrierColor: Colors.black26,
