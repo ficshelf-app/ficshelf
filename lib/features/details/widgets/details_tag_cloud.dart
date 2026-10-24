@@ -1,4 +1,6 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -22,7 +24,7 @@ class DetailsTagCloud extends HookWidget {
         crossAxisAlignment: .start,
         spacing: AppSpacing.sm,
         children: [
-          Text('Tags', style: typeScale.titleMedium.copyWith(fontWeight: FontWeight.bold)),
+          const AppSectionHeader(title: 'Tags'),
           const Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
@@ -32,7 +34,7 @@ class DetailsTagCloud extends HookWidget {
               CustomShimmer(height: 32, width: 85, radius: AppRadius.sm),
               CustomShimmer(height: 32, width: 95, radius: AppRadius.sm),
             ],
-          ),
+          ).paddingHorizontal(AppSpacing.lg),
         ],
       );
     }
@@ -46,26 +48,13 @@ class DetailsTagCloud extends HookWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        Row(
-          children: [
-            Text(
-              'Tags',
-              style: typeScale.titleMedium.copyWith(
-                fontWeight: FontWeight.bold,
-                color: scheme.onSurface,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              '(${tags.length})',
-              style: typeScale.bodySmall.copyWith(
-                color: scheme.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
+        AppSectionHeader(
+          title: 'Tags',
+          action: Text(
+            '${tags.length}',
+            style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
+          ).paddingOnly(right: AppSpacing.sm),
         ),
-        const SizedBox(height: AppSpacing.md),
         AnimatedSize(
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeInOut,
@@ -88,7 +77,7 @@ class DetailsTagCloud extends HookWidget {
                 ),
             ],
           ),
-        ),
+        ).paddingHorizontal(AppSpacing.lg),
       ],
     );
   }

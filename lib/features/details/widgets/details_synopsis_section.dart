@@ -1,5 +1,7 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -22,10 +24,10 @@ class DetailsSynopsisSection extends HookWidget {
         crossAxisAlignment: .start,
         spacing: AppSpacing.sm,
         children: [
-          Text('Synopsis', style: typeScale.titleMedium.copyWith(fontWeight: FontWeight.bold)),
-          const CustomShimmer(height: 14, width: .infinity),
-          const CustomShimmer(height: 14, width: .infinity),
-          const CustomShimmer(height: 14, width: 220),
+          const AppSectionHeader(title: 'Synopsis'),
+          const CustomShimmer(height: 14, width: .infinity).paddingHorizontal(AppSpacing.lg),
+          const CustomShimmer(height: 14, width: .infinity).paddingHorizontal(AppSpacing.lg),
+          const CustomShimmer(height: 14, width: 220).paddingHorizontal(AppSpacing.lg),
         ],
       );
     }
@@ -64,20 +66,10 @@ class DetailsSynopsisSection extends HookWidget {
         return Column(
           crossAxisAlignment: .start,
           children: [
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 32, maxHeight: 32),
-              child: Row(
-                mainAxisAlignment: .spaceBetween,
-                children: [
-                  Text(
-                    'Synopsis',
-                    style: typeScale.titleMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                  if (isOverflowing)
-                    M3EButton(
+            AppSectionHeader(
+              title: 'Synopsis',
+              action: isOverflowing
+                  ? M3EButton(
                       style: M3EButtonStyle.text,
                       size: M3EButtonSize.xs,
                       onPressed: () => isExpanded.value = !isExpanded.value,
@@ -94,12 +86,10 @@ class DetailsSynopsisSection extends HookWidget {
                           ),
                         ],
                       ),
-                    ),
-                ],
-              ),
+                    )
+                  : null,
             ),
-            const SizedBox(height: AppSpacing.xs),
-            textWidget,
+            textWidget.paddingHorizontal(AppSpacing.lg),
           ],
         );
       },

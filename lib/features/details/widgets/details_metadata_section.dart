@@ -1,10 +1,11 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/details/widgets/metadata_card_cells.dart';
 import 'package:ficshelf/features/details/widgets/metadata_loading.dart';
 import 'package:ficshelf/features/details/widgets/metadata_source_card.dart';
 import 'package:intl/intl.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DetailsMetadataSection extends StatelessWidget {
@@ -15,27 +16,24 @@ class DetailsMetadataSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-    final typeScale = theme.typeScale;
-
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        Text(
-          'More Details',
-          style: typeScale.titleMedium.copyWith(
-            fontWeight: FontWeight.bold,
-            color: scheme.onSurface,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        if (isLoading)
-          const MetadataLoading()
-        else ...[
-          MetadataDatePills(created: _formatDate(fic!.createdAt), added: _formatDate(fic!.addedAt)),
-          if (fic!.source != null) MetadataSourceCard(fic: fic!, onOpenSource: onOpenSource),
-        ],
+        const AppSectionHeader(title: 'More Details'),
+        Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            if (isLoading)
+              const MetadataLoading()
+            else ...[
+              MetadataDatePills(
+                created: _formatDate(fic!.createdAt),
+                added: _formatDate(fic!.addedAt),
+              ),
+              if (fic!.source != null) MetadataSourceCard(fic: fic!, onOpenSource: onOpenSource),
+            ],
+          ],
+        ).paddingHorizontal(AppSpacing.lg),
       ],
     );
   }

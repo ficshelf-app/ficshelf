@@ -45,33 +45,27 @@ class DetailsScreen extends HookWidget {
                 spacing: AppSpacing.lg,
                 children: [
                   DetailsQuickStats(isLoading: controller.isLoading, fic: controller.fic),
-                  Padding(
-                    padding: const .symmetric(horizontal: AppSpacing.lg),
-                    child: Column(
-                      crossAxisAlignment: .stretch,
-                      spacing: AppSpacing.xl,
-                      children: [
-                        DetailsReadingHub(
-                          isLoading: controller.isLoading,
-                          fic: controller.fic,
-                          onRatingChanged: controller.onRatingChanged,
-                        ),
-                        DetailsSynopsisSection(
-                          isLoading: controller.isLoading,
-                          fic: controller.fic,
-                        ),
-                        DetailsTagCloud(
-                          isLoading: controller.isLoading,
-                          tags: controller.tags,
-                          onTagTapped: controller.onTagTapped,
-                        ),
-                        DetailsMetadataSection(
-                          isLoading: controller.isLoading,
-                          fic: controller.fic,
-                          onOpenSource: controller.onOpenSource,
-                        ),
-                      ],
-                    ),
+                  Column(
+                    crossAxisAlignment: .stretch,
+                    spacing: AppSpacing.md,
+                    children: [
+                      DetailsReadingHub(
+                        isLoading: controller.isLoading,
+                        fic: controller.fic,
+                        onRatingChanged: controller.onRatingChanged,
+                      ).paddingHorizontal(AppSpacing.lg),
+                      DetailsSynopsisSection(isLoading: controller.isLoading, fic: controller.fic),
+                      DetailsTagCloud(
+                        isLoading: controller.isLoading,
+                        tags: controller.tags,
+                        onTagTapped: controller.onTagTapped,
+                      ),
+                      DetailsMetadataSection(
+                        isLoading: controller.isLoading,
+                        fic: controller.fic,
+                        onOpenSource: controller.onOpenSource,
+                      ),
+                    ],
                   ),
                 ],
               ),
