@@ -58,7 +58,7 @@ class ShelfBrowseCard extends StatelessWidget {
                 children: [
                   Text(
                     shelf.name,
-                    style: typeScale.titleLarge.copyWith(
+                    style: typeScale.titleMedium.copyWith(
                       fontWeight: FontWeight.w700,
                       color: scheme.onSurface,
                     ),
