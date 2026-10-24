@@ -10,40 +10,39 @@ workspace:
   - packages/ficfetch
 
 dependencies:
-  flutter:
-    sdk: flutter
-  http: ^1.2.0
-  http_parser: ^4.1.2
   auto_route: ^11.1.0
-  flutter_hooks: ^0.21.3+1
-  intl: ^0.20.3
-  url_launcher: ^6.3.2
   awesome_extensions: ^2.1.0
-  ficfetch:
+  crypto: ^3.0.7
+  cupertino_ui: ^1.0.0
   curl_impersonate_dart:
     git:
       url: https://github.com/ficshelf-app/curl_impersonate_dart
-  file_picker: ^12.0.0-beta.7
-  file_saver: ^0.4.0
-  fade_shimmer: ^2.4.0
-  supabase_flutter: 2.14.2
-  local_auth: ^3.0.1
-  shared_preferences: ^2.5.5
-  flutter_native_splash: ^2.4.8
-  share_handler: ^0.0.25
-  flutter_dotenv: ^6.0.1
-  legalize: ^1.2.2
-  infinite_scroll_pagination: ^5.1.1
   drift: ^2.34.0
   drift_flutter: ^0.3.0
-  path_provider: ^2.1.6
-  uuid: ^4.5.3
-  internet_connection_checker_plus: ^3.1.0
-  injectable: ^3.0.0
-  get_it: ^9.2.1
+  fade_shimmer: ^2.4.0
+  ficfetch:
+  file_picker: ^12.0.0-beta.7
+  file_saver: ^0.4.0
+  flutter:
+    sdk: flutter
   flutter_animate: ^4.5.2
+  flutter_dotenv: ^6.0.1
+  flutter_hooks: ^0.21.3+1
+  flutter_native_splash: ^2.4.8
   flutter_scatter: ^0.2.0
-  share_plus: ^13.2.0
+  flutter_secure_storage: ^10.3.1
+  freezed_annotation: ^3.1.0
+  get_it: ^9.2.1
+  http: ^1.2.0
+  http_parser: ^4.1.2
+  infinite_scroll_pagination: ^5.1.1
+  injectable: ^3.0.0
+  internet_connection_checker_plus: ^3.1.0
+  intl: ^0.20.3
+  json_annotation: ^4.12.0
+  legalize: ^1.2.2
+  local_auth: ^3.0.1
+  marionette_flutter: ^0.7.0
   # Local checkout (~/Development/material_3_expressive) — upstream 1.1.6
   # merged, carrying FicShelf contributions that are not upstream:
   # M3ETextFormField (form wrapper with cursor-safe controller mutex),
@@ -53,31 +52,29 @@ dependencies:
   material_3_expressive:
     path: ../material_3_expressive
   material_ui: ^1.4.0
-  cupertino_ui: ^1.0.0
-
-  freezed_annotation: ^3.1.0
-  json_annotation: ^4.12.0
-  flutter_secure_storage: ^10.3.1
-  crypto: ^3.0.7
-  marionette_flutter: ^0.7.0
+  path_provider: ^2.1.6
+  share_handler: ^0.0.25
+  share_plus: ^13.2.0
+  shared_preferences: ^2.5.5
+  supabase_flutter: 2.14.2
+  url_launcher: ^6.3.2
+  uuid: ^4.5.3
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^6.0.0
-  drift_dev: ^2.34.1+1
   auto_route_generator: ^10.6.0
   build_runner: ^2.15.0
-  mockito: ^5.7.0
   coverage: ^1.15.1
+  drift_dev: ^2.34.1+1
+  flutter_test:
+    sdk: flutter
+  freezed: ^4.0.0-dev.3
+  injectable_generator: ^3.1.0
+  json_serializable: ^6.14.0
   mock_supabase_http_client:
     git:
       url: https://github.com/jwelmac/mock_supabase_http_client
       ref: bugfix/selecting-with-filter-on-empty-table
-  injectable_generator: ^3.1.0
-
-  freezed: ^4.0.0-dev.3
-  json_serializable: ^6.14.0
+  mockito: ^5.7.0
   very_good_analysis: ^11.0.0
 
 flutter:
