@@ -20,11 +20,11 @@ class AboutScreen extends StatelessWidget {
     return Scaffold(
       appBar: const M3EAppBar.top(leading: AppBackButton(), title: Text('About')),
       body: SingleChildScrollView(
-        padding: .fromLTRB(24, 24, 24, bottomContentPadding),
+        padding: .fromLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, bottomContentPadding),
         child: Column(
           children: [
             const BrandingHeader(subtitle: 'A modern fanfiction tracker', iconSize: 80),
-            const SizedBox(height: 48),
+            const SizedBox(height: AppSpacing.xl * 2),
             M3EList(
               color: scheme.surfaceContainerLow,
               itemCount: 2,
@@ -40,7 +40,7 @@ class AboutScreen extends StatelessWidget {
                 );
               },
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.xl),
             Text(
               'FicShelf is designed to help you organize and track your fanfiction reading across different platforms.',
               textAlign: .center,

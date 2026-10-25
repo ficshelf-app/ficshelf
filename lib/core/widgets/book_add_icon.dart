@@ -36,7 +36,7 @@ class BookAddIcon extends StatelessWidget {
               right: -effectiveSize * 0.08,
               bottom: -effectiveSize * 0.08,
               child: Container(
-                padding: const EdgeInsets.all(1.5),
+                padding: const EdgeInsets.all(1.5), // design-ok: proportional icon geometry
                 decoration: BoxDecoration(color: effectiveBadgeBg, shape: BoxShape.circle),
                 child: Icon(M3EIcons.add_rounded, size: badgeIconSize, color: effectiveColor),
               ),

@@ -55,7 +55,7 @@ class MilestoneBanner extends StatelessWidget {
               variant: .standard,
             ),
           ],
-        ).paddingSymmetric(horizontal: AppSpacing.lg, vertical: 14),
+        ).paddingSymmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
       ),
     );
   }

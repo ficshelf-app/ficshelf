@@ -55,7 +55,7 @@ class SettingsAccountHero extends StatelessWidget {
         height: 120,
         color: seal,
         child: Padding(
-          padding: const .only(top: 12, right: 16),
+          padding: const .only(top: AppSpacing.md, right: AppSpacing.lg),
           child: Center(
             child: Icon(sealIcon, size: AppIconSize.xl, color: onSeal),
           ),
@@ -78,7 +78,7 @@ class SettingsAccountHero extends StatelessWidget {
                   style: typeScale.headlineSmall.copyWith(fontWeight: .w700, color: onSurface),
                   maxLines: 1,
                 ),
-              ).paddingOnly(right: 88),
+              ).paddingOnly(right: SealedHeader.sealTextClearance),
               Text(_statusText(isOnline), style: typeScale.bodyMedium.copyWith(color: onSurface)),
               InkWell(
                 onTap: controller.onOpenWordCloud,

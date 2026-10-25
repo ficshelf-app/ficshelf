@@ -67,6 +67,7 @@ class LibraryScreen extends HookWidget {
       },
       child: Scaffold(
         appBar: AppBar(
+          // design-ok: M3EAppBar.top has no bottom slot for the filter bar
           automaticallyImplyLeading: false,
           leading: const ShellDrawerButton(),
           surfaceTintColor: Colors.transparent,

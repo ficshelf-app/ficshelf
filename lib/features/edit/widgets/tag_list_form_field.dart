@@ -1,3 +1,4 @@
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -76,11 +77,11 @@ class TagListFormField extends HookWidget {
       ),
       content: hasTags
           ? Padding(
-              padding: const EdgeInsets.only(top: 8, bottom: 4),
+              padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
               child: M3EChipGroup(
                 child: Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     for (final tag in tags.value)

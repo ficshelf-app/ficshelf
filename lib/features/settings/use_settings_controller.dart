@@ -179,7 +179,7 @@ SettingsControllerState useSettingsController() {
                       "Enter your new password below. Make sure it's at least 6 characters long.",
                       style: M3ETheme.of(dialogContext).typeScale.bodyMedium,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.lg),
                     M3ETextFormField(
                       controller: controller,
                       label: 'New Password',
@@ -188,7 +188,7 @@ SettingsControllerState useSettingsController() {
                       leading: const Icon(M3EIcons.lock_outline, size: AppIconSize.md),
                       validator: (val) => (val?.length ?? 0) < 6 ? 'Minimum 6 characters' : null,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.lg),
                     M3ETextFormField(
                       controller: confirmController,
                       label: 'Confirm Password',

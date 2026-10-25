@@ -39,7 +39,10 @@ class LibraryScrollToTopFab extends HookWidget {
             // padding.bottom for its body, while ShellBottomBar adds padding.bottom.
             // Right padding (16dp) + endFloat margin (16dp) = 32dp, which centers
             // this 40dp small FAB over the 56dp main FAB (right padding 24dp).
-            .paddingOnly(bottom: 62 + safeBottom, right: 16),
+            .paddingOnly(
+              bottom: 62 + safeBottom,
+              right: 16,
+            ), // design-ok: aligned to ShellBottomBar FAB (see above)
       ),
     );
   }

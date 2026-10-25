@@ -199,7 +199,7 @@ class _ColorSwatch extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
-          padding: const .all(3),
+          padding: const .all(AppSpacing.xs),
           decoration: BoxDecoration(
             shape: .circle,
             border: Border.all(color: isSelected ? scheme.onSurface : Colors.transparent, width: 2),
@@ -208,7 +208,11 @@ class _ColorSwatch extends StatelessWidget {
             decoration: BoxDecoration(color: color, shape: .circle),
             child: isSelected
                 ? const Center(
-                    child: Icon(M3EIcons.check_rounded, size: AppIconSize.md, color: Colors.white),
+                    child: Icon(
+                      M3EIcons.check_rounded,
+                      size: AppIconSize.md,
+                      color: Colors.white,
+                    ), // design-ok: fixed contrast on swatch hues
                   )
                 : null,
           ),

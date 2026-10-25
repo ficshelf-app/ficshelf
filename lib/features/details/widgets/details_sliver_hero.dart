@@ -126,9 +126,9 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                           children: [
                             if (isLoading) ...[
                               const CustomShimmer(height: 24, width: 160, radius: 6),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpacing.sm),
                               const CustomShimmer(height: 16, width: 100, radius: 6),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: AppSpacing.md),
                               const CustomShimmer(height: 28, width: 120, radius: 14),
                             ] else if (fic != null) ...[
                               Text(
@@ -263,7 +263,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
               elevated: true,
               onPressed: manageShelves,
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpacing.xs),
           ],
         ],
       ),

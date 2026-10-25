@@ -27,7 +27,7 @@ class TrashSummary extends StatelessWidget {
         height: 132,
         color: scheme.tertiary,
         child: Padding(
-          padding: const .only(top: 12, right: 4),
+          padding: const .only(top: AppSpacing.md, right: AppSpacing.xs),
           child: Center(
             child: Icon(
               M3EIcons.delete_outline_rounded,

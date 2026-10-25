@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/features/library/library_memory.dart';
 import 'package:ficshelf/layout.dart' show LayoutScreen;
 import 'package:ficshelf/router.gr.dart';
@@ -104,7 +105,12 @@ class ShellDrawer extends StatelessWidget {
           crossAxisAlignment: .stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 14, 8, 4),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xs,
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.xs,
+              ),
               child: Row(
                 children: [
                   M3EIconButton(
@@ -113,7 +119,7 @@ class ShellDrawer extends StatelessWidget {
                     onPressed: () => Navigator.of(context).maybePop(),
                     variant: .standard,
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
                       'FicShelf',
@@ -130,7 +136,7 @@ class ShellDrawer extends StatelessWidget {
                 selectedIndex: _destinations.indexOf(activeRoute),
                 onDestinationSelected: (index) => _onDestinationSelected(context, index),
                 trailing: Padding(
-                  padding: const .only(bottom: 8),
+                  padding: const .only(bottom: AppSpacing.sm),
                   child: M3ERailItemButton(
                     icon: const Icon(M3EIcons.settings),
                     label: 'Settings',

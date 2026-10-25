@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/branding_header.dart';
 import 'package:ficshelf/features/auth/use_biometric_gate_controller.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -29,7 +30,7 @@ class BiometricGate extends HookWidget {
                       title: 'App Locked',
                       subtitle: 'Please authenticate to open FicShelf',
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: AppSpacing.xl),
                     M3EButton.icon(
                       onPressed: controller.isAuthenticating ? null : controller.onAuthenticate,
                       size: M3EButtonSize.md,

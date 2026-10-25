@@ -18,7 +18,7 @@ class M3ESurface extends StatelessWidget {
 }
 
 /// Presents a Material 3 Expressive styled modal bottom sheet using Flutter's
-/// standard [showModalBottomSheet] with [isScrollControlled: true] to ensure
+/// standard modal bottom sheet with [isScrollControlled: true] to ensure
 /// text inputs, soft keyboard insets, and scrolling are properly handled.
 Future<T?> showM3EModalBottomSheet<T>({
   required BuildContext context,
@@ -31,6 +31,7 @@ Future<T?> showM3EModalBottomSheet<T>({
 }) {
   final scheme = M3ETheme.of(context).colorScheme;
   return showModalBottomSheet<T>(
+    // design-ok: the one wrapper
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,

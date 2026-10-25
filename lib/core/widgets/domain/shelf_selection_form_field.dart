@@ -73,11 +73,11 @@ class ShelfSelectionFormField extends HookWidget {
       trailing: const Icon(M3EIcons.arrow_drop_down_rounded),
       content: hasShelves
           ? Padding(
-              padding: const .symmetric(vertical: 2),
+              padding: const .symmetric(vertical: AppSpacing.xxs),
               child: M3EChipGroup(
                 child: Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     for (final shelf in selectedShelves)

@@ -81,7 +81,7 @@ class StatTile extends StatelessWidget {
                 height: 120,
                 color: colors.accent,
                 child: Padding(
-                  padding: const .only(top: 8, right: 16),
+                  padding: const .only(top: AppSpacing.sm, right: AppSpacing.lg),
                   child: Center(
                     child: Icon(sealIcon, size: AppIconSize.xl, color: colors.onAccent),
                   ),

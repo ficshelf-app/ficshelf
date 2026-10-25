@@ -51,7 +51,7 @@ class _DatePill extends StatelessWidget {
             child: Text(value, style: theme.typeScale.labelLarge.copyWith(fontWeight: .w700)),
           ),
         ],
-      ).paddingSymmetric(horizontal: AppSpacing.sm + AppSpacing.xxs, vertical: AppSpacing.xs + 1),
+      ).paddingSymmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
     );
   }
 }

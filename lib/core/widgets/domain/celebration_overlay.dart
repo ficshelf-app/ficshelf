@@ -44,7 +44,11 @@ class CelebrationOverlay extends HookWidget {
             width: 80,
             height: 80,
             decoration: BoxDecoration(color: context.primary, shape: .circle),
-            child: Icon(M3EIcons.check_rounded, size: 48, color: context.colorScheme.onPrimary),
+            child: Icon(
+              M3EIcons.check_rounded,
+              size: 48,
+              color: context.colorScheme.onPrimary,
+            ), // design-ok: celebration badge
           ),
         ),
       ],
@@ -109,7 +113,7 @@ class _KudosBurstPainter extends CustomPainter {
     final fade = 1 - Curves.easeIn.transform(math.min(1, math.max(0, (t - 0.6) / 0.4)));
 
     for (final (i, particle) in particles.indexed) {
-      final paint = Paint()..color = colors[i % colors.length].withValues(alpha: fade);
+      final paint = Paint()..color = colors[i % colors.length].alphaPercent(fade * 100);
       final offset =
           Offset.fromDirection(particle.angle, particle.distance * travel) + Offset(0, 18 * t * t);
       canvas
@@ -163,7 +167,7 @@ class _KudosBurstPainter extends CustomPainter {
 Future<void> showCelebrationOverlay(BuildContext context) {
   return showDialog<void>(
     context: context,
-    barrierColor: Colors.black26,
+    barrierColor: M3ETheme.of(context).colorScheme.scrim.alphaPercent(32),
     barrierDismissible: false,
     builder: (dialogContext) => CelebrationOverlay(
       onDismiss: () {

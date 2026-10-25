@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_back_button.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
@@ -25,7 +26,7 @@ class SettingsWordCloud extends StatelessWidget {
               const CustomShimmer(
                 height: 300,
                 width: .infinity,
-              ).paddingSymmetric(horizontal: 24).expanded()
+              ).paddingSymmetric(horizontal: AppSpacing.xl).expanded()
             else if (snapshot.hasError)
               AppStateView(
                 icon: M3EIcons.error_outline_rounded,
@@ -50,7 +51,7 @@ class SettingsWordCloud extends StatelessWidget {
                     delegate: ArchimedeanSpiralScatterDelegate(ratio: 1),
                     children: _buildScatterItems(context, snapshot.data!),
                   ),
-                ).paddingAll(16).toCenter(),
+                ).paddingAll(AppSpacing.lg).toCenter(),
               ).expanded(),
           ],
         ),

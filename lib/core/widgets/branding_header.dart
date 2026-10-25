@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,7 +39,7 @@ class BrandingHeader extends StatelessWidget {
             .animate()
             .fadeIn(duration: 600.ms)
             .scale(begin: const Offset(0.8, 0.8), curve: Curves.easeOutBack),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.lg),
         Text(
               'FicShelf',
               style: typeScale.headlineLarge.copyWith(
@@ -51,7 +52,7 @@ class BrandingHeader extends StatelessWidget {
             .fadeIn(delay: 200.ms, duration: 600.ms)
             .slideX(begin: 0.1, curve: Curves.easeOut),
         if (title != null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Text(
                 title!,
                 style: typeScale.headlineSmall.copyWith(fontWeight: .w500, color: scheme.secondary),
@@ -61,7 +62,7 @@ class BrandingHeader extends StatelessWidget {
               .slideX(begin: 0.1, curve: Curves.easeOut),
         ],
         if (subtitle != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Text(
             subtitle!,
             textAlign: crossAxisAlignment == .center ? .center : .start,

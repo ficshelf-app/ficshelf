@@ -11,6 +11,8 @@ class SealedHeader extends StatelessWidget {
     this.sealRight = -24,
     this.padding = const .all(AppSpacing.xl),
   });
+  static const double sealTextClearance = 88;
+
   final Color color;
   final Widget seal;
   final double sealTop;

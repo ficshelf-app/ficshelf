@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:fade_shimmer/fade_shimmer.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CustomShimmer extends StatelessWidget {
@@ -21,7 +22,7 @@ class CustomShimmer extends StatelessWidget {
         width: width,
         decoration: BoxDecoration(
           color: context.colorScheme.surfaceContainerHighest,
-          borderRadius: .circular(radius ?? 8),
+          borderRadius: .circular(radius ?? AppRadius.sm),
         ),
       );
     }
@@ -31,7 +32,7 @@ class CustomShimmer extends StatelessWidget {
       width: width,
       baseColor: context.primaryFixedDim,
       highlightColor: context.primaryContainer,
-      radius: radius ?? 8,
+      radius: radius ?? AppRadius.sm,
     );
   }
 }
