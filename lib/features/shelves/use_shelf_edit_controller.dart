@@ -2,7 +2,7 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
-import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -27,8 +27,6 @@ typedef ShelfEditControllerState = ({
 ShelfEditControllerState useShelfEditController({String? shelfId}) {
   final context = useContext();
   final shelvesDao = getIt<ShelvesDao>();
-  final scheme = M3ETheme.of(context).colorScheme;
-  final typeScale = M3ETheme.of(context).typeScale;
 
   final formKey = useMemoized(GlobalKey<FormState>.new);
   final nameController = useTextEditingController();
@@ -109,45 +107,28 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
   Future<void> delete() async {
     if (shelfId == null || isWorking.value) return;
 
-    final confirmed = await M3EDialog.show<bool>(
+    await runConfirmedAction(
       context,
-      dialog: M3ESurface(
-        child: M3EDialog(
-          icon: const Icon(M3EIcons.delete_outline),
-          title: 'Delete Shelf?',
-          content: Text(
-            'Are you sure you want to delete "${nameController.text}"? Fics on this shelf will not be deleted.',
-            style: typeScale.bodyMedium,
-          ),
-          actions: [
-            M3EButton.text(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
-            ),
-            M3EButton.text(
-              onPressed: () => Navigator.pop(context, true),
-              decoration: M3EButtonDecoration(
-                foregroundColor: WidgetStateProperty.all(scheme.error),
-              ),
-              child: const Text('Delete'),
-            ),
-          ],
-        ),
-      ),
+      icon: M3EIcons.delete_outline,
+      title: 'Delete Shelf?',
+      body:
+          'Are you sure you want to delete "${nameController.text}"? Fics on this shelf will not be deleted.',
+      confirmLabel: 'Delete',
+      isDestructive: true,
+      errorMessage: 'Could not delete shelf',
+      action: () async {
+        isWorking.value = true;
+        try {
+          await shelvesDao.deleteShelf(shelfId);
+          if (context.mounted) {
+            AppNotifications.showSuccess(context, 'Shelf deleted');
+            Navigator.of(context).pop<Shelf>();
+          }
+        } finally {
+          isWorking.value = false;
+        }
+      },
     );
-
-    if (confirmed != true || !context.mounted) return;
-
-    isWorking.value = true;
-    try {
-      await shelvesDao.deleteShelf(shelfId);
-      if (context.mounted) {
-        AppNotifications.showSuccess(context, 'Shelf deleted');
-        Navigator.of(context).pop<Shelf>();
-      }
-    } finally {
-      isWorking.value = false;
-    }
   }
 
   return (

@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/destructive_style.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
@@ -124,12 +125,10 @@ class ShelfEditSheet extends HookWidget {
           SheetActionBar(
             secondary: controller.isExisting
                 ? M3EButton(
-                    style: .text,
+                    style: .tonal,
                     size: .md,
                     onPressed: controller.isWorking.value ? null : controller.delete,
-                    decoration: M3EButtonDecoration(
-                      foregroundColor: WidgetStateProperty.all(scheme.error),
-                    ),
+                    decoration: destructiveTonal(scheme),
                     child: const Text('Delete'),
                   )
                 : M3EButton(

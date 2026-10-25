@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/destructive_style.dart';
 import 'package:ficshelf/core/widgets/sealed_header.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -82,12 +83,7 @@ class TrashSummary extends StatelessWidget {
                 onPressed: onClearAll,
                 icon: const Icon(M3EIcons.delete_sweep_rounded),
                 label: const Text('Clear all'),
-                decoration: M3EButtonDecoration(
-                  backgroundColor: WidgetStateProperty.all(
-                    scheme.onTertiaryContainer.alphaPercent(12),
-                  ),
-                  foregroundColor: WidgetStateProperty.all(scheme.error),
-                ),
+                decoration: destructiveTonal(scheme),
               ),
             ],
           ),

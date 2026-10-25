@@ -1,4 +1,5 @@
 import 'package:ficshelf/core/utils/app_notifications.dart';
+import 'package:ficshelf/core/utils/destructive_style.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -39,12 +40,7 @@ Future<bool> runConfirmedAction(
                 onPressed: () => Navigator.of(dialogContext).pop(true),
                 icon: Icon(confirmIcon ?? icon),
                 label: Text(confirmLabel),
-                decoration: isDestructive
-                    ? M3EButtonDecoration(
-                        backgroundColor: WidgetStateProperty.all(scheme.error),
-                        foregroundColor: WidgetStateProperty.all(scheme.onError),
-                      )
-                    : null,
+                decoration: isDestructive ? destructiveFilled(scheme) : null,
               ),
             ],
           ),

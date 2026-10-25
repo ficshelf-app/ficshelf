@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/destructive_style.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/discard_guard.dart';
@@ -160,12 +161,10 @@ class _BookFusionSettingsSheet extends HookWidget {
                         )
                       : null)
                 : M3EButton(
-                    style: .text,
+                    style: .tonal,
                     size: .md,
                     onPressed: clear,
-                    decoration: M3EButtonDecoration(
-                      foregroundColor: WidgetStateProperty.all(scheme.error),
-                    ),
+                    decoration: destructiveTonal(scheme),
                     child: const Text('Disconnect'),
                   ),
             primary: inEditMode
@@ -442,12 +441,10 @@ class _Ao3SessionSettingsSheet extends HookWidget {
                         )
                       : null)
                 : M3EButton(
-                    style: .text,
+                    style: .tonal,
                     size: .md,
                     onPressed: clear,
-                    decoration: M3EButtonDecoration(
-                      foregroundColor: WidgetStateProperty.all(scheme.error),
-                    ),
+                    decoration: destructiveTonal(scheme),
                     child: const Text('Disconnect'),
                   ),
             primary: !inEditMode

@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/destructive_style.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/settings/use_settings_controller.dart';
@@ -14,108 +15,65 @@ class SettingsDangerZoneSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
-    final typeScale = theme.typeScale;
     final user = controller.user;
     final isOnline = user?.isOnline == true;
+    final accountRow = user == null || !(isOnline || user.isOffline)
+        ? null
+        : (
+            headline: isOnline ? 'Delete Account' : 'Reset Guest Data',
+            supporting: isOnline ? 'Delete account and synced fics' : 'Wipe local data',
+            label: isOnline ? 'Delete' : 'Reset',
+            onPressed: (isOnline && !controller.isConnected) ? null : controller.onDeleteAccount,
+          );
+    final rows = [
+      (
+        headline: 'Clear Library',
+        supporting: 'Delete all fics and shelves',
+        label: 'Delete All',
+        onPressed: controller.onDeleteAllData,
+      ),
+      ?accountRow,
+    ];
 
     return AppSection(
       header: const AppSectionHeader(title: 'Danger Zone'),
-      child: M3ECard(
-        variant: M3ECardVariant.outlined,
-        border: BorderSide(color: scheme.error.alphaPercent(35)),
-        color: scheme.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        padding: const .all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: .start,
-          children: [
-            Row(
-              spacing: AppSpacing.sm,
-              children: [
-                Icon(M3EIcons.warning_amber_rounded, color: scheme.error, size: 20),
-                Text(
-                  'These actions are permanent.',
-                  style: typeScale.bodySmall.copyWith(color: scheme.error, fontWeight: .w500),
-                ).expanded(),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              mainAxisAlignment: .spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: .start,
-                  children: [
-                    Text(
-                      'Clear Library',
-                      style: typeScale.titleSmall.copyWith(
-                        fontWeight: .w700,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      'Delete all fics and shelves',
-                      style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                    ),
-                  ],
-                ).expanded(),
-                const SizedBox(width: AppSpacing.sm),
-                M3EButton(
-                  style: M3EButtonStyle.tonal,
-                  size: M3EButtonSize.xs,
-                  decoration: M3EButtonDecoration(
-                    backgroundColor: WidgetStatePropertyAll(scheme.errorContainer),
-                    foregroundColor: WidgetStatePropertyAll(scheme.onErrorContainer),
-                  ),
-                  onPressed: controller.onDeleteAllData,
-                  child: const Text('Delete All'),
-                ),
-              ],
-            ),
-            if (isOnline || user?.isOffline == true) ...[
-              const SizedBox(height: AppSpacing.md),
-              M3EDivider(color: scheme.outlineVariant.alphaPercent(40)),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                mainAxisAlignment: .spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: .start,
-                    children: [
-                      Text(
-                        isOnline ? 'Delete Account' : 'Reset Guest Data',
-                        style: typeScale.titleSmall.copyWith(
-                          fontWeight: .w700,
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      Text(
-                        isOnline ? 'Delete account and synced fics' : 'Wipe local data',
-                        style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                      ),
-                    ],
-                  ).expanded(),
-                  const SizedBox(width: AppSpacing.sm),
-                  M3EButton(
-                    style: M3EButtonStyle.tonal,
-                    size: M3EButtonSize.xs,
-                    decoration: M3EButtonDecoration(
-                      backgroundColor: WidgetStatePropertyAll(scheme.errorContainer),
-                      foregroundColor: WidgetStatePropertyAll(scheme.onErrorContainer),
-                    ),
-                    onPressed: (isOnline && !controller.isConnected)
-                        ? null
-                        : controller.onDeleteAccount,
-                    child: Text(isOnline ? 'Delete' : 'Reset'),
-                  ),
-                ],
-              ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: AppSpacing.sm,
+        children: [
+          Row(
+            spacing: AppSpacing.sm,
+            children: [
+              Icon(M3EIcons.warning_amber_rounded, color: scheme.error, size: 20),
+              Text(
+                'These actions are permanent.',
+                style: theme.typeScale.bodySmall.copyWith(color: scheme.error, fontWeight: .w500),
+              ).expanded(),
             ],
-          ],
-        ),
-      ).paddingSymmetric(horizontal: AppSpacing.sm),
+          ).paddingHorizontal(AppSpacing.lg),
+          M3EList(
+            itemCount: rows.length,
+            color: scheme.surfaceContainerLow,
+            innerRadius: AppRadius.cornerJoin,
+            margin: const .symmetric(horizontal: AppSpacing.sm),
+            padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+            itemBuilder: (context, index) {
+              final row = rows[index];
+              return M3EListItem(
+                headline: row.headline,
+                supportingText: row.supporting,
+                trailing: M3EButton(
+                  style: .tonal,
+                  size: .xs,
+                  decoration: destructiveTonal(scheme),
+                  onPressed: row.onPressed,
+                  child: Text(row.label),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
