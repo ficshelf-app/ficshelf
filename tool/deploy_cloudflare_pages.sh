@@ -47,7 +47,7 @@ EOF
   } > .env
 fi
 
-build_args=(web --release)
+build_args=(web --release --wasm)
 
 if [[ -n "${SUPABASE_URL:-}" ]]; then
   build_args+=(--dart-define "SUPABASE_URL=${SUPABASE_URL}")
