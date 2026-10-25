@@ -24,6 +24,8 @@ typedef ShelfEditControllerState = ({
   Future<void> Function() delete,
 });
 
+typedef _ShelfFields = (String name, String description, String? icon, String? color);
+
 ShelfEditControllerState useShelfEditController({String? shelfId}) {
   final context = useContext();
   final shelvesDao = getIt<ShelvesDao>();
@@ -34,7 +36,7 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
   final selectedIcon = useState<String?>(null);
   final selectedColor = useState<String?>(null);
   final isWorking = useState(false);
-  final initial = useRef<(String, String, String?, String?)>(('', '', null, null));
+  final initial = useRef<_ShelfFields>(('', '', null, null));
   useListenable(
     Listenable.merge([nameController, descriptionController, selectedIcon, selectedColor]),
   );

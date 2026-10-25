@@ -80,7 +80,7 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - Cards utilize `M3ECardVariant.filled` or `M3ECardVariant.outlined` for clear boundary definition.
 
 ## Shapes
-- Outer list containers and hero cards use large rounded corners (`AppRadius.lg` = 16dp or `AppRadius.xl` = 24dp). Modal sheet top corners and `SealedHeader` use `AppRadius.xxl` = 28dp..
+- Outer list containers and hero cards use large rounded corners (`AppRadius.lg` = 16dp or `AppRadius.xl` = 24dp). Modal sheet top corners and `SealedHeader` use `AppRadius.xxl` = 28dp.
 - Inner items in grouped lists have subtle corner joins (`AppRadius.cornerJoin` = 3dp) with 2dp gaps.
 - Buttons, chips, and switches follow expressive pill/stadium shapes.
 

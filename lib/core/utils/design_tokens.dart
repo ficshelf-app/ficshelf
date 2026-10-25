@@ -36,11 +36,6 @@ class AppTypeScale {
 
 /// Fixed-size chrome dimensions.
 class AppChrome {
-  /// Height of the floating M3E toolbar pill, and of the slot that holds it.
-  ///
-  /// M3EToolbar sizes its pill from the package's fixed
-  /// `M3EToolbarTokens.containerSize` (64), so every `SizedBox` wrapping one
-  /// must match or the pill is clipped or floats off-centre in the slot.
   static const double toolbarHeight = 64;
 
   static double shellScrollClearance(BuildContext context) =>

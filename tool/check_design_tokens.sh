@@ -6,7 +6,7 @@ EXCLUDE=(-g '!lib/core/widgets/domain/cover_*.dart' -g '!lib/**/*.g.dart' -g '!l
 
 has_opt_out() {
   local file=$1 line=$2
-  sed -n "$((line > 1 ? line - 1 : 1)),$((line + 2))p" "$file" | grep -q 'design-ok'
+  sed -n "${line},$((line + 1))p" "$file" | grep -q 'design-ok'
 }
 
 check() {

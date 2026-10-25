@@ -31,7 +31,7 @@ Future<T?> showM3EModalBottomSheet<T>({
 }) {
   final scheme = M3ETheme.of(context).colorScheme;
   return showModalBottomSheet<T>(
-    // design-ok: the one wrapper
+    // design-ok: the app's single modal sheet entry point
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
