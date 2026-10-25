@@ -295,6 +295,7 @@ class _ShelvesListContent extends StatelessWidget {
         final ficCount = shelves[index].ficCount;
         final id = shelf.id;
         final isSelected = selectedIds.contains(id);
+        final shelfColor = ShelfColors.parseColor(shelf.color) ?? scheme.primary;
         final count = '$ficCount ${ficCount == 1 ? 'fic' : 'fics'}';
         final description = shelf.description?.trim() ?? '';
 
@@ -302,9 +303,11 @@ class _ShelvesListContent extends StatelessWidget {
           headline: shelf.name,
           supportingText: description.isEmpty ? count : '$count · $description',
           selected: isSelected,
-          leading: Icon(
-            ShelfIcons.getIcon(shelf.icon),
-            color: ShelfColors.parseColor(shelf.color) ?? scheme.primary,
+          leading: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(color: shelfColor.alphaPercent(26), shape: .circle),
+            child: Icon(ShelfIcons.getIcon(shelf.icon), size: 22, color: shelfColor),
           ),
           trailing: allowMultiple
               ? M3ECheckbox(
