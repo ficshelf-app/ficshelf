@@ -76,7 +76,7 @@ class StatTile extends StatelessWidget {
               top: -24,
               right: -24,
               child: M3EShapeContainer(
-                kind: M3EShapeKind.cookie6Sided,
+                kind: M3EShapeKind.cookie12Sided,
                 width: 120,
                 height: 120,
                 color: colors.accent,

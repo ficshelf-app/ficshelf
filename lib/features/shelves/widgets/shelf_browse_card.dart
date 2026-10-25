@@ -93,7 +93,7 @@ class ShelfBrowseCard extends StatelessWidget {
           Row(
             children: [
               Wrap(
-                spacing: AppSpacing.xs,
+                spacing: AppSpacing.md,
                 runSpacing: AppSpacing.xs,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
