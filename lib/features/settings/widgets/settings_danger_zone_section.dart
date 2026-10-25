@@ -20,7 +20,7 @@ class SettingsDangerZoneSection extends StatelessWidget {
     final accountRow = user == null || !(isOnline || user.isOffline)
         ? null
         : (
-            headline: isOnline ? 'Delete Account' : 'Reset Guest Data',
+            headline: isOnline ? 'Delete Account' : 'Reset Local Data',
             supporting: isOnline ? 'Delete account and synced fics' : 'Wipe local data',
             label: isOnline ? 'Delete' : 'Reset',
             onPressed: (isOnline && !controller.isConnected) ? null : controller.onDeleteAccount,

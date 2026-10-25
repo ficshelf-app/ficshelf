@@ -168,7 +168,7 @@ void main() {
 
     expect(find.text('Local Library'), findsOneWidget);
     expect(find.text('Exit Guest'), findsOneWidget);
-    expect(find.text('Reset Guest Data'), findsOneWidget);
+    expect(find.text('Reset Local Data'), findsOneWidget);
   });
 
   testWidgets('toggling biometric card updates setting', (tester) async {
