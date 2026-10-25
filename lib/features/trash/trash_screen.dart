@@ -8,7 +8,6 @@ import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/trash/use_trash_controller.dart';
 import 'package:ficshelf/features/trash/widgets/trash_summary.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -63,15 +62,11 @@ class TrashScreen extends HookWidget {
   }
 }
 
-final _wordCountFormat = NumberFormat.compact();
-
 M3EListItem _item(BuildContext context, TrashControllerState controller, Fic fic) {
   final scheme = M3ETheme.of(context).colorScheme;
 
   return buildFicListItem(
     fic,
-    supportingText:
-        'by ${fic.author} · ${_wordCountFormat.format(fic.words)} words · ${fic.readStatus.label}',
     trailing: M3EIconButton(
       icon: const Icon(M3EIcons.restore_from_trash),
       tooltip: 'Restore',

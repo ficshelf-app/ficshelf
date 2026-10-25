@@ -125,6 +125,6 @@ void main() {
     // Discovery section should show the unread fic
     expect(find.text('Discovery'), findsOneWidget);
     expect(find.text('Harry Potter and the Secret'), findsOneWidget);
-    expect(find.text('Jane Smith'), findsOneWidget);
+    expect(find.text('by Jane Smith · 25K words · Unread'), findsOneWidget);
   });
 }
