@@ -102,7 +102,6 @@ class _ErrorView extends StatelessWidget {
       message: message,
       compact: true,
       action: M3EButton.icon(
-        style: .tonal,
         onPressed: onRetry,
         icon: const Icon(M3EIcons.refresh_rounded),
         label: const Text('Retry'),
@@ -159,7 +158,6 @@ class _ReadyView extends StatelessWidget {
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: M3EButton.icon(
-                style: .tonal,
                 onPressed: controller.isWorking ? null : controller.onShare,
                 icon: const Icon(M3EIcons.ios_share_rounded),
                 label: const Text('Share'),

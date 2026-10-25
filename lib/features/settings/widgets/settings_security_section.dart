@@ -1,6 +1,7 @@
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
+import 'package:ficshelf/core/widgets/biometric_lock_switch.dart';
 import 'package:ficshelf/features/settings/use_settings_controller.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,13 +40,11 @@ class SettingsSecuritySection extends StatelessWidget {
                     ? 'Require on app open'
                     : 'Not available',
                 trailing: IgnorePointer(
-                  child: M3ESwitch(
+                  child: BiometricLockSwitch(
                     value: controller.biometricsEnabled,
                     onChanged: controller.biometricsAvailable
                         ? controller.onBiometricsToggled
                         : null,
-                    selectedIcon: const Icon(M3EIcons.lock, size: 14),
-                    unselectedIcon: const Icon(M3EIcons.lock_open, size: 14),
                   ),
                 ),
                 enabled: controller.biometricsAvailable,

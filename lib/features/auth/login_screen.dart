@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/biometric_lock_switch.dart';
 import 'package:ficshelf/features/auth/use_login_controller.dart';
 import 'package:ficshelf/features/auth/widgets/auth_email_field.dart';
 import 'package:ficshelf/features/auth/widgets/auth_form_controls.dart';
@@ -52,15 +53,18 @@ class LoginScreen extends HookWidget {
             .slideY(begin: 0.1, curve: Curves.easeOut),
         const SizedBox(height: AppSpacing.lg),
         if (controller.biometricsAvailable)
-          M3EListItem(
-                headline: 'Enable Biometric Lock',
-                supportingText: 'Use fingerprint/face to unlock app',
-                leading: const Icon(M3EIcons.fingerprint),
-                trailing: M3ESwitch(
-                  value: controller.biometricsEnabled,
-                  onChanged: controller.onBiometricsChanged,
-                  selectedIcon: const Icon(M3EIcons.fingerprint),
-                  semanticLabel: 'enable_biometric_lock',
+          M3EList(
+                itemCount: 1,
+                color: M3ETheme.of(context).colorScheme.surfaceContainerLow,
+                itemBuilder: (context, _) => M3EListItem(
+                  headline: 'Enable Biometric Lock',
+                  supportingText: 'Use fingerprint/face to unlock app',
+                  leading: const Icon(M3EIcons.fingerprint),
+                  trailing: BiometricLockSwitch(
+                    value: controller.biometricsEnabled,
+                    onChanged: controller.onBiometricsChanged,
+                    semanticLabel: 'enable_biometric_lock',
+                  ),
                 ),
               )
               .animate()

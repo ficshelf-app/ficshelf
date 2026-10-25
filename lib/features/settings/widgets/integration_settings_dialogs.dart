@@ -350,6 +350,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
                       children: [
                         M3EButtonGroup(
                           type: .connected,
+                          size: .xs,
                           selectionRequired: true,
                           haptic: .light,
                           actions: const [

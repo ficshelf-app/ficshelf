@@ -14,7 +14,7 @@ class SingleSelectButton extends StatelessWidget {
 
     return M3EButtonGroup(
       spacing: AppSpacing.xs,
-      size: M3EButtonSize.custom(height: 34, hPadding: 8),
+      size: M3EButtonSize.xs,
       actions: [
         for (final entry in entries)
           M3EButtonGroupAction(label: Text(entry.value, maxLines: 1, overflow: .ellipsis)),

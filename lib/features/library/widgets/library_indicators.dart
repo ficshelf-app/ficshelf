@@ -15,7 +15,6 @@ class LibraryErrorIndicator extends StatelessWidget {
       title: 'Something went wrong',
       message: error,
       action: M3EButton.icon(
-        style: M3EButtonStyle.text,
         icon: const Icon(M3EIcons.refresh),
         label: const Text('Reset Filters'),
         onPressed: onRetry,
@@ -35,7 +34,6 @@ class LibraryNoResultsIndicator extends StatelessWidget {
       title: 'No matching fics!',
       message: 'Try adjusting your filters or clearing them to see more stories.',
       action: M3EButton.icon(
-        style: M3EButtonStyle.text,
         icon: const Icon(M3EIcons.clear),
         label: const Text('Clear Filters'),
         onPressed: onClearFilters,

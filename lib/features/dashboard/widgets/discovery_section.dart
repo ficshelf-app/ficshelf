@@ -38,7 +38,7 @@ class DiscoverySection extends StatelessWidget {
               }
             },
             type: .connected,
-            size: M3EButtonSize.custom(height: 34, hPadding: 10),
+            size: M3EButtonSize.xs,
           ).paddingHorizontal(AppSpacing.sm),
         ),
         const SizedBox(height: AppSpacing.sm),

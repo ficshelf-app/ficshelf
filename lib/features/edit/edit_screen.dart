@@ -111,6 +111,7 @@ class EditScreen extends HookWidget {
                             label: 'Save',
                             onPressed: controller.onSave,
                             enabled: !controller.isLoading,
+                            color: M3ETheme.of(context).colorScheme.primary,
                             active: true,
                           ),
                           if (ficId != null)

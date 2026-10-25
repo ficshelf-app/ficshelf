@@ -270,11 +270,7 @@ class _ShelvesListContent extends StatelessWidget {
         title: 'No matches',
         message: 'No shelves matching "$searchQuery"',
         compact: true,
-        action: M3EButton(
-          style: .text,
-          onPressed: onClearSearch,
-          child: const Text('Clear Search'),
-        ),
+        action: M3EButton(onPressed: onClearSearch, child: const Text('Clear Search')),
       ).paddingAll(AppSpacing.xl);
     }
 
