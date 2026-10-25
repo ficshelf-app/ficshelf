@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
@@ -12,7 +10,6 @@ import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:ficshelf/features/shelves/shelf_edit_sheet.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -122,7 +119,7 @@ class ShelfSelectionSheet extends HookWidget {
           ),
         ),
         Padding(
-          padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+          padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
           child: M3ESearchBar(
             controller: searchController,
             focusNode: searchFocusNode,
@@ -146,7 +143,7 @@ class ShelfSelectionSheet extends HookWidget {
 
         if (allowMultiple && allShelves.length > 1)
           Padding(
-            padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
+            padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xxs),
             child: Row(
               children: [
                 Text(
@@ -281,194 +278,48 @@ class _ShelvesListContent extends StatelessWidget {
       ).paddingAll(AppSpacing.xl);
     }
 
-    return ListView.separated(
-      controller: PrimaryScrollController.of(context),
-      shrinkWrap: true,
-      padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-      itemCount: shelves.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) {
-        final shelfWithCount = shelves[index];
-        final isSelected = selectedIds.contains(shelfWithCount.shelf.id);
-        return _ShelfCard(
-              key: ValueKey(shelfWithCount.shelf.id),
-              shelf: shelfWithCount.shelf,
-              ficCount: shelfWithCount.ficCount,
-              isSelected: isSelected,
-              allowMultiple: allowMultiple,
-              onTap: () => onToggleShelf(shelfWithCount.shelf.id),
-            )
-            .animate()
-            .fadeIn(duration: 150.ms, delay: math.min(250, index * 25).ms)
-            .slideY(begin: 0.05, duration: 150.ms);
-      },
-    );
-  }
-}
-
-class _ShelfCard extends StatelessWidget {
-  const new({
-    required this.shelf,
-    required this.ficCount,
-    required this.isSelected,
-    required this.allowMultiple,
-    required this.onTap,
-    super.key,
-  });
-  final Shelf shelf;
-  final int ficCount;
-  final bool isSelected;
-  final bool allowMultiple;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-    final typeScale = theme.typeScale;
-
-    final shelfColor = ShelfColors.parseColor(shelf.color) ?? scheme.primary;
-    final hasDescription = shelf.description != null && shelf.description!.trim().isNotEmpty;
-
-    final backgroundColor = isSelected ? shelfColor.alphaPercent(12) : scheme.surfaceContainerLow;
-    final borderColor = isSelected
-        ? shelfColor.alphaPercent(75)
-        : scheme.outlineVariant.alphaPercent(25);
-
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOutCubic,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: .circular(AppRadius.lg),
-        border: Border.all(color: borderColor, width: isSelected ? 1.5 : 1.0),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: .circular(AppRadius.lg),
-          child: Padding(
-            padding: const .all(AppSpacing.md),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(color: shelfColor.alphaPercent(18), shape: .circle),
-                  child: Icon(ShelfIcons.getIcon(shelf.icon), size: 22, color: shelfColor),
-                ),
-                const SizedBox(width: AppSpacing.md),
-
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: .start,
-                    mainAxisSize: .min,
-                    children: [
-                      Text(
-                        shelf.name,
-                        style: typeScale.titleMedium.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: scheme.onSurface,
-                        ),
-                        maxLines: 1,
-                        overflow: .ellipsis,
-                      ),
-                      if (hasDescription) ...[
-                        const SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          shelf.description!,
-                          style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                          maxLines: 1,
-                          overflow: .ellipsis,
-                        ),
-                      ],
-                      const SizedBox(height: AppSpacing.xxs),
-                      Row(
-                        children: [
-                          Icon(
-                            M3EIcons.auto_stories_rounded,
-                            size: 13,
-                            color: scheme.onSurfaceVariant.alphaPercent(70),
-                          ),
-                          const SizedBox(width: AppSpacing.xxs),
-                          Text(
-                            '$ficCount ${ficCount == 1 ? 'fic' : 'fics'}',
-                            style: typeScale.labelSmall.copyWith(
-                              color: scheme.onSurfaceVariant.alphaPercent(80),
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(width: AppSpacing.sm),
-
-                _SelectionIndicator(
-                  isSelected: isSelected,
-                  allowMultiple: allowMultiple,
-                  color: shelfColor,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SelectionIndicator extends StatelessWidget {
-  const new({required this.isSelected, required this.allowMultiple, required this.color});
-  final bool isSelected;
-  final bool allowMultiple;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
     final scheme = M3ETheme.of(context).colorScheme;
 
-    if (allowMultiple) {
-      return AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        width: 24,
-        height: 24,
-        decoration: BoxDecoration(
-          color: isSelected ? color : Colors.transparent,
-          borderRadius: .circular(AppRadius.xs),
-          border: Border.all(
-            color: isSelected ? color : scheme.outline.alphaPercent(40),
-            width: 1.5,
+    return M3EList.scrollable(
+      controller: PrimaryScrollController.of(context),
+      shrinkWrap: true,
+      itemCount: shelves.length,
+      color: scheme.surfaceContainerHigh,
+      innerRadius: AppRadius.cornerJoin,
+      margin: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+      padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+      semanticLabelBuilder: (index) => shelves[index].shelf.name,
+      onTap: (index) => onToggleShelf(shelves[index].shelf.id),
+      itemBuilder: (context, index) {
+        final shelf = shelves[index].shelf;
+        final ficCount = shelves[index].ficCount;
+        final id = shelf.id;
+        final isSelected = selectedIds.contains(id);
+        final count = '$ficCount ${ficCount == 1 ? 'fic' : 'fics'}';
+        final description = shelf.description?.trim() ?? '';
+
+        return M3EListItem(
+          headline: shelf.name,
+          supportingText: description.isEmpty ? count : '$count · $description',
+          selected: isSelected,
+          leading: Icon(
+            ShelfIcons.getIcon(shelf.icon),
+            color: ShelfColors.parseColor(shelf.color) ?? scheme.primary,
           ),
-        ),
-        child: isSelected
-            ? const Icon(M3EIcons.check_rounded, size: 16, color: Colors.white)
-            : null,
-      );
-    } else {
-      return AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        width: 24,
-        height: 24,
-        decoration: BoxDecoration(
-          shape: .circle,
-          border: Border.all(color: isSelected ? color : scheme.outline.alphaPercent(40), width: 2),
-        ),
-        child: isSelected
-            ? Center(
-                child: Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(color: color, shape: .circle),
+          trailing: allowMultiple
+              ? M3ECheckbox(
+                  value: isSelected,
+                  focusable: false,
+                  onChanged: (_) => onToggleShelf(id),
+                )
+              : M3ERadio<String>(
+                  value: id,
+                  groupValue: isSelected ? id : null,
+                  focusable: false,
+                  onChanged: (_) => onToggleShelf(id),
                 ),
-              )
-            : null,
-      );
-    }
+        );
+      },
+    );
   }
 }
