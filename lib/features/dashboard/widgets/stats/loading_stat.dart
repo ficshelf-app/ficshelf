@@ -11,11 +11,13 @@ class LoadingStat extends StatelessWidget {
     required this.icon,
     super.key,
     this.hasSubtitle = true,
+    this.lead = false,
     this.corners = const StatCorners(),
   });
   final String title;
   final IconData icon;
   final bool hasSubtitle;
+  final bool lead;
   final StatCorners corners;
 
   @override
@@ -43,7 +45,7 @@ class LoadingStat extends StatelessWidget {
           const CustomShimmer(height: 12, width: 120),
         ],
       ],
-    ).paddingAll(AppSpacing.lg);
+    ).paddingAll(lead.statContentPadding);
 
     return StatTile(tone: StatTone.secondary, corners: corners, child: content);
   }

@@ -39,6 +39,10 @@ class StatCorners {
   final bool right;
 }
 
+extension StatPadding on bool {
+  double get statContentPadding => this ? AppSpacing.lg : AppSpacing.md;
+}
+
 class StatTile extends StatelessWidget {
   const new({
     required this.tone,

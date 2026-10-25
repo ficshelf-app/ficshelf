@@ -41,12 +41,13 @@ class StatCard extends StatelessWidget {
         title: title,
         icon: icon,
         hasSubtitle: periodDescription != null,
+        lead: lead,
         corners: corners,
       );
     }
 
     if (snapshot.error != null) {
-      return ErrorStat(title: title, corners: corners);
+      return ErrorStat(title: title, lead: lead, corners: corners);
     }
 
     final theme = M3ETheme.of(context);
@@ -124,7 +125,7 @@ class StatCard extends StatelessWidget {
         value,
         if (subtitleWidget != null) ...[const SizedBox(height: AppSpacing.xs), subtitleWidget],
       ],
-    ).paddingAll(lead ? AppSpacing.lg : AppSpacing.md);
+    ).paddingAll(lead.statContentPadding);
 
     return StatTile(tone: tone, sealIcon: lead ? icon : null, corners: corners, child: content);
   }

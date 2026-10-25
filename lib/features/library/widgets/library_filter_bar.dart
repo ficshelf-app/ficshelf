@@ -24,7 +24,7 @@ class LibraryFilterBar extends StatelessWidget implements PreferredSizeWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Row(
-            spacing: AppSpacing.xs + AppSpacing.xxs,
+            spacing: AppSpacing.sm,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: AnimateList(
               interval: 50.ms,

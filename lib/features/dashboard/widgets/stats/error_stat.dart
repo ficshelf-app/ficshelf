@@ -5,8 +5,14 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ErrorStat extends StatelessWidget {
-  const new({required this.title, super.key, this.corners = const StatCorners()});
+  const new({
+    required this.title,
+    super.key,
+    this.lead = false,
+    this.corners = const StatCorners(),
+  });
   final String title;
+  final bool lead;
   final StatCorners corners;
 
   @override
@@ -35,7 +41,7 @@ class ErrorStat extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         Text('Unavailable', style: typeScale.bodySmall.copyWith(color: colors.onContainer)),
       ],
-    ).paddingAll(AppSpacing.lg);
+    ).paddingAll(lead.statContentPadding);
 
     return StatTile(tone: StatTone.secondary, corners: corners, child: content);
   }

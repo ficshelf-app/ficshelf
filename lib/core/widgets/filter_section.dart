@@ -54,25 +54,16 @@ class SelectionChipOption<T> {
 }
 
 class SelectionChipGroup<T> extends StatelessWidget {
-  const new({
-    required this.options,
-    required this.selected,
-    required this.onChanged,
-    super.key,
-    this.spacing = AppSpacing.sm,
-    this.runSpacing = AppSpacing.sm,
-  });
+  const new({required this.options, required this.selected, required this.onChanged, super.key});
   final Iterable<SelectionChipOption<T>> options;
   final T selected;
   final ValueChanged<T> onChanged;
-  final double spacing;
-  final double runSpacing;
 
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: spacing,
-      runSpacing: runSpacing,
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
       children: options.map((option) {
         return SelectionChip(
           label: option.label,

@@ -52,7 +52,9 @@ class DashboardQuickUpdateCarousel extends StatelessWidget {
                 height: 174,
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    final extent = constraints.maxWidth - (currentlyReading.length > 1 ? 20 : 8);
+                    final extent =
+                        constraints.maxWidth -
+                        (currentlyReading.length > 1 ? AppSpacing.xl : AppSpacing.sm);
                     return CarouselView(
                       itemExtent: extent,
                       shrinkExtent: extent,
