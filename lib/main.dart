@@ -104,6 +104,7 @@ class FicShelfApp extends HookWidget {
       child: Builder(
         builder: (context) => MaterialApp.router(
           title: 'FicShelf',
+          color: Theme.of(context).colorScheme.surface,
           theme: Theme.of(context),
           routerConfig: router.config(includePrefixMatches: true),
           builder: (context, child) {
