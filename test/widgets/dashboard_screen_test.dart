@@ -87,7 +87,7 @@ void main() {
 
     // Verify Discovery section and polished empty state
     expect(find.text('Discovery'), findsOneWidget);
-    expect(find.text('No fics in this category yet'), findsOneWidget);
+    expect(find.text('No fics in this category yet.'), findsOneWidget);
     expect(find.byIcon(M3EIcons.inbox), findsOneWidget);
   });
 

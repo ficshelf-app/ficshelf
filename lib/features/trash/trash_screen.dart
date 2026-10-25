@@ -1,12 +1,14 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
+import 'package:ficshelf/core/widgets/domain/fic_list_item.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/trash/use_trash_controller.dart';
-import 'package:ficshelf/features/trash/widgets/trash_fic_tile.dart';
 import 'package:ficshelf/features/trash/widgets/trash_summary.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,20 +48,47 @@ class TrashScreen extends HookWidget {
                   ),
                   M3EList(
                     itemCount: controller.fics.length,
-                    color: M3ETheme.of(context).colorScheme.surfaceContainerLow,
+                    colorBuilder: (_) => M3ETheme.of(context).colorScheme.surfaceContainerLow,
+                    innerRadius: AppRadius.cornerJoin,
                     margin: const .symmetric(horizontal: AppSpacing.sm),
                     padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
                     semanticLabelBuilder: (index) => controller.fics[index].title,
-                    itemBuilder: (context, index) => buildTrashFicItem(
-                      context,
-                      fic: controller.fics[index],
-                      onRestore: () => controller.onRestore(controller.fics[index]),
-                      onPermanentDelete: () => controller.onPermanentDelete(controller.fics[index]),
-                    ),
+                    itemBuilder: (context, index) =>
+                        _item(context, controller, controller.fics[index]),
                   ),
                 ],
               ),
             ),
     );
   }
+}
+
+final _wordCountFormat = NumberFormat.compact();
+
+M3EListItem _item(BuildContext context, TrashControllerState controller, Fic fic) {
+  final scheme = M3ETheme.of(context).colorScheme;
+
+  return buildFicListItem(
+    fic,
+    supportingText:
+        'by ${fic.author} · ${_wordCountFormat.format(fic.words)} words · ${fic.readStatus.label}',
+    trailing: M3EIconButton(
+      icon: const Icon(M3EIcons.restore_from_trash),
+      tooltip: 'Restore',
+      onPressed: () => controller.onRestore(fic),
+      variant: .tonal,
+    ),
+    swipe: M3EListItemSwipe(
+      mode: .reveal,
+      edge: .end,
+      trailing: [
+        M3EListSwipeAction(
+          icon: const Icon(M3EIcons.delete_forever),
+          backgroundColor: scheme.error,
+          foregroundColor: scheme.onError,
+          onPressed: () => controller.onPermanentDelete(fic),
+        ),
+      ],
+    ),
+  );
 }

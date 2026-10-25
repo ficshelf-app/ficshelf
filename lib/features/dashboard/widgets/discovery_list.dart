@@ -5,6 +5,7 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
+import 'package:ficshelf/core/widgets/domain/fic_list_item.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,13 +30,20 @@ class DiscoveryList extends StatelessWidget {
         itemCount: 3,
         color: listColor,
         margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        itemBuilder: (context, index) => const Column(
-          crossAxisAlignment: .start,
+        innerRadius: AppRadius.cornerJoin,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+        itemBuilder: (context, index) => Row(
+          spacing: AppSpacing.md,
           children: [
-            CustomShimmer(height: 16, width: 120),
-            SizedBox(height: 8),
-            CustomShimmer(height: 12, width: 80),
+            FicCover.placeholder(ficListCoverWidth),
+            const Column(
+              crossAxisAlignment: .start,
+              spacing: AppSpacing.sm,
+              children: [
+                CustomShimmer(height: 16, width: 120),
+                CustomShimmer(height: 12, width: 80),
+              ],
+            ),
           ],
         ),
       );
@@ -60,8 +68,9 @@ class DiscoveryList extends StatelessWidget {
     return M3EList(
       itemCount: rowCount,
       color: listColor,
+      innerRadius: AppRadius.cornerJoin,
       margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
       onTap: onSeeAll != null && fics.isNotEmpty
           ? (index) {
               if (index == fics.length) {
@@ -85,30 +94,7 @@ class DiscoveryList extends StatelessWidget {
           );
         }
 
-        final fic = fics[index];
-        return Row(
-          spacing: AppSpacing.md,
-          children: [
-            FicCover(fic: fic, width: 36),
-            Column(
-              crossAxisAlignment: .start,
-              children: [
-                Text(
-                  fic.title,
-                  style: typeScale.bodyMedium.copyWith(fontWeight: .w700, color: scheme.onSurface),
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                ),
-                Text(
-                  fic.author,
-                  style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                ),
-              ],
-            ).expanded(),
-          ],
-        );
+        return buildFicListItem(fics[index]);
       },
     );
   }

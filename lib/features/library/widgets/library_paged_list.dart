@@ -6,6 +6,7 @@ import 'package:ficshelf/features/library/widgets/library_item.dart';
 import 'package:ficshelf/features/library/widgets/library_item_shimmer.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LibraryPagedList extends StatelessWidget {
@@ -32,8 +33,7 @@ class LibraryPagedList extends StatelessWidget {
           itemBuilder: (context, item, index) {
             final child = LibraryItem(
               fic: item,
-              first: index == 0,
-              last: index == pagingController.items!.length - 1,
+              position: calculateCardPosition(index, pagingController.items!.length),
             );
 
             // Only animate if enabled (initial load) and within the first few items
@@ -66,7 +66,7 @@ class LibraryPagedList extends StatelessWidget {
           noMoreItemsIndicatorBuilder: (context) =>
               SizedBox(height: AppChrome.shellScrollClearance(context)),
           firstPageProgressIndicatorBuilder: (context) => nil,
-          newPageProgressIndicatorBuilder: (context) => const LibraryItemShimmer(last: true),
+          newPageProgressIndicatorBuilder: (context) => const LibraryItemShimmer(position: .last),
         ),
       ),
     );
