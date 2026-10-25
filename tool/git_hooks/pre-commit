@@ -16,3 +16,9 @@ if ! dart analyze; then
   echo "❌ dart analyze failed! Please fix analyzer errors before committing."
   exit 1
 fi
+
+echo "Checking design tokens..."
+if ! tool/check_design_tokens.sh; then
+  echo "❌ Design token check failed! Use tokens, or add '// design-ok: <reason>' for a real exception."
+  exit 1
+fi
