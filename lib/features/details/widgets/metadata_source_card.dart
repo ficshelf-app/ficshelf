@@ -32,7 +32,7 @@ class MetadataSourceCard extends StatelessWidget {
               color: scheme.tertiaryContainer.alphaPercent(40),
               borderRadius: BorderRadius.circular(M3EShapes.full),
             ),
-            child: Icon(M3EIcons.link_rounded, size: 16, color: scheme.tertiary),
+            child: Icon(M3EIcons.link_rounded, size: AppIconSize.sm, color: scheme.tertiary),
           ),
           const SizedBox(width: AppSpacing.sm),
           Column(

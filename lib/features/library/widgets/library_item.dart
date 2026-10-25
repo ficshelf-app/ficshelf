@@ -95,7 +95,11 @@ class LibraryItem extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xs),
                   Row(
                     children: [
-                      Icon(M3EIcons.library_books, size: 14, color: scheme.onSurfaceVariant),
+                      Icon(
+                        M3EIcons.library_books,
+                        size: AppIconSize.sm,
+                        color: scheme.onSurfaceVariant,
+                      ),
                       const SizedBox(width: AppSpacing.xs),
                       Text(
                         '${_wordCountFormat.format(fic.words)} words',

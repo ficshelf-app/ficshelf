@@ -129,7 +129,11 @@ class _ReadyView extends StatelessWidget {
         const SizedBox(height: AppSpacing.xl),
         Row(
           children: [
-            Icon(M3EIcons.description_rounded, size: 18, color: scheme.onSurfaceVariant),
+            Icon(
+              M3EIcons.description_rounded,
+              size: AppIconSize.md,
+              color: scheme.onSurfaceVariant,
+            ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(

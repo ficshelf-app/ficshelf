@@ -41,7 +41,7 @@ class EditSourceSection extends StatelessWidget {
                   ? M3EIconButton(
                       icon: isLoading
                           ? const M3ELoadingIndicator(size: 24)
-                          : const Icon(M3EIcons.content_paste, size: 20),
+                          : const Icon(M3EIcons.content_paste, size: AppIconSize.md),
                       tooltip: 'Paste link and fetch details',
                       onPressed: isLoading ? null : onPasteAndFetch,
                       variant: .standard,

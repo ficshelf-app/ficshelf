@@ -57,7 +57,7 @@ class FilterSheet extends HookWidget {
                   title: 'Rating',
                   child: StarRatingFormField(
                     value: state.value.ratingMin ?? 0,
-                    size: 36,
+                    size: AppIconSize.xl,
                     onChanged: (v) =>
                         state.value = state.value.copyWith(ratingMin: v == 0 ? null : v),
                   ).toCenter(),

@@ -34,7 +34,9 @@ class MilestonesProgress extends StatelessWidget {
         color: scheme.warning,
         child: Padding(
           padding: const .only(top: 12, right: 12),
-          child: Center(child: Icon(M3EIcons.emoji_events, size: 40, color: onSeal)),
+          child: Center(
+            child: Icon(M3EIcons.emoji_events, size: AppIconSize.xl, color: onSeal),
+          ),
         ),
       ),
       child: Column(

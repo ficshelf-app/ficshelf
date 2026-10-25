@@ -47,7 +47,11 @@ class ShelfBrowseCard extends StatelessWidget {
                   color: shelfColor.alphaPercent(14),
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: Icon(ShelfIcons.getIcon(shelf.icon), color: shelfColor, size: 22),
+                child: Icon(
+                  ShelfIcons.getIcon(shelf.icon),
+                  color: shelfColor,
+                  size: AppIconSize.lg,
+                ),
               ),
               const SizedBox(width: AppSpacing.md),
               Column(
@@ -76,7 +80,7 @@ class ShelfBrowseCard extends StatelessWidget {
                 ],
               ).expanded(),
               M3EIconButton(
-                icon: const Icon(M3EIcons.edit, size: 18),
+                icon: const Icon(M3EIcons.edit, size: AppIconSize.md),
                 tooltip: 'Edit shelf',
                 onPressed: onEdit,
                 variant: .standard,
@@ -118,7 +122,7 @@ class ShelfBrowseCard extends StatelessWidget {
               ).expanded(),
               Icon(
                 M3EIcons.chevron_right,
-                size: 20,
+                size: AppIconSize.md,
                 color: scheme.onSurfaceVariant.alphaPercent(60),
               ),
             ],

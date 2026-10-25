@@ -55,7 +55,7 @@ class SettingsSecuritySection extends StatelessWidget {
                 leading: Icon(M3EIcons.info_outline),
                 headline: 'About',
                 supportingText: 'Version 1.0.0',
-                trailing: Icon(M3EIcons.chevron_right, size: 20),
+                trailing: Icon(M3EIcons.chevron_right, size: AppIconSize.md),
               );
           }
         },

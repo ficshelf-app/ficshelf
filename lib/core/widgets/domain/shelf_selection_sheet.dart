@@ -111,7 +111,7 @@ class ShelfSelectionSheet extends HookWidget {
                 ),
               M3EButton.icon(
                 style: .tonal,
-                icon: const Icon(M3EIcons.add_rounded, size: 18),
+                icon: const Icon(M3EIcons.add_rounded, size: AppIconSize.md),
                 label: const Text('New Shelf'),
                 onPressed: createNewShelf,
               ),
@@ -203,13 +203,13 @@ class ShelfSelectionSheet extends HookWidget {
           primary: allowMultiple
               ? M3EButton.icon(
                   size: .md,
-                  icon: const Icon(M3EIcons.check_rounded, size: 18),
+                  icon: const Icon(M3EIcons.check_rounded, size: AppIconSize.md),
                   label: Text(selectedCount == 0 ? 'Save Selection' : 'Save ($selectedCount)'),
                   onPressed: () => Navigator.pop(context, selectedIds.value.toList()),
                 )
               : M3EButton.icon(
                   size: .md,
-                  icon: const Icon(M3EIcons.filter_list_rounded, size: 18),
+                  icon: const Icon(M3EIcons.filter_list_rounded, size: AppIconSize.md),
                   label: Text(selectedCount == 0 ? 'Show All Fics' : 'Apply Filter'),
                   onPressed: () => Navigator.pop(context, selectedIds.value.toList()),
                 ),
@@ -303,7 +303,7 @@ class _ShelvesListContent extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(color: shelfColor.alphaPercent(26), shape: .circle),
-            child: Icon(ShelfIcons.getIcon(shelf.icon), size: 22, color: shelfColor),
+            child: Icon(ShelfIcons.getIcon(shelf.icon), size: AppIconSize.lg, color: shelfColor),
           ),
           trailing: allowMultiple
               ? M3ECheckbox(

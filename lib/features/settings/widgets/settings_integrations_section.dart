@@ -41,7 +41,7 @@ class SettingsIntegrationsSection extends StatelessWidget {
                   mainAxisSize: .min,
                   children: [
                     if (controller.hasBookFusionApiKey)
-                      Icon(M3EIcons.check_circle, size: 18, color: scheme.success)
+                      Icon(M3EIcons.check_circle, size: AppIconSize.md, color: scheme.success)
                     else
                       Text(
                         'Not set',
@@ -50,7 +50,7 @@ class SettingsIntegrationsSection extends StatelessWidget {
                         ),
                       ),
                     const SizedBox(width: AppSpacing.xs),
-                    const Icon(M3EIcons.chevron_right, size: 20),
+                    const Icon(M3EIcons.chevron_right, size: AppIconSize.md),
                   ],
                 ),
               );
@@ -64,7 +64,7 @@ class SettingsIntegrationsSection extends StatelessWidget {
                   mainAxisSize: .min,
                   children: [
                     if (controller.hasAo3SessionToken)
-                      Icon(M3EIcons.check_circle, size: 18, color: scheme.success)
+                      Icon(M3EIcons.check_circle, size: AppIconSize.md, color: scheme.success)
                     else
                       Text(
                         'Not set',
@@ -73,7 +73,7 @@ class SettingsIntegrationsSection extends StatelessWidget {
                         ),
                       ),
                     const SizedBox(width: AppSpacing.xs),
-                    const Icon(M3EIcons.chevron_right, size: 20),
+                    const Icon(M3EIcons.chevron_right, size: AppIconSize.md),
                   ],
                 ),
               );

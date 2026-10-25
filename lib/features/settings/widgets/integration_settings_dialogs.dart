@@ -132,7 +132,7 @@ class _BookFusionSettingsSheet extends HookWidget {
                             supportingText: _keychainNote,
                             leading: const Icon(M3EIcons.vpn_key),
                             trailing: M3EIconButton(
-                              icon: const Icon(M3EIcons.content_paste, size: 20),
+                              icon: const Icon(M3EIcons.content_paste, size: AppIconSize.md),
                               tooltip: 'Paste from clipboard',
                               onPressed: () => _pasteFromClipboard(controller),
                               variant: .standard,
@@ -171,14 +171,14 @@ class _BookFusionSettingsSheet extends HookWidget {
                 ? M3EButton.icon(
                     size: .md,
                     onPressed: save,
-                    icon: const Icon(M3EIcons.check, size: 18),
+                    icon: const Icon(M3EIcons.check, size: AppIconSize.md),
                     label: const Text('Save Key'),
                   )
                 : M3EButton.icon(
                     style: .tonal,
                     size: .md,
                     onPressed: () => isEditing.value = true,
-                    icon: const Icon(M3EIcons.edit, size: 18),
+                    icon: const Icon(M3EIcons.edit, size: AppIconSize.md),
                     label: const Text('Change Key'),
                   ),
           ),
@@ -415,7 +415,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
                                   supportingText: _keychainNote,
                                   leading: const Icon(M3EIcons.vpn_key),
                                   trailing: M3EIconButton(
-                                    icon: const Icon(M3EIcons.content_paste, size: 20),
+                                    icon: const Icon(M3EIcons.content_paste, size: AppIconSize.md),
                                     tooltip: 'Paste from clipboard',
                                     onPressed: () => _pasteFromClipboard(tokenController),
                                     variant: .standard,
@@ -453,7 +453,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
                     style: .tonal,
                     size: .md,
                     onPressed: () => isEditing.value = true,
-                    icon: const Icon(M3EIcons.edit, size: 18),
+                    icon: const Icon(M3EIcons.edit, size: AppIconSize.md),
                     label: Text(hasCredentials ? 'Change Account' : 'Change Token'),
                   )
                 : isAccountMode
@@ -462,13 +462,13 @@ class _Ao3SessionSettingsSheet extends HookWidget {
                     onPressed: isLoading.value ? null : saveAccount,
                     icon: isLoading.value
                         ? M3ELoadingIndicator(size: 24, color: scheme.primary)
-                        : const Icon(M3EIcons.check, size: 18),
+                        : const Icon(M3EIcons.check, size: AppIconSize.md),
                     label: const Text('Log In'),
                   )
                 : M3EButton.icon(
                     size: .md,
                     onPressed: saveToken,
-                    icon: const Icon(M3EIcons.check, size: 18),
+                    icon: const Icon(M3EIcons.check, size: AppIconSize.md),
                     label: const Text('Save Token'),
                   ),
           ),
@@ -491,7 +491,7 @@ class _ConnectedStatus extends StatelessWidget {
       mainAxisSize: .min,
       spacing: AppSpacing.xs,
       children: [
-        Icon(M3EIcons.check_circle, size: 18, color: scheme.success),
+        Icon(M3EIcons.check_circle, size: AppIconSize.md, color: scheme.success),
         Text(
           label,
           style: theme.typeScale.labelLarge.copyWith(color: scheme.success, fontWeight: .w700),

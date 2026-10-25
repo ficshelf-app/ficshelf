@@ -33,7 +33,7 @@ class LoadingStat extends StatelessWidget {
           mainAxisAlignment: .spaceBetween,
           children: [
             Text(title, style: typeScale.titleSmall.copyWith(color: colors.onContainer)),
-            Icon(icon, size: 20, color: colors.onContainer.alphaPercent(70)),
+            Icon(icon, size: AppIconSize.md, color: colors.onContainer.alphaPercent(70)),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),

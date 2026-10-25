@@ -42,10 +42,10 @@ class LibraryFilterBar extends StatelessWidget implements PreferredSizeWidget {
                   leading: shelfId != null
                       ? Icon(
                           ShelfIcons.getIcon(controller.activeShelfIcon),
-                          size: 16,
+                          size: AppIconSize.sm,
                           color: controller.activeShelfColor,
                         )
-                      : const Icon(M3EIcons.shelves, size: 16),
+                      : const Icon(M3EIcons.shelves, size: AppIconSize.sm),
                   onPressed: controller.onOpenShelfFilter,
                 ).animate(target: shelfId != null ? 1 : 0).shake(hz: 3, rotation: 0.01),
                 M3EBadge(
@@ -62,7 +62,7 @@ class LibraryFilterBar extends StatelessWidget implements PreferredSizeWidget {
                       controller.activeFilterState.isActive
                           ? M3EIcons.filter_alt
                           : M3EIcons.filter_alt_outlined,
-                      size: 16,
+                      size: AppIconSize.sm,
                     ),
                     onPressed: controller.onOpenFilters,
                   ),
@@ -75,7 +75,7 @@ class LibraryFilterBar extends StatelessWidget implements PreferredSizeWidget {
             key: const Key('library-sort'),
             elevated: true,
             label: 'Sort',
-            leading: const Icon(M3EIcons.sort, size: 16),
+            leading: const Icon(M3EIcons.sort, size: AppIconSize.sm),
             onPressed: controller.onOpenSortOptions,
           ),
         ],

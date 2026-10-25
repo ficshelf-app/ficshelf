@@ -163,7 +163,11 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
-                                      Icon(M3EIcons.chevron_right_rounded, size: 18, color: color),
+                                      Icon(
+                                        M3EIcons.chevron_right_rounded,
+                                        size: AppIconSize.md,
+                                        color: color,
+                                      ),
                                     ],
                                   );
                                 },
@@ -237,7 +241,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
   Widget _buildShelvesSummary(BuildContext context, M3EColorScheme scheme, M3EThemeData theme) {
     if (shelves.isEmpty) {
       return M3EChip(
-        leading: const Icon(M3EIcons.add_rounded, size: 16),
+        leading: const Icon(M3EIcons.add_rounded, size: AppIconSize.sm),
         label: 'Add to shelf',
         elevated: true,
         onPressed: manageShelves,
@@ -252,7 +256,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
             M3EChip(
               leading: Icon(
                 ShelfIcons.getIcon(shelf.icon),
-                size: 14,
+                size: AppIconSize.sm,
                 color: ShelfColors.parseColor(shelf.color) ?? scheme.secondary,
               ),
               label: shelf.name,

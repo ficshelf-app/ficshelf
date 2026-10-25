@@ -293,7 +293,7 @@ class _Review extends StatelessWidget {
     );
     Widget lineIcon(IconData icon) => SizedBox(
       height: _lineHeight,
-      child: Icon(icon, size: 20, color: foreground.alphaPercent(70)),
+      child: Icon(icon, size: AppIconSize.md, color: foreground.alphaPercent(70)),
     );
     final text = review?.trim();
     final hasReview = text != null && text.isNotEmpty;

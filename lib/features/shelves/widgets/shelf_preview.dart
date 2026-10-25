@@ -32,7 +32,7 @@ class ShelfPreview extends StatelessWidget {
             Icon(
               M3EIcons.auto_stories_outlined,
               color: scheme.onSurfaceVariant.alphaPercent(60),
-              size: 20,
+              size: AppIconSize.md,
             ),
             const SizedBox(width: AppSpacing.sm),
             Text(

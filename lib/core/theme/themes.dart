@@ -12,7 +12,7 @@ class Themes {
     navigationRailTheme: const M3ENavigationRailTheme(
       itemExpandedHeight: 48,
       expandedIndicatorHeight: 48,
-      expandedIndicatorRadius: 24,
+      expandedIndicatorRadius: AppRadius.xl,
       expandedItemGap: AppSpacing.xs,
       expandedItemInset: AppSpacing.md,
       indicatorLeading: AppSpacing.md,

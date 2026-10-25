@@ -89,7 +89,7 @@ class DiscoveryList extends StatelessWidget {
                 style: typeScale.bodySmall.copyWith(color: scheme.primary, fontWeight: .w700),
               ),
               const SizedBox(width: AppSpacing.xs),
-              Icon(M3EIcons.arrow_forward_rounded, size: 16, color: scheme.primary),
+              Icon(M3EIcons.arrow_forward_rounded, size: AppIconSize.sm, color: scheme.primary),
             ],
           );
         }

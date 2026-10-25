@@ -65,7 +65,7 @@ class StatCard extends StatelessWidget {
           children: [
             Icon(
               difference > 0 ? M3EIcons.arrow_upward : M3EIcons.arrow_downward,
-              size: 14,
+              size: AppIconSize.sm,
               color: colors.onContainer,
             ),
             const SizedBox(width: AppSpacing.xs),
@@ -117,7 +117,7 @@ class StatCard extends StatelessWidget {
           mainAxisAlignment: .spaceBetween,
           children: [
             Text(title, style: typeScale.titleSmall.copyWith(color: colors.onContainer)),
-            if (!lead) Icon(icon, size: 20, color: colors.onContainer.alphaPercent(70)),
+            if (!lead) Icon(icon, size: AppIconSize.md, color: colors.onContainer.alphaPercent(70)),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),

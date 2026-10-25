@@ -31,7 +31,9 @@ class MilestoneBanner extends StatelessWidget {
               width: 52,
               height: 52,
               color: scheme.warning,
-              child: Center(child: Icon(milestone.icon, color: onSeal, size: 24)),
+              child: Center(
+                child: Icon(milestone.icon, color: onSeal, size: AppIconSize.lg),
+              ),
             ),
             Column(
               crossAxisAlignment: .start,
@@ -48,7 +50,7 @@ class MilestoneBanner extends StatelessWidget {
               ],
             ).expanded(),
             M3EIconButton(
-              icon: Icon(M3EIcons.close, size: 18, color: scheme.onSurface),
+              icon: Icon(M3EIcons.close, size: AppIconSize.md, color: scheme.onSurface),
               onPressed: onDismiss,
               variant: .standard,
             ),

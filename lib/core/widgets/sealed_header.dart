@@ -21,7 +21,7 @@ class SealedHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: .circular(AppRadius.xl + 8),
+      borderRadius: .circular(AppRadius.xxl),
       child: Stack(
         children: [
           Container(width: double.infinity, color: color, padding: padding, child: child),

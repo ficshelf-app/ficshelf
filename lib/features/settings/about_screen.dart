@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_back_button.dart';
 import 'package:ficshelf/core/widgets/branding_header.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -34,7 +35,7 @@ class AboutScreen extends StatelessWidget {
                 return M3EListItem(
                   headline: 'Source Code',
                   supportingText: 'github.com/ficshelf-app/ficshelf',
-                  trailing: const Icon(M3EIcons.open_in_new, size: 20),
+                  trailing: const Icon(M3EIcons.open_in_new, size: AppIconSize.md),
                   onTap: () => launchUrl(Uri.parse('https://github.com/ficshelf-app/ficshelf')),
                 );
               },

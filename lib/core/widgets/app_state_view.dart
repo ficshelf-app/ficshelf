@@ -36,7 +36,11 @@ class AppStateView extends StatelessWidget {
     Widget content = Column(
       mainAxisAlignment: .center,
       children: [
-        Icon(icon, size: compact ? 40 : 120, color: effectiveIconColor.alphaPercent(50))
+        Icon(
+              icon,
+              size: compact ? AppIconSize.xl : AppIconSize.hero,
+              color: effectiveIconColor.alphaPercent(50),
+            )
             .animate(
               onPlay: (controller) {
                 if (isAnimated) controller.repeat(reverse: true);

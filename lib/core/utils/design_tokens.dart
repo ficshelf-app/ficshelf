@@ -16,8 +16,17 @@ class AppRadius {
   static const double md = 12;
   static const double lg = 16;
   static const double xl = 24;
+  static const double xxl = 28;
   static const double round = 999;
   static const double cornerJoin = 3;
+}
+
+class AppIconSize {
+  static const double sm = 16;
+  static const double md = 20;
+  static const double lg = 24;
+  static const double xl = 40;
+  static const double hero = 120;
 }
 
 class AppTypeScale {

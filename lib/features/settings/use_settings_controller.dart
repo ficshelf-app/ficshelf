@@ -6,6 +6,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/core/utils/settings.dart';
@@ -184,7 +185,7 @@ SettingsControllerState useSettingsController() {
                       label: 'New Password',
                       obscureText: true,
                       showPasswordToggle: true,
-                      leading: const Icon(M3EIcons.lock_outline, size: 20),
+                      leading: const Icon(M3EIcons.lock_outline, size: AppIconSize.md),
                       validator: (val) => (val?.length ?? 0) < 6 ? 'Minimum 6 characters' : null,
                     ),
                     const SizedBox(height: 16),
@@ -193,7 +194,7 @@ SettingsControllerState useSettingsController() {
                       label: 'Confirm Password',
                       obscureText: true,
                       showPasswordToggle: true,
-                      leading: const Icon(M3EIcons.lock_outline, size: 20),
+                      leading: const Icon(M3EIcons.lock_outline, size: AppIconSize.md),
                       validator: (val) {
                         if (val != controller.text) return 'Passwords do not match';
                         return null;

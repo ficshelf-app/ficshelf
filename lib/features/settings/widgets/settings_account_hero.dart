@@ -56,7 +56,9 @@ class SettingsAccountHero extends StatelessWidget {
         color: seal,
         child: Padding(
           padding: const .only(top: 12, right: 16),
-          child: Center(child: Icon(sealIcon, size: 36, color: onSeal)),
+          child: Center(
+            child: Icon(sealIcon, size: AppIconSize.xl, color: onSeal),
+          ),
         ),
       ),
       padding: const .fromLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, AppSpacing.md),
@@ -89,7 +91,7 @@ class SettingsAccountHero extends StatelessWidget {
                       controller.ficCount.hasData ? '${controller.ficCount.data} fics' : '... fics',
                       style: typeScale.bodyMedium.copyWith(color: onSurface),
                     ),
-                    Icon(M3EIcons.chevron_right, size: 18, color: onSurface),
+                    Icon(M3EIcons.chevron_right, size: AppIconSize.md, color: onSurface),
                   ],
                 ),
               ),

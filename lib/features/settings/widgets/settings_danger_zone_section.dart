@@ -44,7 +44,7 @@ class SettingsDangerZoneSection extends StatelessWidget {
           Row(
             spacing: AppSpacing.sm,
             children: [
-              Icon(M3EIcons.warning_amber_rounded, color: scheme.error, size: 20),
+              Icon(M3EIcons.warning_amber_rounded, color: scheme.error, size: AppIconSize.md),
               Text(
                 'These actions are permanent.',
                 style: theme.typeScale.bodySmall.copyWith(color: scheme.error, fontWeight: .w500),

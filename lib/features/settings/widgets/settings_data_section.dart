@@ -34,7 +34,7 @@ class SettingsDataSection extends StatelessWidget {
                 leading: Icon(M3EIcons.file_download),
                 headline: 'Export Library',
                 supportingText: 'Save fics and shelves to JSON',
-                trailing: Icon(M3EIcons.chevron_right, size: 20),
+                trailing: Icon(M3EIcons.chevron_right, size: AppIconSize.md),
               );
             case 1:
             default:
@@ -42,7 +42,7 @@ class SettingsDataSection extends StatelessWidget {
                 leading: Icon(M3EIcons.file_upload),
                 headline: 'Import Library',
                 supportingText: 'Restore from JSON file',
-                trailing: Icon(M3EIcons.chevron_right, size: 20),
+                trailing: Icon(M3EIcons.chevron_right, size: AppIconSize.md),
               );
           }
         },

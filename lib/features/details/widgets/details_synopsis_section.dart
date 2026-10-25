@@ -82,7 +82,7 @@ class DetailsSynopsisSection extends HookWidget {
                             isExpanded.value
                                 ? M3EIcons.expand_less_rounded
                                 : M3EIcons.expand_more_rounded,
-                            size: 16,
+                            size: AppIconSize.sm,
                           ),
                         ],
                       ),

@@ -24,7 +24,7 @@ class ErrorStat extends StatelessWidget {
           mainAxisAlignment: .spaceBetween,
           children: [
             Text(title, style: typeScale.titleSmall.copyWith(color: colors.onContainer)),
-            Icon(M3EIcons.error_outline, size: 20, color: colors.onContainer),
+            Icon(M3EIcons.error_outline, size: AppIconSize.md, color: colors.onContainer),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),

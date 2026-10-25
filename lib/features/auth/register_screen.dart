@@ -38,7 +38,7 @@ class RegisterScreen extends HookWidget {
           obscureText: true,
           showPasswordToggle: true,
           autofillHints: const [AutofillHints.password],
-          leading: const Icon(M3EIcons.lock_outline, size: 20),
+          leading: const Icon(M3EIcons.lock_outline, size: AppIconSize.md),
           validator: (value) {
             if (value == null || value.length < 6) {
               return 'Password must be at least 6 characters';
@@ -54,7 +54,7 @@ class RegisterScreen extends HookWidget {
           obscureText: true,
           showPasswordToggle: true,
           autofillHints: const [AutofillHints.password],
-          leading: const Icon(M3EIcons.lock_outline, size: 20),
+          leading: const Icon(M3EIcons.lock_outline, size: AppIconSize.md),
           validator: (value) {
             if (value == null || value.isEmpty) {
               return 'Please confirm your password';

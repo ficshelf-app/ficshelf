@@ -1,4 +1,5 @@
 import 'package:ficshelf/core/database/shelves_dao.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
@@ -87,7 +88,11 @@ class ShelfSelectionFormField extends HookWidget {
                               M3ETheme.of(context).colorScheme.primary;
                           return M3EChip(
                             type: .input,
-                            leading: Icon(ShelfIcons.getIcon(shelf.icon), size: 18, color: color),
+                            leading: Icon(
+                              ShelfIcons.getIcon(shelf.icon),
+                              size: AppIconSize.md,
+                              color: color,
+                            ),
                             label: shelf.name,
                             onPressed: openShelfSelection,
                             onDeleted: () => removeShelf(shelf.id),

@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,7 +41,7 @@ Future<T?> showM3EModalBottomSheet<T>({
     backgroundColor: backgroundColor ?? scheme.surfaceContainerLow,
     barrierColor: scheme.scrim.alphaPercent(32),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xxl)),
     ),
     constraints: const BoxConstraints(maxWidth: 640),
     builder: (sheetContext) => M3ESurface(

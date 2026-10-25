@@ -20,7 +20,7 @@ class ShelfMetaStat extends StatelessWidget {
       mainAxisSize: .min,
       spacing: AppSpacing.xs,
       children: [
-        Icon(icon, size: 14, color: effectiveColor),
+        Icon(icon, size: AppIconSize.sm, color: effectiveColor),
         Text(
           '$value $label',
           style: typeScale.labelSmall.copyWith(color: scheme.onSurface, fontWeight: .w700),

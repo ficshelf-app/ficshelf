@@ -29,6 +29,7 @@ rounded:
   md: "12px"
   lg: "16px"
   xl: "24px"
+  xxl: "28px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -57,6 +58,7 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - `titleMedium` / `titleSmall` with `FontWeight.w700` for list headlines and card titles. Section and sheet titles are also `w700`; `M3EListItem` headlines keep the regular default.
 - `bodyMedium` / `bodySmall` for descriptions and supporting text.
 - `labelSmall` for tags, badges, and metadata chips.
+- **Icon sizes come from `AppIconSize`:** `sm` 16, `md` 20, `lg` 24, `xl` 40, `hero` 120. Spinners are 24.
 - **Supported weights only.** Roboto comes from the system and has no real w600 or w800: use `w400`, `w500` or `w700`. Adding w600 means bundling Roboto in each weight (see the Cinzel assets).
 - **Few sizes, few weights.** A surface uses one display style (a bold headline or the chapter number at `w700`) and one regular body style. Do not stack a titleMedium `w700` status line between them; fold status into the body line.
 - **Numbers lead.** Progress surfaces lead with the chapter number in a large display style (`displaySmall`/`headlineSmall`, `w700`, `height: 1`), baseline-aligned with a quieter "of N chapters" and a percentage at the far end.
@@ -78,7 +80,7 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - Cards utilize `M3ECardVariant.filled` or `M3ECardVariant.outlined` for clear boundary definition.
 
 ## Shapes
-- Outer list containers and hero cards use large rounded corners (`AppRadius.lg` = 16dp or `AppRadius.xl` = 24dp). Modal sheet top corners are 28dp (`m3e_surfaces.dart`)..
+- Outer list containers and hero cards use large rounded corners (`AppRadius.lg` = 16dp or `AppRadius.xl` = 24dp). Modal sheet top corners and `SealedHeader` use `AppRadius.xxl` = 28dp..
 - Inner items in grouped lists have subtle corner joins (`AppRadius.cornerJoin` = 3dp) with 2dp gaps.
 - Buttons, chips, and switches follow expressive pill/stadium shapes.
 

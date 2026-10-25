@@ -1,3 +1,4 @@
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,7 +27,7 @@ class AuthEmailField extends StatelessWidget {
       autofillHints: const [AutofillHints.email],
       keyboardType: .emailAddress,
       label: 'Email',
-      leading: const Icon(M3EIcons.email_outlined, size: 20),
+      leading: const Icon(M3EIcons.email_outlined, size: AppIconSize.md),
       validator: (value) {
         if (requireValue && (value == null || value.isEmpty)) {
           return 'Please enter your email';

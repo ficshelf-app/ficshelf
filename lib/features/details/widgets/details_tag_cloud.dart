@@ -62,7 +62,7 @@ class DetailsTagCloud extends HookWidget {
                   label: isExpanded.value ? 'Show less' : '+${tags.length - maxInitial} more',
                   leading: Icon(
                     isExpanded.value ? M3EIcons.expand_less_rounded : M3EIcons.expand_more_rounded,
-                    size: 14,
+                    size: AppIconSize.sm,
                   ),
                   onPressed: () => isExpanded.value = !isExpanded.value,
                 ),

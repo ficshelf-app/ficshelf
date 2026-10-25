@@ -57,7 +57,7 @@ class ShelfEditSheet extends HookWidget {
               decoration: BoxDecoration(color: shelfColor.alphaPercent(18), shape: .circle),
               child: Icon(
                 ShelfIcons.getIcon(controller.selectedIcon.value),
-                size: 22,
+                size: AppIconSize.lg,
                 color: shelfColor,
               ),
             ),
@@ -141,7 +141,7 @@ class ShelfEditSheet extends HookWidget {
               size: .md,
               icon: controller.isWorking.value
                   ? M3ELoadingIndicator(size: 24, color: scheme.primary)
-                  : const Icon(M3EIcons.check_rounded, size: 18),
+                  : const Icon(M3EIcons.check_rounded, size: AppIconSize.md),
               label: Text(controller.isExisting ? 'Save' : 'Create Shelf'),
               onPressed: controller.isWorking.value ? null : controller.save,
             ),
@@ -207,7 +207,9 @@ class _ColorSwatch extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(color: color, shape: .circle),
             child: isSelected
-                ? const Center(child: Icon(M3EIcons.check_rounded, size: 18, color: Colors.white))
+                ? const Center(
+                    child: Icon(M3EIcons.check_rounded, size: AppIconSize.md, color: Colors.white),
+                  )
                 : null,
           ),
         ),
@@ -252,7 +254,7 @@ class _IconTile extends StatelessWidget {
           ),
           child: Icon(
             ShelfIcons.icons[name],
-            size: 24,
+            size: AppIconSize.lg,
             color: isSelected ? color : scheme.onSurfaceVariant,
           ),
         ),

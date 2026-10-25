@@ -110,7 +110,7 @@ class _MilestoneSection extends StatelessWidget {
               width: 48,
               height: 48,
               color: badgeColor,
-              child: Icon(icon, size: 22, color: badgeIconColor),
+              child: Icon(icon, size: AppIconSize.lg, color: badgeIconColor),
             ),
           );
         },
