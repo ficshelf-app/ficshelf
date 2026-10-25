@@ -4,6 +4,7 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
+import 'package:ficshelf/core/widgets/discard_guard.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:ficshelf/features/shelves/use_shelf_edit_controller.dart';
@@ -19,6 +20,7 @@ class ShelfEditSheet extends HookWidget {
   static Future<Shelf?> show(BuildContext context, {String? shelfId}) {
     return showM3EModalBottomSheet<Shelf>(
       context: context,
+      enableDrag: false,
       builder: (_) => ShelfEditSheet(shelfId: shelfId),
     );
   }
@@ -38,112 +40,115 @@ class ShelfEditSheet extends HookWidget {
       notifier.value = value;
     }
 
-    return Column(
-      mainAxisSize: .min,
-      crossAxisAlignment: .stretch,
-      children: [
-        SheetTitle(
-          controller.isExisting ? 'Edit Shelf' : 'New Shelf',
-          leading: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic,
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(color: shelfColor.alphaPercent(18), shape: .circle),
-            child: Icon(
-              ShelfIcons.getIcon(controller.selectedIcon.value),
-              size: 22,
-              color: shelfColor,
-            ),
-          ),
-        ),
-        Flexible(
-          child: Form(
-            key: controller.formKey,
-            child: SingleChildScrollView(
-              padding: const .only(bottom: AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  Padding(
-                    padding: const .symmetric(horizontal: AppSpacing.lg),
-                    child: Column(
-                      spacing: AppSpacing.md,
-                      children: [
-                        M3ETextFormField(
-                          controller: controller.nameController,
-                          label: 'Name',
-                          isRequired: true,
-                          showClearButton: true,
-                          validator: (value) =>
-                              value == null || value.isEmpty ? 'Please enter a name' : null,
-                        ),
-                        M3ETextFormField(
-                          controller: controller.descriptionController,
-                          label: 'Description (Optional)',
-                          showClearButton: true,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const AppSectionHeader(title: 'Color'),
-                  _PickerGrid(
-                    itemCount: colorNames.length,
-                    itemBuilder: (context, index) {
-                      final name = colorNames[index];
-                      return _ColorSwatch(
-                        name: name,
-                        color: ShelfColors.shelfColors[name]!,
-                        isSelected: controller.selectedColor.value == name,
-                        onTap: () => select(controller.selectedColor, name),
-                      );
-                    },
-                  ),
-                  const AppSectionHeader(title: 'Icon'),
-                  _PickerGrid(
-                    itemCount: iconNames.length,
-                    itemBuilder: (context, index) {
-                      final name = iconNames[index];
-                      return _IconTile(
-                        name: name,
-                        color: shelfColor,
-                        isSelected: controller.selectedIcon.value == name,
-                        onTap: () => select(controller.selectedIcon, name),
-                      );
-                    },
-                  ),
-                ],
+    return DiscardGuard(
+      isDirty: controller.isDirty,
+      child: Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
+        children: [
+          SheetTitle(
+            controller.isExisting ? 'Edit Shelf' : 'New Shelf',
+            leading: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: shelfColor.alphaPercent(18), shape: .circle),
+              child: Icon(
+                ShelfIcons.getIcon(controller.selectedIcon.value),
+                size: 22,
+                color: shelfColor,
               ),
             ),
           ),
-        ),
-        SheetActionBar(
-          secondary: controller.isExisting
-              ? M3EButton(
-                  style: .text,
-                  size: .md,
-                  onPressed: controller.isWorking.value ? null : controller.delete,
-                  decoration: M3EButtonDecoration(
-                    foregroundColor: WidgetStateProperty.all(scheme.error),
-                  ),
-                  child: const Text('Delete'),
-                )
-              : M3EButton(
-                  style: .text,
-                  size: .md,
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
+          Flexible(
+            child: Form(
+              key: controller.formKey,
+              child: SingleChildScrollView(
+                padding: const .only(bottom: AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    Padding(
+                      padding: const .symmetric(horizontal: AppSpacing.lg),
+                      child: Column(
+                        spacing: AppSpacing.md,
+                        children: [
+                          M3ETextFormField(
+                            controller: controller.nameController,
+                            label: 'Name',
+                            isRequired: true,
+                            showClearButton: true,
+                            validator: (value) =>
+                                value == null || value.isEmpty ? 'Please enter a name' : null,
+                          ),
+                          M3ETextFormField(
+                            controller: controller.descriptionController,
+                            label: 'Description (Optional)',
+                            showClearButton: true,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const AppSectionHeader(title: 'Color'),
+                    _PickerGrid(
+                      itemCount: colorNames.length,
+                      itemBuilder: (context, index) {
+                        final name = colorNames[index];
+                        return _ColorSwatch(
+                          name: name,
+                          color: ShelfColors.shelfColors[name]!,
+                          isSelected: controller.selectedColor.value == name,
+                          onTap: () => select(controller.selectedColor, name),
+                        );
+                      },
+                    ),
+                    const AppSectionHeader(title: 'Icon'),
+                    _PickerGrid(
+                      itemCount: iconNames.length,
+                      itemBuilder: (context, index) {
+                        final name = iconNames[index];
+                        return _IconTile(
+                          name: name,
+                          color: shelfColor,
+                          isSelected: controller.selectedIcon.value == name,
+                          onTap: () => select(controller.selectedIcon, name),
+                        );
+                      },
+                    ),
+                  ],
                 ),
-          primary: M3EButton.icon(
-            size: .md,
-            icon: controller.isWorking.value
-                ? M3ELoadingIndicator(size: 24, color: scheme.primary)
-                : const Icon(M3EIcons.check_rounded, size: 18),
-            label: Text(controller.isExisting ? 'Save' : 'Create Shelf'),
-            onPressed: controller.isWorking.value ? null : controller.save,
+              ),
+            ),
           ),
-        ),
-      ],
+          SheetActionBar(
+            secondary: controller.isExisting
+                ? M3EButton(
+                    style: .text,
+                    size: .md,
+                    onPressed: controller.isWorking.value ? null : controller.delete,
+                    decoration: M3EButtonDecoration(
+                      foregroundColor: WidgetStateProperty.all(scheme.error),
+                    ),
+                    child: const Text('Delete'),
+                  )
+                : M3EButton(
+                    style: .text,
+                    size: .md,
+                    onPressed: () => Navigator.maybePop(context),
+                    child: const Text('Cancel'),
+                  ),
+            primary: M3EButton.icon(
+              size: .md,
+              icon: controller.isWorking.value
+                  ? M3ELoadingIndicator(size: 24, color: scheme.primary)
+                  : const Icon(M3EIcons.check_rounded, size: 18),
+              label: Text(controller.isExisting ? 'Save' : 'Create Shelf'),
+              onPressed: controller.isWorking.value ? null : controller.save,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

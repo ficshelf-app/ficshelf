@@ -7,6 +7,7 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
+import 'package:ficshelf/core/widgets/discard_guard.dart';
 import 'package:ficshelf/core/widgets/domain/change_read_status.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
@@ -179,55 +180,62 @@ class DetailsReadingHub extends StatelessWidget {
 
     await showM3EModalBottomSheet<void>(
       context: context,
-      builder: (sheetContext) => Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .stretch,
-        children: [
-          const SheetTitle('Personal Review & Notes'),
-          M3ETextFormField(
-            controller: textController,
-            label: 'Review',
-            placeholder: 'What did you think of this fic?',
-            minLines: 3,
-            maxLines: 5,
-            autofocus: true,
-          ).paddingLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
-          SheetActionBar(
-            secondary: M3EButton(
-              style: .text,
-              size: .md,
-              onPressed: () => Navigator.of(sheetContext).pop(),
-              child: const Text('Cancel'),
-            ),
-            primary: M3EButton(
-              size: .md,
-              onPressed: () async {
-                final updatedText = textController.text.trim();
-                try {
-                  await getIt<FicsDao>().updateFic(
-                    FicsCompanion(
-                      id: drift.Value(fic.id),
-                      review: drift.Value(updatedText.isEmpty ? null : updatedText),
-                    ),
-                  );
-                } catch (e, st) {
-                  if (context.mounted) {
-                    getIt<ErrorReporter>().handle(
-                      e,
-                      st,
-                      context: context,
-                      message: 'Could not save review',
-                    );
-                  }
-                }
-                if (sheetContext.mounted) {
-                  Navigator.of(sheetContext).pop();
-                }
-              },
-              child: const Text('Save Note'),
-            ),
+      enableDrag: false,
+      builder: (sheetContext) => ListenableBuilder(
+        listenable: textController,
+        builder: (_, _) => DiscardGuard(
+          isDirty: textController.text.trim() != (fic.review ?? '').trim(),
+          child: Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            children: [
+              const SheetTitle('Personal Review & Notes'),
+              M3ETextFormField(
+                controller: textController,
+                label: 'Review',
+                placeholder: 'What did you think of this fic?',
+                minLines: 3,
+                maxLines: 5,
+                autofocus: true,
+              ).paddingLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+              SheetActionBar(
+                secondary: M3EButton(
+                  style: .text,
+                  size: .md,
+                  onPressed: () => Navigator.of(sheetContext).maybePop(),
+                  child: const Text('Cancel'),
+                ),
+                primary: M3EButton(
+                  size: .md,
+                  onPressed: () async {
+                    final updatedText = textController.text.trim();
+                    try {
+                      await getIt<FicsDao>().updateFic(
+                        FicsCompanion(
+                          id: drift.Value(fic.id),
+                          review: drift.Value(updatedText.isEmpty ? null : updatedText),
+                        ),
+                      );
+                    } catch (e, st) {
+                      if (context.mounted) {
+                        getIt<ErrorReporter>().handle(
+                          e,
+                          st,
+                          context: context,
+                          message: 'Could not save review',
+                        );
+                      }
+                    }
+                    if (sheetContext.mounted) {
+                      Navigator.of(sheetContext).pop();
+                    }
+                  },
+                  child: const Text('Save Note'),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

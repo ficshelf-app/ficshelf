@@ -18,6 +18,7 @@ typedef ShelfEditControllerState = ({
   ValueNotifier<String?> selectedIcon,
   ValueNotifier<String?> selectedColor,
   bool isExisting,
+  bool isDirty,
   ValueNotifier<bool> isWorking,
   VoidCallback save,
   Future<void> Function() delete,
@@ -35,6 +36,13 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
   final selectedIcon = useState<String?>(null);
   final selectedColor = useState<String?>(null);
   final isWorking = useState(false);
+  final initial = useRef<(String, String, String?, String?)>(('', '', null, null));
+  useListenable(
+    Listenable.merge([nameController, descriptionController, selectedIcon, selectedColor]),
+  );
+  final isDirty =
+      (nameController.text, descriptionController.text, selectedIcon.value, selectedColor.value) !=
+      initial.value;
 
   useEffect(() {
     if (shelfId == null) return null;
@@ -42,6 +50,7 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
     () async {
       final shelf = await shelvesDao.getShelfById(shelfId).getSingleOrNull();
       if (cancelled || shelf == null) return;
+      initial.value = (shelf.name, shelf.description ?? '', shelf.icon, shelf.color);
       nameController.text = shelf.name;
       descriptionController.text = shelf.description ?? '';
       selectedIcon.value = shelf.icon;
@@ -148,6 +157,7 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
     selectedIcon: selectedIcon,
     selectedColor: selectedColor,
     isExisting: shelfId != null,
+    isDirty: isDirty,
     isWorking: isWorking,
     save: save,
     delete: delete,

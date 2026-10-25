@@ -98,6 +98,11 @@ void main() {
 
       await tester.tap(find.text('Disconnect'));
       await tester.pumpAndSettle();
+      expect(find.text('Disconnect BookFusion?'), findsOneWidget);
+      expect(settings.hasBookFusionApiKey.value, isTrue);
+
+      await tester.tap(find.text('Disconnect').last);
+      await tester.pumpAndSettle();
 
       expect(settings.hasBookFusionApiKey.value, isFalse);
       expect(await settings.readBookFusionApiKey(), isNull);

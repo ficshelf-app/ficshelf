@@ -190,7 +190,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
       icon: M3EIcons.delete_outline_rounded,
       title: 'Delete Fic?',
       body:
-          'Are you sure you want to delete "${form.titleController.text}" by ${form.authorController.text}?\n\nYou can restore it later from Settings > Deleted Fics.',
+          'Are you sure you want to delete "${form.titleController.text}" by ${form.authorController.text}?\n\nYou can restore it later from Trash.',
       confirmLabel: 'Move to Trash',
       confirmIcon: M3EIcons.delete_sweep_outlined,
       isDestructive: true,
@@ -213,15 +213,9 @@ EditControllerState useEditController({String? ficId, String? url}) {
       context.router.pop();
       return;
     }
-    final discard = await runConfirmedAction(
+    final discard = await confirmDiscard(
       context,
-      icon: M3EIcons.edit_off_rounded,
-      title: 'Discard changes?',
       body: "Your edits to this fic haven't been saved.",
-      confirmLabel: 'Discard',
-      confirmIcon: M3EIcons.delete_sweep_outlined,
-      isDestructive: true,
-      action: () async {},
     );
     if (discard && context.mounted) context.router.pop();
   }, [context, hasUnsavedChanges.value]);

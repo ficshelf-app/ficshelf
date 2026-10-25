@@ -76,3 +76,14 @@ Future<bool> runConfirmedAction(
     return false;
   }
 }
+
+Future<bool> confirmDiscard(BuildContext context, {String? body}) => runConfirmedAction(
+  context,
+  icon: M3EIcons.edit_off_rounded,
+  title: 'Discard changes?',
+  body: body ?? "Your changes haven't been saved.",
+  confirmLabel: 'Discard',
+  confirmIcon: M3EIcons.delete_sweep_outlined,
+  isDestructive: true,
+  action: () async {},
+);
