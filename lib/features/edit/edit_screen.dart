@@ -45,43 +45,49 @@ class EditScreen extends HookWidget {
           children: [
             SingleChildScrollView(
               padding: .only(bottom: AppChrome.shellScrollClearance(context)),
-              child: IgnorePointer(
-                ignoring: controller.isLoading,
-                child: Form(
-                  key: controller.formKey,
-                  child: Column(
-                    crossAxisAlignment: .stretch,
-                    children: AnimateList(
-                      interval: 50.ms,
-                      effects: [
-                        const FadeEffect(duration: Duration(milliseconds: 400)),
-                        const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
-                      ],
-                      children: [
-                        EditSourceSection(
+              child: Form(
+                key: controller.formKey,
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: AnimateList(
+                    interval: 50.ms,
+                    effects: [
+                      const FadeEffect(duration: Duration(milliseconds: 400)),
+                      const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
+                    ],
+                    children: [
+                      IgnorePointer(
+                        ignoring: controller.isLoading,
+                        child: EditSourceSection(
                           form: form,
                           isLoading: controller.isLoading,
                           onFetch: controller.onLoadFromUrl,
                           onPasteAndFetch: ficId == null ? controller.onPasteAndFetch : null,
-                        ).paddingOnly(top: AppSpacing.sm),
-                        const M3EDivider(
-                          indent: AppSpacing.lg,
-                          endIndent: AppSpacing.lg,
-                        ).paddingSymmetric(vertical: AppSpacing.lg),
-                        EditDetailsSection(form: form).paddingOnly(bottom: AppSpacing.lg),
-                        EditProgressSection(form: form).paddingOnly(bottom: AppSpacing.lg),
-                        EditSection(
-                          title: 'Shelves',
-                          child: ShelfSelectionFormField(
-                            labelText: 'Add to shelves',
-                            initialSelectedShelfIds: form.selectedShelfIds.value,
-                            onChanged: (value) => form.selectedShelfIds.value = value,
-                          ),
-                        ).paddingOnly(bottom: AppSpacing.lg),
-                        EditReviewSection(form: form).paddingOnly(bottom: AppSpacing.lg),
-                        EditMetadataSection(form: form),
-                      ],
-                    ),
+                        ),
+                      ).paddingOnly(top: AppSpacing.sm),
+                      const M3EDivider(
+                        indent: AppSpacing.lg,
+                        endIndent: AppSpacing.lg,
+                      ).paddingSymmetric(vertical: AppSpacing.lg),
+                      IgnorePointer(
+                        ignoring: controller.isLoading,
+                        child: EditDetailsSection(form: form),
+                      ).paddingOnly(bottom: AppSpacing.lg),
+                      EditProgressSection(form: form).paddingOnly(bottom: AppSpacing.lg),
+                      EditSection(
+                        title: 'Shelves',
+                        child: ShelfSelectionFormField(
+                          labelText: 'Add to shelves',
+                          initialSelectedShelfIds: form.selectedShelfIds.value,
+                          onChanged: (value) => form.selectedShelfIds.value = value,
+                        ),
+                      ).paddingOnly(bottom: AppSpacing.lg),
+                      EditReviewSection(form: form).paddingOnly(bottom: AppSpacing.lg),
+                      IgnorePointer(
+                        ignoring: controller.isLoading,
+                        child: EditMetadataSection(form: form),
+                      ),
+                    ],
                   ),
                 ),
               ),
