@@ -270,20 +270,34 @@ class FicfetchClient {
   }
 
   /// Authenticates with AO3 using credentials and returns the active [Ao3AuthSession].
+  ///
+  /// Tries the direct client first. If that fails with a [FetchError] (such as
+  /// a Cloudflare challenge) and a proxy client was provided, retries once
+  /// through the proxy. The attempts run in sequence rather than racing, so the
+  /// credentials are never sent to two endpoints at once, and an
+  /// [AuthFailedError] is never retried.
   Future<Ao3AuthSession> loginAo3({
     required String username,
     required String password,
     bool rememberMe = true,
-  }) {
-    // If running on web, _httpClient is FicfetchProxyClient; on native, _proxyClient
-    // may be configured alongside _httpClient. Direct client is preferred on native.
-    final client = _httpClient;
-    return ao3.loginAo3(
+  }) async {
+    Future<Ao3AuthSession> login(Client client) => ao3.loginAo3(
       client,
       username: username,
       password: password,
       rememberMe: rememberMe,
     );
+
+    final proxy = _proxyClient;
+    try {
+      return await login(_httpClient);
+    } on FetchError catch (e) {
+      if (proxy == null) rethrow;
+      debugLog?.call(
+        '[ficfetch] AO3 direct login failed ($e); retrying via proxy',
+      );
+      return login(proxy);
+    }
   }
 
   /// Closes the primary client and the proxy client, if any.
