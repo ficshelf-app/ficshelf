@@ -73,7 +73,7 @@ void main() {
   group('UserService persistence and auth flows', () {
     test('loads persisted offline and online users', () async {
       SharedPreferences.setMockInitialValues({'user_type': 'offline'});
-      final offlineService = UserService(db.ficsDao, syncService, supabase);
+      final offlineService = UserService(db, syncService, supabase);
       await offlineService.initialize();
       expect(offlineService.currentUser.value?.isOffline, true);
 
@@ -84,7 +84,7 @@ void main() {
         'user_name': 'Online User',
         'user_created_at': DateTime(2024, 2, 2).toIso8601String(),
       });
-      final onlineService = UserService(db.ficsDao, syncService, supabase);
+      final onlineService = UserService(db, syncService, supabase);
       await onlineService.initialize();
 
       expect(onlineService.currentUser.value?.isOnline, true);
@@ -93,7 +93,7 @@ void main() {
     });
 
     test('loginAsOfflineUser persists offline identity', () async {
-      final service = UserService(db.ficsDao, syncService, supabase);
+      final service = UserService(db, syncService, supabase);
       await service.initialize();
 
       await service.loginAsOfflineUser();
@@ -106,7 +106,7 @@ void main() {
 
     test('loginWithSupabaseUser maps the current auth user and persists it', () async {
       await seedSupabaseUser();
-      final service = UserService(db.ficsDao, syncService, supabase);
+      final service = UserService(db, syncService, supabase);
       await service.initialize();
 
       await service.loginWithSupabaseUser();
@@ -119,7 +119,7 @@ void main() {
     });
 
     test('loginWithSupabaseUser throws when no Supabase user exists', () async {
-      final service = UserService(db.ficsDao, syncService, supabase);
+      final service = UserService(db, syncService, supabase);
       await service.initialize();
 
       await expectLater(service.loginWithSupabaseUser, throwsException);
@@ -127,7 +127,7 @@ void main() {
 
     test('logout clears persisted state and deletes local data', () async {
       await seedSupabaseUser();
-      final service = UserService(db.ficsDao, syncService, supabase);
+      final service = UserService(db, syncService, supabase);
       await service.initialize();
       await service.loginWithSupabaseUser();
       await db.ficsDao.createFic(createTestFicsCompanion(title: 'Stored Fic'));
@@ -145,7 +145,7 @@ void main() {
 
     test('switching to a different online account wipes local data', () async {
       await seedSupabaseUser();
-      final service = UserService(db.ficsDao, syncService, supabase);
+      final service = UserService(db, syncService, supabase);
       await service.initialize();
       await db.ficsDao.createFic(createTestFicsCompanion(title: 'Accounts Fic'));
 
@@ -161,7 +161,7 @@ void main() {
         'user_email': firstLogin.email,
         'user_created_at': firstLogin.createdAt.toIso8601String(),
       });
-      final service2 = UserService(db.ficsDao, syncService, supabase);
+      final service2 = UserService(db, syncService, supabase);
       await service2.initialize();
 
       expect(service2.currentUser.value?.id, 'other-online-user');
@@ -177,7 +177,7 @@ void main() {
 
     test('logging in again as the same online account keeps local data', () async {
       await seedSupabaseUser();
-      final service = UserService(db.ficsDao, syncService, supabase);
+      final service = UserService(db, syncService, supabase);
       await service.initialize();
       await service.loginWithSupabaseUser();
       await db.ficsDao.createFic(createTestFicsCompanion(title: 'Keep Fic'));

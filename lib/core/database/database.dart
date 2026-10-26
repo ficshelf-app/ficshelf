@@ -43,6 +43,14 @@ class Database extends _$Database {
     );
   }
 
+  Future<void> clearAllData() async {
+    await transaction(() async {
+      await delete(ficShelves).go();
+      await delete(shelves).go();
+      await delete(fics).go();
+    });
+  }
+
   Future<Map<String, dynamic>> exportLibraryData() async {
     final exportedFics = await select(fics)
         .map((row) => row.toJson()..['tags'] = jsonDecode(row.tags) as List<dynamic>)

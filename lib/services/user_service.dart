@@ -1,4 +1,4 @@
-import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:flutter/widgets.dart';
@@ -15,7 +15,7 @@ class UserService {
   static const String _userNameKey = 'user_name';
   static const String _userCreatedAtKey = 'user_created_at';
 
-  final FicsDao _db;
+  final Database _db;
   final SyncService _syncService;
   final SupabaseClient _supabase;
 
@@ -30,7 +30,7 @@ class UserService {
 
   @factoryMethod
   static Future<UserService> create(
-    FicsDao db,
+    Database db,
     SyncService syncService,
     SupabaseClient supabase,
   ) async {
@@ -85,7 +85,7 @@ class UserService {
     final switchedAccount = previousUser?.isOnline == true && previousUser!.id != user.id;
     if (switchedAccount) {
       _syncService.abortInFlightSync();
-      await _db.deleteAllFics();
+      await _db.clearAllData();
       await _syncService.clearSyncState();
     }
 
@@ -107,7 +107,7 @@ class UserService {
     _syncService.abortInFlightSync();
     currentUser.value = null;
     await _clearPersistedUser();
-    await _db.deleteAllFics();
+    await _db.clearAllData();
     await _syncService.clearSyncState();
   }
 
