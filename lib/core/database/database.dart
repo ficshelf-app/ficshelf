@@ -14,6 +14,13 @@ import 'package:uuid/uuid.dart';
 
 part 'database.g.dart';
 
+extension FicTags on Fic {
+  List<String> get tagList {
+    final decoded = jsonDecode(tags);
+    return decoded is List ? decoded.whereType<String>().toList() : [];
+  }
+}
+
 @singleton
 @DriftDatabase(tables: [Fics, Shelves, FicShelves], daos: [FicsDao, ShelvesDao])
 class Database extends _$Database {

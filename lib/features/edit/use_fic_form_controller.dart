@@ -112,8 +112,6 @@ class FicFormController {
   }
 
   void applyFic(Fic fic, {required List<String> shelfIds}) {
-    final parsedTags = jsonDecode(fic.tags);
-
     titleController.text = fic.title;
     authorController.text = fic.author;
     chaptersController.text = fic.chapters?.toString() ?? '1';
@@ -124,7 +122,7 @@ class FicFormController {
     descriptionController.text = _plainTextDescription(fic.description);
     updatedDate.value = fic.updatedAt;
     updatedController.text = _dateText(fic.updatedAt);
-    tags.value = parsedTags is List ? parsedTags.cast<String>() : const [];
+    tags.value = fic.tagList;
     wordsController.text = wordsFormatter.format(fic.words);
     readStatus.value = fic.readStatus;
     finishedDate.value = fic.finishedAt ?? DateTime.now().toUtc();

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
@@ -47,12 +45,7 @@ DetailsControllerState useDetailsController({required String ficId}) {
   final fic = ficSnapshot.data;
   final source = ficSnapshot.data?.source;
   final canDownload = !isLoading && source != null && source.isNotEmpty;
-  final tags = useMemoized(
-    () => fic == null
-        ? const <String>[]
-        : [for (final tag in jsonDecode(fic.tags) as List<dynamic>) tag as String],
-    [fic?.tags],
-  );
+  final tags = useMemoized(() => fic?.tagList ?? const <String>[], [fic?.tags]);
 
   final onManageShelves = useCallback(() async {
     final currentShelfIds = shelves.map((s) => s.id).toList();

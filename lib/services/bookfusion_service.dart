@@ -173,7 +173,7 @@ class BookFusionService {
       MapEntry('metadata[author_list][]', fic.author),
     ]);
 
-    for (final tag in _decodeTags(fic.tags)) {
+    for (final tag in fic.tagList) {
       request.fields.add(MapEntry('metadata[tag_list][]', tag));
     }
 
@@ -197,12 +197,6 @@ class BookFusionService {
       'Authorization': 'Basic $credentials',
       'User-Agent': 'FicShelf/1.0.0 +admin@ficshelf.app',
     };
-  }
-
-  List<String> _decodeTags(String tags) {
-    final decoded = jsonDecode(tags);
-    if (decoded is! List) return const [];
-    return decoded.whereType<String>().toList(growable: false);
   }
 
   bool _isSuccess(int statusCode) => statusCode >= 200 && statusCode < 300;
