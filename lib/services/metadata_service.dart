@@ -39,7 +39,6 @@ class MetadataService {
   }
 
   Future<T> _withAo3SessionRetry<T>({
-    required Uri uri,
     required Future<T> Function(String? sessionToken) action,
   }) async {
     final ao3Session = await _settings.readAo3Session();
@@ -61,7 +60,6 @@ class MetadataService {
 
   Future<Meta> fetchFicMetadata(Uri uri) {
     return _withAo3SessionRetry(
-      uri: uri,
       action: (token) async {
         final metadata = await _ficfetch.fetchMetadata(uri.toString(), ao3SessionToken: token);
         return Meta.fromFicMetadata(metadata);
@@ -75,7 +73,6 @@ class MetadataService {
     }
 
     final epub = await _withAo3SessionRetry(
-      uri: uri,
       action: (token) =>
           _ficfetch.downloadEpub(uri.toString(), ao3SessionToken: token, coverImage: coverImage),
     );

@@ -41,11 +41,9 @@ void main() {
   });
 
   group('ShelfIcons', () {
-    test('returns default icon for invalid names and reverse-looks up names', () {
+    test('returns default icon for invalid names', () {
       expect(ShelfIcons.getIcon(null), Icons.shelves);
       expect(ShelfIcons.getIcon('favorite'), Icons.favorite);
-      expect(ShelfIcons.getName(Icons.favorite), 'favorite');
-      expect(ShelfIcons.getName(const IconData(0xe000, fontFamily: 'MaterialIcons')), 'shelves');
     });
   });
 }

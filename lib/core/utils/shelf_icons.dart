@@ -55,10 +55,4 @@ class ShelfIcons {
     }
     return icons[name]!;
   }
-
-  static String getName(IconData icon) {
-    return icons.entries
-        .firstWhere((element) => element.value == icon, orElse: () => icons.entries.first)
-        .key;
-  }
 }

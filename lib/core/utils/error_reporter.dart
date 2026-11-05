@@ -8,12 +8,8 @@ class ErrorReporter {
     log(error, stackTrace);
 
     if (context != null && context.mounted) {
-      notify(context, message ?? error.toString());
+      AppNotifications.showError(context, message ?? error.toString());
     }
-  }
-
-  void notify(BuildContext context, String message) {
-    AppNotifications.showError(context, message);
   }
 
   void log(dynamic error, StackTrace? stackTrace) {

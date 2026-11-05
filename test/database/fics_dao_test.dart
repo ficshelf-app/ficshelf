@@ -160,10 +160,6 @@ void main() {
       expect(imported.id, isNot('not-a-uuid'));
       expect(imported.tags, '["one","two"]');
       expect(imported.isDeleted, true);
-
-      final exported = await dao.exportFics();
-      expect(exported.single.containsKey('id'), false);
-      expect(exported.single['tags'], ['one', 'two']);
     });
   });
 

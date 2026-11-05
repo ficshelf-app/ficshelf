@@ -308,13 +308,6 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     });
   }
 
-  Future<List<Map<String, dynamic>>> exportFics() {
-    return select(fics)
-        .map((row) => row.toJson()..remove('id'))
-        .map((row) => row..['tags'] = jsonDecode(row['tags'] as String) as List<dynamic>)
-        .get();
-  }
-
   Future<void> deleteAllFics() async {
     await transaction(() async {
       await delete(ficShelves).go();
