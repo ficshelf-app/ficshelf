@@ -22,7 +22,6 @@ Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatu
     );
 
     if (isFinishing) {
-      await HapticFeedback.heavyImpact();
       if (context.mounted) {
         await showCelebrationOverlay(context);
       }
