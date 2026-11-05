@@ -7,14 +7,12 @@ class AuthEmailField extends StatelessWidget {
   const new({
     required this.fieldKey,
     required this.controller,
-    required this.focusNode,
     super.key,
     this.requireValue = false,
     this.animate = false,
   });
   final Key fieldKey;
   final TextEditingController controller;
-  final FocusNode focusNode;
   final bool requireValue;
   final bool animate;
 
@@ -23,7 +21,6 @@ class AuthEmailField extends StatelessWidget {
     Widget field = M3ETextFormField(
       key: fieldKey,
       controller: controller,
-      focusNode: focusNode,
       autofillHints: const [AutofillHints.email],
       keyboardType: .emailAddress,
       label: 'Email',

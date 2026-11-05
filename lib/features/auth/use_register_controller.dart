@@ -14,7 +14,6 @@ typedef RegisterControllerState = ({
   TextEditingController emailController,
   TextEditingController passwordController,
   TextEditingController confirmPasswordController,
-  FocusNode emailFocusNode,
   GlobalKey<FormState> formKey,
   String? authErrorMessage,
   bool isSubmitting,
@@ -32,7 +31,6 @@ RegisterControllerState useRegisterController() {
   final emailController = useTextEditingController();
   final passwordController = useTextEditingController();
   final confirmPasswordController = useTextEditingController();
-  final emailFocusNode = useFocusNode();
 
   final formKey = useMemoized(GlobalKey<FormState>.new);
   final isOfflineLoading = useState(false);
@@ -88,7 +86,6 @@ RegisterControllerState useRegisterController() {
     emailController: emailController,
     passwordController: passwordController,
     confirmPasswordController: confirmPasswordController,
-    emailFocusNode: emailFocusNode,
     formKey: formKey,
     authErrorMessage: authErrorMessage.value,
     isSubmitting: isAuthLoading.value || isOfflineLoading.value,

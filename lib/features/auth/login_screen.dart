@@ -29,7 +29,6 @@ class LoginScreen extends HookWidget {
         AuthEmailField(
           fieldKey: const ValueKey(_emailFieldKey),
           controller: controller.emailController,
-          focusNode: controller.emailFocusNode,
           animate: true,
         ),
         const SizedBox(height: AppSpacing.lg),

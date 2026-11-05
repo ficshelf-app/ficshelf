@@ -16,7 +16,6 @@ import 'package:ficshelf/features/settings/widgets/integration_settings_dialogs.
 import 'package:ficshelf/features/settings/widgets/settings_word_cloud.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
-import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/trash_service.dart';
@@ -39,7 +38,6 @@ typedef SettingsControllerState = ({
   bool isSyncing,
   DateTime? lastSyncAt,
   String? syncError,
-  bool autoSyncRunning,
   bool isConnected,
   AsyncSnapshot<int?> ficCount,
   VoidCallback onOpenAbout,
@@ -73,8 +71,6 @@ SettingsControllerState useSettingsController() {
   final isSyncing = useValueListenable(syncService.isSyncing);
   final lastSyncAt = useValueListenable(syncService.lastSyncAt);
   final syncError = useValueListenable(syncService.lastError);
-  final autoSyncService = getIt<AutoSyncService>();
-  final autoSyncRunning = useValueListenable(autoSyncService.isRunning);
   final connectionService = getIt<ConnectionService>();
   final isConnected = useValueListenable(connectionService.isConnected);
   final errorReporter = getIt<ErrorReporter>();
@@ -329,7 +325,6 @@ SettingsControllerState useSettingsController() {
     isSyncing: isSyncing,
     lastSyncAt: lastSyncAt,
     syncError: syncError,
-    autoSyncRunning: autoSyncRunning,
     isConnected: isConnected,
     ficCount: ficCount,
     onOpenAbout: onOpenAbout,

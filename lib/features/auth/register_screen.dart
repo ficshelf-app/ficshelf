@@ -27,7 +27,6 @@ class RegisterScreen extends HookWidget {
         AuthEmailField(
           fieldKey: const ValueKey(_emailFieldKey),
           controller: controller.emailController,
-          focusNode: controller.emailFocusNode,
           requireValue: true,
         ),
         const SizedBox(height: AppSpacing.lg),

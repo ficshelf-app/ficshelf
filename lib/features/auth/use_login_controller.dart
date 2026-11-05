@@ -15,7 +15,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 typedef LoginControllerState = ({
   TextEditingController emailController,
   TextEditingController passwordController,
-  FocusNode emailFocusNode,
   GlobalKey<FormState> formKey,
   String? authErrorMessage,
   bool isSubmitting,
@@ -39,7 +38,6 @@ LoginControllerState useLoginController() {
 
   final emailController = useTextEditingController();
   final passwordController = useTextEditingController();
-  final emailFocusNode = useFocusNode();
   final formKey = useMemoized(GlobalKey<FormState>.new);
   final isOfflineLoading = useState(false);
   final isAuthLoading = useState(false);
@@ -112,7 +110,6 @@ LoginControllerState useLoginController() {
   return (
     emailController: emailController,
     passwordController: passwordController,
-    emailFocusNode: emailFocusNode,
     formKey: formKey,
     authErrorMessage: authErrorMessage.value,
     isSubmitting: isAuthLoading.value || isWaitingForSync.value || isOfflineLoading.value,

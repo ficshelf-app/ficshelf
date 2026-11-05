@@ -8,8 +8,6 @@ import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 
-typedef LogoutControllerState = ({VoidCallback onLogoutRequested});
-
 /// Performs the logout once [LogoutScreen] is displayed.
 ///
 /// This route only runs the teardown. It is reached exclusively via
@@ -19,7 +17,7 @@ typedef LogoutControllerState = ({VoidCallback onLogoutRequested});
 /// therefore lives in the calling screen (see
 /// `confirmLogoutAndLeave` in `use_settings_controller.dart`), before the
 /// navigation happens.
-LogoutControllerState useLogoutController() {
+void useLogoutController() {
   final context = useContext();
   final userService = getIt<UserService>();
   final isHandled = useRef(false);
@@ -43,6 +41,4 @@ LogoutControllerState useLogoutController() {
     });
     return null;
   }, [context]);
-
-  return (onLogoutRequested: handleLogout);
 }
