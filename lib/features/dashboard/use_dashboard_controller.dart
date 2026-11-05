@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:drift/drift.dart' show Selectable;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
@@ -137,28 +138,22 @@ DashboardControllerState useDashboardController({
   final finishedSnapshot = useStream(useMemoized(() => db.queryRecentlyFinished(5).watch()));
   final latestSnapshot = useStream(useMemoized(() => db.queryLatestUnread(5).watch()));
 
-  useEffect(() {
-    if (finishedSnapshot.hasError) {
-      errorReporter.handle(
-        finishedSnapshot.error,
-        finishedSnapshot.stackTrace,
-        context: context,
-        message: 'Error loading recently finished fics',
-      );
-    }
-    return null;
-  }, [finishedSnapshot.hasError]);
-  useEffect(() {
-    if (latestSnapshot.hasError) {
-      errorReporter.handle(
-        latestSnapshot.error,
-        latestSnapshot.stackTrace,
-        context: context,
-        message: 'Error loading latest fics',
-      );
-    }
-    return null;
-  }, [latestSnapshot.hasError]);
+  void useReportStreamError(AsyncSnapshot<Object?> snapshot, String message) {
+    useEffect(() {
+      if (snapshot.hasError) {
+        errorReporter.handle(
+          snapshot.error,
+          snapshot.stackTrace,
+          context: context,
+          message: message,
+        );
+      }
+      return null;
+    }, [snapshot.hasError]);
+  }
+
+  useReportStreamError(finishedSnapshot, 'Error loading recently finished fics');
+  useReportStreamError(latestSnapshot, 'Error loading latest fics');
 
   final discoveryItems = discoveryCategory == 'finished'
       ? finishedSnapshot.data ?? const <Fic>[]
@@ -189,48 +184,24 @@ DashboardControllerState useDashboardController({
     context.router.navigate(LibraryRoute(status: ReadStatus.reading.value));
   }, [context]);
 
-  final ficsReadSnapshot = useStream(
-    useMemoized(
-      () => db.queryReadCount(startDate: startDate, endDate: endDate).watchSingleOrNull(),
-      [startDate, endDate],
-    ),
+  AsyncSnapshot<int?> useStat(
+    Selectable<int> Function({DateTime? startDate, DateTime? endDate}) query,
+    DateTime? from,
+    DateTime? to,
+  ) => useStream(
+    useMemoized(() => query(startDate: from, endDate: to).watchSingleOrNull(), [from, to]),
   );
-  final ficsReadPreviousSnapshot = useStream(
-    useMemoized(
-      () => db
-          .queryReadCount(startDate: previousStartDate, endDate: previousEndDate)
-          .watchSingleOrNull(),
-      [previousStartDate, previousEndDate],
-    ),
+
+  final ficsReadSnapshot = useStat(db.queryReadCount, startDate, endDate);
+  final ficsReadPreviousSnapshot = useStat(db.queryReadCount, previousStartDate, previousEndDate);
+  final authorsReadSnapshot = useStat(db.queryUniqueAuthorCount, startDate, endDate);
+  final authorsReadPreviousSnapshot = useStat(
+    db.queryUniqueAuthorCount,
+    previousStartDate,
+    previousEndDate,
   );
-  final authorsReadSnapshot = useStream(
-    useMemoized(
-      () => db.queryUniqueAuthorCount(startDate: startDate, endDate: endDate).watchSingleOrNull(),
-      [startDate, endDate],
-    ),
-  );
-  final authorsReadPreviousSnapshot = useStream(
-    useMemoized(
-      () => db
-          .queryUniqueAuthorCount(startDate: previousStartDate, endDate: previousEndDate)
-          .watchSingleOrNull(),
-      [previousStartDate, previousEndDate],
-    ),
-  );
-  final wordsReadSnapshot = useStream(
-    useMemoized(
-      () => db.queryWordsRead(startDate: startDate, endDate: endDate).watchSingleOrNull(),
-      [startDate, endDate],
-    ),
-  );
-  final wordsReadPreviousSnapshot = useStream(
-    useMemoized(
-      () => db
-          .queryWordsRead(startDate: previousStartDate, endDate: previousEndDate)
-          .watchSingleOrNull(),
-      [previousStartDate, previousEndDate],
-    ),
-  );
+  final wordsReadSnapshot = useStat(db.queryWordsRead, startDate, endDate);
+  final wordsReadPreviousSnapshot = useStat(db.queryWordsRead, previousStartDate, previousEndDate);
 
   final settings = useMemoized(() => getIt<Settings>());
   final isUnlocked = useValueListenable(settings.isUnlocked);
