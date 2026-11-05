@@ -12,6 +12,7 @@ import 'scrapers/ao3.dart';
 import 'scrapers/ao3.dart' as ao3;
 import 'scrapers/ffn.dart';
 import 'scrapers/fichub.dart';
+import 'scrapers/internal.dart';
 import 'scrapers/siye.dart';
 
 /// Main entry point for scraping fanfiction metadata.
@@ -166,7 +167,7 @@ class FicfetchClient {
     String? ao3SessionToken,
     Map<String, String>? headers,
     Duration chapterDelay = const Duration(seconds: 1),
-    bool Function() isCancelled = _never,
+    bool Function() isCancelled = neverCancelled,
   }) async {
     final (:canonicalUrl, :site) = normalizeUrl(url);
     _validateAo3Token(site, ao3SessionToken);
@@ -443,8 +444,6 @@ class FicfetchClient {
       throw UnsupportedUrlError('Invalid AO3 session token');
     }
   }
-
-  static bool _never() => false;
 
   /// Routes a URL to the correct scraper using the given [client].
   Future<FicMetadata> _dispatch(

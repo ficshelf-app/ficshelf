@@ -6,6 +6,9 @@ import '../exceptions.dart';
 import '../models.dart';
 import '../proxy_client.dart';
 import 'common.dart';
+import 'internal.dart';
+
+const _tosCookie = 'accepted_tos=20241119';
 
 final _tokenRe = RegExp(r'^[A-Za-z0-9_+/=\-]+$');
 
@@ -117,7 +120,7 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
     updatedDate: updated,
     site: Site.ao3,
     status: completed ? 'Completed' : 'Ongoing',
-    description: description?.isNotEmpty == true ? description : null,
+    description: description.nullIfEmpty,
   );
 }
 
@@ -128,31 +131,22 @@ Future<String> _fetchAo3Html(
   String? sessionToken,
   Duration timeout = defaultRequestTimeout,
 }) async {
-  final headers = <String, String>{
-    'Accept':
-        'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-    'Accept-Language': 'en-US,en;q=0.9',
-    'Referer': 'https://archiveofourown.org/',
-    'Origin': 'https://archiveofourown.org',
-    'Sec-Fetch-Dest': 'document',
-    'Sec-Fetch-Mode': 'navigate',
-    'Sec-Fetch-Site': 'none',
-    'Sec-Fetch-User': '?1',
-    'Cookie': 'accepted_tos=20241119',
-  };
-  if (sessionToken != null) {
-    headers['Cookie'] =
-        'accepted_tos=20241119; _otwarchive_session=$sessionToken';
-  }
-
-  final response = await retryWithBackoff(
-    () => client.get(Uri.parse('$url?$query'), headers: headers),
+  final response = await getOrThrow(
+    client,
+    Uri.parse('$url?$query'),
+    'AO3',
+    headers: {
+      'Accept': htmlAccept,
+      'Accept-Language': 'en-US,en;q=0.9',
+      'Referer': 'https://archiveofourown.org/',
+      'Origin': 'https://archiveofourown.org',
+      ...navigationHeaders,
+      'Cookie': sessionToken == null
+          ? _tosCookie
+          : '$_tosCookie; _otwarchive_session=$sessionToken',
+    },
     timeout: timeout,
   );
-
-  if (response.statusCode != 200) {
-    throw FetchError('AO3 returned status ${response.statusCode}');
-  }
   return decodeBody(response);
 }
 
@@ -273,26 +267,17 @@ Future<Ao3AuthSession> loginAo3(
     );
   }
 
-  final getHeaders = <String, String>{
-    'Accept':
-        'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-    'Accept-Language': 'en-US,en;q=0.9',
-    'Referer': 'https://archiveofourown.org/',
-    'Cookie': 'accepted_tos=20241119',
-  };
-
-  final getResponse = await retryWithBackoff(
-    () => client.get(
-      Uri.parse('https://archiveofourown.org/users/login'),
-      headers: getHeaders,
-    ),
+  final getResponse = await getOrThrow(
+    client,
+    Uri.parse('https://archiveofourown.org/users/login'),
+    'AO3 login page',
+    headers: {
+      'Accept': htmlAccept,
+      'Accept-Language': 'en-US,en;q=0.9',
+      'Referer': 'https://archiveofourown.org/',
+      'Cookie': _tosCookie,
+    },
   );
-
-  if (getResponse.statusCode != 200) {
-    throw FetchError(
-      'AO3 login page returned status ${getResponse.statusCode}',
-    );
-  }
 
   final getHtml = decodeBody(getResponse);
   final authenticityToken = extractAo3CsrfToken(getHtml);
@@ -312,14 +297,13 @@ Future<Ao3AuthSession> loginAo3(
       ? extractCookie(getSetCookie, '_otwarchive_session')
       : null;
 
-  final postCookies = <String>['accepted_tos=20241119'];
+  final postCookies = <String>[_tosCookie];
   if (initialSession != null) {
     postCookies.add('_otwarchive_session=$initialSession');
   }
 
   final postHeaders = <String, String>{
-    'Accept':
-        'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+    'Accept': htmlAccept,
     'Accept-Language': 'en-US,en;q=0.9',
     'Origin': 'https://archiveofourown.org',
     'Referer': 'https://archiveofourown.org/users/login',

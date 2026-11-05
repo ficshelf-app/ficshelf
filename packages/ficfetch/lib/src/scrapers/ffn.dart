@@ -4,6 +4,7 @@ import 'package:http/http.dart';
 import '../exceptions.dart';
 import '../models.dart';
 import 'common.dart';
+import 'internal.dart';
 
 /// Known FanFiction.net genres used to detect the genre segment
 /// in the metadata line.
@@ -45,15 +46,11 @@ const ffnGenres = {
 // callers should pass ffnDesktopUserAgent via the `headers` argument to
 // [fetchFfn]; impersonating callers should not.
 const _headers = <String, String>{
-  'Accept':
-      'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+  'Accept': htmlAccept,
   'Accept-Language': 'en-US,en;q=0.9',
   'Referer': 'https://www.fanfiction.net/',
   'Origin': 'https://www.fanfiction.net',
-  'Sec-Fetch-Dest': 'document',
-  'Sec-Fetch-Mode': 'navigate',
-  'Sec-Fetch-Site': 'none',
-  'Sec-Fetch-User': '?1',
+  ...navigationHeaders,
 };
 
 /// A browser `User-Agent` matching the `chromeAndroid` impersonation profile
@@ -202,7 +199,7 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     updatedDate: updated,
     site: Site.ffn,
     status: status,
-    description: description?.isNotEmpty == true ? description : null,
+    description: description.nullIfEmpty,
   );
 }
 
@@ -301,7 +298,7 @@ Future<FicContent> fetchFfnContentFrom(
   String firstPageHtml, {
   Map<String, String>? headers,
   Duration chapterDelay = const Duration(seconds: 1),
-  bool Function() isCancelled = _never,
+  bool Function() isCancelled = neverCancelled,
 }) async {
   final metadata = parseFfn(firstPageHtml, url);
   final chapters = [
@@ -320,5 +317,3 @@ Future<FicContent> fetchFfnContentFrom(
   }
   return FicContent(metadata: metadata, chapters: chapters);
 }
-
-bool _never() => false;

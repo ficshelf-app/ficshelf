@@ -60,9 +60,19 @@ Future<FicMetadata> fetchFichub(
   required Site site,
   String? userAgent,
 }) async {
+  final json = await _getJson(client, fichubMetaEndpoint, url, userAgent);
+  return parseFichub(json, canonicalUrl: canonicalUrl, site: site);
+}
+
+Future<Map<String, dynamic>> _getJson(
+  Client client,
+  String endpoint,
+  String url,
+  String? userAgent,
+) async {
   final response = await retryWithBackoff(
     () => client.get(
-      Uri.parse(fichubMetaEndpoint).replace(queryParameters: {'q': url}),
+      Uri.parse(endpoint).replace(queryParameters: {'q': url}),
       headers: {
         'Accept': 'application/json',
         'User-Agent': userAgent ?? defaultFichubUserAgent,
@@ -91,8 +101,18 @@ Future<FicMetadata> fetchFichub(
       'FicHub returned a JSON ${decoded.runtimeType}, not an object',
     );
   }
+  return decoded;
+}
 
-  return parseFichub(decoded, canonicalUrl: canonicalUrl, site: site);
+/// Never a [StoryNotFoundError] — see the error-mapping notes on [parseFichub].
+void _throwIfErr(Map<String, dynamic> json) {
+  final err = json['err'];
+  if (err != null && err != 0) {
+    throw FetchError(
+      'FicHub could not produce this fic '
+      '(err $err, ret ${json['ret']}): ${json['msg'] ?? 'no message'}',
+    );
+  }
 }
 
 /// Fetches an EPUB for [url] from FicHub and returns a [FicEpub].
@@ -103,42 +123,8 @@ Future<FicEpub> fetchFichubEpub(
   required Site site,
   String? userAgent,
 }) async {
-  final response = await retryWithBackoff(
-    () => client.get(
-      Uri.parse(fichubEpubEndpoint).replace(queryParameters: {'q': url}),
-      headers: {
-        'Accept': 'application/json',
-        'User-Agent': userAgent ?? defaultFichubUserAgent,
-      },
-    ),
-  );
-
-  final body = decodeBody(response);
-  if (response.statusCode != 200) {
-    throw FetchError(
-      isRateLimited(response)
-          ? 'FicHub rate limited the request (HTTP 429). Retry later.'
-          : 'FicHub returned status ${response.statusCode}',
-    );
-  }
-
-  final Object? decoded;
-  try {
-    decoded = jsonDecode(body);
-  } on FormatException {
-    throw FetchError('FicHub returned a non-JSON body');
-  }
-  if (decoded is! Map<String, dynamic>) {
-    throw FetchError(
-      'FicHub returned a JSON ${decoded.runtimeType}, not an object',
-    );
-  }
-
-  final parsed = parseFichubEpub(
-    decoded,
-    canonicalUrl: canonicalUrl,
-    site: site,
-  );
+  final json = await _getJson(client, fichubEpubEndpoint, url, userAgent);
+  final parsed = parseFichubEpub(json, canonicalUrl: canonicalUrl, site: site);
   final downloadUri = Uri.parse(fichubBaseUrl).resolve(parsed.epubUrl);
 
   final fileResponse = await retryWithBackoff(
@@ -169,13 +155,7 @@ Future<FicEpub> fetchFichubEpub(
   required String canonicalUrl,
   required Site site,
 }) {
-  final err = json['err'];
-  if (err != null && err != 0) {
-    throw FetchError(
-      'FicHub could not produce this fic '
-      '(err $err, ret ${json['ret']}): ${json['msg'] ?? 'no message'}',
-    );
-  }
+  _throwIfErr(json);
 
   final epubUrl =
       json['epub_url']?.toString() ??
@@ -241,14 +221,7 @@ FicMetadata parseFichub(
   required String canonicalUrl,
   required Site site,
 }) {
-  final err = json['err'];
-  if (err != null && err != 0) {
-    // Never a StoryNotFoundError — see the error-mapping notes above.
-    throw FetchError(
-      'FicHub could not produce this fic '
-      '(err $err, ret ${json['ret']}): ${json['msg'] ?? 'no message'}',
-    );
-  }
+  _throwIfErr(json);
 
   final title = json['title']?.toString().trim() ?? '';
   if (title.isEmpty) throw FetchError('FicHub response has no title');

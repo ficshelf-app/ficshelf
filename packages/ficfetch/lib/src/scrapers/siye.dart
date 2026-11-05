@@ -5,6 +5,7 @@ import 'package:http/http.dart';
 import '../exceptions.dart';
 import '../models.dart';
 import 'common.dart';
+import 'internal.dart';
 
 String _extractSid(String canonicalUrl) {
   final m = RegExp(r'sid=(\d+)').firstMatch(canonicalUrl);
@@ -179,7 +180,7 @@ FicMetadata parseSiye(
     updatedDate: updated,
     site: Site.siye,
     status: status,
-    description: description?.isNotEmpty == true ? description : null,
+    description: description.nullIfEmpty,
   );
 }
 
@@ -187,10 +188,7 @@ FicMetadata parseSiye(
 /// the combined metadata.
 Future<FicMetadata> fetchSiye(Client client, String url) async {
   // Fetch story page
-  final storyResp = await retryWithBackoff(() => client.get(Uri.parse(url)));
-  if (storyResp.statusCode != 200) {
-    throw FetchError('SIYE returned status ${storyResp.statusCode}');
-  }
+  final storyResp = await getOrThrow(client, Uri.parse(url), 'SIYE');
   final storyHtml = decodeBody(storyResp);
 
   // Extract author link from story page
@@ -202,12 +200,7 @@ Future<FicMetadata> fetchSiye(Client client, String url) async {
   final authorUrl = Uri.parse(url).resolve(authorA.attributes['href']!);
 
   // Fetch author page
-  final authorResp = await retryWithBackoff(() => client.get(authorUrl));
-  if (authorResp.statusCode != 200) {
-    throw FetchError(
-      'SIYE author page returned status ${authorResp.statusCode}',
-    );
-  }
+  final authorResp = await getOrThrow(client, authorUrl, 'SIYE author page');
 
   return parseSiye(storyHtml, decodeBody(authorResp), url);
 }
@@ -265,10 +258,7 @@ Future<FicContent> fetchSiyeContent(Client client, String url) async {
       'chapter': 'all',
     },
   );
-  final response = await retryWithBackoff(() => client.get(printUrl));
-  if (response.statusCode != 200) {
-    throw FetchError('SIYE print view returned status ${response.statusCode}');
-  }
+  final response = await getOrThrow(client, printUrl, 'SIYE print view');
   return FicContent(
     metadata: metadata,
     chapters: parseSiyeChapters(decodeBody(response)),
