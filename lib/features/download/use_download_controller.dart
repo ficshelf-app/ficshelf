@@ -73,11 +73,23 @@ DownloadControllerState useDownloadController({required String ficId, required S
     };
   }, [source, attempt.value]);
 
+  Future<void> runWorking(String errorMessage, Future<void> Function() work) async {
+    isWorking.value = true;
+    try {
+      await work();
+    } catch (e, stackTrace) {
+      if (context.mounted) {
+        errorReporter.handle(e, stackTrace, context: context, message: errorMessage);
+      }
+    } finally {
+      isWorking.value = false;
+    }
+  }
+
   Future<void> onSave() async {
     final current = download.value;
     if (current == null || isWorking.value) return;
-    isWorking.value = true;
-    try {
+    await runWorking('Unable to save downloaded fic.', () async {
       final path = await ficHub.saveDownloadedFic(current);
 
       if (!context.mounted) return;
@@ -87,51 +99,27 @@ DownloadControllerState useDownloadController({required String ficId, required S
       } else {
         AppNotifications.showInfo(context, 'Save cancelled.');
       }
-    } catch (e, stackTrace) {
-      if (context.mounted) {
-        errorReporter.handle(
-          e,
-          stackTrace,
-          context: context,
-          message: 'Unable to save downloaded fic.',
-        );
-      }
-    } finally {
-      isWorking.value = false;
-    }
+    });
   }
 
   Future<void> onShare() async {
     final current = download.value;
     if (current == null || isWorking.value) return;
-    isWorking.value = true;
-    try {
+    await runWorking('Unable to share downloaded fic.', () async {
       final name = current.fileName;
       final dir = Directory.systemTemp.createTempSync('ficshelf_');
       final file = File('${dir.path}/$name');
       await file.writeAsBytes(current.bytes);
       await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: name));
       dir.deleteSync(recursive: true);
-    } catch (e, stackTrace) {
-      if (context.mounted) {
-        errorReporter.handle(
-          e,
-          stackTrace,
-          context: context,
-          message: 'Unable to share downloaded fic.',
-        );
-      }
-    } finally {
-      isWorking.value = false;
-    }
+    });
   }
 
   Future<void> onUploadToBookFusion() async {
     final current = download.value;
     final activeFic = fic;
     if (current == null || activeFic == null || isWorking.value) return;
-    isWorking.value = true;
-    try {
+    await runWorking('Unable to upload to BookFusion.', () async {
       AppNotifications.showInfo(context, 'Uploading to BookFusion...');
 
       Uint8List? coverBytes;
@@ -157,18 +145,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
       final uploadState = result.alreadyExisted ? 'Updated in' : 'Uploaded to';
       final coverState = result.coverUploaded ? '' : ' without cover';
       AppNotifications.showSuccess(context, '$uploadState BookFusion$coverState.');
-    } catch (e, stackTrace) {
-      if (context.mounted) {
-        errorReporter.handle(
-          e,
-          stackTrace,
-          context: context,
-          message: 'Unable to upload to BookFusion.',
-        );
-      }
-    } finally {
-      isWorking.value = false;
-    }
+    });
   }
 
   final onRetry = useCallback(() {
