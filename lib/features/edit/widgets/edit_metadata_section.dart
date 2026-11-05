@@ -1,9 +1,9 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/fields/single_select_button.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
-import 'package:ficshelf/features/edit/widgets/edit_section.dart';
 import 'package:ficshelf/features/edit/widgets/tag_list_form_field.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -15,7 +15,7 @@ class EditMetadataSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return EditSection(
+    return AppSection.titled(
       title: 'Content metadata',
       child: Column(
         spacing: AppSpacing.sm,

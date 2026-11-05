@@ -1,7 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
-import 'package:ficshelf/features/edit/widgets/edit_section.dart';
 import 'package:flutter/services.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,7 +12,7 @@ class EditDetailsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return EditSection(
+    return AppSection.titled(
       title: 'Details',
       child: Column(
         spacing: AppSpacing.sm,

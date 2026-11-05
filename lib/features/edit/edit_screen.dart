@@ -1,13 +1,13 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_selection_form_field.dart';
 import 'package:ficshelf/features/edit/use_edit_controller.dart';
 import 'package:ficshelf/features/edit/widgets/edit_details_section.dart';
 import 'package:ficshelf/features/edit/widgets/edit_metadata_section.dart';
 import 'package:ficshelf/features/edit/widgets/edit_progress_section.dart';
 import 'package:ficshelf/features/edit/widgets/edit_review_section.dart';
-import 'package:ficshelf/features/edit/widgets/edit_section.dart';
 import 'package:ficshelf/features/edit/widgets/edit_source_section.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -74,7 +74,7 @@ class EditScreen extends HookWidget {
                         child: EditDetailsSection(form: form),
                       ).paddingOnly(bottom: AppSpacing.lg),
                       EditProgressSection(form: form).paddingOnly(bottom: AppSpacing.lg),
-                      EditSection(
+                      AppSection.titled(
                         title: 'Shelves',
                         child: ShelfSelectionFormField(
                           labelText: 'Add to shelves',

@@ -3,11 +3,11 @@ import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/button_colors.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/scheme_colors.dart';
+import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_count.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
 import 'package:ficshelf/core/widgets/fields/single_select_button.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
-import 'package:ficshelf/features/edit/widgets/edit_section.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,7 +23,7 @@ class EditProgressSection extends StatelessWidget {
     final surface = scheme.readStatusSurface(status);
     final foreground = scheme.readStatusForeground(status);
 
-    return EditSection(
+    return AppSection.titled(
       title: 'Reading progress',
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
