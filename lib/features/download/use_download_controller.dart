@@ -17,7 +17,6 @@ import 'package:share_plus/share_plus.dart';
 
 typedef DownloadControllerState = ({
   Fic? fic,
-  bool isDownloading,
   bool isWorking,
   DownloadedFic? download,
   String? errorMessage,
@@ -178,7 +177,6 @@ DownloadControllerState useDownloadController({required String ficId, required S
 
   return (
     fic: fic,
-    isDownloading: download.value == null && errorMessage.value == null,
     isWorking: isWorking.value,
     download: download.value,
     errorMessage: errorMessage.value,

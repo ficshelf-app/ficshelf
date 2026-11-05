@@ -66,8 +66,6 @@ class SearchCriteria {
   DateTime? get addedAtTo =>
       endDate ?? (datePreset != null && datePreset != 'all' ? endDateForPreset(datePreset!) : null);
 
-  bool get isEmpty => (query == null || query!.isEmpty) && shelfId == null && !isActive;
-
   bool get isActive =>
       readStatus != null ||
       ficStatus != null ||

@@ -5,15 +5,11 @@ class LibrarySearchBar extends StatelessWidget {
   const new({
     required this.searchController,
     required this.searchFocusNode,
-    required this.hasQuery,
-    required this.onClear,
     required this.onSearchChanged,
     super.key,
   });
   final TextEditingController searchController;
   final FocusNode searchFocusNode;
-  final bool hasQuery;
-  final VoidCallback onClear;
   final ValueChanged<String> onSearchChanged;
 
   @override

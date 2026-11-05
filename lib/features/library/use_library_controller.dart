@@ -30,7 +30,6 @@ typedef LibraryControllerState = ({
   String? activeShelfIcon,
   Color? activeShelfColor,
   SearchCriteria activeFilterState,
-  VoidCallback onClearSearch,
   ValueChanged<String> onSearchQueryChanged,
   VoidCallback onOpenFilters,
   VoidCallback onOpenSortOptions,
@@ -157,12 +156,6 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     });
   }, [context]);
 
-  final onClearSearch = useCallback(() {
-    searchController.clear();
-    context.router.navigate(LibraryRoute());
-    searchFocusNode.unfocus();
-  }, [context, searchController, searchFocusNode]);
-
   final onResetFilters = useCallback(() {
     searchController.clear();
     context.router.navigate(LibraryRoute());
@@ -253,7 +246,6 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     activeShelfIcon: activeShelfIcon,
     activeShelfColor: activeShelfColor,
     activeFilterState: activeFilterState,
-    onClearSearch: onClearSearch,
     onSearchQueryChanged: onSearchQueryChanged,
     onOpenFilters: onOpenFilters,
     onOpenSortOptions: onOpenSortOptions,

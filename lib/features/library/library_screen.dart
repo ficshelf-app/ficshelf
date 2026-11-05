@@ -74,8 +74,6 @@ class LibraryScreen extends HookWidget {
           title: LibrarySearchBar(
             searchController: controller.searchController,
             searchFocusNode: controller.searchFocusNode,
-            hasQuery: query.q != null && query.q!.isNotEmpty,
-            onClear: controller.onClearSearch,
             onSearchChanged: controller.onSearchQueryChanged,
           ),
           titleSpacing: 0,

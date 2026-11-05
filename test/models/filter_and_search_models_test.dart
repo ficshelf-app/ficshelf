@@ -25,14 +25,6 @@ void main() {
       expect(criteria.ficStatus, FicStatus.complete);
       expect(criteria.isActive, true);
       expect(criteria.activeCount, 5);
-      expect(criteria.isEmpty, false);
-    });
-
-    test('isEmpty reflects all supported filters including word ranges', () {
-      expect(const SearchCriteria().isEmpty, true);
-      expect(const SearchCriteria(query: 'search').isEmpty, false);
-      expect(const SearchCriteria(wordsMin: 10).isEmpty, false);
-      expect(const SearchCriteria(wordsMax: 100).isEmpty, false);
     });
 
     test('clearFilters clears filter properties while preserving query and shelfId', () {

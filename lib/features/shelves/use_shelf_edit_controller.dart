@@ -8,9 +8,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Popped back to the caller when a shelf is created from the edit sheet.
-/// Update/delete refresh callers through Drift streams, so only creation
-/// carries a result (the shelf-selection sheet auto-selects it).
 typedef ShelfEditControllerState = ({
   GlobalKey<FormState> formKey,
   TextEditingController nameController,
