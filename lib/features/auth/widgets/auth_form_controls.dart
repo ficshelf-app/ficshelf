@@ -4,6 +4,15 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
+extension AuthEntrance on Widget {
+  Widget authEntrance({required bool enabled, required Duration delay, bool slide = true}) {
+    if (!enabled) return this;
+
+    final faded = animate().fadeIn(delay: delay, duration: 600.ms);
+    return slide ? faded.slideY(begin: 0.1, curve: Curves.easeOut) : faded;
+  }
+}
+
 class AuthErrorText extends StatelessWidget {
   const new({required this.message, super.key});
   final String? message;
@@ -39,21 +48,12 @@ class AuthSubmitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget button = M3EButton.icon(
+    return M3EButton.icon(
       size: M3EButtonSize.md,
       onPressed: isSubmitting ? null : onPressed,
       icon: isSubmitting ? const M3ELoadingIndicator(size: 24) : Icon(icon),
       label: Text(label),
-    );
-
-    if (animate) {
-      button = button
-          .animate()
-          .fadeIn(delay: 700.ms, duration: 600.ms)
-          .slideY(begin: 0.1, curve: Curves.easeOut);
-    }
-
-    return button;
+    ).authEntrance(enabled: animate, delay: 700.ms);
   }
 }
 
@@ -65,18 +65,12 @@ class AuthOfflineButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget button = M3EButton.icon(
+    return M3EButton.icon(
       style: M3EButtonStyle.text,
       onPressed: isSubmitting ? null : onPressed,
       icon: const Icon(M3EIcons.wifi_off),
       label: const Text('Use Offline Account'),
-    );
-
-    if (animate) {
-      button = button.animate().fadeIn(delay: 800.ms, duration: 600.ms);
-    }
-
-    return button;
+    ).authEntrance(enabled: animate, delay: 800.ms, slide: false);
   }
 }
 
@@ -96,7 +90,7 @@ class AuthRouteLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
-    Widget link = Row(
+    return Row(
       mainAxisAlignment: .center,
       children: [
         Text(prompt, style: theme.typeScale.bodyMedium),
@@ -107,12 +101,6 @@ class AuthRouteLink extends StatelessWidget {
           child: Text(label),
         ),
       ],
-    );
-
-    if (animate) {
-      link = link.animate().fadeIn(delay: 1.seconds, duration: 600.ms);
-    }
-
-    return link;
+    ).authEntrance(enabled: animate, delay: 1.seconds, slide: false);
   }
 }

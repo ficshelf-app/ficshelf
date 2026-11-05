@@ -1,4 +1,5 @@
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/features/auth/widgets/auth_form_controls.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,7 +19,7 @@ class AuthEmailField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget field = M3ETextFormField(
+    return M3ETextFormField(
       key: fieldKey,
       controller: controller,
       autofillHints: const [AutofillHints.email],
@@ -34,15 +35,6 @@ class AuthEmailField extends StatelessWidget {
         }
         return null;
       },
-    );
-
-    if (animate) {
-      field = field
-          .animate()
-          .fadeIn(delay: 400.ms, duration: 600.ms)
-          .slideY(begin: 0.1, curve: Curves.easeOut);
-    }
-
-    return field;
+    ).authEntrance(enabled: animate, delay: 400.ms);
   }
 }

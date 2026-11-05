@@ -4,6 +4,7 @@ import 'package:ficshelf/features/auth/use_register_controller.dart';
 import 'package:ficshelf/features/auth/widgets/auth_email_field.dart';
 import 'package:ficshelf/features/auth/widgets/auth_form_controls.dart';
 import 'package:ficshelf/features/auth/widgets/auth_form_scaffold.dart';
+import 'package:ficshelf/features/auth/widgets/auth_password_field.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,30 +31,15 @@ class RegisterScreen extends HookWidget {
           requireValue: true,
         ),
         const SizedBox(height: AppSpacing.lg),
-        M3ETextFormField(
-          key: const ValueKey(_passwordFieldKey),
+        AuthPasswordField(
+          fieldKey: const ValueKey(_passwordFieldKey),
           controller: controller.passwordController,
-          label: 'Password',
-          obscureText: true,
-          showPasswordToggle: true,
-          autofillHints: const [AutofillHints.password],
-          leading: const Icon(M3EIcons.lock_outline, size: AppIconSize.md),
-          validator: (value) {
-            if (value == null || value.length < 6) {
-              return 'Password must be at least 6 characters';
-            }
-            return null;
-          },
         ),
         const SizedBox(height: AppSpacing.lg),
-        M3ETextFormField(
-          key: const ValueKey(_confirmPasswordFieldKey),
+        AuthPasswordField(
+          fieldKey: const ValueKey(_confirmPasswordFieldKey),
           controller: controller.confirmPasswordController,
           label: 'Confirm Password',
-          obscureText: true,
-          showPasswordToggle: true,
-          autofillHints: const [AutofillHints.password],
-          leading: const Icon(M3EIcons.lock_outline, size: AppIconSize.md),
           validator: (value) {
             if (value == null || value.isEmpty) {
               return 'Please confirm your password';
