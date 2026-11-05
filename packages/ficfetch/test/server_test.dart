@@ -24,7 +24,7 @@ void main() {
     test('allows fichub.net, which is only ever reached via the proxy', () {
       // fichub.net sends no CORS headers, so on web the proxy is the sole
       // transport. Excluding it silently disables the FicHub contestant.
-      expect(proxyHosts, containsAll(['fichub.net', 'www.fichub.net']));
+      expect(proxyHosts, contains('fichub.net'));
     });
 
     test('does not allow arbitrary hosts', () {

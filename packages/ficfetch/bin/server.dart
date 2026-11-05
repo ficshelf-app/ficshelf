@@ -5,8 +5,6 @@ import 'dart:io';
 import 'package:curl_impersonate_dart/curl_impersonate_dart.dart';
 import 'package:ficfetch/ficfetch.dart';
 
-const _allowedHosts = allowedProxyHosts;
-
 void main(List<String> args) {
   final port = int.tryParse(args.elementAtOrNull(0) ?? '') ?? 8080;
   final host = args.elementAtOrNull(1) ?? '0.0.0.0';
@@ -58,7 +56,7 @@ Future<void> _fetch(HttpRequest req, CurlImpersonateClient client) async {
   final target = Uri.parse(rawUrl);
   var host = target.host.toLowerCase();
   if (host.startsWith('www.')) host = host.substring(4);
-  if (!_allowedHosts.contains(host)) {
+  if (!allowedProxyHosts.contains(host)) {
     _json(req, 400, {'error': 'Unsupported URL host: ${target.host}'});
     return;
   }

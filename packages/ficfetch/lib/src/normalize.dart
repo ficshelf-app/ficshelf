@@ -7,18 +7,16 @@ const ao3Hosts = {
   'archiveofourown.net',
   'archiveofourown.gay',
   'archive.transformativeworks.org',
-  'www.archive.transformativeworks.org',
   'ao3.org',
-  'www.ao3.org',
 };
 
-const ffnHosts = {'fanfiction.net', 'www.fanfiction.net', 'm.fanfiction.net'};
+const ffnHosts = {'fanfiction.net', 'm.fanfiction.net'};
 
-const siyeHosts = {'siye.co.uk', 'www.siye.co.uk'};
+const siyeHosts = {'siye.co.uk'};
 
 const supportedHosts = {...ao3Hosts, ...ffnHosts, ...siyeHosts};
 
-const allowedProxyHosts = {...supportedHosts, 'fichub.net', 'www.fichub.net'};
+const allowedProxyHosts = {...supportedHosts, 'fichub.net'};
 
 /// Normalizes a fanfiction URL and identifies which site it belongs to.
 ///
@@ -41,7 +39,7 @@ const allowedProxyHosts = {...supportedHosts, 'fichub.net', 'www.fichub.net'};
     );
   }
 
-  if (ffnHosts.contains(uri.host.toLowerCase()) || ffnHosts.contains(host)) {
+  if (ffnHosts.contains(host)) {
     final m = RegExp(r'/s/(\d+)').firstMatch(uri.path);
     if (m == null) {
       throw UnsupportedUrlError('Invalid FanFiction.net URL: missing story id');
@@ -54,7 +52,7 @@ const allowedProxyHosts = {...supportedHosts, 'fichub.net', 'www.fichub.net'};
     );
   }
 
-  if (siyeHosts.contains(uri.host.toLowerCase()) || siyeHosts.contains(host)) {
+  if (siyeHosts.contains(host)) {
     final sid = uri.queryParameters['sid'];
     if (sid == null || sid.isEmpty) {
       throw UnsupportedUrlError('Invalid SIYE URL: missing sid');
