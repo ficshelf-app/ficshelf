@@ -57,13 +57,7 @@ class BookFusionService {
         ..headers.addAll(headers)
         ..fields.addAll([MapEntry('filename', download.fileName), MapEntry('digest', digest)]);
 
-      final initStreamed = await _client.send(initRequest);
-      final initResponse = await http.Response.fromStream(initStreamed);
-      if (!_isSuccess(initResponse.statusCode)) {
-        throw HttpException(
-          'BookFusion upload initialization failed (${initResponse.statusCode}).',
-        );
-      }
+      final initResponse = await _sendOrThrow(initRequest, 'BookFusion upload initialization');
 
       final initData = jsonDecode(initResponse.body) as Map<String, dynamic>;
       final uploadUrl = initData['url']?.toString();
@@ -87,13 +81,7 @@ class BookFusionService {
         coverBytes: coverBytes,
       )..headers.addAll(headers);
 
-      final finalizeStreamed = await _client.send(finalizeRequest);
-      final finalizeResponse = await http.Response.fromStream(finalizeStreamed);
-      if (!_isSuccess(finalizeResponse.statusCode)) {
-        throw HttpException(
-          'BookFusion upload finalization failed (${finalizeResponse.statusCode}).',
-        );
-      }
+      await _sendOrThrow(finalizeRequest, 'BookFusion upload finalization');
 
       return BookFusionUploadResult(
         alreadyExisted: false,
@@ -114,18 +102,20 @@ class BookFusionService {
       coverBytes: coverBytes,
     )..headers.addAll(headers);
 
-    final updateStreamed = await _client.send(updateRequest);
-    final updateResponse = await http.Response.fromStream(updateStreamed);
-    if (!_isSuccess(updateResponse.statusCode)) {
-      throw HttpException(
-        'BookFusion existing upload update failed (${updateResponse.statusCode}).',
-      );
-    }
+    await _sendOrThrow(updateRequest, 'BookFusion existing upload update');
 
     return BookFusionUploadResult(
       alreadyExisted: true,
       coverUploaded: coverBytes != null && coverBytes.isNotEmpty,
     );
+  }
+
+  Future<http.Response> _sendOrThrow(http.BaseRequest request, String action) async {
+    final response = await http.Response.fromStream(await _client.send(request));
+    if (!_isSuccess(response.statusCode)) {
+      throw HttpException('$action failed (${response.statusCode}).');
+    }
+    return response;
   }
 
   Future<Map<String, dynamic>?> _findExistingUpload(

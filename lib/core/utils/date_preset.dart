@@ -53,10 +53,8 @@ DateTime? previousStartDateForPreset(String preset) {
 
   return switch (preset) {
     'all' => null,
-    'month' => currentPreset.copyWith(month: currentPreset.month - 1),
-    'year' => currentPreset.copyWith(year: currentPreset.year - 1),
-    'last_month' => currentPreset.copyWith(month: currentPreset.month - 1),
-    'last_year' => currentPreset.copyWith(year: currentPreset.year - 1),
+    'month' || 'last_month' => currentPreset.copyWith(month: currentPreset.month - 1),
+    'year' || 'last_year' => currentPreset.copyWith(year: currentPreset.year - 1),
     _ => throw ArgumentError('Invalid preset: $preset'),
   };
 }
@@ -68,36 +66,8 @@ DateTime? previousEndDateForPreset(String preset) {
 
   return switch (preset) {
     'all' => null,
-    'month' => currentPreset.copyWith(
-      month: currentPreset.month,
-      day: 1,
-      hour: 0,
-      minute: 0,
-      second: -1,
-    ),
-    'year' => currentPreset.copyWith(
-      year: currentPreset.year,
-      month: 1,
-      day: 1,
-      hour: 0,
-      minute: 0,
-      second: -1,
-    ),
-    'last_month' => currentPreset.copyWith(
-      month: currentPreset.month,
-      day: 1,
-      hour: 0,
-      minute: 0,
-      second: -1,
-    ),
-    'last_year' => currentPreset.copyWith(
-      year: currentPreset.year,
-      month: 1,
-      day: 1,
-      hour: 0,
-      minute: 0,
-      second: -1,
-    ),
+    'month' || 'last_month' => DateTime(currentPreset.year, currentPreset.month, 1, 0, 0, -1),
+    'year' || 'last_year' => DateTime(currentPreset.year, 1, 1, 0, 0, -1),
     _ => throw ArgumentError('Invalid preset: $preset'),
   };
 }
