@@ -66,33 +66,18 @@ class FicShelfApp extends HookWidget {
     useEffect(() {
       if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return null;
 
-      final sub = ShareHandlerPlatform.instance.sharedMediaStream.listen((media) async {
-        final url = media.content;
-        if (url != null) {
-          final fic = await db.queryFicForSource(url).getSingleOrNull();
-          if (context.mounted) {
-            if (fic != null) {
-              unawaited(router.push(EditRoute(ficId: fic.id)));
-            } else {
-              unawaited(router.push(EditRoute(url: url)));
-            }
-          }
-        }
-      });
+      Future<void> openShared(SharedMedia? media) async {
+        final url = media?.content;
+        if (url == null) return;
 
-      ShareHandlerPlatform.instance.getInitialSharedMedia().then((initialMedia) async {
-        if (initialMedia != null) {
-          final url = initialMedia.content;
-          if (url != null) {
-            final fic = await db.queryFicForSource(url).getSingleOrNull();
-            if (fic != null) {
-              unawaited(router.push(EditRoute(ficId: fic.id)));
-            } else {
-              unawaited(router.push(EditRoute(url: url)));
-            }
-          }
-        }
-      });
+        final fic = await db.queryFicForSource(url).getSingleOrNull();
+        if (!context.mounted) return;
+
+        unawaited(router.push(fic != null ? EditRoute(ficId: fic.id) : EditRoute(url: url)));
+      }
+
+      final sub = ShareHandlerPlatform.instance.sharedMediaStream.listen(openShared);
+      unawaited(ShareHandlerPlatform.instance.getInitialSharedMedia().then(openShared));
 
       return sub.cancel;
     }, const []);
