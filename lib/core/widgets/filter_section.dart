@@ -21,36 +21,10 @@ class FilterSection extends StatelessWidget {
   }
 }
 
-class SelectionChip extends StatelessWidget {
-  const new({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-    super.key,
-    this.leading,
-  });
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-  final Widget? leading;
-
-  @override
-  Widget build(BuildContext context) {
-    return M3EChip(
-      type: M3EChipType.filter,
-      selected: isSelected,
-      label: label,
-      leading: leading,
-      onPressed: onTap,
-    );
-  }
-}
-
 class SelectionChipOption<T> {
-  const new({required this.value, required this.label, this.leading});
+  const new({required this.value, required this.label});
   final T value;
   final String label;
-  final Widget? leading;
 }
 
 class SelectionChipGroup<T> extends StatelessWidget {
@@ -64,14 +38,15 @@ class SelectionChipGroup<T> extends StatelessWidget {
     return Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
-      children: options.map((option) {
-        return SelectionChip(
-          label: option.label,
-          leading: option.leading,
-          isSelected: selected == option.value,
-          onTap: () => onChanged(option.value),
-        );
-      }).toList(),
+      children: [
+        for (final option in options)
+          M3EChip(
+            type: .filter,
+            selected: selected == option.value,
+            label: option.label,
+            onPressed: () => onChanged(option.value),
+          ),
+      ],
     );
   }
 }
