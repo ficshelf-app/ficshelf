@@ -20,54 +20,45 @@ class SyncRemote {
   new(this._supabase);
   final SupabaseClient _supabase;
 
-  Future<List<Fic>> fetchFics(String userId) async {
-    final response = await _supabase.from('fics').select().eq('user_id', userId);
-    return response.map((json) => SupabaseFic.fromJson(json).toFic()).toList(growable: false);
+  Future<List<T>> _fetch<T>(
+    String table,
+    String userId,
+    T Function(Map<String, dynamic> json) fromJson,
+  ) async {
+    final response = await _supabase.from(table).select().eq('user_id', userId);
+    return response.map(fromJson).toList(growable: false);
   }
 
-  Future<List<Shelf>> fetchShelves(String userId) async {
-    final response = await _supabase.from('shelves').select().eq('user_id', userId);
-    return response.map((json) => SupabaseShelf.fromJson(json).toShelf()).toList(growable: false);
-  }
-
-  Future<List<FicShelf>> fetchAssignments(String userId) async {
-    final response = await _supabase.from('fic_shelves').select().eq('user_id', userId);
-    return response
-        .map((json) => SupabaseFicShelf.fromJson(json).toFicShelf())
-        .toList(growable: false);
-  }
-
-  Future<void> pushFics(List<Fic> fics, String userId) async {
-    if (fics.isEmpty) {
+  Future<void> _push<T>(
+    String table,
+    List<T> rows,
+    Map<String, dynamic> Function(T row) toJson,
+  ) async {
+    if (rows.isEmpty) {
       return;
     }
 
-    await _supabase
-        .from('fics')
-        .upsert(fics.map((fic) => SupabaseFic.fromFic(fic, userId).toJson()).toList());
+    await _supabase.from(table).upsert(rows.map(toJson).toList());
   }
 
-  Future<void> pushShelves(List<Shelf> shelves, String userId) async {
-    if (shelves.isEmpty) {
-      return;
-    }
+  Future<List<Fic>> fetchFics(String userId) =>
+      _fetch('fics', userId, (json) => SupabaseFic.fromJson(json).toFic());
 
-    await _supabase
-        .from('shelves')
-        .upsert(shelves.map((shelf) => SupabaseShelf.fromShelf(shelf, userId).toJson()).toList());
-  }
+  Future<List<Shelf>> fetchShelves(String userId) =>
+      _fetch('shelves', userId, (json) => SupabaseShelf.fromJson(json).toShelf());
 
-  Future<void> pushAssignments(List<FicShelf> assignments, String userId) async {
-    if (assignments.isEmpty) {
-      return;
-    }
+  Future<List<FicShelf>> fetchAssignments(String userId) =>
+      _fetch('fic_shelves', userId, (json) => SupabaseFicShelf.fromJson(json).toFicShelf());
 
-    await _supabase
-        .from('fic_shelves')
-        .upsert(
-          assignments
-              .map((assignment) => SupabaseFicShelf.fromFicShelf(assignment, userId).toJson())
-              .toList(),
-        );
-  }
+  Future<void> pushFics(List<Fic> fics, String userId) =>
+      _push('fics', fics, (fic) => SupabaseFic.fromFic(fic, userId).toJson());
+
+  Future<void> pushShelves(List<Shelf> shelves, String userId) =>
+      _push('shelves', shelves, (shelf) => SupabaseShelf.fromShelf(shelf, userId).toJson());
+
+  Future<void> pushAssignments(List<FicShelf> assignments, String userId) => _push(
+    'fic_shelves',
+    assignments,
+    (assignment) => SupabaseFicShelf.fromFicShelf(assignment, userId).toJson(),
+  );
 }

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
@@ -138,25 +137,25 @@ class SyncService {
   }
 
   Future<int> _syncOnce(String userId, int generation) async {
-    final snapshots = await Future.wait<dynamic>([
+    final (
+      localFics,
+      localShelves,
+      localAssignments,
+      remoteFics,
+      remoteShelves,
+      remoteAssignments,
+    ) = await (
       _ficsDao.getAllFicsForSync(),
       _shelvesDao.getAllShelvesForSync(),
       _shelvesDao.getAllFicShelvesForSync(),
       _remote.fetchFics(userId),
       _remote.fetchShelves(userId),
       _remote.fetchAssignments(userId),
-    ]);
+    ).wait;
 
     if (generation != _generation) {
       return 0;
     }
-
-    final localFics = snapshots[0] as List<Fic>;
-    final localShelves = snapshots[1] as List<Shelf>;
-    final localAssignments = snapshots[2] as List<FicShelf>;
-    final remoteFics = snapshots[3] as List<Fic>;
-    final remoteShelves = snapshots[4] as List<Shelf>;
-    final remoteAssignments = snapshots[5] as List<FicShelf>;
 
     final ficPlan = _reconciler.reconcile<String, Fic>(
       localByKey: SyncReconciler.mapBy(localFics, (fic) => fic.id),
@@ -171,20 +170,16 @@ class SyncService {
       areEqual: _reconciler.shelvesEqual,
     );
 
-    final localAssignmentsByKey = SyncReconciler.mapBy(
-      localAssignments,
-      (assignment) => (ficId: assignment.ficId, shelfId: assignment.shelfId),
-    );
+    FicShelfKey assignmentKey(FicShelf assignment) =>
+        (ficId: assignment.ficId, shelfId: assignment.shelfId);
+    final localAssignmentsByKey = SyncReconciler.mapBy(localAssignments, assignmentKey);
     final normalizedLocalAssignments = _reconciler.normalizeAssignments(
       localAssignmentsByKey,
       ficPlan.winners,
       shelfPlan.winners,
     );
     final normalizedRemoteAssignments = _reconciler.normalizeAssignments(
-      SyncReconciler.mapBy(
-        remoteAssignments,
-        (assignment) => (ficId: assignment.ficId, shelfId: assignment.shelfId),
-      ),
+      SyncReconciler.mapBy(remoteAssignments, assignmentKey),
       ficPlan.winners,
       shelfPlan.winners,
     );
@@ -238,35 +233,12 @@ class SyncService {
           });
         }
 
-        if (localAssignmentCorrections.isNotEmpty) {
+        final assignmentWrites = [...localAssignmentCorrections, ...assignmentPlan.applyRemote];
+        if (assignmentWrites.isNotEmpty) {
           await _shelvesDao.batch((batch) {
             batch.insertAll(
               _shelvesDao.ficShelves,
-              localAssignmentCorrections.map(
-                (assignment) => FicShelfCompanion(
-                  ficId: Value(assignment.ficId),
-                  shelfId: Value(assignment.shelfId),
-                  modifiedAt: Value(assignment.modifiedAt),
-                  isDeleted: Value(assignment.isDeleted),
-                ),
-              ),
-              mode: .insertOrReplace,
-            );
-          });
-        }
-
-        if (assignmentPlan.applyRemote.isNotEmpty) {
-          await _shelvesDao.batch((batch) {
-            batch.insertAll(
-              _shelvesDao.ficShelves,
-              assignmentPlan.applyRemote.map(
-                (assignment) => FicShelfCompanion(
-                  ficId: Value(assignment.ficId),
-                  shelfId: Value(assignment.shelfId),
-                  modifiedAt: Value(assignment.modifiedAt),
-                  isDeleted: Value(assignment.isDeleted),
-                ),
-              ),
+              assignmentWrites.map((assignment) => assignment.toCompanion(true)),
               mode: .insertOrReplace,
             );
           });
