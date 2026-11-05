@@ -88,6 +88,15 @@ EditControllerState useEditController({String? ficId, String? url}) {
   }
 
   Future<void> loadFieldsFromUrl(String url) async {
+    final enterManually = AppNotificationAction(
+      label: 'Enter Manually',
+      onPressed: () {
+        if (context.mounted) {
+          form.sourceController.text = url;
+        }
+      },
+    );
+
     isLoading.value = true;
     try {
       final meta = await ficHub.fetchFicMetadata(Uri.parse(url));
@@ -106,14 +115,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
         AppNotifications.showError(
           context,
           'This AO3 work requires login. Add your session token in Settings.',
-          action: AppNotificationAction(
-            label: 'Enter Manually',
-            onPressed: () {
-              if (context.mounted) {
-                form.sourceController.text = url;
-              }
-            },
-          ),
+          action: enterManually,
         );
       }
     } on StoryNotFoundError catch (e, stackTrace) {
@@ -128,14 +130,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
         AppNotifications.showError(
           context,
           'Error fetching fic metadata. Try entering details manually.',
-          action: AppNotificationAction(
-            label: 'Enter Manually',
-            onPressed: () {
-              if (context.mounted) {
-                form.sourceController.text = url;
-              }
-            },
-          ),
+          action: enterManually,
         );
       }
     } finally {
