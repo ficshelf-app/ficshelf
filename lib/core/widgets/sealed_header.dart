@@ -1,5 +1,44 @@
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Decorative shaped badge with a centered icon, nudged by [padding] to sit
+/// optically inside the part of the shape that stays visible.
+class SealBadge extends StatelessWidget {
+  const new({
+    required this.kind,
+    required this.color,
+    required this.icon,
+    required this.iconColor,
+    required this.padding,
+    super.key,
+    this.width = 120,
+    this.height = 120,
+  });
+  final M3EShapeKind kind;
+  final Color color;
+  final IconData icon;
+  final Color iconColor;
+  final EdgeInsets padding;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return M3EShapeContainer(
+      kind: kind,
+      width: width,
+      height: height,
+      color: color,
+      child: Padding(
+        padding: padding,
+        child: Center(
+          child: Icon(icon, size: AppIconSize.xl, color: iconColor),
+        ),
+      ),
+    );
+  }
+}
 
 class SealedHeader extends StatelessWidget {
   const new({

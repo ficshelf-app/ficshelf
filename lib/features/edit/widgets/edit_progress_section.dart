@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
+import 'package:ficshelf/core/utils/button_colors.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_count.dart';
@@ -127,11 +128,9 @@ class _FinishedDate extends StatelessWidget {
         },
         icon: const Icon(M3EIcons.calendar_today),
         label: Text('Finished ${DateFormat.yMMMd().format(date.toLocal())}'),
-        decoration: M3EButtonDecoration(
-          backgroundColor: WidgetStateProperty.all(
-            M3ETheme.of(context).colorScheme.success.alphaPercent(26),
-          ),
-          foregroundColor: WidgetStateProperty.all(foreground),
+        decoration: buttonColors(
+          M3ETheme.of(context).colorScheme.success.alphaPercent(26),
+          foreground,
         ),
       ),
     );

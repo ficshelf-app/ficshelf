@@ -3,6 +3,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
+import 'package:ficshelf/core/utils/button_colors.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/scheme_colors.dart';
@@ -59,10 +60,7 @@ class DetailsReadingHub extends StatelessWidget {
       onPressed: onPressed,
       icon: Icon(icon),
       label: Text(label),
-      decoration: M3EButtonDecoration(
-        backgroundColor: WidgetStateProperty.all(color),
-        foregroundColor: WidgetStateProperty.all(onColor),
-      ),
+      decoration: buttonColors(color, onColor),
     );
 
     Widget headline(String text, List<Widget> actions) => Row(
@@ -305,10 +303,7 @@ class _Review extends StatelessWidget {
           onPressed: onTap,
           icon: const Icon(M3EIcons.edit_note_rounded),
           label: const Text('Write a review'),
-          decoration: M3EButtonDecoration(
-            backgroundColor: WidgetStateProperty.all(foreground.alphaPercent(14)),
-            foregroundColor: WidgetStateProperty.all(foreground),
-          ),
+          decoration: buttonColors(foreground.alphaPercent(14), foreground),
         ),
       );
     }

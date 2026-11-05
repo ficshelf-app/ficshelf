@@ -1,4 +1,5 @@
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/sealed_header.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,21 +69,16 @@ class StatTile extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          if (sealIcon != null)
+          if (sealIcon case final sealIcon?)
             Positioned(
               top: -24,
               right: -24,
-              child: M3EShapeContainer(
-                kind: M3EShapeKind.cookie12Sided,
-                width: 120,
-                height: 120,
+              child: SealBadge(
+                kind: .cookie12Sided,
                 color: colors.accent,
-                child: Padding(
-                  padding: const .only(top: AppSpacing.sm, right: AppSpacing.lg),
-                  child: Center(
-                    child: Icon(sealIcon, size: AppIconSize.xl, color: colors.onAccent),
-                  ),
-                ),
+                icon: sealIcon,
+                iconColor: colors.onAccent,
+                padding: const .only(top: AppSpacing.sm, right: AppSpacing.lg),
               ),
             ),
           child,

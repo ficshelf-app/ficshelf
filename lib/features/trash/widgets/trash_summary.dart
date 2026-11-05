@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/button_colors.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/destructive_style.dart';
 import 'package:ficshelf/core/widgets/sealed_header.dart';
@@ -21,21 +22,14 @@ class TrashSummary extends StatelessWidget {
       color: scheme.tertiaryContainer,
       sealTop: -28,
       sealRight: -14,
-      seal: M3EShapeContainer(
-        kind: M3EShapeKind.ghostish,
+      seal: SealBadge(
+        kind: .ghostish,
         width: 100,
         height: 132,
         color: scheme.tertiary,
-        child: Padding(
-          padding: const .only(top: AppSpacing.md, right: AppSpacing.xs),
-          child: Center(
-            child: Icon(
-              M3EIcons.delete_outline_rounded,
-              size: AppIconSize.xl,
-              color: scheme.onTertiary,
-            ),
-          ),
-        ),
+        icon: M3EIcons.delete_outline_rounded,
+        iconColor: scheme.onTertiary,
+        padding: const .only(top: AppSpacing.md, right: AppSpacing.xs),
       ),
       child: Column(
         crossAxisAlignment: .start,
@@ -77,10 +71,7 @@ class TrashSummary extends StatelessWidget {
                 onPressed: onRestoreAll,
                 icon: const Icon(M3EIcons.settings_backup_restore_rounded),
                 label: const Text('Restore all'),
-                decoration: M3EButtonDecoration(
-                  backgroundColor: WidgetStateProperty.all(scheme.tertiary),
-                  foregroundColor: WidgetStateProperty.all(scheme.onTertiary),
-                ),
+                decoration: buttonColors(scheme.tertiary, scheme.onTertiary),
               ),
               M3EButton.icon(
                 style: M3EButtonStyle.tonal,

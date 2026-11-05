@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
+import 'package:ficshelf/core/utils/button_colors.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/domain/change_read_status.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_count.dart';
@@ -70,10 +71,7 @@ class QuickUpdateSection extends StatelessWidget {
                     onPressed: () => changeReadStatus(context, fic, ReadStatus.finished),
                     icon: const Icon(M3EIcons.check_rounded),
                     label: const Text('Finish'),
-                    decoration: M3EButtonDecoration(
-                      backgroundColor: WidgetStateProperty.all(scheme.primary),
-                      foregroundColor: WidgetStateProperty.all(scheme.onPrimary),
-                    ),
+                    decoration: buttonColors(scheme.primary, scheme.onPrimary),
                   ),
                   M3EMenu.entries(
                     position: .bottomEnd,

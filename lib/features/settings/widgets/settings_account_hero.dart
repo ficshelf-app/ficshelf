@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/button_colors.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/sealed_header.dart';
 import 'package:ficshelf/features/settings/use_settings_controller.dart';
@@ -49,17 +50,12 @@ class SettingsAccountHero extends StatelessWidget {
 
     return SealedHeader(
       color: surface,
-      seal: M3EShapeContainer(
-        kind: M3EShapeKind.cookie12Sided,
-        width: 120,
-        height: 120,
+      seal: SealBadge(
+        kind: .cookie12Sided,
         color: seal,
-        child: Padding(
-          padding: const .only(top: AppSpacing.md, right: AppSpacing.lg),
-          child: Center(
-            child: Icon(sealIcon, size: AppIconSize.xl, color: onSeal),
-          ),
-        ),
+        icon: sealIcon,
+        iconColor: onSeal,
+        padding: const .only(top: AppSpacing.md, right: AppSpacing.lg),
       ),
       padding: const .fromLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, AppSpacing.md),
       child: Column(
@@ -111,10 +107,7 @@ class SettingsAccountHero extends StatelessWidget {
                       ? M3ELoadingIndicator(size: 24, color: onSeal)
                       : const Icon(M3EIcons.sync),
                   label: const Text('Sync now'),
-                  decoration: M3EButtonDecoration(
-                    backgroundColor: WidgetStateProperty.all(seal),
-                    foregroundColor: WidgetStateProperty.all(onSeal),
-                  ),
+                  decoration: buttonColors(seal, onSeal),
                 ),
               if (isOnline)
                 M3EButton.icon(
@@ -123,10 +116,7 @@ class SettingsAccountHero extends StatelessWidget {
                   onPressed: controller.isConnected ? controller.onChangePassword : null,
                   icon: const Icon(M3EIcons.lock_reset),
                   label: const Text('Password'),
-                  decoration: M3EButtonDecoration(
-                    backgroundColor: WidgetStateProperty.all(onSurface.alphaPercent(12)),
-                    foregroundColor: WidgetStateProperty.all(onSurface),
-                  ),
+                  decoration: buttonColors(onSurface.alphaPercent(12), onSurface),
                 ),
               M3EButton.icon(
                 size: M3EButtonSize.xs,
@@ -134,10 +124,7 @@ class SettingsAccountHero extends StatelessWidget {
                 onPressed: controller.onLogout,
                 icon: const Icon(M3EIcons.logout),
                 label: Text(user?.isOffline == true ? 'Exit Guest' : 'Sign Out'),
-                decoration: M3EButtonDecoration(
-                  backgroundColor: WidgetStateProperty.all(onSurface.alphaPercent(12)),
-                  foregroundColor: WidgetStateProperty.all(onSurface),
-                ),
+                decoration: buttonColors(onSurface.alphaPercent(12), onSurface),
               ),
             ],
           ),

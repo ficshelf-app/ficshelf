@@ -27,17 +27,12 @@ class MilestonesProgress extends StatelessWidget {
 
     return SealedHeader(
       color: surface,
-      seal: M3EShapeContainer(
-        kind: M3EShapeKind.sunny,
-        width: 120,
-        height: 120,
+      seal: SealBadge(
+        kind: .sunny,
         color: scheme.warning,
-        child: Padding(
-          padding: const .only(top: AppSpacing.md, right: AppSpacing.md),
-          child: Center(
-            child: Icon(M3EIcons.emoji_events, size: AppIconSize.xl, color: onSeal),
-          ),
-        ),
+        icon: M3EIcons.emoji_events,
+        iconColor: onSeal,
+        padding: const .only(top: AppSpacing.md, right: AppSpacing.md),
       ),
       child: Column(
         crossAxisAlignment: .start,
