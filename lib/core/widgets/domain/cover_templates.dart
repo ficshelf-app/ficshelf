@@ -591,6 +591,59 @@ void _drawStampedEmblem(Canvas canvas, CoverRandom rand, Offset center, Color fo
   }
 }
 
+void _drawTitleAndAuthor(
+  Canvas canvas, {
+  required String title,
+  required String author,
+  required Color foil,
+  required double titleCenterY,
+  required double titleWidth,
+  required double authorWidth,
+  double x = 150,
+  double titleSize = 36,
+  double authorSize = 25,
+  double lineHeight = 1.15,
+  double letterSpacing = 1.2,
+  double ruleGap = 22,
+  double ruleWidth = 32,
+  double ruleOpacityPercent = 75,
+  Color? authorColor,
+}) {
+  final titleConfig = TextPlacementConfig(
+    width: titleWidth,
+    maxLines: 4,
+    baseSize: titleSize,
+    minSize: 18,
+    lineHeight: lineHeight,
+    letterSpacing: letterSpacing,
+    uppercase: true,
+    centerY: titleCenterY,
+    style: _cinzel(fontWeight: coverTitleWeight),
+    color: foil,
+    perLineScale: true,
+  );
+  final titleRes = CoverTextEngine.fitText(rawText: title, config: titleConfig);
+  CoverTextEngine.drawFittedText(canvas, result: titleRes, config: titleConfig, x: x);
+
+  final ruleY = titleRes.lastLineCenterY + (titleRes.fontSize * lineHeight * 0.9) + ruleGap;
+  _drawRule(canvas, x, ruleY, ruleWidth, 1.4, foil, opacityPercent: ruleOpacityPercent);
+
+  final authorConfig = TextPlacementConfig(
+    width: authorWidth,
+    maxLines: author.length > 13 || author.contains(RegExp(r'[\s_\-]')) ? 2 : 1,
+    baseSize: authorSize,
+    minSize: 16,
+    lineHeight: 1.05,
+    letterSpacing: 1.6,
+    uppercase: true,
+    centerY: ruleY + 28,
+    style: _cinzel(fontWeight: coverAuthorWeight),
+    color: authorColor ?? foil,
+  );
+  final authorRes = CoverTextEngine.fitText(rawText: author, config: authorConfig);
+  CoverTextEngine.drawFittedText(canvas, result: authorRes, config: authorConfig, x: x);
+}
+
 /// Template 0 — Linen Cloth Hardcover: diagonal linen crossweave with an
 /// inset foil frame and one of four stamped emblems.
 abstract final class LinenClothCover {
@@ -606,39 +659,17 @@ abstract final class LinenClothCover {
     _drawStampedEmblem(canvas, rand, emblemCenter, pal.foil);
     _drawRule(canvas, 150, 106, 32, 1.4, pal.foil);
 
-    final titleConfig = TextPlacementConfig(
-      width: 242,
-      maxLines: 4,
-      baseSize: 36,
-      minSize: 18,
-      lineHeight: 1.15,
-      letterSpacing: 1.2,
-      uppercase: true,
-      centerY: 210,
-      style: _cinzel(fontWeight: coverTitleWeight),
-      color: pal.foil,
-      perLineScale: true,
+    _drawTitleAndAuthor(
+      canvas,
+      title: title,
+      author: author,
+      foil: pal.foil,
+      titleCenterY: 210,
+      titleWidth: 242,
+      authorWidth: 232,
+      ruleOpacityPercent: 65,
+      authorColor: pal.foil.alphaPercent(95),
     );
-    final titleRes = CoverTextEngine.fitText(rawText: title, config: titleConfig);
-    CoverTextEngine.drawFittedText(canvas, result: titleRes, config: titleConfig, x: 150);
-
-    final ruleY = titleRes.lastLineCenterY + (titleRes.fontSize * 1.15 * 0.9) + 22;
-    _drawRule(canvas, 150, ruleY, 32, 1.4, pal.foil, opacityPercent: 65);
-
-    final authorConfig = TextPlacementConfig(
-      width: 232,
-      maxLines: author.length > 13 || author.contains(RegExp(r'[\s_\-]')) ? 2 : 1,
-      baseSize: 25,
-      minSize: 16,
-      lineHeight: 1.05,
-      letterSpacing: 1.6,
-      uppercase: true,
-      centerY: ruleY + 28,
-      style: _cinzel(fontWeight: coverAuthorWeight),
-      color: pal.foil.alphaPercent(95),
-    );
-    final authorRes = CoverTextEngine.fitText(rawText: author, config: authorConfig);
-    CoverTextEngine.drawFittedText(canvas, result: authorRes, config: authorConfig, x: 150);
   }
 }
 
@@ -714,43 +745,20 @@ abstract final class QuarterBoundCover {
     }
     canvas.drawCircle(rosetteCenter, 2, Paint()..color = labelInk);
 
-    final titleConfig = TextPlacementConfig(
-      width: 236,
-      maxLines: 4,
-      baseSize: 34,
-      minSize: 18,
-      lineHeight: 1.15,
-      letterSpacing: 1,
-      uppercase: true,
-      centerY: 210,
-      style: _cinzel(fontWeight: coverTitleWeight),
-      color: labelInk,
-      perLineScale: true,
-    );
-    final titleRes = CoverTextEngine.fitText(rawText: title, config: titleConfig);
-    CoverTextEngine.drawFittedText(canvas, result: titleRes, config: titleConfig, x: clothCenterX);
-
-    final ruleY = titleRes.lastLineCenterY + (titleRes.fontSize * 1.15 * 0.9) + 20;
-    _drawRule(canvas, clothCenterX, ruleY, 44, 1.4, labelInk);
-
-    final authorConfig = TextPlacementConfig(
-      width: 228,
-      maxLines: author.length > 13 || author.contains(RegExp(r'[\s_\-]')) ? 2 : 1,
-      baseSize: 24,
-      minSize: 16,
-      lineHeight: 1.05,
-      letterSpacing: 1.6,
-      uppercase: true,
-      centerY: ruleY + 28,
-      style: _cinzel(fontWeight: coverAuthorWeight),
-      color: labelInk,
-    );
-    final authorRes = CoverTextEngine.fitText(rawText: author, config: authorConfig);
-    CoverTextEngine.drawFittedText(
+    _drawTitleAndAuthor(
       canvas,
-      result: authorRes,
-      config: authorConfig,
+      title: title,
+      author: author,
+      foil: labelInk,
       x: clothCenterX,
+      titleCenterY: 210,
+      titleWidth: 236,
+      titleSize: 34,
+      letterSpacing: 1,
+      authorWidth: 228,
+      authorSize: 24,
+      ruleGap: 20,
+      ruleWidth: 44,
     );
   }
 }
@@ -864,39 +872,17 @@ abstract final class CornerFiligreeCover {
         Paint()..color = pal.foil,
       );
 
-    final titleConfig = TextPlacementConfig(
-      width: 236,
-      maxLines: 4,
-      baseSize: 36,
-      minSize: 18,
+    _drawTitleAndAuthor(
+      canvas,
+      title: title,
+      author: author,
+      foil: pal.foil,
+      titleCenterY: 212,
+      titleWidth: 236,
       lineHeight: 1.18,
-      letterSpacing: 1.2,
-      uppercase: true,
-      centerY: 212,
-      style: _cinzel(fontWeight: coverTitleWeight),
-      color: pal.foil,
-      perLineScale: true,
+      authorWidth: 226,
+      ruleWidth: 50,
     );
-    final titleRes = CoverTextEngine.fitText(rawText: title, config: titleConfig);
-    CoverTextEngine.drawFittedText(canvas, result: titleRes, config: titleConfig, x: 150);
-
-    final ruleY = titleRes.lastLineCenterY + (titleRes.fontSize * 1.18 * 0.9) + 22;
-    _drawRule(canvas, 150, ruleY, 50, 1.4, pal.foil);
-
-    final authorConfig = TextPlacementConfig(
-      width: 226,
-      maxLines: author.length > 13 || author.contains(RegExp(r'[\s_\-]')) ? 2 : 1,
-      baseSize: 25,
-      minSize: 16,
-      lineHeight: 1.05,
-      letterSpacing: 1.6,
-      uppercase: true,
-      centerY: ruleY + 28,
-      style: _cinzel(fontWeight: coverAuthorWeight),
-      color: pal.foil,
-    );
-    final authorRes = CoverTextEngine.fitText(rawText: author, config: authorConfig);
-    CoverTextEngine.drawFittedText(canvas, result: authorRes, config: authorConfig, x: 150);
   }
 }
 
@@ -973,39 +959,17 @@ abstract final class FinePressMedallionCover {
       ),
     );
 
-    final titleConfig = TextPlacementConfig(
-      width: 242,
-      maxLines: 4,
-      baseSize: 36,
-      minSize: 18,
-      lineHeight: 1.15,
-      letterSpacing: 1.2,
-      uppercase: true,
-      centerY: 215,
-      style: _cinzel(fontWeight: coverTitleWeight),
-      color: pal.foil,
-      perLineScale: true,
+    _drawTitleAndAuthor(
+      canvas,
+      title: title,
+      author: author,
+      foil: pal.foil,
+      titleCenterY: 215,
+      titleWidth: 242,
+      authorWidth: 232,
+      ruleGap: 20,
+      ruleOpacityPercent: 65,
     );
-    final titleRes = CoverTextEngine.fitText(rawText: title, config: titleConfig);
-    CoverTextEngine.drawFittedText(canvas, result: titleRes, config: titleConfig, x: 150);
-
-    final ruleY = titleRes.lastLineCenterY + (titleRes.fontSize * 1.15 * 0.9) + 20;
-    _drawRule(canvas, 150, ruleY, 32, 1.4, pal.foil, opacityPercent: 65);
-
-    final authorConfig = TextPlacementConfig(
-      width: 232,
-      maxLines: author.length > 13 || author.contains(RegExp(r'[\s_\-]')) ? 2 : 1,
-      baseSize: 25,
-      minSize: 16,
-      lineHeight: 1.05,
-      letterSpacing: 1.6,
-      uppercase: true,
-      centerY: ruleY + 28,
-      style: _cinzel(fontWeight: coverAuthorWeight),
-      color: pal.foil,
-    );
-    final authorRes = CoverTextEngine.fitText(rawText: author, config: authorConfig);
-    CoverTextEngine.drawFittedText(canvas, result: authorRes, config: authorConfig, x: 150);
   }
 }
 
@@ -1077,39 +1041,16 @@ abstract final class DebossedHeritageCover {
       ..drawCircle(const Offset(100, 84), 1.6, Paint()..color = pal.foil)
       ..drawCircle(const Offset(200, 84), 1.6, Paint()..color = pal.foil);
 
-    final titleConfig = TextPlacementConfig(
-      width: 234,
-      maxLines: 4,
-      baseSize: 36,
-      minSize: 18,
-      lineHeight: 1.15,
-      letterSpacing: 1.2,
-      uppercase: true,
-      centerY: 212,
-      style: _cinzel(fontWeight: coverTitleWeight),
-      color: pal.foil,
-      perLineScale: true,
+    _drawTitleAndAuthor(
+      canvas,
+      title: title,
+      author: author,
+      foil: pal.foil,
+      titleCenterY: 212,
+      titleWidth: 234,
+      authorWidth: 224,
+      ruleOpacityPercent: 70,
     );
-    final titleRes = CoverTextEngine.fitText(rawText: title, config: titleConfig);
-    CoverTextEngine.drawFittedText(canvas, result: titleRes, config: titleConfig, x: 150);
-
-    final ruleY = titleRes.lastLineCenterY + (titleRes.fontSize * 1.15 * 0.9) + 22;
-    _drawRule(canvas, 150, ruleY, 32, 1.4, pal.foil, opacityPercent: 70);
-
-    final authorConfig = TextPlacementConfig(
-      width: 224,
-      maxLines: author.length > 13 || author.contains(RegExp(r'[\s_\-]')) ? 2 : 1,
-      baseSize: 25,
-      minSize: 16,
-      lineHeight: 1.05,
-      letterSpacing: 1.6,
-      uppercase: true,
-      centerY: ruleY + 28,
-      style: _cinzel(fontWeight: coverAuthorWeight),
-      color: pal.foil,
-    );
-    final authorRes = CoverTextEngine.fitText(rawText: author, config: authorConfig);
-    CoverTextEngine.drawFittedText(canvas, result: authorRes, config: authorConfig, x: 150);
   }
 }
 
@@ -1187,38 +1128,16 @@ abstract final class CelestialStarlineCover {
         _stroke(pal.foil, 1.2, opacityPercent: 80),
       );
 
-    final titleConfig = TextPlacementConfig(
-      width: 236,
-      maxLines: 4,
-      baseSize: 36,
-      minSize: 18,
-      lineHeight: 1.15,
-      letterSpacing: 1.2,
-      uppercase: true,
-      centerY: 236,
-      style: _cinzel(fontWeight: coverTitleWeight),
-      color: pal.foil,
-      perLineScale: true,
+    _drawTitleAndAuthor(
+      canvas,
+      title: title,
+      author: author,
+      foil: pal.foil,
+      titleCenterY: 236,
+      titleWidth: 236,
+      authorWidth: 226,
+      ruleGap: 20,
+      ruleOpacityPercent: 70,
     );
-    final titleRes = CoverTextEngine.fitText(rawText: title, config: titleConfig);
-    CoverTextEngine.drawFittedText(canvas, result: titleRes, config: titleConfig, x: 150);
-
-    final ruleY = titleRes.lastLineCenterY + (titleRes.fontSize * 1.15 * 0.9) + 20;
-    _drawRule(canvas, 150, ruleY, 32, 1.4, pal.foil, opacityPercent: 70);
-
-    final authorConfig = TextPlacementConfig(
-      width: 226,
-      maxLines: author.length > 13 || author.contains(RegExp(r'[\s_\-]')) ? 2 : 1,
-      baseSize: 25,
-      minSize: 16,
-      lineHeight: 1.05,
-      letterSpacing: 1.6,
-      uppercase: true,
-      centerY: ruleY + 28,
-      style: _cinzel(fontWeight: coverAuthorWeight),
-      color: pal.foil,
-    );
-    final authorRes = CoverTextEngine.fitText(rawText: author, config: authorConfig);
-    CoverTextEngine.drawFittedText(canvas, result: authorRes, config: authorConfig, x: 150);
   }
 }
