@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:ficshelf/features/library/data/library_query.dart';
 import 'package:ficshelf/features/library/use_library_controller.dart';
@@ -38,12 +39,12 @@ class LibraryFilterBar extends StatelessWidget implements PreferredSizeWidget {
                   type: M3EChipType.filter,
                   elevated: true,
                   selected: shelfId != null,
-                  label: controller.activeShelfName,
+                  label: controller.activeShelf?.name ?? 'Shelves',
                   leading: shelfId != null
                       ? Icon(
-                          ShelfIcons.getIcon(controller.activeShelfIcon),
+                          ShelfIcons.getIcon(controller.activeShelf?.icon),
                           size: AppIconSize.sm,
-                          color: controller.activeShelfColor,
+                          color: ShelfColors.parseColor(controller.activeShelf?.color),
                         )
                       : const Icon(M3EIcons.shelves, size: AppIconSize.sm),
                   onPressed: controller.onOpenShelfFilter,

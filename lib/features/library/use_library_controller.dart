@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
-import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/features/library/data/library_query.dart';
@@ -26,9 +25,7 @@ typedef LibraryControllerState = ({
   FocusNode searchFocusNode,
   ScrollController scrollController,
   ValueNotifier<bool> showScrollToTop,
-  String activeShelfName,
-  String? activeShelfIcon,
-  Color? activeShelfColor,
+  Shelf? activeShelf,
   SearchCriteria activeFilterState,
   ValueChanged<String> onSearchQueryChanged,
   VoidCallback onOpenFilters,
@@ -123,23 +120,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
         : shelvesDao.getShelfById(currentQuery.value.shelf!).watchSingleOrNull(),
     [currentQuery.value.shelf, shelvesDao],
   );
-  final activeShelfSnapshot = useStream(activeShelfFuture);
-  final activeShelfName = useMemoized(
-    () => activeShelfSnapshot.connectionState == .none
-        ? 'Shelves'
-        : activeShelfSnapshot.data?.name ?? 'Shelves',
-    [activeShelfSnapshot],
-  );
-  final activeShelfIcon = useMemoized(
-    () => activeShelfSnapshot.connectionState == .none ? null : activeShelfSnapshot.data?.icon,
-    [activeShelfSnapshot],
-  );
-  final activeShelfColor = useMemoized(
-    () => activeShelfSnapshot.connectionState == .none
-        ? Colors.transparent
-        : ShelfColors.parseColor(activeShelfSnapshot.data?.color),
-    [activeShelfSnapshot],
-  );
+  final activeShelf = useStream(activeShelfFuture).data;
 
   final searchDebounce = useRef<Timer?>(null);
   useEffect(
@@ -242,9 +223,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     searchFocusNode: searchFocusNode,
     scrollController: scrollController,
     showScrollToTop: showScrollToTop,
-    activeShelfName: activeShelfName,
-    activeShelfIcon: activeShelfIcon,
-    activeShelfColor: activeShelfColor,
+    activeShelf: activeShelf,
     activeFilterState: activeFilterState,
     onSearchQueryChanged: onSearchQueryChanged,
     onOpenFilters: onOpenFilters,
