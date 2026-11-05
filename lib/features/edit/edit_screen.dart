@@ -3,6 +3,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_selection_form_field.dart';
+import 'package:ficshelf/core/widgets/floating_toolbar.dart';
 import 'package:ficshelf/features/edit/use_edit_controller.dart';
 import 'package:ficshelf/features/edit/widgets/edit_details_section.dart';
 import 'package:ficshelf/features/edit/widgets/edit_metadata_section.dart';
@@ -94,47 +95,26 @@ class EditScreen extends HookWidget {
             ).expanded(),
           ],
         ),
-        bottomNavigationBar:
-            Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.xl,
-                    0,
-                    AppSpacing.xl,
-                    MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
-                  ),
-                  // Height-constrained like the shell bar: the floating
-                  // toolbar's internal Align otherwise stretches the
-                  // bottomNavigationBar slot and centers the pill vertically.
-                  child: SizedBox(
-                    height: AppChrome.toolbarHeight,
-                    child: Align(
-                      alignment: .bottomCenter,
-                      child: M3EToolbar(
-                        labelMode: .always,
-                        actions: [
-                          M3EToolbarAction(
-                            icon: M3EIcons.save_rounded,
-                            label: 'Save',
-                            onPressed: controller.onSave,
-                            enabled: !controller.isLoading,
-                            color: M3ETheme.of(context).colorScheme.primary,
-                            active: true,
-                          ),
-                          if (ficId != null)
-                            M3EToolbarAction(
-                              icon: M3EIcons.delete_rounded,
-                              onPressed: controller.onDelete,
-                              enabled: !controller.isLoading,
-                              isDestructive: true,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                )
-                .animate(target: controller.isInitialLoadComplete ? 1 : 0)
-                .fadeIn(begin: 0, duration: 220.ms)
-                .slideY(begin: 1.2, end: 0, duration: 420.ms, curve: Curves.easeOutBack),
+        bottomNavigationBar: FloatingToolbar(
+          isReady: controller.isInitialLoadComplete,
+          actions: [
+            M3EToolbarAction(
+              icon: M3EIcons.save_rounded,
+              label: 'Save',
+              onPressed: controller.onSave,
+              enabled: !controller.isLoading,
+              color: M3ETheme.of(context).colorScheme.primary,
+              active: true,
+            ),
+            if (ficId != null)
+              M3EToolbarAction(
+                icon: M3EIcons.delete_rounded,
+                onPressed: controller.onDelete,
+                enabled: !controller.isLoading,
+                isDestructive: true,
+              ),
+          ],
+        ),
       ),
     );
   }
