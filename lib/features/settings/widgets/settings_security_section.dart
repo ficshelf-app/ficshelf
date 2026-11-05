@@ -1,8 +1,6 @@
-import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/widgets/app_section.dart';
-import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/biometric_lock_switch.dart';
 import 'package:ficshelf/features/settings/use_settings_controller.dart';
+import 'package:ficshelf/features/settings/widgets/settings_list.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,54 +10,33 @@ class SettingsSecuritySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = M3ETheme.of(context).colorScheme;
-
-    return AppSection(
-      header: const AppSectionHeader(title: 'Security'),
-      child: M3EList(
-        margin: const .symmetric(horizontal: AppSpacing.sm),
-        color: scheme.surfaceContainerLow,
-        itemCount: 2,
-        onTap: (index) {
-          switch (index) {
-            case 0:
-              if (controller.biometricsAvailable) {
-                controller.onBiometricsToggled(!controller.biometricsEnabled);
-              }
-            case 1:
-              controller.onOpenAbout();
-          }
-        },
-        itemBuilder: (context, index) {
-          switch (index) {
-            case 0:
-              return M3EListItem(
-                leading: const Icon(M3EIcons.fingerprint),
-                headline: 'Biometric Lock',
-                supportingText: controller.biometricsAvailable
-                    ? 'Require on app open'
-                    : 'Not available',
-                trailing: IgnorePointer(
-                  child: BiometricLockSwitch(
-                    value: controller.biometricsEnabled,
-                    onChanged: controller.biometricsAvailable
-                        ? controller.onBiometricsToggled
-                        : null,
-                  ),
-                ),
-                enabled: controller.biometricsAvailable,
-              );
-            case 1:
-            default:
-              return const M3EListItem(
-                leading: Icon(M3EIcons.info_outline),
-                headline: 'About',
-                supportingText: 'Version 1.0.0',
-                trailing: Icon(M3EIcons.chevron_right, size: AppIconSize.md),
-              );
-          }
-        },
-      ),
+    return SettingsList(
+      title: 'Security',
+      rows: [
+        SettingsRow(
+          icon: M3EIcons.fingerprint,
+          headline: 'Biometric Lock',
+          supportingText: controller.biometricsAvailable ? 'Require on app open' : 'Not available',
+          enabled: controller.biometricsAvailable,
+          trailing: IgnorePointer(
+            child: BiometricLockSwitch(
+              value: controller.biometricsEnabled,
+              onChanged: controller.biometricsAvailable ? controller.onBiometricsToggled : null,
+            ),
+          ),
+          onTap: () {
+            if (controller.biometricsAvailable) {
+              controller.onBiometricsToggled(!controller.biometricsEnabled);
+            }
+          },
+        ),
+        SettingsRow(
+          icon: M3EIcons.info_outline,
+          headline: 'About',
+          supportingText: 'Version 1.0.0',
+          onTap: controller.onOpenAbout,
+        ),
+      ],
     );
   }
 }

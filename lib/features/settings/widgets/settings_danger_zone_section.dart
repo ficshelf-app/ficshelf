@@ -41,76 +41,73 @@ class SettingsDangerZoneSection extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            Row(
-              mainAxisAlignment: .spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: .start,
-                  children: [
-                    Text(
-                      'Clear Library',
-                      style: typeScale.titleSmall.copyWith(
-                        fontWeight: .w700,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      'Delete all fics and shelves',
-                      style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                    ),
-                  ],
-                ).expanded(),
-                const SizedBox(width: AppSpacing.sm),
-                M3EButton(
-                  style: M3EButtonStyle.tonal,
-                  size: M3EButtonSize.xs,
-                  decoration: destructiveTonal(scheme),
-                  onPressed: controller.onDeleteAllData,
-                  child: const Text('Delete All'),
-                ),
-              ],
+            _DangerRow(
+              title: 'Clear Library',
+              subtitle: 'Delete all fics and shelves',
+              buttonLabel: 'Delete All',
+              onPressed: controller.onDeleteAllData,
             ),
             if (isOnline || user?.isOffline == true) ...[
               const SizedBox(height: AppSpacing.md),
               M3EDivider(color: scheme.outlineVariant.alphaPercent(40)),
               const SizedBox(height: AppSpacing.md),
-              Row(
-                mainAxisAlignment: .spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: .start,
-                    children: [
-                      Text(
-                        isOnline ? 'Delete Account' : 'Reset Local Data',
-                        style: typeScale.titleSmall.copyWith(
-                          fontWeight: .w700,
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      Text(
-                        isOnline ? 'Delete account and synced fics' : 'Wipe local data',
-                        style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                      ),
-                    ],
-                  ).expanded(),
-                  const SizedBox(width: AppSpacing.sm),
-                  M3EButton(
-                    style: M3EButtonStyle.tonal,
-                    size: M3EButtonSize.xs,
-                    decoration: destructiveTonal(scheme),
-                    onPressed: (isOnline && !controller.isConnected)
-                        ? null
-                        : controller.onDeleteAccount,
-                    child: Text(isOnline ? 'Delete' : 'Reset'),
-                  ),
-                ],
+              _DangerRow(
+                title: isOnline ? 'Delete Account' : 'Reset Local Data',
+                subtitle: isOnline ? 'Delete account and synced fics' : 'Wipe local data',
+                buttonLabel: isOnline ? 'Delete' : 'Reset',
+                onPressed: (isOnline && !controller.isConnected)
+                    ? null
+                    : controller.onDeleteAccount,
               ),
             ],
           ],
         ),
       ).paddingSymmetric(horizontal: AppSpacing.sm),
+    );
+  }
+}
+
+class _DangerRow extends StatelessWidget {
+  const new({
+    required this.title,
+    required this.subtitle,
+    required this.buttonLabel,
+    required this.onPressed,
+  });
+  final String title;
+  final String subtitle;
+  final String buttonLabel;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+    final typeScale = theme.typeScale;
+
+    return Row(
+      mainAxisAlignment: .spaceBetween,
+      children: [
+        Column(
+          crossAxisAlignment: .start,
+          children: [
+            Text(
+              title,
+              style: typeScale.titleSmall.copyWith(fontWeight: .w700, color: scheme.onSurface),
+            ),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(subtitle, style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant)),
+          ],
+        ).expanded(),
+        const SizedBox(width: AppSpacing.sm),
+        M3EButton(
+          style: M3EButtonStyle.tonal,
+          size: M3EButtonSize.xs,
+          decoration: destructiveTonal(scheme),
+          onPressed: onPressed,
+          child: Text(buttonLabel),
+        ),
+      ],
     );
   }
 }

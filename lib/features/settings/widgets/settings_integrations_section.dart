@@ -1,8 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/widgets/app_section.dart';
-import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/settings/use_settings_controller.dart';
+import 'package:ficshelf/features/settings/widgets/settings_list.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,74 +11,52 @@ class SettingsIntegrationsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return SettingsList(
+      title: 'Integrations',
+      rows: [
+        SettingsRow(
+          icon: M3EIcons.cloud_upload,
+          headline: 'BookFusion',
+          supportingText: 'Upload EPUBs to BookFusion',
+          trailing: _ConfiguredStatus(isSet: controller.hasBookFusionApiKey),
+          onTap: controller.onOpenBookFusionSettings,
+        ),
+        SettingsRow(
+          icon: M3EIcons.vpn_key,
+          headline: 'AO3',
+          supportingText: 'Session token for restricted works',
+          trailing: _ConfiguredStatus(isSet: controller.hasAo3SessionToken),
+          onTap: controller.onOpenAo3Settings,
+        ),
+      ],
+    );
+  }
+}
+
+class _ConfiguredStatus extends StatelessWidget {
+  const new({required this.isSet});
+  final bool isSet;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
-    final typeScale = theme.typeScale;
 
-    return AppSection(
-      header: const AppSectionHeader(title: 'Integrations'),
-      child: M3EList(
-        margin: const .symmetric(horizontal: AppSpacing.sm),
-        color: scheme.surfaceContainerLow,
-        itemCount: 2,
-        onTap: (index) {
-          switch (index) {
-            case 0:
-              controller.onOpenBookFusionSettings();
-            case 1:
-              controller.onOpenAo3Settings();
-          }
-        },
-        itemBuilder: (context, index) {
-          switch (index) {
-            case 0:
-              return M3EListItem(
-                leading: const Icon(M3EIcons.cloud_upload),
-                headline: 'BookFusion',
-                supportingText: 'Upload EPUBs to BookFusion',
-                trailing: Row(
-                  mainAxisSize: .min,
-                  children: [
-                    if (controller.hasBookFusionApiKey)
-                      Icon(M3EIcons.check_circle, size: AppIconSize.md, color: scheme.success)
-                    else
-                      Text(
-                        'Not set',
-                        style: typeScale.labelMedium.copyWith(
-                          color: scheme.onSurfaceVariant.alphaPercent(70),
-                        ),
-                      ),
-                    const SizedBox(width: AppSpacing.xs),
-                    const Icon(M3EIcons.chevron_right, size: AppIconSize.md),
-                  ],
-                ),
-              );
-            case 1:
-            default:
-              return M3EListItem(
-                leading: const Icon(M3EIcons.vpn_key),
-                headline: 'AO3',
-                supportingText: 'Session token for restricted works',
-                trailing: Row(
-                  mainAxisSize: .min,
-                  children: [
-                    if (controller.hasAo3SessionToken)
-                      Icon(M3EIcons.check_circle, size: AppIconSize.md, color: scheme.success)
-                    else
-                      Text(
-                        'Not set',
-                        style: typeScale.labelMedium.copyWith(
-                          color: scheme.onSurfaceVariant.alphaPercent(70),
-                        ),
-                      ),
-                    const SizedBox(width: AppSpacing.xs),
-                    const Icon(M3EIcons.chevron_right, size: AppIconSize.md),
-                  ],
-                ),
-              );
-          }
-        },
-      ),
+    return Row(
+      mainAxisSize: .min,
+      spacing: AppSpacing.xs,
+      children: [
+        if (isSet)
+          Icon(M3EIcons.check_circle, size: AppIconSize.md, color: scheme.success)
+        else
+          Text(
+            'Not set',
+            style: theme.typeScale.labelMedium.copyWith(
+              color: scheme.onSurfaceVariant.alphaPercent(70),
+            ),
+          ),
+        const Icon(M3EIcons.chevron_right, size: AppIconSize.md),
+      ],
     );
   }
 }
