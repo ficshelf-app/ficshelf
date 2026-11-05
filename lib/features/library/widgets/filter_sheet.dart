@@ -18,85 +18,70 @@ class FilterSheet extends HookWidget {
   Widget build(BuildContext context) {
     final state = useState<SearchCriteria>(initialCriteria);
 
-    return Column(
-      mainAxisSize: .min,
-      crossAxisAlignment: .stretch,
+    return SheetScaffold(
+      title: 'Filters',
+      titleTrailing: M3EButton(
+        style: .text,
+        size: .xs,
+        onPressed: () => state.value = state.value.clearFilters(),
+        child: const Text('Clear All'),
+      ),
+      primary: M3EButton(
+        size: .md,
+        onPressed: () => Navigator.pop(context, state.value),
+        child: const Text('Apply Filters'),
+      ),
       children: [
-        SheetTitle(
-          'Filters',
-          trailing: M3EButton(
-            style: .text,
-            size: .xs,
-            onPressed: () => state.value = state.value.clearFilters(),
-            child: const Text('Clear All'),
+        FilterSection(
+          title: 'Read Status',
+          child: FilterStatusGrid(
+            selectedStatus: state.value.readStatus,
+            onChanged: (status) => state.value = state.value.copyWith(readStatus: status),
           ),
         ),
-        Flexible(
-          child: SingleChildScrollView(
-            padding: const .only(bottom: AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: .stretch,
-              spacing: AppSpacing.lg,
-              children: [
-                FilterSection(
-                  title: 'Read Status',
-                  child: FilterStatusGrid(
-                    selectedStatus: state.value.readStatus,
-                    onChanged: (status) => state.value = state.value.copyWith(readStatus: status),
-                  ),
-                ),
-                FilterSection(
-                  title: 'Fic Status',
-                  child: FilterFicStatusGrid(
-                    selectedStatus: state.value.ficStatus,
-                    onChanged: (ficStatus) =>
-                        state.value = state.value.copyWith(ficStatus: ficStatus),
-                  ),
-                ),
-                FilterSection(
-                  title: 'Rating',
-                  child: StarRatingFormField(
-                    value: state.value.ratingMin ?? 0,
-                    size: AppIconSize.xl,
-                    onChanged: (v) =>
-                        state.value = state.value.copyWith(ratingMin: v == 0 ? null : v),
-                  ).toCenter(),
-                ),
-                FilterSection(
-                  title: 'Word Count',
-                  child: FilterWordCountGrid(
-                    wordsMin: state.value.wordsMin,
-                    wordsMax: state.value.wordsMax,
-                    onChanged: (min, max) =>
-                        state.value = state.value.copyWith(wordsMin: min, wordsMax: max),
-                  ),
-                ),
-                FilterSection(
-                  title: 'Date Added',
-                  child: SelectionChipGroup<String>(
-                    selected: state.value.datePreset ?? 'all',
-                    options: const ['all', 'month', 'year', 'last_month', 'last_year'].map(
-                      (preset) => SelectionChipOption(value: preset, label: labelForPreset(preset)),
-                    ),
-                    onChanged: (preset) {
-                      state.value = state.value.copyWith(
-                        datePreset: preset,
-                        // Presets own their bounds; drop any custom range.
-                        startDate: null,
-                        endDate: null,
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
+        FilterSection(
+          title: 'Fic Status',
+          child: FilterFicStatusGrid(
+            selectedStatus: state.value.ficStatus,
+            onChanged: (ficStatus) => state.value = state.value.copyWith(ficStatus: ficStatus),
           ),
         ),
-        SheetActionBar(
-          primary: M3EButton(
-            size: .md,
-            onPressed: () => Navigator.pop(context, state.value),
-            child: const Text('Apply Filters'),
+        FilterSection(
+          title: 'Rating',
+          child: StarRatingFormField(
+            value: state.value.ratingMin ?? 0,
+            size: AppIconSize.xl,
+            onChanged: (v) => state.value = state.value.copyWith(ratingMin: v == 0 ? null : v),
+          ).toCenter(),
+        ),
+        FilterSection(
+          title: 'Word Count',
+          child: FilterWordCountGrid(
+            wordsMin: state.value.wordsMin,
+            wordsMax: state.value.wordsMax,
+            onChanged: (min, max) =>
+                state.value = state.value.copyWith(wordsMin: min, wordsMax: max),
+          ),
+        ),
+        FilterSection(
+          title: 'Date Added',
+          child: SelectionChipGroup<String>(
+            selected: state.value.datePreset ?? 'all',
+            options: const [
+              'all',
+              'month',
+              'year',
+              'last_month',
+              'last_year',
+            ].map((preset) => SelectionChipOption(value: preset, label: labelForPreset(preset))),
+            onChanged: (preset) {
+              state.value = state.value.copyWith(
+                datePreset: preset,
+                // Presets own their bounds; drop any custom range.
+                startDate: null,
+                endDate: null,
+              );
+            },
           ),
         ),
       ],

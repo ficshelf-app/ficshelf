@@ -84,63 +84,49 @@ class DateFilterSheet extends HookWidget {
 
     final canApply = !isCustom || (startDate.value != null && endDate.value != null);
 
-    return Column(
-      mainAxisSize: .min,
-      crossAxisAlignment: .stretch,
+    return SheetScaffold(
+      title: 'Filter by Date',
+      spacing: AppSpacing.md,
+      primary: M3EButton(
+        size: .md,
+        onPressed: canApply ? apply : null,
+        child: const Text('Apply Range'),
+      ),
       children: [
-        const SheetTitle('Filter by Date'),
-        Flexible(
-          child: SingleChildScrollView(
-            padding: const .only(bottom: AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: .stretch,
-              spacing: AppSpacing.md,
-              children: [
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    for (final p in _presets)
-                      M3EChip(
-                        type: .filter,
-                        label: labelForPreset(p),
-                        selected: preset.value == p,
-                        onPressed: () => selectPreset(p),
-                      ),
-                  ],
-                ).paddingSymmetric(horizontal: AppSpacing.lg),
-                SizedBox(
-                  height: 300,
-                  child: M3ECalendarDateRangePicker(
-                    firstDate: firstDate,
-                    lastDate: lastDate,
-                    initialStartDate: startDate.value,
-                    initialEndDate: endDate.value,
-                    onStartDateChanged: (date) {
-                      pickDay(date);
-                      startDate.value = date;
-                      // The calendar cleared its end on a fresh start tap (it can't
-                      // signal that — onEndDateChanged is non-nullable), so drop
-                      // the stale end here to keep Apply gated correctly.
-                      endDate.value = null;
-                    },
-                    onEndDateChanged: (date) {
-                      pickDay(date);
-                      endDate.value = date;
-                    },
-                  ),
-                ).paddingSymmetric(horizontal: AppSpacing.lg),
-              ],
-            ),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final p in _presets)
+              M3EChip(
+                type: .filter,
+                label: labelForPreset(p),
+                selected: preset.value == p,
+                onPressed: () => selectPreset(p),
+              ),
+          ],
+        ).paddingSymmetric(horizontal: AppSpacing.lg),
+        SizedBox(
+          height: 300,
+          child: M3ECalendarDateRangePicker(
+            firstDate: firstDate,
+            lastDate: lastDate,
+            initialStartDate: startDate.value,
+            initialEndDate: endDate.value,
+            onStartDateChanged: (date) {
+              pickDay(date);
+              startDate.value = date;
+              // The calendar cleared its end on a fresh start tap (it can't
+              // signal that — onEndDateChanged is non-nullable), so drop
+              // the stale end here to keep Apply gated correctly.
+              endDate.value = null;
+            },
+            onEndDateChanged: (date) {
+              pickDay(date);
+              endDate.value = date;
+            },
           ),
-        ),
-        SheetActionBar(
-          primary: M3EButton(
-            size: .md,
-            onPressed: canApply ? apply : null,
-            child: const Text('Apply Range'),
-          ),
-        ),
+        ).paddingSymmetric(horizontal: AppSpacing.lg),
       ],
     );
   }

@@ -33,6 +33,41 @@ class SheetTitle extends StatelessWidget {
   }
 }
 
+/// Title, scrolling body and primary-action footer shared by the picker sheets.
+class SheetScaffold extends StatelessWidget {
+  const new({
+    required this.title,
+    required this.children,
+    required this.primary,
+    super.key,
+    this.titleTrailing,
+    this.spacing = AppSpacing.lg,
+  });
+  final String title;
+  final List<Widget> children;
+  final Widget primary;
+  final Widget? titleTrailing;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        SheetTitle(title, trailing: titleTrailing),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const .only(bottom: AppSpacing.lg),
+            child: Column(crossAxisAlignment: .stretch, spacing: spacing, children: children),
+          ),
+        ),
+        SheetActionBar(primary: primary),
+      ],
+    );
+  }
+}
+
 /// Divider-topped footer: one optional quiet action on the left, the primary
 /// action on the right.
 class SheetActionBar extends StatelessWidget {

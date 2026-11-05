@@ -1,4 +1,3 @@
-import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/filter_section.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -30,45 +29,30 @@ class SortSheet extends HookWidget {
       ));
     }
 
-    return Column(
-      mainAxisSize: .min,
-      crossAxisAlignment: .stretch,
+    return SheetScaffold(
+      title: 'Sort',
+      primary: M3EButton(size: .md, onPressed: apply, child: const Text('Apply Sort')),
       children: [
-        const SheetTitle('Sort'),
-        Flexible(
-          child: SingleChildScrollView(
-            padding: const .only(bottom: AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: .stretch,
-              spacing: AppSpacing.lg,
-              children: [
-                FilterSection(
-                  title: 'Sort By',
-                  child: SelectionChipGroup<String>(
-                    selected: localField.value,
-                    options: sortOptions.entries.map((e) {
-                      return SelectionChipOption(value: e.key, label: e.value);
-                    }),
-                    onChanged: (value) => localField.value = value,
-                  ),
-                ),
-                FilterSection(
-                  title: 'Order',
-                  child: SelectionChipGroup<bool>(
-                    selected: localAscending.value,
-                    options: const [
-                      SelectionChipOption(value: true, label: 'Ascending'),
-                      SelectionChipOption(value: false, label: 'Descending'),
-                    ],
-                    onChanged: (value) => localAscending.value = value,
-                  ),
-                ),
-              ],
-            ),
+        FilterSection(
+          title: 'Sort By',
+          child: SelectionChipGroup<String>(
+            selected: localField.value,
+            options: sortOptions.entries.map((e) {
+              return SelectionChipOption(value: e.key, label: e.value);
+            }),
+            onChanged: (value) => localField.value = value,
           ),
         ),
-        SheetActionBar(
-          primary: M3EButton(size: .md, onPressed: apply, child: const Text('Apply Sort')),
+        FilterSection(
+          title: 'Order',
+          child: SelectionChipGroup<bool>(
+            selected: localAscending.value,
+            options: const [
+              SelectionChipOption(value: true, label: 'Ascending'),
+              SelectionChipOption(value: false, label: 'Descending'),
+            ],
+            onChanged: (value) => localAscending.value = value,
+          ),
         ),
       ],
     );
