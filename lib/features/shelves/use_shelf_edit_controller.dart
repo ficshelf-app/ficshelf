@@ -62,36 +62,25 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
     if (isWorking.value) return;
     if (formKey.currentState?.validate() != true) return;
 
+    final shelf = ShelfCompanion(
+      id: Value.absentIfNull(shelfId),
+      name: Value(nameController.text),
+      description: Value(descriptionController.text.isEmpty ? null : descriptionController.text),
+      color: Value(selectedColor.value),
+      icon: Value(selectedIcon.value),
+    );
+
     isWorking.value = true;
     () async {
       try {
         if (shelfId == null) {
-          final created = await shelvesDao.createShelf(
-            ShelfCompanion(
-              name: Value(nameController.text),
-              description: Value(
-                descriptionController.text.isEmpty ? null : descriptionController.text,
-              ),
-              color: Value(selectedColor.value),
-              icon: Value(selectedIcon.value),
-            ),
-          );
+          final created = await shelvesDao.createShelf(shelf);
           if (context.mounted) {
             AppNotifications.showSuccess(context, 'Shelf created');
             Navigator.of(context).pop<Shelf>(created);
           }
         } else {
-          await shelvesDao.updateShelf(
-            ShelfCompanion(
-              id: Value(shelfId),
-              name: Value(nameController.text),
-              description: Value(
-                descriptionController.text.isEmpty ? null : descriptionController.text,
-              ),
-              color: Value(selectedColor.value),
-              icon: Value(selectedIcon.value),
-            ),
-          );
+          await shelvesDao.updateShelf(shelf);
           if (context.mounted) {
             AppNotifications.showSuccess(context, 'Shelf updated');
             Navigator.of(context).pop<Shelf>();
