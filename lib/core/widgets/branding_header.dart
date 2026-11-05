@@ -5,17 +5,10 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BrandingHeader extends StatelessWidget {
-  const new({
-    super.key,
-    this.title,
-    this.subtitle,
-    this.iconSize = 64,
-    this.crossAxisAlignment = .center,
-  });
+  const new({super.key, this.title, this.subtitle, this.iconSize = 64});
   final String? title;
   final String? subtitle;
   final double iconSize;
-  final CrossAxisAlignment crossAxisAlignment;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +17,6 @@ class BrandingHeader extends StatelessWidget {
     final typeScale = theme.typeScale;
 
     return Column(
-      crossAxisAlignment: crossAxisAlignment,
       children: [
         Container(
               padding: .all(iconSize / 4),
@@ -65,7 +57,7 @@ class BrandingHeader extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Text(
             subtitle!,
-            textAlign: crossAxisAlignment == .center ? .center : .start,
+            textAlign: .center,
             style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
           ).animate().fadeIn(delay: 600.ms, duration: 600.ms),
         ],

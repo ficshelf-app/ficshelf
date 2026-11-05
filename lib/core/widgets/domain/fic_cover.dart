@@ -9,10 +9,6 @@ import 'package:ficshelf/core/widgets/domain/cover_engine.dart';
 import 'package:ficshelf/core/widgets/domain/cover_templates.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Virtual canvas every cover is painted into once, then scale-blitted.
-const double _coverCanvasWidth = coverCanvasWidth;
-const double _coverCanvasHeight = coverCanvasHeight;
-
 const int _maxCachedPictures = 500;
 
 /// LRU cache of rendered cover [ui.Picture]s keyed on
@@ -36,12 +32,12 @@ ui.Picture acquireCoverPicture({
   }
 
   final recorder = ui.PictureRecorder();
-  final canvas = ui.Canvas(recorder, const .fromLTWH(0, 0, _coverCanvasWidth, _coverCanvasHeight))
+  final canvas = ui.Canvas(recorder, const .fromLTWH(0, 0, coverCanvasWidth, coverCanvasHeight))
     // Templates deliberately bleed past the canvas edges (the Linen Cloth
     // weave spans -450..1180 to guarantee edge-to-edge hatching). Clip so the
     // recorded picture stays exactly the cover rect instead of carrying that
     // off-canvas vector art in the cache.
-    ..clipRect(const .fromLTWH(0, 0, _coverCanvasWidth, _coverCanvasHeight));
+    ..clipRect(const .fromLTWH(0, 0, coverCanvasWidth, coverCanvasHeight));
   final seed = CoverRandom.hashString('${title.trim()}::${author.trim()}');
   drawCoverTemplate(canvas, CoverRandom(seed), title, author, isDark);
   final picture = recorder.endRecording();
@@ -59,7 +55,7 @@ ui.Picture acquireCoverPicture({
 ///
 /// [ui.Picture.toImage] rasterizes a picture 1:1 and merely clips it to the
 /// requested size — it does not scale. Since the cached picture is authored in
-/// the [_coverCanvasWidth]x[_coverCanvasHeight] virtual canvas, it is re-blitted
+/// the [coverCanvasWidth]x[coverCanvasHeight] virtual canvas, it is re-blitted
 /// into an export-sized picture under an explicit scale first. Without that,
 /// any export size larger than the virtual canvas would leave the cover
 /// unscaled in the top-left corner with empty bands along the right and bottom
@@ -77,7 +73,7 @@ Future<Uint8List?> renderFicCoverPng(
 
     final recorder = ui.PictureRecorder();
     ui.Canvas(recorder, .fromLTWH(0, 0, w.toDouble(), h.toDouble()))
-      ..scale(w / _coverCanvasWidth, h / _coverCanvasHeight)
+      ..scale(w / coverCanvasWidth, h / coverCanvasHeight)
       ..drawPicture(picture);
     final scaled = recorder.endRecording();
 
@@ -142,7 +138,7 @@ class _CoverMasterPainter extends CustomPainter {
 
     canvas
       ..save()
-      ..scale(size.width / _coverCanvasWidth, size.height / _coverCanvasHeight)
+      ..scale(size.width / coverCanvasWidth, size.height / coverCanvasHeight)
       ..drawPicture(picture)
       ..restore();
   }

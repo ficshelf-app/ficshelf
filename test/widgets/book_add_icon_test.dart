@@ -17,14 +17,10 @@ void main() {
       expect(find.byIcon(M3EIcons.add_rounded), findsOneWidget);
     });
 
-    testWidgets('respects explicit size and custom colors without overflow', (tester) async {
+    testWidgets('respects explicit size without overflow', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: BookAddIcon(size: 32, color: Colors.red, badgeBackgroundColor: Colors.blue),
-            ),
-          ),
+          home: Scaffold(body: Center(child: BookAddIcon(size: 32))),
         ),
       );
 

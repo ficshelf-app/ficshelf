@@ -12,7 +12,6 @@ class AppStateView extends StatelessWidget {
     super.key,
     this.action,
     this.iconColor,
-    this.animated = true,
     this.compact = false,
   });
   final IconData icon;
@@ -20,7 +19,6 @@ class AppStateView extends StatelessWidget {
   final String message;
   final Widget? action;
   final Color? iconColor;
-  final bool animated;
   final bool compact;
 
   @override
@@ -30,7 +28,7 @@ class AppStateView extends StatelessWidget {
     final titleStyle = compact ? theme.typeScale.titleMedium : theme.typeScale.headlineSmall;
     final messageStyle = compact ? theme.typeScale.bodyMedium : theme.typeScale.bodyLarge;
     final titleGap = compact ? AppSpacing.md : AppSpacing.xl;
-    final isAnimated = animated && !compact;
+    final isAnimated = !compact;
     final sectionGap = compact ? AppSpacing.lg : AppSpacing.xl;
 
     Widget content = Column(

@@ -31,9 +31,6 @@ class StarRatingFormField extends StatelessWidget {
 
         return GestureDetector(
           onTapUp: (details) {
-            final renderBox = context.findRenderObject() as RenderBox?;
-            if (renderBox == null) return;
-
             final tapPosition = details.localPosition.dx;
 
             final isHalf = tapPosition < (size / 2);

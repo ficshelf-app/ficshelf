@@ -2,18 +2,16 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BookAddIcon extends StatelessWidget {
-  const new({super.key, this.size, this.color, this.badgeBackgroundColor});
+  const new({super.key, this.size});
 
   final double? size;
-  final Color? color;
-  final Color? badgeBackgroundColor;
 
   @override
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
     final effectiveSize = size ?? 26.0;
-    final effectiveColor = color ?? theme.colorScheme.onSurface;
-    final effectiveBadgeBg = badgeBackgroundColor ?? theme.colorScheme.primaryContainer;
+    final effectiveColor = theme.colorScheme.onSurface;
+    final effectiveBadgeBg = theme.colorScheme.primaryContainer;
 
     final bookSize = effectiveSize * 0.90;
     final badgeIconSize = effectiveSize * 0.50;
