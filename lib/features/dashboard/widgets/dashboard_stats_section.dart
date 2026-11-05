@@ -22,11 +22,11 @@ class DashboardStatsSection extends StatelessWidget {
     super.key,
   });
   final AsyncSnapshot<int?> ficsReadSnapshot;
-  final AsyncSnapshot<int?>? ficsReadPreviousSnapshot;
+  final AsyncSnapshot<int?> ficsReadPreviousSnapshot;
   final AsyncSnapshot<int?> authorsReadSnapshot;
-  final AsyncSnapshot<int?>? authorsReadPreviousSnapshot;
+  final AsyncSnapshot<int?> authorsReadPreviousSnapshot;
   final AsyncSnapshot<int?> wordsReadSnapshot;
-  final AsyncSnapshot<int?>? wordsReadPreviousSnapshot;
+  final AsyncSnapshot<int?> wordsReadPreviousSnapshot;
   final String dateFilterLabel;
   final String? periodDescription;
   final bool isUnlocked;

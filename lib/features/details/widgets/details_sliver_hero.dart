@@ -16,14 +16,14 @@ class DetailsSliverHero extends StatelessWidget {
     required this.fic,
     required this.shelves,
     required this.manageShelves,
+    required this.onOpenSource,
     super.key,
-    this.onOpenSource,
   });
   final bool isLoading;
   final Fic? fic;
   final List<Shelf> shelves;
   final VoidCallback manageShelves;
-  final Future<void> Function(String url)? onOpenSource;
+  final Future<void> Function(String url) onOpenSource;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +54,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
     required this.fic,
     required this.shelves,
     required this.manageShelves,
-    this.onOpenSource,
+    required this.onOpenSource,
   });
   @override
   final double minExtent;
@@ -65,7 +65,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
   final Fic? fic;
   final List<Shelf> shelves;
   final VoidCallback manageShelves;
-  final Future<void> Function(String url)? onOpenSource;
+  final Future<void> Function(String url) onOpenSource;
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
@@ -221,11 +221,11 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                       ),
                     ),
                   ),
-                  if (fic?.source != null && onOpenSource != null)
+                  if (fic?.source != null)
                     M3EIconButton(
                       icon: const Icon(M3EIcons.open_in_browser_rounded),
                       tooltip: 'Open in Browser',
-                      onPressed: () => onOpenSource!(fic!.source!),
+                      onPressed: () => onOpenSource(fic!.source!),
                       variant: .standard,
                     ),
                   const SizedBox(width: AppSpacing.xs),

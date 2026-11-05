@@ -46,6 +46,7 @@ void main() {
                   fic: fic,
                   shelves: const [],
                   manageShelves: () {},
+                  onOpenSource: (_) async {},
                 ),
                 const SliverToBoxAdapter(child: SizedBox(height: 1200)),
               ],

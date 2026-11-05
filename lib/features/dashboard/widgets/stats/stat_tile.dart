@@ -6,8 +6,7 @@ typedef StatColors = ({Color container, Color onContainer, Color accent, Color o
 
 enum StatTone {
   primary,
-  secondary,
-  tertiary;
+  secondary;
 
   StatColors colorsOf(M3EColorScheme scheme) => switch (this) {
     primary => (
@@ -21,12 +20,6 @@ enum StatTone {
       onContainer: scheme.onSecondaryContainer,
       accent: scheme.secondary,
       onAccent: scheme.onSecondary,
-    ),
-    tertiary => (
-      container: scheme.tertiaryContainer,
-      onContainer: scheme.onTertiaryContainer,
-      accent: scheme.tertiary,
-      onAccent: scheme.onTertiary,
     ),
   };
 }

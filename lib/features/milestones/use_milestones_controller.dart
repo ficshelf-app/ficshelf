@@ -9,7 +9,6 @@ typedef MilestonesControllerState = ({
   AsyncSnapshot<MilestoneStats?> statsSnapshot,
   int unlockedCount,
   int newCount,
-  int lockedCount,
   Set<String> seenIds,
   RefreshCallback onRefresh,
 });
@@ -37,7 +36,6 @@ MilestonesControllerState useMilestonesController() {
               .length,
     [stats],
   );
-  final lockedCount = kAllMilestones.length - unlockedCount;
 
   final seenIds = useMemoized(
     () => kAllMilestones
@@ -53,7 +51,6 @@ MilestonesControllerState useMilestonesController() {
     statsSnapshot: statsSnapshot,
     unlockedCount: unlockedCount,
     newCount: newCount,
-    lockedCount: lockedCount,
     seenIds: seenIds,
     onRefresh: onRefresh,
   );
