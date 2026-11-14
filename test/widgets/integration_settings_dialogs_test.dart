@@ -287,7 +287,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(settings.hasFfnSession.value, isTrue);
-      expect(settings.ffnUsername.value, 'pen');
+      expect(settings.ffnAccount.value, 'pen');
       expect(await settings.readFfnSession(), 'tok-me@example.com');
       expect(await settings.readFfnCredentials(), (email: 'me@example.com', password: 'hunter2'));
     });

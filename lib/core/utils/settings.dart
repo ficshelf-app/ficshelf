@@ -65,7 +65,7 @@ class Settings {
   final ValueNotifier<bool> hasAo3Credentials = ValueNotifier(false);
   final ao3Username = ValueNotifier<String?>(null);
   final ValueNotifier<bool> hasFfnSession = ValueNotifier(false);
-  final ffnUsername = ValueNotifier<String?>(null);
+  final ffnAccount = ValueNotifier<String?>(null);
 
   final LocalAuthentication localAuth;
   final SecureSettingsStore _secureStore;
@@ -179,21 +179,21 @@ class Settings {
     await _secureStore.write(_ffnPassword, password.trim());
   }
 
-  Future<void> saveFfnSession(String token, [String? username]) async {
+  Future<void> saveFfnSession(String token, [String? account]) async {
     await _secureStore.write(_ffnSession, token.trim());
     hasFfnSession.value = true;
-    if (username != null && username.trim().isNotEmpty) {
-      await _secureStore.write(_ffnUsername, username.trim());
-      ffnUsername.value = username.trim();
+    if (account != null && account.trim().isNotEmpty) {
+      await _secureStore.write(_ffnAccount, account.trim());
+      ffnAccount.value = account.trim();
     }
   }
 
   Future<void> clearFfn() async {
-    for (final key in [_ffnSession, _ffnEmail, _ffnPassword, _ffnUsername]) {
+    for (final key in [_ffnSession, _ffnEmail, _ffnPassword, _ffnAccount]) {
       await _secureStore.delete(key);
     }
     hasFfnSession.value = false;
-    ffnUsername.value = null;
+    ffnAccount.value = null;
   }
 
   void _enabledListener() {
@@ -215,8 +215,8 @@ class Settings {
     ao3Username.value = savedUsername?.trim().isNotEmpty == true ? savedUsername!.trim() : null;
 
     hasFfnSession.value = (await _secureStore.read(_ffnSession))?.trim().isNotEmpty == true;
-    final savedFfnUsername = (await _secureStore.read(_ffnUsername))?.trim();
-    ffnUsername.value = savedFfnUsername?.isNotEmpty == true ? savedFfnUsername : null;
+    final savedFfnAccount = (await _secureStore.read(_ffnAccount))?.trim();
+    ffnAccount.value = savedFfnAccount?.isNotEmpty == true ? savedFfnAccount : null;
   }
 
   void dispose() {
@@ -231,4 +231,4 @@ const _ao3Password = 'ao3Password';
 const _ffnSession = 'ffnSession';
 const _ffnEmail = 'ffnEmail';
 const _ffnPassword = 'ffnPassword';
-const _ffnUsername = 'ffnUsername';
+const _ffnAccount = 'ffnAccount';

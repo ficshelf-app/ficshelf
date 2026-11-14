@@ -433,7 +433,7 @@ class _FfnSessionSettingsSheet extends HookWidget {
     useListenable(Listenable.merge([emailController, passwordController]));
     final isConfigured = settings.hasFfnSession.value;
     final inEditMode = !isConfigured || isEditing.value;
-    final username = settings.ffnUsername.value;
+    final account = settings.ffnAccount.value;
 
     Future<void> logIn() async {
       if (!formKey.currentState!.validate()) {
@@ -507,8 +507,8 @@ class _FfnSessionSettingsSheet extends HookWidget {
             ),
       body: !inEditMode
           ? Text(
-              username != null
-                  ? 'Connected as @$username. Stories download through the official app connection and your session renews automatically.'
+              account != null
+                  ? 'Connected as @$account. Stories download through the official app connection and your session renews automatically.'
                   : 'Stories download through the official app connection and your session renews automatically.',
               style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
             )
