@@ -78,6 +78,9 @@ class MetadataService {
       final session = await _ficfetch.loginFfn(email: creds.email, password: creds.password);
       await _settings.saveFfnSession(session.tokenId);
       return session.tokenId;
+    } on AuthFailedError {
+      await _settings.clearFfn();
+      return null;
     } catch (_) {
       return null;
     }

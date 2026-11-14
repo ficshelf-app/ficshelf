@@ -186,6 +186,12 @@ class _FakeSettings extends Mock implements Settings {
   }
 
   @override
+  Future<void> clearFfn() async {
+    ffnSession = null;
+    ffnCredentials = null;
+  }
+
+  @override
   Future<({String email, String password})?> readFfnCredentials() async => ffnCredentials;
 
   @override
@@ -531,20 +537,41 @@ void main() {
         expect(fakeClient.lastFfnSessionToken, 'ffn-token-me@example.com');
       });
 
-      test('falls back to scraping without a token when renewal fails', () async {
+      test(
+        'falls back to scraping and keeps the login when renewal hits a network error',
+        () async {
+          final fakeSettings = _FakeSettings()
+            ..ffnSession = 'stale'
+            ..ffnCredentials = (email: 'me@example.com', password: 'pw');
+          final fakeClient = FakeFicfetchClient(ffnResult)
+            ..nextFetchError = const AuthRequiredError('expired')
+            ..ffnLoginError = const FetchError('offline');
+          final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+
+          final meta = await service.fetchFicMetadata(ffnUri);
+
+          expect(meta.title, 'App Story');
+          expect(fakeClient.fetchCalls, 2);
+          expect(fakeClient.lastFfnSessionToken, isNull);
+          expect(fakeSettings.ffnCredentials, isNotNull);
+        },
+      );
+
+      test('clears the FFN login when the stored password is rejected', () async {
         final fakeSettings = _FakeSettings()
           ..ffnSession = 'stale'
-          ..ffnCredentials = (email: 'me@example.com', password: 'pw');
+          ..ffnCredentials = (email: 'me@example.com', password: 'old-pw');
         final fakeClient = FakeFicfetchClient(ffnResult)
           ..nextFetchError = const AuthRequiredError('expired')
-          ..ffnLoginError = const AuthFailedError('password changed');
+          ..ffnLoginError = const AuthFailedError('Login failed: Login error');
         final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
 
         final meta = await service.fetchFicMetadata(ffnUri);
 
         expect(meta.title, 'App Story');
-        expect(fakeClient.fetchCalls, 2);
         expect(fakeClient.lastFfnSessionToken, isNull);
+        expect(fakeSettings.ffnSession, isNull);
+        expect(fakeSettings.ffnCredentials, isNull);
       });
 
       test('downloadFic forwards the FFN session token', () async {
