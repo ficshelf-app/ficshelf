@@ -16,6 +16,12 @@ import 'scrapers/fichub.dart';
 import 'scrapers/internal.dart';
 import 'scrapers/siye.dart';
 
+typedef _Sourced<T> = ({T value, FicSource source});
+typedef _Contestant<T> = ({String name, Future<_Sourced<T>> Function() run});
+
+Future<_Sourced<T>> _from<T>(FicSource source, Future<T> pending) async =>
+    (value: await pending, source: source);
+
 /// Main entry point for scraping fanfiction metadata.
 ///
 /// Takes an [http.Client] for dependency injection, allowing native clients
@@ -154,9 +160,12 @@ class FicfetchClient {
     if (_usesFfnApp(normalized.site, ffnSessionToken)) {
       contestants.add((
         name: 'FFN app',
-        run: () => _ffnApi.fetchMetadata(
-          normalized.canonicalUrl,
-          sessionToken: ffnSessionToken!,
+        run: () => _from(
+          FicSource.ffnApp,
+          _ffnApi.fetchMetadata(
+            normalized.canonicalUrl,
+            sessionToken: ffnSessionToken!,
+          ),
         ),
       ));
     }
@@ -172,17 +181,20 @@ class FicfetchClient {
     if (useFichub) {
       contestants.add((
         name: 'FicHub',
-        run: () => fetchFichub(
-          transport,
-          canonicalUrl,
-          canonicalUrl: canonicalUrl,
-          site: site,
-          userAgent: fichubUserAgent,
+        run: () => _from(
+          FicSource.fichub,
+          fetchFichub(
+            transport,
+            canonicalUrl,
+            canonicalUrl: canonicalUrl,
+            site: site,
+            userAgent: fichubUserAgent,
+          ),
         ),
       ));
     }
 
-    return _raceFirstSuccess(contestants, debugLog: debugLog);
+    return (await _raceFirstSuccess(contestants, debugLog: debugLog)).value;
   }
 
   /// Fetches the full text of the fanfiction at [url], chapter by chapter.
@@ -207,11 +219,29 @@ class FicfetchClient {
     Map<String, String>? headers,
     Duration chapterDelay = const Duration(seconds: 1),
     bool Function() isCancelled = neverCancelled,
+  }) async => (await _fetchContent(
+    url,
+    ao3SessionToken: ao3SessionToken,
+    ffnSessionToken: ffnSessionToken,
+    headers: headers,
+    chapterDelay: chapterDelay,
+    isCancelled: isCancelled,
+  )).value;
+
+  Future<_Sourced<FicContent>> _fetchContent(
+    String url, {
+    required String? ao3SessionToken,
+    required String? ffnSessionToken,
+    required Map<String, String>? headers,
+    required Duration chapterDelay,
+    required bool Function() isCancelled,
   }) async {
     final (:canonicalUrl, :site) = normalizeUrl(url);
     _validateAo3Token(site, ao3SessionToken);
 
-    Future<FicContent> race(Future<FicContent> Function(Client) run) =>
+    Future<_Sourced<FicContent>> race(
+      Future<FicContent> Function(Client) run,
+    ) =>
         _raceFirstSuccess(_transportContestants(site, run), debugLog: debugLog);
 
     switch (site) {
@@ -228,9 +258,12 @@ class FicfetchClient {
       case Site.ffn:
         if (_usesFfnApp(site, ffnSessionToken)) {
           try {
-            return await _ffnApi.downloadStory(
-              canonicalUrl,
-              sessionToken: ffnSessionToken!,
+            return await _from(
+              FicSource.ffnApp,
+              _ffnApi.downloadStory(
+                canonicalUrl,
+                sessionToken: ffnSessionToken!,
+              ),
             );
           } on AuthRequiredError {
             rethrow;
@@ -240,7 +273,7 @@ class FicfetchClient {
             );
           }
         }
-        final first = await _raceFirstSuccess(
+        final first = (await _raceFirstSuccess(
           _transportContestants(
             site,
             (client) async => (
@@ -249,15 +282,18 @@ class FicfetchClient {
             ),
           ),
           debugLog: debugLog,
-        );
+        )).value;
         _throwIfOverScrapeLimit(first.html, canonicalUrl, ffnSessionToken);
-        return fetchFfnContentFrom(
-          first.client,
-          canonicalUrl,
-          first.html,
-          headers: headers,
-          chapterDelay: chapterDelay,
-          isCancelled: isCancelled,
+        return _from(
+          FicSource.website,
+          fetchFfnContentFrom(
+            first.client,
+            canonicalUrl,
+            first.html,
+            headers: headers,
+            chapterDelay: chapterDelay,
+            isCancelled: isCancelled,
+          ),
         );
     }
   }
@@ -290,20 +326,23 @@ class FicfetchClient {
 
     final settled = Completer<void>();
     final transport = _proxyClient ?? _httpClient;
-    return _raceFirstSuccess<FicEpub>([
+    final raced = _raceFirstSuccess<FicEpub>([
       (
         name: 'first-party EPUB',
-        run: () async => buildEpub(
-          await fetchContent(
+        run: () async {
+          final content = await _fetchContent(
             canonicalUrl,
             ao3SessionToken: ao3SessionToken,
             ffnSessionToken: ffnSessionToken,
             headers: headers,
             chapterDelay: chapterDelay,
             isCancelled: () => settled.isCompleted,
-          ),
-          coverPng: coverImage,
-        ),
+          );
+          return (
+            value: buildEpub(content.value, coverPng: coverImage),
+            source: content.source,
+          );
+        },
       ),
       // Listed last for the same tie-break reason as in [fetchMetadata].
       if (useFichub)
@@ -317,16 +356,20 @@ class FicfetchClient {
               site: site,
               userAgent: fichubUserAgent,
             );
-            return coverImage == null
-                ? epub
-                : FicEpub(
-                    bytes: addEpubCover(epub.bytes, coverImage),
-                    fileName: epub.fileName,
-                    metadata: epub.metadata,
-                  );
+            return (
+              value: coverImage == null
+                  ? epub
+                  : FicEpub(
+                      bytes: addEpubCover(epub.bytes, coverImage),
+                      fileName: epub.fileName,
+                      metadata: epub.metadata,
+                    ),
+              source: FicSource.fichub,
+            );
           },
         ),
     ], debugLog: debugLog).whenComplete(settled.complete);
+    return (await raced).value;
   }
 
   /// Authenticates with AO3 using credentials and returns the active [Ao3AuthSession].
@@ -390,8 +433,8 @@ class FicfetchClient {
   /// over a transient [FetchError]. Otherwise a fast, unhelpful "blocked"
   /// error from one client would mask the real reason the story could not
   /// be fetched.
-  static Future<T> _raceFirstSuccess<T>(
-    List<({String name, Future<T> Function() run})> contestants, {
+  static Future<_Sourced<T>> _raceFirstSuccess<T>(
+    List<_Contestant<T>> contestants, {
     void Function(String message)? debugLog,
   }) async {
     if (contestants.isEmpty) {
@@ -400,7 +443,7 @@ class FicfetchClient {
       throw StateError('_raceFirstSuccess called with no contestants');
     }
 
-    final completer = Completer<T>();
+    final completer = Completer<_Sourced<T>>();
     final clock = Stopwatch()..start();
     final failures = <({String name, Object error, StackTrace stack})>[];
     var pending = contestants.length;
@@ -440,7 +483,7 @@ class FicfetchClient {
       // Started inside a try: a factory throwing synchronously used to abort
       // the whole race before the remaining contestants were launched, turning
       // one bad contestant into an instant failure for the caller.
-      final Future<T> attempt;
+      final Future<_Sourced<T>> attempt;
       try {
         attempt = contestant.run();
       } catch (error, stack) {
@@ -491,17 +534,19 @@ class FicfetchClient {
   /// direct client alongside the proxy would add a second request that can
   /// only lose, since on web the direct one is doomed by CORS anyway. The
   /// proxy *replaces* the direct client rather than joining it.
-  List<({String name, Future<T> Function() run})> _transportContestants<T>(
+  List<_Contestant<T>> _transportContestants<T>(
     Site site,
     Future<T> Function(Client client) run,
   ) {
+    Future<_Sourced<T>> on(Client client) =>
+        _from(FicSource.website, run(client));
     final proxy = _proxyClient;
     if (site == Site.siye && proxy != null) {
-      return [(name: 'proxy (SIYE)', run: () => run(proxy))];
+      return [(name: 'proxy (SIYE)', run: () => on(proxy))];
     }
     return [
-      (name: 'direct', run: () => run(_httpClient)),
-      if (proxy != null) (name: 'proxy', run: () => run(proxy)),
+      (name: 'direct', run: () => on(_httpClient)),
+      if (proxy != null) (name: 'proxy', run: () => on(proxy)),
     ];
   }
 
