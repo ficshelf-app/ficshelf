@@ -126,6 +126,9 @@ class FicfetchClient {
   /// overrides the identifying `User-Agent` sent to FicHub, which their API
   /// docs ask callers to set. Pass `useFichub: false` to keep the URL away from
   /// FicHub entirely.  ///
+  /// [onSource], on this and the other fetch methods, is told which
+  /// [FicSource] answered.
+  ///
   /// Optionally accepts an [ao3SessionToken] for accessing restricted AO3
   /// works. The token is sent as `_otwarchive_session=<token>` cookie.  ///
   /// [headers] is merged over the per-site defaults, and currently applies
@@ -151,6 +154,7 @@ class FicfetchClient {
     Map<String, String>? headers,
     String? fichubUserAgent,
     bool useFichub = true,
+    void Function(FicSource source)? onSource,
   }) async {
     final normalized = normalizeUrl(url);
     final contestants = _transportContestants(
@@ -194,7 +198,9 @@ class FicfetchClient {
       ));
     }
 
-    return (await _raceFirstSuccess(contestants, debugLog: debugLog)).value;
+    final result = await _raceFirstSuccess(contestants, debugLog: debugLog);
+    onSource?.call(result.source);
+    return result.value;
   }
 
   /// Fetches the full text of the fanfiction at [url], chapter by chapter.
@@ -219,14 +225,19 @@ class FicfetchClient {
     Map<String, String>? headers,
     Duration chapterDelay = const Duration(seconds: 1),
     bool Function() isCancelled = neverCancelled,
-  }) async => (await _fetchContent(
-    url,
-    ao3SessionToken: ao3SessionToken,
-    ffnSessionToken: ffnSessionToken,
-    headers: headers,
-    chapterDelay: chapterDelay,
-    isCancelled: isCancelled,
-  )).value;
+    void Function(FicSource source)? onSource,
+  }) async {
+    final result = await _fetchContent(
+      url,
+      ao3SessionToken: ao3SessionToken,
+      ffnSessionToken: ffnSessionToken,
+      headers: headers,
+      chapterDelay: chapterDelay,
+      isCancelled: isCancelled,
+    );
+    onSource?.call(result.source);
+    return result.value;
+  }
 
   Future<_Sourced<FicContent>> _fetchContent(
     String url, {
@@ -320,6 +331,7 @@ class FicfetchClient {
     bool useFichub = true,
     Duration chapterDelay = const Duration(seconds: 1),
     Uint8List? coverImage,
+    void Function(FicSource source)? onSource,
   }) async {
     final (:canonicalUrl, :site) = normalizeUrl(url);
     _validateAo3Token(site, ao3SessionToken);
@@ -369,7 +381,9 @@ class FicfetchClient {
           },
         ),
     ], debugLog: debugLog).whenComplete(settled.complete);
-    return (await raced).value;
+    final result = await raced;
+    onSource?.call(result.source);
+    return result.value;
   }
 
   /// Authenticates with AO3 using credentials and returns the active [Ao3AuthSession].

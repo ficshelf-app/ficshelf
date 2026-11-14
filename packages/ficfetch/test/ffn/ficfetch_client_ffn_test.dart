@@ -232,6 +232,52 @@ void main() {
     expect(httpRequests.where((u) => u.host != 'fichub.net'), isEmpty);
   });
 
+  group('onSource', () {
+    test('names the app when it answers', () async {
+      final sources = <FicSource>[];
+      final client = clientWith(_FakeFfnApi());
+
+      await client.fetchMetadata(
+        _ffnUrl,
+        ffnSessionToken: 'tok',
+        onSource: sources.add,
+      );
+      await client.fetchContent(
+        _ffnUrl,
+        ffnSessionToken: 'tok',
+        onSource: sources.add,
+      );
+      await client.downloadEpub(
+        _ffnUrl,
+        ffnSessionToken: 'tok',
+        onSource: sources.add,
+      );
+
+      expect(sources, List.filled(3, FicSource.ffnApp));
+    });
+
+    test('names the site when the app is down and scraping serves', () async {
+      final sources = <FicSource>[];
+      final client = FicfetchClient(
+        MockClient(
+          (request) async => request.url.host.endsWith('fanfiction.net')
+              ? Response(ffnStoryWithChapters(1), 200)
+              : Response('nope', 404),
+        ),
+        ffnApi: _FakeFfnApi(error: const FetchError('tunnel down')),
+      );
+
+      await client.fetchContent(
+        _ffnUrl,
+        ffnSessionToken: 'tok',
+        chapterDelay: Duration.zero,
+        onSource: sources.add,
+      );
+
+      expect(sources, [FicSource.website]);
+    });
+  });
+
   test('loginFfn returns the app session', () async {
     final api = _FakeFfnApi();
     final session = await clientWith(

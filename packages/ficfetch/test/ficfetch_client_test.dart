@@ -738,6 +738,31 @@ void main() {
       expect(primary.fichubRequests, isEmpty);
     });
   });
+
+  group('onSource', () {
+    const ao3Url = 'https://archiveofourown.org/works/16957743';
+
+    test('names FicHub when only FicHub answers', () async {
+      final sources = <FicSource>[];
+      final fichubOnly = FicfetchClient(_FichubOnlyClient());
+
+      await fichubOnly.fetchMetadata(ao3Url, onSource: sources.add);
+      await fichubOnly.downloadEpub(ao3Url, onSource: sources.add);
+
+      expect(sources, [FicSource.fichub, FicSource.fichub]);
+    });
+
+    test('names the site when only the site answers', () async {
+      final sources = <FicSource>[];
+      final siteOnly = FicfetchClient(_FirstPartyOnlyClient());
+
+      await siteOnly.fetchMetadata(ao3Url, onSource: sources.add);
+      await siteOnly.fetchContent(ao3Url, onSource: sources.add);
+      await siteOnly.downloadEpub(ao3Url, onSource: sources.add);
+
+      expect(sources, List.filled(3, FicSource.website));
+    });
+  });
 }
 
 /// A FanFiction.net client that fails every site request and answers FicHub.
