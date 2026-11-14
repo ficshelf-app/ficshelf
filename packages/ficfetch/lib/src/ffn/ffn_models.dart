@@ -73,25 +73,30 @@ class FfnStoryMetadata {
       return epoch == null ? null : isoFromTimestamp('$epoch');
     }
 
-    return FfnStoryMetadata(
-      storyId: (json['_id'] as num).toInt(),
-      title: json['Title'] as String,
-      author: json['UserName'] as String,
-      summary: (json['Summary'] as String?).nullIfEmpty,
-      chapterCount: (json['Chapters'] as num?)?.toInt(),
-      wordCount: (json['Words'] as num?)?.toInt(),
-      fandoms: [
-        for (final key in ['Category1', 'Category2'])
-          ?(json[key] as String?).nullIfEmpty,
-      ],
-      characters: [
-        for (final name in json['CharacterNames'] as List<dynamic>? ?? const [])
-          '$name',
-      ],
-      published: isoDate('DateSubmit'),
-      updated: isoDate('DateUpdate'),
-      isComplete: json['StatusId'] == _completeStatusId,
-    );
+    try {
+      return FfnStoryMetadata(
+        storyId: (json['_id'] as num).toInt(),
+        title: json['Title'] as String,
+        author: json['UserName'] as String,
+        summary: (json['Summary'] as String?).nullIfEmpty,
+        chapterCount: (json['Chapters'] as num?)?.toInt(),
+        wordCount: (json['Words'] as num?)?.toInt(),
+        fandoms: [
+          for (final key in ['Category1', 'Category2'])
+            ?(json[key] as String?).nullIfEmpty,
+        ],
+        characters: [
+          for (final name
+              in json['CharacterNames'] as List<dynamic>? ?? const [])
+            '$name',
+        ],
+        published: isoDate('DateSubmit'),
+        updated: isoDate('DateUpdate'),
+        isComplete: json['StatusId'] == _completeStatusId,
+      );
+    } on TypeError catch (e) {
+      throw ParseException('Unexpected FFN story metadata: $e');
+    }
   }
 
   FicMetadata toFicMetadata() => FicMetadata(
@@ -151,10 +156,12 @@ class FfnDownload {
           html: utf8.decode(take(uint32())),
         ),
     ];
+    final story = header['Story'];
+    if (story is! Map<String, dynamic>) {
+      throw const ParseException('FFN download header has no Story');
+    }
     return FfnDownload(
-      metadata: FfnStoryMetadata.fromJson(
-        header['Story'] as Map<String, dynamic>,
-      ),
+      metadata: FfnStoryMetadata.fromJson(story),
       chapters: chapters,
     );
   }

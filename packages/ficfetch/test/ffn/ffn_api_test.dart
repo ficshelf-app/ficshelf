@@ -79,6 +79,20 @@ void main() {
       );
     });
 
+    test('reports a header without a Story as a ParseException', () {
+      expect(
+        () => FfnDownload.parse(downloadBody({'Title': <String>[]}, [])),
+        throwsA(isA<ParseException>()),
+      );
+    });
+
+    test('reports a Story missing required fields as a ParseException', () {
+      expect(
+        () => FfnStoryMetadata.fromJson({'_id': 1}),
+        throwsA(isA<ParseException>()),
+      );
+    });
+
     test('maps onto FicContent', () {
       final content = FfnDownload.parse(
         downloadBody(header, [(1, '<p>One</p>'), (2, '<p>Two</p>')]),

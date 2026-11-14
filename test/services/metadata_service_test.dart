@@ -30,6 +30,7 @@ class FakeFicfetchClient extends FicfetchClient {
   Future<FicMetadata> fetchMetadata(
     String url, {
     String? ao3SessionToken,
+    String? ffnSessionToken,
     Map<String, String>? headers,
     String? fichubUserAgent,
   }) async {
@@ -48,6 +49,7 @@ class FakeFicfetchClient extends FicfetchClient {
   Future<FicEpub> downloadEpub(
     String url, {
     String? ao3SessionToken,
+    String? ffnSessionToken,
     Map<String, String>? headers,
     String? fichubUserAgent,
     Duration chapterDelay = const Duration(seconds: 1),

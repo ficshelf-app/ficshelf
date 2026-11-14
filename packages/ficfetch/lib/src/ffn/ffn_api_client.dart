@@ -8,7 +8,7 @@ import '../exceptions.dart';
 import '../models.dart';
 import 'ffn_crypto.dart';
 import 'ffn_models.dart';
-import 'ffn_transport.dart';
+import 'ffn_transport_stub.dart' if (dart.library.io) 'ffn_transport.dart';
 
 const _requestTimeout = Duration(seconds: 30);
 
@@ -50,7 +50,7 @@ class FfnApiClient {
 
   Future<FfnSession> login(String email, String password) async {
     try {
-      final (headers, body) = await _post(
+      final (headers, body) = await _send(
         '/apn/login/v3',
         fields: {
           'email': email,
@@ -70,11 +70,25 @@ class FfnApiClient {
     }
   }
 
+  Future<FicMetadata> fetchMetadata(
+    int storyId, {
+    required String sessionToken,
+  }) async {
+    final (headers, body) = await _send(
+      '/api/story/info?id=$storyId',
+      token: sessionToken,
+    );
+    throwIfFfnError(headers, body);
+    return FfnStoryMetadata.fromJson(
+      jsonDecode(utf8.decode(body)) as Map<String, dynamic>,
+    ).toFicMetadata();
+  }
+
   Future<FicContent> downloadStory(
     int storyId, {
     required String sessionToken,
   }) async {
-    final (headers, body) = await _post(
+    final (headers, body) = await _send(
       '/api/story/download/v2',
       token: sessionToken,
       fields: {
@@ -85,25 +99,32 @@ class FfnApiClient {
     return FfnDownload.parse(body).toFicContent();
   }
 
-  Future<(Map<String, String>, Uint8List)> _post(
+  /// POSTs [fields] as multipart form data, or GETs when there are none.
+  Future<(Map<String, String>, Uint8List)> _send(
     String path, {
-    required Map<String, String> fields,
+    Map<String, String>? fields,
     String? token,
   }) async {
     final transport = await FfnTransport.connect();
     try {
       final boundary = '----Ficfetch${_hex(randomBytes(8))}';
       final stream = transport.connection.makeRequest([
-        Header.ascii(':method', 'POST'),
+        Header.ascii(':method', fields == null ? 'GET' : 'POST'),
         Header.ascii(':scheme', 'https'),
         Header.ascii(':path', path),
-        Header.ascii('content-type', 'multipart/form-data; boundary=$boundary'),
+        if (fields != null)
+          Header.ascii(
+            'content-type',
+            'multipart/form-data; boundary=$boundary',
+          ),
         if (token != null) Header.ascii('x-tokenv1', token),
-      ]);
-      stream.sendData(
-        utf8.encode(_multipart(boundary, fields)),
-        endStream: true,
-      );
+      ], endStream: fields == null);
+      if (fields != null) {
+        stream.sendData(
+          utf8.encode(_multipart(boundary, fields)),
+          endStream: true,
+        );
+      }
 
       final headers = <String, String>{};
       final body = BytesBuilder(copy: false);

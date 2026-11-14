@@ -35,6 +35,13 @@ void main() {
         sessionToken: session.tokenId,
       );
 
+      final info = await client.fetchMetadata(
+        5782108,
+        sessionToken: session.tokenId,
+      );
+
+      expect(info.title, content.metadata.title);
+      expect(info.chapterCount, content.metadata.chapterCount);
       expect(content.metadata.title, contains('Methods of Rationality'));
       expect(content.chapters, hasLength(content.metadata.chapterCount!));
       expect(content.chapters.first.html, startsWith('<p>'));

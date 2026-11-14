@@ -6,6 +6,11 @@ import 'package:http/http.dart';
 import 'epub/epub_builder.dart';
 import 'epub/epub_cover.dart';
 import 'exceptions.dart';
+import 'ffn/ffn_api_client.dart';
+import 'ffn/ffn_models.dart' show FfnSession;
+import 'ffn/ffn_transport_stub.dart'
+    if (dart.library.io) 'ffn/ffn_transport.dart'
+    show ffnAppSupported;
 import 'models.dart';
 import 'normalize.dart';
 import 'scrapers/ao3.dart';
@@ -68,6 +73,7 @@ class FicfetchClient {
   final Client _httpClient;
   final Client? _proxyClient;
   final void Function(String message)? debugLog;
+  final FfnApiClient _ffnApi;
 
   /// Creates a new [FicfetchClient] that uses [httpClient] for all requests.
   ///
@@ -85,8 +91,17 @@ class FicfetchClient {
   /// all contestants fail it receives each contestant's error *and stack
   /// trace* — the rethrown error is usually the least interesting one, so this
   /// is the only way to see why the others lost. Costs nothing when null.
-  FicfetchClient(this._httpClient, {Client? proxyClient, this.debugLog})
-    : _proxyClient = proxyClient;
+  ///
+  /// [ffnApi] talks to FanFiction.net's official app API, which is used for
+  /// FFN fics whenever an `ffnSessionToken` is supplied (see [loginFfn]). It
+  /// needs raw TCP sockets, so it is skipped on web.
+  FicfetchClient(
+    this._httpClient, {
+    Client? proxyClient,
+    this.debugLog,
+    FfnApiClient ffnApi = const FfnApiClient(),
+  }) : _proxyClient = proxyClient,
+       _ffnApi = ffnApi;
 
   /// Fetches metadata for the fanfiction at [url].
   ///
@@ -121,6 +136,7 @@ class FicfetchClient {
   Future<FicMetadata> fetchMetadata(
     String url, {
     String? ao3SessionToken,
+    String? ffnSessionToken,
     Map<String, String>? headers,
     String? fichubUserAgent,
   }) async {
@@ -129,6 +145,15 @@ class FicfetchClient {
       normalized.site,
       (client) => _dispatch(client, url, ao3SessionToken, headers),
     );
+    if (_usesFfnApp(normalized.site, ffnSessionToken)) {
+      contestants.add((
+        name: 'FFN app',
+        run: () => _ffnApi.fetchMetadata(
+          _ffnStoryId(normalized.canonicalUrl),
+          sessionToken: ffnSessionToken!,
+        ),
+      ));
+    }
 
     // Listed last so that it never wins the tie-break in [_bestFailure]
     // against an equivalent error from a first-party scraper — our own parse
@@ -165,6 +190,7 @@ class FicfetchClient {
   Future<FicContent> fetchContent(
     String url, {
     String? ao3SessionToken,
+    String? ffnSessionToken,
     Map<String, String>? headers,
     Duration chapterDelay = const Duration(seconds: 1),
     bool Function() isCancelled = neverCancelled,
@@ -187,6 +213,20 @@ class FicfetchClient {
       case Site.siye:
         return race((client) => fetchSiyeContent(client, canonicalUrl));
       case Site.ffn:
+        if (_usesFfnApp(site, ffnSessionToken)) {
+          try {
+            return await _ffnApi.downloadStory(
+              _ffnStoryId(canonicalUrl),
+              sessionToken: ffnSessionToken!,
+            );
+          } on AuthRequiredError {
+            rethrow;
+          } on FicfetchException catch (e) {
+            debugLog?.call(
+              '[ficfetch] FFN app download failed ($e); falling back to scraping',
+            );
+          }
+        }
         final first = await _raceFirstSuccess(
           _transportContestants(
             site,
@@ -223,6 +263,7 @@ class FicfetchClient {
   Future<FicEpub> downloadEpub(
     String url, {
     String? ao3SessionToken,
+    String? ffnSessionToken,
     Map<String, String>? headers,
     String? fichubUserAgent,
     Duration chapterDelay = const Duration(seconds: 1),
@@ -240,6 +281,7 @@ class FicfetchClient {
           await fetchContent(
             canonicalUrl,
             ao3SessionToken: ao3SessionToken,
+            ffnSessionToken: ffnSessionToken,
             headers: headers,
             chapterDelay: chapterDelay,
             isCancelled: () => settled.isCompleted,
@@ -301,8 +343,16 @@ class FicfetchClient {
     }
   }
 
-  /// Closes the primary client and the proxy client, if any.
+  /// Authenticates with FanFiction.net's app API and returns the session whose
+  /// `tokenId` is the `ffnSessionToken` for later calls.
+  ///
+  /// Throws [AuthFailedError] for bad credentials or an unreachable server.
+  Future<FfnSession> loginFfn({
+    required String email,
+    required String password,
+  }) => _ffnApi.login(email, password);
 
+  /// Closes the primary client and the proxy client, if any.
   ///
   /// Callers own the [http.Client] instances they inject, so this is a
   /// convenience for the common case of wanting a single teardown call. It
@@ -438,6 +488,13 @@ class FicfetchClient {
       if (proxy != null) (name: 'proxy', run: () => run(proxy)),
     ];
   }
+
+  static bool _usesFfnApp(Site site, String? token) =>
+      ffnAppSupported && site == Site.ffn && token != null;
+
+  /// `https://www.fanfiction.net/s/<id>/1/<slug>` -> `<id>`.
+  static int _ffnStoryId(String canonicalUrl) =>
+      int.parse(Uri.parse(canonicalUrl).pathSegments[1]);
 
   static void _validateAo3Token(Site site, String? token) {
     if (site == Site.ao3 && token != null && !validateSessionToken(token)) {

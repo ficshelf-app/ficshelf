@@ -7,6 +7,7 @@ import 'package:http2/transport.dart';
 import '../exceptions.dart';
 import 'ffn_crypto.dart';
 
+const ffnAppSupported = true;
 const ffnAppHosts = ['v3.geolb.com', 'v3d.geolb.com', '69.67.149.83'];
 const _port = 443;
 const _frameHeaderLength = 16;
