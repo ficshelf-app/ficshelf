@@ -158,16 +158,8 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     final result = await showM3EModalBottomSheet<SortResult>(
       context: context,
       builder: (sheetContext) => SortSheet(
-        initialField: queryRef.sortField,
-        initialAscending: queryRef.sortDirection == 'asc',
-        sortOptions: const {
-          'added_at': 'Date Added',
-          'finished_at': 'Date Finished',
-          'title': 'Title',
-          'author': 'Author',
-          'words': 'Word Count',
-          'rating': 'Rating',
-        },
+        currentField: queryRef.sortField,
+        currentAscending: queryRef.sortDirection == 'asc',
       ),
     );
 
