@@ -114,7 +114,8 @@ class FicfetchClient {
   /// onto the same [FicMetadata] shape, so a caller cannot tell which
   /// contestant won except through [FicMetadata.source]'s freshness. [fichubUserAgent]
   /// overrides the identifying `User-Agent` sent to FicHub, which their API
-  /// docs ask callers to set.  ///
+  /// docs ask callers to set. Pass `useFichub: false` to keep the URL away from
+  /// FicHub entirely.  ///
   /// Optionally accepts an [ao3SessionToken] for accessing restricted AO3
   /// works. The token is sent as `_otwarchive_session=<token>` cookie.  ///
   /// [headers] is merged over the per-site defaults, and currently applies
@@ -139,6 +140,7 @@ class FicfetchClient {
     String? ffnSessionToken,
     Map<String, String>? headers,
     String? fichubUserAgent,
+    bool useFichub = true,
   }) async {
     final normalized = normalizeUrl(url);
     final contestants = _transportContestants(
@@ -163,16 +165,18 @@ class FicfetchClient {
     final transport = _proxyClient ?? _httpClient;
     final canonicalUrl = normalized.canonicalUrl;
     final site = normalized.site;
-    contestants.add((
-      name: 'FicHub',
-      run: () => fetchFichub(
-        transport,
-        canonicalUrl,
-        canonicalUrl: canonicalUrl,
-        site: site,
-        userAgent: fichubUserAgent,
-      ),
-    ));
+    if (useFichub) {
+      contestants.add((
+        name: 'FicHub',
+        run: () => fetchFichub(
+          transport,
+          canonicalUrl,
+          canonicalUrl: canonicalUrl,
+          site: site,
+          userAgent: fichubUserAgent,
+        ),
+      ));
+    }
 
     return _raceFirstSuccess(contestants, debugLog: debugLog);
   }
@@ -267,6 +271,7 @@ class FicfetchClient {
     String? ffnSessionToken,
     Map<String, String>? headers,
     String? fichubUserAgent,
+    bool useFichub = true,
     Duration chapterDelay = const Duration(seconds: 1),
     Uint8List? coverImage,
   }) async {
@@ -291,25 +296,26 @@ class FicfetchClient {
         ),
       ),
       // Listed last for the same tie-break reason as in [fetchMetadata].
-      (
-        name: 'FicHub EPUB',
-        run: () async {
-          final epub = await fetchFichubEpub(
-            transport,
-            canonicalUrl,
-            canonicalUrl: canonicalUrl,
-            site: site,
-            userAgent: fichubUserAgent,
-          );
-          return coverImage == null
-              ? epub
-              : FicEpub(
-                  bytes: addEpubCover(epub.bytes, coverImage),
-                  fileName: epub.fileName,
-                  metadata: epub.metadata,
-                );
-        },
-      ),
+      if (useFichub)
+        (
+          name: 'FicHub EPUB',
+          run: () async {
+            final epub = await fetchFichubEpub(
+              transport,
+              canonicalUrl,
+              canonicalUrl: canonicalUrl,
+              site: site,
+              userAgent: fichubUserAgent,
+            );
+            return coverImage == null
+                ? epub
+                : FicEpub(
+                    bytes: addEpubCover(epub.bytes, coverImage),
+                    fileName: epub.fileName,
+                    metadata: epub.metadata,
+                  );
+          },
+        ),
     ], debugLog: debugLog).whenComplete(settled.complete);
   }
 

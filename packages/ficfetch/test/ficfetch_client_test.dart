@@ -427,6 +427,43 @@ void main() {
       );
     });
 
+    test('is never asked for metadata when disabled', () async {
+      final stub = _StubClient();
+
+      final meta = await FicfetchClient(stub).fetchMetadata(
+        'https://www.fanfiction.net/s/5782108/1/',
+        useFichub: false,
+      );
+
+      expect(meta.site, Site.ffn);
+      expect(stub.fichubRequests, isEmpty);
+    });
+
+    test('cannot rescue an EPUB download when disabled', () async {
+      final stub = _FichubOnlyClient();
+
+      await expectLater(
+        FicfetchClient(stub).downloadEpub(
+          'https://archiveofourown.org/works/16957743',
+          useFichub: false,
+        ),
+        throwsA(isA<FetchError>()),
+      );
+      expect(stub.fichubRequests, isEmpty);
+    });
+
+    test('still builds the EPUB itself when disabled', () async {
+      final stub = _FirstPartyOnlyClient();
+
+      final epub = await FicfetchClient(stub).downloadEpub(
+        'https://archiveofourown.org/works/16957743',
+        useFichub: false,
+      );
+
+      expect(epub.bytes, isNotEmpty);
+      expect(stub.fichubRequests, isEmpty);
+    });
+
     test('sends an identifying User-Agent, overridable per call', () async {
       // FicHub's docs ask for this; a default they cannot change is not
       // really an option.
