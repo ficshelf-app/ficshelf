@@ -27,11 +27,12 @@ import 'scrapers/siye.dart';
 /// result wins, so a proxy-backed fetch isn't slowed down by direct-client
 /// Cloudflare retries.
 ///
-/// **FicHub** (<https://fichub.net/api>) always joins that race as an extra
-/// contestant. FicHub is a third-party archive that has already solved the
-/// anti-bot problems this library scrapes around, so it can answer for fics
-/// that FanFiction.net's Cloudflare blocks. Every requested URL is therefore
-/// disclosed to FicHub, a third-party operator.
+/// **FicHub** (<https://fichub.net/api>) joins that race as an extra
+/// contestant unless a call passes `useFichub: false`. FicHub is a third-party
+/// archive that has already solved the anti-bot problems this library scrapes
+/// around, so it can answer for fics that FanFiction.net's Cloudflare blocks.
+/// Every URL requested while it is enabled is therefore disclosed to FicHub, a
+/// third-party operator.
 ///
 /// ## FanFiction.net and TLS fingerprints
 ///
@@ -70,6 +71,7 @@ class FicfetchClient {
   final Client? _proxyClient;
   final void Function(String message)? debugLog;
   final FfnApiClient _ffnApi;
+  final int? _ffnScrapeLimit;
 
   /// Creates a new [FicfetchClient] that uses [httpClient] for all requests.
   ///
@@ -77,7 +79,7 @@ class FicfetchClient {
   /// between the two clients so the proxy can win before the direct
   /// client exhausts its retries on Cloudflare blocks.
   ///
-  /// FicHub always joins the race as an extra contestant. A racing winner is
+  /// FicHub joins the race as an extra contestant (see `useFichub`). A racing winner is
   /// not necessarily a better answer: FicHub's metadata is normalised onto the
   /// same [FicMetadata] shape, but it is their parse of someone else's site,
   /// and it can be staler than a fresh direct scrape.
@@ -91,13 +93,19 @@ class FicfetchClient {
   /// [ffnApi] talks to FanFiction.net's official app API, which is used for
   /// FFN fics whenever an `ffnSessionToken` is supplied (see [loginFfn]). It
   /// needs raw TCP sockets, so on web it fails and scraping takes over.
+  ///
+  /// [ffnScrapeLimit], if set, is the longest FanFiction.net story, in
+  /// chapters, that is scraped; longer ones throw [ChapterLimitError] unless
+  /// the app API serves them. See [ffnScrapeChapterLimit] for the app's value.
   FicfetchClient(
     this._httpClient, {
     Client? proxyClient,
     this.debugLog,
     FfnApiClient ffnApi = const FfnApiClient(),
+    int? ffnScrapeLimit,
   }) : _proxyClient = proxyClient,
-       _ffnApi = ffnApi;
+       _ffnApi = ffnApi,
+       _ffnScrapeLimit = ffnScrapeLimit;
 
   /// Fetches metadata for the fanfiction at [url].
   ///
@@ -187,6 +195,11 @@ class FicfetchClient {
   ///
   /// FicHub is not involved: it only returns finished EPUBs, never text.
   /// See [fetchMetadata] for the errors thrown and the meaning of [headers].
+  ///
+  /// With an [ffnSessionToken], FanFiction.net stories come from the app API
+  /// and fall back to scraping on any failure except a rejected token, which
+  /// throws [AuthRequiredError]. Scraping a story longer than the client's
+  /// `ffnScrapeLimit` throws [ChapterLimitError].
   Future<FicContent> fetchContent(
     String url, {
     String? ao3SessionToken,
@@ -260,7 +273,8 @@ class FicfetchClient {
   /// FanFiction.net crawl is cancelled before its next chapter request.
   ///
   /// Throws [UnsupportedUrlError] if the URL host is not recognized.
-  /// Throws [FetchError] if the fetch or EPUB download fails.
+  /// Throws [FetchError] if the fetch or EPUB download fails, and
+  /// [ChapterLimitError] or [AuthRequiredError] as described on [fetchContent].
   Future<FicEpub> downloadEpub(
     String url, {
     String? ao3SessionToken,
@@ -491,21 +505,22 @@ class FicfetchClient {
     ];
   }
 
-  static void _throwIfOverScrapeLimit(
+  void _throwIfOverScrapeLimit(
     String firstPageHtml,
     String canonicalUrl,
     String? ffnSessionToken,
   ) {
+    final limit = _ffnScrapeLimit;
+    if (limit == null) return;
     final chapters = parseFfn(firstPageHtml, canonicalUrl).chapterCount ?? 1;
-    if (chapters <= ffnScrapeChapterLimit) return;
+    if (chapters <= limit) return;
     final story = 'This FanFiction.net story has $chapters chapters';
     throw ChapterLimitError(
       ffnSessionToken == null
-          ? '$story. Stories longer than $ffnScrapeChapterLimit chapters need a '
-                'FanFiction.net login.'
+          ? '$story. Stories longer than $limit chapters need a FanFiction.net '
+                'login.'
           : '$story, and the FanFiction.net app connection is unavailable. '
-                'Without it, downloads are limited to $ffnScrapeChapterLimit '
-                'chapters.',
+                'Without it, downloads are limited to $limit chapters.',
     );
   }
 

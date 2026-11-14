@@ -3,6 +3,7 @@ import 'package:ficshelf/core/network/ficfetch_http_client_web.dart'
     if (dart.library.ffi) 'package:ficshelf/core/network/ficfetch_http_client_io.dart';
 import 'package:ficshelf/injector.config.dart';
 import 'package:ficshelf/router.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
@@ -19,7 +20,11 @@ Future<void> configureDependencies() =>
           ..registerFactory<Auth>(() => Supabase.instance.client.auth)
           ..registerFactory<http.Client>(createFicfetchHttpClient)
           ..registerSingleton<FicfetchClient>(
-            FicfetchClient(getIt<http.Client>(), proxyClient: createFicfetchProxyClient()),
+            FicfetchClient(
+              getIt<http.Client>(),
+              proxyClient: createFicfetchProxyClient(),
+              ffnScrapeLimit: kIsWeb ? null : ffnScrapeChapterLimit,
+            ),
           )
           ..registerSingleton<AppRouter>(AppRouter()))
         .init()

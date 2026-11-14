@@ -141,7 +141,11 @@ void main() {
 
   group('scrape chapter limit', () {
     late List<Uri> siteRequests;
-    FicfetchClient scraperFor(int chapters, [_FakeFfnApi? api]) {
+    FicfetchClient scraperFor(
+      int chapters, {
+      _FakeFfnApi? api,
+      int? limit = ffnScrapeChapterLimit,
+    }) {
       siteRequests = [];
       final html = ffnStoryWithChapters(chapters);
       return FicfetchClient(
@@ -152,8 +156,18 @@ void main() {
               : Response('nope', 404);
         }),
         ffnApi: api ?? _FakeFfnApi(),
+        ffnScrapeLimit: limit,
       );
     }
+
+    test('scrapes a story of any length when no limit is set', () async {
+      final content = await scraperFor(
+        ffnScrapeChapterLimit + 1,
+        limit: null,
+      ).fetchContent(_ffnUrl, chapterDelay: Duration.zero);
+
+      expect(content.chapters, hasLength(ffnScrapeChapterLimit + 1));
+    });
 
     test('refuses to scrape a longer story and stops after one page', () async {
       await expectLater(
@@ -174,7 +188,7 @@ void main() {
     test('blames the app connection when a logged-in user hits it', () async {
       final api = _FakeFfnApi(error: const FetchError('tunnel down'));
       await expectLater(
-        scraperFor(ffnScrapeChapterLimit + 1, api).fetchContent(
+        scraperFor(ffnScrapeChapterLimit + 1, api: api).fetchContent(
           _ffnUrl,
           ffnSessionToken: 'tok',
           chapterDelay: Duration.zero,
