@@ -68,7 +68,11 @@ Future<Response> getOrThrow(
     timeout: timeout,
   );
   if (response.statusCode != 200) {
-    throw FetchError('$what returned status ${response.statusCode}');
+    throw FetchError(
+      '$what returned status ${response.statusCode}',
+      statusCode: response.statusCode,
+      site: what,
+    );
   }
   return response;
 }

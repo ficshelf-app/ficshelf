@@ -233,6 +233,8 @@ Future<String> fetchFfnPage(
                 '(HTTP ${response.statusCode}). Retry, or use a client that '
                 'impersonates a browser TLS fingerprint.'
           : 'FanFiction.net returned status ${response.statusCode}',
+      statusCode: response.statusCode,
+      site: 'FanFiction.net',
     );
   }
   return body;

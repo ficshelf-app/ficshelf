@@ -30,7 +30,13 @@ final class ParseException extends FicfetchException {
 /// The upstream fetch failed before a response was received
 /// (timeout, block, transport error).
 final class FetchException extends FicfetchException {
-  const FetchException(super.message);
+  const FetchException(super.message, {this.statusCode, this.site});
+
+  /// HTTP status of the refusing response, when there was one.
+  final int? statusCode;
+
+  /// Who refused the request, for example `AO3` or `FicHub`.
+  final String? site;
 }
 
 /// An authentication attempt failed (e.g. invalid username or password).

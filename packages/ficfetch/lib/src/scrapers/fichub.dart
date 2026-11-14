@@ -87,6 +87,8 @@ Future<Map<String, dynamic>> _getJson(
       isRateLimited(response)
           ? 'FicHub rate limited the request (HTTP 429). Retry later.'
           : 'FicHub returned status ${response.statusCode}',
+      statusCode: response.statusCode,
+      site: 'FicHub',
     );
   }
 
