@@ -65,6 +65,7 @@ class Settings {
   final ValueNotifier<bool> hasAo3Credentials = ValueNotifier(false);
   final ao3Username = ValueNotifier<String?>(null);
   final ValueNotifier<bool> fichubEnabled = ValueNotifier(true);
+  final ValueNotifier<bool> raceSources = ValueNotifier(true);
   final ValueNotifier<bool> hasFfnSession = ValueNotifier(false);
   final ffnAccount = ValueNotifier<String?>(null);
 
@@ -84,6 +85,7 @@ class Settings {
 
     biometricsEnabled.value = _settingsPrefs.getBool('biometricsEnabled') ?? false;
     fichubEnabled.value = _settingsPrefs.getBool('fichubEnabled') ?? true;
+    raceSources.value = _settingsPrefs.getBool('raceSources') ?? true;
     biometricsAvailable.value =
         !kIsWeb &&
         await localAuth.canCheckBiometrics &&
@@ -94,6 +96,7 @@ class Settings {
 
     biometricsEnabled.addListener(_enabledListener);
     fichubEnabled.addListener(_fichubListener);
+    raceSources.addListener(_raceSourcesListener);
   }
 
   Future<String?> readBookFusionApiKey() => _secureStore.read(_bookFusionApiKey);
@@ -204,6 +207,10 @@ class Settings {
     _settingsPrefs.setBool('fichubEnabled', fichubEnabled.value);
   }
 
+  void _raceSourcesListener() {
+    _settingsPrefs.setBool('raceSources', raceSources.value);
+  }
+
   Future<void> _loadIntegrationSettings() async {
     final hasBookFusionApiKey =
         (await _secureStore.read(_bookFusionApiKey))?.trim().isNotEmpty == true;
@@ -226,6 +233,7 @@ class Settings {
   void dispose() {
     biometricsEnabled.removeListener(_enabledListener);
     fichubEnabled.removeListener(_fichubListener);
+    raceSources.removeListener(_raceSourcesListener);
   }
 }
 

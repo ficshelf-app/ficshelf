@@ -256,6 +256,29 @@ void main() {
     expect(settings.fichubEnabled.value, isTrue);
   });
 
+  testWidgets('tapping the parallel fetching row toggles the setting', (tester) async {
+    setupViewport(tester);
+    userService.currentUser.value = AppUser(
+      id: 'online-user-123',
+      email: 'reader@example.com',
+      createdAt: DateTime(2025, 1, 15),
+      type: UserType.online,
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    expect(settings.raceSources.value, isTrue);
+    await tester.tap(find.text('Fetch from all sources at once'));
+    await tester.pumpAndSettle();
+    expect(settings.raceSources.value, isFalse);
+    expect(find.textContaining('one at a time'), findsOneWidget);
+
+    await tester.tap(find.text('Fetch from all sources at once'));
+    await tester.pumpAndSettle();
+    expect(settings.raceSources.value, isTrue);
+  });
+
   testWidgets('tapping FanFiction.net card opens settings dialog', (tester) async {
     setupViewport(tester);
     userService.currentUser.value = AppUser(

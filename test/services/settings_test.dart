@@ -76,6 +76,28 @@ void main() {
       second.dispose();
     });
 
+    test('racing sources is on by default and the toggle persists', () async {
+      Future<Settings> open() async {
+        final settings = Settings(
+          localAuth: FakeLocalAuthentication(false),
+          secureStore: TestSecureSettingsStore(),
+        );
+        await settings.initialize();
+        return settings;
+      }
+
+      final first = await open();
+      expect(first.raceSources.value, true);
+
+      first.raceSources.value = false;
+      await Future<void>.delayed(.zero);
+      first.dispose();
+
+      final second = await open();
+      expect(second.raceSources.value, false);
+      second.dispose();
+    });
+
     test('shared preferences secure store persists values with secure prefix', () async {
       const secureStore = SharedPreferencesSecureSettingsStore();
 

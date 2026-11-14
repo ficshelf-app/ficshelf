@@ -125,6 +125,9 @@ class _NoSessionSettings extends Mock implements Settings {
   final ValueNotifier<bool> fichubEnabled = ValueNotifier(true);
 
   @override
+  final ValueNotifier<bool> raceSources = ValueNotifier(true);
+
+  @override
   Future<String?> readAo3Session() async => null;
 
   @override
@@ -145,6 +148,9 @@ class _StaticSessionSettings extends Mock implements Settings {
   final ValueNotifier<bool> fichubEnabled = ValueNotifier(true);
 
   @override
+  final ValueNotifier<bool> raceSources = ValueNotifier(true);
+
+  @override
   Future<String?> readAo3Session() async => value;
 
   @override
@@ -160,6 +166,9 @@ class _StaticSessionSettings extends Mock implements Settings {
 class _FakeSettings extends Mock implements Settings {
   @override
   final ValueNotifier<bool> fichubEnabled = ValueNotifier(true);
+
+  @override
+  final ValueNotifier<bool> raceSources = ValueNotifier(true);
 
   String? session;
   ({String username, String password})? credentials;
@@ -301,6 +310,32 @@ void main() {
 
       await service.downloadFic(uri);
       expect(fakeClient.lastUseFichub, false);
+    });
+
+    test('fetching and downloading honour the race setting', () async {
+      final fakeSettings = _FakeSettings();
+      final fakeClient = FakeFicfetchClient(
+        const FicMetadata(
+          title: 'T',
+          author: 'A',
+          source: 'https://archiveofourown.org/works/3',
+          tags: [],
+          status: 'Ongoing',
+          site: Site.ao3,
+        ),
+      );
+      final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+      final uri = Uri.parse('https://archiveofourown.org/works/3');
+
+      await service.fetchFicMetadata(uri);
+      expect(fakeClient.lastRaceSources, true);
+
+      fakeSettings.raceSources.value = false;
+      await service.fetchFicMetadata(uri);
+      expect(fakeClient.lastRaceSources, false);
+
+      await service.downloadFic(uri);
+      expect(fakeClient.lastRaceSources, false);
     });
 
     test('fetchFicMetadata passes null session when no AO3 session', () async {

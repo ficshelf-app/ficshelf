@@ -114,6 +114,7 @@ class MetadataService {
         ao3SessionToken: ao3Token,
         ffnSessionToken: ffnToken,
         useFichub: _settings.fichubEnabled.value,
+        raceSources: _settings.raceSources.value,
       );
       return Meta.fromFicMetadata(metadata);
     });
@@ -131,6 +132,7 @@ class MetadataService {
         ao3SessionToken: ao3Token,
         ffnSessionToken: ffnToken,
         useFichub: _settings.fichubEnabled.value,
+        raceSources: _settings.raceSources.value,
         coverImage: coverImage,
       ),
     );

@@ -37,6 +37,7 @@ typedef SettingsControllerState = ({
   bool hasAo3SessionToken,
   bool hasFfnSession,
   bool fichubEnabled,
+  bool raceSources,
   bool isSyncing,
   DateTime? lastSyncAt,
   String? syncError,
@@ -56,6 +57,7 @@ typedef SettingsControllerState = ({
   VoidCallback onOpenAo3Settings,
   VoidCallback onOpenFfnSettings,
   ValueChanged<bool> onFichubToggled,
+  ValueChanged<bool> onRaceSourcesToggled,
 });
 
 SettingsControllerState useSettingsController() {
@@ -72,6 +74,7 @@ SettingsControllerState useSettingsController() {
   final hasAo3SessionToken = useValueListenable(settings.hasAo3SessionToken);
   final hasFfnSession = useValueListenable(settings.hasFfnSession);
   final fichubEnabled = useValueListenable(settings.fichubEnabled);
+  final raceSources = useValueListenable(settings.raceSources);
   final syncService = getIt<SyncService>();
   final trashService = getIt<TrashService>();
   final isSyncing = useValueListenable(syncService.isSyncing);
@@ -330,6 +333,10 @@ SettingsControllerState useSettingsController() {
     settings.fichubEnabled.value = value;
   }, [settings]);
 
+  final onRaceSourcesToggled = useCallback((bool value) {
+    settings.raceSources.value = value;
+  }, [settings]);
+
   return (
     user: user,
     biometricsEnabled: biometricsEnabled,
@@ -338,6 +345,7 @@ SettingsControllerState useSettingsController() {
     hasAo3SessionToken: hasAo3SessionToken,
     hasFfnSession: hasFfnSession,
     fichubEnabled: fichubEnabled,
+    raceSources: raceSources,
     isSyncing: isSyncing,
     lastSyncAt: lastSyncAt,
     syncError: syncError,
@@ -357,6 +365,7 @@ SettingsControllerState useSettingsController() {
     onOpenAo3Settings: onOpenAo3Settings,
     onOpenFfnSettings: onOpenFfnSettings,
     onFichubToggled: onFichubToggled,
+    onRaceSourcesToggled: onRaceSourcesToggled,
   );
 }
 

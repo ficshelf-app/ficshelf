@@ -50,6 +50,20 @@ class SettingsIntegrationsSection extends StatelessWidget {
           ),
           onTap: () => controller.onFichubToggled(!controller.fichubEnabled),
         ),
+        SettingsRow(
+          icon: M3EIcons.bolt,
+          headline: 'Fetch from all sources at once',
+          supportingText: controller.raceSources
+              ? 'Fastest. Uses whichever source answers first'
+              : 'Slower. Tries the FanFiction.net app, the site, then FicHub, one at a time',
+          trailing: IgnorePointer(
+            child: M3ESwitch(
+              value: controller.raceSources,
+              onChanged: controller.onRaceSourcesToggled,
+            ),
+          ),
+          onTap: () => controller.onRaceSourcesToggled(!controller.raceSources),
+        ),
       ],
     );
   }
