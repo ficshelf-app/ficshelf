@@ -55,7 +55,7 @@ class SettingsIntegrationsSection extends StatelessWidget {
           headline: 'Fetch from all sources at once',
           supportingText: controller.raceSources
               ? 'Fastest. Uses whichever source answers first'
-              : 'Slower. Tries the FanFiction.net app, the site, then FicHub, one at a time',
+              : 'Slower. Tries one source at a time, moving on only if it fails',
           trailing: IgnorePointer(
             child: M3ESwitch(
               value: controller.raceSources,
