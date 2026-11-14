@@ -41,7 +41,9 @@ class SettingsIntegrationsSection extends StatelessWidget {
         SettingsRow(
           icon: M3EIcons.cloud_download,
           headline: 'FicHub',
-          supportingText: 'Also asks FicHub for every link you add',
+          supportingText: controller.raceSources
+              ? 'Also asks FicHub about every link you add'
+              : 'Asks FicHub only when other sources fail',
           trailing: IgnorePointer(
             child: M3ESwitch(
               value: controller.fichubEnabled,

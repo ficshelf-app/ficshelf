@@ -245,7 +245,7 @@ void main() {
     await tester.pumpWidget(createTestWidget());
     await tester.pumpAndSettle();
 
-    expect(find.text('Also asks FicHub for every link you add'), findsOneWidget);
+    expect(find.text('Also asks FicHub about every link you add'), findsOneWidget);
     expect(settings.fichubEnabled.value, isTrue);
     await tester.tap(find.text('FicHub'));
     await tester.pumpAndSettle();
@@ -273,6 +273,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(settings.raceSources.value, isFalse);
     expect(find.textContaining('one source at a time'), findsOneWidget);
+    expect(find.text('Asks FicHub only when other sources fail'), findsOneWidget);
 
     await tester.tap(find.text('Fetch from all sources at once'));
     await tester.pumpAndSettle();
