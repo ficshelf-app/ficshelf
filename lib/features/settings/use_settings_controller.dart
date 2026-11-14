@@ -35,6 +35,7 @@ typedef SettingsControllerState = ({
   bool biometricsAvailable,
   bool hasBookFusionApiKey,
   bool hasAo3SessionToken,
+  bool hasFfnSession,
   bool isSyncing,
   DateTime? lastSyncAt,
   String? syncError,
@@ -52,6 +53,7 @@ typedef SettingsControllerState = ({
   Future<void> Function() onDeleteAccount,
   VoidCallback onOpenBookFusionSettings,
   VoidCallback onOpenAo3Settings,
+  VoidCallback onOpenFfnSettings,
 });
 
 SettingsControllerState useSettingsController() {
@@ -66,6 +68,7 @@ SettingsControllerState useSettingsController() {
   final biometricsAvailable = useValueListenable(settings.biometricsAvailable);
   final hasBookFusionApiKey = useValueListenable(settings.hasBookFusionApiKey);
   final hasAo3SessionToken = useValueListenable(settings.hasAo3SessionToken);
+  final hasFfnSession = useValueListenable(settings.hasFfnSession);
   final syncService = getIt<SyncService>();
   final trashService = getIt<TrashService>();
   final isSyncing = useValueListenable(syncService.isSyncing);
@@ -316,12 +319,17 @@ SettingsControllerState useSettingsController() {
     showAo3SessionSettingsDialog(context, settings);
   }, [context, settings]);
 
+  final onOpenFfnSettings = useCallback(() {
+    showFfnSessionSettingsDialog(context, settings);
+  }, [context, settings]);
+
   return (
     user: user,
     biometricsEnabled: biometricsEnabled,
     biometricsAvailable: biometricsAvailable,
     hasBookFusionApiKey: hasBookFusionApiKey,
     hasAo3SessionToken: hasAo3SessionToken,
+    hasFfnSession: hasFfnSession,
     isSyncing: isSyncing,
     lastSyncAt: lastSyncAt,
     syncError: syncError,
@@ -339,6 +347,7 @@ SettingsControllerState useSettingsController() {
     onDeleteAccount: onDeleteAccount,
     onOpenBookFusionSettings: onOpenBookFusionSettings,
     onOpenAo3Settings: onOpenAo3Settings,
+    onOpenFfnSettings: onOpenFfnSettings,
   );
 }
 

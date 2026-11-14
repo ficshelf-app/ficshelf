@@ -136,6 +136,7 @@ void main() {
     expect(find.text('Integrations'), findsOneWidget);
     expect(find.text('BookFusion'), findsOneWidget);
     expect(find.text('AO3'), findsOneWidget);
+    expect(find.text('FanFiction.net'), findsOneWidget);
 
     expect(find.byType(SettingsDataSection), findsOneWidget);
     expect(find.text('Data'), findsOneWidget);
@@ -231,6 +232,25 @@ void main() {
     expect(find.text('Log In'), findsOneWidget);
   });
 
+  testWidgets('tapping FanFiction.net card opens settings dialog', (tester) async {
+    setupViewport(tester);
+    userService.currentUser.value = AppUser(
+      id: 'online-user-123',
+      email: 'reader@example.com',
+      createdAt: DateTime(2025, 1, 15),
+      type: UserType.online,
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('FanFiction.net'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Email'), findsOneWidget);
+    expect(find.text('Log In'), findsOneWidget);
+  });
+
   testWidgets('renders check icon without connected text when integrations are configured', (
     tester,
   ) async {
@@ -243,6 +263,7 @@ void main() {
     );
     await settings.saveBookFusionApiKey('bf-key');
     await settings.saveAo3Session('ao3-token');
+    await settings.saveFfnSession('ffn-token');
 
     await tester.pumpWidget(createTestWidget());
     await tester.pumpAndSettle();
@@ -252,7 +273,7 @@ void main() {
 
     expect(
       find.descendant(of: integrations, matching: find.byIcon(M3EIcons.check_circle)),
-      findsNWidgets(2),
+      findsNWidgets(3),
     );
     expect(find.descendant(of: integrations, matching: find.text('Connected')), findsNothing);
     expect(find.descendant(of: integrations, matching: find.text('Not set')), findsNothing);

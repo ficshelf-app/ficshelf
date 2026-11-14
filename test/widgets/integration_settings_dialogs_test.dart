@@ -1,12 +1,27 @@
+import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/features/settings/widgets/integration_settings_dialogs.dart';
+import 'package:ficshelf/services/metadata_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_harness.dart';
+
+class _FakeFicfetch extends FicfetchClient {
+  new([this.loginError]) : super(MockClient((_) async => http.Response('', 500)));
+  final Exception? loginError;
+
+  @override
+  Future<FfnSession> loginFfn({required String email, required String password}) async {
+    if (loginError != null) throw loginError!;
+    return FfnSession(tokenId: 'tok-$email', username: 'pen');
+  }
+}
 
 void main() {
   late Settings settings;
@@ -239,5 +254,76 @@ void main() {
         expect(await settings.readAo3Session(), 'new-ao3-token');
       },
     );
+  });
+
+  group('FanFiction.net Settings Sheet', () {
+    Future<void> openSheet(WidgetTester tester, [Exception? loginError]) async {
+      final service = MetadataService(settings, _FakeFicfetch(loginError));
+      await tester.pumpWidget(
+        createTestApp(
+          builder: (context) => ElevatedButton(
+            onPressed: () =>
+                showFfnSessionSettingsDialog(context, settings, metadataService: service),
+            child: const Text('Open'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('logs in with email and password and stores the session', (tester) async {
+      await openSheet(tester);
+
+      expect(find.text('FanFiction.net'), findsOneWidget);
+      expect(find.byType(AutofillGroup), findsOneWidget);
+      final fields = find.byType(M3ETextFormField);
+      expect(fields, findsNWidgets(2));
+
+      await tester.enterText(fields.at(0), 'me@example.com');
+      await tester.enterText(fields.at(1), 'hunter2');
+      await tester.tap(find.text('Log In'));
+      await tester.pumpAndSettle();
+
+      expect(settings.hasFfnSession.value, isTrue);
+      expect(settings.ffnUsername.value, 'pen');
+      expect(await settings.readFfnSession(), 'tok-me@example.com');
+      expect(await settings.readFfnCredentials(), (email: 'me@example.com', password: 'hunter2'));
+    });
+
+    testWidgets('stores nothing and stays open when the login is rejected', (tester) async {
+      await openSheet(tester, const AuthFailedError('Login failed: Login error'));
+
+      final fields = find.byType(M3ETextFormField);
+      await tester.enterText(fields.at(0), 'me@example.com');
+      await tester.enterText(fields.at(1), 'wrong');
+      await tester.tap(find.text('Log In'));
+      await tester.pumpAndSettle();
+
+      expect(settings.hasFfnSession.value, isFalse);
+      expect(await settings.readFfnCredentials(), isNull);
+      expect(find.text('Log In'), findsOneWidget);
+    });
+
+    testWidgets('shows the connected summary and disconnects', (tester) async {
+      await settings.saveFfnCredentials(email: 'me@example.com', password: 'pw');
+      await settings.saveFfnSession('token', 'reader');
+      await openSheet(tester);
+
+      expect(find.text('Connected'), findsOneWidget);
+      expect(find.textContaining('Connected as @reader'), findsOneWidget);
+      expect(find.text('Change Account'), findsOneWidget);
+      expect(find.byType(M3ETextFormField), findsNothing);
+
+      await tester.tap(find.text('Disconnect'));
+      await tester.pumpAndSettle();
+      expect(find.text('Disconnect FanFiction.net?'), findsOneWidget);
+      await tester.tap(find.text('Disconnect').last);
+      await tester.pumpAndSettle();
+
+      expect(settings.hasFfnSession.value, isFalse);
+      expect(await settings.readFfnCredentials(), isNull);
+    });
   });
 }
