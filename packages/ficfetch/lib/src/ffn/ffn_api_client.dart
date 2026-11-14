@@ -83,9 +83,9 @@ class FfnApiClient {
       token: sessionToken,
     );
     throwIfFfnError(headers, body);
-    return FfnStoryMetadata.fromJson(
+    return ffnStoryToMetadata(
       jsonDecode(utf8.decode(body)) as Map<String, dynamic>,
-    ).toFicMetadata();
+    );
   }
 
   Future<FicContent> downloadStory(
@@ -100,7 +100,7 @@ class FfnApiClient {
       },
     );
     throwIfFfnError(headers, body);
-    return FfnDownload.parse(body).toFicContent();
+    return parseFfnDownload(body);
   }
 
   /// POSTs [fields] as multipart form data, or GETs when there are none.

@@ -51,52 +51,51 @@ void main() {
     'Title': ['First', 'Second'],
   };
 
-  group('FfnDownload.parse', () {
-    test('reads the metadata header and every chapter', () {
-      final download = FfnDownload.parse(
+  group('parseFfnDownload', () {
+    test('reads every chapter, whatever its content hash', () {
+      final content = parseFfnDownload(
         downloadBody(header, [
           (1, '<p>One é</p>'),
           (0xFFFFFFFFFFFF, '<p>Two</p>'),
         ]),
       );
 
-      expect(download.metadata.storyId, 5782108);
-      expect(download.metadata.title, 'A Story');
-      expect(download.chapters.map((c) => c.index), [1, 2]);
-      expect(download.chapters.map((c) => c.title), ['First', 'Second']);
-      expect(download.chapters.map((c) => c.html), [
+      expect(content.chapters.map((c) => (c.index, c.title)), [
+        (1, 'First'),
+        (2, 'Second'),
+      ]);
+      expect(content.chapters.map((c) => c.html), [
         '<p>One é</p>',
         '<p>Two</p>',
       ]);
-      expect(download.chapters.map((c) => c.hash), [1, 0xFFFFFFFFFFFF]);
     });
 
     test('rejects a body truncated mid-chapter', () {
       final body = downloadBody(header, [(1, '<p>One</p>')]);
       expect(
-        () => FfnDownload.parse(body.sublist(0, body.length - 3)),
+        () => parseFfnDownload(body.sublist(0, body.length - 3)),
         throwsA(isA<ParseException>()),
       );
     });
 
     test('reports a header without a Story as a ParseException', () {
       expect(
-        () => FfnDownload.parse(downloadBody({'Title': <String>[]}, [])),
+        () => parseFfnDownload(downloadBody({'Title': <String>[]}, [])),
         throwsA(isA<ParseException>()),
       );
     });
 
     test('reports a Story missing required fields as a ParseException', () {
       expect(
-        () => FfnStoryMetadata.fromJson({'_id': 1}),
+        () => ffnStoryToMetadata({'_id': 1}),
         throwsA(isA<ParseException>()),
       );
     });
 
     test('maps onto FicContent', () {
-      final content = FfnDownload.parse(
+      final content = parseFfnDownload(
         downloadBody(header, [(1, '<p>One</p>'), (2, '<p>Two</p>')]),
-      ).toFicContent();
+      );
 
       final meta = content.metadata;
       expect(meta.title, 'A Story');
@@ -123,9 +122,9 @@ void main() {
         'Category2': 'Naruto',
         'StatusId': 1,
       };
-      final meta = FfnDownload.parse(
+      final meta = parseFfnDownload(
         downloadBody({...header, 'Story': story}, [(1, 'a'), (2, 'b')]),
-      ).toFicContent().metadata;
+      ).metadata;
 
       expect(meta.status, 'Ongoing');
       expect(meta.tags.take(2), ['Harry Potter', 'Naruto']);
