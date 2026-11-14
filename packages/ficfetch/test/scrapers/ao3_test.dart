@@ -34,6 +34,16 @@ void main() {
     expect(meta.description, contains('It\u2019s always been the three of us'));
   });
 
+  test('keeps paragraph breaks in the summary', () {
+    final meta = parseAo3(_fixture('ao3_16957743.html'), url);
+
+    expect(
+      meta.description,
+      contains('into her shoulder.\n\n\u201cWe\u2019ve dealt'),
+    );
+    expect(meta.description, isNot(contains('<p>')));
+  });
+
   test('detects restricted work', () {
     final html = _fixture('ao3_restricted.html');
     expect(

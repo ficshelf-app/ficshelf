@@ -52,6 +52,22 @@ Map<String, String> _storyLabels(Element metatable) {
   return labels;
 }
 
+/// The summary runs from its `<b>Summary:</b>` label to the next label, and
+/// may span several `<br>`-separated paragraphs.
+String? _storySummary(Element metatable) {
+  for (final label in metatable.querySelectorAll('b')) {
+    if (label.text.trim() != 'Summary:') continue;
+    final summary = DocumentFragment();
+    for (final node
+        in label.parent!.nodes.skipWhile((n) => n != label).skip(1)) {
+      if (node is Element && node.localName == 'b') break;
+      summary.append(node.clone(true));
+    }
+    return htmlToText(summary);
+  }
+  return null;
+}
+
 /// Parses SIYE story + author HTML into [FicMetadata].
 ///
 /// This is a pure synchronous function that works on raw HTML strings.
@@ -86,7 +102,7 @@ FicMetadata parseSiye(
   final characters = labels['Characters'] ?? '';
   final genres = labels['Genres'] ?? '';
   final warnings = labels['Warnings'] ?? '';
-  final description = labels['Summary'];
+  final description = _storySummary(metatable);
 
   final sid = _extractSid(canonicalUrl);
   final authorDoc = html_parser.parse(authorHtml);

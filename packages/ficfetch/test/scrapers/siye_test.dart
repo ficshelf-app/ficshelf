@@ -31,6 +31,22 @@ void main() {
     expect(meta.tags, contains('Romance'));
   });
 
+  test('keeps every summary paragraph, separated by blank lines', () {
+    final meta = parseSiye(
+      _fixture('siye_130812.html'),
+      _fixture('siye_author_130812.html'),
+      'https://siye.co.uk/viewstory.php?sid=130812',
+    );
+
+    expect(
+      meta.description,
+      endsWith(
+        'could avoid.\n\nThe secret of their very first kiss.\n\n'
+        'Written for The Locked Room Challenge (2026-1).',
+      ),
+    );
+  });
+
   group('parseSiyeChapters', () {
     test('splits the printable view on chapter markers', () {
       final chapters = parseSiyeChapters(_fixture('siye_print_130301.html'));

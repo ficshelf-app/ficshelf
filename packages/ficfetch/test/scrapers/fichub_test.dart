@@ -77,6 +77,10 @@ void main() {
       expect(meta.description, isNot(contains('&ldquo;')));
       expect(meta.description, isNot(contains('<p>')));
     });
+
+    test('keeps paragraph breaks in the description', () {
+      expect(meta.description, contains('into her shoulder.\n\n“We’ve dealt'));
+    });
   });
 
   group('parseFichub — FanFiction.net', () {

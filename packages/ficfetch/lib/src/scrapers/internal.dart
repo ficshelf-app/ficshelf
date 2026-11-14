@@ -1,7 +1,42 @@
+import 'package:html/dom.dart';
 import 'package:http/http.dart';
 
 import '../exceptions.dart';
 import 'common.dart';
+
+const _blockTags = {'p', 'div', 'blockquote', 'ul', 'ol', 'li'};
+
+final _whitespaceRun = RegExp(r'\s+');
+final _spacesAroundNewline = RegExp(r' *\n *');
+final _blankLineRun = RegExp(r'\n{3,}');
+
+/// Plain text of [node] with markup dropped and line breaks kept: `<br>`
+/// becomes a newline and block elements become paragraphs.
+String? htmlToText(Node? node) {
+  if (node == null) return null;
+  final out = StringBuffer();
+  void walk(Node n) {
+    switch (n) {
+      case Text(:final data):
+        out.write(data.replaceAll(_whitespaceRun, ' '));
+      case Element(localName: 'br'):
+        out.write('\n');
+      case Element(:final localName) when _blockTags.contains(localName):
+        out.write('\n\n');
+        n.nodes.forEach(walk);
+        out.write('\n\n');
+      default:
+        n.nodes.forEach(walk);
+    }
+  }
+
+  walk(node);
+  return out
+      .toString()
+      .replaceAll(_spacesAroundNewline, '\n')
+      .replaceAll(_blankLineRun, '\n\n')
+      .trim();
+}
 
 const htmlAccept =
     'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8';

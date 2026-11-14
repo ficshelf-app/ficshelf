@@ -6,6 +6,7 @@ import 'package:http/http.dart';
 import '../exceptions.dart';
 import '../models.dart';
 import 'common.dart';
+import 'internal.dart';
 
 /// FicHub's v0 metadata endpoint. See <https://fichub.net/api>.
 const fichubMetaEndpoint = 'https://fichub.net/api/v0/meta';
@@ -275,13 +276,12 @@ String? _asDate(Object? value) {
   return isoDate(raw.substring(0, 10));
 }
 
-/// Converts FicHub's HTML blurb to plain text, matching the first-party
-/// parsers, which all read `Element.text` rather than markup.
+/// Converts FicHub's HTML blurb to plain text with the same line breaks the
+/// first-party parsers keep.
 String? _asText(Object? value) {
   final raw = value?.toString().trim();
   if (raw == null || raw.isEmpty) return null;
-  final text = html_parser.parseFragment(raw).text?.trim();
-  return (text == null || text.isEmpty) ? null : text;
+  return htmlToText(html_parser.parseFragment(raw)).nullIfEmpty;
 }
 
 /// Reads a `rawExtendedMeta` field that FicHub sends as a list of strings.

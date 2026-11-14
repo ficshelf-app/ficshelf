@@ -190,7 +190,7 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
   }
 
   final descEl = profile.querySelector('div[style*="margin-top:2px"]');
-  final description = descEl?.text.trim();
+  final description = htmlToText(descEl);
 
   return FicMetadata(
     title: title,

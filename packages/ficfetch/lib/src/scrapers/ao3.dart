@@ -107,7 +107,7 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
   final descEl =
       doc.querySelector('div.summary blockquote.userstuff') ??
       doc.querySelector('li.work.blurb blockquote.userstuff.summary');
-  final description = descEl?.text.trim();
+  final description = htmlToText(descEl);
 
   return FicMetadata(
     title: title,
