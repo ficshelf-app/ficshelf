@@ -9,12 +9,14 @@ class EditSourceSection extends StatelessWidget {
   const new({
     required this.form,
     required this.isLoading,
+    required this.fetchError,
     required this.onFetch,
     this.onPasteAndFetch,
     super.key,
   });
   final FicFormController form;
   final bool isLoading;
+  final String? fetchError;
   final Future<void> Function(String url) onFetch;
   final Future<void> Function()? onPasteAndFetch;
 
@@ -60,6 +62,14 @@ class EditSourceSection extends StatelessWidget {
               },
             ),
           ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            child: switch (fetchError) {
+              final message? => _FetchErrorBanner(message),
+              null => const SizedBox(width: double.infinity),
+            },
+          ),
           ListenableBuilder(
             listenable: form.sourceController,
             builder: (context, _) => AnimatedSize(
@@ -92,6 +102,44 @@ class EditSourceSection extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FetchErrorBanner extends StatelessWidget {
+  const new(this.message);
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        width: double.infinity,
+        padding: const .all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: scheme.errorContainer,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
+        child: Row(
+          crossAxisAlignment: .start,
+          spacing: AppSpacing.sm,
+          children: [
+            Icon(
+              M3EIcons.warning_amber_rounded,
+              color: scheme.onErrorContainer,
+              size: AppIconSize.md,
+            ),
+            Text(
+              message,
+              style: theme.typeScale.bodyMedium.copyWith(color: scheme.onErrorContainer),
+            ).expanded(),
+          ],
+        ),
       ),
     );
   }

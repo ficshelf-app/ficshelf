@@ -8,6 +8,7 @@ import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
+import 'package:ficshelf/features/edit/fetch_failure_message.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -23,6 +24,7 @@ typedef EditControllerState = ({
   bool isLoading,
   bool isInitialLoadComplete,
   bool hasUnsavedChanges,
+  String? fetchError,
   VoidCallback onClose,
   Future<void> Function(String url) onLoadFromUrl,
   Future<void> Function() onPasteAndFetch,
@@ -42,6 +44,19 @@ EditControllerState useEditController({String? ficId, String? url}) {
   final isLoading = useState(false);
   final isInitialLoadComplete = useState(ficId == null && url == null);
   final hasUnsavedChanges = useState(false);
+  final fetchError = useState<String?>(null);
+
+  useEffect(() {
+    var lastUrl = form.sourceController.text;
+    void clearOnEdit() {
+      if (form.sourceController.text == lastUrl) return;
+      lastUrl = form.sourceController.text;
+      fetchError.value = null;
+    }
+
+    form.sourceController.addListener(clearOnEdit);
+    return () => form.sourceController.removeListener(clearOnEdit);
+  }, []);
 
   useEffect(() {
     if (!isInitialLoadComplete.value) return null;
@@ -88,15 +103,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
   }
 
   Future<void> loadFieldsFromUrl(String url) async {
-    final enterManually = AppNotificationAction(
-      label: 'Enter Manually',
-      onPressed: () {
-        if (context.mounted) {
-          form.sourceController.text = url;
-        }
-      },
-    );
-
+    fetchError.value = null;
     isLoading.value = true;
     try {
       FicSource? source;
@@ -107,36 +114,19 @@ EditControllerState useEditController({String? ficId, String? url}) {
       }
     } on UnsupportedUrlError catch (e, stackTrace) {
       errorReporter.log(e, stackTrace);
-
-      if (context.mounted) {
-        AppNotifications.showError(
-          context,
-          "This URL isn't supported yet. Currently supports AO3, FanFiction.net, and SIYE.",
-        );
-      }
+      fetchError.value =
+          "This URL isn't supported yet. Currently supports AO3, FanFiction.net, and SIYE.";
     } on AuthRequiredError {
-      if (context.mounted) {
-        AppNotifications.showError(
-          context,
-          'This AO3 work requires login. Add your session token in Settings.',
-          action: enterManually,
-        );
-      }
+      fetchError.value = 'This AO3 work requires login. Add your session token in Settings.';
     } on StoryNotFoundError catch (e, stackTrace) {
       errorReporter.log(e, stackTrace);
-      if (context.mounted) {
-        AppNotifications.showError(context, 'Story not found. Check the URL and try again.');
-      }
+      fetchError.value = 'Story not found. Check the URL and try again.';
+    } on FetchError catch (e, stackTrace) {
+      errorReporter.log(e, stackTrace);
+      fetchError.value = fetchFailureMessage(e);
     } catch (e, stackTrace) {
       errorReporter.log(e, stackTrace);
-
-      if (context.mounted) {
-        AppNotifications.showError(
-          context,
-          'Error fetching fic metadata. Try entering details manually.',
-          action: enterManually,
-        );
-      }
+      fetchError.value = 'Error fetching fic metadata. Try entering details manually.';
     } finally {
       isLoading.value = false;
     }
@@ -225,6 +215,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
     isLoading: isLoading.value,
     isInitialLoadComplete: isInitialLoadComplete.value,
     hasUnsavedChanges: hasUnsavedChanges.value,
+    fetchError: fetchError.value,
     onClose: onClose,
     onLoadFromUrl: onLoadFromUrl,
     onPasteAndFetch: pasteAndFetch,
