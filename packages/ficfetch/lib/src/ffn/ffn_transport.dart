@@ -7,7 +7,7 @@ import 'package:http2/transport.dart';
 import '../exceptions.dart';
 import 'ffn_crypto.dart';
 
-const ffnHosts = ['v3.geolb.com', 'v3d.geolb.com', '69.67.149.83'];
+const ffnAppHosts = ['v3.geolb.com', 'v3d.geolb.com', '69.67.149.83'];
 const _port = 443;
 const _frameHeaderLength = 16;
 
@@ -50,7 +50,7 @@ class FfnTransport {
   /// Tries each host in order and returns the first that completes the
   /// HTTP/2 SETTINGS exchange.
   static Future<FfnTransport> connect({
-    List<String> hosts = ffnHosts,
+    List<String> hosts = ffnAppHosts,
     Duration timeout = const Duration(seconds: 10),
   }) async {
     final failures = <String>[];
