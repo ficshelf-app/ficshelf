@@ -71,7 +71,8 @@ code proves nothing on its own.
 | HTTP 429 | `FetchError`. Retried up to 3 times with backoff, honouring `Retry-After`. |
 | Any other non-200 | `FetchError('FicHub returned status N')`. |
 | Body is not JSON, or not a JSON object | `FetchError`. An upstream fault, not a statement about the story. |
-| `err` present and not `0` | `FetchError('FicHub could not produce this fic …')`. |
+| `err` present and not `0` | `FetchError('FicHub could not produce this fic …')`, with `site: 'FicHub'`. |
+| `err: -7` | The same `FetchError`, also flagged `declined: true`. |
 | No `title` in meta | `FetchError`. |
 | No `epub_url` | `FetchError`. |
 
@@ -87,10 +88,17 @@ code proves nothing on its own.
   up. A `FetchError` also ranks below a definitive error in the failure
   selection, so a real `StoryNotFoundError` from a first-party parser wins.
 
+`err: -7` means exports are disabled for the fic ("possibly due to author
+request"). It is a `FetchError` with `declined: true`: the source answered and
+will not serve this fic, so retrying cannot help. In the failure selection a
+declined answer ranks **below** every other `FetchError`, so a real refusal
+from the story's own site (AO3's 418 during an outage, say) is what the caller
+sees, not FicHub's faster and less relevant "no".
+
 Other documented failures, handled as the generic `err` case: `err: -429`
-(rate limit, with `retry_after`), `err: -403` (bad token), `err: -7` (exports
-disabled for the fic, e.g. author request). Datacenter IPs are blocked unless
-the caller holds an API token, which ficfetch does not support.
+(rate limit, with `retry_after`) and `err: -403` (bad token). Datacenter IPs
+are blocked unless the caller holds an API token, which ficfetch does not
+support.
 
 ## Metadata mapping (`parseFichub`)
 
@@ -104,7 +112,7 @@ the caller holds an API token, which ficfetch does not support.
 | `chapterCount` | `chapters` | Number or numeric string. |
 | `createdDate` / `updatedDate` | `created` / `updated` | `2022-03-05T19:43:19` narrowed to `yyyy-MM-dd`. |
 | `status` | `status` | `complete` becomes `Completed`; anything else is `Ongoing`. |
-| `description` | `description` | HTML blurb converted to plain text. |
+| `description` | `description` | HTML blurb converted to plain text, keeping line breaks (see [Summary text](../../README.md#summary-text)). |
 | `tags` | `rawExtendedMeta` | Per site, below. |
 
 Tags:
@@ -124,7 +132,8 @@ Tags:
 - **AO3.** FicHub reportedly stopped serving AO3 around 2026-11-02, when AO3
   itself was offline. What `/api/v0/epub` now returns for an AO3 URL
   (`err -7`, another error, or a timeout) has not been confirmed. Any such
-  response becomes a `FetchError`, so the other sources still apply.
+  response becomes a `FetchError`, so the other sources still apply, and
+  `err -7` is additionally flagged `declined`.
 - **Concurrency.** FicHub asks callers not to make concurrent requests. A
   racing client does run FicHub alongside other sources, but never issues two
   FicHub requests for one call.

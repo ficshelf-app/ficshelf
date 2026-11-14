@@ -184,6 +184,11 @@ Three things worth knowing:
   it does for AO3 and FFN. Treating that as "gone" would tell callers to cache
   away a story that is still up. A real `StoryNotFoundError` from ficfetch's
   own parser still wins the race.
+- **A declined answer ranks last.** FicHub's `err: -7` ("exports are
+  unavailable for this fic, possibly due to author request") becomes a
+  `FetchError` with `declined: true`. When every contestant fails, a declined
+  answer loses to any other `FetchError`, so a real refusal from the story's
+  own site (such as AO3's 418 while it is down) is the one reported.
 
 All sites ficfetch parses are offered to FicHub, including SIYE. FicHub
 indexes far more sources than ficfetch has adapters for.
@@ -277,6 +282,21 @@ class FicEpub {
 | `StoryNotFoundError` | Story not found on the target site |
 | `ParseError` | Page fetched but metadata could not be parsed |
 | `FetchError` | Upstream fetch failed (timeout, block, transport error) |
+
+A `FetchError` carries optional detail so callers need not parse its message:
+
+| Field | Meaning |
+|-------|---------|
+| `statusCode` | HTTP status of the refusing response, when there was one |
+| `site` | Who refused: `AO3`, `FanFiction.net`, `SIYE` or `FicHub` |
+| `declined` | The source answered but deliberately won't serve this fic (author opt-out, takedown, delisting). Retrying cannot help |
+
+### Summary text
+
+Every parser turns a site's HTML summary into plain text the same way: markup
+and styling are dropped, `<br>` becomes a newline, and `<p>` and other block
+elements become paragraphs separated by a blank line. Source-code whitespace is
+ignored. The shared helper is `htmlToText` in `lib/src/scrapers/internal.dart`.
 
 ## Testing
 

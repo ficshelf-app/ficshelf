@@ -58,12 +58,18 @@ Selector: `table[width="95%"]`
       <b>Story is Complete</b><br/>
       <b>Rating:</b> G<br/>
       <b>Reviews:</b> <a href="reviews.php?sid=130812&chapid=34420">6</a><br/>
-      <b>Summary:</b> ...
+      <b>Summary:</b> First paragraph.<br /><br />
+      <i>Second paragraph.</i><br />
       <b>Hitcount:</b> Story Total: 1902
     </td>
   </tr>
 </table>
 ```
+
+The other labels end at the next `<br>`, but the **summary** runs from its
+`<b>Summary:</b>` label to the next `<b>` label and may span several
+`<br>`-separated paragraphs. It is converted with the shared
+[summary text](../../README.md#summary-text) rules.
 
 ### Author page extra metadata
 

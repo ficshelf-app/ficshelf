@@ -112,8 +112,29 @@ in the URL; the visible text uses `/`, so no extra normalization is needed.
 
 Return the tags as a single flat list.
 
+### Summary
+
+Selector: `div.summary blockquote.userstuff` on a work page, or
+`li.work.blurb blockquote.userstuff.summary` on a blurb.
+
+```html
+<blockquote class="userstuff">
+  <p>First paragraph.</p><p>Second paragraph.<br />Next line.</p>
+</blockquote>
+```
+
+Converted with the shared summary text rules (see the
+[README](../../README.md#summary-text)): paragraphs are separated by a blank
+line and `<br>` becomes a newline. Taking the element's plain `.text` instead
+runs paragraphs together ("shoulder.“We’ve dealt").
+
 ## Error cases
 
+- AO3 down or blocking: a non-200 page response is a `FetchError` carrying
+  `statusCode` and `site: 'AO3'`. During the outage that began 2026-10-29 AO3
+  answered **418**, which also appears under maintenance or bot-block mode.
+  Treat 403, 418, 429, 503 and 52x as "blocked or down", not as a bad link, and
+  do not retry harder.
 - Work not found: HTML contains `Sorry, we couldn't find the work you were looking for.` → 404.
 - Restricted / login required: see Authentication above → 403.
 - Adult-content gate: `This work could have adult content...` with a **Proceed** link.

@@ -42,6 +42,26 @@ Detailed in [`packages/ficfetch/docs/specs/ao3.md`](../../packages/ficfetch/docs
   - Active session token cached in memory/storage for immediate request reuse.
   - If a restricted work fetch throws `AuthRequiredError` (indicating expired session or remote invalidation), `MetadataService.renewAo3Session()` automatically logs in using stored credentials, caches the fresh token, and retries the fetch transparently.
 
+## Outages and Refusals (HTTP 418)
+
+When AO3 is down or blocking automated clients, a page fetch fails with a `FetchError` carrying `statusCode` and `site` (see [`packages/ficfetch/README.md`](../../packages/ficfetch/README.md#exceptions)). AO3 answered **418** throughout its outage that began 2026-10-29.
+
+The Add Fic screen ([`fetch_failure_message.dart`](../../lib/features/edit/fetch_failure_message.dart)) turns this into an inline message under the URL field instead of a snackbar:
+
+| Failure | Message |
+|---------|---------|
+| AO3, 418 | "AO3 is down or blocking requests (418). Your link is fine. Check otwstatus.org for AO3's status…" |
+| Any site, 403, 503 or 52x (and other 418s) | "{site} is refusing requests (N). This usually means maintenance or bot protection, not a bad link…" |
+| Any site, 429 | "{site} is rate limiting requests (429). Wait a few minutes…" |
+| FicHub declines the fic (`err -7`) | "FicHub won't serve this fic. Authors can opt out of it, and it currently doesn't serve AO3 works…" |
+| No status (timeout, no connection) | "Couldn't fetch details. Check your connection…" |
+
+The message is cleared as soon as the URL is edited or a new fetch starts. When several sources fail together, a real AO3 refusal is reported ahead of FicHub's "declined" answer, because it is the one the user can act on.
+
+## Summaries
+
+AO3 summaries keep their paragraph breaks: `<p>` becomes a blank line and `<br>` a newline. Fics saved before this was fixed keep their old, run-together text until they are fetched again.
+
 ## Cloudflare & Bot Protection
 - AO3 applies bot challenge gates on automated clients without standard browser headers.
 - CLI and proxy server use `curl-impersonate` (`chrome120` profile) to pass Cloudflare and WAF TLS fingerprinting checks.
