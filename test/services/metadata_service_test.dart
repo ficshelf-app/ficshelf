@@ -1,11 +1,11 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/metadata_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -112,6 +112,9 @@ class RecordingFileSaver {
 
 class _NoSessionSettings extends Mock implements Settings {
   @override
+  final ValueNotifier<bool> fichubEnabled = ValueNotifier(true);
+
+  @override
   Future<String?> readAo3Session() async => null;
 
   @override
@@ -129,6 +132,9 @@ class _StaticSessionSettings extends Mock implements Settings {
   final String value;
 
   @override
+  final ValueNotifier<bool> fichubEnabled = ValueNotifier(true);
+
+  @override
   Future<String?> readAo3Session() async => value;
 
   @override
@@ -142,6 +148,9 @@ class _StaticSessionSettings extends Mock implements Settings {
 }
 
 class _FakeSettings extends Mock implements Settings {
+  @override
+  final ValueNotifier<bool> fichubEnabled = ValueNotifier(true);
+
   String? session;
   ({String username, String password})? credentials;
   String? savedUser;
@@ -250,6 +259,32 @@ void main() {
       await service.fetchFicMetadata(Uri.parse('https://archiveofourown.org/works/42'));
 
       expect(fakeClient.lastSessionToken, 'my-session');
+    });
+
+    test('fetching and downloading honour the FicHub setting', () async {
+      final fakeSettings = _FakeSettings();
+      final fakeClient = FakeFicfetchClient(
+        const FicMetadata(
+          title: 'T',
+          author: 'A',
+          source: 'https://archiveofourown.org/works/3',
+          tags: [],
+          status: 'Ongoing',
+          site: Site.ao3,
+        ),
+      );
+      final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+      final uri = Uri.parse('https://archiveofourown.org/works/3');
+
+      await service.fetchFicMetadata(uri);
+      expect(fakeClient.lastUseFichub, true);
+
+      fakeSettings.fichubEnabled.value = false;
+      await service.fetchFicMetadata(uri);
+      expect(fakeClient.lastUseFichub, false);
+
+      await service.downloadFic(uri);
+      expect(fakeClient.lastUseFichub, false);
     });
 
     test('fetchFicMetadata passes null session when no AO3 session', () async {

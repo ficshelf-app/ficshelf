@@ -116,6 +116,7 @@ class MetadataService {
         uri.toString(),
         ao3SessionToken: ao3Token,
         ffnSessionToken: ffnToken,
+        useFichub: _settings.fichubEnabled.value,
       );
       return Meta.fromFicMetadata(metadata);
     });
@@ -132,6 +133,7 @@ class MetadataService {
         uri.toString(),
         ao3SessionToken: ao3Token,
         ffnSessionToken: ffnToken,
+        useFichub: _settings.fichubEnabled.value,
         coverImage: coverImage,
       ),
     );

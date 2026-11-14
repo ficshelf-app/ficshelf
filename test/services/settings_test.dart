@@ -54,6 +54,28 @@ void main() {
       settings.dispose();
     });
 
+    test('FicHub is on by default and the toggle persists', () async {
+      Future<Settings> open() async {
+        final settings = Settings(
+          localAuth: FakeLocalAuthentication(false),
+          secureStore: TestSecureSettingsStore(),
+        );
+        await settings.initialize();
+        return settings;
+      }
+
+      final first = await open();
+      expect(first.fichubEnabled.value, true);
+
+      first.fichubEnabled.value = false;
+      await Future<void>.delayed(.zero);
+      first.dispose();
+
+      final second = await open();
+      expect(second.fichubEnabled.value, false);
+      second.dispose();
+    });
+
     test('shared preferences secure store persists values with secure prefix', () async {
       const secureStore = SharedPreferencesSecureSettingsStore();
 
