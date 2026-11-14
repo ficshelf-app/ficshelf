@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import '../exceptions.dart';
 import '../models.dart';
 import '../scrapers/common.dart';
+import '../scrapers/internal.dart';
 
 /// The app API's obfuscated `In_Session` record.
 class FfnSession {
@@ -13,34 +14,40 @@ class FfnSession {
 
   const FfnSession({required this.tokenId, this.userId, this.username});
 
+  /// Accepts the wire names (`TokenId`, from `/apn/login/v3`) and the
+  /// obfuscated ones the `potato_logic` deep link is documented to use.
   factory FfnSession.fromJson(Map<String, dynamic> json) => FfnSession(
-    tokenId: json['f21471b'] as String,
-    userId: (json['f21470a'] as num?)?.toInt(),
-    username: json['f21472c'] as String?,
+    tokenId: (json['TokenId'] ?? json['f21471b']) as String,
+    userId: ((json['UserId'] ?? json['f21470a']) as num?)?.toInt(),
+    username: (json['UserName'] ?? json['f21472c']) as String?,
   );
 }
 
 class FfnChapter {
   final int index;
+  final String title;
   final int hash;
   final String html;
 
   const FfnChapter({
     required this.index,
+    required this.title,
     required this.hash,
     required this.html,
   });
 }
 
-/// The `NeedDownloadStory` JSON header of a story download.
+/// The `Story` object of a story download header.
 class FfnStoryMetadata {
+  static const _completeStatusId = 2;
+
   final int storyId;
   final String title;
   final String author;
   final String? summary;
   final int? chapterCount;
   final int? wordCount;
-  final String? category;
+  final List<String> fandoms;
   final List<String> characters;
   final String? published;
   final String? updated;
@@ -53,7 +60,7 @@ class FfnStoryMetadata {
     this.summary,
     this.chapterCount,
     this.wordCount,
-    this.category,
+    this.fandoms = const [],
     this.characters = const [],
     this.published,
     this.updated,
@@ -61,33 +68,29 @@ class FfnStoryMetadata {
   });
 
   factory FfnStoryMetadata.fromJson(Map<String, dynamic> json) {
-    Object? pick(List<String> keys) =>
-        keys.map((k) => json[k]).nonNulls.firstOrNull;
     String? isoDate(String key) {
       final epoch = json[key];
       return epoch == null ? null : isoFromTimestamp('$epoch');
     }
 
-    final characters = json['characters'];
     return FfnStoryMetadata(
-      storyId: (json['StoryId'] as num).toInt(),
-      title: pick(['title', 'f21290a']) as String,
-      author: pick(['author', 'userName', 'f21291b']) as String,
-      summary: pick(['summary', 'description']) as String?,
-      chapterCount: (json['chapters'] as num?)?.toInt(),
-      wordCount: (json['words'] as num?)?.toInt(),
-      category: pick(['category', 'catId'])?.toString(),
-      characters: switch (characters) {
-        List() => [for (final c in characters) '$c'],
-        String() => [
-          for (final c in characters.split(','))
-            if (c.trim().isNotEmpty) c.trim(),
-        ],
-        _ => const [],
-      },
-      published: isoDate('publishDate'),
-      updated: isoDate('updateDate'),
-      isComplete: json['status'] == 1,
+      storyId: (json['_id'] as num).toInt(),
+      title: json['Title'] as String,
+      author: json['UserName'] as String,
+      summary: (json['Summary'] as String?).nullIfEmpty,
+      chapterCount: (json['Chapters'] as num?)?.toInt(),
+      wordCount: (json['Words'] as num?)?.toInt(),
+      fandoms: [
+        for (final key in ['Category1', 'Category2'])
+          ?(json[key] as String?).nullIfEmpty,
+      ],
+      characters: [
+        for (final name in json['CharacterNames'] as List<dynamic>? ?? const [])
+          '$name',
+      ],
+      published: isoDate('DateSubmit'),
+      updated: isoDate('DateUpdate'),
+      isComplete: json['StatusId'] == _completeStatusId,
     );
   }
 }
@@ -99,8 +102,8 @@ class FfnDownload {
 
   const FfnDownload({required this.metadata, required this.chapters});
 
-  /// Layout: `[u32le headerLen][JSON header]` then repeated
-  /// `[u64le hash][u32le htmlLen][UTF-8 HTML]` until the end of the body.
+  /// Layout: `[u32le headerLen][JSON {Story, Title[]}][u32le chapterCount]`
+  /// then `chapterCount` records of `[u64le hash][u32le htmlLen][UTF-8 HTML]`.
   factory FfnDownload.parse(Uint8List body) {
     var offset = 0;
     Uint8List take(int length) {
@@ -122,16 +125,22 @@ class FfnDownload {
       throw ParseException('FFN download header is not valid JSON: $e');
     }
 
-    final chapters = <FfnChapter>[];
-    while (offset < body.length) {
-      final hash = uint64();
-      final html = utf8.decode(take(uint32()));
-      chapters.add(
-        FfnChapter(index: chapters.length + 1, hash: hash, html: html),
-      );
-    }
+    final titles = header['Title'] as List<dynamic>? ?? const [];
+    final chapters = <FfnChapter>[
+      for (var index = 1, count = uint32(); index <= count; index++)
+        FfnChapter(
+          index: index,
+          title: index <= titles.length
+              ? '${titles[index - 1]}'
+              : 'Chapter $index',
+          hash: uint64(),
+          html: utf8.decode(take(uint32())),
+        ),
+    ];
     return FfnDownload(
-      metadata: FfnStoryMetadata.fromJson(header),
+      metadata: FfnStoryMetadata.fromJson(
+        header['Story'] as Map<String, dynamic>,
+      ),
       chapters: chapters,
     );
   }
@@ -145,7 +154,7 @@ class FfnDownload {
         source: 'https://www.fanfiction.net/s/${m.storyId}',
         wordCount: m.wordCount,
         chapterCount: m.chapterCount ?? chapters.length,
-        tags: [if (m.category != null) m.category!, ...m.characters],
+        tags: [...m.fandoms, ...m.characters],
         createdDate: m.published,
         updatedDate: m.updated,
         site: Site.ffn,
@@ -154,7 +163,7 @@ class FfnDownload {
       ),
       chapters: [
         for (final c in chapters)
-          Chapter(index: c.index, title: 'Chapter ${c.index}', html: c.html),
+          Chapter(index: c.index, title: c.title, html: c.html),
       ],
     );
   }

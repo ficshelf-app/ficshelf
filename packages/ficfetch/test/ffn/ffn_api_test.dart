@@ -22,6 +22,7 @@ Uint8List downloadBody(
   final headerBytes = utf8.encode(jsonEncode(header));
   addUint32(headerBytes.length);
   out.add(headerBytes);
+  addUint32(chapters.length);
   for (final (hash, html) in chapters) {
     final htmlBytes = utf8.encode(html);
     addUint64(hash);
@@ -33,17 +34,21 @@ Uint8List downloadBody(
 
 void main() {
   final header = {
-    'StoryId': 5782108,
-    'title': 'A Story',
-    'author': 'Some Author',
-    'summary': 'It happens.',
-    'chapters': 2,
-    'words': 12345,
-    'category': 'Harry Potter',
-    'characters': 'Harry P., Hermione G.',
-    'publishDate': 1262304000,
-    'updateDate': 1293840000,
-    'status': 1,
+    'Story': {
+      '_id': 5782108,
+      'UserName': 'Some Author',
+      'Category1': 'Harry Potter',
+      'Category2': '',
+      'Title': 'A Story',
+      'Summary': 'It happens.',
+      'Chapters': 2,
+      'Words': 12345,
+      'StatusId': 2,
+      'DateSubmit': 1262304000,
+      'DateUpdate': 1293840000,
+      'CharacterNames': ['Harry P.', 'Hermione G.'],
+    },
+    'Title': ['First', 'Second'],
   };
 
   group('FfnDownload.parse', () {
@@ -58,6 +63,7 @@ void main() {
       expect(download.metadata.storyId, 5782108);
       expect(download.metadata.title, 'A Story');
       expect(download.chapters.map((c) => c.index), [1, 2]);
+      expect(download.chapters.map((c) => c.title), ['First', 'Second']);
       expect(download.chapters.map((c) => c.html), [
         '<p>One é</p>',
         '<p>Two</p>',
@@ -91,15 +97,41 @@ void main() {
       expect(meta.updatedDate, '2011-01-01');
       expect(meta.tags, ['Harry Potter', 'Harry P.', 'Hermione G.']);
       expect(content.chapters.map((c) => (c.index, c.title)), [
-        (1, 'Chapter 1'),
-        (2, 'Chapter 2'),
+        (1, 'First'),
+        (2, 'Second'),
       ]);
       expect(content.chapters.first.html, '<p>One</p>');
+    });
+
+    test('lists both fandoms of a crossover and marks in-progress fics', () {
+      final story = {
+        ...(header['Story'] as Map<String, Object?>),
+        'Category2': 'Naruto',
+        'StatusId': 1,
+      };
+      final meta = FfnDownload.parse(
+        downloadBody({...header, 'Story': story}, [(1, 'a'), (2, 'b')]),
+      ).toFicContent().metadata;
+
+      expect(meta.status, 'Ongoing');
+      expect(meta.tags.take(2), ['Harry Potter', 'Naruto']);
     });
   });
 
   group('FfnSession.fromJson', () {
-    test('reads the obfuscated In_Session fields', () {
+    test('reads the wire-format fields', () {
+      final session = FfnSession.fromJson({
+        'UserId': 42,
+        'TokenId': 'token-123',
+        'UserName': 'penname',
+        'ImageId': 0,
+      });
+      expect(session.tokenId, 'token-123');
+      expect(session.userId, 42);
+      expect(session.username, 'penname');
+    });
+
+    test('reads the obfuscated fields used by the deep link', () {
       final session = FfnSession.fromJson({
         'f21470a': 42,
         'f21471b': 'token-123',
@@ -114,6 +146,11 @@ void main() {
   group('throwIfFfnError', () {
     test('passes on success', () {
       throwIfFfnError({'x-error-code': '0'}, Uint8List(0));
+    });
+
+    test('trusts the envelope Code over a non-zero header on success', () {
+      final body = Uint8List.fromList(utf8.encode('{"Code":0,"Data":"{}"}'));
+      throwIfFfnError({'x-error-code': '1'}, body);
     });
 
     test('maps the auth error code to AuthRequiredException', () {

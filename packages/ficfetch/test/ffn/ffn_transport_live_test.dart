@@ -1,6 +1,8 @@
 @Tags(['live'])
 library;
 
+import 'dart:io';
+
 import 'package:ficfetch/src/exceptions.dart';
 import 'package:ficfetch/src/ffn/ffn_api_client.dart';
 import 'package:ficfetch/src/ffn/ffn_transport.dart';
@@ -20,4 +22,26 @@ void main() {
       throwsA(isA<AuthRequiredException>()),
     );
   });
+
+  final email = Platform.environment['FFN_EMAIL'];
+  final password = Platform.environment['FFN_PASSWORD'];
+  test(
+    'logs in and downloads a whole story',
+    () async {
+      const client = FfnApiClient();
+      final session = await client.login(email!, password!);
+      final content = await client.downloadStory(
+        5782108,
+        sessionToken: session.tokenId,
+      );
+
+      expect(content.metadata.title, contains('Methods of Rationality'));
+      expect(content.chapters, hasLength(content.metadata.chapterCount!));
+      expect(content.chapters.first.html, startsWith('<p>'));
+    },
+    skip: email == null || password == null
+        ? 'set FFN_EMAIL and FFN_PASSWORD'
+        : null,
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
 }

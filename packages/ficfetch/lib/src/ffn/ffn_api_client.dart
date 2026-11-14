@@ -12,26 +12,33 @@ import 'ffn_transport.dart';
 
 const _requestTimeout = Duration(seconds: 30);
 
-/// Maps the `x-error-code` response header (HTTP 200 even on failure) to
-/// exceptions.
+/// Maps failures (HTTP 200 even on error) to exceptions.
+///
+/// `x-error-code` 2 and 8 are auth failures. Any other code is only an error
+/// if the body is a JSON envelope with a non-zero `Code`: a successful login
+/// is returned with `x-error-code: 1` and `{"Code": 0, ...}`.
 void throwIfFfnError(Map<String, String> headers, Uint8List body) {
   switch (headers['x-error-code']) {
-    case null || '0':
-      return;
     case '2':
       throw const AuthRequiredException(
         'FanFiction.net rejected the session token',
       );
     case '8':
       throw const AuthFailedException('FanFiction.net user not found');
-    case final code:
-      final message = switch (jsonDecode(
-        utf8.decode(body, allowMalformed: true),
-      )) {
-        {'Data': final String data} => data,
-        _ => 'error code $code',
-      };
-      throw FetchException('FanFiction.net app API error: $message');
+  }
+  if (_envelope(body) case {
+    'Code': final int code,
+    'Data': final data,
+  } when code != 0) {
+    throw FetchException('FanFiction.net app API error: $data');
+  }
+}
+
+Map<String, dynamic>? _envelope(Uint8List body) {
+  try {
+    return jsonDecode(utf8.decode(body)) as Map<String, dynamic>;
+  } on Object {
+    return null;
   }
 }
 
@@ -55,9 +62,8 @@ class FfnApiClient {
         },
       );
       throwIfFfnError(headers, body);
-      final envelope = jsonDecode(utf8.decode(body)) as Map<String, dynamic>;
       return FfnSession.fromJson(
-        jsonDecode(envelope['Data'] as String) as Map<String, dynamic>,
+        jsonDecode(_envelope(body)!['Data'] as String) as Map<String, dynamic>,
       );
     } on FetchException catch (e) {
       throw AuthFailedException(e.message);
