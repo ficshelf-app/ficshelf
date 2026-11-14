@@ -198,7 +198,7 @@ class FicfetchClient {
       ));
     }
 
-    final result = await _raceFirstSuccess(contestants, debugLog: debugLog);
+    final result = await _firstSuccess(contestants, debugLog: debugLog);
     onSource?.call(result.source);
     return result.value;
   }
@@ -252,8 +252,7 @@ class FicfetchClient {
 
     Future<_Sourced<FicContent>> race(
       Future<FicContent> Function(Client) run,
-    ) =>
-        _raceFirstSuccess(_transportContestants(site, run), debugLog: debugLog);
+    ) => _firstSuccess(_transportContestants(site, run), debugLog: debugLog);
 
     switch (site) {
       case Site.ao3:
@@ -284,7 +283,7 @@ class FicfetchClient {
             );
           }
         }
-        final first = (await _raceFirstSuccess(
+        final first = (await _firstSuccess(
           _transportContestants(
             site,
             (client) async => (
@@ -338,7 +337,7 @@ class FicfetchClient {
 
     final settled = Completer<void>();
     final transport = _proxyClient ?? _httpClient;
-    final raced = _raceFirstSuccess<FicEpub>([
+    final raced = _firstSuccess<FicEpub>([
       (
         name: 'first-party EPUB',
         run: () async {
@@ -447,14 +446,14 @@ class FicfetchClient {
   /// over a transient [FetchError]. Otherwise a fast, unhelpful "blocked"
   /// error from one client would mask the real reason the story could not
   /// be fetched.
-  static Future<_Sourced<T>> _raceFirstSuccess<T>(
+  static Future<_Sourced<T>> _firstSuccess<T>(
     List<_Contestant<T>> contestants, {
     void Function(String message)? debugLog,
   }) async {
     if (contestants.isEmpty) {
       // Previously this returned a future that could never complete, leaving
       // the caller hanging forever rather than failing.
-      throw StateError('_raceFirstSuccess called with no contestants');
+      throw StateError('_firstSuccess called with no contestants');
     }
 
     final completer = Completer<_Sourced<T>>();
