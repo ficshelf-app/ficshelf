@@ -78,6 +78,13 @@ void main() {
       );
     });
 
+    test('reports invalid UTF-8 in a chapter as a ParseException', () {
+      final body = downloadBody(header, [(1, '<p>One</p>')]);
+      body[body.length - 1] = 0xFF;
+
+      expect(() => parseFfnDownload(body), throwsA(isA<ParseException>()));
+    });
+
     test('reports a header without a Story as a ParseException', () {
       expect(
         () => parseFfnDownload(downloadBody({'Title': <String>[]}, [])),

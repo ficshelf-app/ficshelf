@@ -69,9 +69,11 @@ class FfnApiClient {
       throw AuthFailedException('Login failed: $data');
     }
     throwIfFfnError(headers, body);
-    final session =
-        jsonDecode(envelope!['Data'] as String) as Map<String, dynamic>;
-    return session['TokenId'] as String;
+    return _parsed(() {
+      final session =
+          jsonDecode(envelope!['Data'] as String) as Map<String, dynamic>;
+      return session['TokenId'] as String;
+    });
   }
 
   Future<FicMetadata> fetchMetadata(
@@ -83,8 +85,10 @@ class FfnApiClient {
       token: sessionToken,
     );
     throwIfFfnError(headers, body);
-    return ffnStoryToMetadata(
-      jsonDecode(utf8.decode(body)) as Map<String, dynamic>,
+    return _parsed(
+      () => ffnStoryToMetadata(
+        jsonDecode(utf8.decode(body)) as Map<String, dynamic>,
+      ),
     );
   }
 
@@ -147,9 +151,21 @@ class FfnApiClient {
       return (headers, body.takeBytes());
     } on TimeoutException {
       throw const FetchException('FanFiction.net app API request timed out');
+    } on Object catch (e) {
+      throw FetchException('FanFiction.net app API request failed: $e');
     } finally {
       await transport.close();
     }
+  }
+}
+
+T _parsed<T>(T Function() parse) {
+  try {
+    return parse();
+  } on FicfetchException {
+    rethrow;
+  } on Object catch (e) {
+    throw ParseException('Unexpected FanFiction.net app response: $e');
   }
 }
 

@@ -71,17 +71,21 @@ FicContent parseFfnDownload(Uint8List body) {
 
   final titles = header['Title'] as List<dynamic>? ?? const [];
   final chapters = <Chapter>[];
-  for (var index = 1, count = uint32(); index <= count; index++) {
-    take(_contentHashLength);
-    chapters.add(
-      Chapter(
-        index: index,
-        title: index <= titles.length
-            ? '${titles[index - 1]}'
-            : 'Chapter $index',
-        html: utf8.decode(take(uint32())),
-      ),
-    );
+  try {
+    for (var index = 1, count = uint32(); index <= count; index++) {
+      take(_contentHashLength);
+      chapters.add(
+        Chapter(
+          index: index,
+          title: index <= titles.length
+              ? '${titles[index - 1]}'
+              : 'Chapter $index',
+          html: utf8.decode(take(uint32())),
+        ),
+      );
+    }
+  } on FormatException catch (e) {
+    throw ParseException('FFN download has invalid chapter text: $e');
   }
   return FicContent(metadata: ffnStoryToMetadata(story), chapters: chapters);
 }

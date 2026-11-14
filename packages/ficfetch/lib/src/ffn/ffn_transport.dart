@@ -8,7 +8,7 @@ import '../exceptions.dart';
 import 'ffn_crypto.dart';
 
 const _hosts = ['v3.geolb.com', 'v3d.geolb.com', '69.67.149.83'];
-const _connectTimeout = Duration(seconds: 10);
+const _connectTimeout = Duration(seconds: 5);
 const _port = 443;
 const _frameHeaderLength = 16;
 
@@ -42,10 +42,9 @@ Stream<Uint8List> decryptFrames(
 /// An HTTP/2 connection tunnelled through FanFiction.Net's encrypted TCP
 /// protocol.
 class FfnTransport {
-  FfnTransport._(this._socket, this._outgoingDone, this.connection);
+  FfnTransport._(this._socket, this.connection);
 
   final Socket _socket;
-  final Future<void> _outgoingDone;
   final ClientTransportConnection connection;
 
   /// Tries each host in order and returns the first that completes the
@@ -71,18 +70,20 @@ class FfnTransport {
       socket.add(ffnHandshake(key));
 
       final outgoing = StreamController<List<int>>();
-      final outgoingDone = socket.addStream(
-        outgoing.stream.map(
-          (chunk) => framePacket(key, Uint8List.fromList(chunk)),
-        ),
-      )..ignore();
+      socket
+          .addStream(
+            outgoing.stream.map(
+              (chunk) => framePacket(key, Uint8List.fromList(chunk)),
+            ),
+          )
+          .ignore();
 
       final connection = ClientTransportConnection.viaStreams(
         decryptFrames(socket, key),
         outgoing.sink,
       );
       await connection.onInitialPeerSettingsReceived.timeout(_connectTimeout);
-      return FfnTransport._(socket, outgoingDone, connection);
+      return FfnTransport._(socket, connection);
     } on Object {
       socket.destroy();
       rethrow;
@@ -90,8 +91,7 @@ class FfnTransport {
   }
 
   Future<void> close() async {
-    await connection.finish();
-    await _outgoingDone;
-    await _socket.close();
+    await connection.terminate();
+    _socket.destroy();
   }
 }
