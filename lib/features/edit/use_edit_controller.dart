@@ -99,8 +99,12 @@ EditControllerState useEditController({String? ficId, String? url}) {
 
     isLoading.value = true;
     try {
-      final meta = await ficHub.fetchFicMetadata(Uri.parse(url));
+      FicSource? source;
+      final meta = await ficHub.fetchFicMetadata(Uri.parse(url), onSource: (s) => source = s);
       form.applyMeta(meta);
+      if (source case final s? when context.mounted) {
+        AppNotifications.showInfo(context, 'Details fetched from ${s.label}.');
+      }
     } on UnsupportedUrlError catch (e, stackTrace) {
       errorReporter.log(e, stackTrace);
 

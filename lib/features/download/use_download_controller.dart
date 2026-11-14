@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:ficfetch/ficfetch.dart' show FicSource;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
@@ -58,9 +59,17 @@ DownloadControllerState useDownloadController({required String ficId, required S
       try {
         final fic = await db.queryFic(ficId).getSingleOrNull();
         final cover = fic == null ? null : await renderFicCoverPng(fic, width: 800, height: 1200);
-        final result = await ficHub.downloadFic(Uri.parse(source), coverImage: cover);
+        FicSource? fetchedFrom;
+        final result = await ficHub.downloadFic(
+          Uri.parse(source),
+          coverImage: cover,
+          onSource: (s) => fetchedFrom = s,
+        );
         if (cancelled) return;
         download.value = result;
+        if (fetchedFrom case final s? when context.mounted) {
+          AppNotifications.showInfo(context, 'Downloaded from ${s.label}.');
+        }
       } catch (e, stackTrace) {
         if (cancelled) return;
         errorReporter.log(e, stackTrace);

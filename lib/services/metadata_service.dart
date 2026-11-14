@@ -107,7 +107,7 @@ class MetadataService {
     }
   }
 
-  Future<Meta> fetchFicMetadata(Uri uri) {
+  Future<Meta> fetchFicMetadata(Uri uri, {void Function(FicSource source)? onSource}) {
     return _withSession(uri, ({ao3Token, ffnToken}) async {
       final metadata = await _ficfetch.fetchMetadata(
         uri.toString(),
@@ -115,12 +115,17 @@ class MetadataService {
         ffnSessionToken: ffnToken,
         useFichub: _settings.fichubEnabled.value,
         raceSources: _settings.raceSources.value,
+        onSource: onSource,
       );
       return Meta.fromFicMetadata(metadata);
     });
   }
 
-  Future<DownloadedFic> downloadFic(Uri uri, {Uint8List? coverImage}) async {
+  Future<DownloadedFic> downloadFic(
+    Uri uri, {
+    Uint8List? coverImage,
+    void Function(FicSource source)? onSource,
+  }) async {
     if (uri == _cachedUri && _cachedDownload != null) {
       return _cachedDownload!;
     }
@@ -134,6 +139,7 @@ class MetadataService {
         useFichub: _settings.fichubEnabled.value,
         raceSources: _settings.raceSources.value,
         coverImage: coverImage,
+        onSource: onSource,
       ),
     );
 

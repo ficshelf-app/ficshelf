@@ -338,6 +338,31 @@ void main() {
       expect(fakeClient.lastRaceSources, false);
     });
 
+    test('reports which source answered a fetch and a download', () async {
+      final fakeClient = FakeFicfetchClient(
+        const FicMetadata(
+          title: 'T',
+          author: 'A',
+          source: 'https://archiveofourown.org/works/3',
+          tags: [],
+          status: 'Ongoing',
+          site: Site.ao3,
+        ),
+      )..source = FicSource.fichub;
+      final service = MetadataService(_FakeSettings(), fakeClient, fileSaver.call);
+      final uri = Uri.parse('https://archiveofourown.org/works/3');
+      final sources = <FicSource>[];
+
+      await service.fetchFicMetadata(uri, onSource: sources.add);
+      await service.downloadFic(uri, onSource: sources.add);
+      await service.downloadFic(uri, onSource: sources.add);
+
+      expect(sources, [
+        FicSource.fichub,
+        FicSource.fichub,
+      ], reason: 'the cached download is silent');
+    });
+
     test('fetchFicMetadata passes null session when no AO3 session', () async {
       const fakeResult = FicMetadata(
         title: 'Open',
