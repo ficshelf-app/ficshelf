@@ -10,7 +10,13 @@ const _completeStatusId = 2;
 const _contentHashLength = 8;
 
 /// Maps the `Story` object of a story download or `/api/story/info`.
-FicMetadata ffnStoryToMetadata(Map<String, dynamic> story) {
+///
+/// [source] is the canonical story URL, so the same story gets the same
+/// identity whichever site or API answered.
+FicMetadata ffnStoryToMetadata(
+  Map<String, dynamic> story, {
+  required String source,
+}) {
   String? isoDate(String key) {
     final epoch = story[key];
     return epoch == null ? null : isoFromTimestamp('$epoch');
@@ -20,7 +26,7 @@ FicMetadata ffnStoryToMetadata(Map<String, dynamic> story) {
     return FicMetadata(
       title: story['Title'] as String,
       author: story['UserName'] as String,
-      source: 'https://www.fanfiction.net/s/${(story['_id'] as num).toInt()}',
+      source: source,
       wordCount: (story['Words'] as num?)?.toInt(),
       chapterCount: (story['Chapters'] as num?)?.toInt(),
       tags: [
@@ -45,7 +51,7 @@ FicMetadata ffnStoryToMetadata(Map<String, dynamic> story) {
 ///
 /// Layout: `[u32le headerLen][JSON {Story, Title[]}][u32le chapterCount]` then
 /// `chapterCount` records of `[u64le hash][u32le htmlLen][UTF-8 HTML]`.
-FicContent parseFfnDownload(Uint8List body) {
+FicContent parseFfnDownload(Uint8List body, {required String source}) {
   var offset = 0;
   Uint8List take(int length) {
     if (length < 0 || offset + length > body.length) {
@@ -87,5 +93,8 @@ FicContent parseFfnDownload(Uint8List body) {
   } on FormatException catch (e) {
     throw ParseException('FFN download has invalid chapter text: $e');
   }
-  return FicContent(metadata: ffnStoryToMetadata(story), chapters: chapters);
+  return FicContent(
+    metadata: ffnStoryToMetadata(story, source: source),
+    chapters: chapters,
+  );
 }

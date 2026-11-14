@@ -35,20 +35,20 @@ class _FakeFfnApi implements FfnApiClient {
 
   @override
   Future<FicMetadata> fetchMetadata(
-    int storyId, {
+    String canonicalUrl, {
     required String sessionToken,
   }) async {
-    calls.add('metadata:$storyId:$sessionToken');
+    calls.add('metadata:$canonicalUrl:$sessionToken');
     if (error != null) throw error!;
     return _metadata;
   }
 
   @override
   Future<FicContent> downloadStory(
-    int storyId, {
+    String canonicalUrl, {
     required String sessionToken,
   }) async {
-    calls.add('download:$storyId:$sessionToken');
+    calls.add('download:$canonicalUrl:$sessionToken');
     if (error != null) throw error!;
     return const FicContent(
       metadata: _metadata,
@@ -82,7 +82,7 @@ void main() {
       ).fetchMetadata(_ffnUrl, ffnSessionToken: 'tok');
 
       expect(meta.title, 'App Story');
-      expect(api.calls, ['metadata:5782108:tok']);
+      expect(api.calls, ['metadata:$_ffnUrl:tok']);
     });
 
     test('never touches the app API without a token', () async {
@@ -115,7 +115,7 @@ void main() {
       ).fetchContent(_ffnUrl, ffnSessionToken: 'tok');
 
       expect(content.chapters.single.html, '<p>Hi</p>');
-      expect(api.calls, ['download:5782108:tok']);
+      expect(api.calls, ['download:$_ffnUrl:tok']);
       expect(httpRequests, isEmpty);
     });
 
@@ -125,7 +125,7 @@ void main() {
         clientWith(api).fetchContent(_ffnUrl, ffnSessionToken: 'tok'),
         throwsA(isA<FetchError>()),
       );
-      expect(api.calls, ['download:5782108:tok']);
+      expect(api.calls, ['download:$_ffnUrl:tok']);
       expect(httpRequests, isNotEmpty);
     });
 

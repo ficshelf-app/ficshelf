@@ -147,7 +147,7 @@ class FicfetchClient {
       contestants.add((
         name: 'FFN app',
         run: () => _ffnApi.fetchMetadata(
-          _ffnStoryId(normalized.canonicalUrl),
+          normalized.canonicalUrl,
           sessionToken: ffnSessionToken!,
         ),
       ));
@@ -216,7 +216,7 @@ class FicfetchClient {
         if (_usesFfnApp(site, ffnSessionToken)) {
           try {
             return await _ffnApi.downloadStory(
-              _ffnStoryId(canonicalUrl),
+              canonicalUrl,
               sessionToken: ffnSessionToken!,
             );
           } on AuthRequiredError {
@@ -511,10 +511,6 @@ class FicfetchClient {
 
   static bool _usesFfnApp(Site site, String? token) =>
       site == Site.ffn && token != null;
-
-  /// `https://www.fanfiction.net/s/<id>/1/<slug>` -> `<id>`.
-  static int _ffnStoryId(String canonicalUrl) =>
-      int.parse(Uri.parse(canonicalUrl).pathSegments[1]);
 
   static void _validateAo3Token(Site site, String? token) {
     if (site == Site.ao3 && token != null && !validateSessionToken(token)) {

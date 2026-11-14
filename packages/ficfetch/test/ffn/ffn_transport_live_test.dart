@@ -8,6 +8,8 @@ import 'package:ficfetch/src/ffn/ffn_api_client.dart';
 import 'package:ficfetch/src/ffn/ffn_transport.dart';
 import 'package:test/test.dart';
 
+const _storyUrl = 'https://www.fanfiction.net/s/5782108/1/Methods';
+
 void main() {
   test('connects and receives the server HTTP/2 SETTINGS', () async {
     final transport = await FfnTransport.connect();
@@ -18,7 +20,7 @@ void main() {
 
   test('server rejects a bogus session token as an auth error', () {
     expect(
-      const FfnApiClient().downloadStory(5782108, sessionToken: 'bogus'),
+      const FfnApiClient().downloadStory(_storyUrl, sessionToken: 'bogus'),
       throwsA(isA<AuthRequiredException>()),
     );
   });
@@ -37,9 +39,14 @@ void main() {
     () async {
       const client = FfnApiClient();
       final token = await client.login(email!, password!);
-      final content = await client.downloadStory(5782108, sessionToken: token);
-      final info = await client.fetchMetadata(5782108, sessionToken: token);
+      final content = await client.downloadStory(
+        _storyUrl,
+        sessionToken: token,
+      );
+      final info = await client.fetchMetadata(_storyUrl, sessionToken: token);
 
+      expect(content.metadata.source, _storyUrl);
+      expect(info.source, _storyUrl);
       expect(info.title, content.metadata.title);
       expect(info.chapterCount, content.metadata.chapterCount);
       expect(content.metadata.title, contains('Methods of Rationality'));

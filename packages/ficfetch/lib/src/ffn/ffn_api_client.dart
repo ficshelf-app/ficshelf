@@ -76,35 +76,40 @@ class FfnApiClient {
     });
   }
 
+  /// [canonicalUrl] is `https://www.fanfiction.net/s/<id>/...`.
   Future<FicMetadata> fetchMetadata(
-    int storyId, {
+    String canonicalUrl, {
     required String sessionToken,
   }) async {
     final (headers, body) = await _send(
-      '/api/story/info?id=$storyId',
+      '/api/story/info?id=${_storyId(canonicalUrl)}',
       token: sessionToken,
     );
     throwIfFfnError(headers, body);
     return _parsed(
       () => ffnStoryToMetadata(
         jsonDecode(utf8.decode(body)) as Map<String, dynamic>,
+        source: canonicalUrl,
       ),
     );
   }
 
   Future<FicContent> downloadStory(
-    int storyId, {
+    String canonicalUrl, {
     required String sessionToken,
   }) async {
     final (headers, body) = await _send(
       '/api/story/download/v2',
       token: sessionToken,
       fields: {
-        'x_json': jsonEncode({'StoryId': storyId, 'ContentHash': <int>[]}),
+        'x_json': jsonEncode({
+          'StoryId': _storyId(canonicalUrl),
+          'ContentHash': <int>[],
+        }),
       },
     );
     throwIfFfnError(headers, body);
-    return parseFfnDownload(body);
+    return parseFfnDownload(body, source: canonicalUrl);
   }
 
   /// POSTs [fields] as multipart form data, or GETs when there are none.
@@ -158,6 +163,9 @@ class FfnApiClient {
     }
   }
 }
+
+int _storyId(String canonicalUrl) =>
+    int.parse(Uri.parse(canonicalUrl).pathSegments[1]);
 
 T _parsed<T>(T Function() parse) {
   try {

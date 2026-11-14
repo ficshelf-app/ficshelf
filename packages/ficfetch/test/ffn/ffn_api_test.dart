@@ -7,6 +7,8 @@ import 'package:ficfetch/src/ffn/ffn_models.dart';
 import 'package:ficfetch/src/models.dart';
 import 'package:test/test.dart';
 
+const _source = 'https://www.fanfiction.net/s/5782108/1/Some-Story';
+
 Uint8List downloadBody(
   Map<String, Object?> header,
   List<(int, String)> chapters,
@@ -58,6 +60,7 @@ void main() {
           (1, '<p>One é</p>'),
           (0xFFFFFFFFFFFF, '<p>Two</p>'),
         ]),
+        source: _source,
       );
 
       expect(content.chapters.map((c) => (c.index, c.title)), [
@@ -73,7 +76,8 @@ void main() {
     test('rejects a body truncated mid-chapter', () {
       final body = downloadBody(header, [(1, '<p>One</p>')]);
       expect(
-        () => parseFfnDownload(body.sublist(0, body.length - 3)),
+        () =>
+            parseFfnDownload(body.sublist(0, body.length - 3), source: _source),
         throwsA(isA<ParseException>()),
       );
     });
@@ -82,19 +86,25 @@ void main() {
       final body = downloadBody(header, [(1, '<p>One</p>')]);
       body[body.length - 1] = 0xFF;
 
-      expect(() => parseFfnDownload(body), throwsA(isA<ParseException>()));
+      expect(
+        () => parseFfnDownload(body, source: _source),
+        throwsA(isA<ParseException>()),
+      );
     });
 
     test('reports a header without a Story as a ParseException', () {
       expect(
-        () => parseFfnDownload(downloadBody({'Title': <String>[]}, [])),
+        () => parseFfnDownload(
+          downloadBody({'Title': <String>[]}, []),
+          source: _source,
+        ),
         throwsA(isA<ParseException>()),
       );
     });
 
     test('reports a Story missing required fields as a ParseException', () {
       expect(
-        () => ffnStoryToMetadata({'_id': 1}),
+        () => ffnStoryToMetadata({'_id': 1}, source: _source),
         throwsA(isA<ParseException>()),
       );
     });
@@ -102,12 +112,13 @@ void main() {
     test('maps onto FicContent', () {
       final content = parseFfnDownload(
         downloadBody(header, [(1, '<p>One</p>'), (2, '<p>Two</p>')]),
+        source: _source,
       );
 
       final meta = content.metadata;
       expect(meta.title, 'A Story');
       expect(meta.author, 'Some Author');
-      expect(meta.source, 'https://www.fanfiction.net/s/5782108');
+      expect(meta.source, _source);
       expect(meta.site, Site.ffn);
       expect(meta.status, 'Completed');
       expect(meta.wordCount, 12345);
@@ -131,6 +142,7 @@ void main() {
       };
       final meta = parseFfnDownload(
         downloadBody({...header, 'Story': story}, [(1, 'a'), (2, 'b')]),
+        source: _source,
       ).metadata;
 
       expect(meta.status, 'Ongoing');
