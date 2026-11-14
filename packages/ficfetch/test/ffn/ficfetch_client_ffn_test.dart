@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
 import 'package:ficfetch/src/exceptions.dart';
 import 'package:ficfetch/src/ffn/ffn_api_client.dart';
 import 'package:ficfetch/src/ffn/ffn_models.dart';
@@ -202,6 +205,18 @@ void main() {
     ).downloadEpub(_ffnUrl, ffnSessionToken: 'tok');
 
     expect(epub.bytes.take(2), [0x50, 0x4B]);
+  });
+
+  test('downloadEpub puts the supplied cover on the app API EPUB', () async {
+    final png = Uint8List.fromList([1, 2, 3]);
+
+    final epub = await clientWith(
+      _FakeFfnApi(),
+    ).downloadEpub(_ffnUrl, ffnSessionToken: 'tok', coverImage: png);
+
+    final archive = ZipDecoder().decodeBytes(epub.bytes);
+    expect(archive.findFile('OEBPS/cover_ficfetch.png')!.content, png);
+    expect(httpRequests.where((u) => u.host != 'fichub.net'), isEmpty);
   });
 
   test('loginFfn returns the app session', () async {
