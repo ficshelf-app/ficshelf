@@ -114,9 +114,15 @@ void _throwIfErr(Map<String, dynamic> json) {
     throw FetchError(
       'FicHub could not produce this fic '
       '(err $err, ret ${json['ret']}): ${json['msg'] ?? 'no message'}',
+      site: 'FicHub',
+      declined: err == _fichubExportsUnavailable,
     );
   }
 }
+
+/// FicHub's `err` for a blacklisted fic: "exports are unavailable for this
+/// fic, possibly due to author request".
+const _fichubExportsUnavailable = -7;
 
 /// Fetches an EPUB for [url] from FicHub and returns a [FicEpub].
 Future<FicEpub> fetchFichubEpub(

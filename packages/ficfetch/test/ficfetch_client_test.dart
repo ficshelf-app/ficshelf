@@ -279,6 +279,22 @@ void main() {
       );
     });
 
+    test('reports AO3 being down, not FicHub declining the fic', () async {
+      // AO3 answers 418 while it is down; FicHub answers instantly that it
+      // won't serve AO3 works. The caller can act on the first, not the second.
+      await expectLater(
+        FicfetchClient(
+          _Ao3DownClient(),
+        ).fetchMetadata('https://archiveofourown.org/works/16957743'),
+        throwsA(
+          isA<FetchError>()
+              .having((e) => e.statusCode, 'statusCode', 418)
+              .having((e) => e.site, 'site', 'AO3')
+              .having((e) => e.declined, 'declined', isFalse),
+        ),
+      );
+    });
+
     test('a blocked direct client does not mask the proxy', () async {
       final raced = FicfetchClient(
         _ChallengeClient(),
@@ -880,6 +896,28 @@ class _ChallengeClient extends BaseClient {
       Stream.value(body.codeUnits),
       200,
       contentLength: body.length,
+      request: request,
+    );
+  }
+}
+
+/// AO3 refuses with a 418 while FicHub declines AO3 works with its `err -7`.
+class _Ao3DownClient extends BaseClient {
+  @override
+  Future<StreamedResponse> send(BaseRequest request) async {
+    final isFichub = request.url.host == 'fichub.net';
+    final body = isFichub
+        ? jsonEncode({
+            'err': -7,
+            'ret': 5,
+            'msg':
+                'exports are unavailable for this fic, possibly due to author request',
+          })
+        : '';
+    return StreamedResponse(
+      Stream.value(utf8.encode(body)),
+      isFichub ? 200 : 418,
+      contentLength: utf8.encode(body).length,
       request: request,
     );
   }

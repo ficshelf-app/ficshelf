@@ -575,8 +575,14 @@ class FicfetchClient {
   }
 
   /// Lower rank wins. Non-[FetchError] failures are definitive, so they
-  /// outrank a generic fetch failure.
-  static int _rank(Object error) => error is FetchError ? 1 : 0;
+  /// outrank a generic fetch failure. A [FetchError.declined] answer ranks
+  /// last: it says nothing about why the story's own site failed, which is
+  /// the reason a caller can act on.
+  static int _rank(Object error) => switch (error) {
+    FetchError(declined: true) => 2,
+    FetchError() => 1,
+    _ => 0,
+  };
 
   /// One contestant per transport that should race to run [run].
   ///

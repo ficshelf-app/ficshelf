@@ -30,7 +30,16 @@ final class ParseException extends FicfetchException {
 /// The upstream fetch failed before a response was received
 /// (timeout, block, transport error).
 final class FetchException extends FicfetchException {
-  const FetchException(super.message, {this.statusCode, this.site});
+  const FetchException(
+    super.message, {
+    this.statusCode,
+    this.site,
+    this.declined = false,
+  });
+
+  /// The source answered but deliberately won't serve this fic: an author
+  /// opt-out, a takedown or a delisted site. Retrying cannot change that.
+  final bool declined;
 
   /// HTTP status of the refusing response, when there was one.
   final int? statusCode;

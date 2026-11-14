@@ -161,6 +161,30 @@ void main() {
       );
     });
 
+    test('err -7 is a declined FetchError, other errs are not', () {
+      FetchError thrownFor(int err) {
+        try {
+          parseFichub(
+            {
+              'err': err,
+              'ret': 5,
+              'msg':
+                  'exports are unavailable for this fic, possibly due to author request',
+            },
+            canonicalUrl: 'https://archiveofourown.org/works/1',
+            site: Site.ao3,
+          );
+        } on FetchError catch (e) {
+          return e;
+        }
+        fail('expected a FetchError');
+      }
+
+      expect(thrownFor(-7).declined, isTrue);
+      expect(thrownFor(-7).site, 'FicHub');
+      expect(thrownFor(-1).declined, isFalse);
+    });
+
     test('ret 1 is a FetchError too', () {
       // FicHub could not parse the URL at all. Says nothing about the fic.
       final payload = _fixture('fichub_unsupported_source.json');
