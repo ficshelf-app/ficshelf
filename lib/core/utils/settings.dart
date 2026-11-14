@@ -64,6 +64,8 @@ class Settings {
   final ValueNotifier<bool> hasAo3SessionToken = ValueNotifier(false);
   final ValueNotifier<bool> hasAo3Credentials = ValueNotifier(false);
   final ao3Username = ValueNotifier<String?>(null);
+  final ValueNotifier<bool> hasFfnSession = ValueNotifier(false);
+  final ffnUsername = ValueNotifier<String?>(null);
 
   final LocalAuthentication localAuth;
   final SecureSettingsStore _secureStore;
@@ -163,6 +165,37 @@ class Settings {
     ao3Username.value = null;
   }
 
+  Future<String?> readFfnSession() => _secureStore.read(_ffnSession);
+
+  Future<({String email, String password})?> readFfnCredentials() async {
+    final email = await _secureStore.read(_ffnEmail);
+    final password = await _secureStore.read(_ffnPassword);
+    if (email == null || email.isEmpty || password == null || password.isEmpty) return null;
+    return (email: email, password: password);
+  }
+
+  Future<void> saveFfnCredentials({required String email, required String password}) async {
+    await _secureStore.write(_ffnEmail, email.trim());
+    await _secureStore.write(_ffnPassword, password.trim());
+  }
+
+  Future<void> saveFfnSession(String token, [String? username]) async {
+    await _secureStore.write(_ffnSession, token.trim());
+    hasFfnSession.value = true;
+    if (username != null && username.trim().isNotEmpty) {
+      await _secureStore.write(_ffnUsername, username.trim());
+      ffnUsername.value = username.trim();
+    }
+  }
+
+  Future<void> clearFfn() async {
+    for (final key in [_ffnSession, _ffnEmail, _ffnPassword, _ffnUsername]) {
+      await _secureStore.delete(key);
+    }
+    hasFfnSession.value = false;
+    ffnUsername.value = null;
+  }
+
   void _enabledListener() {
     _settingsPrefs.setBool('biometricsEnabled', biometricsEnabled.value);
   }
@@ -180,6 +213,10 @@ class Settings {
     hasAo3SessionToken.value = hasAo3Session;
     hasAo3Credentials.value = hasCredentials;
     ao3Username.value = savedUsername?.trim().isNotEmpty == true ? savedUsername!.trim() : null;
+
+    hasFfnSession.value = (await _secureStore.read(_ffnSession))?.trim().isNotEmpty == true;
+    final savedFfnUsername = (await _secureStore.read(_ffnUsername))?.trim();
+    ffnUsername.value = savedFfnUsername?.isNotEmpty == true ? savedFfnUsername : null;
   }
 
   void dispose() {
@@ -191,3 +228,7 @@ const _bookFusionApiKey = 'bookFusionApiKey';
 const _ao3Session = 'ao3Session';
 const _ao3Username = 'ao3Username';
 const _ao3Password = 'ao3Password';
+const _ffnSession = 'ffnSession';
+const _ffnEmail = 'ffnEmail';
+const _ffnPassword = 'ffnPassword';
+const _ffnUsername = 'ffnUsername';

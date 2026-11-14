@@ -59,16 +59,66 @@ class MetadataService {
     }
   }
 
-  Future<T> _withAo3SessionRetry<T>({required Future<T> Function(String? token) action}) =>
-      _withSessionRetry(readToken: _readAo3Token, renewToken: _renewAo3Token, action: action);
+  Future<FfnSession> loginFfn({required String email, required String password}) async {
+    final session = await _ficfetch.loginFfn(email: email, password: password);
+    await _settings.saveFfnCredentials(email: email, password: password);
+    await _settings.saveFfnSession(session.tokenId, session.username);
+    return session;
+  }
+
+  Future<String?> _readFfnToken() async {
+    final session = await _settings.readFfnSession();
+    return (session != null && session.trim().isNotEmpty) ? session.trim() : null;
+  }
+
+  Future<String?> _renewFfnToken() async {
+    final creds = await _settings.readFfnCredentials();
+    if (creds == null) return null;
+    try {
+      final session = await _ficfetch.loginFfn(email: creds.email, password: creds.password);
+      await _settings.saveFfnSession(session.tokenId, session.username);
+      return session.tokenId;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Runs [call] with the session token for [uri]'s site, renewing it once if
+  /// the site rejects it.
+  ///
+  /// FanFiction.net can still be scraped anonymously, so an FFN token that
+  /// cannot be renewed degrades to a tokenless call instead of failing.
+  Future<T> _withSession<T>(
+    Uri uri,
+    Future<T> Function({String? ao3Token, String? ffnToken}) call,
+  ) async {
+    if (normalizeUrl(uri.toString()).site != Site.ffn) {
+      return await _withSessionRetry(
+        readToken: _readAo3Token,
+        renewToken: _renewAo3Token,
+        action: (token) => call(ao3Token: token),
+      );
+    }
+    try {
+      return await _withSessionRetry(
+        readToken: _readFfnToken,
+        renewToken: _renewFfnToken,
+        action: (token) => call(ffnToken: token),
+      );
+    } on AuthRequiredError {
+      return await call();
+    }
+  }
 
   Future<Meta> fetchFicMetadata(Uri uri) {
-    return _withAo3SessionRetry(
-      action: (token) async {
-        final metadata = await _ficfetch.fetchMetadata(uri.toString(), ao3SessionToken: token);
-        return Meta.fromFicMetadata(metadata);
-      },
-    );
+    return _withSession(uri, ({ao3Token, ffnToken}) async {
+      final metadata = await _ficfetch.fetchMetadata(
+        uri.toString(),
+        ao3SessionToken: ao3Token,
+        ffnSessionToken: ffnToken,
+      );
+      return Meta.fromFicMetadata(metadata);
+    });
   }
 
   Future<DownloadedFic> downloadFic(Uri uri, {Uint8List? coverImage}) async {
@@ -76,9 +126,14 @@ class MetadataService {
       return _cachedDownload!;
     }
 
-    final epub = await _withAo3SessionRetry(
-      action: (token) =>
-          _ficfetch.downloadEpub(uri.toString(), ao3SessionToken: token, coverImage: coverImage),
+    final epub = await _withSession(
+      uri,
+      ({ao3Token, ffnToken}) => _ficfetch.downloadEpub(
+        uri.toString(),
+        ao3SessionToken: ao3Token,
+        ffnSessionToken: ffnToken,
+        coverImage: coverImage,
+      ),
     );
 
     final extensionIndex = epub.fileName.lastIndexOf('.');

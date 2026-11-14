@@ -25,6 +25,16 @@ class FakeFicfetchClient extends FicfetchClient {
   Exception? nextDownloadError;
   int downloadCalls = 0;
   FicEpub? nextEpubResult;
+  String? lastFfnSessionToken;
+  int ffnLoginCalls = 0;
+  Exception? ffnLoginError;
+
+  @override
+  Future<FfnSession> loginFfn({required String email, required String password}) async {
+    ffnLoginCalls++;
+    if (ffnLoginError != null) throw ffnLoginError!;
+    return FfnSession(tokenId: 'ffn-token-$email', username: 'pen');
+  }
 
   @override
   Future<FicMetadata> fetchMetadata(
@@ -37,6 +47,7 @@ class FakeFicfetchClient extends FicfetchClient {
     fetchCalls++;
     lastUrl = url;
     lastSessionToken = ao3SessionToken;
+    lastFfnSessionToken = ffnSessionToken;
     if (nextFetchError != null) {
       final err = nextFetchError!;
       nextFetchError = null;
@@ -58,6 +69,7 @@ class FakeFicfetchClient extends FicfetchClient {
     downloadCalls++;
     lastUrl = url;
     lastSessionToken = ao3SessionToken;
+    lastFfnSessionToken = ffnSessionToken;
     if (nextDownloadError != null) {
       final err = nextDownloadError!;
       nextDownloadError = null;
@@ -99,6 +111,12 @@ class _NoSessionSettings extends Mock implements Settings {
 
   @override
   Future<({String username, String password})?> readAo3Credentials() async => null;
+
+  @override
+  Future<String?> readFfnSession() async => null;
+
+  @override
+  Future<({String email, String password})?> readFfnCredentials() async => null;
 }
 
 class _StaticSessionSettings extends Mock implements Settings {
@@ -110,6 +128,12 @@ class _StaticSessionSettings extends Mock implements Settings {
 
   @override
   Future<({String username, String password})?> readAo3Credentials() async => null;
+
+  @override
+  Future<String?> readFfnSession() async => null;
+
+  @override
+  Future<({String email, String password})?> readFfnCredentials() async => null;
 }
 
 class _FakeSettings extends Mock implements Settings {
@@ -133,6 +157,27 @@ class _FakeSettings extends Mock implements Settings {
   Future<void> saveAo3Credentials({required String username, required String password}) async {
     credentials = (username: username, password: password);
     savedUser = username;
+  }
+
+  String? ffnSession;
+  ({String email, String password})? ffnCredentials;
+  String? ffnSavedUser;
+
+  @override
+  Future<String?> readFfnSession() async => ffnSession;
+
+  @override
+  Future<void> saveFfnSession(String token, [String? username]) async {
+    ffnSession = token;
+    if (username != null) ffnSavedUser = username;
+  }
+
+  @override
+  Future<({String email, String password})?> readFfnCredentials() async => ffnCredentials;
+
+  @override
+  Future<void> saveFfnCredentials({required String email, required String password}) async {
+    ffnCredentials = (email: email, password: password);
   }
 }
 
@@ -379,6 +424,98 @@ void main() {
       expect(fakeClient.downloadCalls, 2);
       expect(fakeClient.loginCalls, 1);
       expect(fakeSettings.session, 'token-myuser');
+    });
+
+    group('FanFiction.net', () {
+      final ffnUri = Uri.parse('https://www.fanfiction.net/s/5782108/1/Story');
+      const ffnResult = FicMetadata(
+        title: 'App Story',
+        author: 'Author',
+        source: 'https://www.fanfiction.net/s/5782108',
+        tags: [],
+        status: 'Completed',
+        site: Site.ffn,
+      );
+
+      test('loginFfn authenticates and persists credentials, session and pen name', () async {
+        final fakeSettings = _FakeSettings();
+        final fakeClient = FakeFicfetchClient();
+        final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+
+        final session = await service.loginFfn(email: 'me@example.com', password: 'pw');
+
+        expect(session.tokenId, 'ffn-token-me@example.com');
+        expect(fakeSettings.ffnSession, 'ffn-token-me@example.com');
+        expect(fakeSettings.ffnSavedUser, 'pen');
+        expect(fakeSettings.ffnCredentials, (email: 'me@example.com', password: 'pw'));
+      });
+
+      test('loginFfn does not persist anything when the login fails', () async {
+        final fakeSettings = _FakeSettings();
+        final fakeClient = FakeFicfetchClient()..ffnLoginError = const AuthFailedError('nope');
+        final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+
+        await expectLater(
+          service.loginFfn(email: 'me@example.com', password: 'bad'),
+          throwsA(isA<AuthFailedError>()),
+        );
+        expect(fakeSettings.ffnSession, isNull);
+        expect(fakeSettings.ffnCredentials, isNull);
+      });
+
+      test('fetchFicMetadata forwards the FFN session token, not the AO3 one', () async {
+        final fakeSettings = _FakeSettings()
+          ..session = 'ao3-token'
+          ..ffnSession = 'ffn-token';
+        final fakeClient = FakeFicfetchClient(ffnResult);
+        final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+
+        await service.fetchFicMetadata(ffnUri);
+
+        expect(fakeClient.lastFfnSessionToken, 'ffn-token');
+      });
+
+      test('fetchFicMetadata renews an expired FFN token and retries', () async {
+        final fakeSettings = _FakeSettings()
+          ..ffnSession = 'stale'
+          ..ffnCredentials = (email: 'me@example.com', password: 'pw');
+        final fakeClient = FakeFicfetchClient(ffnResult)
+          ..nextFetchError = const AuthRequiredError('expired');
+        final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+
+        await service.fetchFicMetadata(ffnUri);
+
+        expect(fakeClient.fetchCalls, 2);
+        expect(fakeClient.ffnLoginCalls, 1);
+        expect(fakeSettings.ffnSession, 'ffn-token-me@example.com');
+        expect(fakeClient.lastFfnSessionToken, 'ffn-token-me@example.com');
+      });
+
+      test('falls back to scraping without a token when renewal fails', () async {
+        final fakeSettings = _FakeSettings()
+          ..ffnSession = 'stale'
+          ..ffnCredentials = (email: 'me@example.com', password: 'pw');
+        final fakeClient = FakeFicfetchClient(ffnResult)
+          ..nextFetchError = const AuthRequiredError('expired')
+          ..ffnLoginError = const AuthFailedError('password changed');
+        final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+
+        final meta = await service.fetchFicMetadata(ffnUri);
+
+        expect(meta.title, 'App Story');
+        expect(fakeClient.fetchCalls, 2);
+        expect(fakeClient.lastFfnSessionToken, isNull);
+      });
+
+      test('downloadFic forwards the FFN session token', () async {
+        final fakeSettings = _FakeSettings()..ffnSession = 'ffn-token';
+        final fakeClient = FakeFicfetchClient();
+        final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+
+        await service.downloadFic(ffnUri);
+
+        expect(fakeClient.lastFfnSessionToken, 'ffn-token');
+      });
     });
   });
 }
