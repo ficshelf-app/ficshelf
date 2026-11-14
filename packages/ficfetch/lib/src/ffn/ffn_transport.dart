@@ -7,8 +7,8 @@ import 'package:http2/transport.dart';
 import '../exceptions.dart';
 import 'ffn_crypto.dart';
 
-const ffnAppSupported = true;
-const ffnAppHosts = ['v3.geolb.com', 'v3d.geolb.com', '69.67.149.83'];
+const _hosts = ['v3.geolb.com', 'v3d.geolb.com', '69.67.149.83'];
+const _connectTimeout = Duration(seconds: 10);
 const _port = 443;
 const _frameHeaderLength = 16;
 
@@ -50,14 +50,11 @@ class FfnTransport {
 
   /// Tries each host in order and returns the first that completes the
   /// HTTP/2 SETTINGS exchange.
-  static Future<FfnTransport> connect({
-    List<String> hosts = ffnAppHosts,
-    Duration timeout = const Duration(seconds: 10),
-  }) async {
+  static Future<FfnTransport> connect() async {
     final failures = <String>[];
-    for (final host in hosts) {
+    for (final host in _hosts) {
       try {
-        return await _connectTo(host, timeout);
+        return await _connectTo(host);
       } on Object catch (e) {
         failures.add('$host: $e');
       }
@@ -67,9 +64,9 @@ class FfnTransport {
     );
   }
 
-  static Future<FfnTransport> _connectTo(String host, Duration timeout) async {
+  static Future<FfnTransport> _connectTo(String host) async {
     final key = randomBytes(32);
-    final socket = await Socket.connect(host, _port, timeout: timeout);
+    final socket = await Socket.connect(host, _port, timeout: _connectTimeout);
     try {
       socket.add(ffnHandshake(key));
 
@@ -84,7 +81,7 @@ class FfnTransport {
         decryptFrames(socket, key),
         outgoing.sink,
       );
-      await connection.onInitialPeerSettingsReceived.timeout(timeout);
+      await connection.onInitialPeerSettingsReceived.timeout(_connectTimeout);
       return FfnTransport._(socket, outgoingDone, connection);
     } on Object {
       socket.destroy();

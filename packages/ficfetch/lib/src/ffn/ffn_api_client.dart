@@ -8,7 +8,7 @@ import '../exceptions.dart';
 import '../models.dart';
 import 'ffn_crypto.dart';
 import 'ffn_models.dart';
-import 'ffn_transport_stub.dart' if (dart.library.io) 'ffn_transport.dart';
+import 'ffn_transport.dart';
 
 const _requestTimeout = Duration(seconds: 30);
 

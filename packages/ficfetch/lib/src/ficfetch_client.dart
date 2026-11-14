@@ -8,9 +8,6 @@ import 'epub/epub_cover.dart';
 import 'exceptions.dart';
 import 'ffn/ffn_api_client.dart';
 import 'ffn/ffn_models.dart' show FfnSession;
-import 'ffn/ffn_transport_stub.dart'
-    if (dart.library.io) 'ffn/ffn_transport.dart'
-    show ffnAppSupported;
 import 'models.dart';
 import 'normalize.dart';
 import 'scrapers/ao3.dart';
@@ -94,7 +91,7 @@ class FicfetchClient {
   ///
   /// [ffnApi] talks to FanFiction.net's official app API, which is used for
   /// FFN fics whenever an `ffnSessionToken` is supplied (see [loginFfn]). It
-  /// needs raw TCP sockets, so it is skipped on web.
+  /// needs raw TCP sockets, so on web it fails and scraping takes over.
   FicfetchClient(
     this._httpClient, {
     Client? proxyClient,
@@ -516,7 +513,7 @@ class FicfetchClient {
   }
 
   static bool _usesFfnApp(Site site, String? token) =>
-      ffnAppSupported && site == Site.ffn && token != null;
+      site == Site.ffn && token != null;
 
   /// `https://www.fanfiction.net/s/<id>/1/<slug>` -> `<id>`.
   static int _ffnStoryId(String canonicalUrl) =>
