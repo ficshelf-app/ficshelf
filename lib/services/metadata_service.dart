@@ -75,9 +75,7 @@ class MetadataService {
     final creds = await _settings.readFfnCredentials();
     if (creds == null) return null;
     try {
-      final session = await _ficfetch.loginFfn(email: creds.email, password: creds.password);
-      await _settings.saveFfnSession(session.tokenId);
-      return session.tokenId;
+      return (await loginFfn(email: creds.email, password: creds.password)).tokenId;
     } on AuthFailedError {
       await _settings.clearFfn();
       return null;
@@ -86,11 +84,7 @@ class MetadataService {
     }
   }
 
-  /// Runs [call] with the session token for [uri]'s site, renewing it once if
-  /// the site rejects it.
-  ///
-  /// FanFiction.net can still be scraped anonymously, so an FFN token that
-  /// cannot be renewed degrades to a tokenless call instead of failing.
+  // FFN can still be scraped anonymously, so an unrenewable token degrades to a tokenless call.
   Future<T> _withSession<T>(
     Uri uri,
     Future<T> Function({String? ao3Token, String? ffnToken}) call,
