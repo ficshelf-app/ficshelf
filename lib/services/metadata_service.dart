@@ -28,7 +28,14 @@ class MetadataService {
     return session;
   }
 
-  Future<String?> _reauthenticateAo3(({String username, String password}) creds) async {
+  Future<String?> _readAo3Token() async {
+    final session = await _settings.readAo3Session();
+    return (session != null && session.trim().isNotEmpty) ? session.trim() : null;
+  }
+
+  Future<String?> _renewAo3Token() async {
+    final creds = await _settings.readAo3Credentials();
+    if (creds == null) return null;
     try {
       final session = await _ficfetch.loginAo3(username: creds.username, password: creds.password);
       await _settings.saveAo3Session(session.sessionToken, session.username ?? creds.username);
@@ -38,25 +45,22 @@ class MetadataService {
     }
   }
 
-  Future<T> _withAo3SessionRetry<T>({
-    required Future<T> Function(String? sessionToken) action,
+  Future<T> _withSessionRetry<T>({
+    required Future<String?> Function() readToken,
+    required Future<String?> Function() renewToken,
+    required Future<T> Function(String? token) action,
   }) async {
-    final ao3Session = await _settings.readAo3Session();
-    final token = (ao3Session != null && ao3Session.trim().isNotEmpty) ? ao3Session.trim() : null;
-
     try {
-      return await action(token);
+      return await action(await readToken());
     } on AuthRequiredError {
-      final creds = await _settings.readAo3Credentials();
-      if (creds != null) {
-        final newToken = await _reauthenticateAo3(creds);
-        if (newToken != null) {
-          return await action(newToken);
-        }
-      }
-      rethrow;
+      final newToken = await renewToken();
+      if (newToken == null) rethrow;
+      return await action(newToken);
     }
   }
+
+  Future<T> _withAo3SessionRetry<T>({required Future<T> Function(String? token) action}) =>
+      _withSessionRetry(readToken: _readAo3Token, renewToken: _renewAo3Token, action: action);
 
   Future<Meta> fetchFicMetadata(Uri uri) {
     return _withAo3SessionRetry(
