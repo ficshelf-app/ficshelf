@@ -93,6 +93,20 @@ class FfnStoryMetadata {
       isComplete: json['StatusId'] == _completeStatusId,
     );
   }
+
+  FicMetadata toFicMetadata() => FicMetadata(
+    title: title,
+    author: author,
+    source: 'https://www.fanfiction.net/s/$storyId',
+    wordCount: wordCount,
+    chapterCount: chapterCount,
+    tags: [...fandoms, ...characters],
+    createdDate: published,
+    updatedDate: updated,
+    site: Site.ffn,
+    status: isComplete ? 'Completed' : 'Ongoing',
+    description: summary,
+  );
 }
 
 /// A decoded `POST /api/story/download/v2` response.
@@ -145,26 +159,11 @@ class FfnDownload {
     );
   }
 
-  FicContent toFicContent() {
-    final m = metadata;
-    return FicContent(
-      metadata: FicMetadata(
-        title: m.title,
-        author: m.author,
-        source: 'https://www.fanfiction.net/s/${m.storyId}',
-        wordCount: m.wordCount,
-        chapterCount: m.chapterCount ?? chapters.length,
-        tags: [...m.fandoms, ...m.characters],
-        createdDate: m.published,
-        updatedDate: m.updated,
-        site: Site.ffn,
-        status: m.isComplete ? 'Completed' : 'Ongoing',
-        description: m.summary,
-      ),
-      chapters: [
-        for (final c in chapters)
-          Chapter(index: c.index, title: c.title, html: c.html),
-      ],
-    );
-  }
+  FicContent toFicContent() => FicContent(
+    metadata: metadata.toFicMetadata(),
+    chapters: [
+      for (final c in chapters)
+        Chapter(index: c.index, title: c.title, html: c.html),
+    ],
+  );
 }
