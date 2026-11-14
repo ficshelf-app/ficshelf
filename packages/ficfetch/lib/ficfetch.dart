@@ -27,7 +27,6 @@ export 'src/epub/epub_builder.dart' show buildEpub;
 export 'src/epub/epub_cover.dart' show addEpubCover;
 export 'src/exceptions.dart';
 export 'src/ffn/ffn_api_client.dart' show FfnApiClient;
-export 'src/ffn/ffn_models.dart' show FfnSession;
 export 'src/ficfetch_client.dart';
 export 'src/models.dart';
 export 'src/normalize.dart';

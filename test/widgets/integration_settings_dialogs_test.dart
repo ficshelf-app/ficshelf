@@ -17,9 +17,9 @@ class _FakeFicfetch extends FicfetchClient {
   final Exception? loginError;
 
   @override
-  Future<FfnSession> loginFfn({required String email, required String password}) async {
+  Future<String> loginFfn({required String email, required String password}) async {
     if (loginError != null) throw loginError!;
-    return FfnSession(tokenId: 'tok-$email', username: 'pen');
+    return 'tok-$email';
   }
 }
 

@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:ficfetch/src/ffn/ffn_crypto.dart';
-import 'package:pointycastle/export.dart';
 import 'package:test/test.dart';
 
 Uint8List bytes(String s) => Uint8List.fromList(utf8.encode(s));
@@ -43,30 +42,6 @@ void main() {
       final frame = framePacket(key, rawZstdFrame, flags: 0x02);
 
       expect(unframePacket(key, frame), payload);
-    });
-  });
-
-  group('potato_logic deep link', () {
-    test('decrypts the AES-128-CBC payload and strips null padding', () {
-      final json = bytes('{"f21471b":"token-123"}');
-      final padded = Uint8List((json.length ~/ 16 + 1) * 16)..setAll(0, json);
-      final cipher = CBCBlockCipher(AESEngine())
-        ..init(
-          true,
-          ParametersWithIV(
-            KeyParameter(bytes('TurtleMonkey3647')),
-            bytes('MonkeyTurtle*8^%'),
-          ),
-        );
-      final encrypted = Uint8List(padded.length);
-      for (var i = 0; i < padded.length; i += 16) {
-        cipher.processBlock(padded, i, encrypted, i);
-      }
-
-      expect(
-        decryptPotatoLogic(base64.encode(encrypted)),
-        '{"f21471b":"token-123"}',
-      );
     });
   });
 }

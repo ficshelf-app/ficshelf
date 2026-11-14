@@ -31,10 +31,10 @@ class FakeFicfetchClient extends FicfetchClient {
   Exception? ffnLoginError;
 
   @override
-  Future<FfnSession> loginFfn({required String email, required String password}) async {
+  Future<String> loginFfn({required String email, required String password}) async {
     ffnLoginCalls++;
     if (ffnLoginError != null) throw ffnLoginError!;
-    return FfnSession(tokenId: 'ffn-token-$email', username: 'pen');
+    return 'ffn-token-$email';
   }
 
   @override
@@ -490,7 +490,7 @@ void main() {
 
         final session = await service.loginFfn(email: 'me@example.com', password: 'pw');
 
-        expect(session.tokenId, 'ffn-token-me@example.com');
+        expect(session, 'ffn-token-me@example.com');
         expect(fakeSettings.ffnSession, 'ffn-token-me@example.com');
         expect(fakeSettings.ffnSavedUser, 'me@example.com');
         expect(fakeSettings.ffnCredentials, (email: 'me@example.com', password: 'pw'));

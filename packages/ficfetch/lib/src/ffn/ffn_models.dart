@@ -6,23 +6,6 @@ import '../models.dart';
 import '../scrapers/common.dart';
 import '../scrapers/internal.dart';
 
-/// The app API's obfuscated `In_Session` record.
-class FfnSession {
-  final String tokenId;
-  final int? userId;
-  final String? username;
-
-  const FfnSession({required this.tokenId, this.userId, this.username});
-
-  /// Accepts the wire names (`TokenId`, from `/apn/login/v3`) and the
-  /// obfuscated ones the `potato_logic` deep link is documented to use.
-  factory FfnSession.fromJson(Map<String, dynamic> json) => FfnSession(
-    tokenId: (json['TokenId'] ?? json['f21471b']) as String,
-    userId: ((json['UserId'] ?? json['f21470a']) as num?)?.toInt(),
-    username: (json['UserName'] ?? json['f21472c']) as String?,
-  );
-}
-
 class FfnChapter {
   final int index;
   final String title;

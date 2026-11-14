@@ -36,16 +36,9 @@ void main() {
     'logs in and downloads a whole story',
     () async {
       const client = FfnApiClient();
-      final session = await client.login(email!, password!);
-      final content = await client.downloadStory(
-        5782108,
-        sessionToken: session.tokenId,
-      );
-
-      final info = await client.fetchMetadata(
-        5782108,
-        sessionToken: session.tokenId,
-      );
+      final token = await client.login(email!, password!);
+      final content = await client.downloadStory(5782108, sessionToken: token);
+      final info = await client.fetchMetadata(5782108, sessionToken: token);
 
       expect(info.title, content.metadata.title);
       expect(info.chapterCount, content.metadata.chapterCount);

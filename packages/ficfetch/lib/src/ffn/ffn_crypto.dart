@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -81,22 +80,4 @@ Uint8List unframePacket(Uint8List key, Uint8List frame) {
   return flags & _zstdFlag == 0
       ? payload
       : Uint8List.fromList(ZstdDecoder().decodeBytes(payload));
-}
-
-/// Decrypts the `b` parameter of a `fanfiction://.../potato_logic` deep link.
-String decryptPotatoLogic(String base64Payload) {
-  final cipher = CBCBlockCipher(AESEngine())
-    ..init(
-      false,
-      ParametersWithIV(
-        KeyParameter(Uint8List.fromList(utf8.encode('TurtleMonkey3647'))),
-        Uint8List.fromList(utf8.encode('MonkeyTurtle*8^%')),
-      ),
-    );
-  final encrypted = base64.decode(base64Payload);
-  final decrypted = Uint8List(encrypted.length);
-  for (var i = 0; i < encrypted.length; i += cipher.blockSize) {
-    cipher.processBlock(encrypted, i, decrypted, i);
-  }
-  return utf8.decode(decrypted.where((b) => b != 0).toList());
 }

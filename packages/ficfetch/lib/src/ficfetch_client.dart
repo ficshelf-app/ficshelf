@@ -7,7 +7,6 @@ import 'epub/epub_builder.dart';
 import 'epub/epub_cover.dart';
 import 'exceptions.dart';
 import 'ffn/ffn_api_client.dart';
-import 'ffn/ffn_models.dart' show FfnSession;
 import 'models.dart';
 import 'normalize.dart';
 import 'scrapers/ao3.dart';
@@ -347,15 +346,13 @@ class FicfetchClient {
     }
   }
 
-  /// Authenticates with FanFiction.net's app API and returns the session whose
-  /// `tokenId` is the `ffnSessionToken` for later calls.
+  /// Authenticates with FanFiction.net's app API and returns the
+  /// `ffnSessionToken` for later calls.
   ///
   /// Throws [AuthFailedError] for bad credentials and [FetchError] when the
   /// app servers cannot be reached.
-  Future<FfnSession> loginFfn({
-    required String email,
-    required String password,
-  }) => _ffnApi.login(email, password);
+  Future<String> loginFfn({required String email, required String password}) =>
+      _ffnApi.login(email, password);
 
   /// Closes the primary client and the proxy client, if any.
   ///

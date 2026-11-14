@@ -48,7 +48,8 @@ Map<String, dynamic>? _envelope(Uint8List body) {
 class FfnApiClient {
   const FfnApiClient();
 
-  Future<FfnSession> login(String email, String password) async {
+  /// Returns the session token to pass as `sessionToken` on later calls.
+  Future<String> login(String email, String password) async {
     final (headers, body) = await _send(
       '/apn/login/v3',
       fields: {
@@ -68,9 +69,9 @@ class FfnApiClient {
       throw AuthFailedException('Login failed: $data');
     }
     throwIfFfnError(headers, body);
-    return FfnSession.fromJson(
-      jsonDecode(envelope!['Data'] as String) as Map<String, dynamic>,
-    );
+    final session =
+        jsonDecode(envelope!['Data'] as String) as Map<String, dynamic>;
+    return session['TokenId'] as String;
   }
 
   Future<FicMetadata> fetchMetadata(

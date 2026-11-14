@@ -132,31 +132,6 @@ void main() {
     });
   });
 
-  group('FfnSession.fromJson', () {
-    test('reads the wire-format fields', () {
-      final session = FfnSession.fromJson({
-        'UserId': 42,
-        'TokenId': 'token-123',
-        'UserName': 'penname',
-        'ImageId': 0,
-      });
-      expect(session.tokenId, 'token-123');
-      expect(session.userId, 42);
-      expect(session.username, 'penname');
-    });
-
-    test('reads the obfuscated fields used by the deep link', () {
-      final session = FfnSession.fromJson({
-        'f21470a': 42,
-        'f21471b': 'token-123',
-        'f21472c': 'penname',
-      });
-      expect(session.tokenId, 'token-123');
-      expect(session.userId, 42);
-      expect(session.username, 'penname');
-    });
-  });
-
   group('throwIfFfnError', () {
     test('passes on success', () {
       throwIfFfnError({'x-error-code': '0'}, Uint8List(0));

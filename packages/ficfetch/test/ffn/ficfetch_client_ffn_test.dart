@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:ficfetch/src/exceptions.dart';
 import 'package:ficfetch/src/ffn/ffn_api_client.dart';
-import 'package:ficfetch/src/ffn/ffn_models.dart';
 import 'package:ficfetch/src/ficfetch_client.dart';
 import 'package:ficfetch/src/models.dart';
 import 'package:ficfetch/src/scrapers/ffn.dart' show ffnScrapeChapterLimit;
@@ -29,9 +28,9 @@ class _FakeFfnApi implements FfnApiClient {
   final calls = <String>[];
 
   @override
-  Future<FfnSession> login(String email, String password) async {
+  Future<String> login(String email, String password) async {
     calls.add('login:$email');
-    return const FfnSession(tokenId: 'fresh', username: 'pen');
+    return 'fresh';
   }
 
   @override
@@ -225,7 +224,7 @@ void main() {
       api,
     ).loginFfn(email: 'a@b.c', password: 'pw');
 
-    expect(session.tokenId, 'fresh');
+    expect(session, 'fresh');
     expect(api.calls, ['login:a@b.c']);
   });
 }
