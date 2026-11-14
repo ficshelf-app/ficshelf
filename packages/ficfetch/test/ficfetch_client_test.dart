@@ -19,7 +19,10 @@ class _StubClient extends BaseClient {
   /// the queried URL. Used to make the FicHub leg disagree with the direct one.
   final String? forceFichubFixture;
 
-  _StubClient({this.forceFichubFixture});
+  /// Overrides the FanFiction.net page served, instead of the full fixture.
+  final String? ffnHtml;
+
+  _StubClient({this.forceFichubFixture, this.ffnHtml});
 
   /// Every URL this client was asked for, in order.
   final requests = <Uri>[];
@@ -70,7 +73,7 @@ class _StubClient extends BaseClient {
     if (url.contains('archiveofourown.org')) {
       body = _fixture('ao3_16957743.html');
     } else if (url.contains('fanfiction.net')) {
-      body = _fixture('ffn_5782108.html');
+      body = ffnHtml ?? _fixture('ffn_5782108.html');
     } else if (url.contains('viewuser.php')) {
       body = _fixture('siye_author_130812.html');
     } else if (url.contains('siye.co.uk')) {
@@ -563,8 +566,9 @@ void main() {
     });
 
     test('continues FFN on the client that won the first page', () async {
-      final direct = _StubClient();
-      final proxy = _StubClient();
+      final html = ffnStoryWithChapters(5);
+      final direct = _StubClient(ffnHtml: html);
+      final proxy = _StubClient(ffnHtml: html);
 
       final content = await FicfetchClient(direct, proxyClient: proxy)
           .fetchContent(
@@ -572,10 +576,10 @@ void main() {
             chapterDelay: Duration.zero,
           );
 
-      expect(content.chapters, hasLength(122));
+      expect(content.chapters, hasLength(5));
       final counts = [direct.siteRequests.length, proxy.siteRequests.length]
         ..sort();
-      expect(counts, [1, 122], reason: 'the loser only sent the first page');
+      expect(counts, [1, 5], reason: 'the loser only sent the first page');
     });
   });
 

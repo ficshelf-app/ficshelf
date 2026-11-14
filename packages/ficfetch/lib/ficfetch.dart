@@ -51,6 +51,7 @@ export 'src/scrapers/ffn.dart'
         fetchFfnContentFrom,
         ffnChapterUrl,
         ffnGenres,
+        ffnScrapeChapterLimit,
         ffnDesktopUserAgent;
 export 'src/scrapers/fichub.dart'
     show

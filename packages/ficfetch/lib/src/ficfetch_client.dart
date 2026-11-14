@@ -237,6 +237,7 @@ class FicfetchClient {
           ),
           debugLog: debugLog,
         );
+        _throwIfOverScrapeLimit(first.html, canonicalUrl, ffnSessionToken);
         return fetchFfnContentFrom(
           first.client,
           canonicalUrl,
@@ -488,6 +489,24 @@ class FicfetchClient {
       (name: 'direct', run: () => run(_httpClient)),
       if (proxy != null) (name: 'proxy', run: () => run(proxy)),
     ];
+  }
+
+  static void _throwIfOverScrapeLimit(
+    String firstPageHtml,
+    String canonicalUrl,
+    String? ffnSessionToken,
+  ) {
+    final chapters = parseFfn(firstPageHtml, canonicalUrl).chapterCount ?? 1;
+    if (chapters <= ffnScrapeChapterLimit) return;
+    final story = 'This FanFiction.net story has $chapters chapters';
+    throw ChapterLimitError(
+      ffnSessionToken == null
+          ? '$story. Stories longer than $ffnScrapeChapterLimit chapters need a '
+                'FanFiction.net login.'
+          : '$story, and the FanFiction.net app connection is unavailable. '
+                'Without it, downloads are limited to $ffnScrapeChapterLimit '
+                'chapters.',
+    );
   }
 
   static bool _usesFfnApp(Site site, String? token) =>

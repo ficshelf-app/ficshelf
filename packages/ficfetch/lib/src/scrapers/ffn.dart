@@ -6,6 +6,10 @@ import '../models.dart';
 import 'common.dart';
 import 'internal.dart';
 
+/// The longest story, in chapters, that is scraped without a FanFiction.net
+/// login. Longer ones need the app API, which fetches every chapter at once.
+const ffnScrapeChapterLimit = 15;
+
 /// Known FanFiction.net genres used to detect the genre segment
 /// in the metadata line.
 const ffnGenres = {

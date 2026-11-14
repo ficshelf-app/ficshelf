@@ -3,9 +3,12 @@ import 'package:ficfetch/src/ffn/ffn_api_client.dart';
 import 'package:ficfetch/src/ffn/ffn_models.dart';
 import 'package:ficfetch/src/ficfetch_client.dart';
 import 'package:ficfetch/src/models.dart';
+import 'package:ficfetch/src/scrapers/ffn.dart' show ffnScrapeChapterLimit;
 import 'package:http/http.dart';
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
+
+import '../test_helper.dart';
 
 const _metadata = FicMetadata(
   title: 'App Story',
@@ -131,6 +134,65 @@ void main() {
         throwsA(isA<AuthRequiredError>()),
       );
       expect(httpRequests, isEmpty);
+    });
+  });
+
+  group('scrape chapter limit', () {
+    late List<Uri> siteRequests;
+    FicfetchClient scraperFor(int chapters, [_FakeFfnApi? api]) {
+      siteRequests = [];
+      final html = ffnStoryWithChapters(chapters);
+      return FicfetchClient(
+        MockClient((request) async {
+          siteRequests.add(request.url);
+          return request.url.host.endsWith('fanfiction.net')
+              ? Response(html, 200)
+              : Response('nope', 404);
+        }),
+        ffnApi: api ?? _FakeFfnApi(),
+      );
+    }
+
+    test('refuses to scrape a longer story and stops after one page', () async {
+      await expectLater(
+        scraperFor(
+          ffnScrapeChapterLimit + 1,
+        ).fetchContent(_ffnUrl, chapterDelay: Duration.zero),
+        throwsA(
+          isA<ChapterLimitError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('16 chapters'), contains('login')),
+          ),
+        ),
+      );
+      expect(siteRequests, hasLength(1));
+    });
+
+    test('blames the app connection when a logged-in user hits it', () async {
+      final api = _FakeFfnApi(error: const FetchError('tunnel down'));
+      await expectLater(
+        scraperFor(ffnScrapeChapterLimit + 1, api).fetchContent(
+          _ffnUrl,
+          ffnSessionToken: 'tok',
+          chapterDelay: Duration.zero,
+        ),
+        throwsA(
+          isA<ChapterLimitError>().having(
+            (e) => e.message,
+            'message',
+            contains('app connection'),
+          ),
+        ),
+      );
+    });
+
+    test('still scrapes a story exactly at the limit', () async {
+      final content = await scraperFor(
+        ffnScrapeChapterLimit,
+      ).fetchContent(_ffnUrl, chapterDelay: Duration.zero);
+
+      expect(content.chapters, hasLength(ffnScrapeChapterLimit));
     });
   });
 
