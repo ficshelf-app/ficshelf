@@ -245,6 +245,7 @@ void main() {
     await tester.pumpWidget(createTestWidget());
     await tester.pumpAndSettle();
 
+    expect(find.text('Also asks FicHub for every link you add'), findsOneWidget);
     expect(settings.fichubEnabled.value, isTrue);
     await tester.tap(find.text('FicHub'));
     await tester.pumpAndSettle();

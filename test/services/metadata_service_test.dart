@@ -519,6 +519,7 @@ void main() {
         await service.fetchFicMetadata(ffnUri);
 
         expect(fakeClient.lastFfnSessionToken, 'ffn-token');
+        expect(fakeClient.lastSessionToken, isNull);
       });
 
       test('fetchFicMetadata renews an expired FFN token and retries', () async {

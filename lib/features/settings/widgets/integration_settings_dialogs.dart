@@ -451,7 +451,7 @@ class _FfnSessionSettingsSheet extends HookWidget {
         final email = emailController.text.trim();
         await (metadataService ?? getIt<MetadataService>()).loginFfn(
           email: email,
-          password: passwordController.text.trim(),
+          password: passwordController.text,
         );
         if (context.mounted) {
           TextInput.finishAutofillContext();
@@ -466,7 +466,7 @@ class _FfnSessionSettingsSheet extends HookWidget {
       } catch (_) {
         fail('Unable to log in to FanFiction.net.');
       } finally {
-        isLoading.value = false;
+        if (context.mounted) isLoading.value = false;
       }
     }
 

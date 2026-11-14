@@ -179,7 +179,7 @@ class Settings {
 
   Future<void> saveFfnCredentials({required String email, required String password}) async {
     await _secureStore.write(_ffnEmail, email.trim());
-    await _secureStore.write(_ffnPassword, password.trim());
+    await _secureStore.write(_ffnPassword, password);
     ffnAccount.value = email.trim();
   }
 

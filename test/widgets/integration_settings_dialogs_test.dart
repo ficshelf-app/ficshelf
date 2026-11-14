@@ -282,7 +282,7 @@ void main() {
       expect(fields, findsNWidgets(2));
 
       await tester.enterText(fields.at(0), 'me@example.com');
-      await tester.enterText(fields.at(1), 'hunter2');
+      await tester.enterText(fields.at(1), ' hunter2 ');
       await tester.tap(find.text('Log In'));
       await tester.pumpAndSettle();
 
@@ -290,7 +290,7 @@ void main() {
       expect(settings.ffnAccount.value, 'me@example.com');
       expect(find.text('Connected to FanFiction.net as me@example.com.'), findsOneWidget);
       expect(await settings.readFfnSession(), 'tok-me@example.com');
-      expect(await settings.readFfnCredentials(), (email: 'me@example.com', password: 'hunter2'));
+      expect(await settings.readFfnCredentials(), (email: 'me@example.com', password: ' hunter2 '));
     });
 
     testWidgets('stores nothing and stays open when the login is rejected', (tester) async {

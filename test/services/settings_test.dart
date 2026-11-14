@@ -179,7 +179,7 @@ void main() {
 
       await settings.saveFfnSession(' token-1 ');
       expect(await settings.readFfnSession(), 'token-1');
-      expect(await settings.readFfnCredentials(), (email: 'me@example.com', password: 'secret'));
+      expect(await settings.readFfnCredentials(), (email: 'me@example.com', password: ' secret '));
       expect(settings.hasFfnSession.value, true);
 
       await settings.saveFfnSession('token-2');
