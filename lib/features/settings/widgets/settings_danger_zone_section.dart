@@ -43,7 +43,7 @@ class SettingsDangerZoneSection extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             _DangerRow(
               title: 'Clear Library',
-              subtitle: 'Delete all fics and shelves',
+              subtitle: 'Removes every fic. Shelves and settings stay.',
               buttonLabel: 'Delete All',
               onPressed: controller.onDeleteAllData,
             ),
@@ -53,7 +53,9 @@ class SettingsDangerZoneSection extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               _DangerRow(
                 title: isOnline ? 'Delete Account' : 'Reset Local Data',
-                subtitle: isOnline ? 'Delete account and synced fics' : 'Wipe local data',
+                subtitle: isOnline
+                    ? 'Delete account and synced fics'
+                    : 'Removes all fics and shelves, then leaves guest mode.',
                 buttonLabel: isOnline ? 'Delete' : 'Reset',
                 onPressed: (isOnline && !controller.isConnected)
                     ? null
