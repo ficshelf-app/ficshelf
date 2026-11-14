@@ -129,6 +129,10 @@ class FicfetchClient {
   /// [onSource], on this and the other fetch methods, is told which
   /// [FicSource] answered.
   ///
+  /// With `raceSources: false` the sources are tried one at a time instead:
+  /// the FFN app, then the site (direct, then proxy), then FicHub. That is
+  /// slower, but a source is only asked when every one before it has failed.
+  ///
   /// Optionally accepts an [ao3SessionToken] for accessing restricted AO3
   /// works. The token is sent as `_otwarchive_session=<token>` cookie.  ///
   /// [headers] is merged over the per-site defaults, and currently applies
@@ -155,24 +159,26 @@ class FicfetchClient {
     String? fichubUserAgent,
     bool useFichub = true,
     void Function(FicSource source)? onSource,
+    bool raceSources = true,
   }) async {
     final normalized = normalizeUrl(url);
-    final contestants = _transportContestants(
-      normalized.site,
-      (client) => _dispatch(client, url, ao3SessionToken, headers),
-    );
-    if (_usesFfnApp(normalized.site, ffnSessionToken)) {
-      contestants.add((
-        name: 'FFN app',
-        run: () => _from(
-          FicSource.ffnApp,
-          _ffnApi.fetchMetadata(
-            normalized.canonicalUrl,
-            sessionToken: ffnSessionToken!,
+    final contestants = <_Contestant<FicMetadata>>[
+      if (_usesFfnApp(normalized.site, ffnSessionToken))
+        (
+          name: 'FFN app',
+          run: () => _from(
+            FicSource.ffnApp,
+            _ffnApi.fetchMetadata(
+              normalized.canonicalUrl,
+              sessionToken: ffnSessionToken!,
+            ),
           ),
         ),
-      ));
-    }
+      ..._transportContestants(
+        normalized.site,
+        (client) => _dispatch(client, url, ao3SessionToken, headers),
+      ),
+    ];
 
     // Listed last so that it never wins the tie-break in [_bestFailure]
     // against an equivalent error from a first-party scraper — our own parse
@@ -198,7 +204,11 @@ class FicfetchClient {
       ));
     }
 
-    final result = await _firstSuccess(contestants, debugLog: debugLog);
+    final result = await _firstSuccess(
+      contestants,
+      race: raceSources,
+      debugLog: debugLog,
+    );
     onSource?.call(result.source);
     return result.value;
   }
@@ -226,6 +236,7 @@ class FicfetchClient {
     Duration chapterDelay = const Duration(seconds: 1),
     bool Function() isCancelled = neverCancelled,
     void Function(FicSource source)? onSource,
+    bool raceSources = true,
   }) async {
     final result = await _fetchContent(
       url,
@@ -234,6 +245,7 @@ class FicfetchClient {
       headers: headers,
       chapterDelay: chapterDelay,
       isCancelled: isCancelled,
+      raceSources: raceSources,
     );
     onSource?.call(result.source);
     return result.value;
@@ -246,13 +258,17 @@ class FicfetchClient {
     required Map<String, String>? headers,
     required Duration chapterDelay,
     required bool Function() isCancelled,
+    required bool raceSources,
   }) async {
     final (:canonicalUrl, :site) = normalizeUrl(url);
     _validateAo3Token(site, ao3SessionToken);
 
-    Future<_Sourced<FicContent>> race(
-      Future<FicContent> Function(Client) run,
-    ) => _firstSuccess(_transportContestants(site, run), debugLog: debugLog);
+    Future<_Sourced<T>> race<T>(Future<T> Function(Client) run) =>
+        _firstSuccess(
+          _transportContestants(site, run),
+          race: raceSources,
+          debugLog: debugLog,
+        );
 
     switch (site) {
       case Site.ao3:
@@ -283,15 +299,11 @@ class FicfetchClient {
             );
           }
         }
-        final first = (await _firstSuccess(
-          _transportContestants(
-            site,
-            (client) async => (
-              client: client,
-              html: await fetchFfnPage(client, canonicalUrl, headers: headers),
-            ),
+        final first = (await race(
+          (client) async => (
+            client: client,
+            html: await fetchFfnPage(client, canonicalUrl, headers: headers),
           ),
-          debugLog: debugLog,
         )).value;
         _throwIfOverScrapeLimit(first.html, canonicalUrl, ffnSessionToken);
         return _from(
@@ -331,55 +343,61 @@ class FicfetchClient {
     Duration chapterDelay = const Duration(seconds: 1),
     Uint8List? coverImage,
     void Function(FicSource source)? onSource,
+    bool raceSources = true,
   }) async {
     final (:canonicalUrl, :site) = normalizeUrl(url);
     _validateAo3Token(site, ao3SessionToken);
 
     final settled = Completer<void>();
     final transport = _proxyClient ?? _httpClient;
-    final raced = _firstSuccess<FicEpub>([
-      (
-        name: 'first-party EPUB',
-        run: () async {
-          final content = await _fetchContent(
-            canonicalUrl,
-            ao3SessionToken: ao3SessionToken,
-            ffnSessionToken: ffnSessionToken,
-            headers: headers,
-            chapterDelay: chapterDelay,
-            isCancelled: () => settled.isCompleted,
-          );
-          return (
-            value: buildEpub(content.value, coverPng: coverImage),
-            source: content.source,
-          );
-        },
-      ),
-      // Listed last for the same tie-break reason as in [fetchMetadata].
-      if (useFichub)
+    final raced = _firstSuccess<FicEpub>(
+      [
         (
-          name: 'FicHub EPUB',
+          name: 'first-party EPUB',
           run: () async {
-            final epub = await fetchFichubEpub(
-              transport,
+            final content = await _fetchContent(
               canonicalUrl,
-              canonicalUrl: canonicalUrl,
-              site: site,
-              userAgent: fichubUserAgent,
+              ao3SessionToken: ao3SessionToken,
+              ffnSessionToken: ffnSessionToken,
+              headers: headers,
+              chapterDelay: chapterDelay,
+              isCancelled: () => settled.isCompleted,
+              raceSources: raceSources,
             );
             return (
-              value: coverImage == null
-                  ? epub
-                  : FicEpub(
-                      bytes: addEpubCover(epub.bytes, coverImage),
-                      fileName: epub.fileName,
-                      metadata: epub.metadata,
-                    ),
-              source: FicSource.fichub,
+              value: buildEpub(content.value, coverPng: coverImage),
+              source: content.source,
             );
           },
         ),
-    ], debugLog: debugLog).whenComplete(settled.complete);
+        // Listed last for the same tie-break reason as in [fetchMetadata].
+        if (useFichub)
+          (
+            name: 'FicHub EPUB',
+            run: () async {
+              final epub = await fetchFichubEpub(
+                transport,
+                canonicalUrl,
+                canonicalUrl: canonicalUrl,
+                site: site,
+                userAgent: fichubUserAgent,
+              );
+              return (
+                value: coverImage == null
+                    ? epub
+                    : FicEpub(
+                        bytes: addEpubCover(epub.bytes, coverImage),
+                        fileName: epub.fileName,
+                        metadata: epub.metadata,
+                      ),
+                source: FicSource.fichub,
+              );
+            },
+          ),
+      ],
+      race: raceSources,
+      debugLog: debugLog,
+    ).whenComplete(settled.complete);
     final result = await raced;
     onSource?.call(result.source);
     return result.value;
@@ -446,8 +464,12 @@ class FicfetchClient {
   /// over a transient [FetchError]. Otherwise a fast, unhelpful "blocked"
   /// error from one client would mask the real reason the story could not
   /// be fetched.
+  ///
+  /// With [race] false, the contestants run one at a time in list order and
+  /// the next starts only after the previous failed.
   static Future<_Sourced<T>> _firstSuccess<T>(
     List<_Contestant<T>> contestants, {
+    required bool race,
     void Function(String message)? debugLog,
   }) async {
     if (contestants.isEmpty) {
@@ -460,6 +482,8 @@ class FicfetchClient {
     final clock = Stopwatch()..start();
     final failures = <({String name, Object error, StackTrace stack})>[];
     var pending = contestants.length;
+    var next = 0;
+    late final void Function() launchNext;
 
     void log(String message) => debugLog?.call('[ficfetch] $message');
 
@@ -470,7 +494,11 @@ class FicfetchClient {
         '$name failed after ${clock.elapsedMilliseconds}ms: '
         '${error.runtimeType}: $error',
       );
-      if (pending != 0 || completer.isCompleted) return;
+      if (completer.isCompleted) return;
+      if (pending != 0) {
+        if (!race) launchNext();
+        return;
+      }
 
       final best = _bestFailure(failures);
       for (final f in failures) {
@@ -489,7 +517,8 @@ class FicfetchClient {
       completer.completeError(best.error, best.stack);
     }
 
-    for (final contestant in contestants) {
+    launchNext = () {
+      final contestant = contestants[next++];
       final name = contestant.name;
       log('$name starting');
 
@@ -501,7 +530,7 @@ class FicfetchClient {
         attempt = contestant.run();
       } catch (error, stack) {
         record(name, error, stack);
-        continue;
+        return;
       }
 
       attempt.then(
@@ -518,6 +547,14 @@ class FicfetchClient {
         },
         onError: (Object error, StackTrace stack) => record(name, error, stack),
       );
+    };
+
+    if (race) {
+      while (next < contestants.length) {
+        launchNext();
+      }
+    } else {
+      launchNext();
     }
 
     return completer.future;

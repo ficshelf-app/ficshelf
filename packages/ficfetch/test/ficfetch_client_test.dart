@@ -739,6 +739,80 @@ void main() {
     });
   });
 
+  group('without racing', () {
+    const ao3Url = 'https://archiveofourown.org/works/16957743';
+
+    test('does not ask FicHub when the site answers', () async {
+      final stub = _StubClient();
+
+      final meta = await FicfetchClient(
+        stub,
+      ).fetchMetadata(ao3Url, raceSources: false);
+
+      expect(meta.title, 'for as long as you need us');
+      expect(stub.fichubRequests, isEmpty);
+    });
+
+    test('falls back to FicHub when the site fails', () async {
+      final sources = <FicSource>[];
+
+      await FicfetchClient(
+        _FichubOnlyClient(),
+      ).fetchMetadata(ao3Url, raceSources: false, onSource: sources.add);
+
+      expect(sources, [FicSource.fichub]);
+    });
+
+    test('does not ask the proxy when the direct client answers', () async {
+      final proxy = _StubClient();
+
+      await FicfetchClient(
+        _StubClient(),
+        proxyClient: proxy,
+      ).fetchMetadata(ao3Url, raceSources: false, useFichub: false);
+
+      expect(proxy.requests, isEmpty);
+    });
+
+    test('tries the proxy when the direct client fails', () async {
+      final proxy = _StubClient();
+
+      await FicfetchClient(
+        _AllDownClient(),
+        proxyClient: proxy,
+      ).fetchMetadata(ao3Url, raceSources: false, useFichub: false);
+
+      expect(proxy.siteRequests, isNotEmpty);
+    });
+
+    test('downloadEpub does not ask FicHub when the site answers', () async {
+      final stub = _StubClient();
+
+      await FicfetchClient(stub).downloadEpub(ao3Url, raceSources: false);
+
+      expect(stub.fichubRequests, isEmpty);
+    });
+
+    test('downloadEpub falls back to FicHub when the site fails', () async {
+      final epub = await FicfetchClient(
+        _FichubOnlyClient(),
+      ).downloadEpub(ao3Url, raceSources: false);
+
+      expect(epub.bytes, [1, 2, 3, 4]);
+    });
+
+    test('fetchContent tries the proxy only after the direct client', () async {
+      final proxy = _StubClient();
+
+      await FicfetchClient(
+        _StubClient(),
+        proxyClient: proxy,
+      ).fetchContent(ao3Url, raceSources: false);
+
+      expect(proxy.requests, isEmpty);
+    });
+  });
+
   group('onSource', () {
     const ao3Url = 'https://archiveofourown.org/works/16957743';
 

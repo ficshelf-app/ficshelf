@@ -232,6 +232,34 @@ void main() {
     expect(httpRequests.where((u) => u.host != 'fichub.net'), isEmpty);
   });
 
+  group('without racing', () {
+    test('asks the app first and leaves the site and FicHub alone', () async {
+      final api = _FakeFfnApi();
+
+      await clientWith(
+        api,
+      ).fetchMetadata(_ffnUrl, ffnSessionToken: 'tok', raceSources: false);
+
+      expect(api.calls, ['metadata:$_ffnUrl:tok']);
+      expect(httpRequests, isEmpty);
+    });
+
+    test('tries the site before FicHub when the app is down', () async {
+      final api = _FakeFfnApi(error: const FetchError('tunnel down'));
+
+      await expectLater(
+        clientWith(
+          api,
+        ).fetchMetadata(_ffnUrl, ffnSessionToken: 'tok', raceSources: false),
+        throwsA(isA<FetchError>()),
+      );
+
+      final hosts = httpRequests.map((u) => u.host).toList();
+      expect(hosts.first, endsWith('fanfiction.net'));
+      expect(hosts.last, 'fichub.net');
+    });
+  });
+
   group('onSource', () {
     test('names the app when it answers', () async {
       final sources = <FicSource>[];

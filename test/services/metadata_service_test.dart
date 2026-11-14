@@ -27,6 +27,7 @@ class FakeFicfetchClient extends FicfetchClient {
   FicEpub? nextEpubResult;
   String? lastFfnSessionToken;
   bool? lastUseFichub;
+  bool? lastRaceSources;
   FicSource source = FicSource.website;
   int ffnLoginCalls = 0;
   Exception? ffnLoginError;
@@ -47,9 +48,11 @@ class FakeFicfetchClient extends FicfetchClient {
     String? fichubUserAgent,
     bool useFichub = true,
     void Function(FicSource source)? onSource,
+    bool raceSources = true,
   }) async {
     fetchCalls++;
     onSource?.call(source);
+    lastRaceSources = raceSources;
     lastUseFichub = useFichub;
     lastUrl = url;
     lastSessionToken = ao3SessionToken;
@@ -73,9 +76,11 @@ class FakeFicfetchClient extends FicfetchClient {
     Duration chapterDelay = const Duration(seconds: 1),
     Uint8List? coverImage,
     void Function(FicSource source)? onSource,
+    bool raceSources = true,
   }) async {
     downloadCalls++;
     onSource?.call(source);
+    lastRaceSources = raceSources;
     lastUseFichub = useFichub;
     lastUrl = url;
     lastSessionToken = ao3SessionToken;
