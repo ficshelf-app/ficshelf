@@ -437,7 +437,7 @@ void main() {
         site: Site.ffn,
       );
 
-      test('loginFfn authenticates and persists credentials, session and pen name', () async {
+      test('loginFfn authenticates and persists credentials, session and login email', () async {
         final fakeSettings = _FakeSettings();
         final fakeClient = FakeFicfetchClient();
         final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
@@ -446,7 +446,7 @@ void main() {
 
         expect(session.tokenId, 'ffn-token-me@example.com');
         expect(fakeSettings.ffnSession, 'ffn-token-me@example.com');
-        expect(fakeSettings.ffnSavedUser, 'pen');
+        expect(fakeSettings.ffnSavedUser, 'me@example.com');
         expect(fakeSettings.ffnCredentials, (email: 'me@example.com', password: 'pw'));
       });
 
@@ -488,6 +488,7 @@ void main() {
         expect(fakeClient.fetchCalls, 2);
         expect(fakeClient.ffnLoginCalls, 1);
         expect(fakeSettings.ffnSession, 'ffn-token-me@example.com');
+        expect(fakeSettings.ffnSavedUser, 'me@example.com');
         expect(fakeClient.lastFfnSessionToken, 'ffn-token-me@example.com');
       });
 

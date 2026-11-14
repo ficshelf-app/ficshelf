@@ -448,20 +448,16 @@ class _FfnSessionSettingsSheet extends HookWidget {
 
       isLoading.value = true;
       try {
-        final session = await (metadataService ?? getIt<MetadataService>()).loginFfn(
-          email: emailController.text.trim(),
+        final email = emailController.text.trim();
+        await (metadataService ?? getIt<MetadataService>()).loginFfn(
+          email: email,
           password: passwordController.text.trim(),
         );
         if (context.mounted) {
           TextInput.finishAutofillContext();
           unawaited(HapticFeedback.mediumImpact());
           Navigator.pop(context);
-          AppNotifications.showSuccess(
-            context,
-            session.username != null
-                ? 'Connected to FanFiction.net as ${session.username}.'
-                : 'Connected to FanFiction.net.',
-          );
+          AppNotifications.showSuccess(context, 'Connected to FanFiction.net as $email.');
         }
       } on AuthFailedError catch (e) {
         fail(e.message);
@@ -508,7 +504,7 @@ class _FfnSessionSettingsSheet extends HookWidget {
       body: !inEditMode
           ? Text(
               account != null
-                  ? 'Connected as @$account. Stories download through the official app connection and your session renews automatically.'
+                  ? 'Connected as $account. Stories download through the official app connection and your session renews automatically.'
                   : 'Stories download through the official app connection and your session renews automatically.',
               style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
             )

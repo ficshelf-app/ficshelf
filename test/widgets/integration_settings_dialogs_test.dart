@@ -287,7 +287,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(settings.hasFfnSession.value, isTrue);
-      expect(settings.ffnAccount.value, 'pen');
+      expect(settings.ffnAccount.value, 'me@example.com');
+      expect(find.text('Connected to FanFiction.net as me@example.com.'), findsOneWidget);
       expect(await settings.readFfnSession(), 'tok-me@example.com');
       expect(await settings.readFfnCredentials(), (email: 'me@example.com', password: 'hunter2'));
     });
@@ -308,11 +309,11 @@ void main() {
 
     testWidgets('shows the connected summary and disconnects', (tester) async {
       await settings.saveFfnCredentials(email: 'me@example.com', password: 'pw');
-      await settings.saveFfnSession('token', 'reader');
+      await settings.saveFfnSession('token', 'me@example.com');
       await openSheet(tester);
 
       expect(find.text('Connected'), findsOneWidget);
-      expect(find.textContaining('Connected as @reader'), findsOneWidget);
+      expect(find.textContaining('Connected as me@example.com.'), findsOneWidget);
       expect(find.text('Change Account'), findsOneWidget);
       expect(find.byType(M3ETextFormField), findsNothing);
 
