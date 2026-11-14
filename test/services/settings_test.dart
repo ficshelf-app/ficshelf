@@ -172,18 +172,19 @@ void main() {
       expect(await settings.readFfnSession(), isNull);
       expect(await settings.readFfnCredentials(), isNull);
       expect(settings.hasFfnSession.value, false);
+      expect(settings.ffnAccount.value, isNull);
 
       await settings.saveFfnCredentials(email: ' me@example.com ', password: ' secret ');
-      await settings.saveFfnSession(' token-1 ', 'penname');
+      expect(settings.ffnAccount.value, 'me@example.com');
 
+      await settings.saveFfnSession(' token-1 ');
       expect(await settings.readFfnSession(), 'token-1');
       expect(await settings.readFfnCredentials(), (email: 'me@example.com', password: 'secret'));
       expect(settings.hasFfnSession.value, true);
-      expect(settings.ffnAccount.value, 'penname');
 
       await settings.saveFfnSession('token-2');
       expect(await settings.readFfnSession(), 'token-2');
-      expect(settings.ffnAccount.value, 'penname');
+      expect(settings.ffnAccount.value, 'me@example.com');
 
       await settings.clearFfn();
       expect(await settings.readFfnSession(), isNull);
@@ -196,7 +197,7 @@ void main() {
     test('restores the FFN login state on startup', () async {
       final secureStore = TestSecureSettingsStore();
       await secureStore.write('ffnSession', 'token');
-      await secureStore.write('ffnAccount', 'penname');
+      await secureStore.write('ffnEmail', 'me@example.com');
       final settings = Settings(
         localAuth: FakeLocalAuthentication(false),
         secureStore: secureStore,
@@ -204,7 +205,7 @@ void main() {
       await settings.initialize();
 
       expect(settings.hasFfnSession.value, true);
-      expect(settings.ffnAccount.value, 'penname');
+      expect(settings.ffnAccount.value, 'me@example.com');
       settings.dispose();
     });
   });

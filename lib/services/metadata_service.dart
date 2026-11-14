@@ -62,7 +62,7 @@ class MetadataService {
   Future<FfnSession> loginFfn({required String email, required String password}) async {
     final session = await _ficfetch.loginFfn(email: email, password: password);
     await _settings.saveFfnCredentials(email: email, password: password);
-    await _settings.saveFfnSession(session.tokenId, email);
+    await _settings.saveFfnSession(session.tokenId);
     return session;
   }
 
@@ -76,7 +76,7 @@ class MetadataService {
     if (creds == null) return null;
     try {
       final session = await _ficfetch.loginFfn(email: creds.email, password: creds.password);
-      await _settings.saveFfnSession(session.tokenId, creds.email);
+      await _settings.saveFfnSession(session.tokenId);
       return session.tokenId;
     } catch (_) {
       return null;

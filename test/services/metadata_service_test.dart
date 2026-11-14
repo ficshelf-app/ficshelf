@@ -181,9 +181,8 @@ class _FakeSettings extends Mock implements Settings {
   Future<String?> readFfnSession() async => ffnSession;
 
   @override
-  Future<void> saveFfnSession(String token, [String? username]) async {
+  Future<void> saveFfnSession(String token) async {
     ffnSession = token;
-    if (username != null) ffnSavedUser = username;
   }
 
   @override
@@ -192,6 +191,7 @@ class _FakeSettings extends Mock implements Settings {
   @override
   Future<void> saveFfnCredentials({required String email, required String password}) async {
     ffnCredentials = (email: email, password: password);
+    ffnSavedUser = email;
   }
 }
 
@@ -528,7 +528,6 @@ void main() {
         expect(fakeClient.fetchCalls, 2);
         expect(fakeClient.ffnLoginCalls, 1);
         expect(fakeSettings.ffnSession, 'ffn-token-me@example.com');
-        expect(fakeSettings.ffnSavedUser, 'me@example.com');
         expect(fakeClient.lastFfnSessionToken, 'ffn-token-me@example.com');
       });
 

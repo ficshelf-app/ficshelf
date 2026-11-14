@@ -180,19 +180,16 @@ class Settings {
   Future<void> saveFfnCredentials({required String email, required String password}) async {
     await _secureStore.write(_ffnEmail, email.trim());
     await _secureStore.write(_ffnPassword, password.trim());
+    ffnAccount.value = email.trim();
   }
 
-  Future<void> saveFfnSession(String token, [String? account]) async {
+  Future<void> saveFfnSession(String token) async {
     await _secureStore.write(_ffnSession, token.trim());
     hasFfnSession.value = true;
-    if (account != null && account.trim().isNotEmpty) {
-      await _secureStore.write(_ffnAccount, account.trim());
-      ffnAccount.value = account.trim();
-    }
   }
 
   Future<void> clearFfn() async {
-    for (final key in [_ffnSession, _ffnEmail, _ffnPassword, _ffnAccount]) {
+    for (final key in [_ffnSession, _ffnEmail, _ffnPassword]) {
       await _secureStore.delete(key);
     }
     hasFfnSession.value = false;
@@ -222,8 +219,8 @@ class Settings {
     ao3Username.value = savedUsername?.trim().isNotEmpty == true ? savedUsername!.trim() : null;
 
     hasFfnSession.value = (await _secureStore.read(_ffnSession))?.trim().isNotEmpty == true;
-    final savedFfnAccount = (await _secureStore.read(_ffnAccount))?.trim();
-    ffnAccount.value = savedFfnAccount?.isNotEmpty == true ? savedFfnAccount : null;
+    final savedFfnEmail = (await _secureStore.read(_ffnEmail))?.trim();
+    ffnAccount.value = savedFfnEmail?.isNotEmpty == true ? savedFfnEmail : null;
   }
 
   void dispose() {
@@ -239,4 +236,3 @@ const _ao3Password = 'ao3Password';
 const _ffnSession = 'ffnSession';
 const _ffnEmail = 'ffnEmail';
 const _ffnPassword = 'ffnPassword';
-const _ffnAccount = 'ffnAccount';

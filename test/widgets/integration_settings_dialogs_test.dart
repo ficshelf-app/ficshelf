@@ -309,7 +309,7 @@ void main() {
 
     testWidgets('shows the connected summary and disconnects', (tester) async {
       await settings.saveFfnCredentials(email: 'me@example.com', password: 'pw');
-      await settings.saveFfnSession('token', 'me@example.com');
+      await settings.saveFfnSession('token');
       await openSheet(tester);
 
       expect(find.text('Connected'), findsOneWidget);
