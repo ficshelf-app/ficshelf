@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficfetch/ficfetch.dart' show ffnScrapeChapterLimit;
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/features/settings/use_settings_controller.dart';
 import 'package:ficshelf/features/settings/widgets/settings_list.dart';
@@ -33,7 +34,7 @@ class SettingsIntegrationsSection extends StatelessWidget {
           SettingsRow(
             icon: M3EIcons.menu_book,
             headline: 'FanFiction.net',
-            supportingText: 'Fast, Cloudflare-free downloads',
+            supportingText: 'Download stories over $ffnScrapeChapterLimit chapters',
             trailing: _ConfiguredStatus(isSet: controller.hasFfnSession),
             onTap: controller.onOpenFfnSettings,
           ),

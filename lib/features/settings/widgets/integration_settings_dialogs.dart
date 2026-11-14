@@ -516,6 +516,7 @@ class _FfnSessionSettingsSheet extends HookWidget {
                   spacing: AppSpacing.md,
                   children: [
                     Text(
+                      'Log in to download stories longer than $ffnScrapeChapterLimit chapters. '
                       'Signed up with Google or Apple? Set a password in your FanFiction.net account settings first.',
                       style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
                     ),

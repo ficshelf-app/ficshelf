@@ -137,6 +137,7 @@ void main() {
     expect(find.text('BookFusion'), findsOneWidget);
     expect(find.text('AO3'), findsOneWidget);
     expect(find.text('FanFiction.net'), findsOneWidget);
+    expect(find.text('Download stories over 15 chapters'), findsOneWidget);
 
     expect(find.byType(SettingsDataSection), findsOneWidget);
     expect(find.text('Data'), findsOneWidget);
