@@ -272,7 +272,7 @@ void main() {
     await tester.tap(find.text('Fetch from all sources at once'));
     await tester.pumpAndSettle();
     expect(settings.raceSources.value, isFalse);
-    expect(find.textContaining('one at a time'), findsOneWidget);
+    expect(find.textContaining('one source at a time'), findsOneWidget);
 
     await tester.tap(find.text('Fetch from all sources at once'));
     await tester.pumpAndSettle();
