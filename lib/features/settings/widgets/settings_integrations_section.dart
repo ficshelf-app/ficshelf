@@ -38,6 +38,18 @@ class SettingsIntegrationsSection extends StatelessWidget {
             trailing: _ConfiguredStatus(isSet: controller.hasFfnSession),
             onTap: controller.onOpenFfnSettings,
           ),
+        SettingsRow(
+          icon: M3EIcons.cloud_download,
+          headline: 'FicHub',
+          supportingText: 'Fallback source. Shares the links you add with FicHub',
+          trailing: IgnorePointer(
+            child: M3ESwitch(
+              value: controller.fichubEnabled,
+              onChanged: controller.onFichubToggled,
+            ),
+          ),
+          onTap: () => controller.onFichubToggled(!controller.fichubEnabled),
+        ),
       ],
     );
   }

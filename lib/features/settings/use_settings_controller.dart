@@ -36,6 +36,7 @@ typedef SettingsControllerState = ({
   bool hasBookFusionApiKey,
   bool hasAo3SessionToken,
   bool hasFfnSession,
+  bool fichubEnabled,
   bool isSyncing,
   DateTime? lastSyncAt,
   String? syncError,
@@ -54,6 +55,7 @@ typedef SettingsControllerState = ({
   VoidCallback onOpenBookFusionSettings,
   VoidCallback onOpenAo3Settings,
   VoidCallback onOpenFfnSettings,
+  ValueChanged<bool> onFichubToggled,
 });
 
 SettingsControllerState useSettingsController() {
@@ -69,6 +71,7 @@ SettingsControllerState useSettingsController() {
   final hasBookFusionApiKey = useValueListenable(settings.hasBookFusionApiKey);
   final hasAo3SessionToken = useValueListenable(settings.hasAo3SessionToken);
   final hasFfnSession = useValueListenable(settings.hasFfnSession);
+  final fichubEnabled = useValueListenable(settings.fichubEnabled);
   final syncService = getIt<SyncService>();
   final trashService = getIt<TrashService>();
   final isSyncing = useValueListenable(syncService.isSyncing);
@@ -323,6 +326,10 @@ SettingsControllerState useSettingsController() {
     showFfnSessionSettingsDialog(context, settings);
   }, [context, settings]);
 
+  final onFichubToggled = useCallback((bool value) {
+    settings.fichubEnabled.value = value;
+  }, [settings]);
+
   return (
     user: user,
     biometricsEnabled: biometricsEnabled,
@@ -330,6 +337,7 @@ SettingsControllerState useSettingsController() {
     hasBookFusionApiKey: hasBookFusionApiKey,
     hasAo3SessionToken: hasAo3SessionToken,
     hasFfnSession: hasFfnSession,
+    fichubEnabled: fichubEnabled,
     isSyncing: isSyncing,
     lastSyncAt: lastSyncAt,
     syncError: syncError,
@@ -348,6 +356,7 @@ SettingsControllerState useSettingsController() {
     onOpenBookFusionSettings: onOpenBookFusionSettings,
     onOpenAo3Settings: onOpenAo3Settings,
     onOpenFfnSettings: onOpenFfnSettings,
+    onFichubToggled: onFichubToggled,
   );
 }
 

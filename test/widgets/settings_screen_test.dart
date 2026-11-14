@@ -233,6 +233,28 @@ void main() {
     expect(find.text('Log In'), findsOneWidget);
   });
 
+  testWidgets('tapping the FicHub row toggles the setting', (tester) async {
+    setupViewport(tester);
+    userService.currentUser.value = AppUser(
+      id: 'online-user-123',
+      email: 'reader@example.com',
+      createdAt: DateTime(2025, 1, 15),
+      type: UserType.online,
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    expect(settings.fichubEnabled.value, isTrue);
+    await tester.tap(find.text('FicHub'));
+    await tester.pumpAndSettle();
+    expect(settings.fichubEnabled.value, isFalse);
+
+    await tester.tap(find.text('FicHub'));
+    await tester.pumpAndSettle();
+    expect(settings.fichubEnabled.value, isTrue);
+  });
+
   testWidgets('tapping FanFiction.net card opens settings dialog', (tester) async {
     setupViewport(tester);
     userService.currentUser.value = AppUser(
