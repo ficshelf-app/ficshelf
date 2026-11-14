@@ -1,5 +1,8 @@
 # FanFiction.net scraping spec
 
+> [!NOTE]
+> For the high-speed official mobile app protocol bypassing Cloudflare completely, see [`ffn_app_api.md`](ffn_app_api.md). The spec below describes the fallback web HTML scraping engine.
+
 ## Supported URLs
 
 - `https://www.fanfiction.net/s/<id>/<chapter>/[title-slug]`
