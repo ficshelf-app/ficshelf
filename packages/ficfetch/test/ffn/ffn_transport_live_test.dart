@@ -23,6 +23,13 @@ void main() {
     );
   });
 
+  test('server rejects an unknown account as an auth failure', () {
+    expect(
+      const FfnApiClient().login('ficshelf-probe-nobody@example.com', 'x'),
+      throwsA(isA<AuthFailedException>()),
+    );
+  });
+
   final email = Platform.environment['FFN_EMAIL'];
   final password = Platform.environment['FFN_PASSWORD'];
   test(

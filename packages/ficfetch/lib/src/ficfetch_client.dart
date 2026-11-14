@@ -346,7 +346,8 @@ class FicfetchClient {
   /// Authenticates with FanFiction.net's app API and returns the session whose
   /// `tokenId` is the `ffnSessionToken` for later calls.
   ///
-  /// Throws [AuthFailedError] for bad credentials or an unreachable server.
+  /// Throws [AuthFailedError] for bad credentials and [FetchError] when the
+  /// app servers cannot be reached.
   Future<FfnSession> loginFfn({
     required String email,
     required String password,

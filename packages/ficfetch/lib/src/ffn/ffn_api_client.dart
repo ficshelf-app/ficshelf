@@ -49,25 +49,28 @@ class FfnApiClient {
   const FfnApiClient();
 
   Future<FfnSession> login(String email, String password) async {
-    try {
-      final (headers, body) = await _send(
-        '/apn/login/v3',
-        fields: {
-          'email': email,
-          'password': password,
-          'uuid': _uuid(),
-          'platform': 'android',
-          'needcaptcha': '0',
-          'captcha': 'captchaInput',
-        },
-      );
-      throwIfFfnError(headers, body);
-      return FfnSession.fromJson(
-        jsonDecode(_envelope(body)!['Data'] as String) as Map<String, dynamic>,
-      );
-    } on FetchException catch (e) {
-      throw AuthFailedException(e.message);
+    final (headers, body) = await _send(
+      '/apn/login/v3',
+      fields: {
+        'email': email,
+        'password': password,
+        'uuid': _uuid(),
+        'platform': 'android',
+        'needcaptcha': '0',
+        'captcha': 'captchaInput',
+      },
+    );
+    final envelope = _envelope(body);
+    if (envelope case {
+      'Code': final int code,
+      'Data': final data,
+    } when code != 0) {
+      throw AuthFailedException('Login failed: $data');
     }
+    throwIfFfnError(headers, body);
+    return FfnSession.fromJson(
+      jsonDecode(envelope!['Data'] as String) as Map<String, dynamic>,
+    );
   }
 
   Future<FicMetadata> fetchMetadata(
