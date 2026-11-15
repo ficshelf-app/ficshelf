@@ -28,7 +28,7 @@ class FakeFicfetchClient extends FicfetchClient {
   String? lastFfnSessionToken;
   bool? lastUseFichub;
   bool? lastRaceSources;
-  FicSource source = FicSource.website;
+  FicSource source = FicSource.direct;
   int ffnLoginCalls = 0;
   Exception? ffnLoginError;
 

@@ -63,7 +63,8 @@ class FicMetadata {
 /// Where a fetch was answered from.
 enum FicSource {
   ffnApp('the FanFiction.net app'),
-  website('the original site'),
+  direct('the original site'),
+  proxy('the original site'),
   fichub('FicHub');
 
   const FicSource(this.label);

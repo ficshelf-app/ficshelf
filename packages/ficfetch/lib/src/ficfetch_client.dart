@@ -299,15 +299,16 @@ class FicfetchClient {
             );
           }
         }
-        final first = (await race(
+        final firstPage = await race(
           (client) async => (
             client: client,
             html: await fetchFfnPage(client, canonicalUrl, headers: headers),
           ),
-        )).value;
+        );
+        final first = firstPage.value;
         _throwIfOverScrapeLimit(first.html, canonicalUrl, ffnSessionToken);
         return _from(
-          FicSource.website,
+          firstPage.source,
           fetchFfnContentFrom(
             first.client,
             canonicalUrl,
@@ -594,8 +595,10 @@ class FicfetchClient {
     Site site,
     Future<T> Function(Client client) run,
   ) {
-    Future<_Sourced<T>> on(Client client) =>
-        _from(FicSource.website, run(client));
+    Future<_Sourced<T>> on(Client client) => _from(
+      identical(client, _httpClient) ? FicSource.direct : FicSource.proxy,
+      run(client),
+    );
     final proxy = _proxyClient;
     if (site == Site.siye && proxy != null) {
       return [(name: 'proxy (SIYE)', run: () => on(proxy))];

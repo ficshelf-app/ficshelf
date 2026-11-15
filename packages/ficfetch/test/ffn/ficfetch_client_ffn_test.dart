@@ -302,7 +302,7 @@ void main() {
         onSource: sources.add,
       );
 
-      expect(sources, [FicSource.website]);
+      expect(sources, [FicSource.direct]);
     });
   });
 

@@ -850,7 +850,23 @@ void main() {
       await siteOnly.fetchContent(ao3Url, onSource: sources.add);
       await siteOnly.downloadEpub(ao3Url, onSource: sources.add);
 
-      expect(sources, List.filled(3, FicSource.website));
+      expect(sources, List.filled(3, FicSource.direct));
+    });
+
+    test('names the proxy when the direct client is blocked', () async {
+      final sources = <FicSource>[];
+      final raced = FicfetchClient(
+        _ChallengeClient(),
+        proxyClient: _StubClient(),
+      );
+
+      await raced.fetchMetadata(
+        'https://www.fanfiction.net/s/5782108/1/',
+        useFichub: false,
+        onSource: sources.add,
+      );
+
+      expect(sources, [FicSource.proxy]);
     });
   });
 }
