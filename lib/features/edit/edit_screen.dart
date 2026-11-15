@@ -63,6 +63,7 @@ class EditScreen extends HookWidget {
                           form: form,
                           isLoading: controller.isLoading,
                           fetchError: controller.fetchError,
+                          fetchedVia: controller.fetchedVia,
                           onFetch: controller.onLoadFromUrl,
                           onPasteAndFetch: ficId == null ? controller.onPasteAndFetch : null,
                         ),

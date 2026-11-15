@@ -9,6 +9,7 @@ import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/features/edit/fetch_failure_message.dart';
+import 'package:ficshelf/features/edit/fetch_source_label.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -25,6 +26,7 @@ typedef EditControllerState = ({
   bool isInitialLoadComplete,
   bool hasUnsavedChanges,
   String? fetchError,
+  String? fetchedVia,
   VoidCallback onClose,
   Future<void> Function(String url) onLoadFromUrl,
   Future<void> Function() onPasteAndFetch,
@@ -45,6 +47,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
   final isInitialLoadComplete = useState(ficId == null && url == null);
   final hasUnsavedChanges = useState(false);
   final fetchError = useState<String?>(null);
+  final fetchedVia = useState<String?>(null);
 
   useEffect(() {
     var lastUrl = form.sourceController.text;
@@ -52,6 +55,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
       if (form.sourceController.text == lastUrl) return;
       lastUrl = form.sourceController.text;
       fetchError.value = null;
+      fetchedVia.value = null;
     }
 
     form.sourceController.addListener(clearOnEdit);
@@ -104,13 +108,14 @@ EditControllerState useEditController({String? ficId, String? url}) {
 
   Future<void> loadFieldsFromUrl(String url) async {
     fetchError.value = null;
+    fetchedVia.value = null;
     isLoading.value = true;
     try {
       FicSource? source;
       final meta = await ficHub.fetchFicMetadata(Uri.parse(url), onSource: (s) => source = s);
       form.applyMeta(meta);
-      if (source case final s? when context.mounted) {
-        AppNotifications.showInfo(context, 'Details fetched from ${s.label}.');
+      if (source case final s?) {
+        fetchedVia.value = fetchSourceLabel(s, normalizeUrl(url).site);
       }
     } on UnsupportedUrlError catch (e, stackTrace) {
       errorReporter.log(e, stackTrace);
@@ -216,6 +221,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
     isInitialLoadComplete: isInitialLoadComplete.value,
     hasUnsavedChanges: hasUnsavedChanges.value,
     fetchError: fetchError.value,
+    fetchedVia: fetchedVia.value,
     onClose: onClose,
     onLoadFromUrl: onLoadFromUrl,
     onPasteAndFetch: pasteAndFetch,

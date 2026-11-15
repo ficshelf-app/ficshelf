@@ -10,6 +10,7 @@ class EditSourceSection extends StatelessWidget {
     required this.form,
     required this.isLoading,
     required this.fetchError,
+    required this.fetchedVia,
     required this.onFetch,
     this.onPasteAndFetch,
     super.key,
@@ -17,6 +18,7 @@ class EditSourceSection extends StatelessWidget {
   final FicFormController form;
   final bool isLoading;
   final String? fetchError;
+  final String? fetchedVia;
   final Future<void> Function(String url) onFetch;
   final Future<void> Function()? onPasteAndFetch;
 
@@ -81,7 +83,9 @@ class EditSourceSection extends StatelessWidget {
                       spacing: AppSpacing.md,
                       mainAxisAlignment: .end,
                       children: [
-                        if (!isNew)
+                        if (fetchedVia case final via?)
+                          _FetchedViaCaption(via).expanded()
+                        else if (!isNew)
                           Text(
                             'Replaces title, author, tags and counts below.',
                             style: theme.typeScale.bodySmall.copyWith(
@@ -140,6 +144,31 @@ class _FetchErrorBanner extends StatelessWidget {
             ).expanded(),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FetchedViaCaption extends StatelessWidget {
+  const new(this.via);
+  final String via;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+
+    return Semantics(
+      liveRegion: true,
+      child: Row(
+        spacing: AppSpacing.xs,
+        children: [
+          Icon(M3EIcons.check_rounded, size: AppIconSize.sm, color: scheme.success),
+          Text(
+            'Fetched via $via',
+            style: theme.typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
+          ).expanded(),
+        ],
       ),
     );
   }
