@@ -30,6 +30,19 @@ class RefreshDao extends DatabaseAccessor<Database> with _$RefreshDaoMixin {
         .get();
   }
 
+  Future<List<DueFic>> checkableOngoingFics() {
+    final query = select(fics).join([_stateJoin])
+      ..where(
+        _isCheckable &
+            (ficRefreshStates.lastError.isNull() |
+                ficRefreshStates.lastError.isNotIn([authRequiredError, notFoundError])),
+      )
+      ..orderBy([OrderingTerm.asc(ficRefreshStates.lastCheckedAt, nulls: .first)]);
+    return query
+        .map((row) => (fic: row.readTable(fics), state: row.readTableOrNull(ficRefreshStates)))
+        .get();
+  }
+
   Future<int> countDue(DateTime now) {
     final count = countAll();
     final query = selectOnly(fics).join([_stateJoin])

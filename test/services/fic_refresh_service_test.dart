@@ -414,6 +414,64 @@ void main() {
     expect(metadata.fetched, ['${_ao3}1', '${_ao3}2']);
   });
 
+  group('forced run', () {
+    Future<Fic> seedScheduled(String url, {String? lastError, int failures = 0}) async {
+      final fic = await seed(url);
+      metadata.metas[url] = _meta(url);
+      await db.refreshDao.recordCheck(
+        fic.id,
+        checkedAt: now,
+        nextCheckAt: now.add(const Duration(days: 2)),
+        consecutiveFailures: failures,
+        lastError: lastError,
+      );
+      return fic;
+    }
+
+    Future<RefreshFinished> runForced() async =>
+        await createService().run(budget: const Duration(hours: 1), force: true) as RefreshFinished;
+
+    test('checks fics that are not due, retrying backoff but not parked ones', () async {
+      await seedScheduled('${_ao3}1');
+      await seedScheduled('${_ao3}2', lastError: 'fetch', failures: 2);
+      await seedScheduled('${_ao3}3', lastError: 'notFound', failures: 1);
+      await seedScheduled('${_ao3}4', lastError: 'authRequired');
+
+      final scheduled = await runOnce();
+      final forced = await runForced();
+
+      expect(scheduled.checked, 0);
+      expect(forced.checked, 2);
+      expect(metadata.fetched, ['${_ao3}1', '${_ao3}2']);
+      expect(await db.refreshDao.countDue(now), 0);
+    });
+
+    test('still honours an active site cooldown', () async {
+      await seedScheduled('${_ao3}1');
+      await seedScheduled('${_ffn}1');
+      await prefs().setInt(
+        'refreshCooldown.ao3',
+        now.add(const Duration(hours: 5)).millisecondsSinceEpoch,
+      );
+
+      final forced = await runForced();
+
+      expect(metadata.fetched, ['${_ffn}1']);
+      expect(forced.cooledDown, {Site.ao3});
+    });
+
+    test('a second forced run re-checks the same fics', () async {
+      await seedScheduled('${_ao3}1');
+
+      await runForced();
+      now = now.add(const Duration(minutes: 5));
+      final second = await runForced();
+
+      expect(second.checked, 1);
+      expect(metadata.fetched, hasLength(2));
+    });
+  });
+
   test('lanes run in parallel across sites and serially within a site', () async {
     for (var i = 1; i <= 3; i++) {
       for (final url in ['$_ao3$i', '$_ffn$i']) {

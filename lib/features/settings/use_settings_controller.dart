@@ -338,7 +338,7 @@ SettingsControllerState useSettingsController() {
 
     refreshService.progress.addListener(publishProgress);
     try {
-      final report = await refreshService.run(budget: const Duration(hours: 1));
+      final report = await refreshService.run(budget: const Duration(hours: 1), force: true);
       AppNotifications.showGlobal(_describeRefresh(report));
     } catch (e, stackTrace) {
       errorReporter.log(e, stackTrace);
@@ -427,7 +427,7 @@ SettingsControllerState useSettingsController() {
 
 String _describeRefresh(RefreshReport report) => switch (report) {
   RefreshSkipped() => 'Already checking for updates',
-  RefreshFinished(checked: 0, cooledDown: Set(isEmpty: true)) => 'No ongoing fics due',
+  RefreshFinished(checked: 0, cooledDown: Set(isEmpty: true)) => 'No ongoing fics to check',
   RefreshFinished(:final checked, :final updates, :final failed, :final cooledDown) => [
     'Checked $checked ${checked == 1 ? 'fic' : 'fics'}',
     '${updates.length} updated',

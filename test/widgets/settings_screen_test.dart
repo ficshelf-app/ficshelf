@@ -310,7 +310,7 @@ void main() {
     expect(settings.checkOngoingFics.value, isTrue);
   });
 
-  testWidgets('check for updates reports when no ongoing fics are due', (tester) async {
+  testWidgets('check for updates reports when there are no ongoing fics', (tester) async {
     setupViewport(tester);
 
     await tester.pumpWidget(createTestWidget());
@@ -320,7 +320,7 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump();
 
-    expect(find.text('No ongoing fics due'), findsOneWidget);
+    expect(find.text('No ongoing fics to check'), findsOneWidget);
   });
 
   testWidgets('tapping FanFiction.net card opens settings dialog', (tester) async {

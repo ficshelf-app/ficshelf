@@ -94,7 +94,7 @@ class FicRefreshService {
 
   ValueListenable<RefreshProgress?> get progress => _progress;
 
-  Future<RefreshReport> run({required Duration budget, int? maxFics}) async {
+  Future<RefreshReport> run({required Duration budget, int? maxFics, bool force = false}) async {
     if (_running) return _skipped();
     _running = true;
     try {
@@ -104,7 +104,7 @@ class FicRefreshService {
 
       await _prefs.setInt(_leaseKey, start.add(budget + _leaseSlack).millisecondsSinceEpoch);
       try {
-        return await _sweep(start.add(budget), maxFics);
+        return await _sweep(start.add(budget), maxFics, force);
       } finally {
         _progress.value = null;
         await _prefs.remove(_leaseKey);
@@ -119,8 +119,10 @@ class FicRefreshService {
     return const RefreshSkipped();
   }
 
-  Future<RefreshReport> _sweep(DateTime deadline, int? maxFics) async {
-    final due = await _refreshDao.dueOngoingFics(_now(), limit: maxFics);
+  Future<RefreshReport> _sweep(DateTime deadline, int? maxFics, bool force) async {
+    final due = force
+        ? await _refreshDao.checkableOngoingFics()
+        : await _refreshDao.dueOngoingFics(_now(), limit: maxFics);
     final tally = _Tally(_progress, due.length);
     final lanes = <Site, List<DueFic>>{};
     for (final entry in due) {
