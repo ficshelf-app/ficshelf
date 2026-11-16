@@ -41,7 +41,7 @@ typedef SettingsControllerState = ({
   bool fichubEnabled,
   bool raceSources,
   bool isSyncing,
-  bool isCheckingUpdates,
+  RefreshProgress? refreshProgress,
   DateTime? lastSyncAt,
   String? syncError,
   bool isConnected,
@@ -90,7 +90,7 @@ SettingsControllerState useSettingsController() {
   final ficCount = useStream(useMemoized(() => ficsDao.queryFicCount().watchSingleOrNull()));
   final tapCount = useState(0);
   final refreshService = getIt<FicRefreshService>();
-  final isCheckingUpdates = useState(false);
+  final refreshProgress = useValueListenable(refreshService.progress);
 
   final onOpenAbout = useCallback(() {
     context.navigateTo(const AboutRoute());
@@ -320,10 +320,8 @@ SettingsControllerState useSettingsController() {
   }, [context, errorReporter, isSyncing, syncService, user]);
 
   final onCheckUpdates = useCallback(() async {
-    if (isCheckingUpdates.value) return;
-    isCheckingUpdates.value = true;
     try {
-      final report = await refreshService.run(budget: const Duration(minutes: 2));
+      final report = await refreshService.run(budget: const Duration(hours: 1));
       if (context.mounted) AppNotifications.showInfo(context, _describeRefresh(report));
     } catch (e, stackTrace) {
       if (context.mounted) {
@@ -334,10 +332,8 @@ SettingsControllerState useSettingsController() {
           message: 'Error checking for updates',
         );
       }
-    } finally {
-      if (context.mounted) isCheckingUpdates.value = false;
     }
-  }, [context, errorReporter, isCheckingUpdates, refreshService]);
+  }, [context, errorReporter, refreshService]);
 
   final onLogout = useCallback(() async {
     await confirmLogoutAndLeave(context, isOffline: user?.isOffline == true);
@@ -373,7 +369,7 @@ SettingsControllerState useSettingsController() {
     fichubEnabled: fichubEnabled,
     raceSources: raceSources,
     isSyncing: isSyncing,
-    isCheckingUpdates: isCheckingUpdates.value,
+    refreshProgress: refreshProgress,
     lastSyncAt: lastSyncAt,
     syncError: syncError,
     isConnected: isConnected,

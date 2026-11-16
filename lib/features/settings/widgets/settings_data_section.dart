@@ -10,19 +10,25 @@ class SettingsDataSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final progress = controller.refreshProgress;
     return SettingsList(
       title: 'Data',
       rows: [
         SettingsRow(
           icon: M3EIcons.update,
           headline: 'Check for updates now',
-          supportingText: controller.isCheckingUpdates
-              ? 'Checking ongoing fics…'
-              : 'Look for new chapters in ongoing fics',
-          trailing: controller.isCheckingUpdates
-              ? const M3ELoadingIndicator(size: AppIconSize.lg)
-              : null,
-          enabled: !controller.isCheckingUpdates,
+          supportingText: switch (progress) {
+            (:final checked, :final total) => 'Checked $checked of $total',
+            null => 'Look for new chapters in ongoing fics',
+          },
+          trailing: switch (progress) {
+            (:final checked, :final total) => M3EProgressIndicator.circular(
+              value: total == 0 ? 0 : checked / total,
+              size: AppIconSize.lg,
+            ),
+            null => null,
+          },
+          enabled: progress == null,
           onTap: controller.onCheckUpdates,
         ),
         SettingsRow(
