@@ -1,23 +1,14 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/scheme_colors.dart';
+import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-class NoticeBanner extends StatelessWidget {
-  const new({
-    required this.icon,
-    required this.title,
-    required this.body,
-    required this.onDismiss,
-    this.onTap,
-    super.key,
-  });
-  final IconData icon;
-  final String title;
-  final String body;
+class MilestoneBanner extends StatelessWidget {
+  const new({required this.milestone, required this.onDismiss, super.key});
+  final Milestone milestone;
   final VoidCallback onDismiss;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +23,6 @@ class NoticeBanner extends StatelessWidget {
         variant: M3ECardVariant.filled,
         color: surface,
         padding: EdgeInsets.zero,
-        onPressed: onTap,
         child: Row(
           spacing: AppSpacing.md,
           children: [
@@ -42,7 +32,7 @@ class NoticeBanner extends StatelessWidget {
               height: 52,
               color: scheme.warning,
               child: Center(
-                child: Icon(icon, color: onSeal, size: AppIconSize.lg),
+                child: Icon(milestone.icon, color: onSeal, size: AppIconSize.lg),
               ),
             ),
             Column(
@@ -50,10 +40,13 @@ class NoticeBanner extends StatelessWidget {
               mainAxisSize: .min,
               children: [
                 Text(
-                  title,
+                  milestone.title,
                   style: typeScale.titleMedium.copyWith(fontWeight: .w700, color: scheme.onSurface),
                 ),
-                Text(body, style: typeScale.bodySmall.copyWith(color: scheme.onSurface)),
+                Text(
+                  milestone.description,
+                  style: typeScale.bodySmall.copyWith(color: scheme.onSurface),
+                ),
               ],
             ).expanded(),
             M3EIconButton(

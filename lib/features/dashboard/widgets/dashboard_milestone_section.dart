@@ -1,29 +1,27 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/features/dashboard/dashboard_notice.dart';
-import 'package:ficshelf/features/dashboard/widgets/notice_banner.dart';
+import 'package:ficshelf/features/milestones/milestone.dart';
+import 'package:ficshelf/features/milestones/widgets/milestone_banner.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DashboardNoticeSection extends StatelessWidget {
+class DashboardMilestoneSection extends StatelessWidget {
   const new({
-    required this.notices,
+    required this.milestones,
     required this.onDismiss,
     required this.onDismissAll,
-    required this.onOpenFic,
     super.key,
   });
-  final List<DashboardNotice> notices;
-  final void Function(DashboardNotice notice) onDismiss;
+  final List<Milestone> milestones;
+  final void Function(String id) onDismiss;
   final VoidCallback onDismissAll;
-  final void Function(String ficId) onOpenFic;
 
   @override
   Widget build(BuildContext context) {
-    final active = notices.firstOrNull;
+    final active = milestones.firstOrNull;
     return Column(
       children: [
-        if (notices.length > 1)
+        if (milestones.length > 1)
           Align(
             alignment: Alignment.centerRight,
             child: M3EButton(
@@ -48,17 +46,11 @@ class DashboardNoticeSection extends StatelessWidget {
             );
           },
           child: active == null
-              ? const SizedBox(key: ValueKey('notice_hidden'))
-              : NoticeBanner(
-                  key: ValueKey(active.key),
-                  icon: active.icon,
-                  title: active.title,
-                  body: active.body,
-                  onDismiss: () => onDismiss(active),
-                  onTap: switch (active) {
-                    MilestoneNotice() => null,
-                    FicUpdateNotice(:final fic) => () => onOpenFic(fic.id),
-                  },
+              ? const SizedBox(key: ValueKey('milestone_hidden'))
+              : MilestoneBanner(
+                  key: ValueKey('milestone_${active.id}'),
+                  milestone: active,
+                  onDismiss: () => onDismiss(active.id),
                 ),
         ),
       ],

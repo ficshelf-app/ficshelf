@@ -4,7 +4,7 @@ import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/dashboard/use_dashboard_controller.dart';
-import 'package:ficshelf/features/dashboard/widgets/dashboard_notice_section.dart';
+import 'package:ficshelf/features/dashboard/widgets/dashboard_milestone_section.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_quick_update_carousel.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_stats_section.dart';
 import 'package:ficshelf/features/dashboard/widgets/discovery_section.dart';
@@ -43,11 +43,10 @@ class DashboardScreen extends HookWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
             children: [
-              DashboardNoticeSection(
-                notices: controller.notices,
-                onDismiss: controller.onDismissNotice,
-                onDismissAll: controller.onDismissAllNotices,
-                onOpenFic: controller.onOpenFic,
+              DashboardMilestoneSection(
+                milestones: controller.milestones,
+                onDismiss: controller.onDismissMilestone,
+                onDismissAll: controller.onDismissAllMilestones,
               ),
               DashboardQuickUpdateCarousel(
                 currentlyReading: controller.currentlyReading,
