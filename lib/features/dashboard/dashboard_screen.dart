@@ -8,6 +8,7 @@ import 'package:ficshelf/features/dashboard/widgets/dashboard_milestone_section.
 import 'package:ficshelf/features/dashboard/widgets/dashboard_quick_update_carousel.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_stats_section.dart';
 import 'package:ficshelf/features/dashboard/widgets/discovery_section.dart';
+import 'package:ficshelf/features/dashboard/widgets/fic_updates_summary.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +48,11 @@ class DashboardScreen extends HookWidget {
                 milestones: controller.milestones,
                 onDismiss: controller.onDismissMilestone,
                 onDismissAll: controller.onDismissAllMilestones,
+              ),
+              FicUpdatesSummary(
+                updates: controller.ficUpdates,
+                onMarkSeen: controller.onMarkUpdatesSeen,
+                onOpenFic: controller.onOpenFic,
               ),
               DashboardQuickUpdateCarousel(
                 currentlyReading: controller.currentlyReading,

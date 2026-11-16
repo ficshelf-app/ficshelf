@@ -9,6 +9,7 @@ import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/features/dashboard/dashboard_screen.dart';
+import 'package:ficshelf/features/dashboard/widgets/fic_updates_sheet.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -89,6 +90,42 @@ void main() {
     expect(find.text('Discovery'), findsOneWidget);
     expect(find.text('No fics in this category yet.'), findsOneWidget);
     expect(find.byIcon(M3EIcons.inbox), findsOneWidget);
+  });
+
+  testWidgets('summarises a fic update, lists it in the sheet and marks it seen', (tester) async {
+    setupViewport(tester);
+    final fic = await database.ficsDao.createFic(
+      createTestFicsCompanion(title: 'Slow Burn', author: 'Jane Smith'),
+    );
+    await tester.runAsync(
+      () => database.refreshDao.recordCheck(
+        fic.id,
+        checkedAt: DateTime.now(),
+        nextCheckAt: DateTime.now(),
+        consecutiveFailures: 0,
+        unseenUpdate: .newChapters,
+      ),
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Slow Burn has new chapters'));
+    await tester.pumpAndSettle();
+
+    final sheet = find.byType(FicUpdatesSheet);
+    expect(find.descendant(of: sheet, matching: find.text('Updates')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Slow Burn')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Jane Smith')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('NEW CHAPTERS')), findsOneWidget);
+
+    await tester.tap(find.text('Mark all seen'));
+    await tester.pumpAndSettle();
+
+    expect(sheet, findsNothing);
+    expect(find.text('Slow Burn has new chapters'), findsNothing);
+    final remaining = await tester.runAsync(() => database.refreshDao.watchUnseenUpdates().first);
+    expect(remaining, isEmpty);
   });
 
   testWidgets('renders Quick Update carousel and Discovery list when fics exist', (tester) async {

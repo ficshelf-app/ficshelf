@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' show Selectable;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
+import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/date_preset.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
@@ -33,6 +34,7 @@ typedef DashboardControllerState = ({
   AsyncSnapshot<int?> wordsReadSnapshot,
   AsyncSnapshot<int?> wordsReadPreviousSnapshot,
   List<Milestone> milestones,
+  List<UnseenUpdateFic> ficUpdates,
   bool isUnlocked,
   RefreshCallback onRefresh,
   Future<void> Function() onOpenDateFilter,
@@ -41,6 +43,8 @@ typedef DashboardControllerState = ({
   VoidCallback onDiscoverySeeAll,
   Future<void> Function(String id) onDismissMilestone,
   Future<void> Function() onDismissAllMilestones,
+  Future<void> Function(Iterable<String> ficIds) onMarkUpdatesSeen,
+  void Function(String ficId) onOpenFic,
 });
 
 DashboardControllerState useDashboardController({
@@ -52,6 +56,7 @@ DashboardControllerState useDashboardController({
   final context = useContext();
   final db = getIt<FicsDao>();
   final milestonesDao = getIt<MilestonesDao>();
+  final refreshDao = getIt<RefreshDao>();
   final errorReporter = getIt<ErrorReporter>();
 
   final datePreset = preset ?? 'month';
@@ -112,6 +117,13 @@ DashboardControllerState useDashboardController({
     () => milestonesDao.markSeen([for (final milestone in milestones) milestone.id]),
     [milestonesDao, milestones],
   );
+
+  final ficUpdatesSnapshot = useStream(useMemoized(refreshDao.watchUnseenUpdateFics));
+  final ficUpdates = ficUpdatesSnapshot.data ?? const <UnseenUpdateFic>[];
+
+  final onOpenFic = useCallback((String ficId) => context.router.push(DetailsRoute(ficId: ficId)), [
+    context,
+  ]);
 
   final discoveryCategory = category ?? 'latest';
   final finishedSnapshot = useStream(useMemoized(() => db.queryRecentlyFinished(5).watch()));
@@ -201,6 +213,7 @@ DashboardControllerState useDashboardController({
     wordsReadSnapshot: wordsReadSnapshot,
     wordsReadPreviousSnapshot: wordsReadPreviousSnapshot,
     milestones: milestones,
+    ficUpdates: ficUpdates,
     isUnlocked: isUnlocked,
     onRefresh: onRefresh,
     onOpenDateFilter: openDateFilter,
@@ -209,5 +222,7 @@ DashboardControllerState useDashboardController({
     onDiscoverySeeAll: onDiscoverySeeAll,
     onDismissMilestone: onDismissMilestone,
     onDismissAllMilestones: onDismissAllMilestones,
+    onMarkUpdatesSeen: refreshDao.clearUnseenUpdates,
+    onOpenFic: onOpenFic,
   );
 }
