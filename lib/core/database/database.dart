@@ -4,6 +4,8 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/fics_table.dart';
+import 'package:ficshelf/core/database/milestones_dao.dart';
+import 'package:ficshelf/core/database/milestones_table.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/database/shelves_table.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
@@ -22,7 +24,10 @@ extension FicTags on Fic {
 }
 
 @singleton
-@DriftDatabase(tables: [Fics, Shelves, FicShelves], daos: [FicsDao, ShelvesDao])
+@DriftDatabase(
+  tables: [Fics, Shelves, FicShelves, MilestoneUnlocks],
+  daos: [FicsDao, ShelvesDao, MilestonesDao],
+)
 class Database extends _$Database {
   new([QueryExecutor? e]) : super(e ?? _openConnection());
 
@@ -30,7 +35,7 @@ class Database extends _$Database {
   static Database create() => Database();
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -46,6 +51,9 @@ class Database extends _$Database {
           await m.addColumn(shelves, shelves.isDeleted);
           await m.addColumn(ficShelves, ficShelves.isDeleted);
         }
+        if (from < 4) {
+          await m.createTable(milestoneUnlocks);
+        }
       },
     );
   }
@@ -55,6 +63,7 @@ class Database extends _$Database {
       await delete(ficShelves).go();
       await delete(shelves).go();
       await delete(fics).go();
+      await delete(milestoneUnlocks).go();
     });
   }
 
