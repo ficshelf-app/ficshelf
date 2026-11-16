@@ -14,7 +14,9 @@ class TrashService {
   final SupabaseClient _supabase;
 
   Future<void> deleteAllFics() async {
-    await _supabase.from('fics').delete().eq('user_id', _supabase.auth.currentUser!.id);
+    final userId = _supabase.auth.currentUser!.id;
+    await _supabase.from('fics').delete().eq('user_id', userId);
+    await _supabase.from('milestone_unlocks').delete().eq('user_id', userId);
     await _ficsDao.deleteAllFics();
   }
 
