@@ -43,6 +43,8 @@ final class RefreshFinished extends RefreshReport {
   final Set<Site> cooledDown;
 }
 
+typedef RefreshProgress = ({int checked, int total});
+
 typedef PauseRange = ({Duration min, Duration max});
 
 const PauseRange _defaultPause = (min: Duration(seconds: 5), max: Duration(seconds: 8));
@@ -87,7 +89,10 @@ class FicRefreshService {
   final Future<void> Function(Duration) _sleep;
   final Random _random;
   late final _prefs = SharedPreferencesAsync();
+  final _progress = ValueNotifier<RefreshProgress?>(null);
   var _running = false;
+
+  ValueListenable<RefreshProgress?> get progress => _progress;
 
   Future<RefreshReport> run({required Duration budget, int? maxFics}) async {
     if (_running) return _skipped();
@@ -101,6 +106,7 @@ class FicRefreshService {
       try {
         return await _sweep(start.add(budget), maxFics);
       } finally {
+        _progress.value = null;
         await _prefs.remove(_leaseKey);
       }
     } finally {
@@ -114,9 +120,9 @@ class FicRefreshService {
   }
 
   Future<RefreshReport> _sweep(DateTime deadline, int? maxFics) async {
-    final tally = _Tally();
-    final lanes = <Site, List<DueFic>>{};
     final due = await _refreshDao.dueOngoingFics(_now(), limit: maxFics);
+    final tally = _Tally(_progress, due.length);
+    final lanes = <Site, List<DueFic>>{};
     for (final entry in due) {
       try {
         lanes.putIfAbsent(normalizeUrl(entry.fic.source!).site, () => []).add(entry);
@@ -213,7 +219,7 @@ class FicRefreshService {
       lastError: isStale ? 'stale' : null,
       unseenUpdate: kind,
     );
-    tally.checked++;
+    tally.markChecked();
     if (kind != null) {
       tally.updates.add((
         ficId: stored.id,
@@ -249,7 +255,7 @@ class FicRefreshService {
       consecutiveFailures: due.state?.consecutiveFailures ?? 0,
       lastError: 'http$status',
     );
-    tally.checked++;
+    tally.markChecked();
     tally.cooledDown.add(site);
     _log('$tag: HTTP $status, ${site.name} cooling down until $until');
   }
@@ -285,7 +291,7 @@ class FicRefreshService {
       consecutiveFailures: consecutiveFailures,
       lastError: code,
     );
-    tally.checked++;
+    tally.markChecked();
     tally.failed++;
     _log('$tag: failed ($code) $error; next check $nextCheckAt');
   }
@@ -303,10 +309,23 @@ class FicRefreshService {
 }
 
 class _Tally {
+  new(this._progress, this._total) {
+    _publish();
+  }
+
+  final ValueNotifier<RefreshProgress?> _progress;
+  final int _total;
   final updates = <FicUpdate>[];
   final cooledDown = <Site>{};
   int checked = 0;
   int failed = 0;
+
+  void markChecked() {
+    checked++;
+    _publish();
+  }
+
+  void _publish() => _progress.value = (checked: checked, total: _total);
 }
 
 String _cooldownKey(Site site) => 'refreshCooldown.${site.name}';

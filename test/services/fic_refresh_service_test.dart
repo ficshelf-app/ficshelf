@@ -342,6 +342,26 @@ void main() {
     );
   });
 
+  test('publishes progress for each checked fic, then clears it', () async {
+    for (var i = 1; i <= 3; i++) {
+      await seed('$_ao3$i');
+      metadata.metas['$_ao3$i'] = _meta('$_ao3$i');
+    }
+    final service = createService();
+    final values = <RefreshProgress?>[];
+    service.progress.addListener(() => values.add(service.progress.value));
+
+    await service.run(budget: const Duration(minutes: 5));
+
+    expect(values, [
+      (checked: 0, total: 3),
+      (checked: 1, total: 3),
+      (checked: 2, total: 3),
+      (checked: 3, total: 3),
+      null,
+    ]);
+  });
+
   test('overlapping runs are skipped while a lease is held', () async {
     await seed('${_ao3}1');
     metadata.metas['${_ao3}1'] = _meta('${_ao3}1');
