@@ -31,6 +31,11 @@ typedef DetailsControllerState = ({
   VoidCallback onDownload,
 });
 
+final _openUpdates = <String, Future<RefreshUpdate?>>{};
+
+Future<RefreshUpdate?> _takeUnseenUpdateOnce(String ficId) =>
+    _openUpdates[ficId] ??= getIt<RefreshDao>().takeUnseenUpdate(ficId);
+
 DetailsControllerState useDetailsController({required String ficId}) {
   final context = useContext();
   final db = getIt<FicsDao>();
@@ -38,9 +43,12 @@ DetailsControllerState useDetailsController({required String ficId}) {
   final errorReporter = getIt<ErrorReporter>();
 
   final ficSnapshot = useStream(useMemoized(() => db.queryFic(ficId).watchSingle(), [ficId]));
-  final unseenUpdate = useFuture(
-    useMemoized(() => getIt<RefreshDao>().takeUnseenUpdate(ficId), [ficId]),
-  ).data;
+  final unseenUpdate = useFuture(useMemoized(() => _takeUnseenUpdateOnce(ficId), [ficId])).data;
+  useEffect(
+    () =>
+        () => _openUpdates.remove(ficId),
+    [ficId],
+  );
   final shelvesSnapshot = useStream(
     useMemoized(() => shelvesDao.queryShelvesForFic(ficId).watch(), [ficId]),
   );
