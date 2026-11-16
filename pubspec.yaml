@@ -12,6 +12,7 @@ workspace:
 dependencies:
   auto_route: ^11.1.0
   awesome_extensions: ^2.1.0
+  better_share_handler: ^1.1.1
   crypto: ^3.0.7
   cupertino_ui: ^1.0.0
   curl_impersonate_dart:
@@ -53,7 +54,6 @@ dependencies:
     path: ../material_3_expressive
   material_ui: ^1.4.0
   path_provider: ^2.1.6
-  share_handler: ^0.0.25
   share_plus: ^13.2.0
   shared_preferences: ^2.5.5
   supabase_flutter: 2.14.2

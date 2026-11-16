@@ -35,12 +35,12 @@ target 'Runner' do
     inherit! :search_paths
   end
 
-  # share_handler addition start
+  # better_share_handler addition start
   target 'ShareExtension' do
     inherit! :search_paths
-    pod "share_handler_ios_models", :path => ".symlinks/plugins/share_handler_ios/ios/Models"
+    pod "better_share_handler_models", :path => ".symlinks/plugins/better_share_handler/ios/better_share_handler"
   end
-  # share_handler addition end
+  # better_share_handler addition end
 end
 
 post_install do |installer|

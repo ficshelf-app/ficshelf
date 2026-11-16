@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/navigation/shell_transitions.dart';
 import 'package:ficshelf/injector.dart';
@@ -6,6 +8,19 @@ import 'package:ficshelf/services/user_service.dart';
 
 @AutoRouterConfig(replaceInRouteName: 'Screen,Route')
 class AppRouter extends RootStackRouter {
+  Future<void> untilReady() {
+    if (hasEntries) return Future.value();
+    final ready = Completer<void>();
+    void onChange() {
+      if (!hasEntries) return;
+      removeListener(onChange);
+      ready.complete();
+    }
+
+    addListener(onChange);
+    return ready.future;
+  }
+
   @override
   RouteType get defaultRouteType => const .material(enablePredictiveBackGesture: true);
 
