@@ -95,20 +95,20 @@ class _MilestoneProgress extends StatelessWidget {
     final scheme = theme.colorScheme;
     final value = _countFormat.format(stats[milestone.metric].clamp(0, milestone.target));
 
-    return Row(
+    return Column(
       mainAxisSize: .min,
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [
-        Text(
-          '$value / ${_countFormat.format(milestone.target)}',
-          style: theme.typeScale.labelSmall.copyWith(color: scheme.onSurfaceVariant),
-        ),
         M3EProgressIndicator.circular(
           value: milestone.progress(stats),
-          size: AppIconSize.lg,
+          size: AppIconSize.xl,
           color: scheme.primary,
           trackColor: scheme.onSurface.alphaPercent(15),
           semanticsLabel: '${milestone.title} progress',
+        ),
+        Text(
+          '$value / ${_countFormat.format(milestone.target)}',
+          style: theme.typeScale.labelSmall.copyWith(color: scheme.onSurfaceVariant),
         ),
       ],
     );
