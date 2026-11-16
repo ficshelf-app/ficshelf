@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
@@ -11,17 +13,45 @@ abstract class SecureSettingsStore {
 }
 
 class FlutterSecureSettingsStore implements SecureSettingsStore {
-  const new([this._storage = const FlutterSecureStorage()]);
+  new([
+    this._storage = const FlutterSecureStorage(
+      iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
+    ),
+  ]);
   final FlutterSecureStorage _storage;
+  late final Future<void> _migrated = _migrateKeychainAccessibility();
+
+  // Reads filter on accessibility, so items saved with the old default
+  // (unlocked) are invisible to _storage until they are re-written.
+  Future<void> _migrateKeychainAccessibility() async {
+    if (kIsWeb || !Platform.isIOS) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_keychainMigratedKey) ?? false) return;
+    final legacyItems = await const FlutterSecureStorage().readAll();
+    for (final MapEntry(:key, :value) in legacyItems.entries) {
+      await _storage.delete(key: key);
+      await _storage.write(key: key, value: value);
+    }
+    await prefs.setBool(_keychainMigratedKey, true);
+  }
 
   @override
-  Future<void> delete(String key) => _storage.delete(key: key);
+  Future<void> delete(String key) async {
+    await _migrated;
+    await _storage.delete(key: key);
+  }
 
   @override
-  Future<String?> read(String key) => _storage.read(key: key);
+  Future<String?> read(String key) async {
+    await _migrated;
+    return await _storage.read(key: key);
+  }
 
   @override
-  Future<void> write(String key, String value) => _storage.write(key: key, value: value);
+  Future<void> write(String key, String value) async {
+    await _migrated;
+    await _storage.write(key: key, value: value);
+  }
 }
 
 class SharedPreferencesSecureSettingsStore implements SecureSettingsStore {
@@ -54,9 +84,7 @@ class Settings {
     : localAuth = localAuth ?? LocalAuthentication(),
       _secureStore =
           secureStore ??
-          (kIsWeb
-              ? const SharedPreferencesSecureSettingsStore()
-              : const FlutterSecureSettingsStore());
+          (kIsWeb ? const SharedPreferencesSecureSettingsStore() : FlutterSecureSettingsStore());
   final ValueNotifier<bool> biometricsEnabled = ValueNotifier(false);
   final ValueNotifier<bool> biometricsAvailable = ValueNotifier(false);
   final ValueNotifier<bool> isUnlocked = ValueNotifier(false);
@@ -253,6 +281,7 @@ class Settings {
   }
 }
 
+const _keychainMigratedKey = 'keychainFirstUnlockMigrated';
 const _bookFusionApiKey = 'bookFusionApiKey';
 const _ao3Session = 'ao3Session';
 const _ao3Username = 'ao3Username';
