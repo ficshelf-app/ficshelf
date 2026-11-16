@@ -10,6 +10,8 @@ class AppNotificationAction {
 /// Thin facade over the stock M3E snackbar. Tones/icons were dropped with
 /// the custom snackbar fork — the M3E bar is a plain message + one action.
 class AppNotifications {
+  static final GlobalKey _hostKey = GlobalKey();
+
   static void showSuccess(BuildContext context, String message, {AppNotificationAction? action}) {
     _show(context, message: message, action: action);
   }
@@ -20,6 +22,12 @@ class AppNotifications {
 
   static void showInfo(BuildContext context, String message, {AppNotificationAction? action}) {
     _show(context, message: message, action: action);
+  }
+
+  /// For results that outlive the screen that started them. Needs [AppNotificationsHost].
+  static void showGlobal(String message, {AppNotificationAction? action}) {
+    final context = _hostKey.currentContext;
+    if (context != null) _show(context, message: message, action: action);
   }
 
   static void _show(
@@ -34,4 +42,36 @@ class AppNotifications {
       onAction: action?.onPressed,
     );
   }
+}
+
+/// Root overlay above the navigator, so [AppNotifications.showGlobal] has a context to show from.
+class AppNotificationsHost extends StatefulWidget {
+  const new({required this.child, super.key});
+  final Widget child;
+
+  @override
+  State<AppNotificationsHost> createState() => _AppNotificationsHostState();
+}
+
+class _AppNotificationsHostState extends State<AppNotificationsHost> {
+  late final _entry = OverlayEntry(
+    builder: (_) => KeyedSubtree(key: AppNotifications._hostKey, child: widget.child),
+  );
+
+  @override
+  void didUpdateWidget(AppNotificationsHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _entry.markNeedsBuild();
+  }
+
+  @override
+  void dispose() {
+    _entry
+      ..remove()
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Overlay(initialEntries: [_entry]);
 }

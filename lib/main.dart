@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/theme/themes.dart';
+import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/features/auth/biometric_gate.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.dart';
@@ -93,7 +94,7 @@ class FicShelfApp extends HookWidget {
           theme: Theme.of(context),
           routerConfig: router.config(includePrefixMatches: true),
           builder: (context, child) {
-            return BiometricGate(child: child!);
+            return BiometricGate(child: AppNotificationsHost(child: child!));
           },
         ),
       ),
