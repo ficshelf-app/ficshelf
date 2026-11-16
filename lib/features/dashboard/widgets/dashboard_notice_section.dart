@@ -1,35 +1,33 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/features/milestones/milestone.dart';
-import 'package:ficshelf/features/milestones/widgets/milestone_banner.dart';
+import 'package:ficshelf/features/dashboard/dashboard_notice.dart';
+import 'package:ficshelf/features/dashboard/widgets/notice_banner.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DashboardMilestoneSection extends StatelessWidget {
+class DashboardNoticeSection extends StatelessWidget {
   const new({
-    required this.activeMilestone,
-    required this.hasMultipleMilestones,
-    required this.onDismissMilestone,
-    required this.onDismissAllMilestones,
+    required this.notices,
+    required this.onDismiss,
+    required this.onDismissAll,
     super.key,
   });
-  final Milestone? activeMilestone;
-  final bool hasMultipleMilestones;
-  final void Function(String id) onDismissMilestone;
-  final VoidCallback onDismissAllMilestones;
+  final List<DashboardNotice> notices;
+  final void Function(DashboardNotice notice) onDismiss;
+  final VoidCallback onDismissAll;
 
   @override
   Widget build(BuildContext context) {
-    final active = activeMilestone;
+    final active = notices.firstOrNull;
     return Column(
       children: [
-        if (active != null && hasMultipleMilestones)
+        if (notices.length > 1)
           Align(
             alignment: Alignment.centerRight,
             child: M3EButton(
               style: M3EButtonStyle.text,
               size: M3EButtonSize.xs,
-              onPressed: onDismissAllMilestones,
+              onPressed: onDismissAll,
               child: const Text('Dismiss all'),
             ).paddingOnly(right: AppSpacing.sm, top: AppSpacing.xs),
           ),
@@ -48,11 +46,13 @@ class DashboardMilestoneSection extends StatelessWidget {
             );
           },
           child: active == null
-              ? const SizedBox(key: ValueKey('milestone_hidden'))
-              : MilestoneBanner(
-                  key: ValueKey('milestone_${active.id}'),
-                  milestone: active,
-                  onDismiss: () => onDismissMilestone(active.id),
+              ? const SizedBox(key: ValueKey('notice_hidden'))
+              : NoticeBanner(
+                  key: ValueKey(active.key),
+                  icon: active.icon,
+                  title: active.title,
+                  body: active.body,
+                  onDismiss: () => onDismiss(active),
                 ),
         ),
       ],

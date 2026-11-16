@@ -11,8 +11,8 @@ import 'package:ficshelf/core/utils/date_preset.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/domain/date_filter_sheet.dart';
+import 'package:ficshelf/features/dashboard/dashboard_notice.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
-import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -32,16 +32,15 @@ typedef DashboardControllerState = ({
   AsyncSnapshot<int?> authorsReadPreviousSnapshot,
   AsyncSnapshot<int?> wordsReadSnapshot,
   AsyncSnapshot<int?> wordsReadPreviousSnapshot,
-  Milestone? activeMilestone,
-  bool hasMultipleMilestones,
+  List<DashboardNotice> notices,
   bool isUnlocked,
   RefreshCallback onRefresh,
   Future<void> Function() onOpenDateFilter,
   VoidCallback onViewAllReading,
   ValueChanged<String?> onDiscoveryCategoryChanged,
   VoidCallback onDiscoverySeeAll,
-  Future<void> Function(String id) onDismissMilestone,
-  Future<void> Function() onDismissAllMilestones,
+  Future<void> Function(DashboardNotice notice) onDismissNotice,
+  Future<void> Function() onDismissAllNotices,
 });
 
 DashboardControllerState useDashboardController({
@@ -97,23 +96,28 @@ DashboardControllerState useDashboardController({
   final currentlyReading = currentlyReadingSnapshot.data ?? const <Fic>[];
 
   final unlocksSnapshot = useStream(useMemoized(() => milestonesDao.queryUnlocks().watch()));
-  final pendingMilestones = useMemoized(
-    () => [
+  final notices = useMemoized(
+    () => <DashboardNotice>[
       for (final unlock in unlocksSnapshot.data ?? <MilestoneUnlock>[])
-        if (unlock.seenAt == null) ?kMilestonesById[unlock.milestoneId],
+        if (kMilestonesById[unlock.milestoneId] case final milestone? when unlock.seenAt == null)
+          MilestoneNotice(milestone),
     ],
     [unlocksSnapshot.data],
   );
-  final activeMilestone = pendingMilestones.firstOrNull;
-  final hasMultipleMilestones = pendingMilestones.length > 1;
 
-  final onDismissMilestone = useCallback((String id) => milestonesDao.markSeen([id]), [
-    milestonesDao,
-  ]);
+  final onDismissNotice = useCallback(
+    (DashboardNotice notice) => switch (notice) {
+      MilestoneNotice(:final milestone) => milestonesDao.markSeen([milestone.id]),
+    },
+    [milestonesDao],
+  );
 
-  final onDismissAllMilestones = useCallback(
-    () => milestonesDao.markSeen([for (final milestone in pendingMilestones) milestone.id]),
-    [milestonesDao, pendingMilestones],
+  final onDismissAllNotices = useCallback(
+    () => milestonesDao.markSeen([
+      for (final notice in notices)
+        if (notice case MilestoneNotice(:final milestone)) milestone.id,
+    ]),
+    [milestonesDao, notices],
   );
 
   final discoveryCategory = category ?? 'latest';
@@ -203,15 +207,14 @@ DashboardControllerState useDashboardController({
     authorsReadPreviousSnapshot: authorsReadPreviousSnapshot,
     wordsReadSnapshot: wordsReadSnapshot,
     wordsReadPreviousSnapshot: wordsReadPreviousSnapshot,
-    activeMilestone: activeMilestone,
-    hasMultipleMilestones: hasMultipleMilestones,
+    notices: notices,
     isUnlocked: isUnlocked,
     onRefresh: onRefresh,
     onOpenDateFilter: openDateFilter,
     onViewAllReading: onViewAllReading,
     onDiscoveryCategoryChanged: onDiscoveryCategoryChanged,
     onDiscoverySeeAll: onDiscoverySeeAll,
-    onDismissMilestone: onDismissMilestone,
-    onDismissAllMilestones: onDismissAllMilestones,
+    onDismissNotice: onDismissNotice,
+    onDismissAllNotices: onDismissAllNotices,
   );
 }
