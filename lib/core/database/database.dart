@@ -133,7 +133,10 @@ class Database extends _$Database {
   static QueryExecutor _openConnection() {
     return driftDatabase(
       name: 'ficshelf.db',
-      native: const DriftNativeOptions(databaseDirectory: getApplicationSupportDirectory),
+      native: const DriftNativeOptions(
+        databaseDirectory: getApplicationSupportDirectory,
+        shareAcrossIsolates: true,
+      ),
       web: DriftWebOptions(
         sqlite3Wasm: .parse('sqlite3.wasm'),
         driftWorker: .parse('drift_worker.dart.js'),
