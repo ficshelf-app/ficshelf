@@ -69,7 +69,7 @@ void main() {
               query: 'quest',
               shelfId: favorites.id,
               ratingMin: 5,
-              addedAtFrom: .utc(2024, 1, 1),
+              addedAtFrom: .utc(2024),
               addedAtTo: .utc(2024, 1, 31),
               wordsMin: 1000,
               wordsMax: 2000,

@@ -6,7 +6,6 @@ import 'package:ficshelf/features/library/widgets/library_filter_bar.dart';
 import 'package:ficshelf/features/library/widgets/library_paged_list.dart';
 import 'package:ficshelf/features/library/widgets/library_scroll_to_top_fab.dart';
 import 'package:ficshelf/features/library/widgets/library_search_bar.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
