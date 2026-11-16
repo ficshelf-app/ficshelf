@@ -5,6 +5,7 @@ import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/features/auth/biometric_gate.dart';
+import 'package:ficshelf/features/refresh/use_refresh_catch_up.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -63,6 +64,7 @@ class FicShelfApp extends HookWidget {
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
     final router = getIt<AppRouter>();
+    useRefreshCatchUp();
 
     useEffect(() {
       if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return null;
