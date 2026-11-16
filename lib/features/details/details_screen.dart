@@ -33,6 +33,7 @@ class DetailsScreen extends HookWidget {
             shelves: controller.shelves,
             manageShelves: controller.onManageShelves,
             onOpenSource: controller.onOpenSource,
+            update: controller.unseenUpdate,
           ),
           SliverToBoxAdapter(
             child: Padding(
@@ -44,11 +45,7 @@ class DetailsScreen extends HookWidget {
                 crossAxisAlignment: .stretch,
                 spacing: AppSpacing.lg,
                 children: [
-                  DetailsQuickStats(
-                    isLoading: controller.isLoading,
-                    fic: controller.fic,
-                    update: controller.unseenUpdate,
-                  ),
+                  DetailsQuickStats(isLoading: controller.isLoading, fic: controller.fic),
                   Column(
                     crossAxisAlignment: .stretch,
                     spacing: AppSpacing.xl,

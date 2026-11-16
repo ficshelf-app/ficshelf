@@ -1,11 +1,13 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:ficshelf/core/widgets/app_back_button.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
+import 'package:ficshelf/core/widgets/domain/refresh_update_badge.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +19,7 @@ class DetailsSliverHero extends StatelessWidget {
     required this.shelves,
     required this.manageShelves,
     required this.onOpenSource,
+    this.update,
     super.key,
   });
   final bool isLoading;
@@ -24,6 +27,7 @@ class DetailsSliverHero extends StatelessWidget {
   final List<Shelf> shelves;
   final VoidCallback manageShelves;
   final Future<void> Function(String url) onOpenSource;
+  final RefreshUpdate? update;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +45,7 @@ class DetailsSliverHero extends StatelessWidget {
         shelves: shelves,
         manageShelves: manageShelves,
         onOpenSource: onOpenSource,
+        update: update,
       ),
     );
   }
@@ -55,6 +60,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
     required this.shelves,
     required this.manageShelves,
     required this.onOpenSource,
+    required this.update,
   });
   @override
   final double minExtent;
@@ -66,6 +72,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
   final List<Shelf> shelves;
   final VoidCallback manageShelves;
   final Future<void> Function(String url) onOpenSource;
+  final RefreshUpdate? update;
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
@@ -131,6 +138,10 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                               const SizedBox(height: AppSpacing.md),
                               const CustomShimmer(height: 28, width: 120, radius: 14),
                             ] else if (fic != null) ...[
+                              if (update case final update?) ...[
+                                RefreshUpdateBadge(update),
+                                const SizedBox(height: AppSpacing.sm),
+                              ],
                               Text(
                                 fic!.title,
                                 style: theme.typeScale.headlineSmall.copyWith(
@@ -274,6 +285,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(covariant _DetailsHeroDelegate oldDelegate) {
     return oldDelegate.fic != fic ||
         oldDelegate.isLoading != isLoading ||
-        oldDelegate.shelves != shelves;
+        oldDelegate.shelves != shelves ||
+        oldDelegate.update != update;
   }
 }
