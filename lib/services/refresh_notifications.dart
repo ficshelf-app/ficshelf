@@ -61,13 +61,20 @@ class RefreshNotifications {
   final RefreshDao _refreshDao;
   final _plugin = FlutterLocalNotificationsPlugin();
 
-  bool get _supported => !kIsWeb && Platform.isAndroid;
+  bool get _isAndroid => !kIsWeb && Platform.isAndroid;
+  bool get _isIOS => !kIsWeb && Platform.isIOS;
+  bool get _supported => _isAndroid || _isIOS;
 
   Future<void> initialize({DidReceiveNotificationResponseCallback? onTap}) async {
     if (!_supported) return;
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
       ),
       onDidReceiveNotificationResponse: onTap,
     );
@@ -84,6 +91,9 @@ class RefreshNotifications {
     await _plugin
         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
         ?.requestNotificationsPermission();
+    await _plugin
+        .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
+        ?.requestPermissions(alert: true, badge: true);
   }
 
   Future<void> showUpdates() async {
@@ -94,7 +104,7 @@ class RefreshNotifications {
     await _plugin.show(
       id: _notificationId,
       title: summary.title,
-      body: summary.body,
+      body: _isIOS ? [...summary.lines, ?summary.more].join('\n') : summary.body,
       payload: summary.payload,
       notificationDetails: NotificationDetails(
         android: _channel(
@@ -104,12 +114,13 @@ class RefreshNotifications {
             summaryText: summary.more,
           ),
         ),
+        iOS: const DarwinNotificationDetails(presentSound: false),
       ),
     );
   }
 
   Future<void> showProgress(RefreshProgress progress) async {
-    if (!_supported) return;
+    if (!_isAndroid) return;
     await _plugin.show(
       id: _progressId,
       title: 'Checking for updates',
@@ -121,7 +132,7 @@ class RefreshNotifications {
   }
 
   Future<void> clearProgress() async {
-    if (!_supported) return;
+    if (!_isAndroid) return;
     await _plugin.cancel(id: _progressId);
   }
 }
