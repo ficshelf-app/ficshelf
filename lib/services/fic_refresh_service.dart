@@ -45,6 +45,8 @@ final class RefreshFinished extends RefreshReport {
 
 typedef RefreshProgress = ({int checked, int total});
 
+typedef _Joined = ({RefreshFinished report, DateTime since});
+
 typedef PauseRange = ({Duration min, Duration max});
 
 const PauseRange _defaultPause = (min: Duration(seconds: 5), max: Duration(seconds: 8));
@@ -90,27 +92,55 @@ class FicRefreshService {
   final Random _random;
   late final _prefs = SharedPreferencesAsync();
   final _progress = ValueNotifier<RefreshProgress?>(null);
-  var _running = false;
+  ({DateTime start, Future<RefreshReport> report})? _active;
+  var _isJoining = false;
 
   ValueListenable<RefreshProgress?> get progress => _progress;
 
   Future<RefreshReport> run({required Duration budget, int? maxFics, bool force = false}) async {
-    if (_running) return _skipped();
-    _running = true;
+    final joined = force && _active != null ? await _joinActive() : null;
+    if (_active != null) return _skipped();
+    final start = _now();
+    final report = _lockedRun(start, budget, maxFics, force, joined);
+    _active = (start: start, report: report);
+    return await report;
+  }
+
+  Future<_Joined?> _joinActive() async {
+    final active = _active!;
+    _log('joining the run in progress');
+    _isJoining = true;
     try {
-      final start = _now();
+      final report = await active.report.then<RefreshReport?>(
+        (report) => report,
+        onError: (_) => null,
+      );
+      return report is RefreshFinished ? (report: report, since: active.start) : null;
+    } finally {
+      _isJoining = false;
+    }
+  }
+
+  Future<RefreshReport> _lockedRun(
+    DateTime start,
+    Duration budget,
+    int? maxFics,
+    bool force,
+    _Joined? joined,
+  ) async {
+    try {
       final leaseUntil = await _prefs.getInt(_leaseKey);
       if (leaseUntil != null && leaseUntil > start.millisecondsSinceEpoch) return _skipped();
 
       await _prefs.setInt(_leaseKey, start.add(budget + _leaseSlack).millisecondsSinceEpoch);
       try {
-        return await _sweep(start.add(budget), maxFics, force);
+        return await _sweep(start.add(budget), maxFics, force, joined);
       } finally {
-        _progress.value = null;
         await _prefs.remove(_leaseKey);
       }
     } finally {
-      _running = false;
+      _active = null;
+      if (!_isJoining) _progress.value = null;
     }
   }
 
@@ -119,11 +149,11 @@ class FicRefreshService {
     return const RefreshSkipped();
   }
 
-  Future<RefreshReport> _sweep(DateTime deadline, int? maxFics, bool force) async {
+  Future<RefreshReport> _sweep(DateTime deadline, int? maxFics, bool force, _Joined? joined) async {
     final due = force
-        ? await _refreshDao.checkableOngoingFics()
+        ? await _refreshDao.checkableOngoingFics(checkedBefore: joined?.since)
         : await _refreshDao.dueOngoingFics(_now(), limit: maxFics);
-    final tally = _Tally(_progress, due.length);
+    final tally = _Tally(_progress, due.length, joined?.report);
     final lanes = <Site, List<DueFic>>{};
     for (final entry in due) {
       try {
@@ -324,16 +354,21 @@ class FicRefreshService {
 }
 
 class _Tally {
-  new(this._progress, this._total) {
+  new(this._progress, int remaining, RefreshFinished? previous)
+    : checked = previous?.checked ?? 0,
+      failed = previous?.failed ?? 0,
+      updates = [...?previous?.updates],
+      cooledDown = {...?previous?.cooledDown},
+      _total = (previous?.checked ?? 0) + remaining {
     _publish();
   }
 
   final ValueNotifier<RefreshProgress?> _progress;
   final int _total;
-  final updates = <FicUpdate>[];
-  final cooledDown = <Site>{};
-  int checked = 0;
-  int failed = 0;
+  final List<FicUpdate> updates;
+  final Set<Site> cooledDown;
+  int checked;
+  int failed;
 
   void markChecked() {
     checked++;

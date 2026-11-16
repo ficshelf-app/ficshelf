@@ -420,7 +420,7 @@ void main() {
       metadata.metas[url] = _meta(url);
       await db.refreshDao.recordCheck(
         fic.id,
-        checkedAt: now,
+        checkedAt: now.subtract(const Duration(days: 1)),
         nextCheckAt: now.add(const Duration(days: 2)),
         consecutiveFailures: failures,
         lastError: lastError,
@@ -458,6 +458,33 @@ void main() {
 
       expect(metadata.fetched, ['${_ffn}1']);
       expect(forced.cooledDown, {Site.ao3});
+    });
+
+    test('joins a run in progress and continues with the fics it has not checked', () async {
+      await seedScheduled('${_ao3}1');
+      for (final url in ['${_ao3}2', '${_ao3}3']) {
+        await seed(url);
+        metadata.metas[url] = _meta(url);
+      }
+      final service = createService();
+      final values = <RefreshProgress?>[];
+      service.progress.addListener(() => values.add(service.progress.value));
+
+      final catchUp = service.run(budget: const Duration(minutes: 1), maxFics: 1);
+      final forced = await service.run(budget: const Duration(hours: 1), force: true);
+
+      expect(await catchUp, isA<RefreshFinished>());
+      expect(forced, isA<RefreshFinished>().having((r) => r.checked, 'checked', 3));
+      expect(metadata.fetched.toSet(), hasLength(3));
+      expect(metadata.fetched, hasLength(3));
+      expect(values, [
+        (checked: 0, total: 1),
+        (checked: 1, total: 1),
+        (checked: 1, total: 3),
+        (checked: 2, total: 3),
+        (checked: 3, total: 3),
+        null,
+      ]);
     });
 
     test('a second forced run re-checks the same fics', () async {

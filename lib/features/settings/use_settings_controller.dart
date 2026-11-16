@@ -337,6 +337,7 @@ SettingsControllerState useSettingsController() {
     }
 
     refreshService.progress.addListener(publishProgress);
+    publishProgress();
     try {
       final report = await refreshService.run(budget: const Duration(hours: 1), force: true);
       AppNotifications.showGlobal(_describeRefresh(report));
