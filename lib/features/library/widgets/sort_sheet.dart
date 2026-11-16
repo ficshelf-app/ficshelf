@@ -29,6 +29,13 @@ const _sortOptions = <_SortOption>[
     descendingLabel: 'Newest first',
   ),
   (
+    field: 'updated_at',
+    label: 'Last updated',
+    startsAscending: false,
+    ascendingLabel: 'Oldest first',
+    descendingLabel: 'Newest first',
+  ),
+  (
     field: 'title',
     label: 'Title',
     startsAscending: true,
