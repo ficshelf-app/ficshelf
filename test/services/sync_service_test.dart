@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
+import 'package:ficshelf/core/network/dto/supabase_milestone_unlock.dart';
 import 'package:ficshelf/core/network/dto/supabase_shelf.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/services/sync_service.dart';
@@ -46,7 +47,13 @@ void main() {
 
   group('SyncService reconciliation', () {
     test('downloads remote fics, shelves, and assignments into an empty local database', () async {
-      final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
+      final service = await SyncService.create(
+        db.ficsDao,
+        db.shelvesDao,
+        db.milestonesDao,
+        supabase,
+        errorReporter,
+      );
 
       await supabase
           .from('fics')
@@ -86,7 +93,13 @@ void main() {
     });
 
     test('uploads local fics, shelves, and assignments into an empty remote database', () async {
-      final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
+      final service = await SyncService.create(
+        db.ficsDao,
+        db.shelvesDao,
+        db.milestonesDao,
+        supabase,
+        errorReporter,
+      );
 
       final fic = await db.ficsDao.createFic(
         createTestFicsCompanion(id: 'local-fic', title: 'Local'),
@@ -112,7 +125,13 @@ void main() {
     });
 
     test('returns zero when syncing the same converged state twice', () async {
-      final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
+      final service = await SyncService.create(
+        db.ficsDao,
+        db.shelvesDao,
+        db.milestonesDao,
+        supabase,
+        errorReporter,
+      );
 
       final fic = await db.ficsDao.createFic(
         createTestFicsCompanion(id: 'local-fic', title: 'Local'),
@@ -127,7 +146,13 @@ void main() {
     });
 
     test('prefers the newer modifiedAt value when the same fic changed on both sides', () async {
-      final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
+      final service = await SyncService.create(
+        db.ficsDao,
+        db.shelvesDao,
+        db.milestonesDao,
+        supabase,
+        errorReporter,
+      );
       final older = DateTime.utc(2024);
       final newer = DateTime.utc(2024, 2);
 
@@ -153,7 +178,13 @@ void main() {
     });
 
     test('prefers the remote record when modifiedAt timestamps are equal', () async {
-      final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
+      final service = await SyncService.create(
+        db.ficsDao,
+        db.shelvesDao,
+        db.milestonesDao,
+        supabase,
+        errorReporter,
+      );
       final timestamp = DateTime.utc(2024, 3);
 
       await db.ficsDao.createFic(
@@ -178,7 +209,13 @@ void main() {
     });
 
     test('remote shelves without created_at converge after one sync', () async {
-      final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
+      final service = await SyncService.create(
+        db.ficsDao,
+        db.shelvesDao,
+        db.milestonesDao,
+        supabase,
+        errorReporter,
+      );
       final modifiedAt = DateTime.utc(2024, 3, 2);
 
       await supabase.from('shelves').insert({
@@ -194,7 +231,13 @@ void main() {
     });
 
     test('applies remote shelf and assignment tombstones locally', () async {
-      final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
+      final service = await SyncService.create(
+        db.ficsDao,
+        db.shelvesDao,
+        db.milestonesDao,
+        supabase,
+        errorReporter,
+      );
       final older = DateTime.utc(2024, 4);
       final newer = DateTime.utc(2024, 4, 2);
 
@@ -251,7 +294,13 @@ void main() {
     });
 
     test('re-adding a removed assignment revives the tombstoned join row', () async {
-      final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
+      final service = await SyncService.create(
+        db.ficsDao,
+        db.shelvesDao,
+        db.milestonesDao,
+        supabase,
+        errorReporter,
+      );
 
       final fic = await db.ficsDao.createFic(createTestFicsCompanion(id: 'fic-1', title: 'Fic'));
       final shelf = await db.shelvesDao.createShelf(
@@ -308,6 +357,7 @@ void main() {
       final service = await SyncService.create(
         db.ficsDao,
         db.shelvesDao,
+        db.milestonesDao,
         failingSupabase,
         errorReporter,
       );
@@ -320,9 +370,52 @@ void main() {
     });
   });
 
+  group('SyncService milestone unlocks', () {
+    test('merges unlocks by union and converges after one sync', () async {
+      final service = await SyncService.create(
+        db.ficsDao,
+        db.shelvesDao,
+        db.milestonesDao,
+        supabase,
+        errorReporter,
+      );
+      await db.milestonesDao.insertUnlocks(['fics_1'], DateTime.utc(2024, 3));
+      await supabase
+          .from('milestone_unlocks')
+          .insert(
+            SupabaseMilestoneUnlock(
+              milestoneId: 'fics_1',
+              userId: 'user-1',
+              unlockedAt: DateTime.utc(2024),
+              seenAt: DateTime.utc(2024, 2),
+              modifiedAt: DateTime.utc(2024, 2),
+            ).toJson(),
+          );
+
+      expect(await service.sync('user-1'), 2);
+
+      final local = (await db.milestonesDao.queryUnlocks().get()).single;
+      // the mock upserts by `id` only, so the merged row is appended after the original
+      final remote = (await supabase.from('milestone_unlocks').select()).last;
+      expect(local.unlockedAt.isAtSameMomentAs(DateTime.utc(2024)), isTrue);
+      expect(local.seenAt!.isAtSameMomentAs(DateTime.utc(2024, 2)), isTrue);
+      expect(local.modifiedAt.isAtSameMomentAs(DateTime.utc(2024, 3)), isTrue);
+      expect(DateTime.parse(remote['unlocked_at'] as String), DateTime.utc(2024));
+      expect(DateTime.parse(remote['seen_at'] as String), DateTime.utc(2024, 2));
+      expect(DateTime.parse(remote['modified_at'] as String), DateTime.utc(2024, 3));
+      expect(await service.sync('user-1'), 0);
+    });
+  });
+
   group('SyncService destructive helpers', () {
     test('clearSyncState resets the stored sync timestamp', () async {
-      final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
+      final service = await SyncService.create(
+        db.ficsDao,
+        db.shelvesDao,
+        db.milestonesDao,
+        supabase,
+        errorReporter,
+      );
       await service.sync('user-1');
 
       await service.clearSyncState();
@@ -335,7 +428,13 @@ void main() {
 
   group('SyncService remote apply guard', () {
     test('isApplyingRemoteChanges is true only while applying, and false after', () async {
-      final service = await SyncService.create(db.ficsDao, db.shelvesDao, supabase, errorReporter);
+      final service = await SyncService.create(
+        db.ficsDao,
+        db.shelvesDao,
+        db.milestonesDao,
+        supabase,
+        errorReporter,
+      );
       final observed = <bool>[];
       // Poll from a table-update listener, which is exactly the signal
       // AutoSyncService uses to decide whether a local write is our own.

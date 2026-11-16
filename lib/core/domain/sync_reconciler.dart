@@ -1,11 +1,12 @@
 import 'package:ficshelf/core/database/database.dart';
 
-/// Pure last-write-wins reconciliation logic for one sync round.
+/// Pure reconciliation logic for one sync round.
 ///
 /// No Supabase, no Drift, no I/O: given local and remote snapshots plus a
 /// `modifiedAt` accessor, it decides which rows to push to the remote and
-/// which to apply locally, and it normalizes fic_shelves assignments against
-/// the winning fic/shelf states.
+/// which to apply locally (last write wins), and it normalizes fic_shelves
+/// assignments against the winning fic/shelf states. Milestone unlocks are
+/// merged by union instead, so an unlock is never lost.
 class SyncReconciler {
   const new();
 
@@ -55,6 +56,48 @@ class SyncReconciler {
 
     return SyncPlan(pushLocal: pushLocal, applyRemote: applyRemote, winners: winners);
   }
+
+  SyncPlan<String, MilestoneUnlock> mergeUnlocks(
+    Iterable<MilestoneUnlock> local,
+    Iterable<MilestoneUnlock> remote,
+  ) {
+    final localById = mapBy(local, (unlock) => unlock.milestoneId);
+    final remoteById = mapBy(remote, (unlock) => unlock.milestoneId);
+    final pushLocal = <MilestoneUnlock>[];
+    final applyRemote = <MilestoneUnlock>[];
+    final merged = <String, MilestoneUnlock>{};
+
+    for (final id in {...localById.keys, ...remoteById.keys}) {
+      final localUnlock = localById[id];
+      final remoteUnlock = remoteById[id];
+      final winner = localUnlock == null
+          ? remoteUnlock!
+          : remoteUnlock == null
+          ? localUnlock
+          : _unionUnlock(localUnlock, remoteUnlock);
+
+      merged[id] = winner;
+      if (remoteUnlock == null || !unlocksEqual(winner, remoteUnlock)) pushLocal.add(winner);
+      if (localUnlock == null || !unlocksEqual(winner, localUnlock)) applyRemote.add(winner);
+    }
+
+    return SyncPlan(pushLocal: pushLocal, applyRemote: applyRemote, winners: merged);
+  }
+
+  MilestoneUnlock _unionUnlock(MilestoneUnlock left, MilestoneUnlock right) {
+    return MilestoneUnlock(
+      milestoneId: left.milestoneId,
+      unlockedAt: _earlier(left.unlockedAt, right.unlockedAt),
+      seenAt: switch ((left.seenAt, right.seenAt)) {
+        (final seenAt?, null) || (null, final seenAt?) => seenAt,
+        (final leftSeenAt?, final rightSeenAt?) => _earlier(leftSeenAt, rightSeenAt),
+        _ => null,
+      },
+      modifiedAt: right.modifiedAt.isAfter(left.modifiedAt) ? right.modifiedAt : left.modifiedAt,
+    );
+  }
+
+  DateTime _earlier(DateTime left, DateTime right) => right.isBefore(left) ? right : left;
 
   Map<FicShelfKey, FicShelf> normalizeAssignments(
     Map<FicShelfKey, FicShelf> assignments,
@@ -142,6 +185,13 @@ class SyncReconciler {
         left.shelfId == right.shelfId &&
         sameDateTime(left.modifiedAt, right.modifiedAt) &&
         left.isDeleted == right.isDeleted;
+  }
+
+  bool unlocksEqual(MilestoneUnlock left, MilestoneUnlock right) {
+    return left.milestoneId == right.milestoneId &&
+        sameDateTime(left.unlockedAt, right.unlockedAt) &&
+        sameDateTime(left.seenAt, right.seenAt) &&
+        sameDateTime(left.modifiedAt, right.modifiedAt);
   }
 
   bool sameDateTime(DateTime? left, DateTime? right) {

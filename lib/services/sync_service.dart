@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/domain/sync_reconciler.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
@@ -16,12 +17,14 @@ class SyncService {
   new(
     this._ficsDao,
     this._shelvesDao,
+    this._milestonesDao,
     SupabaseClient supabase,
     this._errorReporter, [
     this._reconciler = const SyncReconciler(),
   ]) : _remote = SyncRemote(supabase);
   final FicsDao _ficsDao;
   final ShelvesDao _shelvesDao;
+  final MilestonesDao _milestonesDao;
   final SyncRemote _remote;
   final ErrorReporter _errorReporter;
   final SyncReconciler _reconciler;
@@ -43,10 +46,11 @@ class SyncService {
   static Future<SyncService> create(
     FicsDao ficsDao,
     ShelvesDao shelvesDao,
+    MilestonesDao milestonesDao,
     SupabaseClient supabase,
     ErrorReporter errorReporter,
   ) async {
-    final instance = SyncService(ficsDao, shelvesDao, supabase, errorReporter);
+    final instance = SyncService(ficsDao, shelvesDao, milestonesDao, supabase, errorReporter);
     await instance.initialize();
     return instance;
   }
@@ -144,6 +148,8 @@ class SyncService {
       remoteFics,
       remoteShelves,
       remoteAssignments,
+      localUnlocks,
+      remoteUnlocks,
     ) = await (
       _ficsDao.getAllFicsForSync(),
       _shelvesDao.getAllShelvesForSync(),
@@ -151,6 +157,8 @@ class SyncService {
       _remote.fetchFics(userId),
       _remote.fetchShelves(userId),
       _remote.fetchAssignments(userId),
+      _milestonesDao.queryUnlocks().get(),
+      _remote.fetchMilestoneUnlocks(userId),
     ).wait;
 
     if (generation != _generation) {
@@ -194,6 +202,8 @@ class SyncService {
         .map((entry) => entry.value)
         .toList(growable: false);
 
+    final unlockPlan = _reconciler.mergeUnlocks(localUnlocks, remoteUnlocks);
+
     await _remote.pushFics(ficPlan.pushLocal, userId);
     await _remote.pushShelves(shelfPlan.pushLocal, userId);
     await _remote.pushAssignments(
@@ -206,6 +216,7 @@ class SyncService {
           .toList(growable: false),
       userId,
     );
+    await _remote.pushMilestoneUnlocks(unlockPlan.pushLocal, userId);
 
     if (generation != _generation) {
       return 0;
@@ -243,12 +254,23 @@ class SyncService {
             );
           });
         }
+
+        if (unlockPlan.applyRemote.isNotEmpty) {
+          await _milestonesDao.batch((batch) {
+            batch.insertAll(
+              _milestonesDao.milestoneUnlocks,
+              unlockPlan.applyRemote.map((unlock) => unlock.toCompanion(true)),
+              mode: .insertOrReplace,
+            );
+          });
+        }
       });
     });
 
     return ficPlan.changeCount +
         shelfPlan.changeCount +
         assignmentPlan.changeCount +
+        unlockPlan.changeCount +
         localAssignmentCorrections.length;
   }
 

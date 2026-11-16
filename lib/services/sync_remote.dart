@@ -1,6 +1,7 @@
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
+import 'package:ficshelf/core/network/dto/supabase_milestone_unlock.dart';
 import 'package:ficshelf/core/network/dto/supabase_shelf.dart';
 import 'package:ficshelf/services/sync_service.dart' show SyncService;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -50,6 +51,12 @@ class SyncRemote {
   Future<List<FicShelf>> fetchAssignments(String userId) =>
       _fetch('fic_shelves', userId, (json) => SupabaseFicShelf.fromJson(json).toFicShelf());
 
+  Future<List<MilestoneUnlock>> fetchMilestoneUnlocks(String userId) => _fetch(
+    'milestone_unlocks',
+    userId,
+    (json) => SupabaseMilestoneUnlock.fromJson(json).toUnlock(),
+  );
+
   Future<void> pushFics(List<Fic> fics, String userId) =>
       _push('fics', fics, (fic) => SupabaseFic.fromFic(fic, userId).toJson());
 
@@ -60,5 +67,11 @@ class SyncRemote {
     'fic_shelves',
     assignments,
     (assignment) => SupabaseFicShelf.fromFicShelf(assignment, userId).toJson(),
+  );
+
+  Future<void> pushMilestoneUnlocks(List<MilestoneUnlock> unlocks, String userId) => _push(
+    'milestone_unlocks',
+    unlocks,
+    (unlock) => SupabaseMilestoneUnlock.fromUnlock(unlock, userId).toJson(),
   );
 }
