@@ -16,7 +16,8 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _routeSettleFallback = Duration(milliseconds: 700);
+const _routeArrivedProgress = 0.8;
+const _routeArrivedFallback = Duration(milliseconds: 700);
 
 @RoutePage()
 class DetailsScreen extends HookWidget {
@@ -27,7 +28,7 @@ class DetailsScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final controller = useDetailsController(ficId: ficId, initialFic: initialFic);
-    final isRouteSettled = _useRouteSettled();
+    final hasRouteArrived = _useRouteArrived();
 
     return Scaffold(
       extendBody: true,
@@ -82,7 +83,7 @@ class DetailsScreen extends HookWidget {
         ],
       ),
       bottomNavigationBar: FloatingToolbar(
-        isReady: controller.isPageReady && isRouteSettled,
+        isReady: controller.isPageReady && hasRouteArrived,
         actions: [
           if (controller.canDownload)
             M3EToolbarAction(
@@ -103,21 +104,21 @@ class DetailsScreen extends HookWidget {
   }
 }
 
-bool _useRouteSettled() {
+bool _useRouteArrived() {
   final animation = ModalRoute.of(useContext())?.animation;
-  final isSettled = useState(animation == null);
+  final hasArrived = useState(animation == null);
   useEffect(() {
     if (animation == null) return null;
-    void onStatus(AnimationStatus status) {
-      if (status == .completed) isSettled.value = true;
+    void onTick() {
+      if (animation.value >= _routeArrivedProgress) hasArrived.value = true;
     }
 
-    animation.addStatusListener(onStatus);
-    final fallback = Timer(_routeSettleFallback, () => isSettled.value = true);
+    animation.addListener(onTick);
+    final fallback = Timer(_routeArrivedFallback, () => hasArrived.value = true);
     return () {
-      animation.removeStatusListener(onStatus);
+      animation.removeListener(onTick);
       fallback.cancel();
     };
   }, [animation]);
-  return isSettled.value;
+  return hasArrived.value;
 }
