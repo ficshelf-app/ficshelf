@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/injector.dart';
@@ -18,6 +21,7 @@ typedef MilestonesControllerState = ({
 MilestonesControllerState useMilestonesController() {
   final db = getIt<FicsDao>();
   final milestonesDao = getIt<MilestonesDao>();
+  final errorReporter = getIt<ErrorReporter>();
 
   final unlocksSnapshot = useStream(useMemoized(() => milestonesDao.queryUnlocks().watch()));
   final statsSnapshot = useStream(useMemoized(() => db.queryMilestoneStats().watchSingleOrNull()));
@@ -29,7 +33,21 @@ MilestonesControllerState useMilestonesController() {
     },
     [unlocksSnapshot.data],
   );
-  final newCount = unlocks.values.where((unlock) => unlock.seenAt == null).length;
+  final unseenIds = [
+    for (final unlock in unlocks.values)
+      if (unlock.seenAt == null) unlock.milestoneId,
+  ];
+  final latestUnseenIds = useRef(unseenIds)..value = unseenIds;
+
+  useEffect(
+    () => () {
+      final ids = latestUnseenIds.value;
+      if (ids.isNotEmpty) {
+        unawaited(milestonesDao.markSeen(ids).catchError(errorReporter.log));
+      }
+    },
+    [milestonesDao],
+  );
 
   final onRefresh = useCallback(db.triggerRefresh, [db]);
 
@@ -37,7 +55,7 @@ MilestonesControllerState useMilestonesController() {
     isLoading: unlocksSnapshot.connectionState == .waiting,
     unlocks: unlocks,
     stats: statsSnapshot.data,
-    newCount: newCount,
+    newCount: unseenIds.length,
     onRefresh: onRefresh,
   );
 }

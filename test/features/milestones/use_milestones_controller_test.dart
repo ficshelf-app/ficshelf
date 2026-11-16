@@ -1,0 +1,54 @@
+import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/database/milestones_dao.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/features/milestones/use_milestones_controller.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/test_harness.dart';
+
+class _Probe extends HookWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    useMilestonesController();
+    return const SizedBox();
+  }
+}
+
+void main() {
+  late Database db;
+
+  setUp(() {
+    db = createInMemoryDatabase();
+    getIt
+      ..registerSingleton<FicsDao>(db.ficsDao)
+      ..registerSingleton<MilestonesDao>(db.milestonesDao)
+      ..registerSingleton<ErrorReporter>(ErrorReporter());
+  });
+
+  tearDown(() async {
+    await getIt.reset();
+    await db.close();
+  });
+
+  testWidgets('marks unseen unlocks as seen only once the screen is left', (tester) async {
+    await tester.runAsync(() => db.milestonesDao.insertUnlocks(['fics_1'], DateTime.utc(2024)));
+    await tester.pumpWidget(const _Probe());
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump();
+
+    final whileOpen = await tester.runAsync(() => db.milestonesDao.queryUnlocks().get());
+    expect(whileOpen!.single.seenAt, isNull);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+
+    final afterLeaving = await tester.runAsync(() => db.milestonesDao.queryUnlocks().get());
+    expect(afterLeaving!.single.seenAt, isNotNull);
+  });
+}
