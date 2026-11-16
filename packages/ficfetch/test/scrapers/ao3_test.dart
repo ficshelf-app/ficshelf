@@ -216,6 +216,37 @@ void main() {
       },
     );
 
+    test('loginAo3 reports status and redirect when no session cookie comes '
+        'back', () async {
+      final mockClient = MockClient((request) async {
+        if (request.method == 'GET') {
+          return http.Response(
+            '<form id="new_user_session"><input name="authenticity_token" value="token"/></form>',
+            200,
+          );
+        }
+        return http.Response(
+          '',
+          302,
+          headers: {
+            'location': 'https://archiveofourown.org/tos',
+            'set-cookie': 'flash_is_set=1; path=/',
+          },
+        );
+      });
+
+      expect(
+        () => loginAo3(mockClient, username: 'u', password: 'p'),
+        throwsA(
+          isA<AuthFailedError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('302'), contains('https://archiveofourown.org/tos')),
+          ),
+        ),
+      );
+    });
+
     test('loginAo3 throws FetchError on HTTP 429', () async {
       final mockClient = MockClient((request) async {
         if (request.method == 'GET') {

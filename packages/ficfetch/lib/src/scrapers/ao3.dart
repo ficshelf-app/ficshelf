@@ -372,5 +372,10 @@ Future<Ao3AuthSession> loginAo3(
     );
   }
 
-  throw AuthFailedError('AO3 login failed: no session cookie returned');
+  final location = response.headers['location'];
+  throw AuthFailedError(
+    'AO3 login failed: no session cookie returned '
+    '(status ${response.statusCode}'
+    '${location == null ? '' : ', redirect to $location'})',
+  );
 }
