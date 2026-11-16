@@ -322,18 +322,12 @@ SettingsControllerState useSettingsController() {
   final onCheckUpdates = useCallback(() async {
     try {
       final report = await refreshService.run(budget: const Duration(hours: 1));
-      if (context.mounted) AppNotifications.showInfo(context, _describeRefresh(report));
+      AppNotifications.showGlobal(_describeRefresh(report));
     } catch (e, stackTrace) {
-      if (context.mounted) {
-        errorReporter.handle(
-          e,
-          stackTrace,
-          context: context,
-          message: 'Error checking for updates',
-        );
-      }
+      errorReporter.log(e, stackTrace);
+      AppNotifications.showGlobal('Error checking for updates');
     }
-  }, [context, errorReporter, refreshService]);
+  }, [errorReporter, refreshService]);
 
   final onLogout = useCallback(() async {
     await confirmLogoutAndLeave(context, isOffline: user?.isOffline == true);

@@ -2,6 +2,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/theme/themes.dart';
+import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/features/settings/settings_screen.dart';
@@ -107,7 +108,10 @@ void main() {
   Widget createTestWidget() {
     return M3ETheme(
       data: Themes.m3e,
-      child: const MaterialApp(home: Scaffold(body: SettingsScreen())),
+      child: MaterialApp(
+        builder: (context, child) => AppNotificationsHost(child: child!),
+        home: const Scaffold(body: SettingsScreen()),
+      ),
     );
   }
 
