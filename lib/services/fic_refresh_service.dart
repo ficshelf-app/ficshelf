@@ -7,6 +7,7 @@ import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/domain/meta_fics_companion.dart';
+import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:flutter/foundation.dart';
@@ -185,9 +186,11 @@ class FicRefreshService {
   }
 
   Future<void> _applyFetched(String tag, Fic stored, Meta meta, DateTime now, _Tally tally) async {
+    final hasKnownStatus = FicStatus.values.any((status) => status.value == meta.status);
     final changes = meta.toFicsCompanion().copyWith(
       id: Value(stored.id),
       source: const Value.absent(),
+      status: hasKnownStatus ? null : const Value.absent(),
     );
     final fetched = stored.copyWithCompanion(changes);
     final addedChapters = (fetched.chapters ?? 0) - (stored.chapters ?? 0);

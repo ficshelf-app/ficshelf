@@ -53,7 +53,7 @@ const _ffn = 'https://www.fanfiction.net/s/';
 Meta _meta(
   String source, {
   int chapters = 3,
-  String status = 'ongoing',
+  String? status = 'ongoing',
   int words = 1000,
   DateTime? updated,
 }) => Meta(
@@ -176,6 +176,20 @@ void main() {
     expect(stored.modifiedAt, isNot(fic.modifiedAt));
     expect(report.updates, isEmpty);
     expect((await stateOf(fic.id)).unseenUpdate, isNull);
+  });
+
+  test('a missing or unknown status keeps the stored one', () async {
+    final missing = await seed('${_ao3}1');
+    final unknown = await seed('${_ffn}2');
+    metadata
+      ..metas['${_ao3}1'] = _meta('${_ao3}1', status: null)
+      ..metas['${_ffn}2'] = _meta('${_ffn}2', status: 'hiatus');
+
+    final report = await runOnce();
+
+    expect(report.updates, isEmpty);
+    expect((await ficOf(missing.id)).status, FicStatus.ongoing);
+    expect((await ficOf(unknown.id)).status, FicStatus.ongoing);
   });
 
   test('fewer chapters is treated as stale and not written', () async {
