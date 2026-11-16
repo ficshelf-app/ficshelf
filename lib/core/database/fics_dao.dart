@@ -328,7 +328,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     final columns = metrics.map((m) => '(${m.sql}) AS ${m.key}').join(', ');
     return customSelect(
       'SELECT $columns',
-      readsFrom: {fics},
+      readsFrom: {fics, db.shelves},
     ).map((row) => MilestoneStats({for (final m in metrics) m.key: row.read<int>(m.key)}));
   }
 

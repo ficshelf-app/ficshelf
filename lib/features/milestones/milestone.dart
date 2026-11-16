@@ -106,7 +106,10 @@ final class MilestoneMetric {
     'SELECT COALESCE(MAX(author_count), 0) FROM '
         '(SELECT COUNT(*) AS author_count $_finishedFics GROUP BY author)',
   );
-  static const shelfCount = MilestoneMetric('shelf_count', 'SELECT COUNT(*) FROM shelves');
+  static const shelfCount = MilestoneMetric(
+    'shelf_count',
+    'SELECT COUNT(*) FROM shelves WHERE is_deleted = 0',
+  );
   static const finishedOnWeekend = MilestoneMetric(
     'finished_on_weekend',
     'SELECT COUNT(*) $_finishedFics AND finished_at IS NOT NULL '

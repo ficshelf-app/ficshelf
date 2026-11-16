@@ -304,7 +304,9 @@ void main() {
           source: const Value('https://fanfiction.net/s/123'),
         ),
       );
-      await db.shelvesDao.createShelf(createTestShelfCompanion(name: 'Stats Shelf'));
+      final statsShelf = await db.shelvesDao.createShelf(
+        createTestShelfCompanion(name: 'Stats Shelf'),
+      );
 
       final wordCloud = await dao.getTagWordCloud();
       expect(wordCloud['tag-a'], 2);
@@ -345,6 +347,21 @@ void main() {
           'words_100k',
         }),
       );
+
+      await db.shelvesDao.deleteShelf(statsShelf.id);
+      final afterDelete = await dao.queryMilestoneStats().getSingle();
+      expect(afterDelete[MilestoneMetric.shelfCount], 0);
+    });
+
+    test('re-emits milestone stats when a shelf is created', () async {
+      final shelfCounts = dao.queryMilestoneStats().watchSingle().map(
+        (stats) => stats[MilestoneMetric.shelfCount],
+      );
+      final emitted = expectLater(shelfCounts, emitsInOrder([0, 1]));
+
+      await pumpEventQueue();
+      await db.shelvesDao.createShelf(createTestShelfCompanion(name: 'New Shelf'));
+      await emitted;
     });
   });
 }
