@@ -13,6 +13,8 @@ import 'package:ficshelf/features/settings/widgets/settings_security_section.dar
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
+import 'package:ficshelf/services/fic_refresh_service.dart';
+import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/trash_service.dart';
 import 'package:ficshelf/services/user_service.dart';
@@ -21,6 +23,8 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mockito/mockito.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import '../support/test_harness.dart';
 
@@ -54,6 +58,8 @@ class FakeTrashService extends Mock implements TrashService;
 
 class FakeAuth extends Mock implements Auth;
 
+class FakeMetadataService extends Mock implements MetadataService;
+
 void main() {
   late Database database;
   late FakeSyncService syncService;
@@ -65,6 +71,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     database = createInMemoryDatabase();
     syncService = FakeSyncService();
     connectionService = FakeConnectionService();
@@ -86,7 +93,10 @@ void main() {
       ..registerSingleton<TrashService>(FakeTrashService())
       ..registerSingleton<Auth>(FakeAuth())
       ..registerSingleton<Settings>(settings)
-      ..registerSingleton<ErrorReporter>(errorReporter);
+      ..registerSingleton<ErrorReporter>(errorReporter)
+      ..registerSingleton<FicRefreshService>(
+        FicRefreshService(database.ficsDao, database.refreshDao, FakeMetadataService()),
+      );
   });
 
   tearDown(() async {
@@ -278,6 +288,19 @@ void main() {
     await tester.tap(find.text('Fetch from all sources at once'));
     await tester.pumpAndSettle();
     expect(settings.raceSources.value, isTrue);
+  });
+
+  testWidgets('check for updates reports when no ongoing fics are due', (tester) async {
+    setupViewport(tester);
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Check for updates now'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pump();
+
+    expect(find.text('No ongoing fics due'), findsOneWidget);
   });
 
   testWidgets('tapping FanFiction.net card opens settings dialog', (tester) async {

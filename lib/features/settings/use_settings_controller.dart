@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:ficfetch/ficfetch.dart' show Site;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
@@ -17,6 +18,7 @@ import 'package:ficshelf/features/settings/widgets/settings_word_cloud.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/connection_service.dart';
+import 'package:ficshelf/services/fic_refresh_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/trash_service.dart';
 import 'package:ficshelf/services/user_service.dart';
@@ -39,6 +41,7 @@ typedef SettingsControllerState = ({
   bool fichubEnabled,
   bool raceSources,
   bool isSyncing,
+  bool isCheckingUpdates,
   DateTime? lastSyncAt,
   String? syncError,
   bool isConnected,
@@ -49,6 +52,7 @@ typedef SettingsControllerState = ({
   Future<void> Function() onExportData,
   void Function() onOpenWordCloud,
   Future<void> Function() onSyncNow,
+  Future<void> Function() onCheckUpdates,
   Future<void> Function() onChangePassword,
   VoidCallback onLogout,
   Future<void> Function() onDeleteAllData,
@@ -85,6 +89,8 @@ SettingsControllerState useSettingsController() {
   final errorReporter = getIt<ErrorReporter>();
   final ficCount = useStream(useMemoized(() => ficsDao.queryFicCount().watchSingleOrNull()));
   final tapCount = useState(0);
+  final refreshService = getIt<FicRefreshService>();
+  final isCheckingUpdates = useState(false);
 
   final onOpenAbout = useCallback(() {
     context.navigateTo(const AboutRoute());
@@ -313,6 +319,26 @@ SettingsControllerState useSettingsController() {
     }
   }, [context, errorReporter, isSyncing, syncService, user]);
 
+  final onCheckUpdates = useCallback(() async {
+    if (isCheckingUpdates.value) return;
+    isCheckingUpdates.value = true;
+    try {
+      final report = await refreshService.run(budget: const Duration(minutes: 2));
+      if (context.mounted) AppNotifications.showInfo(context, _describeRefresh(report));
+    } catch (e, stackTrace) {
+      if (context.mounted) {
+        errorReporter.handle(
+          e,
+          stackTrace,
+          context: context,
+          message: 'Error checking for updates',
+        );
+      }
+    } finally {
+      if (context.mounted) isCheckingUpdates.value = false;
+    }
+  }, [context, errorReporter, isCheckingUpdates, refreshService]);
+
   final onLogout = useCallback(() async {
     await confirmLogoutAndLeave(context, isOffline: user?.isOffline == true);
   }, [context, user]);
@@ -347,6 +373,7 @@ SettingsControllerState useSettingsController() {
     fichubEnabled: fichubEnabled,
     raceSources: raceSources,
     isSyncing: isSyncing,
+    isCheckingUpdates: isCheckingUpdates.value,
     lastSyncAt: lastSyncAt,
     syncError: syncError,
     isConnected: isConnected,
@@ -357,6 +384,7 @@ SettingsControllerState useSettingsController() {
     onExportData: onExportData,
     onOpenWordCloud: onOpenWordCloud,
     onSyncNow: onSyncNow,
+    onCheckUpdates: onCheckUpdates,
     onChangePassword: onChangePassword,
     onLogout: onLogout,
     onDeleteAllData: onDeleteAllData,
@@ -368,6 +396,23 @@ SettingsControllerState useSettingsController() {
     onRaceSourcesToggled: onRaceSourcesToggled,
   );
 }
+
+String _describeRefresh(RefreshReport report) => switch (report) {
+  RefreshSkipped() => 'Already checking for updates',
+  RefreshFinished(checked: 0, cooledDown: Set(isEmpty: true)) => 'No ongoing fics due',
+  RefreshFinished(:final checked, :final updates, :final failed, :final cooledDown) => [
+    'Checked $checked ${checked == 1 ? 'fic' : 'fics'}',
+    '${updates.length} updated',
+    if (failed > 0) '$failed failed',
+    if (cooledDown.isNotEmpty) '${cooledDown.map(_siteLabel).join(', ')} paused',
+  ].join(' · '),
+};
+
+String _siteLabel(Site site) => switch (site) {
+  .ao3 => 'AO3',
+  .ffn => 'FanFiction.net',
+  .siye => 'SIYE',
+};
 
 /// Confirms the offline data-loss warning, then hands off to [LogoutRoute].
 ///
