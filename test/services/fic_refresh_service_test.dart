@@ -196,53 +196,33 @@ void main() {
       ),
     );
 
-    Meta ffnAppShaped(FicMetadata scraped) => ongoing(
-      FicMetadata(
-        title: scraped.title,
-        author: scraped.author,
-        source: scraped.source,
-        wordCount: scraped.wordCount,
-        chapterCount: scraped.chapterCount,
-        tags: const ['Harry Potter', 'Harry P.', 'Hermione G.'],
-        createdDate: scraped.createdDate,
-        updatedDate: scraped.updatedDate,
-        site: scraped.site,
-        status: scraped.status,
-        description: scraped.description,
-      ),
-    );
+    test('AO3 is rewritten once, then converges', () async {
+      const url = '${_ao3}16957743';
+      final fic = await seed(url, meta: fichub('fichub_ao3.json', url, Site.ao3));
+      metadata.metas[url] = ongoing(
+        parseAo3(File('$fixtures/ao3_16957743.html').readAsStringSync(), url),
+      );
 
-    for (final (name, url, imported, refreshed) in [
-      (
-        'AO3',
-        '${_ao3}16957743',
-        fichub('fichub_ao3.json', '${_ao3}16957743', Site.ao3),
-        ongoing(
-          parseAo3(File('$fixtures/ao3_16957743.html').readAsStringSync(), '${_ao3}16957743'),
-        ),
-      ),
-      (
-        'FFN',
-        '${_ffn}5782108',
-        fichub('fichub_ffn.json', '${_ffn}5782108', Site.ffn),
-        ffnAppShaped(
-          parseFfn(File('$fixtures/ffn_5782108.html').readAsStringSync(), '${_ffn}5782108'),
-        ),
-      ),
-    ]) {
-      test('$name is rewritten once, then converges', () async {
-        final fic = await seed(url, meta: imported);
-        metadata.metas[url] = refreshed;
+      await runOnce();
+      final afterFirst = await ficOf(fic.id);
+      now = now.add(const Duration(hours: 21));
+      await runOnce();
 
-        await runOnce();
-        final afterFirst = await ficOf(fic.id);
-        now = now.add(const Duration(hours: 21));
-        await runOnce();
+      expect(afterFirst.modifiedAt, isNot(fic.modifiedAt));
+      expect((await ficOf(fic.id)).modifiedAt, afterFirst.modifiedAt);
+    });
 
-        expect(afterFirst.modifiedAt, isNot(fic.modifiedAt));
-        expect((await ficOf(fic.id)).modifiedAt, afterFirst.modifiedAt);
-      });
-    }
+    test('FFN is not rewritten when a scrape follows FicHub', () async {
+      const url = '${_ffn}5782108';
+      final fic = await seed(url, meta: fichub('fichub_ffn.json', url, Site.ffn));
+      metadata.metas[url] = ongoing(
+        parseFfn(File('$fixtures/ffn_5782108.html').readAsStringSync(), url),
+      );
+
+      await runOnce();
+
+      expect((await ficOf(fic.id)).modifiedAt, fic.modifiedAt);
+    });
   });
 
   test('other field changes are written silently', () async {

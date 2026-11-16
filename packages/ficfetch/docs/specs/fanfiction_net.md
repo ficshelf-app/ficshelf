@@ -88,28 +88,29 @@ Parsing strategy (based on FanFicFare's adapter):
 
 ### Tags (flat normalized list)
 
-Combine:
+The same shape the app API produces (`Category1`, `Category2`, then
+`CharacterNames`; see [ffn_app_api.md](ffn_app_api.md)), so a fic's tags do not
+change with whichever source answered a refresh:
 
-- Genres (e.g. `Drama`, `Humor`).
-- Characters/pairings from the metadata line.
+- The fandom, from the last link of the `#pre_story_links` breadcrumb
+  (`Books > Harry Potter`). A crossover's breadcrumb joins both fandoms in one
+  link, so it contributes none.
+- Characters from the metadata line, as FFN abbreviates them (`Harry P.`).
+  Pairings written `[A, B]` are flattened into the same list, brackets dropped.
 
-FFN represents pairings as `[Person A, Person B]` and single characters as
-`Person A., Person B.`. Normalize:
+Genres are recognised only so they are not mistaken for characters; they are
+not tags, as the app API does not report them.
 
-- Strip trailing periods from character abbreviations (`Harry P.` → `Harry P`).
-- Convert pairings from `[A, B]` to `A/B`.
-- Add single characters as-is.
-
-Example from the metadata line:
+Example from the metadata line, on a story under `Books > Harry Potter`:
 
 ```text
-Harry P., Hermione G.
+Drama/Humor - Harry P., Hermione G.
 ```
 
 Becomes:
 
 ```json
-["Harry P", "Hermione G"]
+["Harry Potter", "Harry P.", "Hermione G."]
 ```
 
 If the token were `[Harry P., Hermione G.]`, it would become `Harry P/Hermione G`.

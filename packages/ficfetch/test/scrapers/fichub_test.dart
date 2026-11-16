@@ -107,24 +107,23 @@ void main() {
       expect(meta.updatedDate, '2015-03-14');
     });
 
-    test('builds tags as genres then characters, omitting fandom', () {
-      // Matches parseFfn, which does not put fandom in tags either.
-      expect(meta.tags, ['Drama', 'Humor', 'Harry P.', 'Hermione G.']);
+    test('builds tags as fandom then characters, without genres', () {
+      expect(meta.tags, ['Harry Potter', 'Harry P.', 'Hermione G.']);
     });
 
-    test('de-slashes Hurt/Comfort before splitting genres', () {
-      // '/' is the genre separator, so an unsplit pair would come back as two
-      // bogus genres. parseFfn guards against this the same way.
+    test('leaves the fandom out of a crossover', () {
       final base = _fixture('fichub_ffn.json');
-      final payload = jsonDecode(
-        jsonEncode({
-          ...base,
-          'rawExtendedMeta': {
-            ...base['rawExtendedMeta'] as Map,
-            'genres': 'Drama/Hurt/Comfort',
-          },
-        }),
-      ) as Map<String, dynamic>;
+      final payload =
+          jsonDecode(
+                jsonEncode({
+                  ...base,
+                  'rawExtendedMeta': {
+                    ...base['rawExtendedMeta'] as Map,
+                    'crossover': true,
+                  },
+                }),
+              )
+              as Map<String, dynamic>;
 
       final meta = parseFichub(
         payload,
@@ -132,7 +131,7 @@ void main() {
         site: Site.ffn,
       );
 
-      expect(meta.tags, ['Drama', 'Hurt-Comfort', 'Harry P.', 'Hermione G.']);
+      expect(meta.tags, ['Harry P.', 'Hermione G.']);
     });
   });
 

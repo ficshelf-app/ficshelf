@@ -25,8 +25,23 @@ void main() {
     expect(meta.updatedDate, '2015-03-14');
     expect(meta.site, Site.ffn);
     expect(meta.status, 'Completed');
-    expect(meta.tags, contains('Drama'));
-    expect(meta.tags, contains('Humor'));
+    expect(meta.tags, ['Harry Potter', 'Harry P.', 'Hermione G.']);
+  });
+
+  test('flattens bracketed pairings into the character list', () {
+    final html = _fixture('ffn_5782108.html').replaceFirst(
+      'Drama/Humor -  Harry P., Hermione G. -',
+      'Drama/Humor -  [Harry P., Hermione G.] Ron W., Ginny W. -',
+    );
+    final meta = parseFfn(html, 'https://www.fanfiction.net/s/5782108/1/');
+
+    expect(meta.tags, [
+      'Harry Potter',
+      'Harry P.',
+      'Hermione G.',
+      'Ron W.',
+      'Ginny W.',
+    ]);
   });
 
   // --- Anti-bot challenge handling -------------------------------------

@@ -1,3 +1,4 @@
+import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart';
 
@@ -138,13 +139,11 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     parts.removeAt(0); // language
   }
 
-  List<String> genres = [];
-  if (parts.isNotEmpty) {
-    final candidates = parts[0].split('/');
-    if (candidates.every((c) => ffnGenres.contains(c.trim()))) {
-      genres = candidates.map((c) => c.trim()).toList();
-      parts.removeAt(0);
-    }
+  final hasGenres =
+      parts.isNotEmpty &&
+      parts[0].split('/').every((c) => ffnGenres.contains(c.trim()));
+  if (hasGenres) {
+    parts.removeAt(0);
   }
 
   final dateSpans = doc.querySelectorAll('span[data-xutime]');
@@ -171,23 +170,15 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     charsShips.add(token.trim());
   }
 
-  final tags = <String>[...genres];
+  final characters = charsShips
+      .join(' - ')
+      .replaceAll('[', '')
+      .replaceAll(']', ',')
+      .split(',')
+      .map((c) => c.trim())
+      .where((c) => c.isNotEmpty);
 
-  if (charsShips.isNotEmpty) {
-    final fullText = charsShips.join(' - ');
-    var tmp = fullText;
-    while (tmp.contains('[')) {
-      final start = tmp.indexOf('[') + 1;
-      final end = tmp.indexOf(']');
-      tags.add(tmp.substring(start, end).replaceAll(', ', '/'));
-      tmp = tmp.substring(end + 1);
-    }
-    final rest = fullText.replaceAll('[', '').replaceAll(']', '');
-    for (final item in rest.split(',')) {
-      final trimmed = item.trim();
-      if (trimmed.isNotEmpty) tags.add(trimmed);
-    }
-  }
+  final tags = [..._fandoms(doc), ...characters];
 
   final descEl = profile.querySelector('div[style*="margin-top:2px"]');
   final description = htmlToText(descEl);
@@ -205,6 +196,18 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     status: status,
     description: description.nullIfEmpty,
   );
+}
+
+/// The fandom named by the breadcrumb (`Books > Harry Potter`), which is what
+/// the app API reports as `Category1`.
+///
+/// A crossover's breadcrumb (`Crossover > ...`) names both fandoms in one
+/// link, with no reliable separator, so it yields none.
+List<String> _fandoms(Document doc) {
+  final links = doc.querySelectorAll('#pre_story_links .lc-left a');
+  final isCrossover = links.firstOrNull?.attributes['href'] == '/crossovers/';
+  if (links.length < 2 || isCrossover) return const [];
+  return [links.last.text.trim()];
 }
 
 /// Fetches the raw HTML of a FanFiction.net page via [client].

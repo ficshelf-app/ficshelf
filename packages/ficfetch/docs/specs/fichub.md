@@ -120,9 +120,9 @@ Tags:
 - **AO3**: `category`, `fandom`, `relationship`, `character`, `freeform`,
   `rating`, in that order. Each is a list of strings. This matches what
   `parseAo3` collects from the work page.
-- **FFN** (and anything else): `genres` split on `/` (with `Hurt/Comfort`
-  protected), then `characters` split on `,`. Fandom is omitted, as in
-  `parseFfn`.
+- **FFN** (and anything else): `raw_fandom`, then `characters` split on `,`.
+  Genres are not tags. A crossover (`crossover: true`) contributes no fandom,
+  as in `parseFfn`. This matches `parseFfn` and the FFN app API.
 
 ## Known limits
 

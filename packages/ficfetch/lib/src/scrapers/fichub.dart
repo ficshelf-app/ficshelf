@@ -330,25 +330,20 @@ List<String> _ao3Tags(Map<String, dynamic> ext) => [
     ..._stringList(ext, key),
 ];
 
-/// FFN tags: genres then characters, which is the shape `parseFfn` builds.
+/// FFN tags: fandom then characters, the shape `parseFfn` and the app API
+/// build. Genres are not tags.
 ///
-/// Fandom is deliberately omitted — `parseFfn` does not put it in `tags`
-/// either, and adding it here would make the two disagree.
-///
-/// `Hurt/Comfort` is de-slashed before splitting for the same reason
-/// `parseFfn` does it: `/` separates genres, so an unsplit pair would come
-/// back as two bogus genres.
+/// A crossover's `raw_fandom` is not known to separate its two fandoms, so
+/// it contributes none, as in `parseFfn`.
 List<String> _ffnTags(Map<String, dynamic> ext) {
-  final genres = (ext['genres']?.toString() ?? '')
-      .replaceAll('Hurt/Comfort', 'Hurt-Comfort')
-      .split('/')
-      .map((e) => e.trim())
-      .where((e) => e.isNotEmpty);
+  final fandom = ext['crossover'] == true
+      ? null
+      : (ext['raw_fandom']?.toString().trim()).nullIfEmpty;
 
   final characters = (ext['characters']?.toString() ?? '')
       .split(',')
       .map((e) => e.trim())
       .where((e) => e.isNotEmpty);
 
-  return [...genres, ...characters];
+  return [?fandom, ...characters];
 }
