@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
+import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
@@ -37,6 +38,7 @@ void main() {
       ..registerSingleton<Database>(database)
       ..registerSingleton<FicsDao>(database.ficsDao)
       ..registerSingleton<MilestonesDao>(database.milestonesDao)
+      ..registerSingleton<RefreshDao>(database.refreshDao)
       ..registerSingleton<Settings>(settings)
       ..registerSingleton<ErrorReporter>(errorReporter);
   });
@@ -87,6 +89,35 @@ void main() {
     expect(find.text('Discovery'), findsOneWidget);
     expect(find.text('No fics in this category yet.'), findsOneWidget);
     expect(find.byIcon(M3EIcons.inbox), findsOneWidget);
+  });
+
+  testWidgets('shows a fic update notice and clears the unseen update on dismiss', (tester) async {
+    setupViewport(tester);
+    final fic = await database.ficsDao.createFic(
+      createTestFicsCompanion(title: 'Slow Burn', author: 'Jane Smith'),
+    );
+    await tester.runAsync(
+      () => database.refreshDao.recordCheck(
+        fic.id,
+        checkedAt: DateTime.now(),
+        nextCheckAt: DateTime.now(),
+        consecutiveFailures: 0,
+        unseenUpdate: .newChapters,
+      ),
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    expect(find.text('New chapters'), findsOneWidget);
+    expect(find.text('Slow Burn · Jane Smith'), findsOneWidget);
+
+    await tester.tap(find.byIcon(M3EIcons.close));
+    await tester.pumpAndSettle();
+
+    expect(find.text('New chapters'), findsNothing);
+    final remaining = await tester.runAsync(() => database.refreshDao.watchUnseenUpdates().first);
+    expect(remaining, isEmpty);
   });
 
   testWidgets('renders Quick Update carousel and Discovery list when fics exist', (tester) async {

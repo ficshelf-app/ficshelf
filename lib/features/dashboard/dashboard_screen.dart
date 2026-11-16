@@ -47,6 +47,7 @@ class DashboardScreen extends HookWidget {
                 notices: controller.notices,
                 onDismiss: controller.onDismissNotice,
                 onDismissAll: controller.onDismissAllNotices,
+                onOpenFic: controller.onOpenFic,
               ),
               DashboardQuickUpdateCarousel(
                 currentlyReading: controller.currentlyReading,

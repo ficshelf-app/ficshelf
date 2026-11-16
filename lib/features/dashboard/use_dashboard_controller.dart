@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' show Selectable;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
+import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/date_preset.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
@@ -41,6 +42,7 @@ typedef DashboardControllerState = ({
   VoidCallback onDiscoverySeeAll,
   Future<void> Function(DashboardNotice notice) onDismissNotice,
   Future<void> Function() onDismissAllNotices,
+  void Function(String ficId) onOpenFic,
 });
 
 DashboardControllerState useDashboardController({
@@ -52,6 +54,7 @@ DashboardControllerState useDashboardController({
   final context = useContext();
   final db = getIt<FicsDao>();
   final milestonesDao = getIt<MilestonesDao>();
+  final refreshDao = getIt<RefreshDao>();
   final errorReporter = getIt<ErrorReporter>();
 
   final datePreset = preset ?? 'month';
@@ -96,29 +99,42 @@ DashboardControllerState useDashboardController({
   final currentlyReading = currentlyReadingSnapshot.data ?? const <Fic>[];
 
   final unlocksSnapshot = useStream(useMemoized(() => milestonesDao.queryUnlocks().watch()));
+  final updatesSnapshot = useStream(useMemoized(refreshDao.watchUnseenUpdateFics));
   final notices = useMemoized(
     () => <DashboardNotice>[
       for (final unlock in unlocksSnapshot.data ?? <MilestoneUnlock>[])
         if (kMilestonesById[unlock.milestoneId] case final milestone? when unlock.seenAt == null)
           MilestoneNotice(milestone),
+      for (final (:fic, :update) in updatesSnapshot.data ?? const <UnseenUpdateFic>[])
+        FicUpdateNotice(fic, update),
     ],
-    [unlocksSnapshot.data],
+    [unlocksSnapshot.data, updatesSnapshot.data],
   );
 
   final onDismissNotice = useCallback(
     (DashboardNotice notice) => switch (notice) {
       MilestoneNotice(:final milestone) => milestonesDao.markSeen([milestone.id]),
+      FicUpdateNotice(:final fic) => refreshDao.clearUnseenUpdate(fic.id),
     },
-    [milestonesDao],
+    [milestonesDao, refreshDao],
   );
 
-  final onDismissAllNotices = useCallback(
-    () => milestonesDao.markSeen([
-      for (final notice in notices)
-        if (notice case MilestoneNotice(:final milestone)) milestone.id,
-    ]),
-    [milestonesDao, notices],
-  );
+  final onDismissAllNotices = useCallback(() async {
+    await Future.wait<void>([
+      milestonesDao.markSeen([
+        for (final notice in notices)
+          if (notice case MilestoneNotice(:final milestone)) milestone.id,
+      ]),
+      refreshDao.clearUnseenUpdates([
+        for (final notice in notices)
+          if (notice case FicUpdateNotice(:final fic)) fic.id,
+      ]),
+    ]);
+  }, [milestonesDao, refreshDao, notices]);
+
+  final onOpenFic = useCallback((String ficId) => context.router.push(DetailsRoute(ficId: ficId)), [
+    context,
+  ]);
 
   final discoveryCategory = category ?? 'latest';
   final finishedSnapshot = useStream(useMemoized(() => db.queryRecentlyFinished(5).watch()));
@@ -216,5 +232,6 @@ DashboardControllerState useDashboardController({
     onDiscoverySeeAll: onDiscoverySeeAll,
     onDismissNotice: onDismissNotice,
     onDismissAllNotices: onDismissAllNotices,
+    onOpenFic: onOpenFic,
   );
 }

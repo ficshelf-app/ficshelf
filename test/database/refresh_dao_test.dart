@@ -146,6 +146,34 @@ void main() {
       await emitted;
       expect((await stateOf(chapters)).nextCheckAt!.isAtSameMomentAs(now), isTrue);
     });
+
+    test('watchUnseenUpdateFics lists live fics newest check first', () async {
+      final older = await seedFic();
+      final newer = await seedFic();
+      final deleted = await seedFic(isDeleted: true);
+      final quiet = await seedFic();
+      Future<void> check(String id, Duration ago, {RefreshUpdate? unseen}) =>
+          db.refreshDao.recordCheck(
+            id,
+            checkedAt: now.subtract(ago),
+            nextCheckAt: now,
+            consecutiveFailures: 0,
+            unseenUpdate: unseen,
+          );
+      await check(older, const Duration(days: 2), unseen: .newChapters);
+      await check(newer, const Duration(hours: 1), unseen: .completed);
+      await check(deleted, const Duration(minutes: 1), unseen: .newChapters);
+      await check(quiet, const Duration(minutes: 2));
+
+      final listed = await db.refreshDao.watchUnseenUpdateFics().first;
+
+      expect(listed.map((e) => e.fic.id), [newer, older]);
+      expect(listed.map((e) => e.update), [RefreshUpdate.completed, RefreshUpdate.newChapters]);
+      expect(listed.first.fic.title, isNotEmpty);
+
+      await db.refreshDao.clearUnseenUpdates([newer, older]);
+      expect(await db.refreshDao.watchUnseenUpdateFics().first, isEmpty);
+    });
   });
 
   test('migrates a v4 database to v5 and keeps existing fics', () async {

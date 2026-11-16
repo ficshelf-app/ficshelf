@@ -51,24 +51,25 @@ void main() {
     catchUp = RefreshCatchUp(settings, dao, service, ErrorReporter(), now: () => now);
   });
 
-  test('runs a one-minute check and returns its updates', () async {
-    final updates = await catchUp.run();
+  test('runs a one-minute check', () async {
+    await catchUp.run();
 
-    expect(updates.single.ficId, 'f1');
     expect(service.budgets, [const Duration(seconds: 60)]);
   });
 
   test('does nothing while the opt-in is off', () async {
     settings.checkOngoingFics.value = false;
 
-    expect(await catchUp.run(), isEmpty);
+    await catchUp.run();
+
     expect(service.budgets, isEmpty);
   });
 
   test('does nothing when no fics are due', () async {
     dao.due = 0;
 
-    expect(await catchUp.run(), isEmpty);
+    await catchUp.run();
+
     expect(service.budgets, isEmpty);
   });
 

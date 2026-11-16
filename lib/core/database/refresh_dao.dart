@@ -8,6 +8,7 @@ import 'package:injectable/injectable.dart';
 part 'refresh_dao.g.dart';
 
 typedef DueFic = ({Fic fic, FicRefreshState? state});
+typedef UnseenUpdateFic = ({Fic fic, RefreshUpdate update});
 
 const authRequiredError = 'authRequired';
 
@@ -71,6 +72,12 @@ class RefreshDao extends DatabaseAccessor<Database> with _$RefreshDaoMixin {
     );
   }
 
+  Future<void> clearUnseenUpdates(Iterable<String> ficIds) {
+    return (update(ficRefreshStates)..where((t) => t.ficId.isIn(ficIds))).write(
+      const FicRefreshStateCompanion(unseenUpdate: Value(null)),
+    );
+  }
+
   Future<RefreshUpdate?> takeUnseenUpdate(String ficId) {
     return transaction(() async {
       final state = await (select(
@@ -90,6 +97,19 @@ class RefreshDao extends DatabaseAccessor<Database> with _$RefreshDaoMixin {
   Stream<Map<String, RefreshUpdate>> watchUnseenUpdates() {
     return (select(ficRefreshStates)..where((t) => t.unseenUpdate.isNotNull())).watch().map(
       (rows) => {for (final row in rows) row.ficId: row.unseenUpdate!},
+    );
+  }
+
+  Stream<List<UnseenUpdateFic>> watchUnseenUpdateFics() {
+    final query =
+        select(ficRefreshStates).join([innerJoin(fics, fics.id.equalsExp(ficRefreshStates.ficId))])
+          ..where(ficRefreshStates.unseenUpdate.isNotNull() & fics.isDeleted.equals(false))
+          ..orderBy([OrderingTerm.desc(ficRefreshStates.lastCheckedAt)]);
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          (fic: row.readTable(fics), update: row.readTable(ficRefreshStates).unseenUpdate!),
+      ],
     );
   }
 

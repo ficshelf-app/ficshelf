@@ -32,21 +32,17 @@ class RefreshCatchUp {
   final DateTime Function() _now;
   DateTime? _lastRun;
 
-  Future<List<FicUpdate>> run() async {
+  Future<void> run() async {
     try {
       final now = _now();
-      if (!_settings.checkOngoingFics.value) return const [];
-      if (_lastRun case final last? when now.difference(last) < _throttle) return const [];
-      if (await _refreshDao.countDue(now) == 0) return const [];
+      if (!_settings.checkOngoingFics.value) return;
+      if (_lastRun case final last? when now.difference(last) < _throttle) return;
+      if (await _refreshDao.countDue(now) == 0) return;
 
       _lastRun = now;
-      return switch (await _refreshService.run(budget: _budget)) {
-        RefreshFinished(:final updates) => updates,
-        RefreshSkipped() => const [],
-      };
+      await _refreshService.run(budget: _budget);
     } catch (error, stackTrace) {
       _errorReporter.log(error, stackTrace);
-      return const [];
     }
   }
 }

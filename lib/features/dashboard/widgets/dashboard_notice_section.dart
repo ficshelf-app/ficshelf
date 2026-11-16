@@ -10,11 +10,13 @@ class DashboardNoticeSection extends StatelessWidget {
     required this.notices,
     required this.onDismiss,
     required this.onDismissAll,
+    required this.onOpenFic,
     super.key,
   });
   final List<DashboardNotice> notices;
   final void Function(DashboardNotice notice) onDismiss;
   final VoidCallback onDismissAll;
+  final void Function(String ficId) onOpenFic;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +55,10 @@ class DashboardNoticeSection extends StatelessWidget {
                   title: active.title,
                   body: active.body,
                   onDismiss: () => onDismiss(active),
+                  onTap: switch (active) {
+                    MilestoneNotice() => null,
+                    FicUpdateNotice(:final fic) => () => onOpenFic(fic.id),
+                  },
                 ),
         ),
       ],
