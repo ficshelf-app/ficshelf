@@ -1,4 +1,5 @@
 import 'package:ficshelf/core/database/refresh_dao.dart';
+import 'package:ficshelf/core/environments.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/services/fic_refresh_service.dart';
@@ -7,6 +8,7 @@ import 'package:injectable/injectable.dart';
 const _throttle = Duration(minutes: 15);
 const _budget = Duration(seconds: 60);
 
+@Environment(appEnvironment)
 @singleton
 class RefreshCatchUp {
   new(

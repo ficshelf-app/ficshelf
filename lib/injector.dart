@@ -1,4 +1,5 @@
 import 'package:ficfetch/ficfetch.dart';
+import 'package:ficshelf/core/environments.dart';
 import 'package:ficshelf/core/network/ficfetch_http_client_web.dart'
     if (dart.library.ffi) 'package:ficshelf/core/network/ficfetch_http_client_io.dart';
 import 'package:ficshelf/injector.config.dart';
@@ -14,18 +15,21 @@ final GetIt getIt = GetIt.instance;
 typedef Auth = GoTrueClient;
 
 @InjectableInit(ignoreUnregisteredTypes: [SupabaseClient, Auth, http.Client, FicfetchClient])
-Future<void> configureDependencies() =>
-    (getIt
-          ..registerFactory<SupabaseClient>(() => Supabase.instance.client)
-          ..registerFactory<Auth>(() => Supabase.instance.client.auth)
-          ..registerFactory<http.Client>(createFicfetchHttpClient)
-          ..registerSingleton<FicfetchClient>(
-            FicfetchClient(
-              getIt<http.Client>(),
-              proxyClient: createFicfetchProxyClient(),
-              ffnScrapeLimit: kIsWeb ? null : ffnScrapeChapterLimit,
-            ),
-          )
-          ..registerSingleton<AppRouter>(AppRouter()))
-        .init()
-        .allReady();
+Future<void> configureDependencies({required String environment}) {
+  getIt
+    ..registerFactory<http.Client>(createFicfetchHttpClient)
+    ..registerSingleton<FicfetchClient>(
+      FicfetchClient(
+        getIt<http.Client>(),
+        proxyClient: createFicfetchProxyClient(),
+        ffnScrapeLimit: kIsWeb ? null : ffnScrapeChapterLimit,
+      ),
+    );
+  if (environment == appEnvironment) {
+    getIt
+      ..registerFactory<SupabaseClient>(() => Supabase.instance.client)
+      ..registerFactory<Auth>(() => Supabase.instance.client.auth)
+      ..registerSingleton<AppRouter>(AppRouter());
+  }
+  return getIt.init(environment: environment).allReady();
+}

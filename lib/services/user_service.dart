@@ -1,4 +1,5 @@
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/environments.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:flutter/widgets.dart';
@@ -6,6 +7,7 @@ import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+@Environment(appEnvironment)
 @singleton
 class UserService {
   new(this._db, this._syncService, this._supabase);

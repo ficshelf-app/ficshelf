@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/environments.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
+@Environment(appEnvironment)
 @singleton
 class AutoSyncService {
   new(this._db, this._userService, this._syncService, this._errorReporter);

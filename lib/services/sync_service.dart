@@ -5,6 +5,7 @@ import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/domain/sync_reconciler.dart';
+import 'package:ficshelf/core/environments.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/services/sync_remote.dart';
 import 'package:flutter/foundation.dart';
@@ -12,6 +13,7 @@ import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+@Environment(appEnvironment)
 @singleton
 class SyncService {
   new(

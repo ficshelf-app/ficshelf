@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/environments.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
+@Environment(appEnvironment)
 @singleton
 class ConnectionService {
   new(this._autoSyncService, this._userService, [InternetConnection? connection])

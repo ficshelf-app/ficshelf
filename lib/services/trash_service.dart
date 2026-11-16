@@ -1,4 +1,5 @@
 import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/environments.dart';
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -7,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// The trash feature uses these operations when the active user is online so
 /// that remote rows do not resurrect via sync; offline callers use the DAO
 /// directly and this service stays dormant.
+@Environment(appEnvironment)
 @singleton
 class TrashService {
   new(this._ficsDao, this._supabase);

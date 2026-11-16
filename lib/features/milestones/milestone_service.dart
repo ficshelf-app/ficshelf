@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
+import 'package:ficshelf/core/environments.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:injectable/injectable.dart';
 
+@Environment(appEnvironment)
 @singleton
 class MilestoneService {
   new(this._fics, this._milestones, this._errorReporter);

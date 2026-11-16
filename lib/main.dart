@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:ficshelf/bootstrap.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/environments.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/features/auth/biometric_gate.dart';
@@ -10,13 +12,11 @@ import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_handler/share_handler.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() async {
   if (kDebugMode) {
@@ -32,29 +32,8 @@ void main() async {
   } else {
     WidgetsFlutterBinding.ensureInitialized();
   }
-  await dotenv.load(isOptional: true);
-  await Supabase.initialize(
-    url: _requiredEnv('SUPABASE_URL'),
-    publishableKey: _requiredEnv('SUPABASE_ANON_KEY'),
-  );
-  await configureDependencies();
+  await bootstrapCore(environment: appEnvironment);
   runApp(kDebugMode ? const MarionetteDeviceConfig(child: FicShelfApp()) : const FicShelfApp());
-}
-
-String _requiredEnv(String name) {
-  final value = switch (name) {
-    'SUPABASE_URL' => const String.fromEnvironment('SUPABASE_URL'),
-    'SUPABASE_ANON_KEY' => const String.fromEnvironment('SUPABASE_ANON_KEY'),
-    _ => '',
-  };
-  final resolvedValue = value.isNotEmpty ? value : dotenv.env[name];
-  if (resolvedValue == null || resolvedValue.trim().isEmpty) {
-    throw StateError(
-      'Missing required environment value: $name. '
-      'Provide it in .env or with --dart-define=$name=...',
-    );
-  }
-  return resolvedValue;
 }
 
 class FicShelfApp extends HookWidget {
