@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
@@ -14,6 +16,8 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
+const _routeSettleFallback = Duration(milliseconds: 700);
+
 @RoutePage()
 class DetailsScreen extends HookWidget {
   const new({@PathParam() required this.ficId, this.initialFic, super.key});
@@ -23,6 +27,7 @@ class DetailsScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final controller = useDetailsController(ficId: ficId, initialFic: initialFic);
+    final isRouteSettled = _useRouteSettled();
 
     return Scaffold(
       extendBody: true,
@@ -77,7 +82,7 @@ class DetailsScreen extends HookWidget {
         ],
       ),
       bottomNavigationBar: FloatingToolbar(
-        isReady: controller.isPageReady,
+        isReady: controller.isPageReady && isRouteSettled,
         actions: [
           if (controller.canDownload)
             M3EToolbarAction(
@@ -96,4 +101,23 @@ class DetailsScreen extends HookWidget {
       ),
     );
   }
+}
+
+bool _useRouteSettled() {
+  final animation = ModalRoute.of(useContext())?.animation;
+  final isSettled = useState(animation == null);
+  useEffect(() {
+    if (animation == null) return null;
+    void onStatus(AnimationStatus status) {
+      if (status == .completed) isSettled.value = true;
+    }
+
+    animation.addStatusListener(onStatus);
+    final fallback = Timer(_routeSettleFallback, () => isSettled.value = true);
+    return () {
+      animation.removeStatusListener(onStatus);
+      fallback.cancel();
+    };
+  }, [animation]);
+  return isSettled.value;
 }
