@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -8,6 +9,7 @@ import 'package:test/test.dart';
 import 'package:ficfetch/src/exceptions.dart';
 import 'package:ficfetch/src/models.dart';
 import 'package:ficfetch/src/scrapers/fichub.dart';
+
 import '../test_helper.dart';
 
 Map<String, dynamic> _fixture(String name) =>
@@ -114,17 +116,15 @@ void main() {
       // '/' is the genre separator, so an unsplit pair would come back as two
       // bogus genres. parseFfn guards against this the same way.
       final base = _fixture('fichub_ffn.json');
-      final payload =
-          jsonDecode(
-                jsonEncode({
-                  ...base,
-                  'rawExtendedMeta': {
-                    ...base['rawExtendedMeta'] as Map,
-                    'genres': 'Drama/Hurt/Comfort',
-                  },
-                }),
-              )
-              as Map<String, dynamic>;
+      final payload = jsonDecode(
+        jsonEncode({
+          ...base,
+          'rawExtendedMeta': {
+            ...base['rawExtendedMeta'] as Map,
+            'genres': 'Drama/Hurt/Comfort',
+          },
+        }),
+      ) as Map<String, dynamic>;
 
       final meta = parseFichub(
         payload,
@@ -386,6 +386,50 @@ void main() {
         ),
         throwsA(isA<FetchError>()),
       );
+    });
+  });
+
+  group('request serialisation', () {
+    const url = 'https://archiveofourown.org/works/16957743';
+
+    Future<FicMetadata> meta(http.Client client) =>
+        fetchFichub(client, url, canonicalUrl: url, site: Site.ao3);
+
+    test('never has two FicHub requests in flight at once', () async {
+      var inFlight = 0;
+      var maxInFlight = 0;
+      final client = MockClient((request) async {
+        maxInFlight = max(maxInFlight, ++inFlight);
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+        inFlight--;
+        return switch (request.url.path) {
+          '/api/v0/meta' => http.Response(fixture('fichub_ao3.json'), 200),
+          '/api/v0/epub' => http.Response(fixture('fichub_epub.json'), 200),
+          _ => http.Response.bytes([1, 2, 3], 200),
+        };
+      });
+
+      await Future.wait([
+        for (var i = 0; i < 4; i++) meta(client),
+        for (var i = 0; i < 2; i++)
+          fetchFichubEpub(client, url, canonicalUrl: url, site: Site.ao3),
+      ]);
+
+      expect(maxInFlight, 1);
+    });
+
+    test('a thrown request releases the queue for the next one', () async {
+      var calls = 0;
+      final client = MockClient((_) async {
+        if (calls++ == 0) throw http.ClientException('boom');
+        return http.Response(fixture('fichub_ao3.json'), 200);
+      });
+
+      final failing = meta(client);
+      final next = meta(client);
+
+      await expectLater(failing, throwsA(isA<http.ClientException>()));
+      expect((await next).title, 'for as long as you need us');
     });
   });
 }

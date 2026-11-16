@@ -65,20 +65,34 @@ Future<FicMetadata> fetchFichub(
   return parseFichub(json, canonicalUrl: canonicalUrl, site: site);
 }
 
+/// Tail of the per-isolate queue that every FicHub request joins.
+///
+/// FicHub's operator asks callers not to make concurrent requests, so at most
+/// one is in flight at a time, retries and backoff included. A raced request
+/// whose race was already won keeps its place until it finishes.
+Future<void> _fichubQueue = Future.value();
+
+Future<Response> _get(Client client, Uri uri, Map<String, String> headers) {
+  final response = _fichubQueue.then(
+    (_) => retryWithBackoff(() => client.get(uri, headers: headers)),
+  );
+  _fichubQueue = response.then<void>((_) {}, onError: (_) {});
+  return response;
+}
+
 Future<Map<String, dynamic>> _getJson(
   Client client,
   String endpoint,
   String url,
   String? userAgent,
 ) async {
-  final response = await retryWithBackoff(
-    () => client.get(
-      Uri.parse(endpoint).replace(queryParameters: {'q': url}),
-      headers: {
-        'Accept': 'application/json',
-        'User-Agent': userAgent ?? defaultFichubUserAgent,
-      },
-    ),
+  final response = await _get(
+    client,
+    Uri.parse(endpoint).replace(queryParameters: {'q': url}),
+    {
+      'Accept': 'application/json',
+      'User-Agent': userAgent ?? defaultFichubUserAgent,
+    },
   );
 
   final body = decodeBody(response);
@@ -136,12 +150,9 @@ Future<FicEpub> fetchFichubEpub(
   final parsed = parseFichubEpub(json, canonicalUrl: canonicalUrl, site: site);
   final downloadUri = Uri.parse(fichubBaseUrl).resolve(parsed.epubUrl);
 
-  final fileResponse = await retryWithBackoff(
-    () => client.get(
-      downloadUri,
-      headers: {'User-Agent': userAgent ?? defaultFichubUserAgent},
-    ),
-  );
+  final fileResponse = await _get(client, downloadUri, {
+    'User-Agent': userAgent ?? defaultFichubUserAgent,
+  });
 
   if (fileResponse.statusCode != 200) {
     throw FetchError(
