@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:drift/drift.dart' hide isNotNull, isNull;
@@ -165,6 +167,82 @@ void main() {
     expect(report.updates, isEmpty);
     expect((await ficOf(fic.id)).modifiedAt, fic.modifiedAt);
     expect((await stateOf(fic.id)).unseenUpdate, isNull);
+  });
+
+  group('a fic imported from another source', () {
+    const fixtures = 'packages/ficfetch/test/fixtures';
+
+    Meta ongoing(FicMetadata m) => Meta.fromFicMetadata(
+      FicMetadata(
+        title: m.title,
+        author: m.author,
+        source: m.source,
+        wordCount: m.wordCount,
+        chapterCount: m.chapterCount,
+        tags: m.tags,
+        createdDate: m.createdDate,
+        updatedDate: m.updatedDate,
+        site: m.site,
+        status: 'Ongoing',
+        description: m.description,
+      ),
+    );
+
+    Meta fichub(String file, String url, Site site) => ongoing(
+      parseFichub(
+        jsonDecode(File('$fixtures/$file').readAsStringSync()) as Map<String, dynamic>,
+        canonicalUrl: url,
+        site: site,
+      ),
+    );
+
+    Meta ffnAppShaped(FicMetadata scraped) => ongoing(
+      FicMetadata(
+        title: scraped.title,
+        author: scraped.author,
+        source: scraped.source,
+        wordCount: scraped.wordCount,
+        chapterCount: scraped.chapterCount,
+        tags: const ['Harry Potter', 'Harry P.', 'Hermione G.'],
+        createdDate: scraped.createdDate,
+        updatedDate: scraped.updatedDate,
+        site: scraped.site,
+        status: scraped.status,
+        description: scraped.description,
+      ),
+    );
+
+    for (final (name, url, imported, refreshed) in [
+      (
+        'AO3',
+        '${_ao3}16957743',
+        fichub('fichub_ao3.json', '${_ao3}16957743', Site.ao3),
+        ongoing(
+          parseAo3(File('$fixtures/ao3_16957743.html').readAsStringSync(), '${_ao3}16957743'),
+        ),
+      ),
+      (
+        'FFN',
+        '${_ffn}5782108',
+        fichub('fichub_ffn.json', '${_ffn}5782108', Site.ffn),
+        ffnAppShaped(
+          parseFfn(File('$fixtures/ffn_5782108.html').readAsStringSync(), '${_ffn}5782108'),
+        ),
+      ),
+    ]) {
+      test('$name is rewritten once, then converges', () async {
+        final fic = await seed(url, meta: imported);
+        metadata.metas[url] = refreshed;
+
+        await runOnce();
+        final afterFirst = await ficOf(fic.id);
+        now = now.add(const Duration(hours: 21));
+        await runOnce();
+
+        expect(afterFirst.modifiedAt, isNot(fic.modifiedAt));
+        expect((await ficOf(fic.id)).modifiedAt, afterFirst.modifiedAt);
+      });
+    }
   });
 
   test('other field changes are written silently', () async {
