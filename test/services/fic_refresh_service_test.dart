@@ -305,6 +305,22 @@ void main() {
     expect(second.cooledDown, {Site.ao3});
   });
 
+  test('a FicHub refusal fails the fic without cooling its site down', () async {
+    final refused = await seed('${_ao3}1');
+    await seed('${_ao3}2');
+    metadata
+      ..errors['${_ao3}1'] = const FetchException('busy', statusCode: 429, site: 'FicHub')
+      ..metas['${_ao3}2'] = _meta('${_ao3}2');
+
+    final report = await runOnce();
+
+    expect(metadata.fetched, contains('${_ao3}2'));
+    expect(report.cooledDown, isEmpty);
+    expect(report.failed, 1);
+    expect(await prefs().getInt('refreshCooldown.ao3'), isNull);
+    expect((await stateOf(refused.id)).lastError, 'http429');
+  });
+
   test('a lane stops once the budget is spent', () async {
     for (var i = 1; i <= 4; i++) {
       await seed('$_ao3$i');

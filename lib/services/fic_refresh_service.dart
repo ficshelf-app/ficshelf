@@ -182,7 +182,8 @@ class FicRefreshService {
       await _applyFetched(tag, due.fic, meta, now, tally);
       return true;
     } catch (error) {
-      if (error case FetchException(statusCode: final status?) when _blocksSite(status)) {
+      if (error case FetchException(statusCode: final status?, site: != 'FicHub')
+          when _blocksSite(status)) {
         await _coolDown(tag, site, due, status, now, tally);
         return false;
       }
