@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart' hide Column;
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/domain/meta_fics_companion.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
@@ -97,18 +98,19 @@ class FicFormController {
   }
 
   void applyMeta(Meta meta) {
-    titleController.text = meta.title;
-    authorController.text = meta.author;
-    chaptersController.text = meta.chapters?.toString() ?? '1';
-    createdDate.value = meta.created;
-    createdController.text = _dateText(meta.created);
-    sourceController.text = meta.source;
-    status.value = .fromValue(meta.status);
-    descriptionController.text = _plainTextDescription(meta.description);
-    updatedDate.value = meta.updated;
-    updatedController.text = _dateText(meta.updated);
-    tags.value = meta.tags;
-    wordsController.text = wordsFormatter.format(meta.words);
+    final fetched = meta.toFicsCompanion();
+    titleController.text = fetched.title.value;
+    authorController.text = fetched.author.value;
+    chaptersController.text = fetched.chapters.value.toString();
+    createdDate.value = fetched.createdAt.value;
+    createdController.text = _dateText(fetched.createdAt.value);
+    sourceController.text = fetched.source.value ?? '';
+    status.value = fetched.status.value;
+    descriptionController.text = fetched.description.value ?? '';
+    updatedDate.value = fetched.updatedAt.value;
+    updatedController.text = _dateText(fetched.updatedAt.value);
+    tags.value = List<String>.from(jsonDecode(fetched.tags.value) as List);
+    wordsController.text = wordsFormatter.format(fetched.words.value);
   }
 
   void applyFic(Fic fic, {required List<String> shelfIds}) {
@@ -119,7 +121,7 @@ class FicFormController {
     createdController.text = _dateText(fic.createdAt);
     sourceController.text = fic.source ?? '';
     status.value = fic.status;
-    descriptionController.text = _plainTextDescription(fic.description);
+    descriptionController.text = plainTextDescription(fic.description);
     updatedDate.value = fic.updatedAt;
     updatedController.text = _dateText(fic.updatedAt);
     tags.value = fic.tagList;
@@ -136,9 +138,6 @@ class FicFormController {
 
   static String _dateText(DateTime? date) =>
       date == null ? '' : DateFormat.yMMMd().format(date.toLocal());
-
-  static String _plainTextDescription(String? text) =>
-      text?.replaceAll(RegExp('<[^>]*>|&[^;]+;'), '') ?? '';
 }
 
 FicFormController useFicFormController() {
