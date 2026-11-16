@@ -12,6 +12,7 @@ import 'package:workmanager/workmanager.dart';
 
 const _sweepName = 'ficshelf.refresh_sweep';
 const _sweepBudget = Duration(minutes: 8);
+const _iosRepeatDelay = Duration(hours: 12);
 
 @pragma('vm:entry-point')
 void callbackDispatcher() {
@@ -28,11 +29,15 @@ void callbackDispatcher() {
 
 Future<void> _sweep() async {
   if (!getIt<Settings>().checkOngoingFics.value) return;
-  final report = await getIt<FicRefreshService>().run(budget: _sweepBudget);
-  if (report case RefreshFinished(updates: [_, ...])) {
-    final notifications = getIt<RefreshNotifications>();
-    await notifications.initialize();
-    await notifications.showUpdates();
+  try {
+    final report = await getIt<FicRefreshService>().run(budget: _sweepBudget);
+    if (report case RefreshFinished(updates: [_, ...])) {
+      final notifications = getIt<RefreshNotifications>();
+      await notifications.initialize();
+      await notifications.showUpdates();
+    }
+  } finally {
+    if (Platform.isIOS) await getIt<SweepScheduler>().schedule(after: _iosRepeatDelay);
   }
 }
 
@@ -41,7 +46,7 @@ class SweepScheduler {
   new(this._settings);
   final Settings _settings;
 
-  bool get _supported => !kIsWeb && Platform.isAndroid;
+  bool get _supported => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   Future<void> initialize() async {
     if (!_supported) return;
@@ -49,8 +54,17 @@ class SweepScheduler {
     if (_settings.checkOngoingFics.value) await schedule();
   }
 
-  Future<void> schedule() async {
+  Future<void> schedule({Duration? after}) async {
     if (!_supported) return;
+    if (Platform.isIOS) {
+      await Workmanager().registerProcessingTask(
+        _sweepName,
+        _sweepName,
+        initialDelay: after,
+        constraints: Constraints(networkType: .connected, requiresCharging: true),
+      );
+      return;
+    }
     await Workmanager().registerPeriodicTask(
       _sweepName,
       _sweepName,

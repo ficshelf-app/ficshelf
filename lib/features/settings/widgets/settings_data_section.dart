@@ -1,6 +1,7 @@
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/features/settings/use_settings_controller.dart';
 import 'package:ficshelf/features/settings/widgets/settings_list.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,7 +44,7 @@ class SettingsDataSection extends StatelessWidget {
           ),
           onTap: () => controller.onCheckOngoingFicsToggled(!controller.checkOngoingFics),
         ),
-        if (controller.checkOngoingFics)
+        if (controller.checkOngoingFics && defaultTargetPlatform == .android)
           SettingsRow(
             icon: M3EIcons.wifi,
             headline: 'Check on Wi-Fi only',
