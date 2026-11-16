@@ -201,7 +201,8 @@ class FicRefreshService {
       _ when addedChapters > 0 => RefreshUpdate.newChapters,
       _ => null,
     };
-    final isChanged = !isStale && _toSecond(fetched) != _toSecond(stored);
+    final changedFields = isStale ? const <String>[] : _changedFields(stored, fetched);
+    final isChanged = changedFields.isNotEmpty;
 
     if (isChanged) await _ficsDao.updateFic(changes);
     await _refreshDao.recordCheck(
@@ -224,8 +225,8 @@ class FicRefreshService {
     }
     final result = switch ((isStale, isChanged, kind)) {
       (true, _, _) => 'stale (${fetched.chapters} < ${stored.chapters} chapters)',
-      (_, _, final kind?) => '${kind.name} (+$addedChapters chapters)',
-      (_, true, null) => 'updated silently',
+      (_, _, final kind?) => '${kind.name} (+$addedChapters chapters) $changedFields',
+      (_, true, null) => 'updated silently $changedFields',
       _ => 'unchanged',
     };
     _log('$tag: $result');
@@ -324,13 +325,20 @@ String _errorCode(Object error) => switch (error) {
   _ => 'unexpected',
 };
 
-Fic _toSecond(Fic fic) => fic.copyWith(
-  createdAt: Value(_truncate(fic.createdAt)),
-  updatedAt: Value(_truncate(fic.updatedAt)),
-);
+List<String> _changedFields(Fic stored, Fic fetched) => [
+  if (fetched.title != stored.title) 'title',
+  if (fetched.author != stored.author) 'author',
+  if (fetched.words != stored.words) 'words',
+  if (fetched.chapters != stored.chapters) 'chapters',
+  if (fetched.status != stored.status) 'status',
+  if (fetched.description != stored.description) 'description',
+  if (fetched.tags != stored.tags) 'tags',
+  if (!_sameSecond(fetched.createdAt, stored.createdAt)) 'createdAt',
+  if (!_sameSecond(fetched.updatedAt, stored.updatedAt)) 'updatedAt',
+];
 
-DateTime? _truncate(DateTime? time) => time == null
-    ? null
-    : DateTime.fromMillisecondsSinceEpoch(time.millisecondsSinceEpoch ~/ 1000 * 1000, isUtc: true);
+bool _sameSecond(DateTime? a, DateTime? b) => a == null || b == null
+    ? a == b
+    : a.millisecondsSinceEpoch ~/ 1000 == b.millisecondsSinceEpoch ~/ 1000;
 
 void _log(String message) => debugPrint('[refresh] $message');
