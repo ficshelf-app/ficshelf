@@ -44,7 +44,7 @@ Detailed in [`packages/ficfetch/docs/specs/ao3.md`](../../packages/ficfetch/docs
 
 ## Outages and Refusals (HTTP 418)
 
-When AO3 is down or blocking automated clients, a page fetch fails with a `FetchError` carrying `statusCode` and `site` (see [`packages/ficfetch/README.md`](../../packages/ficfetch/README.md#exceptions)). AO3 answered **418** throughout its outage that began 2026-10-29.
+When AO3 is down or blocking automated clients, a page fetch fails with a `FetchError` carrying `statusCode` and `site` (see [`packages/ficfetch/README.md`](../../packages/ficfetch/README.md#exceptions)). AO3 answered **418** throughout its outage from 2026-10-29. The outage had ended by 2026-11-15, but since the breach AO3 tolerates automated access even less than before. Keep automated requests few and serial, and treat a 418 as a signal to stop rather than retry.
 
 The Add Fic screen ([`fetch_failure_message.dart`](../../lib/features/edit/fetch_failure_message.dart)) turns this into an inline message under the URL field instead of a snackbar:
 

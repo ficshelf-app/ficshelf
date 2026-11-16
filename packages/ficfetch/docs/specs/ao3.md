@@ -131,8 +131,9 @@ runs paragraphs together ("shoulder.“We’ve dealt").
 ## Error cases
 
 - AO3 down or blocking: a non-200 page response is a `FetchError` carrying
-  `statusCode` and `site: 'AO3'`. During the outage that began 2026-10-29 AO3
-  answered **418**, which also appears under maintenance or bot-block mode.
+  `statusCode` and `site: 'AO3'`. During its outage from 2026-10-29 (over by
+  2026-11-15) AO3 answered **418**, which also appears under maintenance or
+  bot-block mode. Since the breach AO3 is less tolerant of bots than before.
   Treat 403, 418, 429, 503 and 52x as "blocked or down", not as a bad link, and
   do not retry harder.
 - Work not found: HTML contains `Sorry, we couldn't find the work you were looking for.` → 404.
