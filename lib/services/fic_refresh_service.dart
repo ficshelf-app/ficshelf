@@ -60,7 +60,6 @@ const _maxBackoffDays = 7;
 const _parked = Duration(days: 3650);
 const _leaseSlack = Duration(minutes: 1);
 const _notFoundLimit = 3;
-const _notFound = 'notFound';
 const _leaseKey = 'refreshLeaseUntil';
 
 @singleton
@@ -278,15 +277,19 @@ class FicRefreshService {
     _Tally tally,
   ) async {
     final failures = due.state?.consecutiveFailures ?? 0;
-    final notFoundStreak = (due.state?.lastError == _notFound ? failures : 0) + 1;
+    final notFoundStreak = (due.state?.lastError == notFoundError ? failures : 0) + 1;
     final (nextCheckAt, consecutiveFailures, code) = switch (error) {
       AuthRequiredException() => (now.add(_parked), failures, authRequiredError),
       StoryNotFoundException() when notFoundStreak >= _notFoundLimit => (
         now.add(_parked),
         notFoundStreak,
-        _notFound,
+        notFoundError,
       ),
-      StoryNotFoundException() => (now.add(_backoff(notFoundStreak)), notFoundStreak, _notFound),
+      StoryNotFoundException() => (
+        now.add(_backoff(notFoundStreak)),
+        notFoundStreak,
+        notFoundError,
+      ),
       UnsupportedUrlException() => (
         now.add(const Duration(days: _maxBackoffDays)),
         failures + 1,

@@ -11,6 +11,7 @@ typedef DueFic = ({Fic fic, FicRefreshState? state});
 typedef UnseenUpdateFic = ({Fic fic, RefreshUpdate update});
 
 const authRequiredError = 'authRequired';
+const notFoundError = 'notFound';
 
 @singleton
 @DriftAccessor(tables: [Fics, FicRefreshStates])
@@ -116,11 +117,14 @@ class RefreshDao extends DatabaseAccessor<Database> with _$RefreshDaoMixin {
   Join<HasResultSet, dynamic> get _stateJoin =>
       leftOuterJoin(ficRefreshStates, ficRefreshStates.ficId.equalsExp(fics.id));
 
-  Expression<bool> _isDue(DateTime now) =>
+  Expression<bool> get _isCheckable =>
       fics.status.equalsValue(FicStatus.ongoing) &
       fics.isDeleted.equals(false) &
       fics.source.isNotNull() &
-      fics.source.equals('').not() &
+      fics.source.equals('').not();
+
+  Expression<bool> _isDue(DateTime now) =>
+      _isCheckable &
       (ficRefreshStates.nextCheckAt.isNull() |
           ficRefreshStates.nextCheckAt.isSmallerOrEqualValue(now));
 }
