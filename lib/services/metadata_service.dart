@@ -109,14 +109,18 @@ class MetadataService {
     }
   }
 
-  Future<Meta> fetchFicMetadata(Uri uri, {void Function(FicSource source)? onSource}) {
+  Future<Meta> fetchFicMetadata(
+    Uri uri, {
+    void Function(FicSource source)? onSource,
+    bool? raceSources,
+  }) {
     return _withSession(uri, ({ao3Token, ffnToken}) async {
       final metadata = await _ficfetch.fetchMetadata(
         uri.toString(),
         ao3SessionToken: ao3Token,
         ffnSessionToken: ffnToken,
         useFichub: _settings.fichubEnabled.value,
-        raceSources: _settings.raceSources.value,
+        raceSources: raceSources ?? _settings.raceSources.value,
         fichubUserAgent: ficshelfFichubUserAgent,
         onSource: onSource,
       );
