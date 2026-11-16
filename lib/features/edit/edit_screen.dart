@@ -108,6 +108,13 @@ class EditScreen extends HookWidget {
               color: M3ETheme.of(context).colorScheme.primary,
               active: true,
             ),
+            if (ficId == null)
+              M3EToolbarAction(
+                icon: M3EIcons.content_paste,
+                label: 'Paste',
+                onPressed: controller.onPasteAndFetch,
+                enabled: !controller.isLoading,
+              ),
             if (ficId != null)
               M3EToolbarAction(
                 icon: M3EIcons.delete_rounded,
