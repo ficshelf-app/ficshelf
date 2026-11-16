@@ -24,12 +24,16 @@ class DashboardMilestoneSection extends StatelessWidget {
         if (milestones.length > 1)
           Align(
             alignment: Alignment.centerRight,
-            child: M3EButton(
-              style: M3EButtonStyle.text,
-              size: M3EButtonSize.xs,
-              onPressed: onDismissAll,
-              child: const Text('Dismiss all'),
-            ).paddingOnly(right: AppSpacing.sm, top: AppSpacing.xs),
+            child: Theme(
+              data: Theme.of(context)
+                  .copyWith(materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+              child: M3EButton(
+                style: M3EButtonStyle.text,
+                size: M3EButtonSize.xs,
+                onPressed: onDismissAll,
+                child: const Text('Dismiss all'),
+              ),
+            ).paddingOnly(right: AppSpacing.sm),
           ),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 350),
