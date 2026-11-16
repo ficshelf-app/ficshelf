@@ -10,3 +10,5 @@ const List<Milestone> kAllMilestones = [
   ...habitsMilestones,
   ...seasonalMilestones,
 ];
+
+final Map<String, Milestone> kMilestonesById = {for (final m in kAllMilestones) m.id: m};

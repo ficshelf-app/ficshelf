@@ -1,47 +1,44 @@
+import 'dart:async';
+
+import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:injectable/injectable.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 @singleton
 class MilestoneService {
-  new();
-  static const _prefsKey = 'seenMilestones';
+  new(this._fics, this._milestones);
 
-  final Set<String> _seenIds = {};
-  late SharedPreferences _prefs;
+  final FicsDao _fics;
+  final MilestonesDao _milestones;
+  StreamSubscription<void>? _subscription;
 
   @factoryMethod
-  static Future<MilestoneService> create() async {
-    final service = MilestoneService();
-    await service.initialize();
-    return service;
+  static MilestoneService create(FicsDao fics, MilestonesDao milestones) =>
+      MilestoneService(fics, milestones)..start();
+
+  void start() {
+    _subscription ??= _fics
+        .queryMilestoneStats()
+        .watchSingle()
+        .asyncMap(_recordUnlocks)
+        .listen(null);
   }
 
-  Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
-    final saved = _prefs.getStringList(_prefsKey) ?? [];
-    _seenIds.addAll(saved);
+  Future<void> stop() async {
+    await _subscription?.cancel();
+    _subscription = null;
   }
 
-  bool isSeen(String id) => _seenIds.contains(id);
-
-  /// Returns the IDs of milestones that are newly unlocked (threshold met,
-  /// but not yet seen by the user).
-  List<String> checkUnlocked(MilestoneStats stats) {
-    return kAllMilestones
-        .where((m) => m.isUnlocked(stats) && !isSeen(m.id))
-        .map((m) => m.id)
-        .toList();
-  }
-
-  Future<void> markSeen(String milestoneId) async {
-    _seenIds.add(milestoneId);
-    await _prefs.setStringList(_prefsKey, _seenIds.toList());
-  }
-
-  Future<void> markSeenAll(List<String> milestoneIds) async {
-    _seenIds.addAll(milestoneIds);
-    await _prefs.setStringList(_prefsKey, _seenIds.toList());
+  Future<void> _recordUnlocks(MilestoneStats stats) async {
+    final stored = {
+      for (final unlock in await _milestones.watchUnlocks().first) unlock.milestoneId,
+    };
+    final earned = [
+      for (final m in kAllMilestones)
+        if (m.isUnlocked(stats) && !stored.contains(m.id)) m.id,
+    ];
+    if (earned.isNotEmpty) await _milestones.insertUnlocks(earned, DateTime.now().toUtc());
   }
 }

@@ -353,6 +353,15 @@ void main() {
       expect(afterDelete[MilestoneMetric.shelfCount], 0);
     });
 
+    test('deleteAllFics also clears milestone unlocks', () async {
+      await dao.createFic(createTestFicsCompanion());
+      await db.milestonesDao.insertUnlocks(['fics_1'], DateTime.utc(2024));
+
+      await dao.deleteAllFics();
+
+      expect(await db.milestonesDao.watchUnlocks().first, isEmpty);
+    });
+
     test('re-emits milestone stats when a shelf is created', () async {
       final shelfCounts = dao.queryMilestoneStats().watchSingle().map(
         (stats) => stats[MilestoneMetric.shelfCount],

@@ -1,49 +1,72 @@
-import 'package:ficshelf/features/milestones/catalog/catalog.dart';
+import 'package:drift/drift.dart';
+import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/test_harness.dart';
 
 void main() {
-  final stats = MilestoneStats({
-    MilestoneMetric.totalFicCount.key: 30,
-    MilestoneMetric.finishedCount.key: 10,
-  });
+  late Database db;
+  late MilestoneService service;
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    db = createInMemoryDatabase();
+    service = MilestoneService(db.ficsDao, db.milestonesDao);
   });
 
+  tearDown(() async {
+    await service.stop();
+    await db.close();
+  });
+
+  Future<Map<String, MilestoneUnlock>> unlocksOnceContaining(String id) async {
+    final unlocks = await db.milestonesDao
+        .watchUnlocks()
+        .firstWhere((unlocks) => unlocks.any((u) => u.milestoneId == id))
+        .timeout(const Duration(seconds: 5));
+    return {for (final unlock in unlocks) unlock.milestoneId: unlock};
+  }
+
   group('MilestoneService', () {
-    test('unlocks exactly the milestones whose targets the stats meet', () {
-      final unlocked = kAllMilestones.where((m) => m.isUnlocked(stats)).map((m) => m.id);
+    test('stores newly met milestones as unseen unlocks', () async {
+      service.start();
+      await db.ficsDao.createFic(
+        createTestFicsCompanion(readStatus: .finished, finishedAt: Value(DateTime.now())),
+      );
 
-      expect(unlocked.toSet(), equals({'fics_1', 'fics_10', 'shelf_25'}));
+      final unlocks = await unlocksOnceContaining('fics_1');
+
+      expect(unlocks.keys, contains('fics_1'));
+      expect(unlocks.values.every((unlock) => unlock.seenAt == null), isTrue);
     });
 
-    test('loads persisted seen IDs and filters unlocked milestones to unseen only', () async {
-      SharedPreferences.setMockInitialValues({
-        'seenMilestones': ['fics_1'],
-      });
-      final service = await MilestoneService.create();
+    test('keeps an unlock after its fic is trashed and permanently deleted', () async {
+      service.start();
+      final fic = await db.ficsDao.createFic(createTestFicsCompanion());
+      await unlocksOnceContaining('fics_1');
 
-      final unlocked = service.checkUnlocked(stats);
+      await db.ficsDao.deleteFic(fic.id);
+      await db.ficsDao.queryMilestoneStats().watchSingle().firstWhere(
+        (stats) => stats[MilestoneMetric.totalFicCount] == 0,
+      );
+      await pumpEventQueue();
+      expect(await unlocksOnceContaining('fics_1'), contains('fics_1'));
 
-      expect(service.isSeen('fics_1'), true);
-      expect(unlocked, contains('shelf_25'));
-      expect(unlocked, contains('fics_10'));
-      expect(unlocked, isNot(contains('fics_1')));
+      await db.ficsDao.permanentlyDeleteFic(fic.id);
+      await pumpEventQueue();
+      expect(await unlocksOnceContaining('fics_1'), contains('fics_1'));
     });
 
-    test('markSeen and markSeenAll persist values', () async {
-      final service = await MilestoneService.create();
+    test('does not overwrite the time of an existing unlock', () async {
+      final original = DateTime.utc(2020);
+      await db.milestonesDao.insertUnlocks(['fics_1'], original);
+      service.start();
 
-      await service.markSeen('fics_1');
-      await service.markSeenAll(['shelf_25', 'fics_10']);
+      await db.ficsDao.createFic(createTestFicsCompanion(words: 120000, readStatus: .finished));
+      final unlocks = await unlocksOnceContaining('words_100k');
 
-      final prefs = await SharedPreferences.getInstance();
-      final seen = prefs.getStringList('seenMilestones')!;
-      expect(seen, containsAll(['fics_1', 'shelf_25', 'fics_10']));
+      expect(unlocks['fics_1']!.unlockedAt.isAtSameMomentAs(original), isTrue);
     });
   });
 }

@@ -43,7 +43,7 @@ class SettingsDangerZoneSection extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             _DangerRow(
               title: 'Clear Library',
-              subtitle: 'Removes every fic. Shelves and settings stay.',
+              subtitle: 'Removes every fic and milestone. Shelves and settings stay.',
               buttonLabel: 'Delete All',
               onPressed: controller.onDeleteAllData,
             ),

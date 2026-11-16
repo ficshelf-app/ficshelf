@@ -5,6 +5,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:drift/drift.dart' show Selectable;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/date_preset.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
@@ -12,7 +13,6 @@ import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/domain/date_filter_sheet.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
-import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -52,7 +52,7 @@ DashboardControllerState useDashboardController({
 }) {
   final context = useContext();
   final db = getIt<FicsDao>();
-  final milestoneService = useMemoized(() => getIt<MilestoneService>());
+  final milestonesDao = getIt<MilestonesDao>();
   final errorReporter = getIt<ErrorReporter>();
 
   final datePreset = preset ?? 'month';
@@ -96,44 +96,25 @@ DashboardControllerState useDashboardController({
   );
   final currentlyReading = currentlyReadingSnapshot.data ?? const <Fic>[];
 
-  final milestoneStatsSnapshot = useStream(
-    useMemoized(() => db.queryMilestoneStats().watchSingleOrNull()),
+  final unlocksSnapshot = useStream(useMemoized(milestonesDao.watchUnlocks));
+  final pendingMilestones = useMemoized(
+    () => [
+      for (final unlock in unlocksSnapshot.data ?? <MilestoneUnlock>[])
+        if (unlock.seenAt == null) ?kMilestonesById[unlock.milestoneId],
+    ],
+    [unlocksSnapshot.data],
   );
+  final activeMilestone = pendingMilestones.firstOrNull;
+  final hasMultipleMilestones = pendingMilestones.length > 1;
 
-  final pendingMilestoneIds = useState<List<String>>([]);
-  useEffect(() {
-    final stats = milestoneStatsSnapshot.data;
-    if (stats == null) return null;
+  final onDismissMilestone = useCallback((String id) => milestonesDao.markSeen([id]), [
+    milestonesDao,
+  ]);
 
-    final existingIds = pendingMilestoneIds.value.toSet();
-    final nextIds = milestoneService.checkUnlocked(stats).where(existingIds.add).toList();
-
-    if (nextIds.isNotEmpty) {
-      pendingMilestoneIds.value = [...pendingMilestoneIds.value, ...nextIds];
-    }
-
-    return null;
-  }, [milestoneStatsSnapshot.data]);
-
-  final activeMilestoneId = pendingMilestoneIds.value.isEmpty
-      ? null
-      : pendingMilestoneIds.value.first;
-  final hasMultipleMilestones = pendingMilestoneIds.value.length > 1;
-  final activeMilestone = activeMilestoneId == null
-      ? null
-      : kAllMilestones.firstWhere((milestone) => milestone.id == activeMilestoneId);
-
-  final onDismissMilestone = useCallback((String id) async {
-    await milestoneService.markSeen(id);
-    pendingMilestoneIds.value = pendingMilestoneIds.value.where((mid) => mid != id).toList();
-  }, [milestoneService]);
-
-  final onDismissAllMilestones = useCallback(() async {
-    final milestoneIds = pendingMilestoneIds.value;
-    if (milestoneIds.isEmpty) return;
-    await milestoneService.markSeenAll(milestoneIds);
-    pendingMilestoneIds.value = [];
-  }, [milestoneService]);
+  final onDismissAllMilestones = useCallback(
+    () => milestonesDao.markSeen([for (final milestone in pendingMilestones) milestone.id]),
+    [milestonesDao, pendingMilestones],
+  );
 
   final discoveryCategory = category ?? 'latest';
   final finishedSnapshot = useStream(useMemoized(() => db.queryRecentlyFinished(5).watch()));

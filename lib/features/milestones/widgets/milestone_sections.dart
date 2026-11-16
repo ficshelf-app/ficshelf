@@ -1,26 +1,21 @@
+import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
-import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MilestoneSections extends StatelessWidget {
-  const new({required this.stats, required this.seenIds, super.key});
-  final MilestoneStats? stats;
-  final Set<String> seenIds;
+  const new({required this.unlocks, super.key});
+  final Map<String, MilestoneUnlock> unlocks;
 
   @override
   Widget build(BuildContext context) {
-    final stats = this.stats;
-    final unlocked = [
-      for (final m in kAllMilestones)
-        if (stats != null && m.isUnlocked(stats)) m,
-    ];
-    final locked = kAllMilestones.where((m) => !unlocked.contains(m)).toList();
-    final fresh = unlocked.where((m) => !seenIds.contains(m.id)).toList();
-    final earlier = unlocked.where((m) => seenIds.contains(m.id)).toList();
+    final unlocked = kAllMilestones.where((m) => unlocks.containsKey(m.id)).toList();
+    final locked = kAllMilestones.where((m) => !unlocks.containsKey(m.id)).toList();
+    final fresh = unlocked.where((m) => unlocks[m.id]!.seenAt == null).toList();
+    final earlier = unlocked.where((m) => unlocks[m.id]!.seenAt != null).toList();
     final next = locked.where((m) => !m.isHidden).toList();
     final secretCount = locked.length - next.length;
 

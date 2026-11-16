@@ -1,13 +1,13 @@
 import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/features/dashboard/dashboard_screen.dart';
-import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +21,6 @@ void main() {
   late Database database;
   late Settings settings;
   late ErrorReporter errorReporter;
-  late MilestoneService milestoneService;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -29,7 +28,6 @@ void main() {
     Animate.defaultDuration = .zero;
     database = createInMemoryDatabase();
     errorReporter = ErrorReporter();
-    milestoneService = MilestoneService();
     settings = Settings(
       localAuth: TestLocalAuthentication(true),
       secureStore: TestSecureSettingsStore(),
@@ -38,7 +36,7 @@ void main() {
     getIt
       ..registerSingleton<Database>(database)
       ..registerSingleton<FicsDao>(database.ficsDao)
-      ..registerSingleton<MilestoneService>(milestoneService)
+      ..registerSingleton<MilestonesDao>(database.milestonesDao)
       ..registerSingleton<Settings>(settings)
       ..registerSingleton<ErrorReporter>(errorReporter);
   });

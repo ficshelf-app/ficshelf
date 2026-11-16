@@ -283,6 +283,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     await transaction(() async {
       await delete(ficShelves).go();
       await delete(fics).go();
+      await delete(db.milestoneUnlocks).go();
     });
   }
 
