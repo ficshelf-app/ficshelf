@@ -2,6 +2,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
+import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 typedef MilestonesControllerState = ({
   bool isLoading,
   Map<String, MilestoneUnlock> unlocks,
+  MilestoneStats? stats,
   int newCount,
   RefreshCallback onRefresh,
 });
@@ -18,6 +20,7 @@ MilestonesControllerState useMilestonesController() {
   final milestonesDao = getIt<MilestonesDao>();
 
   final unlocksSnapshot = useStream(useMemoized(() => milestonesDao.queryUnlocks().watch()));
+  final statsSnapshot = useStream(useMemoized(() => db.queryMilestoneStats().watchSingleOrNull()));
 
   final unlocks = useMemoized(
     () => {
@@ -33,6 +36,7 @@ MilestonesControllerState useMilestonesController() {
   return (
     isLoading: unlocksSnapshot.connectionState == .waiting,
     unlocks: unlocks,
+    stats: statsSnapshot.data,
     newCount: newCount,
     onRefresh: onRefresh,
   );

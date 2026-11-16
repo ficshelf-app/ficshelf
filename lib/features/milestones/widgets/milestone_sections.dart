@@ -1,14 +1,20 @@
+import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
+import 'package:ficshelf/features/milestones/milestone.dart';
+import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
+final _countFormat = NumberFormat.compact();
+
 class MilestoneSections extends StatelessWidget {
-  const new({required this.unlocks, super.key});
+  const new({required this.unlocks, required this.stats, super.key});
   final Map<String, MilestoneUnlock> unlocks;
+  final MilestoneStats? stats;
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +25,13 @@ class MilestoneSections extends StatelessWidget {
     final next = locked.where((m) => !m.isHidden).toList();
     final secretCount = locked.length - next.length;
 
+    _Row unlockedRow(Milestone m) => _Row(
+      m.title,
+      m.description,
+      m.icon,
+      trailingText: DateFormat.yMMMd().format(unlocks[m.id]!.unlockedAt.toLocal()),
+    );
+
     return Column(
       crossAxisAlignment: .stretch,
       spacing: AppSpacing.md,
@@ -27,22 +40,28 @@ class MilestoneSections extends StatelessWidget {
           _MilestoneSection(
             title: 'New',
             tone: _MilestoneTone.fresh,
-            rows: [for (final m in fresh) (m.title, m.description, m.icon)],
+            rows: [for (final m in fresh) unlockedRow(m)],
           ),
         if (earlier.isNotEmpty)
           _MilestoneSection(
             title: 'Unlocked',
             tone: _MilestoneTone.earned,
-            rows: [for (final m in earlier) (m.title, m.description, m.icon)],
+            rows: [for (final m in earlier) unlockedRow(m)],
           ),
         if (next.isNotEmpty || secretCount > 0)
           _MilestoneSection(
             title: 'Still to find',
             tone: _MilestoneTone.locked,
             rows: [
-              for (final m in next) (m.title, m.description, M3EIcons.lock_outline_rounded),
+              for (final m in next)
+                _Row(
+                  m.title,
+                  m.description,
+                  M3EIcons.lock_outline_rounded,
+                  trailing: stats == null ? null : _MilestoneProgress(milestone: m, stats: stats!),
+                ),
               if (secretCount > 0)
-                (
+                _Row(
                   secretCount == 1 ? '1 secret milestone' : '$secretCount secret milestones',
                   'Hidden until you earn them',
                   M3EIcons.question_mark_rounded,
@@ -56,7 +75,48 @@ class MilestoneSections extends StatelessWidget {
 
 enum _MilestoneTone { fresh, earned, locked }
 
-typedef _Row = (String title, String description, IconData icon);
+class _Row {
+  const new(this.title, this.description, this.icon, {this.trailingText, this.trailing});
+  final String title;
+  final String description;
+  final IconData icon;
+  final String? trailingText;
+  final Widget? trailing;
+}
+
+class _MilestoneProgress extends StatelessWidget {
+  const new({required this.milestone, required this.stats});
+  final Milestone milestone;
+  final MilestoneStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+    final value = _countFormat.format(stats[milestone.metric].clamp(0, milestone.target));
+
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .end,
+      spacing: AppSpacing.xs,
+      children: [
+        Text(
+          '$value / ${_countFormat.format(milestone.target)}',
+          style: theme.typeScale.labelSmall.copyWith(color: scheme.onSurfaceVariant),
+        ),
+        SizedBox(
+          width: 64, // design-ok: fixed track width keeps progress bars aligned across rows
+          child: M3EProgressIndicator.linear(
+            value: milestone.progress(stats),
+            color: scheme.primary,
+            trackColor: scheme.onSurface.alphaPercent(15),
+            semanticsLabel: '${milestone.title} progress',
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 class _MilestoneSection extends StatelessWidget {
   const new({required this.title, required this.tone, required this.rows});
@@ -97,16 +157,18 @@ class _MilestoneSection extends StatelessWidget {
         margin: const .symmetric(horizontal: AppSpacing.sm),
         padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
         itemBuilder: (context, index) {
-          final (title, description, icon) = rows[index];
+          final row = rows[index];
           return M3EListItem(
-            headline: title,
-            supportingText: description,
+            headline: row.title,
+            supportingText: row.description,
+            trailingText: row.trailingText,
+            trailing: row.trailing,
             leading: M3EShapeContainer(
               kind: badgeShape,
               width: 48,
               height: 48,
               color: badgeColor,
-              child: Icon(icon, size: AppIconSize.lg, color: badgeIconColor),
+              child: Icon(row.icon, size: AppIconSize.lg, color: badgeIconColor),
             ),
           );
         },

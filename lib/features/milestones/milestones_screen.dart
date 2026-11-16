@@ -36,7 +36,7 @@ class MilestonesScreen extends HookWidget {
               if (controller.isLoading)
                 const M3ELoadingIndicator().paddingVertical(AppSpacing.lg).toCenter()
               else
-                MilestoneSections(unlocks: controller.unlocks),
+                MilestoneSections(unlocks: controller.unlocks, stats: controller.stats),
             ],
           ),
         ),
