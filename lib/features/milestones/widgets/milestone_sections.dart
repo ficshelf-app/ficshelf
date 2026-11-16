@@ -102,6 +102,8 @@ class _MilestoneProgress extends StatelessWidget {
         M3EProgressIndicator.circular(
           value: milestone.progress(stats),
           size: AppIconSize.xl,
+          strokeWidth: 6,
+          trackStrokeWidth: 6,
           color: scheme.primary,
           trackColor: scheme.onSurface.alphaPercent(15),
           semanticsLabel: '${milestone.title} progress',
