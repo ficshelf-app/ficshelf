@@ -20,6 +20,7 @@ class _FakeMetadata extends Fake implements MetadataService {
   final metas = <String, Meta>{};
   final errors = <String, Exception>{};
   final fetched = <String>[];
+  final sources = <String, FicSource>{};
   final _inFlight = <Site, int>{};
   final maxInFlight = <Site, int>{};
   int maxOverall = 0;
@@ -42,6 +43,7 @@ class _FakeMetadata extends Fake implements MetadataService {
     maxOverall = max(maxOverall, _inFlight.values.fold(0, (a, b) => a + b));
     await Future<void>.delayed(Duration.zero);
     _inFlight[site] = _inFlight[site]! - 1;
+    if (sources[url] case final source?) onSource?.call(source);
     if (errors[url] case final error?) throw error;
     return metas[url]!;
   }
@@ -356,6 +358,37 @@ void main() {
         ),
       ),
     );
+  });
+
+  group('pause between checks', () {
+    Future<int> pauseAfterFirstCheck({FicSource? source, bool fails = false}) async {
+      for (final url in ['${_ffn}1', '${_ffn}2']) {
+        await seed(url);
+        metadata.metas[url] = _meta(url);
+      }
+      if (source != null) metadata.sources['${_ffn}1'] = source;
+      if (fails) metadata.errors['${_ffn}1'] = const ParseException('boom');
+      await runOnce();
+      return sleeps.single.inMilliseconds;
+    }
+
+    test('is short after a check answered by the FFN app API', () async {
+      final pause = await pauseAfterFirstCheck(source: .ffnApp);
+
+      expect(pause, inInclusiveRange(1000, 2000));
+    });
+
+    test('stays long after a check answered by another source', () async {
+      final pause = await pauseAfterFirstCheck(source: .fichub);
+
+      expect(pause, inInclusiveRange(5000, 8000));
+    });
+
+    test('stays long after a failed check', () async {
+      final pause = await pauseAfterFirstCheck(source: .ffnApp, fails: true);
+
+      expect(pause, inInclusiveRange(5000, 8000));
+    });
   });
 
   test('publishes progress for each checked fic, then clears it', () async {

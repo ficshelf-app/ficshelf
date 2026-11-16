@@ -48,6 +48,7 @@ typedef RefreshProgress = ({int checked, int total});
 typedef PauseRange = ({Duration min, Duration max});
 
 const PauseRange _defaultPause = (min: Duration(seconds: 5), max: Duration(seconds: 8));
+const PauseRange _appPause = (min: Duration(seconds: 1), max: Duration(seconds: 2));
 const _sitePause = <Site, PauseRange>{
   Site.ao3: _defaultPause,
   Site.ffn: _defaultPause,
@@ -153,6 +154,7 @@ class FicRefreshService {
   }
 
   Future<void> _runLane(Site site, List<DueFic> fics, DateTime deadline, _Tally tally) async {
+    var answeredByApp = false;
     for (final (index, due) in fics.indexed) {
       final remaining = fics.length - index;
       if (await _coolingDownUntil(site) case final until?) {
@@ -160,35 +162,42 @@ class FicRefreshService {
         _log('${site.name} lane: cooling down until $until, skipping $remaining');
         return;
       }
-      final pause = index == 0 ? Duration.zero : _pause(site);
+      final pause = index == 0 ? Duration.zero : _pause(site, answeredByApp);
       if (!_now().add(pause).isBefore(deadline)) {
         _log('${site.name} lane: out of budget, skipping $remaining');
         return;
       }
       if (index > 0) await _sleep(pause);
-      if (!await _check(site, due, tally)) {
+      final (:proceed, answeredByApp: viaApp) = await _check(site, due, tally);
+      if (!proceed) {
         _log('${site.name} lane: stopped, skipping ${remaining - 1}');
         return;
       }
+      answeredByApp = viaApp;
     }
   }
 
-  Future<bool> _check(Site site, DueFic due, _Tally tally) async {
+  Future<({bool proceed, bool answeredByApp})> _check(Site site, DueFic due, _Tally tally) async {
     final tag = '${site.name} ${due.fic.id}';
     final now = _now();
     _log('$tag: checking');
     try {
-      final meta = await _metadata.fetchFicMetadata(Uri.parse(due.fic.source!), raceSources: false);
+      FicSource? source;
+      final meta = await _metadata.fetchFicMetadata(
+        Uri.parse(due.fic.source!),
+        raceSources: false,
+        onSource: (answered) => source = answered,
+      );
       await _applyFetched(tag, due.fic, meta, now, tally);
-      return true;
+      return (proceed: true, answeredByApp: source == .ffnApp);
     } catch (error) {
       if (error case FetchException(statusCode: final status?, site: != 'FicHub')
           when _blocksSite(status)) {
         await _coolDown(tag, site, due, status, now, tally);
-        return false;
+        return (proceed: false, answeredByApp: false);
       }
       await _recordFailure(tag, due, error, now, tally);
-      return true;
+      return (proceed: true, answeredByApp: false);
     }
   }
 
@@ -303,8 +312,8 @@ class FicRefreshService {
     return DateTime.fromMillisecondsSinceEpoch(until);
   }
 
-  Duration _pause(Site site) {
-    final (:min, :max) = _sitePause[site]!;
+  Duration _pause(Site site, bool answeredByApp) {
+    final (:min, :max) = answeredByApp ? _appPause : _sitePause[site]!;
     return min + Duration(milliseconds: _random.nextInt((max - min).inMilliseconds + 1));
   }
 }
