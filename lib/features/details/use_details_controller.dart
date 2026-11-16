@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
@@ -33,8 +35,8 @@ typedef DetailsControllerState = ({
 
 final _openUpdates = <String, Future<RefreshUpdate?>>{};
 
-Future<RefreshUpdate?> _takeUnseenUpdateOnce(String ficId) =>
-    _openUpdates[ficId] ??= getIt<RefreshDao>().takeUnseenUpdate(ficId);
+Future<RefreshUpdate?> _readUnseenUpdateOnce(String ficId) =>
+    _openUpdates[ficId] ??= getIt<RefreshDao>().getUnseenUpdate(ficId);
 
 DetailsControllerState useDetailsController({required String ficId}) {
   final context = useContext();
@@ -43,7 +45,7 @@ DetailsControllerState useDetailsController({required String ficId}) {
   final errorReporter = getIt<ErrorReporter>();
 
   final ficSnapshot = useStream(useMemoized(() => db.queryFic(ficId).watchSingle(), [ficId]));
-  final unseenUpdate = useFuture(useMemoized(() => _takeUnseenUpdateOnce(ficId), [ficId])).data;
+  final unseenUpdate = useFuture(useMemoized(() => _readUnseenUpdateOnce(ficId), [ficId])).data;
   useEffect(
     () =>
         () => _openUpdates.remove(ficId),
@@ -55,6 +57,10 @@ DetailsControllerState useDetailsController({required String ficId}) {
 
   final isLoading = ficSnapshot.isLoading && !ficSnapshot.hasData;
   final isPageReady = ficSnapshot.hasData && shelvesSnapshot.hasData && !ficSnapshot.isLoading;
+  useEffect(() {
+    if (isPageReady) unawaited(getIt<RefreshDao>().clearUnseenUpdate(ficId));
+    return null;
+  }, [isPageReady, ficId]);
   final shelves = shelvesSnapshot.data ?? const <Shelf>[];
   final fic = ficSnapshot.data;
   final source = ficSnapshot.data?.source;
