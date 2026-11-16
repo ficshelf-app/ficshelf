@@ -26,7 +26,6 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_animate: ^4.5.2
-  flutter_dotenv: ^6.0.1
   flutter_hooks: ^0.21.3+1
   flutter_local_notifications: ^23.0.2
   flutter_native_splash: ^2.4.8
@@ -82,8 +81,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - .env
   # Cover fonts for lib/core/widgets/domain/fic_cover.dart. Bundled so cover
   # rendering works offline (no google_fonts runtime fetching) and never
   # hangs tests. v4 "Fine Press" covers use Cinzel (Bold 700 / Medium 500).

@@ -6,7 +6,6 @@ import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -224,7 +223,6 @@ void main() {
   late RecordingFileSaver fileSaver;
 
   setUp(() async {
-    await dotenv.load(isOptional: true);
     fileSaver = RecordingFileSaver();
     getIt.registerSingleton<Settings>(_NoSessionSettings());
   });

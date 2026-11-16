@@ -1,6 +1,5 @@
 import 'package:curl_impersonate_dart/curl_impersonate_dart.dart';
 import 'package:ficfetch/ficfetch.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart' show IOClient;
 
@@ -15,6 +14,9 @@ http.Client createFicfetchHttpClient() {
 http.Client? createFicfetchProxyClient() {
   return FicfetchProxyClient(
     inner: IOClient(),
-    proxyBase: dotenv.env['FICFETCH_PROXY_URL'] ?? 'https://api.ficshelf.app',
+    proxyBase: const String.fromEnvironment(
+      'FICFETCH_PROXY_URL',
+      defaultValue: 'https://api.ficshelf.app',
+    ),
   );
 }

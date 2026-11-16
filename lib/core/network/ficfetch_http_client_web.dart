@@ -5,14 +5,16 @@
 library;
 
 import 'package:ficfetch/ficfetch.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/browser_client.dart' show BrowserClient;
 import 'package:http/http.dart' as http;
 
 http.Client createFicfetchHttpClient() {
   return FicfetchProxyClient(
     inner: BrowserClient(),
-    proxyBase: dotenv.env['FICFETCH_PROXY_URL'] ?? 'https://api.ficshelf.app',
+    proxyBase: const String.fromEnvironment(
+      'FICFETCH_PROXY_URL',
+      defaultValue: 'https://api.ficshelf.app',
+    ),
   );
 }
 
