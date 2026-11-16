@@ -70,11 +70,10 @@ class SyncReconciler {
     for (final id in {...localById.keys, ...remoteById.keys}) {
       final localUnlock = localById[id];
       final remoteUnlock = remoteById[id];
-      final winner = localUnlock == null
-          ? remoteUnlock!
-          : remoteUnlock == null
-          ? localUnlock
-          : _unionUnlock(localUnlock, remoteUnlock);
+      final winner = switch ((localUnlock, remoteUnlock)) {
+        (final local?, final remote?) => _unionUnlock(local, remote),
+        _ => (localUnlock ?? remoteUnlock)!,
+      };
 
       merged[id] = winner;
       if (remoteUnlock == null || !unlocksEqual(winner, remoteUnlock)) pushLocal.add(winner);
@@ -89,9 +88,8 @@ class SyncReconciler {
       milestoneId: left.milestoneId,
       unlockedAt: _earlier(left.unlockedAt, right.unlockedAt),
       seenAt: switch ((left.seenAt, right.seenAt)) {
-        (final seenAt?, null) || (null, final seenAt?) => seenAt,
         (final leftSeenAt?, final rightSeenAt?) => _earlier(leftSeenAt, rightSeenAt),
-        _ => null,
+        (final leftSeenAt, final rightSeenAt) => leftSeenAt ?? rightSeenAt,
       },
       modifiedAt: right.modifiedAt.isAfter(left.modifiedAt) ? right.modifiedAt : left.modifiedAt,
     );
