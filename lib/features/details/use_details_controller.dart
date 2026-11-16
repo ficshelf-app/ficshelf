@@ -38,13 +38,16 @@ final _openUpdates = <String, Future<RefreshUpdate?>>{};
 Future<RefreshUpdate?> _readUnseenUpdateOnce(String ficId) =>
     _openUpdates[ficId] ??= getIt<RefreshDao>().getUnseenUpdate(ficId);
 
-DetailsControllerState useDetailsController({required String ficId}) {
+DetailsControllerState useDetailsController({required String ficId, Fic? initialFic}) {
   final context = useContext();
   final db = getIt<FicsDao>();
   final shelvesDao = getIt<ShelvesDao>();
   final errorReporter = getIt<ErrorReporter>();
 
-  final ficSnapshot = useStream(useMemoized(() => db.queryFic(ficId).watchSingle(), [ficId]));
+  final ficSnapshot = useStream(
+    useMemoized(() => db.queryFic(ficId).watchSingle(), [ficId]),
+    initialData: initialFic,
+  );
   final unseenUpdate = useFuture(useMemoized(() => _readUnseenUpdateOnce(ficId), [ficId])).data;
   useEffect(
     () =>

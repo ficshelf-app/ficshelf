@@ -30,7 +30,7 @@ class QuickUpdateSection extends StatelessWidget {
       color: scheme.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(AppRadius.lg),
       padding: EdgeInsets.zero,
-      onPressed: () => context.router.navigate(DetailsRoute(ficId: fic.id)),
+      onPressed: () => context.router.navigate(DetailsRoute(ficId: fic.id, initialFic: fic)),
       child: Row(
         crossAxisAlignment: .stretch,
         spacing: AppSpacing.md,

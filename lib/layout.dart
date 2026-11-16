@@ -33,7 +33,7 @@ class LayoutScreen extends HookWidget {
       if (fic == null) {
         AppNotifications.showInfo(context, 'No unread fics to discover! Add some to get started.');
       } else {
-        unawaited(context.router.push(DetailsRoute(ficId: fic.id)));
+        unawaited(context.router.push(DetailsRoute(ficId: fic.id, initialFic: fic)));
       }
     } finally {
       if (context.mounted) {

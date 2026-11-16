@@ -51,7 +51,7 @@ class LibraryItem extends StatelessWidget {
         padding: EdgeInsets.zero,
         onPressed: () {
           FocusScope.of(context).unfocus();
-          context.router.push(DetailsRoute(ficId: fic.id));
+          context.router.push(DetailsRoute(ficId: fic.id, initialFic: fic));
         },
         child: Row(
           crossAxisAlignment: .start,

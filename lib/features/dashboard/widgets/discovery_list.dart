@@ -76,10 +76,11 @@ class DiscoveryList extends StatelessWidget {
               if (index == fics.length) {
                 onSeeAll!();
               } else {
-                context.router.push(DetailsRoute(ficId: fics[index].id));
+                context.router.push(DetailsRoute(ficId: fics[index].id, initialFic: fics[index]));
               }
             }
-          : (index) => context.router.push(DetailsRoute(ficId: fics[index].id)),
+          : (index) =>
+                context.router.push(DetailsRoute(ficId: fics[index].id, initialFic: fics[index])),
       itemBuilder: (context, index) {
         if (index == fics.length) {
           return Row(

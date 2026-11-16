@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/floating_toolbar.dart';
 import 'package:ficshelf/features/details/use_details_controller.dart';
@@ -15,12 +16,13 @@ import 'package:material_ui/material_ui.dart';
 
 @RoutePage()
 class DetailsScreen extends HookWidget {
-  const new({@PathParam() required this.ficId, super.key});
+  const new({@PathParam() required this.ficId, this.initialFic, super.key});
   final String ficId;
+  final Fic? initialFic;
 
   @override
   Widget build(BuildContext context) {
-    final controller = useDetailsController(ficId: ficId);
+    final controller = useDetailsController(ficId: ficId, initialFic: initialFic);
 
     return Scaffold(
       extendBody: true,
