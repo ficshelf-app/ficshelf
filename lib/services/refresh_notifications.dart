@@ -1,12 +1,33 @@
 import 'dart:io' show Platform;
 
 import 'package:ficshelf/core/database/refresh_dao.dart';
+import 'package:ficshelf/services/fic_refresh_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:injectable/injectable.dart';
 
 const _notificationId = 1;
+const _progressId = 2;
 const _maxLines = 6;
+
+AndroidNotificationDetails _channel({
+  StyleInformation? style,
+  bool ongoing = false,
+  int? progress,
+  int maxProgress = 0,
+}) => AndroidNotificationDetails(
+  'fic_updates',
+  'Fic updates',
+  channelDescription: 'New chapters and completed fics',
+  playSound: false,
+  enableVibration: false,
+  styleInformation: style,
+  ongoing: ongoing,
+  onlyAlertOnce: ongoing,
+  showProgress: progress != null,
+  progress: progress ?? 0,
+  maxProgress: maxProgress,
+);
 
 typedef UpdateSummary = ({
   String title,
@@ -76,13 +97,8 @@ class RefreshNotifications {
       body: summary.body,
       payload: summary.payload,
       notificationDetails: NotificationDetails(
-        android: AndroidNotificationDetails(
-          'fic_updates',
-          'Fic updates',
-          channelDescription: 'New chapters and completed fics',
-          playSound: false,
-          enableVibration: false,
-          styleInformation: InboxStyleInformation(
+        android: _channel(
+          style: InboxStyleInformation(
             summary.lines,
             contentTitle: summary.title,
             summaryText: summary.more,
@@ -90,5 +106,22 @@ class RefreshNotifications {
         ),
       ),
     );
+  }
+
+  Future<void> showProgress(RefreshProgress progress) async {
+    if (!_supported) return;
+    await _plugin.show(
+      id: _progressId,
+      title: 'Checking for updates',
+      body: 'Checked ${progress.checked} of ${progress.total}',
+      notificationDetails: NotificationDetails(
+        android: _channel(ongoing: true, progress: progress.checked, maxProgress: progress.total),
+      ),
+    );
+  }
+
+  Future<void> clearProgress() async {
+    if (!_supported) return;
+    await _plugin.cancel(id: _progressId);
   }
 }

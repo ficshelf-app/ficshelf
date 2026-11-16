@@ -330,14 +330,24 @@ SettingsControllerState useSettingsController() {
   }, [context, errorReporter, isSyncing, syncService, user]);
 
   final onCheckUpdates = useCallback(() async {
+    void publishProgress() {
+      if (refreshService.progress.value case final progress?) {
+        unawaited(notifications.showProgress(progress));
+      }
+    }
+
+    refreshService.progress.addListener(publishProgress);
     try {
       final report = await refreshService.run(budget: const Duration(hours: 1));
       AppNotifications.showGlobal(_describeRefresh(report));
     } catch (e, stackTrace) {
       errorReporter.log(e, stackTrace);
       AppNotifications.showGlobal('Error checking for updates');
+    } finally {
+      refreshService.progress.removeListener(publishProgress);
+      await notifications.clearProgress();
     }
-  }, [errorReporter, refreshService]);
+  }, [errorReporter, refreshService, notifications]);
 
   final onLogout = useCallback(() async {
     await confirmLogoutAndLeave(context, isOffline: user?.isOffline == true);
