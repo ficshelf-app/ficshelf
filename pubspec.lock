@@ -302,10 +302,10 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: "9a783122a400536bfcbc1c6e550fc8f6b9390d54"
+      resolved-ref: "66e08671ab1f2c3da4cddbac379914de0d7c303d"
       url: "https://github.com/ficshelf-app/curl_impersonate_dart"
     source: git
-    version: "0.2.0"
+    version: "0.2.1"
   dart_jsonwebtoken:
     dependency: transitive
     description:
