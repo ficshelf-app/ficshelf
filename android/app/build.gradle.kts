@@ -12,6 +12,12 @@ android {
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
+    androidResources {
+        ignoreAssetsPatterns.addAll(
+            listOf("!.svn", "!.git", "!.ds_store", "!*.scc", "<dir>_*", "!CVS", "!thumbs.db", "!picasa.ini", "!*~"),
+        )
+    }
+
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
