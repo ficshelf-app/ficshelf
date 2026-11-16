@@ -75,8 +75,9 @@ Follow these steps to build and run FicShelf locally.
 
 5. **Run the app**
    ```bash
-   flutter run
+   flutter run --dart-define-from-file=.env
    ```
+   Pass the same flag to `flutter build`. Without it the app fails at startup with `Missing required environment value: SUPABASE_URL`.
 
 ### Running Tests
 
@@ -133,7 +134,7 @@ The repo also includes [`web/_redirects`](web/_redirects) so Cloudflare Pages re
 
 ### Web environment note
 
-This app currently bundles `.env` into the Flutter asset set. On web, that means the values are client-visible. Only put public browser-safe values there, such as your Supabase URL and anon key. Never place server secrets in the web build.
+The values in `.env` are compiled into the app binary with `--dart-define-from-file=.env`. They are readable by anyone who has the build, and on web they are client-visible. Only put public browser-safe values there, such as your Supabase URL and anon key. Never place server secrets in the web build.
 
 ---
 

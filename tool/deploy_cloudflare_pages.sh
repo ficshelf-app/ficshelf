@@ -27,27 +27,21 @@ if ! command -v npx >/dev/null 2>&1; then
   exit 1
 fi
 
-if [[ ! -f .env ]]; then
-  if [[ -z "${SUPABASE_URL:-}" || -z "${SUPABASE_ANON_KEY:-}" ]]; then
-    cat <<'EOF' >&2
+build_args=(web --release --wasm)
+
+if [[ -f .env ]]; then
+  build_args+=(--dart-define-from-file=.env)
+elif [[ -z "${SUPABASE_URL:-}" || -z "${SUPABASE_ANON_KEY:-}" ]]; then
+  cat <<'EOF' >&2
 Missing .env and Supabase environment variables.
 
 Create .env or set:
   SUPABASE_URL
   SUPABASE_ANON_KEY
-  FICFETCH_PROXY_URL
+  FICFETCH_PROXY_URL (optional)
 EOF
-    exit 1
-  fi
-
-  {
-    printf 'SUPABASE_URL=%s\n' "${SUPABASE_URL}"
-    printf 'SUPABASE_ANON_KEY=%s\n' "${SUPABASE_ANON_KEY}"
-    printf 'FICFETCH_PROXY_URL=%s\n' "${FICFETCH_PROXY_URL}"
-  } > .env
+  exit 1
 fi
-
-build_args=(web --release --wasm)
 
 if [[ -n "${SUPABASE_URL:-}" ]]; then
   build_args+=(--dart-define "SUPABASE_URL=${SUPABASE_URL}")
