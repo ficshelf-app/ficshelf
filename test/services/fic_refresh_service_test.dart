@@ -238,6 +238,29 @@ void main() {
     expect((await stateOf(fic.id)).unseenUpdate, isNull);
   });
 
+  test('silent changes are written together after the last check', () async {
+    final first = await seed('${_ao3}1');
+    final second = await seed('${_ffn}2');
+    final chapters = await seed('${_ao3}3');
+    metadata
+      ..metas['${_ao3}1'] = _meta('${_ao3}1', words: 2000)
+      ..metas['${_ffn}2'] = _meta('${_ffn}2', words: 3000)
+      ..metas['${_ao3}3'] = _meta('${_ao3}3', chapters: 5);
+    var notifications = 0;
+    final subscription = db
+        .tableUpdates(TableUpdateQuery.onTable(db.fics))
+        .listen((_) => notifications++);
+
+    await runOnce();
+    await pumpEventQueue();
+    await subscription.cancel();
+
+    expect(notifications, 2);
+    expect((await ficOf(first.id)).words, 2000);
+    expect((await ficOf(second.id)).words, 3000);
+    expect((await ficOf(chapters.id)).chapters, 5);
+  });
+
   test('a missing or unknown status keeps the stored one', () async {
     final missing = await seed('${_ao3}1');
     final unknown = await seed('${_ffn}2');

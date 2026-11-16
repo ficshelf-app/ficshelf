@@ -167,10 +167,14 @@ class FicRefreshService {
       '${[for (final MapEntry(:key, :value) in lanes.entries) '${key.name}=${value.length}']}',
     );
 
-    await Future.wait([
-      for (final MapEntry(key: site, value: fics) in lanes.entries)
-        _runLane(site, fics, deadline, tally),
-    ]);
+    try {
+      await Future.wait([
+        for (final MapEntry(key: site, value: fics) in lanes.entries)
+          _runLane(site, fics, deadline, tally),
+      ]);
+    } finally {
+      await _ficsDao.updateFics(tally.silentChanges);
+    }
 
     _log(
       'done: checked ${tally.checked}, failed ${tally.failed}, updated ${tally.updates.length}, '
@@ -251,7 +255,13 @@ class FicRefreshService {
     final changedFields = isStale ? const <String>[] : _changedFields(stored, fetched);
     final isChanged = changedFields.isNotEmpty;
 
-    if (isChanged) await _ficsDao.updateFic(changes);
+    if (isChanged) {
+      if (kind == null) {
+        tally.silentChanges.add(changes);
+      } else {
+        await _ficsDao.updateFic(changes);
+      }
+    }
     await _refreshDao.recordCheck(
       stored.id,
       checkedAt: now,
@@ -367,6 +377,7 @@ class _Tally {
   final int _total;
   final List<FicUpdate> updates;
   final Set<Site> cooledDown;
+  final silentChanges = <FicsCompanion>[];
   int checked;
   int failed;
 

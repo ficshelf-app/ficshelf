@@ -147,6 +147,24 @@ void main() {
       expect((await stateOf(chapters)).nextCheckAt!.isAtSameMomentAs(now), isTrue);
     });
 
+    test('watchUnseenUpdates stays quiet when a check changes no badge', () async {
+      final badged = await seedFic();
+      final quiet = await seedFic();
+      await scheduleAt(badged, now, unseen: .newChapters);
+      final emissions = <Map<String, RefreshUpdate>>[];
+      final subscription = db.refreshDao.watchUnseenUpdates().listen(emissions.add);
+      await pumpEventQueue();
+
+      await scheduleAt(quiet, now);
+      await scheduleAt(quiet, now.add(const Duration(hours: 1)));
+      await pumpEventQueue();
+      await subscription.cancel();
+
+      expect(emissions, [
+        {badged: RefreshUpdate.newChapters},
+      ]);
+    });
+
     test('watchUnseenUpdateFics lists live fics newest check first', () async {
       final older = await seedFic();
       final newer = await seedFic();

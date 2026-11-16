@@ -3,6 +3,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/database/fics_table.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:injectable/injectable.dart';
 
 part 'refresh_dao.g.dart';
@@ -110,9 +111,10 @@ class RefreshDao extends DatabaseAccessor<Database> with _$RefreshDaoMixin {
   }
 
   Stream<Map<String, RefreshUpdate>> watchUnseenUpdates() {
-    return (select(ficRefreshStates)..where((t) => t.unseenUpdate.isNotNull())).watch().map(
-      (rows) => {for (final row in rows) row.ficId: row.unseenUpdate!},
-    );
+    return (select(ficRefreshStates)..where((t) => t.unseenUpdate.isNotNull()))
+        .watch()
+        .map((rows) => {for (final row in rows) row.ficId: row.unseenUpdate!})
+        .distinct(mapEquals);
   }
 
   Stream<List<UnseenUpdateFic>> watchUnseenUpdateFics() {

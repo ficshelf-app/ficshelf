@@ -187,6 +187,12 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
 
   Future<Fic?> updateFic(FicsCompanion fic) => _patch(fic.id.value, fic);
 
+  Future<void> updateFics(Iterable<FicsCompanion> changes) => transaction(() async {
+    for (final change in changes) {
+      await updateFic(change);
+    }
+  });
+
   Future<Fic?> updateRating(String id, int? rating) =>
       _patch(id, FicsCompanion(rating: Value(rating)));
 
