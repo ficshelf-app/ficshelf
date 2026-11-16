@@ -359,7 +359,7 @@ void main() {
 
       await dao.deleteAllFics();
 
-      expect(await db.milestonesDao.watchUnlocks().first, isEmpty);
+      expect(await db.milestonesDao.queryUnlocks().get(), isEmpty);
     });
 
     test('re-emits milestone stats when a shelf is created', () async {

@@ -96,7 +96,7 @@ DashboardControllerState useDashboardController({
   );
   final currentlyReading = currentlyReadingSnapshot.data ?? const <Fic>[];
 
-  final unlocksSnapshot = useStream(useMemoized(milestonesDao.watchUnlocks));
+  final unlocksSnapshot = useStream(useMemoized(() => milestonesDao.queryUnlocks().watch()));
   final pendingMilestones = useMemoized(
     () => [
       for (final unlock in unlocksSnapshot.data ?? <MilestoneUnlock>[])

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,7 +13,7 @@ void main() {
 
   setUp(() {
     db = createInMemoryDatabase();
-    service = MilestoneService(db.ficsDao, db.milestonesDao);
+    service = MilestoneService(db.ficsDao, db.milestonesDao, ErrorReporter());
   });
 
   tearDown(() async {
@@ -22,7 +23,8 @@ void main() {
 
   Future<Map<String, MilestoneUnlock>> unlocksOnceContaining(String id) async {
     final unlocks = await db.milestonesDao
-        .watchUnlocks()
+        .queryUnlocks()
+        .watch()
         .firstWhere((unlocks) => unlocks.any((u) => u.milestoneId == id))
         .timeout(const Duration(seconds: 5));
     return {for (final unlock in unlocks) unlock.milestoneId: unlock};

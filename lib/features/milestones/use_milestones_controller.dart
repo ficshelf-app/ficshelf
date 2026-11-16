@@ -17,7 +17,7 @@ MilestonesControllerState useMilestonesController() {
   final db = getIt<FicsDao>();
   final milestonesDao = getIt<MilestonesDao>();
 
-  final unlocksSnapshot = useStream(useMemoized(milestonesDao.watchUnlocks));
+  final unlocksSnapshot = useStream(useMemoized(() => milestonesDao.queryUnlocks().watch()));
 
   final unlocks = useMemoized(
     () => {

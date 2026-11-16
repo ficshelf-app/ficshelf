@@ -10,11 +10,9 @@ part 'milestones_dao.g.dart';
 class MilestonesDao extends DatabaseAccessor<Database> with _$MilestonesDaoMixin {
   new(super.attachedDatabase);
 
-  Stream<List<MilestoneUnlock>> watchUnlocks() {
-    return (select(
-          milestoneUnlocks,
-        )..orderBy([(t) => OrderingTerm.asc(t.unlockedAt), (t) => OrderingTerm.asc(t.milestoneId)]))
-        .watch();
+  Selectable<MilestoneUnlock> queryUnlocks() {
+    return select(milestoneUnlocks)
+      ..orderBy([(t) => OrderingTerm.asc(t.unlockedAt), (t) => OrderingTerm.asc(t.milestoneId)]);
   }
 
   Future<void> insertUnlocks(Iterable<String> ids, DateTime at) {
