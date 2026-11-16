@@ -17,8 +17,10 @@ import 'package:ficshelf/features/settings/widgets/integration_settings_dialogs.
 import 'package:ficshelf/features/settings/widgets/settings_word_cloud.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
+import 'package:ficshelf/services/background_refresh.dart';
 import 'package:ficshelf/services/connection_service.dart';
 import 'package:ficshelf/services/fic_refresh_service.dart';
+import 'package:ficshelf/services/refresh_notifications.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/trash_service.dart';
 import 'package:ficshelf/services/user_service.dart';
@@ -41,6 +43,7 @@ typedef SettingsControllerState = ({
   bool fichubEnabled,
   bool raceSources,
   bool checkOngoingFics,
+  bool refreshWifiOnly,
   bool isSyncing,
   RefreshProgress? refreshProgress,
   DateTime? lastSyncAt,
@@ -64,6 +67,7 @@ typedef SettingsControllerState = ({
   ValueChanged<bool> onFichubToggled,
   ValueChanged<bool> onRaceSourcesToggled,
   ValueChanged<bool> onCheckOngoingFicsToggled,
+  ValueChanged<bool> onRefreshWifiOnlyToggled,
 });
 
 SettingsControllerState useSettingsController() {
@@ -82,6 +86,9 @@ SettingsControllerState useSettingsController() {
   final fichubEnabled = useValueListenable(settings.fichubEnabled);
   final raceSources = useValueListenable(settings.raceSources);
   final checkOngoingFics = useValueListenable(settings.checkOngoingFics);
+  final refreshWifiOnly = useValueListenable(settings.refreshWifiOnly);
+  final notifications = getIt<RefreshNotifications>();
+  final sweepScheduler = getIt<SweepScheduler>();
   final syncService = getIt<SyncService>();
   final trashService = getIt<TrashService>();
   final isSyncing = useValueListenable(syncService.isSyncing);
@@ -358,7 +365,17 @@ SettingsControllerState useSettingsController() {
 
   final onCheckOngoingFicsToggled = useCallback((bool value) {
     settings.checkOngoingFics.value = value;
-  }, [settings]);
+    unawaited(
+      value
+          ? notifications.requestPermission().then((_) => sweepScheduler.schedule())
+          : sweepScheduler.cancel(),
+    );
+  }, [settings, notifications, sweepScheduler]);
+
+  final onRefreshWifiOnlyToggled = useCallback((bool value) {
+    settings.refreshWifiOnly.value = value;
+    unawaited(sweepScheduler.schedule());
+  }, [settings, sweepScheduler]);
 
   return (
     user: user,
@@ -370,6 +387,7 @@ SettingsControllerState useSettingsController() {
     fichubEnabled: fichubEnabled,
     raceSources: raceSources,
     checkOngoingFics: checkOngoingFics,
+    refreshWifiOnly: refreshWifiOnly,
     isSyncing: isSyncing,
     refreshProgress: refreshProgress,
     lastSyncAt: lastSyncAt,
@@ -393,6 +411,7 @@ SettingsControllerState useSettingsController() {
     onFichubToggled: onFichubToggled,
     onRaceSourcesToggled: onRaceSourcesToggled,
     onCheckOngoingFicsToggled: onCheckOngoingFicsToggled,
+    onRefreshWifiOnlyToggled: onRefreshWifiOnlyToggled,
   );
 }
 

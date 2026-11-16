@@ -43,6 +43,19 @@ class SettingsDataSection extends StatelessWidget {
           ),
           onTap: () => controller.onCheckOngoingFicsToggled(!controller.checkOngoingFics),
         ),
+        if (controller.checkOngoingFics)
+          SettingsRow(
+            icon: M3EIcons.wifi,
+            headline: 'Check on Wi-Fi only',
+            supportingText: 'Skips the nightly check on mobile data',
+            trailing: IgnorePointer(
+              child: M3ESwitch(
+                value: controller.refreshWifiOnly,
+                onChanged: controller.onRefreshWifiOnlyToggled,
+              ),
+            ),
+            onTap: () => controller.onRefreshWifiOnlyToggled(!controller.refreshWifiOnly),
+          ),
         SettingsRow(
           icon: M3EIcons.file_download,
           headline: 'Export Library',

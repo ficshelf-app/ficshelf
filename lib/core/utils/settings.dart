@@ -67,6 +67,7 @@ class Settings {
   final ValueNotifier<bool> fichubEnabled = ValueNotifier(true);
   final ValueNotifier<bool> raceSources = ValueNotifier(true);
   final ValueNotifier<bool> checkOngoingFics = ValueNotifier(false);
+  final ValueNotifier<bool> refreshWifiOnly = ValueNotifier(true);
   final ValueNotifier<bool> hasFfnSession = ValueNotifier(false);
   final ffnAccount = ValueNotifier<String?>(null);
 
@@ -88,6 +89,7 @@ class Settings {
     fichubEnabled.value = _settingsPrefs.getBool('fichubEnabled') ?? true;
     raceSources.value = _settingsPrefs.getBool('raceSources') ?? true;
     checkOngoingFics.value = _settingsPrefs.getBool('checkOngoingFics') ?? false;
+    refreshWifiOnly.value = _settingsPrefs.getBool('refreshWifiOnly') ?? true;
     biometricsAvailable.value =
         !kIsWeb &&
         await localAuth.canCheckBiometrics &&
@@ -100,6 +102,7 @@ class Settings {
     fichubEnabled.addListener(_fichubListener);
     raceSources.addListener(_raceSourcesListener);
     checkOngoingFics.addListener(_checkOngoingFicsListener);
+    refreshWifiOnly.addListener(_refreshWifiOnlyListener);
   }
 
   Future<String?> readBookFusionApiKey() => _secureStore.read(_bookFusionApiKey);
@@ -218,6 +221,10 @@ class Settings {
     _settingsPrefs.setBool('checkOngoingFics', checkOngoingFics.value);
   }
 
+  void _refreshWifiOnlyListener() {
+    _settingsPrefs.setBool('refreshWifiOnly', refreshWifiOnly.value);
+  }
+
   Future<void> _loadIntegrationSettings() async {
     final hasBookFusionApiKey =
         (await _secureStore.read(_bookFusionApiKey))?.trim().isNotEmpty == true;
@@ -242,6 +249,7 @@ class Settings {
     fichubEnabled.removeListener(_fichubListener);
     raceSources.removeListener(_raceSourcesListener);
     checkOngoingFics.removeListener(_checkOngoingFicsListener);
+    refreshWifiOnly.removeListener(_refreshWifiOnlyListener);
   }
 }
 

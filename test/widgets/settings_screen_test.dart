@@ -13,9 +13,11 @@ import 'package:ficshelf/features/settings/widgets/settings_integrations_section
 import 'package:ficshelf/features/settings/widgets/settings_security_section.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
+import 'package:ficshelf/services/background_refresh.dart';
 import 'package:ficshelf/services/connection_service.dart';
 import 'package:ficshelf/services/fic_refresh_service.dart';
 import 'package:ficshelf/services/metadata_service.dart';
+import 'package:ficshelf/services/refresh_notifications.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/trash_service.dart';
 import 'package:ficshelf/services/user_service.dart';
@@ -95,6 +97,8 @@ void main() {
       ..registerSingleton<Auth>(FakeAuth())
       ..registerSingleton<Settings>(settings)
       ..registerSingleton<ErrorReporter>(errorReporter)
+      ..registerSingleton<RefreshNotifications>(RefreshNotifications(database.refreshDao))
+      ..registerSingleton<SweepScheduler>(SweepScheduler(settings))
       ..registerSingleton<FicRefreshService>(
         FicRefreshService(database.ficsDao, database.refreshDao, FakeMetadataService()),
       );

@@ -8,9 +8,11 @@ import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/features/auth/biometric_gate.dart';
 import 'package:ficshelf/features/refresh/use_refresh_catch_up.dart';
+import 'package:ficshelf/features/refresh/use_refresh_notification_taps.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.dart';
 import 'package:ficshelf/router.gr.dart';
+import 'package:ficshelf/services/background_refresh.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
@@ -33,6 +35,7 @@ void main() async {
     WidgetsFlutterBinding.ensureInitialized();
   }
   await bootstrapCore(environment: appEnvironment);
+  unawaited(getIt<SweepScheduler>().initialize());
   runApp(kDebugMode ? const MarionetteDeviceConfig(child: FicShelfApp()) : const FicShelfApp());
 }
 
@@ -44,6 +47,7 @@ class FicShelfApp extends HookWidget {
     final db = getIt<FicsDao>();
     final router = getIt<AppRouter>();
     useRefreshCatchUp();
+    useRefreshNotificationTaps();
 
     useEffect(() {
       if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return null;
