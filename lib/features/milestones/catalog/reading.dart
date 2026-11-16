@@ -137,14 +137,6 @@ const List<Milestone> readingMilestones = [
     isHidden: true,
   ),
   Milestone(
-    id: 'backlog_20',
-    title: 'The Backlog is Real',
-    description: 'Accumulated 20 or more unread fics.',
-    icon: M3EIcons.inbox_outlined,
-    metric: MilestoneMetric.unreadCount,
-    target: 20,
-  ),
-  Milestone(
     id: 'platform_crosser',
     title: 'Cross-Platform Reader',
     description: 'Finished fics from both AO3 and FFN.',

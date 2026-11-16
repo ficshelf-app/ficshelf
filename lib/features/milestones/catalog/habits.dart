@@ -101,14 +101,6 @@ const List<Milestone> habitsMilestones = [
     target: 3,
   ),
   Milestone(
-    id: 'collector',
-    title: 'The Organizer',
-    description: 'Created 5 or more custom shelves.',
-    icon: M3EIcons.category_outlined,
-    metric: MilestoneMetric.shelfCount,
-    target: 5,
-  ),
-  Milestone(
     id: 'night_owl',
     title: 'Night Owl',
     description: 'Finished a fic in the small hours of the night.',

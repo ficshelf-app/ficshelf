@@ -43,4 +43,20 @@ const List<Milestone> libraryMilestones = [
     target: 500,
     isHidden: true,
   ),
+  Milestone(
+    id: 'backlog_20',
+    title: 'The Backlog is Real',
+    description: 'Accumulated 20 or more unread fics.',
+    icon: M3EIcons.inbox_outlined,
+    metric: MilestoneMetric.unreadCount,
+    target: 20,
+  ),
+  Milestone(
+    id: 'collector',
+    title: 'The Organizer',
+    description: 'Created 5 or more custom shelves.',
+    icon: M3EIcons.category_outlined,
+    metric: MilestoneMetric.shelfCount,
+    target: 5,
+  ),
 ];
