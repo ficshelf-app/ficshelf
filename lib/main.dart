@@ -46,6 +46,9 @@ class FicShelfApp extends HookWidget {
   Widget build(BuildContext context) {
     final db = getIt<FicsDao>();
     final router = getIt<AppRouter>();
+    final routerConfig = useMemoized(
+      () => router.config(includePrefixMatches: true, deepLinkBuilder: refreshNotificationDeepLink),
+    );
     useRefreshCatchUp();
     useRefreshNotificationTaps();
 
@@ -77,7 +80,7 @@ class FicShelfApp extends HookWidget {
           title: 'FicShelf',
           color: Theme.of(context).colorScheme.surface,
           theme: Theme.of(context),
-          routerConfig: router.config(includePrefixMatches: true),
+          routerConfig: routerConfig,
           builder: (context, child) {
             return BiometricGate(child: AppNotificationsHost(child: child!));
           },
