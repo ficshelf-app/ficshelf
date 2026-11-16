@@ -73,14 +73,16 @@ class Database extends _$Database {
         .get();
     final exportedShelves = await shelvesDao.exportShelves();
     final exportedAssignments = await shelvesDao.exportFicShelves();
+    final exportedUnlocks = await milestonesDao.queryUnlocks().map((row) => row.toJson()).get();
 
     return {
       'type': 'ficshelf_backup',
-      'version': 2,
+      'version': 3,
       'exported_at': DateTime.now().toUtc().toIso8601String(),
       'fics': exportedFics,
       'shelves': exportedShelves,
       'fic_shelves': exportedAssignments,
+      'milestone_unlocks': exportedUnlocks,
     };
   }
 
@@ -98,11 +100,13 @@ class Database extends _$Database {
     final importedFics = _castJsonList(payload['fics']);
     final importedShelves = _castJsonList(payload['shelves']);
     final importedAssignments = _castJsonList(payload['fic_shelves']);
+    final importedUnlocks = _castJsonList(payload['milestone_unlocks']);
 
     await transaction(() async {
       await ficsDao.importFics(importedFics);
       await shelvesDao.importShelves(importedShelves);
       await shelvesDao.importFicShelves(importedAssignments);
+      await milestonesDao.importUnlocks(importedUnlocks);
     });
   }
 

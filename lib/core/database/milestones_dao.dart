@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/milestones_table.dart';
+import 'package:ficshelf/core/domain/sync_reconciler.dart';
 import 'package:injectable/injectable.dart';
 
 part 'milestones_dao.g.dart';
@@ -21,6 +22,24 @@ class MilestonesDao extends DatabaseAccessor<Database> with _$MilestonesDaoMixin
         for (final id in ids)
           MilestoneUnlockCompanion.insert(milestoneId: id, unlockedAt: at, modifiedAt: at),
       ], mode: .insertOrIgnore);
+    });
+  }
+
+  Future<void> importUnlocks(List<Map<String, dynamic>> json) async {
+    if (json.isEmpty) {
+      return;
+    }
+
+    final plan = const SyncReconciler().mergeUnlocks(
+      await queryUnlocks().get(),
+      json.map(MilestoneUnlock.fromJson),
+    );
+    await batch((batch) {
+      batch.insertAll(
+        milestoneUnlocks,
+        plan.applyRemote.map((unlock) => unlock.toCompanion(true)),
+        mode: .insertOrReplace,
+      );
     });
   }
 

@@ -1,4 +1,6 @@
-import 'package:drift/drift.dart';
+import 'dart:convert';
+
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,7 +34,7 @@ void main() {
       final exported = await db.exportLibraryData();
 
       expect(exported['type'], 'ficshelf_backup');
-      expect(exported['version'], 2);
+      expect(exported['version'], 3);
       expect(exported['exported_at'], isA<String>());
 
       final fics = (exported['fics'] as List<dynamic>).cast<Map<String, dynamic>>();
@@ -101,6 +103,45 @@ void main() {
       expect(importedFics, hasLength(1));
       expect(importedFics.single.title, 'Legacy Fic');
       expect(importedFics.single.tags, '["legacy"]');
+    });
+
+    test('restores milestone unlocks with their timestamps and seen state', () async {
+      await db.milestonesDao.insertUnlocks(['fics_1', 'fics_10'], DateTime.utc(2024));
+      await db.milestonesDao.markSeen(['fics_1']);
+      final original = await db.milestonesDao.queryUnlocks().get();
+
+      final exported = jsonDecode(jsonEncode(await db.exportLibraryData()));
+      await db.ficsDao.deleteAllFics();
+      expect(await db.milestonesDao.queryUnlocks().get(), isEmpty);
+      await db.importLibraryData(exported);
+
+      expect(await db.milestonesDao.queryUnlocks().get(), original);
+      expect(original.firstWhere((u) => u.milestoneId == 'fics_1').seenAt, isNotNull);
+    });
+
+    test('keeps the earliest local unlock when importing an older backup', () async {
+      await db.milestonesDao.insertUnlocks(['fics_1'], DateTime.utc(2024, 3));
+
+      await db.importLibraryData({
+        'milestone_unlocks': [
+          {
+            'milestone_id': 'fics_1',
+            'unlocked_at': DateTime.utc(2024).toIso8601String(),
+            'modified_at': DateTime.utc(2024).toIso8601String(),
+          },
+        ],
+      });
+
+      final unlock = (await db.milestonesDao.queryUnlocks().get()).single;
+      expect(unlock.unlockedAt.isAtSameMomentAs(DateTime.utc(2024)), isTrue);
+    });
+
+    test('imports a v2 backup without milestone unlocks', () async {
+      await db.milestonesDao.insertUnlocks(['fics_1'], DateTime.utc(2024));
+
+      await db.importLibraryData({'type': 'ficshelf_backup', 'version': 2, 'fics': <Object>[]});
+
+      expect(await db.milestonesDao.queryUnlocks().get(), hasLength(1));
     });
 
     test('throws FormatException for malformed top-level or nested payloads', () async {
