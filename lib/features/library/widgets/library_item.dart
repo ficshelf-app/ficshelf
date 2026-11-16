@@ -1,9 +1,9 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
+import 'package:ficshelf/core/widgets/status_pill.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -34,18 +34,12 @@ class LibraryItem extends StatelessWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
 
-    Color statusColor() {
-      return switch (fic.readStatus) {
-        ReadStatus.reading => scheme.emphasis,
-        ReadStatus.finished => scheme.success,
-        ReadStatus.abandoned => scheme.danger,
-        _ => scheme.onSurfaceVariant,
-      };
-    }
-
-    final statusTone = statusColor();
-    final isTonalStatus =
-        fic.readStatus == .reading || fic.readStatus == .finished || fic.readStatus == .abandoned;
+    final statusTone = switch (fic.readStatus) {
+      .reading => scheme.emphasis,
+      .finished => scheme.success,
+      .abandoned => scheme.danger,
+      _ => null,
+    };
 
     return Padding(
       padding: margin,
@@ -109,25 +103,10 @@ class LibraryItem extends StatelessWidget {
                         ),
                       ),
                       const Spacer(),
-                      Container(
-                        padding: const .symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: AppSpacing.xxs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isTonalStatus
-                              ? statusTone.alphaPercent(15)
-                              : scheme.onSurface.alphaPercent(5),
-                          borderRadius: .circular(AppRadius.xs),
-                        ),
-                        child: Text(
-                          fic.readStatus.label.toUpperCase(),
-                          style: theme.typeScale.bodySmall.copyWith(
-                            fontSize: AppTypeScale.micro,
-                            fontWeight: .bold,
-                            color: isTonalStatus ? statusTone : scheme.onSurface,
-                          ),
-                        ),
+                      StatusPill(
+                        label: fic.readStatus.label,
+                        color: statusTone ?? scheme.onSurface,
+                        background: statusTone == null ? scheme.onSurface.alphaPercent(5) : null,
                       ),
                     ],
                   ),
