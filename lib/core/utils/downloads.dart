@@ -13,6 +13,12 @@ typedef FicFileSaver = Future<String?> Function({
   required String fileExtension,
 });
 
+String savedLocation(String path, String fileName) {
+  final uri = Uri.tryParse(path);
+  if (uri == null || uri.isScheme('content')) return fileName;
+  return uri.isScheme('file') ? uri.toFilePath() : path;
+}
+
 Future<String?> platformFileSave({
   required String name,
   required Uint8List bytes,

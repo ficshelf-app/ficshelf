@@ -8,6 +8,7 @@ import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/core/utils/settings.dart';
@@ -140,7 +141,10 @@ SettingsControllerState useSettingsController() {
 
       if (context.mounted) {
         if (path != null && path.isNotEmpty) {
-          AppNotifications.showSuccess(context, 'Library exported to $path');
+          AppNotifications.showSuccess(
+            context,
+            'Library exported to ${savedLocation(path, '$fileName.json')}',
+          );
         } else {
           AppNotifications.showInfo(context, 'Export cancelled.');
         }
