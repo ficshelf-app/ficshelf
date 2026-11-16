@@ -1,59 +1,33 @@
+import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  MilestoneStats buildStats({int totalFicCount = 0, int finishedCount = 0}) {
-    return MilestoneStats(
-      totalFicCount: totalFicCount,
-      finishedCount: finishedCount,
-      unreadCount: 0,
-      abandonedCount: 0,
-      totalWordsRead: 0,
-      uniqueAuthorsRead: 0,
-      finishedOver100kWords: 0,
-      finishedOver500kWords: 0,
-      finishedOver1mWords: 0,
-      finishedOver50Chapters: 0,
-      finishedOver100Chapters: 0,
-      finishedOver200Chapters: 0,
-      ratedCount: 0,
-      topRatedCount: 0,
-      reviewedCount: 0,
-      finishedAo3Count: 0,
-      finishedFfnCount: 0,
-      ongoingReadingCount: 0,
-      maxFicsPerDay: 0,
-      finishedShortFics: 0,
-      finishedSameDay: 0,
-      maxFicsSameAuthor: 0,
-      shelfCount: 0,
-      finishedPastMidnight: 0,
-      finishedEarlyMorning: 0,
-      finishedOnWeekend: 0,
-      finishedOnNewYear: 0,
-      finishedOnValentines: 0,
-      finishedOnHalloween: 0,
-      finishedOnChristmas: 0,
-      finishedOnNye: 0,
-      finishedOnStPatricks: 0,
-      finishedOnAprilFools: 0,
-    );
-  }
+  final stats = MilestoneStats({
+    MilestoneMetric.totalFicCount.key: 30,
+    MilestoneMetric.finishedCount.key: 10,
+  });
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
 
   group('MilestoneService', () {
+    test('unlocks exactly the milestones whose targets the stats meet', () {
+      final unlocked = kAllMilestones.where((m) => m.isUnlocked(stats)).map((m) => m.id);
+
+      expect(unlocked.toSet(), equals({'fics_1', 'fics_10', 'shelf_25'}));
+    });
+
     test('loads persisted seen IDs and filters unlocked milestones to unseen only', () async {
       SharedPreferences.setMockInitialValues({
         'seenMilestones': ['fics_1'],
       });
       final service = await MilestoneService.create();
 
-      final unlocked = service.checkUnlocked(buildStats(totalFicCount: 30, finishedCount: 10));
+      final unlocked = service.checkUnlocked(stats);
 
       expect(service.isSeen('fics_1'), true);
       expect(unlocked, contains('shelf_25'));

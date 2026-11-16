@@ -3,6 +3,8 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/features/library/data/search_criteria.dart';
+import 'package:ficshelf/features/milestones/catalog/catalog.dart';
+import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_harness.dart';
@@ -312,17 +314,37 @@ void main() {
       expect(randomUnread?.title, 'Unread One');
 
       final stats = await dao.queryMilestoneStats().getSingle();
-      expect(stats.totalFicCount, 3);
-      expect(stats.finishedCount, 2);
-      expect(stats.totalWordsRead, 124000);
-      expect(stats.finishedAo3Count, 1);
-      expect(stats.finishedFfnCount, 1);
-      expect(stats.topRatedCount, 1);
-      expect(stats.finishedSameDay, 2);
-      expect(stats.finishedPastMidnight, 1);
-      expect(stats.finishedEarlyMorning, 1);
-      expect(stats.finishedOnWeekend, 1);
-      expect(stats.shelfCount, 1);
+      expect(stats[MilestoneMetric.totalFicCount], 3);
+      expect(stats[MilestoneMetric.finishedCount], 2);
+      expect(stats[MilestoneMetric.totalWordsRead], 124000);
+      expect(stats[MilestoneMetric.finishedPlatformCount], 2);
+      expect(stats[MilestoneMetric.topRatedCount], 1);
+      expect(stats[MilestoneMetric.finishedSameDay], 2);
+      expect(stats[const MilestoneMetric.finishedAtHour(0, 3)], 1);
+      expect(stats[const MilestoneMetric.finishedAtHour(5, 7)], 1);
+      expect(stats[MilestoneMetric.finishedOnWeekend], 1);
+      expect(stats[MilestoneMetric.shelfCount], 1);
+
+      final unlocked = kAllMilestones.where((m) => m.isUnlocked(stats)).map((m) => m.id);
+      expect(
+        unlocked.toSet(),
+        equals({
+          'chapters_50',
+          'early_bird',
+          'epic_100k',
+          'fics_1',
+          'first_rating',
+          'first_review',
+          'new_years_reader',
+          'night_owl',
+          'perfect_10',
+          'platform_crosser',
+          'short_story',
+          'speed_reader',
+          'weekend_warrior',
+          'words_100k',
+        }),
+      );
     });
   });
 }

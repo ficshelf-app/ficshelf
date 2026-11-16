@@ -1,4 +1,5 @@
 import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:ficshelf/injector.dart';

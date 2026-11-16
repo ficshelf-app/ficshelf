@@ -2,7 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
-import 'package:ficshelf/features/milestones/milestone.dart';
+import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/use_milestones_controller.dart';
 import 'package:ficshelf/features/milestones/widgets/milestone_sections.dart';
 import 'package:ficshelf/features/milestones/widgets/milestones_progress.dart';

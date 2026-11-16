@@ -7,6 +7,7 @@ import 'package:ficshelf/core/database/fics_table.dart';
 import 'package:ficshelf/core/database/shelves_table.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/features/library/data/search_criteria.dart';
+import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
@@ -322,107 +323,13 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         .getSingleOrNull();
   }
 
-  /// Returns a single-row stream with every stat needed to evaluate all milestones.
-  /// Uses one SQL round-trip rather than N separate watches.
   Selectable<MilestoneStats> queryMilestoneStats() {
-    // Drift stores SQLite DateTime columns as Unix timestamps, so date
-    // functions must opt into unixepoch and localtime to reflect user dates.
+    final metrics = {for (final m in kAllMilestones) m.metric.key: m.metric}.values;
+    final columns = metrics.map((m) => '(${m.sql}) AS ${m.key}').join(', ');
     return customSelect(
-      '''
-      SELECT
-        COUNT(*) AS total_fic_count,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' THEN 1 ELSE 0 END), 0)  AS finished_count,
-        COALESCE(SUM(CASE WHEN read_status = 'unread'   THEN 1 ELSE 0 END), 0)  AS unread_count,
-        COALESCE(SUM(CASE WHEN read_status = 'abandoned' THEN 1 ELSE 0 END), 0) AS abandoned_count,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' THEN words ELSE 0 END), 0) AS total_words_read,
-        COALESCE(COUNT(DISTINCT CASE WHEN read_status = 'finished' THEN author END), 0) AS unique_authors_read,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND words >= 100000  THEN 1 ELSE 0 END), 0) AS finished_over_100k_words,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND words >= 500000  THEN 1 ELSE 0 END), 0) AS finished_over_500k_words,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND words >= 1000000 THEN 1 ELSE 0 END), 0) AS finished_over_1m_words,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND chapters >= 50  THEN 1 ELSE 0 END), 0) AS finished_over_50_chapters,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND chapters >= 100 THEN 1 ELSE 0 END), 0) AS finished_over_100_chapters,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND chapters >= 200 THEN 1 ELSE 0 END), 0) AS finished_over_200_chapters,
-        COALESCE(SUM(CASE WHEN rating IS NOT NULL THEN 1 ELSE 0 END), 0)      AS rated_count,
-        COALESCE(SUM(CASE WHEN rating = 10        THEN 1 ELSE 0 END), 0)      AS top_rated_count,
-        COALESCE(SUM(CASE WHEN review IS NOT NULL AND review != '' THEN 1 ELSE 0 END), 0) AS reviewed_count,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND source LIKE '%archiveofourown.org%' THEN 1 ELSE 0 END), 0) AS finished_ao3,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND source LIKE '%fanfiction.net%'      THEN 1 ELSE 0 END), 0) AS finished_ffn,
-        COALESCE(SUM(CASE WHEN status = 'ongoing' AND read_status = 'reading' THEN 1 ELSE 0 END), 0) AS ongoing_reading_count,
-        (SELECT COALESCE(MAX(daily_count), 0)
-         FROM (SELECT COUNT(*) AS daily_count
-               FROM fics f2
-               WHERE f2.read_status = 'finished' AND f2.is_deleted = 0 AND f2.finished_at IS NOT NULL
-               GROUP BY DATE(f2.finished_at, 'unixepoch', 'localtime'))) AS max_fics_per_day,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND words < 5000 THEN 1 ELSE 0 END), 0) AS finished_short_fics,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
-            AND DATE(finished_at, 'unixepoch', 'localtime') = DATE(added_at, 'unixepoch', 'localtime') THEN 1 ELSE 0 END), 0) AS finished_same_day,
-        (SELECT COALESCE(MAX(author_count), 0)
-         FROM (SELECT COUNT(*) AS author_count
-               FROM fics f3
-               WHERE f3.read_status = 'finished' AND f3.is_deleted = 0
-               GROUP BY f3.author)) AS max_fics_same_author,
-        (SELECT COUNT(*) FROM shelves) AS shelf_count,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
-            AND CAST(strftime('%H', finished_at, 'unixepoch', 'localtime') AS INTEGER) BETWEEN 0 AND 3 THEN 1 ELSE 0 END), 0) AS finished_past_midnight,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
-            AND CAST(strftime('%H', finished_at, 'unixepoch', 'localtime') AS INTEGER) BETWEEN 5 AND 7 THEN 1 ELSE 0 END), 0) AS finished_early_morning,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
-            AND strftime('%w', finished_at, 'unixepoch', 'localtime') IN ('0', '6') THEN 1 ELSE 0 END), 0) AS finished_on_weekend,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
-            AND strftime('%m-%d', finished_at, 'unixepoch', 'localtime') = '01-01' THEN 1 ELSE 0 END), 0) AS finished_on_new_year,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
-            AND strftime('%m-%d', finished_at, 'unixepoch', 'localtime') = '02-14' THEN 1 ELSE 0 END), 0) AS finished_on_valentines,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
-            AND strftime('%m-%d', finished_at, 'unixepoch', 'localtime') = '10-31' THEN 1 ELSE 0 END), 0) AS finished_on_halloween,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
-            AND strftime('%m-%d', finished_at, 'unixepoch', 'localtime') = '12-25' THEN 1 ELSE 0 END), 0) AS finished_on_christmas,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
-            AND strftime('%m-%d', finished_at, 'unixepoch', 'localtime') = '12-31' THEN 1 ELSE 0 END), 0) AS finished_on_nye,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
-            AND strftime('%m-%d', finished_at, 'unixepoch', 'localtime') = '03-17' THEN 1 ELSE 0 END), 0) AS finished_on_st_patricks,
-        COALESCE(SUM(CASE WHEN read_status = 'finished' AND finished_at IS NOT NULL
-            AND strftime('%m-%d', finished_at, 'unixepoch', 'localtime') = '04-01' THEN 1 ELSE 0 END), 0) AS finished_on_april_fools
-      FROM fics
-      WHERE is_deleted = 0
-      ''',
+      'SELECT $columns',
       readsFrom: {fics},
-    ).map(
-      (row) => MilestoneStats(
-        totalFicCount: row.read<int>('total_fic_count'),
-        finishedCount: row.read<int>('finished_count'),
-        unreadCount: row.read<int>('unread_count'),
-        abandonedCount: row.read<int>('abandoned_count'),
-        totalWordsRead: row.read<int>('total_words_read'),
-        uniqueAuthorsRead: row.read<int>('unique_authors_read'),
-        finishedOver100kWords: row.read<int>('finished_over_100k_words'),
-        finishedOver500kWords: row.read<int>('finished_over_500k_words'),
-        finishedOver1mWords: row.read<int>('finished_over_1m_words'),
-        finishedOver50Chapters: row.read<int>('finished_over_50_chapters'),
-        finishedOver100Chapters: row.read<int>('finished_over_100_chapters'),
-        finishedOver200Chapters: row.read<int>('finished_over_200_chapters'),
-        ratedCount: row.read<int>('rated_count'),
-        topRatedCount: row.read<int>('top_rated_count'),
-        reviewedCount: row.read<int>('reviewed_count'),
-        finishedAo3Count: row.read<int>('finished_ao3'),
-        finishedFfnCount: row.read<int>('finished_ffn'),
-        ongoingReadingCount: row.read<int>('ongoing_reading_count'),
-        maxFicsPerDay: row.read<int>('max_fics_per_day'),
-        finishedShortFics: row.read<int>('finished_short_fics'),
-        finishedSameDay: row.read<int>('finished_same_day'),
-        maxFicsSameAuthor: row.read<int>('max_fics_same_author'),
-        shelfCount: row.read<int>('shelf_count'),
-        finishedPastMidnight: row.read<int>('finished_past_midnight'),
-        finishedEarlyMorning: row.read<int>('finished_early_morning'),
-        finishedOnWeekend: row.read<int>('finished_on_weekend'),
-        finishedOnNewYear: row.read<int>('finished_on_new_year'),
-        finishedOnValentines: row.read<int>('finished_on_valentines'),
-        finishedOnHalloween: row.read<int>('finished_on_halloween'),
-        finishedOnChristmas: row.read<int>('finished_on_christmas'),
-        finishedOnNye: row.read<int>('finished_on_nye'),
-        finishedOnStPatricks: row.read<int>('finished_on_st_patricks'),
-        finishedOnAprilFools: row.read<int>('finished_on_april_fools'),
-      ),
-    );
+    ).map((row) => MilestoneStats({for (final m in metrics) m.key: row.read<int>(m.key)}));
   }
 
   Future<void> triggerRefresh() async {

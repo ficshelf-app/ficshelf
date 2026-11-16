@@ -1,0 +1,68 @@
+import 'package:ficshelf/features/milestones/milestone.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+
+const List<Milestone> seasonalMilestones = [
+  Milestone(
+    id: 'new_years_reader',
+    title: "New Year's Resolution",
+    description: 'Finished a fic on January 1st.',
+    icon: M3EIcons.celebration_outlined,
+    metric: MilestoneMetric.finishedOn(month: 1, day: 1),
+    target: 1,
+    isHidden: true,
+  ),
+  Milestone(
+    id: 'valentines_reader',
+    title: 'Love Letter',
+    description: "Finished a fic on Valentine's Day.",
+    icon: M3EIcons.favorite,
+    metric: MilestoneMetric.finishedOn(month: 2, day: 14),
+    target: 1,
+    isHidden: true,
+  ),
+  Milestone(
+    id: 'halloween_reader',
+    title: 'Trick or Read',
+    description: 'Finished a fic on Halloween.',
+    icon: M3EIcons.nights_stay_outlined,
+    metric: MilestoneMetric.finishedOn(month: 10, day: 31),
+    target: 1,
+    isHidden: true,
+  ),
+  Milestone(
+    id: 'christmas_reader',
+    title: 'All I Want for Christmas',
+    description: 'Finished a fic on Christmas Day.',
+    icon: M3EIcons.card_giftcard_outlined,
+    metric: MilestoneMetric.finishedOn(month: 12, day: 25),
+    target: 1,
+    isHidden: true,
+  ),
+  Milestone(
+    id: 'nye_reader',
+    title: 'Last Chapter of the Year',
+    description: "Finished a fic on New Year's Eve.",
+    icon: M3EIcons.hourglass_bottom_outlined,
+    metric: MilestoneMetric.finishedOn(month: 12, day: 31),
+    target: 1,
+    isHidden: true,
+  ),
+  Milestone(
+    id: 'st_patricks_reader',
+    title: 'Luck of the Reader',
+    description: "Finished a fic on St. Patrick's Day.",
+    icon: M3EIcons.eco_outlined,
+    metric: MilestoneMetric.finishedOn(month: 3, day: 17),
+    target: 1,
+    isHidden: true,
+  ),
+  Milestone(
+    id: 'april_fools_reader',
+    title: 'No Joke',
+    description: "Finished a fic on April Fools' Day.",
+    icon: M3EIcons.sentiment_very_satisfied_outlined,
+    metric: MilestoneMetric.finishedOn(month: 4, day: 1),
+    target: 1,
+    isHidden: true,
+  ),
+];
