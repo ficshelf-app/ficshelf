@@ -7,6 +7,8 @@ import 'package:ficshelf/core/utils/settings.dart';
 import 'package:injectable/injectable.dart';
 import 'package:legalize/legalize.dart';
 
+const ficshelfFichubUserAgent = 'FicShelf/1.0.0 (contact@ficshelf.app)';
+
 @singleton
 class MetadataService {
   new(this._settings, this._ficfetch, [this._fileSaver = platformFileSave]);
@@ -115,6 +117,7 @@ class MetadataService {
         ffnSessionToken: ffnToken,
         useFichub: _settings.fichubEnabled.value,
         raceSources: _settings.raceSources.value,
+        fichubUserAgent: ficshelfFichubUserAgent,
         onSource: onSource,
       );
       return Meta.fromFicMetadata(metadata);
@@ -138,6 +141,7 @@ class MetadataService {
         ffnSessionToken: ffnToken,
         useFichub: _settings.fichubEnabled.value,
         raceSources: _settings.raceSources.value,
+        fichubUserAgent: ficshelfFichubUserAgent,
         coverImage: coverImage,
         onSource: onSource,
       ),
