@@ -25,14 +25,24 @@ class FlutterSecureSettingsStore implements SecureSettingsStore {
   // (unlocked) are invisible to _storage until they are re-written.
   Future<void> _migrateKeychainAccessibility() async {
     if (kIsWeb || !Platform.isIOS) return;
-    final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(_keychainMigratedKey) ?? false) return;
-    final legacyItems = await const FlutterSecureStorage().readAll();
-    for (final MapEntry(:key, :value) in legacyItems.entries) {
-      await _storage.delete(key: key);
-      await _storage.write(key: key, value: value);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_keychainMigratedKey) ?? false) return;
+      const legacyStorage = FlutterSecureStorage();
+      final legacyItems = await legacyStorage.readAll();
+      for (final MapEntry(:key, :value) in legacyItems.entries) {
+        await _storage.delete(key: key);
+        try {
+          await _storage.write(key: key, value: value);
+        } catch (_) {
+          await legacyStorage.write(key: key, value: value);
+          rethrow;
+        }
+      }
+      await prefs.setBool(_keychainMigratedKey, true);
+    } catch (error, stackTrace) {
+      debugPrint('[settings] keychain migration failed: $error\n$stackTrace');
     }
-    await prefs.setBool(_keychainMigratedKey, true);
   }
 
   @override
