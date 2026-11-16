@@ -1,7 +1,9 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
@@ -15,6 +17,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 typedef DetailsControllerState = ({
   Fic? fic,
+  RefreshUpdate? unseenUpdate,
   bool isLoading,
   bool isPageReady,
   List<Shelf> shelves,
@@ -35,6 +38,9 @@ DetailsControllerState useDetailsController({required String ficId}) {
   final errorReporter = getIt<ErrorReporter>();
 
   final ficSnapshot = useStream(useMemoized(() => db.queryFic(ficId).watchSingle(), [ficId]));
+  final unseenUpdate = useFuture(
+    useMemoized(() => getIt<RefreshDao>().takeUnseenUpdate(ficId), [ficId]),
+  ).data;
   final shelvesSnapshot = useStream(
     useMemoized(() => shelvesDao.queryShelvesForFic(ficId).watch(), [ficId]),
   );
@@ -95,6 +101,7 @@ DetailsControllerState useDetailsController({required String ficId}) {
 
   return (
     fic: fic,
+    unseenUpdate: unseenUpdate,
     isLoading: isLoading,
     isPageReady: isPageReady,
     shelves: shelves,

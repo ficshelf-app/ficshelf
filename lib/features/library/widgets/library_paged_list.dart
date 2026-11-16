@@ -1,15 +1,18 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/features/library/widgets/library_indicators.dart';
 import 'package:ficshelf/features/library/widgets/library_item.dart';
 import 'package:ficshelf/features/library/widgets/library_item_shimmer.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-class LibraryPagedList extends StatelessWidget {
+class LibraryPagedList extends HookWidget {
   const new({
     required this.pagingController,
     required this.shouldAnimateItems,
@@ -24,6 +27,9 @@ class LibraryPagedList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final unseenUpdates =
+        useStream(useMemoized(getIt<RefreshDao>().watchUnseenUpdates)).data ?? const {};
+
     return PagingListener(
       controller: pagingController,
       builder: (context, state, fetchNextPage) => PagedSliverList<int, Fic>(
@@ -34,6 +40,7 @@ class LibraryPagedList extends StatelessWidget {
             final child = LibraryItem(
               fic: item,
               position: calculateCardPosition(index, pagingController.items!.length),
+              update: unseenUpdates[item.id],
             );
 
             // Only animate if enabled (initial load) and within the first few items

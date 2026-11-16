@@ -1,16 +1,19 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
+import 'package:ficshelf/core/widgets/domain/refresh_update_badge.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DetailsQuickStats extends StatelessWidget {
-  const new({required this.isLoading, required this.fic, super.key});
+  const new({required this.isLoading, required this.fic, this.update, super.key});
   final bool isLoading;
   final Fic? fic;
+  final RefreshUpdate? update;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +52,11 @@ class DetailsQuickStats extends StatelessWidget {
             style: base.copyWith(color: statusColor, fontWeight: .w700),
           ),
           TextSpan(text: ' · Updated $updatedDate'),
+          if (update case final update?)
+            WidgetSpan(
+              alignment: .middle,
+              child: RefreshUpdateBadge(update).paddingOnly(left: AppSpacing.sm),
+            ),
         ],
       ),
     ).paddingHorizontal(AppSpacing.lg);

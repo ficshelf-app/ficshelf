@@ -71,6 +71,16 @@ class RefreshDao extends DatabaseAccessor<Database> with _$RefreshDaoMixin {
     );
   }
 
+  Future<RefreshUpdate?> takeUnseenUpdate(String ficId) {
+    return transaction(() async {
+      final state = await (select(
+        ficRefreshStates,
+      )..where((t) => t.ficId.equals(ficId))).getSingleOrNull();
+      await clearUnseenUpdate(ficId);
+      return state?.unseenUpdate;
+    });
+  }
+
   Future<void> resumeAuthRequired() {
     return (update(ficRefreshStates)..where((t) => t.lastError.equals(authRequiredError))).write(
       const FicRefreshStateCompanion(nextCheckAt: Value(null)),

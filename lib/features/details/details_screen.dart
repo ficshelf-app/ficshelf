@@ -44,7 +44,11 @@ class DetailsScreen extends HookWidget {
                 crossAxisAlignment: .stretch,
                 spacing: AppSpacing.lg,
                 children: [
-                  DetailsQuickStats(isLoading: controller.isLoading, fic: controller.fic),
+                  DetailsQuickStats(
+                    isLoading: controller.isLoading,
+                    fic: controller.fic,
+                    update: controller.unseenUpdate,
+                  ),
                   Column(
                     crossAxisAlignment: .stretch,
                     spacing: AppSpacing.xl,

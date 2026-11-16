@@ -1,8 +1,10 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
+import 'package:ficshelf/core/widgets/domain/refresh_update_badge.dart';
 import 'package:ficshelf/core/widgets/status_pill.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:intl/intl.dart';
@@ -10,7 +12,7 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LibraryItem extends StatelessWidget {
-  const new({required this.fic, required this.position, super.key});
+  const new({required this.fic, required this.position, this.update, super.key});
   static final _wordCountFormat = NumberFormat.compact();
 
   static const double coverWidth = 80;
@@ -28,6 +30,7 @@ class LibraryItem extends StatelessWidget {
 
   final Fic fic;
   final M3ECardPosition position;
+  final RefreshUpdate? update;
 
   @override
   Widget build(BuildContext context) {
@@ -101,8 +104,13 @@ class LibraryItem extends StatelessWidget {
                           color: scheme.onSurfaceVariant,
                           fontSize: AppTypeScale.caption,
                         ),
-                      ),
-                      const Spacer(),
+                        maxLines: 1,
+                        overflow: .ellipsis,
+                      ).expanded(),
+                      if (update case final update?) ...[
+                        RefreshUpdateBadge(update),
+                        const SizedBox(width: AppSpacing.xs),
+                      ],
                       StatusPill(
                         label: fic.readStatus.label,
                         color: statusTone ?? scheme.onSurface,
