@@ -294,6 +294,18 @@ void main() {
     expect(settings.raceSources.value, isTrue);
   });
 
+  testWidgets('tapping the ongoing fics row toggles the setting', (tester) async {
+    setupViewport(tester);
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    expect(settings.checkOngoingFics.value, isFalse);
+    await tester.tap(find.text('Check ongoing fics for updates'));
+    await tester.pumpAndSettle();
+    expect(settings.checkOngoingFics.value, isTrue);
+  });
+
   testWidgets('check for updates reports when no ongoing fics are due', (tester) async {
     setupViewport(tester);
 

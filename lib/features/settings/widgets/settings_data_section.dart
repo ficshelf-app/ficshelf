@@ -32,6 +32,18 @@ class SettingsDataSection extends StatelessWidget {
           onTap: controller.onCheckUpdates,
         ),
         SettingsRow(
+          icon: M3EIcons.autorenew,
+          headline: 'Check ongoing fics for updates',
+          supportingText: 'Looks for new chapters in the background',
+          trailing: IgnorePointer(
+            child: M3ESwitch(
+              value: controller.checkOngoingFics,
+              onChanged: controller.onCheckOngoingFicsToggled,
+            ),
+          ),
+          onTap: () => controller.onCheckOngoingFicsToggled(!controller.checkOngoingFics),
+        ),
+        SettingsRow(
           icon: M3EIcons.file_download,
           headline: 'Export Library',
           supportingText: 'Save fics and shelves to JSON',

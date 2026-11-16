@@ -98,6 +98,28 @@ void main() {
       second.dispose();
     });
 
+    test('checking ongoing fics is off by default and the toggle persists', () async {
+      Future<Settings> open() async {
+        final settings = Settings(
+          localAuth: FakeLocalAuthentication(false),
+          secureStore: TestSecureSettingsStore(),
+        );
+        await settings.initialize();
+        return settings;
+      }
+
+      final first = await open();
+      expect(first.checkOngoingFics.value, false);
+
+      first.checkOngoingFics.value = true;
+      await Future<void>.delayed(.zero);
+      first.dispose();
+
+      final second = await open();
+      expect(second.checkOngoingFics.value, true);
+      second.dispose();
+    });
+
     test('shared preferences secure store persists values with secure prefix', () async {
       const secureStore = SharedPreferencesSecureSettingsStore();
 

@@ -40,6 +40,7 @@ typedef SettingsControllerState = ({
   bool hasFfnSession,
   bool fichubEnabled,
   bool raceSources,
+  bool checkOngoingFics,
   bool isSyncing,
   RefreshProgress? refreshProgress,
   DateTime? lastSyncAt,
@@ -62,6 +63,7 @@ typedef SettingsControllerState = ({
   VoidCallback onOpenFfnSettings,
   ValueChanged<bool> onFichubToggled,
   ValueChanged<bool> onRaceSourcesToggled,
+  ValueChanged<bool> onCheckOngoingFicsToggled,
 });
 
 SettingsControllerState useSettingsController() {
@@ -79,6 +81,7 @@ SettingsControllerState useSettingsController() {
   final hasFfnSession = useValueListenable(settings.hasFfnSession);
   final fichubEnabled = useValueListenable(settings.fichubEnabled);
   final raceSources = useValueListenable(settings.raceSources);
+  final checkOngoingFics = useValueListenable(settings.checkOngoingFics);
   final syncService = getIt<SyncService>();
   final trashService = getIt<TrashService>();
   final isSyncing = useValueListenable(syncService.isSyncing);
@@ -353,6 +356,10 @@ SettingsControllerState useSettingsController() {
     settings.raceSources.value = value;
   }, [settings]);
 
+  final onCheckOngoingFicsToggled = useCallback((bool value) {
+    settings.checkOngoingFics.value = value;
+  }, [settings]);
+
   return (
     user: user,
     biometricsEnabled: biometricsEnabled,
@@ -362,6 +369,7 @@ SettingsControllerState useSettingsController() {
     hasFfnSession: hasFfnSession,
     fichubEnabled: fichubEnabled,
     raceSources: raceSources,
+    checkOngoingFics: checkOngoingFics,
     isSyncing: isSyncing,
     refreshProgress: refreshProgress,
     lastSyncAt: lastSyncAt,
@@ -384,6 +392,7 @@ SettingsControllerState useSettingsController() {
     onOpenFfnSettings: onOpenFfnSettings,
     onFichubToggled: onFichubToggled,
     onRaceSourcesToggled: onRaceSourcesToggled,
+    onCheckOngoingFicsToggled: onCheckOngoingFicsToggled,
   );
 }
 
