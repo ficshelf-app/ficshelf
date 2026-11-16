@@ -9,6 +9,8 @@ part 'refresh_dao.g.dart';
 
 typedef DueFic = ({Fic fic, FicRefreshState? state});
 
+const authRequiredError = 'authRequired';
+
 @singleton
 @DriftAccessor(tables: [Fics, FicRefreshStates])
 class RefreshDao extends DatabaseAccessor<Database> with _$RefreshDaoMixin {
@@ -66,6 +68,12 @@ class RefreshDao extends DatabaseAccessor<Database> with _$RefreshDaoMixin {
   Future<void> clearUnseenUpdate(String ficId) {
     return (update(ficRefreshStates)..where((t) => t.ficId.equals(ficId))).write(
       const FicRefreshStateCompanion(unseenUpdate: Value(null)),
+    );
+  }
+
+  Future<void> resumeAuthRequired() {
+    return (update(ficRefreshStates)..where((t) => t.lastError.equals(authRequiredError))).write(
+      const FicRefreshStateCompanion(nextCheckAt: Value(null)),
     );
   }
 

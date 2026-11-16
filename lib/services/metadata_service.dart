@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:ficfetch/ficfetch.dart';
+import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/settings.dart';
@@ -11,22 +12,27 @@ const ficshelfFichubUserAgent = 'FicShelf/1.0.0 (contact@ficshelf.app)';
 
 @singleton
 class MetadataService {
-  new(this._settings, this._ficfetch, [this._fileSaver = platformFileSave]);
+  new(this._settings, this._ficfetch, [this._fileSaver = platformFileSave, this._refreshDao]);
   final FicfetchClient _ficfetch;
   final FicFileSaver _fileSaver;
   final Settings _settings;
+  final RefreshDao? _refreshDao;
 
   DownloadedFic? _cachedDownload;
   Uri? _cachedUri;
 
   @factoryMethod
-  static MetadataService create(Settings settings, FicfetchClient ficfetch) =>
-      MetadataService(settings, ficfetch);
+  static MetadataService create(
+    Settings settings,
+    FicfetchClient ficfetch,
+    RefreshDao refreshDao,
+  ) => MetadataService(settings, ficfetch, platformFileSave, refreshDao);
 
   Future<Ao3AuthSession> loginAo3({required String username, required String password}) async {
     final session = await _ficfetch.loginAo3(username: username, password: password);
     await _settings.saveAo3Credentials(username: username, password: password);
     await _settings.saveAo3Session(session.sessionToken, session.username ?? username);
+    await _refreshDao?.resumeAuthRequired();
     return session;
   }
 
@@ -65,6 +71,7 @@ class MetadataService {
     final token = await _ficfetch.loginFfn(email: email, password: password);
     await _settings.saveFfnCredentials(email: email, password: password);
     await _settings.saveFfnSession(token);
+    await _refreshDao?.resumeAuthRequired();
     return token;
   }
 
