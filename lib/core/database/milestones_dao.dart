@@ -30,7 +30,7 @@ class MilestonesDao extends DatabaseAccessor<Database> with _$MilestonesDaoMixin
       return;
     }
 
-    final plan = const SyncReconciler().mergeUnlocks(
+    final plan = SyncReconciler.mergeUnlocks(
       await queryUnlocks().get(),
       json.map(MilestoneUnlock.fromJson),
     );

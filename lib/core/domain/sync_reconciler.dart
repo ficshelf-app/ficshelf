@@ -7,10 +7,8 @@ import 'package:ficshelf/core/database/database.dart';
 /// which to apply locally (last write wins), and it normalizes fic_shelves
 /// assignments against the winning fic/shelf states. Milestone unlocks are
 /// merged by union instead, so an unlock is never lost.
-class SyncReconciler {
-  const new();
-
-  SyncPlan<K, T> reconcile<K, T>({
+abstract final class SyncReconciler {
+  static SyncPlan<K, T> reconcile<K, T>({
     required Map<K, T> localByKey,
     required Map<K, T> remoteByKey,
     required DateTime Function(T value) modifiedAt,
@@ -56,7 +54,7 @@ class SyncReconciler {
     return SyncPlan(pushLocal: pushLocal, applyRemote: applyRemote, winners: winners);
   }
 
-  SyncPlan<String, MilestoneUnlock> mergeUnlocks(
+  static SyncPlan<String, MilestoneUnlock> mergeUnlocks(
     Iterable<MilestoneUnlock> local,
     Iterable<MilestoneUnlock> remote,
   ) {
@@ -82,7 +80,7 @@ class SyncReconciler {
     return SyncPlan(pushLocal: pushLocal, applyRemote: applyRemote, winners: merged);
   }
 
-  MilestoneUnlock _unionUnlock(MilestoneUnlock left, MilestoneUnlock right) {
+  static MilestoneUnlock _unionUnlock(MilestoneUnlock left, MilestoneUnlock right) {
     return MilestoneUnlock(
       milestoneId: left.milestoneId,
       unlockedAt: _earlier(left.unlockedAt, right.unlockedAt),
@@ -94,9 +92,9 @@ class SyncReconciler {
     );
   }
 
-  DateTime _earlier(DateTime left, DateTime right) => right.isBefore(left) ? right : left;
+  static DateTime _earlier(DateTime left, DateTime right) => right.isBefore(left) ? right : left;
 
-  Map<FicShelfKey, FicShelf> normalizeAssignments(
+  static Map<FicShelfKey, FicShelf> normalizeAssignments(
     Map<FicShelfKey, FicShelf> assignments,
     Map<String, Fic> finalFics,
     Map<String, Shelf> finalShelves,
@@ -107,7 +105,7 @@ class SyncReconciler {
     };
   }
 
-  FicShelf _normalizeAssignment(
+  static FicShelf _normalizeAssignment(
     FicShelf assignment,
     Map<String, Fic> finalFics,
     Map<String, Shelf> finalShelves,

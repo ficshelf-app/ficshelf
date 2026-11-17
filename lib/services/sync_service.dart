@@ -22,15 +22,13 @@ class SyncService {
     this._shelvesDao,
     this._milestonesDao,
     SupabaseClient supabase,
-    this._errorReporter, [
-    this._reconciler = const SyncReconciler(),
-  ]) : _remote = SyncRemote(supabase);
+    this._errorReporter,
+  ) : _remote = SyncRemote(supabase);
   final FicsDao _ficsDao;
   final ShelvesDao _shelvesDao;
   final MilestonesDao _milestonesDao;
   final SyncRemote _remote;
   final ErrorReporter _errorReporter;
-  final SyncReconciler _reconciler;
 
   final ValueNotifier<bool> isSyncing = ValueNotifier(false);
   final lastSyncAt = ValueNotifier<DateTime?>(null);
@@ -168,12 +166,12 @@ class SyncService {
       return 0;
     }
 
-    final ficPlan = _reconciler.reconcile<String, Fic>(
+    final ficPlan = SyncReconciler.reconcile<String, Fic>(
       localByKey: SyncReconciler.mapBy(localFics, (fic) => fic.id),
       remoteByKey: SyncReconciler.mapBy(remoteFics, (fic) => fic.id),
       modifiedAt: (fic) => fic.modifiedAt,
     );
-    final shelfPlan = _reconciler.reconcile<String, Shelf>(
+    final shelfPlan = SyncReconciler.reconcile<String, Shelf>(
       localByKey: SyncReconciler.mapBy(localShelves, (shelf) => shelf.id),
       remoteByKey: SyncReconciler.mapBy(remoteShelves, (shelf) => shelf.id),
       modifiedAt: (shelf) => shelf.modifiedAt,
@@ -182,17 +180,17 @@ class SyncService {
     FicShelfKey assignmentKey(FicShelf assignment) =>
         (ficId: assignment.ficId, shelfId: assignment.shelfId);
     final localAssignmentsByKey = SyncReconciler.mapBy(localAssignments, assignmentKey);
-    final normalizedLocalAssignments = _reconciler.normalizeAssignments(
+    final normalizedLocalAssignments = SyncReconciler.normalizeAssignments(
       localAssignmentsByKey,
       ficPlan.winners,
       shelfPlan.winners,
     );
-    final normalizedRemoteAssignments = _reconciler.normalizeAssignments(
+    final normalizedRemoteAssignments = SyncReconciler.normalizeAssignments(
       SyncReconciler.mapBy(remoteAssignments, assignmentKey),
       ficPlan.winners,
       shelfPlan.winners,
     );
-    final assignmentPlan = _reconciler.reconcile<FicShelfKey, FicShelf>(
+    final assignmentPlan = SyncReconciler.reconcile<FicShelfKey, FicShelf>(
       localByKey: normalizedLocalAssignments,
       remoteByKey: normalizedRemoteAssignments,
       modifiedAt: (assignment) => assignment.modifiedAt,
@@ -202,7 +200,7 @@ class SyncService {
         .map((entry) => entry.value)
         .toList(growable: false);
 
-    final unlockPlan = _reconciler.mergeUnlocks(localUnlocks, remoteUnlocks);
+    final unlockPlan = SyncReconciler.mergeUnlocks(localUnlocks, remoteUnlocks);
 
     await _remote.pushFics(ficPlan.pushLocal, userId);
     await _remote.pushShelves(shelfPlan.pushLocal, userId);

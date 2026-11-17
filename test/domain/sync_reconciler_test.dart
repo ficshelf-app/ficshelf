@@ -14,7 +14,6 @@ MilestoneUnlock unlock(String id, DateTime unlockedAt, {DateTime? seenAt, DateTi
     );
 
 void main() {
-  const reconciler = SyncReconciler();
   final jan = DateTime.utc(2024);
   final feb = DateTime.utc(2024, 2);
   final mar = DateTime.utc(2024, 3);
@@ -46,7 +45,7 @@ void main() {
 
   group('SyncReconciler.mergeUnlocks', () {
     test('keeps the earliest unlockedAt, the earliest seenAt and the latest modifiedAt', () {
-      final plan = reconciler.mergeUnlocks(
+      final plan = SyncReconciler.mergeUnlocks(
         [unlock('a', mar, seenAt: mar)],
         [unlock('a', feb, seenAt: feb, modifiedAt: jan)],
       );
@@ -58,7 +57,7 @@ void main() {
     });
 
     test('takes the only seenAt when one side has not seen the unlock', () {
-      final plan = reconciler.mergeUnlocks([unlock('a', jan)], [unlock('a', jan, seenAt: feb)]);
+      final plan = SyncReconciler.mergeUnlocks([unlock('a', jan)], [unlock('a', jan, seenAt: feb)]);
 
       expect(plan.winners['a']!.seenAt, feb);
       expect(plan.pushLocal, isEmpty);
@@ -66,7 +65,7 @@ void main() {
     });
 
     test('pushes local-only rows and applies remote-only rows', () {
-      final plan = reconciler.mergeUnlocks([unlock('local', jan)], [unlock('remote', feb)]);
+      final plan = SyncReconciler.mergeUnlocks([unlock('local', jan)], [unlock('remote', feb)]);
 
       expect(plan.pushLocal.map((u) => u.milestoneId), ['local']);
       expect(plan.applyRemote.map((u) => u.milestoneId), ['remote']);
@@ -75,14 +74,14 @@ void main() {
     });
 
     test('pushes and applies a row that both sides need to change', () {
-      final plan = reconciler.mergeUnlocks([unlock('a', jan)], [unlock('a', feb, seenAt: feb)]);
+      final plan = SyncReconciler.mergeUnlocks([unlock('a', jan)], [unlock('a', feb, seenAt: feb)]);
 
       expect(plan.pushLocal.single.unlockedAt, jan);
       expect(plan.applyRemote.single.seenAt, feb);
     });
 
     test('does nothing for identical rows', () {
-      final plan = reconciler.mergeUnlocks(
+      final plan = SyncReconciler.mergeUnlocks(
         [unlock('a', jan, seenAt: feb)],
         [unlock('a', jan, seenAt: feb)],
       );
