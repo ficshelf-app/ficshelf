@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
@@ -14,10 +16,13 @@ class RecordingSyncService extends Fake implements SyncService {
   @override
   bool get isApplyingRemoteChanges => applyingRemoteChanges;
 
+  Completer<void>? gate;
+
   @override
   Future<int> sync(String userId) async {
     if (error != null) throw error!;
     syncCalls.add(userId);
+    await gate?.future;
     return 0;
   }
 }
@@ -61,6 +66,23 @@ void main() {
 
       expect(service.isRunning.value, true);
       expect(syncService.syncCalls, ['user-1']);
+    });
+
+    testWidgets('stop cancels the periodic sync of a start that overlapped a sync', (tester) async {
+      userService.currentUser.value = createTestAppUser(type: .online, id: 'user-2');
+      syncService.gate = Completer<void>();
+
+      unawaited(service.start());
+      service.stop();
+      unawaited(service.start());
+      syncService.gate!.complete();
+      await tester.pump();
+      service.stop();
+      syncService.syncCalls.clear();
+
+      await tester.pump(const Duration(minutes: 10));
+
+      expect(syncService.syncCalls, isEmpty);
     });
 
     test('does not sync for offline or null users', () async {

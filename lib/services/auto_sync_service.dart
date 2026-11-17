@@ -25,25 +25,18 @@ class AutoSyncService {
 
   final ValueNotifier<bool> isRunning = ValueNotifier(false);
 
-  Future<void> start() async {
-    if (isRunning.value) return;
+  Future<void> start() {
+    if (isRunning.value) return Future.value();
     isRunning.value = true;
 
-    await _performSync();
-
-    // A `stop()` may have run while the initial sync was in flight; if so,
-    // do not (re)register listeners behind the stop.
-    if (!isRunning.value) return;
-
-    // Unfiltered on purpose: every table in this database is synced, so a new
-    // table is covered by default instead of being silently left out.
     _updateListener = _db.tableUpdates().listen((event) {
       _scheduleSync();
     });
-
     _syncTimer = Timer.periodic(const Duration(minutes: 3), (_) {
       _performSync();
     });
+
+    return _performSync();
   }
 
   void stop() {
