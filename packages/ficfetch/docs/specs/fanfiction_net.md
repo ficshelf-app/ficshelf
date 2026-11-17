@@ -27,7 +27,7 @@ then extracts metadata from the rendered HTML.
 Fetched live on 2026-06-25:
 
 - URL: `https://www.fanfiction.net/s/5782108/1/Harry-Potter-and-the-Methods-of-Rationality`
-- Saved snapshot: `research/ffn_5782108.html`
+- Saved snapshot: `test/fixtures/ffn_5782108.html`
 
 ### Title and author
 

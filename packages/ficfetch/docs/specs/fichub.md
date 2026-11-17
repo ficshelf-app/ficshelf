@@ -139,8 +139,3 @@ Tags:
   FicHub requests for one call.
 - **Unstable API.** A shape change shows up as a `FetchError` or a missing
   field, not a crash.
-
-## Background
-
-Research notes with sources and dates:
-`research_notes/AO3 and FFN download strategies/fichub_and_alternatives.md`.

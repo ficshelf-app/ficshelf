@@ -49,7 +49,7 @@ For web clients subject to CORS, `FicfetchProxyClient` routes login through the 
 Fetched live on 2026-06-25:
 
 - URL: `https://archiveofourown.org/works/16957743`
-- Saved snapshot: `research/ao3_16957743.html`
+- Saved snapshot: `test/fixtures/ao3_16957743.html`
 
 ### Title
 

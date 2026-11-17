@@ -28,9 +28,9 @@ Therefore the SIYE scraper must:
 Fetched live on 2026-06-25:
 
 - Story URL: `https://siye.co.uk/viewstory.php?sid=130812`
-- Saved snapshot: `research/siye_130812.html`
+- Saved snapshot: `test/fixtures/siye_130812.html`
 - Author URL: `https://siye.co.uk/viewuser.php?uid=209786`
-- Saved snapshot: `research/siye_author_130812.html`
+- Saved snapshot: `test/fixtures/siye_author_130812.html`
 
 ### Story page metadata table
 
