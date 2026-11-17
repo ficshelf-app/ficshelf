@@ -75,7 +75,6 @@ dev_dependencies:
     git:
       url: https://github.com/jwelmac/mock_supabase_http_client
       ref: bugfix/selecting-with-filter-on-empty-table
-  mockito: ^5.7.0
   shared_preferences_platform_interface: ^2.4.2
   very_good_analysis: ^11.0.0
 

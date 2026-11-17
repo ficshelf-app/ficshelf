@@ -6,13 +6,12 @@ import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mock_supabase_http_client/mock_supabase_http_client.dart';
-import 'package:mockito/mockito.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../support/test_harness.dart';
 
-class RecordingSyncService extends Mock implements SyncService {
+class RecordingSyncService extends Fake implements SyncService {
   int clearSyncStateCalls = 0;
   int abortCalls = 0;
 

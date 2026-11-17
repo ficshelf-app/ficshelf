@@ -6,11 +6,10 @@ import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
 
 import '../support/test_harness.dart';
 
-class RecordingSyncService extends Mock implements SyncService {
+class RecordingSyncService extends Fake implements SyncService {
   final List<String> syncCalls = [];
   Exception? error;
   bool applyingRemoteChanges = false;
@@ -26,7 +25,7 @@ class RecordingSyncService extends Mock implements SyncService {
   }
 }
 
-class FakeUserService extends Mock implements UserService {
+class FakeUserService extends Fake implements UserService {
   @override
   final ValueNotifier<AppUser?> currentUser = ValueNotifier<AppUser?>(null);
 

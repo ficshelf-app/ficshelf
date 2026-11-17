@@ -7,11 +7,10 @@ import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
-import 'package:mockito/mockito.dart';
 
 import '../support/test_harness.dart';
 
-class FakeAutoSyncService extends Mock implements AutoSyncService {
+class FakeAutoSyncService extends Fake implements AutoSyncService {
   int startCalls = 0;
   int stopCalls = 0;
 
@@ -26,7 +25,7 @@ class FakeAutoSyncService extends Mock implements AutoSyncService {
   }
 }
 
-class FakeUserService extends Mock implements UserService {
+class FakeUserService extends Fake implements UserService {
   @override
   final ValueNotifier<AppUser?> currentUser = ValueNotifier<AppUser?>(null);
 

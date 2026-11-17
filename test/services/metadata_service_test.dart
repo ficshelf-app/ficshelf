@@ -9,7 +9,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:mockito/mockito.dart';
 
 /// A [FicfetchClient] that returns a fixed [FicMetadata] response.
 class FakeFicfetchClient extends FicfetchClient {
@@ -119,7 +118,7 @@ class RecordingFileSaver {
   }
 }
 
-class _NoSessionSettings extends Mock implements Settings {
+class _NoSessionSettings extends Fake implements Settings {
   @override
   final ValueNotifier<bool> fichubEnabled = ValueNotifier(true);
 
@@ -139,7 +138,7 @@ class _NoSessionSettings extends Mock implements Settings {
   Future<({String email, String password})?> readFfnCredentials() async => null;
 }
 
-class _StaticSessionSettings extends Mock implements Settings {
+class _StaticSessionSettings extends Fake implements Settings {
   new(this.value);
   final String value;
 
@@ -162,7 +161,7 @@ class _StaticSessionSettings extends Mock implements Settings {
   Future<({String email, String password})?> readFfnCredentials() async => null;
 }
 
-class _FakeSettings extends Mock implements Settings {
+class _FakeSettings extends Fake implements Settings {
   @override
   final ValueNotifier<bool> fichubEnabled = ValueNotifier(true);
 

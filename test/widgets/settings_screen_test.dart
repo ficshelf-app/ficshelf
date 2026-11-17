@@ -24,14 +24,13 @@ import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mockito/mockito.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import '../support/test_harness.dart';
 
-class FakeSyncService extends Mock implements SyncService {
+class FakeSyncService extends Fake implements SyncService {
   @override
   final isSyncing = ValueNotifier<bool>(false);
 
@@ -42,26 +41,26 @@ class FakeSyncService extends Mock implements SyncService {
   final lastError = ValueNotifier<String?>(null);
 }
 
-class FakeConnectionService extends Mock implements ConnectionService {
+class FakeConnectionService extends Fake implements ConnectionService {
   @override
   final isConnected = ValueNotifier<bool>(true);
 }
 
-class FakeAutoSyncService extends Mock implements AutoSyncService {
+class FakeAutoSyncService extends Fake implements AutoSyncService {
   @override
   final isRunning = ValueNotifier<bool>(true);
 }
 
-class FakeUserService extends Mock implements UserService {
+class FakeUserService extends Fake implements UserService {
   @override
   final currentUser = ValueNotifier<AppUser?>(null);
 }
 
-class FakeTrashService extends Mock implements TrashService;
+class FakeTrashService extends Fake implements TrashService;
 
-class FakeAuth extends Mock implements Auth;
+class FakeAuth extends Fake implements Auth;
 
-class FakeMetadataService extends Mock implements MetadataService;
+class FakeMetadataService extends Fake implements MetadataService;
 
 void main() {
   late Database database;
