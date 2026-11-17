@@ -167,10 +167,9 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
         COALESCE(SUM(CASE WHEN f.read_status = 'finished' THEN 1 ELSE 0 END), 0) AS finished_count,
         COALESCE(SUM(CASE WHEN f.read_status = 'abandoned' THEN 1 ELSE 0 END), 0) AS abandoned_count
       FROM shelves s
-      LEFT JOIN fic_shelves fs ON fs.shelf_id = s.id
+      LEFT JOIN fic_shelves fs ON fs.shelf_id = s.id AND fs.is_deleted = 0
       LEFT JOIN fics f ON f.id = fs.fic_id AND f.is_deleted = 0
       WHERE s.is_deleted = 0
-        AND (fs.fic_id IS NULL OR fs.is_deleted = 0)
       GROUP BY s.id
       ORDER BY s.name COLLATE NOCASE
       ''',
