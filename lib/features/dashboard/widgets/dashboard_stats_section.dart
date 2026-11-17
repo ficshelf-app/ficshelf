@@ -20,11 +20,10 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DashboardStatsSection extends HookWidget {
-  const new({this.start, this.end, this.preset, this.category, super.key});
+  const new({this.start, this.end, this.preset, super.key});
   final DateTime? start;
   final DateTime? end;
   final String? preset;
-  final String? category;
 
   @override
   Widget build(BuildContext context) {
@@ -61,11 +60,11 @@ class DashboardStatsSection extends HookWidget {
       unawaited(
         context.router.navigate(
           preset == 'month'
-              ? DashboardRoute(category: category)
-              : DashboardRoute(start: newStart, end: newEnd, preset: preset, category: category),
+              ? DashboardRoute()
+              : DashboardRoute(start: newStart, end: newEnd, preset: preset),
         ),
       );
-    }, [startDate, endDate, datePreset, category]);
+    }, [startDate, endDate, datePreset]);
 
     AsyncSnapshot<int?> useStat(
       Selectable<int> Function({DateTime? startDate, DateTime? endDate}) query,

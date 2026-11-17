@@ -20,21 +20,14 @@ class DashboardScreen extends HookWidget {
     @QueryParam('start') this.start,
     @QueryParam('end') this.end,
     @QueryParam('preset') this.preset,
-    @QueryParam('category') this.category,
   });
   final DateTime? start;
   final DateTime? end;
   final String? preset;
-  final String? category;
 
   @override
   Widget build(BuildContext context) {
-    final controller = useDashboardController(
-      start: start,
-      end: end,
-      preset: preset,
-      category: category,
-    );
+    final controller = useDashboardController();
 
     return Scaffold(
       appBar: const M3EAppBar.top(leading: ShellDrawerButton(), title: Text('Dashboard')),
@@ -59,14 +52,11 @@ class DashboardScreen extends HookWidget {
                 onViewAll: controller.onViewAllReading,
               ),
               const SizedBox(height: AppSpacing.md),
-              DashboardStatsSection(start: start, end: end, preset: preset, category: category),
+              DashboardStatsSection(start: start, end: end, preset: preset),
               const SizedBox(height: AppSpacing.md),
-              AppSection(
-                header: const AppSectionHeader(title: 'Discovery'),
-                child: DiscoverySection(
-                  category: controller.discoveryCategory,
-                  onCategoryChanged: controller.onDiscoveryCategoryChanged,
-                ),
+              const AppSection(
+                header: AppSectionHeader(title: 'Discovery'),
+                child: DiscoverySection(),
               ),
               SizedBox(height: AppChrome.shellScrollClearance(context)),
             ],

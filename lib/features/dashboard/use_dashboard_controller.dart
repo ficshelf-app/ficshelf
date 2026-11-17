@@ -15,24 +15,17 @@ import 'package:material_ui/material_ui.dart';
 
 typedef DashboardControllerState = ({
   List<Fic> currentlyReading,
-  String discoveryCategory,
   List<Milestone> milestones,
   List<UnseenUpdateFic> ficUpdates,
   RefreshCallback onRefresh,
   VoidCallback onViewAllReading,
-  ValueChanged<String?> onDiscoveryCategoryChanged,
   Future<void> Function(String id) onDismissMilestone,
   Future<void> Function() onDismissAllMilestones,
   Future<void> Function(Iterable<String> ficIds) onMarkUpdatesSeen,
   void Function(String ficId) onOpenFic,
 });
 
-DashboardControllerState useDashboardController({
-  DateTime? start,
-  DateTime? end,
-  String? preset,
-  String? category,
-}) {
+DashboardControllerState useDashboardController() {
   final context = useContext();
   final db = getIt<FicsDao>();
   final milestonesDao = getIt<MilestonesDao>();
@@ -69,17 +62,6 @@ DashboardControllerState useDashboardController({
     context,
   ]);
 
-  final onDiscoveryCategoryChanged = useCallback((String? value) {
-    context.router.navigate(
-      DashboardRoute(
-        start: start,
-        end: end,
-        preset: preset,
-        category: value == 'finished' ? 'finished' : null,
-      ),
-    );
-  }, [context, start, end, preset]);
-
   final onViewAllReading = useCallback(() {
     context.router.navigate(LibraryRoute(status: ReadStatus.reading.value));
   }, [context]);
@@ -88,12 +70,10 @@ DashboardControllerState useDashboardController({
 
   return (
     currentlyReading: currentlyReading,
-    discoveryCategory: category ?? 'latest',
     milestones: milestones,
     ficUpdates: ficUpdates,
     onRefresh: onRefresh,
     onViewAllReading: onViewAllReading,
-    onDiscoveryCategoryChanged: onDiscoveryCategoryChanged,
     onDismissMilestone: onDismissMilestone,
     onDismissAllMilestones: onDismissAllMilestones,
     onMarkUpdatesSeen: refreshDao.clearUnseenUpdates,

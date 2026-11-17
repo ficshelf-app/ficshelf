@@ -13,14 +13,12 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DiscoverySection extends HookWidget {
-  const new({required this.category, required this.onCategoryChanged, super.key});
-  final String category;
-  final ValueChanged<String?> onCategoryChanged;
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
     const options = {'latest': 'Just Added', 'finished': 'Recently Finished'};
-    final selectedIndex = options.keys.toList().indexOf(category);
+    final category = useState(options.keys.first);
 
     final db = getIt<FicsDao>();
     final errorReporter = getIt<ErrorReporter>();
@@ -45,19 +43,13 @@ class DiscoverySection extends HookWidget {
     useReportStreamError(finishedSnapshot, 'Error loading recently finished fics');
     useReportStreamError(latestSnapshot, 'Error loading latest fics');
 
-    final fics = category == 'finished'
+    final isFinished = category.value == 'finished';
+    final fics = isFinished
         ? finishedSnapshot.data ?? const <Fic>[]
         : latestSnapshot.data ?? const <Fic>[];
     final isLoading =
         (finishedSnapshot.isLoading && !finishedSnapshot.hasData) ||
         (latestSnapshot.isLoading && !latestSnapshot.hasData);
-
-    final onSeeAll = useCallback(() {
-      final readStatus = category == 'finished'
-          ? ReadStatus.finished.value
-          : ReadStatus.unread.value;
-      context.router.navigate(LibraryRoute(status: readStatus));
-    }, [context, category]);
 
     return Column(
       children: [
@@ -65,18 +57,22 @@ class DiscoverySection extends HookWidget {
           alignment: .centerLeft,
           child: M3EButtonGroup(
             actions: [for (final e in options.entries) M3EButtonGroupAction(label: Text(e.value))],
-            selectedIndex: selectedIndex == -1 ? 0 : selectedIndex,
+            selectedIndex: options.keys.toList().indexOf(category.value),
             onSelectedIndexChanged: (index) {
-              if (index != null) {
-                onCategoryChanged(options.keys.elementAt(index));
-              }
+              if (index != null) category.value = options.keys.elementAt(index);
             },
             type: .connected,
             size: M3EButtonSize.xs,
           ).paddingHorizontal(AppSpacing.sm),
         ),
         const SizedBox(height: AppSpacing.sm),
-        DiscoveryList(fics: fics, isLoading: isLoading, onSeeAll: onSeeAll),
+        DiscoveryList(
+          fics: fics,
+          isLoading: isLoading,
+          onSeeAll: () => context.router.navigate(
+            LibraryRoute(status: isFinished ? ReadStatus.finished.value : ReadStatus.unread.value),
+          ),
+        ),
       ],
     );
   }

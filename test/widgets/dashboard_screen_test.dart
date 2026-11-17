@@ -164,4 +164,25 @@ void main() {
     expect(find.text('Harry Potter and the Secret'), findsOneWidget);
     expect(find.text('by Jane Smith · 25K words · Unread'), findsOneWidget);
   });
+
+  testWidgets('switches Discovery to recently finished fics', (tester) async {
+    setupViewport(tester);
+    await database.ficsDao.createFic(
+      createTestFicsCompanion(title: 'Fresh Arrival', readStatus: ReadStatus.unread),
+    );
+    await database.ficsDao.createFic(
+      createTestFicsCompanion(title: 'Done And Dusted', readStatus: ReadStatus.finished),
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+    expect(find.text('Fresh Arrival'), findsOneWidget);
+    expect(find.text('Done And Dusted'), findsNothing);
+
+    await tester.tap(find.text('Recently Finished').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Done And Dusted'), findsOneWidget);
+    expect(find.text('Fresh Arrival'), findsNothing);
+  });
 }
