@@ -7,6 +7,7 @@ import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/fics_table.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/core/database/milestones_table.dart';
+import 'package:ficshelf/core/database/purged_fics_table.dart';
 import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/database/shelves_table.dart';
@@ -27,7 +28,7 @@ extension FicTags on Fic {
 
 @singleton
 @DriftDatabase(
-  tables: [Fics, Shelves, FicShelves, MilestoneUnlocks, FicRefreshStates],
+  tables: [Fics, Shelves, FicShelves, MilestoneUnlocks, FicRefreshStates, PurgedFics],
   daos: [FicsDao, ShelvesDao, MilestonesDao, RefreshDao],
 )
 class Database extends _$Database {
@@ -37,7 +38,7 @@ class Database extends _$Database {
   static Database create() => Database();
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration {
@@ -59,6 +60,12 @@ class Database extends _$Database {
         if (from < 5) {
           await m.createTable(ficRefreshStates);
         }
+        if (from < 6) {
+          await customStatement(
+            'DELETE FROM fic_refresh_states WHERE fic_id NOT IN (SELECT id FROM fics)',
+          );
+          await m.createTable(purgedFics);
+        }
       },
     );
   }
@@ -70,6 +77,7 @@ class Database extends _$Database {
       await delete(fics).go();
       await delete(milestoneUnlocks).go();
       await delete(ficRefreshStates).go();
+      await delete(purgedFics).go();
     });
   }
 

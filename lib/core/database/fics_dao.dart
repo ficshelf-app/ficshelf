@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/extensions/json1.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_table.dart';
+import 'package:ficshelf/core/database/purged_fics_table.dart';
 import 'package:ficshelf/core/database/shelves_table.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/model/search_criteria.dart';
@@ -13,7 +14,7 @@ import 'package:uuid/uuid.dart';
 part 'fics_dao.g.dart';
 
 @singleton
-@DriftAccessor(tables: [Fics, FicShelves])
+@DriftAccessor(tables: [Fics, FicShelves, PurgedFics])
 class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   new(super.attachedDatabase);
 
@@ -234,12 +235,21 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
 
   Future<Fic?> deleteFic(String id) => _patch(id, const FicsCompanion(isDeleted: Value(true)));
 
+  Future<void> _recordPurges(Iterable<String> ids) {
+    return batch((batch) {
+      batch.insertAll(purgedFics, [
+        for (final id in ids) PurgedFicCompanion.insert(ficId: id),
+      ], mode: .insertOrIgnore);
+    });
+  }
+
   Future<Fic?> permanentlyDeleteFic(String id) {
     return transaction(() async {
       await (delete(ficShelves)..where((t) => t.ficId.equals(id))).go();
       await (delete(db.ficRefreshStates)..where((t) => t.ficId.equals(id))).go();
 
       final deleted = await (delete(fics)..where((fics) => fics.id.equals(id))).goAndReturn();
+      await _recordPurges(deleted.map((fic) => fic.id));
       return deleted.firstOrNull;
     });
   }
@@ -258,7 +268,11 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         await (delete(db.ficRefreshStates)..where((t) => t.ficId.isIn(deletedIds.nonNulls))).go();
       }
 
-      return await (delete(fics)..where((fics) => fics.isDeleted.equals(true))).goAndReturn();
+      final deleted = await (delete(
+        fics,
+      )..where((fics) => fics.isDeleted.equals(true))).goAndReturn();
+      await _recordPurges(deleted.map((fic) => fic.id));
+      return deleted;
     });
   }
 
@@ -305,7 +319,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     await transaction(() async {
       await delete(ficShelves).go();
       await delete(db.ficRefreshStates).go();
-      await delete(fics).go();
+      await _recordPurges((await delete(fics).goAndReturn()).map((fic) => fic.id));
       await delete(db.milestoneUnlocks).go();
     });
   }

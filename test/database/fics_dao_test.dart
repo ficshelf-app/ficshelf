@@ -287,6 +287,53 @@ void main() {
     });
   });
 
+  group('FicsDao purge tombstones', () {
+    Future<Set<String>> purgedIds() async => {
+      for (final purged in await db.select(db.purgedFics).get()) purged.ficId,
+    };
+
+    test('permanentlyDeleteFic records a tombstone and drops assignments', () async {
+      final fic = await dao.createFic(createTestFicsCompanion(title: 'Gone'));
+      final shelf = await db.shelvesDao.createShelf(createTestShelfCompanion());
+      await db.shelvesDao.assignFicToShelf(fic.id, shelf.id);
+
+      await dao.permanentlyDeleteFic(fic.id);
+
+      expect(await purgedIds(), {fic.id});
+      expect(await db.shelvesDao.getAllFicShelvesForSync(), isEmpty);
+      expect(await dao.queryDeleted().get(), isEmpty);
+    });
+
+    test('permanentlyDeleteAllDeleted records tombstones for trashed fics only', () async {
+      final trashed = await dao.createFic(createTestFicsCompanion(title: 'Trashed'));
+      await dao.createFic(createTestFicsCompanion(title: 'Live'));
+      await dao.deleteFic(trashed.id);
+
+      await dao.permanentlyDeleteAllDeleted();
+
+      expect(await purgedIds(), {trashed.id});
+    });
+
+    test('deleteAllFics records a tombstone for every fic', () async {
+      final live = await dao.createFic(createTestFicsCompanion(title: 'Live'));
+      final trashed = await dao.createFic(createTestFicsCompanion(title: 'Trashed'));
+      await dao.deleteFic(trashed.id);
+
+      await dao.deleteAllFics();
+
+      expect(await purgedIds(), {live.id, trashed.id});
+    });
+
+    test('clearAllData clears tombstones', () async {
+      final fic = await dao.createFic(createTestFicsCompanion(title: 'Gone'));
+      await dao.permanentlyDeleteFic(fic.id);
+
+      await db.clearAllData();
+
+      expect(await purgedIds(), isEmpty);
+    });
+  });
+
   group('FicsDao import/export', () {
     test('normalizes imported ids, tags, and is_deleted values; export omits id', () async {
       await dao.importFics([
