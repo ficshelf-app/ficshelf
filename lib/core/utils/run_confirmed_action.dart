@@ -66,12 +66,7 @@ Future<bool> runConfirmedAction(
     }
 
     if (errorReporter != null) {
-      errorReporter.handle(
-        e,
-        stackTrace,
-        context: context,
-        message: errorMessage ?? userMessage(e),
-      );
+      errorReporter.handle(e, stackTrace, context: context, message: errorMessage);
     } else {
       AppNotifications.showError(context, errorMessage ?? userMessage(e));
     }
