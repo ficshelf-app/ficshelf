@@ -21,13 +21,29 @@ class SyncRemote {
   new(this._supabase);
   final SupabaseClient _supabase;
 
+  static const _pageSize = 1000;
+
   Future<List<T>> _fetch<T>(
     String table,
     String userId,
+    List<String> orderBy,
     T Function(Map<String, dynamic> json) fromJson,
   ) async {
-    final response = await _supabase.from(table).select().eq('user_id', userId);
-    return response.map(fromJson).toList(growable: false);
+    final rows = <T>[];
+    while (true) {
+      PostgrestTransformBuilder<PostgrestList> query = _supabase
+          .from(table)
+          .select()
+          .eq('user_id', userId);
+      for (final column in orderBy) {
+        query = query.order(column);
+      }
+      final page = await query.range(rows.length, rows.length + _pageSize - 1);
+      rows.addAll(page.map(fromJson));
+      if (page.length < _pageSize) {
+        return rows;
+      }
+    }
   }
 
   Future<void> _push<T>(
@@ -43,17 +59,20 @@ class SyncRemote {
   }
 
   Future<List<Fic>> fetchFics(String userId) =>
-      _fetch('fics', userId, (json) => SupabaseFic.fromJson(json).toFic());
+      _fetch('fics', userId, ['id'], (json) => SupabaseFic.fromJson(json).toFic());
 
   Future<List<Shelf>> fetchShelves(String userId) =>
-      _fetch('shelves', userId, (json) => SupabaseShelf.fromJson(json).toShelf());
+      _fetch('shelves', userId, ['id'], (json) => SupabaseShelf.fromJson(json).toShelf());
 
-  Future<List<FicShelf>> fetchAssignments(String userId) =>
-      _fetch('fic_shelves', userId, (json) => SupabaseFicShelf.fromJson(json).toFicShelf());
+  Future<List<FicShelf>> fetchAssignments(String userId) => _fetch('fic_shelves', userId, [
+    'fic_id',
+    'shelf_id',
+  ], (json) => SupabaseFicShelf.fromJson(json).toFicShelf());
 
   Future<List<MilestoneUnlock>> fetchMilestoneUnlocks(String userId) => _fetch(
     'milestone_unlocks',
     userId,
+    ['milestone_id'],
     (json) => SupabaseMilestoneUnlock.fromJson(json).toUnlock(),
   );
 

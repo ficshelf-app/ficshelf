@@ -6,6 +6,7 @@ import 'package:ficshelf/core/network/dto/supabase_shelf.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' show BaseRequest, Request, StreamedResponse;
 import 'package:mock_supabase_http_client/mock_supabase_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -21,6 +22,22 @@ class RecordingErrorReporter extends ErrorReporter {
   }
 }
 
+class RowLimitedHttpClient extends MockSupabaseHttpClient {
+  static const maxRows = 1000;
+
+  @override
+  Future<StreamedResponse> send(BaseRequest request) {
+    if (request.method != 'GET') return super.send(request);
+
+    final requested = int.tryParse(request.url.queryParameters['limit'] ?? '');
+    final capped = requested == null || requested > maxRows ? maxRows : requested;
+    final url = request.url.replace(
+      queryParameters: {...request.url.queryParameters, 'limit': '$capped'},
+    );
+    return super.send(Request('GET', url)..headers.addAll(request.headers));
+  }
+}
+
 void main() {
   late Database db;
   late MockSupabaseHttpClient mockHttpClient;
@@ -30,7 +47,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     db = createInMemoryDatabase();
-    mockHttpClient = MockSupabaseHttpClient();
+    mockHttpClient = RowLimitedHttpClient();
     supabase = SupabaseClient(
       'https://test.supabase.co',
       'test-anon-key',
@@ -90,6 +107,28 @@ void main() {
         'remote-shelf',
       );
       expect(service.lastSyncAt.value, isNotNull);
+    });
+
+    test('downloads every remote fic past the row limit', () async {
+      final service = await SyncService.create(
+        db.ficsDao,
+        db.shelvesDao,
+        db.milestonesDao,
+        supabase,
+        errorReporter,
+      );
+      const total = RowLimitedHttpClient.maxRows + 1;
+      await supabase.from('fics').insert([
+        for (var i = 0; i < total; i++)
+          createTestSupabaseFic(
+            id: 'fic-${i.toString().padLeft(4, '0')}',
+            userId: 'user-1',
+          ).toJson(),
+      ]);
+
+      await service.sync('user-1');
+
+      expect(await db.select(db.fics).get(), hasLength(total));
     });
 
     test('uploads local fics, shelves, and assignments into an empty remote database', () async {
