@@ -553,19 +553,23 @@ void main() {
       expect(await deviceB.sync('user-1'), 0);
     });
 
-    test('a tombstone beats a newer live copy of the fic', () async {
+    test('a newer local edit does not re-upload a fic purged elsewhere', () async {
       final service = await serviceFor(db);
-      final fic = await db.ficsDao.createFic(createTestFicsCompanion(id: 'fic-x'));
-      await db.ficsDao.permanentlyDeleteFic(fic.id);
+      await db.ficsDao.createFic(createTestFicsCompanion(id: 'fic-z'));
       await supabase
           .from('fics')
           .insert(
             createTestSupabaseFic(
-              id: 'fic-x',
+              id: 'fic-z',
               userId: 'user-1',
-              modifiedAt: DateTime.now().toUtc().add(const Duration(days: 1)),
+              modifiedAt: DateTime.utc(2020),
             ).toJson(),
           );
+      await supabase.from('purged_fics').insert({
+        'fic_id': 'fic-z',
+        'user_id': 'user-1',
+        'purged_at': DateTime.now().toUtc().toIso8601String(),
+      });
 
       await service.sync('user-1');
 
