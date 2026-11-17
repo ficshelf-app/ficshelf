@@ -2,6 +2,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
 import 'package:ficshelf/core/network/dto/supabase_milestone_unlock.dart';
+import 'package:ficshelf/core/network/dto/supabase_purged_fic.dart';
 import 'package:ficshelf/core/network/dto/supabase_shelf.dart';
 import 'package:ficshelf/services/sync_service.dart' show SyncService;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -23,6 +24,7 @@ class SyncRemote {
 
   static const _pageSize = 1000;
   static const _pushChunkSize = 500;
+  static const _deleteChunkSize = 100;
   static const _requestTimeout = Duration(seconds: 30);
 
   Future<List<T>> _fetch<T>(
@@ -78,6 +80,23 @@ class SyncRemote {
     ['milestone_id'],
     (json) => SupabaseMilestoneUnlock.fromJson(json).toUnlock(),
   );
+
+  Future<List<PurgedFic>> fetchPurges(String userId) => _fetch('purged_fics', userId, [
+    'fic_id',
+  ], (json) => SupabasePurgedFic.fromJson(json).toPurgedFic());
+
+  Future<void> pushPurges(List<PurgedFic> purges, String userId) => _push(
+    'purged_fics',
+    purges,
+    (purged) => SupabasePurgedFic.fromPurgedFic(purged, userId).toJson(),
+  );
+
+  Future<void> deleteFics(List<String> ficIds, String userId) async {
+    for (var start = 0; start < ficIds.length; start += _deleteChunkSize) {
+      final chunk = ficIds.skip(start).take(_deleteChunkSize).toList();
+      await _send(_supabase.from('fics').delete().eq('user_id', userId).inFilter('id', chunk));
+    }
+  }
 
   Future<void> pushFics(List<Fic> fics, String userId) =>
       _push('fics', fics, (fic) => SupabaseFic.fromFic(fic, userId).toJson());

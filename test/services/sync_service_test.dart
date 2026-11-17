@@ -33,6 +33,15 @@ class RowLimitedHttpClient extends MockSupabaseHttpClient {
   @override
   Future<StreamedResponse> send(BaseRequest request) {
     if (hanging) return Completer<StreamedResponse>().future;
+    if (request.method == 'DELETE') {
+      writeRequests++;
+      final unquoted = {
+        for (final entry in request.url.queryParameters.entries)
+          entry.key: entry.value.startsWith('in.(') ? entry.value.replaceAll('"', '') : entry.value,
+      };
+      final url = request.url.replace(queryParameters: unquoted);
+      return super.send(Request('DELETE', url)..headers.addAll(request.headers));
+    }
     if (request.method != 'GET') {
       writeRequests++;
       return super.send(request);
@@ -497,6 +506,86 @@ void main() {
       expect(DateTime.parse(remote['seen_at'] as String), DateTime.utc(2024, 2));
       expect(DateTime.parse(remote['modified_at'] as String), DateTime.utc(2024, 3));
       expect(await service.sync('user-1'), 0);
+    });
+  });
+
+  group('SyncService purge tombstones', () {
+    late Database otherDb;
+
+    Future<SyncService> serviceFor(Database database) => SyncService.create(
+      database.ficsDao,
+      database.shelvesDao,
+      database.milestonesDao,
+      supabase,
+      errorReporter,
+    );
+
+    setUp(() {
+      otherDb = createInMemoryDatabase();
+    });
+
+    tearDown(() async {
+      await otherDb.close();
+    });
+
+    test('a purge on one device removes the fic from the other and stays gone', () async {
+      final deviceA = await serviceFor(db);
+      final deviceB = await serviceFor(otherDb);
+      final shelf = await db.shelvesDao.createShelf(createTestShelfCompanion());
+      final fic = await db.ficsDao.createFic(createTestFicsCompanion(title: 'Doomed'));
+      await db.shelvesDao.assignFicToShelf(fic.id, shelf.id);
+      await deviceA.sync('user-1');
+      await deviceB.sync('user-1');
+      expect(await otherDb.ficsDao.getAllFicsForSync(), hasLength(1));
+
+      await db.ficsDao.deleteFic(fic.id);
+      await db.ficsDao.permanentlyDeleteFic(fic.id);
+      await deviceA.sync('user-1');
+      await deviceB.sync('user-1');
+      await deviceA.sync('user-1');
+
+      expect(await supabase.from('fics').select(), isEmpty);
+      expect(await supabase.from('purged_fics').select(), hasLength(1));
+      expect(await otherDb.ficsDao.getAllFicsForSync(), isEmpty);
+      expect(await otherDb.shelvesDao.getAllFicShelvesForSync(), isEmpty);
+      expect(await otherDb.ficsDao.getAllPurgesForSync(), hasLength(1));
+      expect(await db.ficsDao.getAllFicsForSync(), isEmpty);
+      expect(await deviceB.sync('user-1'), 0);
+    });
+
+    test('a tombstone beats a newer live copy of the fic', () async {
+      final service = await serviceFor(db);
+      final fic = await db.ficsDao.createFic(createTestFicsCompanion(id: 'fic-x'));
+      await db.ficsDao.permanentlyDeleteFic(fic.id);
+      await supabase
+          .from('fics')
+          .insert(
+            createTestSupabaseFic(
+              id: 'fic-x',
+              userId: 'user-1',
+              modifiedAt: DateTime.now().toUtc().add(const Duration(days: 1)),
+            ).toJson(),
+          );
+
+      await service.sync('user-1');
+
+      expect(await supabase.from('fics').select(), isEmpty);
+      expect(await db.ficsDao.getAllFicsForSync(), isEmpty);
+    });
+
+    test('a purge made offline reaches the remote on the next sync', () async {
+      final service = await serviceFor(db);
+      await supabase
+          .from('fics')
+          .insert(createTestSupabaseFic(id: 'fic-y', userId: 'user-1').toJson());
+      await service.sync('user-1');
+      await db.ficsDao.permanentlyDeleteFic('fic-y');
+      expect(await supabase.from('fics').select(), hasLength(1));
+
+      await service.sync('user-1');
+
+      expect(service.lastError.value, isNull);
+      expect(await supabase.from('fics').select(), isEmpty);
     });
   });
 

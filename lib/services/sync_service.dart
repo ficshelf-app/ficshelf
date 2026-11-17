@@ -151,6 +151,7 @@ class SyncService {
       remoteAssignments,
       localUnlocks,
       remoteUnlocks,
+      (localPurges, remotePurges),
     ) = await (
       _ficsDao.getAllFicsForSync(),
       _shelvesDao.getAllShelvesForSync(),
@@ -160,15 +161,28 @@ class SyncService {
       _remote.fetchAssignments(userId),
       _milestonesDao.queryUnlocks().get(),
       _remote.fetchMilestoneUnlocks(userId),
+      (_ficsDao.getAllPurgesForSync(), _remote.fetchPurges(userId)).wait,
     ).wait;
 
     if (generation != _generation) {
       return 0;
     }
 
+    final purgePlan = SyncReconciler.reconcile<String, PurgedFic>(
+      localByKey: SyncReconciler.mapBy(localPurges, (purged) => purged.ficId),
+      remoteByKey: SyncReconciler.mapBy(remotePurges, (purged) => purged.ficId),
+      modifiedAt: (purged) => purged.purgedAt,
+    );
+    final purgedIds = purgePlan.winners.keys.toSet();
     final ficPlan = SyncReconciler.reconcile<String, Fic>(
-      localByKey: SyncReconciler.mapBy(localFics, (fic) => fic.id),
-      remoteByKey: SyncReconciler.mapBy(remoteFics, (fic) => fic.id),
+      localByKey: SyncReconciler.mapBy(
+        localFics.where((fic) => !purgedIds.contains(fic.id)),
+        (fic) => fic.id,
+      ),
+      remoteByKey: SyncReconciler.mapBy(
+        remoteFics.where((fic) => !purgedIds.contains(fic.id)),
+        (fic) => fic.id,
+      ),
       modifiedAt: (fic) => fic.modifiedAt,
     );
     final shelfPlan = SyncReconciler.reconcile<String, Shelf>(
@@ -179,14 +193,18 @@ class SyncService {
 
     FicShelfKey assignmentKey(FicShelf assignment) =>
         (ficId: assignment.ficId, shelfId: assignment.shelfId);
-    final localAssignmentsByKey = SyncReconciler.mapBy(localAssignments, assignmentKey);
+    bool isLive(FicShelf assignment) => !purgedIds.contains(assignment.ficId);
+    final localAssignmentsByKey = SyncReconciler.mapBy(
+      localAssignments.where(isLive),
+      assignmentKey,
+    );
     final normalizedLocalAssignments = SyncReconciler.normalizeAssignments(
       localAssignmentsByKey,
       ficPlan.winners,
       shelfPlan.winners,
     );
     final normalizedRemoteAssignments = SyncReconciler.normalizeAssignments(
-      SyncReconciler.mapBy(remoteAssignments, assignmentKey),
+      SyncReconciler.mapBy(remoteAssignments.where(isLive), assignmentKey),
       ficPlan.winners,
       shelfPlan.winners,
     );
@@ -202,6 +220,11 @@ class SyncService {
 
     final unlockPlan = SyncReconciler.mergeUnlocks(localUnlocks, remoteUnlocks);
 
+    await _remote.pushPurges(purgePlan.pushLocal, userId);
+    await _remote.deleteFics(
+      remoteFics.map((fic) => fic.id).where(purgedIds.contains).toList(growable: false),
+      userId,
+    );
     await _remote.pushFics(ficPlan.pushLocal, userId);
     await _remote.pushShelves(shelfPlan.pushLocal, userId);
     await _remote.pushAssignments(
@@ -262,10 +285,15 @@ class SyncService {
             );
           });
         }
+
+        if (purgedIds.isNotEmpty) {
+          await _ficsDao.applyPurges(purgePlan.applyRemote);
+        }
       });
     });
 
-    return ficPlan.changeCount +
+    return purgePlan.changeCount +
+        ficPlan.changeCount +
         shelfPlan.changeCount +
         assignmentPlan.changeCount +
         unlockPlan.changeCount +

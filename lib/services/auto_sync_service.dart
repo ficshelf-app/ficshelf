@@ -27,7 +27,13 @@ class AutoSyncService {
 
   TableUpdateQuery get _syncedTables {
     final db = _db.attachedDatabase;
-    return TableUpdateQuery.onAllTables([db.fics, db.shelves, db.ficShelves, db.milestoneUnlocks]);
+    return TableUpdateQuery.onAllTables([
+      db.fics,
+      db.shelves,
+      db.ficShelves,
+      db.milestoneUnlocks,
+      db.purgedFics,
+    ]);
   }
 
   Future<void> start() {

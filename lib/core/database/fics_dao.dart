@@ -328,6 +328,22 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     return select(fics).get();
   }
 
+  Future<List<PurgedFic>> getAllPurgesForSync() => select(purgedFics).get();
+
+  Future<void> applyPurges(List<PurgedFic> remotePurges) async {
+    await batch((batch) {
+      batch.insertAll(
+        purgedFics,
+        remotePurges.map((purged) => purged.toCompanion(true)),
+        mode: .insertOrReplace,
+      );
+    });
+    final purgedIds = selectOnly(purgedFics)..addColumns([purgedFics.ficId]);
+    await (delete(ficShelves)..where((t) => t.ficId.isInQuery(purgedIds))).go();
+    await (delete(db.ficRefreshStates)..where((t) => t.ficId.isInQuery(purgedIds))).go();
+    await (delete(fics)..where((t) => t.id.isInQuery(purgedIds))).go();
+  }
+
   Future<Map<String, int>> getTagWordCloud() async {
     final query = customSelect(
       '''
