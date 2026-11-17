@@ -54,4 +54,19 @@ void main() {
 
     expect(message, startsWith("Couldn't fetch details."));
   });
+
+  test('drops the fill-in-by-hand advice when manual entry is not an option', () {
+    const errors = [
+      FetchError('timed out'),
+      FetchError('blocked', statusCode: 503, site: 'AO3'),
+      FetchError('teapot', statusCode: 418, site: 'AO3'),
+      FetchError('odd', statusCode: 404, site: 'FicHub'),
+      FetchError('declined', site: 'FicHub', declined: true),
+    ];
+
+    for (final error in errors) {
+      expect(fetchFailureMessage(error), contains('by hand'));
+      expect(fetchFailureMessage(error, manualEntry: false), isNot(contains('by hand')));
+    }
+  });
 }
