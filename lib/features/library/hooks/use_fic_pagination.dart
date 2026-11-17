@@ -67,7 +67,7 @@ FicPaginationResult useFicPagination({
     final keys = before.keys;
     if (keys == null) return false;
     final pages = [for (final key in keys) await fetchPage(key)];
-    if (!context.mounted) return false;
+    if (!context.mounted || refreshPending.value) return false;
     if (pagingController.value != before) return true;
     pagingController.value = before.copyWith(
       pages: pages,
