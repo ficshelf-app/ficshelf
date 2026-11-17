@@ -76,13 +76,14 @@ class FicFormController {
   bool get hasSource => sourceController.text.isNotEmpty;
 
   FicsCompanion toCompanion() {
+    final chapters = int.tryParse(chaptersController.text) ?? 1;
     return FicsCompanion(
       title: Value(titleController.text),
       author: Value(authorController.text),
       words: Value(int.tryParse(wordsController.text.replaceAll(',', ''))!),
       source: Value(_nullIfEmpty(sourceController.text)),
       description: Value(_nullIfEmpty(descriptionController.text)),
-      chapters: Value(int.tryParse(chaptersController.text) ?? 1),
+      chapters: Value(chapters),
       status: Value(status.value),
       readStatus: Value(readStatus.value),
       rating: Value(rating.value > 0 ? rating.value : null),
@@ -92,7 +93,11 @@ class FicFormController {
       finishedAt: Value(
         readStatus.value == .finished && finishedDate.value != null ? finishedDate.value! : null,
       ),
-      readChapter: Value(readStatus.value == .reading ? readChapter.value : null),
+      readChapter: switch (readStatus.value) {
+        .reading || .abandoned => Value(readChapter.value),
+        .finished => Value(chapters),
+        _ => const Value.absent(),
+      },
       tags: Value(jsonEncode(tags.value)),
     );
   }
@@ -130,7 +135,7 @@ class FicFormController {
     finishedDate.value = fic.finishedAt ?? DateTime.now().toUtc();
     rating.value = fic.rating ?? 0;
     reviewController.text = fic.review ?? '';
-    readChapter.value = fic.readChapter ?? 0;
+    readChapter.value = fic.readChapter ?? 1;
     selectedShelfIds.value = shelfIds;
   }
 
@@ -163,7 +168,7 @@ FicFormController useFicFormController() {
   final rating = useState(0);
   final tags = useState<List<String>>(const []);
   final selectedShelfIds = useState<List<String>>(const []);
-  final readChapter = useState(0);
+  final readChapter = useState(1);
 
   useEffect(() {
     void formatWords() {
