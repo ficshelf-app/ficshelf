@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:ficfetch/ficfetch.dart' show FicSource;
@@ -113,11 +112,13 @@ DownloadControllerState useDownloadController({required String ficId, required S
     if (current == null || isWorking.value) return;
     await runWorking('Unable to share downloaded fic.', () async {
       final name = current.fileName;
-      final dir = Directory.systemTemp.createTempSync('ficshelf_');
-      final file = File('${dir.path}/$name');
-      await file.writeAsBytes(current.bytes);
-      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: name));
-      dir.deleteSync(recursive: true);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile.fromData(current.bytes, mimeType: 'application/epub+zip')],
+          fileNameOverrides: [name],
+          subject: name,
+        ),
+      );
     });
   }
 
