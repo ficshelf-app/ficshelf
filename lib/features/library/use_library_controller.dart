@@ -41,9 +41,10 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
 
   final restored = useMemoized(() => libraryMemory.snapshotFor(query));
 
+  final criteria = query.searchCriteria;
   final pagination = useFicPagination(
     initialState: restored?.paging,
-    criteria: query.searchCriteria,
+    criteria: criteria,
     sortField: query.sortField,
     sortDirection: query.sortDirection,
   );
@@ -101,15 +102,6 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     scrollController.addListener(listener);
     return () => scrollController.removeListener(listener);
   }, [scrollController, shouldAnimateItems]);
-
-  final activeFilterState = useMemoized(() => currentQuery.value.searchCriteria, [
-    query.status,
-    query.ficStatus,
-    query.rating,
-    query.preset,
-    query.wordsMin,
-    query.wordsMax,
-  ]);
 
   final shelvesDao = getIt<ShelvesDao>();
   final activeShelfFuture = useMemoized(
@@ -214,7 +206,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     scrollController: scrollController,
     showScrollToTop: showScrollToTop,
     activeShelf: activeShelf,
-    activeFilterState: activeFilterState,
+    activeFilterState: criteria,
     onSearchQueryChanged: onSearchQueryChanged,
     onOpenFilters: onOpenFilters,
     onOpenSortOptions: onOpenSortOptions,

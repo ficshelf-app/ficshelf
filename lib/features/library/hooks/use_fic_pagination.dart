@@ -65,29 +65,14 @@ FicPaginationResult useFicPagination({
 
   final hasSeenInitialCriteria = useRef(false);
 
-  useEffect(
-    () {
-      if (!hasSeenInitialCriteria.value) {
-        hasSeenInitialCriteria.value = true;
-        return null;
-      }
-      scheduleRefresh();
+  useEffect(() {
+    if (!hasSeenInitialCriteria.value) {
+      hasSeenInitialCriteria.value = true;
       return null;
-    },
-    [
-      criteria.query,
-      criteria.ficStatus,
-      criteria.readStatus,
-      criteria.ratingMin,
-      criteria.addedAtFrom,
-      criteria.addedAtTo,
-      criteria.shelfId,
-      criteria.wordsMin,
-      criteria.wordsMax,
-      sortField,
-      sortDirection,
-    ],
-  );
+    }
+    scheduleRefresh();
+    return null;
+  }, [criteria, sortField, sortDirection]);
 
   useEffect(() => pagingController.dispose, [pagingController]);
   useEffect(() {
