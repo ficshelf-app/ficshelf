@@ -14,7 +14,6 @@ class SyncReconciler {
     required Map<K, T> localByKey,
     required Map<K, T> remoteByKey,
     required DateTime Function(T value) modifiedAt,
-    required bool Function(T left, T right) areEqual,
   }) {
     final pushLocal = <T>[];
     final applyRemote = <T>[];
@@ -43,12 +42,12 @@ class SyncReconciler {
 
       if (modifiedAt(local).isAfter(modifiedAt(remote))) {
         winners[key] = local;
-        if (!areEqual(local, remote)) {
+        if (local != remote) {
           pushLocal.add(local);
         }
       } else {
         winners[key] = remote;
-        if (!areEqual(local, remote)) {
+        if (local != remote) {
           applyRemote.add(remote);
         }
       }
@@ -76,8 +75,8 @@ class SyncReconciler {
       };
 
       merged[id] = winner;
-      if (remoteUnlock == null || !unlocksEqual(winner, remoteUnlock)) pushLocal.add(winner);
-      if (localUnlock == null || !unlocksEqual(winner, localUnlock)) applyRemote.add(winner);
+      if (winner != remoteUnlock) pushLocal.add(winner);
+      if (winner != localUnlock) applyRemote.add(winner);
     }
 
     return SyncPlan(pushLocal: pushLocal, applyRemote: applyRemote, winners: merged);
@@ -142,62 +141,6 @@ class SyncReconciler {
 
   static Map<K, T> mapBy<K, T>(Iterable<T> values, K Function(T value) keyOf) {
     return {for (final value in values) keyOf(value): value};
-  }
-
-  bool ficsEqual(Fic left, Fic right) {
-    return left.id == right.id &&
-        left.title == right.title &&
-        left.author == right.author &&
-        left.words == right.words &&
-        left.source == right.source &&
-        left.description == right.description &&
-        left.chapters == right.chapters &&
-        left.status == right.status &&
-        left.readStatus == right.readStatus &&
-        left.readChapter == right.readChapter &&
-        left.rating == right.rating &&
-        left.review == right.review &&
-        left.tags == right.tags &&
-        sameDateTime(left.createdAt, right.createdAt) &&
-        sameDateTime(left.updatedAt, right.updatedAt) &&
-        sameDateTime(left.addedAt, right.addedAt) &&
-        sameDateTime(left.finishedAt, right.finishedAt) &&
-        sameDateTime(left.modifiedAt, right.modifiedAt) &&
-        left.isDeleted == right.isDeleted;
-  }
-
-  bool shelvesEqual(Shelf left, Shelf right) {
-    return left.id == right.id &&
-        left.name == right.name &&
-        left.color == right.color &&
-        left.description == right.description &&
-        left.icon == right.icon &&
-        sameDateTime(left.createdAt, right.createdAt) &&
-        sameDateTime(left.updatedAt, right.updatedAt) &&
-        sameDateTime(left.modifiedAt, right.modifiedAt) &&
-        left.isDeleted == right.isDeleted;
-  }
-
-  bool assignmentsEqual(FicShelf left, FicShelf right) {
-    return left.ficId == right.ficId &&
-        left.shelfId == right.shelfId &&
-        sameDateTime(left.modifiedAt, right.modifiedAt) &&
-        left.isDeleted == right.isDeleted;
-  }
-
-  bool unlocksEqual(MilestoneUnlock left, MilestoneUnlock right) {
-    return left.milestoneId == right.milestoneId &&
-        sameDateTime(left.unlockedAt, right.unlockedAt) &&
-        sameDateTime(left.seenAt, right.seenAt) &&
-        sameDateTime(left.modifiedAt, right.modifiedAt);
-  }
-
-  bool sameDateTime(DateTime? left, DateTime? right) {
-    if (left == null || right == null) {
-      return left == right;
-    }
-
-    return left.isAtSameMomentAs(right);
   }
 }
 

@@ -172,13 +172,11 @@ class SyncService {
       localByKey: SyncReconciler.mapBy(localFics, (fic) => fic.id),
       remoteByKey: SyncReconciler.mapBy(remoteFics, (fic) => fic.id),
       modifiedAt: (fic) => fic.modifiedAt,
-      areEqual: _reconciler.ficsEqual,
     );
     final shelfPlan = _reconciler.reconcile<String, Shelf>(
       localByKey: SyncReconciler.mapBy(localShelves, (shelf) => shelf.id),
       remoteByKey: SyncReconciler.mapBy(remoteShelves, (shelf) => shelf.id),
       modifiedAt: (shelf) => shelf.modifiedAt,
-      areEqual: _reconciler.shelvesEqual,
     );
 
     FicShelfKey assignmentKey(FicShelf assignment) =>
@@ -198,7 +196,6 @@ class SyncService {
       localByKey: normalizedLocalAssignments,
       remoteByKey: normalizedRemoteAssignments,
       modifiedAt: (assignment) => assignment.modifiedAt,
-      areEqual: _reconciler.assignmentsEqual,
     );
     final localAssignmentCorrections = normalizedLocalAssignments.entries
         .where((entry) => localAssignmentsByKey[entry.key] != entry.value)

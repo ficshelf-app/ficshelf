@@ -1,6 +1,9 @@
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/domain/sync_reconciler.dart';
+import 'package:ficshelf/core/network/dto/supabase_fic.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/test_harness.dart';
 
 MilestoneUnlock unlock(String id, DateTime unlockedAt, {DateTime? seenAt, DateTime? modifiedAt}) =>
     MilestoneUnlock(
@@ -15,6 +18,31 @@ void main() {
   final jan = DateTime.utc(2024);
   final feb = DateTime.utc(2024, 2);
   final mar = DateTime.utc(2024, 3);
+
+  group('synced row equality', () {
+    test('a fic read from drift equals the same fic parsed from the remote', () async {
+      final db = createInMemoryDatabase();
+      addTearDown(db.close);
+      final at = DateTime.utc(2024, 5, 6, 7, 8, 9);
+      await db.ficsDao
+          .into(db.ficsDao.fics)
+          .insert(
+            createTestFic(
+              source: 'https://example.com/1',
+              createdAt: at,
+              updatedAt: at,
+              finishedAt: at,
+              addedAt: at,
+              modifiedAt: at,
+            ).toCompanion(true),
+          );
+
+      final local = (await db.ficsDao.getAllFicsForSync()).single;
+      final remote = SupabaseFic.fromJson(SupabaseFic.fromFic(local, 'user').toJson()).toFic();
+
+      expect(remote, local);
+    });
+  });
 
   group('SyncReconciler.mergeUnlocks', () {
     test('keeps the earliest unlockedAt, the earliest seenAt and the latest modifiedAt', () {
