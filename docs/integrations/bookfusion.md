@@ -5,7 +5,7 @@ Documentation for FicShelf's integration with the BookFusion Calibre API, implem
 ## API Overview
 
 - **Base URL:** `https://www.bookfusion.com/calibre-api/v1`
-- **Authentication:** `X-Api-Key: <api_key>` HTTP request header.
+- **Authentication:** `Authorization: Basic base64("<api_key>:")` (API key as username, empty password), plus a `User-Agent` header.
 - **Reference Implementation:** [BookFusion Calibre Plugin](https://github.com/BookFusion/calibre-plugin) (`upload_worker.py`, `api.py`).
 
 ## Digest Algorithm
@@ -62,22 +62,17 @@ Before querying or uploading, calculate the BookFusion file digest:
 
 ### 4. Finalize Upload
 - **Endpoint:** `POST /uploads/finalize`
-- **Body:** JSON payload:
-  ```json
-  {
-    "key": "<storage_key_from_init_params>",
-    "metadata": {
-      "title": "Fic Title",
-      "authors": ["Author One"],
-      "description": "Summary",
-      "tags": ["tag1", "tag2"],
-      "cover": "data:image/png;base64,..."
-    }
-  }
-  ```
+- **Body:** Multipart form data containing:
+  - `key`: `<storage_key_from_init_params>`
+  - `digest`: `<sha256_hash>`
+  - `metadata[title]`: fic title
+  - `metadata[summary]`: fic description (empty string when absent)
+  - `metadata[author_list][]`: fic author
+  - `metadata[tag_list][]`: one field per tag
+  - `metadata[cover]`: optional file part (`cover.png`, `image/png`)
 - **Expected Status:** **`200 OK`** or **`201 Created`**.
 
 ### 5. Update Existing Fic Metadata
 - **Endpoint:** `PUT /uploads/{id}`
-- **Body:** JSON payload matching `metadata` format above.
+- **Body:** Multipart form data with the same `metadata[...]` fields as step 4. `key` and `digest` are omitted.
 - **Expected Status:** **`200 OK`** or **`201 Created`**.
