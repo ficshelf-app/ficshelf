@@ -1,3 +1,4 @@
+import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -24,7 +25,12 @@ class TagListFormField extends HookWidget {
     void addTag(String raw) {
       final newTags = mergeTags(tags.value, raw);
       inputController.clear();
-      if (newTags.length == tags.value.length) return;
+      if (newTags.length == tags.value.length) {
+        if (raw.replaceAll(',', '').trim().isNotEmpty) {
+          AppNotifications.showInfo(context, 'Tag already added');
+        }
+        return;
+      }
       tags.value = newTags;
       onChanged(newTags);
     }
@@ -41,6 +47,14 @@ class TagListFormField extends HookWidget {
     }, [initialTags]);
 
     final focusNode = useFocusNode();
+    useEffect(() {
+      void commitOnBlur() {
+        if (!focusNode.hasFocus) addTag(inputController.text);
+      }
+
+      focusNode.addListener(commitOnBlur);
+      return () => focusNode.removeListener(commitOnBlur);
+    }, [focusNode, inputController]);
     useListenable(focusNode);
     useListenable(inputController);
 

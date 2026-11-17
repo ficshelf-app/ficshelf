@@ -68,4 +68,30 @@ void main() {
       expect(form.toCompanion().readChapter.present, isFalse);
     });
   });
+
+  group('mergeTags', () {
+    test('splits comma lists and trims', () {
+      expect(mergeTags(['a'], ' b, c ,, '), ['a', 'b', 'c']);
+    });
+
+    test('ignores duplicates case-insensitively and keeps the first spelling', () {
+      expect(mergeTags(['Fluff'], 'fluff'), ['Fluff']);
+    });
+
+    test('ignores duplicates within the batch', () {
+      expect(mergeTags([], 'Angst, angst, ANGST'), ['Angst']);
+    });
+  });
+
+  group('commitTagInput', () {
+    test('flows pending text into the saved tags and clears the input', () {
+      final form = createForm()
+        ..applyFic(createTestFic(tags: '["Fluff"]'), shelfIds: const [])
+        ..tagInputController.text = 'fluff, Angst'
+        ..commitTagInput();
+
+      expect(form.toCompanion().tags.value, '["Fluff","Angst"]');
+      expect(form.tagInputController.text, isEmpty);
+    });
+  });
 }

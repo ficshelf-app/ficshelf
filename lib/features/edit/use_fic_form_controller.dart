@@ -12,8 +12,9 @@ import 'package:material_ui/material_ui.dart';
 
 List<String> mergeTags(List<String> tags, String raw) {
   final merged = [...tags];
+  final seen = {for (final tag in tags) tag.toLowerCase()};
   for (final candidate in raw.split(',').map((t) => t.trim()).where((t) => t.isNotEmpty)) {
-    if (!merged.contains(candidate)) merged.add(candidate);
+    if (seen.add(candidate.toLowerCase())) merged.add(candidate);
   }
   return merged;
 }
@@ -74,6 +75,7 @@ class FicFormController {
     updatedController,
     wordsController,
     reviewController,
+    tagInputController,
     finishedDate,
     status,
     readStatus,
@@ -84,6 +86,11 @@ class FicFormController {
   ]);
 
   bool get hasSource => sourceController.text.isNotEmpty;
+
+  void commitTagInput() {
+    tags.value = mergeTags(tags.value, tagInputController.text);
+    tagInputController.clear();
+  }
 
   FicsCompanion toCompanion() {
     final chapters = int.tryParse(chaptersController.text) ?? 1;

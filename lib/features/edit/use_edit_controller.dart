@@ -76,6 +76,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
       return;
     }
 
+    form.commitTagInput();
     isLoading.value = true;
     try {
       final ficData = form.toCompanion();
