@@ -15,6 +15,7 @@ import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:ficshelf/features/details/widgets/details_chapter_progress.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -173,67 +174,66 @@ class DetailsReadingHub extends StatelessWidget {
     if (picked != null) await getIt<FicsDao>().updateFinishedAt(fic.id, picked.toUtc());
   }
 
-  Future<void> _openReviewEditor(BuildContext context, Fic fic) async {
-    final textController = TextEditingController(text: fic.review ?? '');
-
-    await showM3EModalBottomSheet<void>(
+  Future<void> _openReviewEditor(BuildContext context, Fic fic) {
+    return showM3EModalBottomSheet<void>(
       context: context,
       enableDrag: false,
-      builder: (sheetContext) => ListenableBuilder(
-        listenable: textController,
-        builder: (_, _) => DiscardGuard(
-          isDirty: textController.text.trim() != (fic.review ?? '').trim(),
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .stretch,
-            children: [
-              const SheetTitle('Personal Review & Notes'),
-              M3ETextFormField(
-                controller: textController,
-                label: 'Review',
-                placeholder: 'What did you think of this fic?',
-                minLines: 3,
-                maxLines: 5,
-                autofocus: true,
-              ).paddingLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
-              SheetActionBar(
-                secondary: M3EButton(
-                  style: .text,
-                  size: .md,
-                  onPressed: () => Navigator.of(sheetContext).maybePop(),
-                  child: const Text('Cancel'),
-                ),
-                primary: M3EButton(
-                  size: .md,
-                  onPressed: () async {
-                    final updatedText = textController.text.trim();
-                    try {
-                      await getIt<FicsDao>().updateFic(
-                        FicsCompanion(
-                          id: drift.Value(fic.id),
-                          review: drift.Value(updatedText.isEmpty ? null : updatedText),
-                        ),
-                      );
-                    } catch (e, st) {
-                      if (context.mounted) {
-                        getIt<ErrorReporter>().handle(
-                          e,
-                          st,
-                          context: context,
-                          message: 'Could not save review',
-                        );
-                      }
-                    }
-                    if (sheetContext.mounted) {
-                      Navigator.of(sheetContext).pop();
-                    }
-                  },
-                  child: const Text('Save Note'),
-                ),
-              ),
-            ],
+      builder: (_) => _ReviewSheet(fic: fic),
+    );
+  }
+}
+
+class _ReviewSheet extends HookWidget {
+  const new({required this.fic});
+  final Fic fic;
+
+  @override
+  Widget build(BuildContext context) {
+    final textController = useTextEditingController(text: fic.review ?? '');
+    useListenable(textController);
+
+    Future<void> save() async {
+      final updatedText = textController.text.trim();
+      try {
+        await getIt<FicsDao>().updateFic(
+          FicsCompanion(
+            id: drift.Value(fic.id),
+            review: drift.Value(updatedText.isEmpty ? null : updatedText),
           ),
-        ),
+        );
+      } catch (e, st) {
+        if (context.mounted) {
+          getIt<ErrorReporter>().handle(e, st, context: context, message: 'Could not save review');
+        }
+      }
+      if (context.mounted) Navigator.of(context).pop();
+    }
+
+    return DiscardGuard(
+      isDirty: textController.text.trim() != (fic.review ?? '').trim(),
+      child: Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
+        children: [
+          const SheetTitle('Personal Review & Notes'),
+          M3ETextFormField(
+            controller: textController,
+            label: 'Review',
+            placeholder: 'What did you think of this fic?',
+            minLines: 3,
+            maxLines: 5,
+            autofocus: true,
+          ).paddingLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+          SheetActionBar(
+            secondary: M3EButton(
+              style: .text,
+              size: .md,
+              onPressed: () => Navigator.of(context).maybePop(),
+              child: const Text('Cancel'),
+            ),
+            primary: M3EButton(size: .md, onPressed: save, child: const Text('Save Note')),
+          ),
+        ],
       ),
     );
   }
