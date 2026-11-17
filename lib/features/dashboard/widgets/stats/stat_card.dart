@@ -1,7 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/features/dashboard/widgets/stats/error_stat.dart';
-import 'package:ficshelf/features/dashboard/widgets/stats/loading_stat.dart';
+import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/features/dashboard/widgets/stats/stat_tile.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
@@ -33,82 +32,84 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currentValue = snapshot.data ?? 0;
-    final animationStartValue = previousSnapshot?.data ?? 0;
-
-    if (snapshot.isLoading) {
-      return LoadingStat(
-        title: title,
-        icon: icon,
-        hasSubtitle: periodDescription != null,
-        lead: lead,
-        corners: corners,
-      );
-    }
-
-    if (snapshot.error != null) {
-      return ErrorStat(title: title, lead: lead, corners: corners);
-    }
-
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
     final colors = tone.colorsOf(scheme);
+    final valueStyle = (lead ? typeScale.displayMedium : typeScale.headlineLarge).copyWith(
+      fontWeight: .w700,
+      height: 1.1,
+      color: colors.onContainer,
+    );
 
+    final currentValue = snapshot.data ?? 0;
+    final animationStartValue = previousSnapshot?.data ?? 0;
+    final hasError = !snapshot.isLoading && snapshot.error != null;
+
+    final Widget value;
     Widget? subtitleWidget;
-    final previousValue = previousSnapshot?.data;
-    if (previousValue != null && periodDescription != null) {
-      final difference = currentValue - previousValue;
-      final formattedDifference = NumberFormat.decimalPattern().format(difference.abs());
 
-      if (difference != 0) {
-        subtitleWidget = Row(
-          children: [
-            Icon(
-              difference > 0 ? M3EIcons.arrow_upward : M3EIcons.arrow_downward,
-              size: AppIconSize.sm,
-              color: colors.onContainer,
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              '$formattedDifference vs $periodDescription',
-              style: typeScale.bodySmall.copyWith(color: colors.onContainer),
-            ).expanded(),
-          ],
-        );
-      } else {
-        subtitleWidget = Text(
-          'Same as $periodDescription',
-          style: typeScale.bodySmall.copyWith(color: colors.onContainer),
-        );
+    if (snapshot.isLoading) {
+      value = const CustomShimmer(height: 32, width: 80);
+      if (periodDescription != null) subtitleWidget = const CustomShimmer(height: 12, width: 120);
+    } else if (hasError) {
+      value = Text('—', style: valueStyle);
+      subtitleWidget = Text(
+        'Unavailable',
+        style: typeScale.bodySmall.copyWith(color: colors.onContainer),
+      );
+    } else {
+      value = Animate(
+        key: ValueKey('value_${currentValue}_$title'),
+        target: isUnlocked ? 1 : 0,
+        effects: [
+          CustomEffect(
+            duration: 1500.ms,
+            begin: animationStartValue.toDouble(),
+            end: currentValue.toDouble(),
+            curve: Curves.easeOut,
+            builder: (context, value, child) =>
+                Text(NumberFormat.decimalPattern().format(value.toInt()), style: valueStyle),
+          ),
+        ],
+      );
+
+      final previousValue = previousSnapshot?.data;
+      if (previousValue != null && periodDescription != null) {
+        final difference = currentValue - previousValue;
+        final formattedDifference = NumberFormat.decimalPattern().format(difference.abs());
+
+        if (difference != 0) {
+          subtitleWidget = Row(
+            children: [
+              Icon(
+                difference > 0 ? M3EIcons.arrow_upward : M3EIcons.arrow_downward,
+                size: AppIconSize.sm,
+                color: colors.onContainer,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                '$formattedDifference vs $periodDescription',
+                style: typeScale.bodySmall.copyWith(color: colors.onContainer),
+              ).expanded(),
+            ],
+          );
+        } else {
+          subtitleWidget = Text(
+            'Same as $periodDescription',
+            style: typeScale.bodySmall.copyWith(color: colors.onContainer),
+          );
+        }
+
+        subtitleWidget = subtitleWidget
+            .animate(key: ValueKey('subtitle_$title'), target: isUnlocked ? 1 : 0)
+            .fadeIn(duration: 400.ms)
+            .slideY(begin: 0.2, end: 0, curve: Curves.easeOutQuad);
       }
-
-      subtitleWidget = subtitleWidget
-          .animate(key: ValueKey('subtitle_$title'), target: isUnlocked ? 1 : 0)
-          .fadeIn(duration: 400.ms)
-          .slideY(begin: 0.2, end: 0, curve: Curves.easeOutQuad);
     }
 
-    final value = Animate(
-      key: ValueKey('value_${currentValue}_$title'),
-      target: isUnlocked ? 1 : 0,
-      effects: [
-        CustomEffect(
-          duration: 1500.ms,
-          begin: animationStartValue.toDouble(),
-          end: currentValue.toDouble(),
-          curve: Curves.easeOut,
-          builder: (context, value, child) => Text(
-            NumberFormat.decimalPattern().format(value.toInt()),
-            style: (lead ? typeScale.displayMedium : typeScale.headlineLarge).copyWith(
-              fontWeight: .w700,
-              height: 1.1,
-              color: colors.onContainer,
-            ),
-          ),
-        ),
-      ],
-    );
+    final shownIcon = hasError ? M3EIcons.error_outline : icon;
+    final trailingIconColor = hasError ? scheme.error : colors.onContainer.alphaPercent(70);
 
     final content = Column(
       crossAxisAlignment: .start,
@@ -118,7 +119,7 @@ class StatCard extends StatelessWidget {
           mainAxisAlignment: .spaceBetween,
           children: [
             Text(title, style: typeScale.titleSmall.copyWith(color: colors.onContainer)),
-            if (!lead) Icon(icon, size: AppIconSize.md, color: colors.onContainer.alphaPercent(70)),
+            if (!lead) Icon(shownIcon, size: AppIconSize.md, color: trailingIconColor),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -127,6 +128,11 @@ class StatCard extends StatelessWidget {
       ],
     ).paddingAll(lead.statContentPadding);
 
-    return StatTile(tone: tone, sealIcon: lead ? icon : null, corners: corners, child: content);
+    return StatTile(
+      tone: tone,
+      sealIcon: lead ? shownIcon : null,
+      corners: corners,
+      child: content,
+    );
   }
 }
