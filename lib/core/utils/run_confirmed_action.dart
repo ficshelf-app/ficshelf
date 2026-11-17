@@ -1,8 +1,10 @@
 import 'package:ficshelf/core/utils/app_notifications.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/destructive_style.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +18,7 @@ Future<bool> runConfirmedAction(
   IconData? confirmIcon,
   bool isDestructive = false,
   bool barrierDismissible = true,
+  String? confirmPhrase,
   String? successMessage,
   String? errorMessage,
   ErrorReporter? errorReporter,
@@ -23,22 +26,39 @@ Future<bool> runConfirmedAction(
   final confirmed = await M3EDialog.show<bool>(
     context,
     barrierDismissible: barrierDismissible,
-    dialog: Builder(
+    dialog: HookBuilder(
       builder: (dialogContext) {
         final scheme = M3ETheme.of(dialogContext).colorScheme;
         final typeScale = M3ETheme.of(dialogContext).typeScale;
+        final typed = useTextEditingController();
+        useListenable(typed);
+        final isConfirmable = confirmPhrase == null || typed.text == confirmPhrase;
         return M3ESurface(
           child: M3EDialog(
             icon: Icon(icon),
             title: title,
-            content: Text(body, style: typeScale.bodyMedium),
+            content: confirmPhrase == null
+                ? Text(body, style: typeScale.bodyMedium)
+                : Column(
+                    mainAxisSize: .min,
+                    crossAxisAlignment: .stretch,
+                    spacing: AppSpacing.lg,
+                    children: [
+                      Text(body, style: typeScale.bodyMedium),
+                      M3ETextFormField(
+                        controller: typed,
+                        label: 'Type $confirmPhrase to confirm',
+                        autofocus: true,
+                      ),
+                    ],
+                  ),
             actions: [
               M3EButton.text(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
                 child: const Text('Cancel'),
               ),
               M3EButton.icon(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
+                onPressed: isConfirmable ? () => Navigator.of(dialogContext).pop(true) : null,
                 icon: Icon(confirmIcon ?? icon),
                 label: Text(confirmLabel),
                 decoration: isDestructive ? destructiveFilled(scheme) : null,
