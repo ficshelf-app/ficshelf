@@ -335,6 +335,27 @@ void main() {
   });
 
   group('FicsDao import/export', () {
+    test('gives an imported fic a new id when its id was purged', () async {
+      const purgedId = '3f1c5a52-6b0b-4f0b-9d55-0d3d0c3a9b11';
+      final fic = await dao.createFic(createTestFicsCompanion(id: purgedId, title: 'Gone'));
+      await dao.permanentlyDeleteFic(fic.id);
+
+      await dao.importFics([
+        {
+          'id': purgedId,
+          'title': 'Back Again',
+          'author': 'Author',
+          'words': 1000,
+          'status': 'complete',
+          'read_status': 'unread',
+        },
+      ]);
+
+      final imported = await dao.select(dao.fics).getSingle();
+      expect(imported.title, 'Back Again');
+      expect(imported.id, isNot(purgedId));
+    });
+
     test('normalizes imported ids, tags, and is_deleted values; export omits id', () async {
       await dao.importFics([
         {
