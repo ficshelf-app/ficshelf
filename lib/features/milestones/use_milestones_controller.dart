@@ -7,6 +7,7 @@ import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/features/milestones/milestone_stats_query.dart';
+import 'package:ficshelf/features/refresh/pull_to_sync.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,7 +51,8 @@ MilestonesControllerState useMilestonesController() {
     [milestonesDao],
   );
 
-  final onRefresh = useCallback(db.triggerRefresh, [db]);
+  final context = useContext();
+  final onRefresh = useCallback(() => pullToSync(context), [context]);
 
   return (
     isLoading:

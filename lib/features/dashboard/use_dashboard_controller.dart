@@ -8,6 +8,7 @@ import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
+import 'package:ficshelf/features/refresh/pull_to_sync.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -66,7 +67,7 @@ DashboardControllerState useDashboardController() {
     context.router.navigate(LibraryRoute(status: ReadStatus.reading.value));
   }, [context]);
 
-  final onRefresh = useCallback(db.triggerRefresh, [db]);
+  final onRefresh = useCallback(() => pullToSync(context), [context]);
 
   return (
     currentlyReading: currentlyReading,
