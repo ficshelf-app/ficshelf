@@ -98,20 +98,22 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
         );
   }
 
-  Future<void> setFicShelves(String ficId, List<String> shelfIds) async {
-    final currentShelves = await queryShelvesForFic(ficId).get();
-    final currentIds = currentShelves.map((s) => s.id).toSet();
-    final targetIds = shelfIds.toSet();
+  Future<void> setFicShelves(String ficId, List<String> shelfIds) {
+    return transaction(() async {
+      final currentShelves = await queryShelvesForFic(ficId).get();
+      final currentIds = currentShelves.map((s) => s.id).toSet();
+      final targetIds = shelfIds.toSet();
 
-    final toAdd = targetIds.difference(currentIds);
-    final toRemove = currentIds.difference(targetIds);
+      final toAdd = targetIds.difference(currentIds);
+      final toRemove = currentIds.difference(targetIds);
 
-    for (final shelfId in toAdd) {
-      await assignFicToShelf(ficId, shelfId);
-    }
-    for (final shelfId in toRemove) {
-      await removeFicFromShelf(ficId, shelfId);
-    }
+      for (final shelfId in toAdd) {
+        await assignFicToShelf(ficId, shelfId);
+      }
+      for (final shelfId in toRemove) {
+        await removeFicFromShelf(ficId, shelfId);
+      }
+    });
   }
 
   Selectable<Shelf> queryShelvesForFic(String ficId) {
