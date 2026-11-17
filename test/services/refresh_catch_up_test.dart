@@ -2,8 +2,10 @@ import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
+import 'package:ficshelf/services/connection_service.dart';
 import 'package:ficshelf/services/fic_refresh_service.dart';
 import 'package:ficshelf/services/refresh_catch_up.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_harness.dart';
@@ -32,8 +34,14 @@ class _FakeRefreshService extends Fake implements FicRefreshService {
   }
 }
 
+class _FakeConnectionService extends Fake implements ConnectionService {
+  @override
+  final isConnected = ValueNotifier(true);
+}
+
 void main() {
   late Settings settings;
+  late _FakeConnectionService connection;
   late _FakeRefreshDao dao;
   late _FakeRefreshService service;
   late DateTime now;
@@ -48,7 +56,18 @@ void main() {
     dao = _FakeRefreshDao();
     service = _FakeRefreshService();
     now = DateTime(2026, 11, 15, 9);
-    catchUp = RefreshCatchUp(settings, dao, service, ErrorReporter(), now: () => now);
+    connection = _FakeConnectionService();
+    catchUp = RefreshCatchUp(settings, dao, service, connection, ErrorReporter(), now: () => now);
+  });
+
+  test('does nothing while offline and keeps the throttle free', () async {
+    connection.isConnected.value = false;
+    await catchUp.run();
+    expect(service.budgets, isEmpty);
+
+    connection.isConnected.value = true;
+    await catchUp.run();
+    expect(service.budgets, hasLength(1));
   });
 
   test('runs a one-minute check', () async {
