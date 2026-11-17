@@ -1,3 +1,4 @@
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ShelfColors {
@@ -19,4 +20,7 @@ class ShelfColors {
     if (name == 'gray') return shelfColors['grey'];
     return shelfColors[name];
   }
+
+  static Color of(M3EColorScheme scheme, String? colorName) =>
+      parseColor(colorName) ?? scheme.primary;
 }

@@ -1,7 +1,6 @@
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/utils/shelf_colors.dart';
-import 'package:ficshelf/core/utils/shelf_icons.dart';
+import 'package:ficshelf/core/widgets/domain/shelf_icon.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/injector.dart';
@@ -81,23 +80,12 @@ class ShelfSelectionFormField extends HookWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     for (final shelf in selectedShelves)
-                      Builder(
-                        builder: (context) {
-                          final color =
-                              ShelfColors.parseColor(shelf.color) ??
-                              M3ETheme.of(context).colorScheme.primary;
-                          return M3EChip(
-                            type: .input,
-                            leading: Icon(
-                              ShelfIcons.getIcon(shelf.icon),
-                              size: AppIconSize.md,
-                              color: color,
-                            ),
-                            label: shelf.name,
-                            onPressed: openShelfSelection,
-                            onDeleted: () => removeShelf(shelf.id),
-                          );
-                        },
+                      M3EChip(
+                        type: .input,
+                        leading: ShelfIcon(icon: shelf.icon, color: shelf.color),
+                        label: shelf.name,
+                        onPressed: openShelfSelection,
+                        onDeleted: () => removeShelf(shelf.id),
                       ),
                   ],
                 ),
