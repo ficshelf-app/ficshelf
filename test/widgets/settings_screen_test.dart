@@ -230,6 +230,57 @@ void main() {
     expect(find.text('Password updated successfully!'), findsOneWidget);
   });
 
+  testWidgets('delete account stays disabled until DELETE is typed', (tester) async {
+    setupViewport(tester);
+    userService.deleteAccountError = Exception('stop before navigating; the harness has no router');
+    userService.currentUser.value = AppUser(
+      id: 'online-user-123',
+      email: 'reader@example.com',
+      createdAt: DateTime(2025, 1, 15),
+      type: UserType.online,
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(M3EButton, 'Delete'));
+    await tester.pumpAndSettle();
+
+    M3EButton confirmButton() =>
+        tester.widget<M3EButton>(find.widgetWithText(M3EButton, 'Delete Permanently'));
+    expect(confirmButton().onPressed, isNull);
+
+    await tester.enterText(find.byType(M3ETextFormField), 'delete');
+    await tester.pump();
+    expect(confirmButton().onPressed, isNull);
+
+    await tester.enterText(find.byType(M3ETextFormField), 'DELETE');
+    await tester.pump();
+    expect(confirmButton().onPressed, isNotNull);
+
+    await tester.tap(find.text('Delete Permanently'));
+    await tester.pumpAndSettle();
+
+    expect(userService.deleteAccountCalls, 1);
+  });
+
+  testWidgets('delete account explains why it is disabled while offline', (tester) async {
+    setupViewport(tester);
+    connectionService.isConnected.value = false;
+    userService.currentUser.value = AppUser(
+      id: 'online-user-123',
+      email: 'reader@example.com',
+      createdAt: DateTime(2025, 1, 15),
+      type: UserType.online,
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Go online to delete your account'), findsOneWidget);
+    expect(find.text('Delete account and synced fics'), findsNothing);
+  });
+
   testWidgets('toggling biometric card updates setting', (tester) async {
     setupViewport(tester);
     userService.currentUser.value = AppUser(

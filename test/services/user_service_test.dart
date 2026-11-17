@@ -229,6 +229,35 @@ void main() {
       expect(secureStore.values, isEmpty);
     });
 
+    test('deleteAccount calls the server then runs the full logout', () async {
+      final paths = <String>[];
+      final client = _supabaseClient(
+        MockClient((request) async {
+          paths.add(request.url.path);
+          return http.Response(
+            'null',
+            200,
+            request: request,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      await seedSupabaseUser(client);
+      final service = makeService(client);
+      await service.initialize();
+      await service.loginWithSupabaseUser();
+      await settings.saveBookFusionApiKey('bf-key');
+      await db.ficsDao.createFic(createTestFicsCompanion(title: 'Stored Fic'));
+
+      await service.deleteAccount();
+
+      expect(paths.first, '/rest/v1/rpc/delete_user');
+      expect(service.currentUser.value, isNull);
+      expect(await db.select(db.fics).get(), isEmpty);
+      expect(secureStore.values, isEmpty);
+      expect(syncService.clearSyncStateCalls, 1);
+    });
+
     test('a nameless account replacing a named one drops the stale name', () async {
       await seedSupabaseUser(null, null);
       SharedPreferences.setMockInitialValues({'user_name': 'Old Name'});

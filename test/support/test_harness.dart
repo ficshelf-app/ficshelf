@@ -55,6 +55,15 @@ class FakeUserService extends Fake implements UserService {
 
   @override
   String? get onlineUserId => currentUser.value?.onlineId;
+
+  int deleteAccountCalls = 0;
+  Exception? deleteAccountError;
+
+  @override
+  Future<void> deleteAccount() async {
+    deleteAccountCalls++;
+    if (deleteAccountError case final error?) throw error;
+  }
 }
 
 class FakeAutoSyncService extends Fake implements AutoSyncService {

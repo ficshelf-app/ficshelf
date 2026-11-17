@@ -55,7 +55,9 @@ class SettingsDangerZoneSection extends HookWidget {
               _DangerRow(
                 title: isOnline ? 'Delete Account' : 'Reset Local Data',
                 subtitle: isOnline
-                    ? 'Delete account and synced fics'
+                    ? (controller.isConnected
+                          ? 'Delete account and synced fics'
+                          : 'Go online to delete your account')
                     : 'Removes all fics and shelves, then leaves guest mode.',
                 buttonLabel: isOnline ? 'Delete' : 'Reset',
                 onPressed: (isOnline && !controller.isConnected)

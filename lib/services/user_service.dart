@@ -121,6 +121,11 @@ class UserService {
     await _wipeLocalState();
   }
 
+  Future<void> deleteAccount() async {
+    await _supabase.rpc<void>('delete_user');
+    await logout();
+  }
+
   Future<void> _wipeLocalState() async {
     await _db.clearAllData();
     await _syncService.clearSyncState();

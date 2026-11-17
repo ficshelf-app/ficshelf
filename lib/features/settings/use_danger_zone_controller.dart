@@ -13,7 +13,6 @@ import 'package:ficshelf/services/trash_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 typedef DangerZoneControllerState = ({
   AppUser? user,
@@ -25,10 +24,10 @@ typedef DangerZoneControllerState = ({
 DangerZoneControllerState useDangerZoneController() {
   final context = useContext();
   final ficsDao = getIt<FicsDao>();
-  final auth = getIt<Auth>();
   final trashService = getIt<TrashService>();
   final errorReporter = getIt<ErrorReporter>();
-  final user = useValueListenable(getIt<UserService>().currentUser);
+  final userService = getIt<UserService>();
+  final user = useValueListenable(userService.currentUser);
   final isConnected = useValueListenable(getIt<ConnectionService>().isConnected);
 
   final onDeleteAccount = useCallback(() async {
@@ -42,14 +41,12 @@ DangerZoneControllerState useDangerZoneController() {
       icon: M3EIcons.person_remove_rounded,
       title: 'Delete Account?',
       body:
-          'This action is irreversible and will delete all your fic data. Are you absolutely sure?',
+          'This action is irreversible and will delete all your fic data. Type DELETE to confirm.',
       confirmLabel: 'Delete Permanently',
       confirmIcon: M3EIcons.delete_forever_rounded,
       isDestructive: true,
-      action: () async {
-        await Supabase.instance.client.rpc<void>('delete_user');
-        await auth.signOut();
-      },
+      confirmPhrase: 'DELETE',
+      action: userService.deleteAccount,
       errorMessage: 'Error deleting account',
       errorReporter: errorReporter,
     );
@@ -57,7 +54,7 @@ DangerZoneControllerState useDangerZoneController() {
     if (didDelete && context.mounted) {
       unawaited(context.router.replaceAll([const LoginRoute()]));
     }
-  }, [context, auth, errorReporter, user]);
+  }, [context, userService, errorReporter, user]);
 
   final onDeleteAllData = useCallback(() async {
     await runConfirmedAction(
