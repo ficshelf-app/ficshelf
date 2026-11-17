@@ -169,8 +169,10 @@ class _DeckLayer extends StatelessWidget {
                 alignment: Alignment.bottomRight,
                 child: Transform.scale(
                   scaleY: 1 - depth * _layerShrink,
-                  child: IgnorePointer(
-                    child: MilestoneBanner(milestone: milestone, onDismiss: () {}),
+                  child: ExcludeSemantics(
+                    child: IgnorePointer(
+                      child: MilestoneBanner(milestone: milestone, onDismiss: () {}),
+                    ),
                   ),
                 ),
               ),

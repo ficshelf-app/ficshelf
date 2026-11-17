@@ -52,6 +52,7 @@ class MilestoneBanner extends StatelessWidget {
             M3EIconButton(
               icon: Icon(M3EIcons.close, size: AppIconSize.md, color: scheme.onSurface),
               onPressed: onDismiss,
+              tooltip: 'Dismiss',
               variant: .standard,
             ),
           ],

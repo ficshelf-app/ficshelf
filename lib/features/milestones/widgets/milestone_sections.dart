@@ -112,6 +112,7 @@ class _MilestoneProgress extends StatelessWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final value = _countFormat.format(stats[milestone.metric].clamp(0, milestone.target));
+    final target = _countFormat.format(milestone.target);
 
     return Column(
       mainAxisSize: .min,
@@ -125,9 +126,10 @@ class _MilestoneProgress extends StatelessWidget {
           color: scheme.primary,
           trackColor: scheme.onSurface.alphaPercent(15),
           semanticsLabel: '${milestone.title} progress',
+          semanticsValue: '$value of $target',
         ),
         Text(
-          '$value / ${_countFormat.format(milestone.target)}',
+          '$value / $target',
           style: theme.typeScale.labelSmall.copyWith(color: scheme.onSurfaceVariant),
         ),
       ],
