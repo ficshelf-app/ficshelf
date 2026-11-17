@@ -42,14 +42,6 @@ class TestLocalAuthentication extends LocalAuthentication {
 
   @override
   Future<bool> isDeviceSupported() async => available;
-
-  @override
-  Future<bool> get canCheckBiometrics async => available;
-
-  @override
-  Future<List<BiometricType>> getAvailableBiometrics() async {
-    return available ? [BiometricType.fingerprint] : [];
-  }
 }
 
 class FakeUserService extends Fake implements UserService {
