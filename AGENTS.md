@@ -105,7 +105,6 @@ Consult dedicated reference documents before modifying complex subsystems:
 - **AO3 Auth & Scraping**: [docs/integrations/ao3.md](docs/integrations/ao3.md) and [packages/ficfetch/docs/specs/ao3.md](packages/ficfetch/docs/specs/ao3.md)
 - **FFN Auth & App API**: [docs/integrations/ffn.md](docs/integrations/ffn.md) and [packages/ficfetch/docs/specs/ffn_app_api.md](packages/ficfetch/docs/specs/ffn_app_api.md)
 - **Scraper Engine (ficfetch)**: [packages/ficfetch/README.md](packages/ficfetch/README.md)
-- **Architecture Migration Plan**: [docs/architecture_migration_plan.md](docs/architecture_migration_plan.md)
 
 ---
 
