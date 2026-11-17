@@ -69,7 +69,7 @@ DataControllerState useDataController() {
       }
     } catch (e, stackTrace) {
       if (context.mounted) {
-        errorReporter.handle(e, stackTrace, context: context, message: 'Error exporting data: $e');
+        errorReporter.handle(e, stackTrace, context: context);
       }
     }
   }, [context, database, errorReporter]);
@@ -95,7 +95,7 @@ DataControllerState useDataController() {
       }
     } catch (e, stackTrace) {
       if (context.mounted) {
-        errorReporter.handle(e, stackTrace, context: context, message: 'Error importing data: $e');
+        errorReporter.handle(e, stackTrace, context: context);
       }
     }
   }, [context, database, errorReporter]);
