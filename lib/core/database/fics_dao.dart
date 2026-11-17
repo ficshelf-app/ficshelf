@@ -57,6 +57,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
           expression: fics.columnsByName[sortField] ?? fics.addedAt,
           mode: sortDirection == 'asc' ? OrderingMode.asc : OrderingMode.desc,
         ),
+        OrderingTerm.asc(fics.id),
       ]);
 
     if (criteria.query != null && criteria.query!.isNotEmpty) {

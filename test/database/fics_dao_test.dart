@@ -116,6 +116,24 @@ void main() {
 
       expect(results.map((fic) => fic.id), [newer.id, older.id]);
     });
+
+    test('ties are broken by id so paging is stable', () async {
+      for (final id in ['b', 'a', 'c']) {
+        await dao.createFic(createTestFicsCompanion(id: id, words: 100));
+      }
+
+      final results = await dao
+          .searchFics(
+            criteria: const SearchCriteria(),
+            sortField: 'words',
+            sortDirection: 'asc',
+            pageKey: 1,
+            pageSize: 10,
+          )
+          .get();
+
+      expect(results.map((fic) => fic.id), ['a', 'b', 'c']);
+    });
   });
 
   group('FicsDao shelf filter', () {
