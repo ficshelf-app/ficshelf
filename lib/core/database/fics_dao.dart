@@ -346,8 +346,4 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
           ..limit(1))
         .getSingleOrNull();
   }
-
-  Future<void> triggerRefresh() async {
-    db.notifyUpdates({.onTable(fics, kind: .update)});
-  }
 }
