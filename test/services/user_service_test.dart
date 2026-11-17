@@ -1,10 +1,16 @@
 import 'dart:convert';
 
+import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
+import 'package:ficshelf/core/utils/settings.dart';
+import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mock_supabase_http_client/mock_supabase_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -26,40 +32,76 @@ class RecordingSyncService extends Fake implements SyncService {
   }
 }
 
+class CountingFicfetch extends FicfetchClient {
+  new() : super(MockClient((_) async => http.Response('', 500)));
+  int downloadCalls = 0;
+
+  @override
+  Future<FicEpub> downloadEpub(
+    String url, {
+    String? ao3SessionToken,
+    String? ffnSessionToken,
+    Map<String, String>? headers,
+    String? fichubUserAgent,
+    bool useFichub = true,
+    Duration chapterDelay = const Duration(seconds: 1),
+    Uint8List? coverImage,
+    void Function(FicSource source)? onSource,
+    bool raceSources = true,
+  }) async {
+    downloadCalls++;
+    return FicEpub(bytes: Uint8List.fromList([1]), fileName: 'Fic.epub');
+  }
+}
+
+SupabaseClient _supabaseClient(http.Client httpClient) => SupabaseClient(
+  'https://test.supabase.co',
+  'test-anon-key',
+  httpClient: httpClient,
+  authOptions: const AuthClientOptions(autoRefreshToken: false),
+);
+
 void main() {
   late Database db;
   late RecordingSyncService syncService;
   late MockSupabaseHttpClient mockHttpClient;
   late SupabaseClient supabase;
+  late TestSecureSettingsStore secureStore;
+  late Settings settings;
+  late CountingFicfetch ficfetch;
+  late MetadataService metadata;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     db = createInMemoryDatabase();
     syncService = RecordingSyncService();
     mockHttpClient = MockSupabaseHttpClient();
-    supabase = SupabaseClient(
-      'https://test.supabase.co',
-      'test-anon-key',
-      httpClient: mockHttpClient,
-      authOptions: const AuthClientOptions(autoRefreshToken: false),
-    );
+    supabase = _supabaseClient(mockHttpClient);
+    secureStore = TestSecureSettingsStore();
+    settings = Settings(localAuth: TestLocalAuthentication(false), secureStore: secureStore);
+    await settings.initialize();
+    ficfetch = CountingFicfetch();
+    metadata = MetadataService(settings, ficfetch);
   });
 
   tearDown(() async {
     await db.close();
   });
 
-  Future<void> seedSupabaseUser() async {
+  UserService makeService([SupabaseClient? client]) =>
+      UserService(db, syncService, client ?? supabase, settings, metadata);
+
+  Future<void> seedSupabaseUser([SupabaseClient? client, String? name = 'Supa User']) async {
     final user = User(
       id: 'supabase-user',
       appMetadata: const {},
-      userMetadata: const {'name': 'Supa User'},
+      userMetadata: {'name': ?name},
       aud: 'authenticated',
       email: 'user@example.com',
       createdAt: DateTime(2024).toIso8601String(),
     );
 
-    await supabase.auth.setInitialSession(
+    await (client ?? supabase).auth.setInitialSession(
       jsonEncode({
         'access_token': 'token',
         'refresh_token': 'refresh',
@@ -72,7 +114,7 @@ void main() {
   group('UserService persistence and auth flows', () {
     test('loads persisted offline and online users', () async {
       SharedPreferences.setMockInitialValues({'user_type': 'offline'});
-      final offlineService = UserService(db, syncService, supabase);
+      final offlineService = makeService();
       await offlineService.initialize();
       expect(offlineService.currentUser.value?.isOffline, true);
 
@@ -83,7 +125,7 @@ void main() {
         'user_name': 'Online User',
         'user_created_at': DateTime(2024, 2, 2).toIso8601String(),
       });
-      final onlineService = UserService(db, syncService, supabase);
+      final onlineService = makeService();
       await onlineService.initialize();
 
       expect(onlineService.currentUser.value?.isOnline, true);
@@ -92,7 +134,7 @@ void main() {
     });
 
     test('loginAsOfflineUser persists offline identity', () async {
-      final service = UserService(db, syncService, supabase);
+      final service = makeService();
       await service.initialize();
 
       await service.loginAsOfflineUser();
@@ -105,7 +147,7 @@ void main() {
 
     test('loginWithSupabaseUser maps the current auth user and persists it', () async {
       await seedSupabaseUser();
-      final service = UserService(db, syncService, supabase);
+      final service = makeService();
       await service.initialize();
 
       await service.loginWithSupabaseUser();
@@ -118,7 +160,7 @@ void main() {
     });
 
     test('loginWithSupabaseUser throws when no Supabase user exists', () async {
-      final service = UserService(db, syncService, supabase);
+      final service = makeService();
       await service.initialize();
 
       await expectLater(service.loginWithSupabaseUser, throwsException);
@@ -126,7 +168,7 @@ void main() {
 
     test('logout clears persisted state and deletes local data', () async {
       await seedSupabaseUser();
-      final service = UserService(db, syncService, supabase);
+      final service = makeService();
       await service.initialize();
       await service.loginWithSupabaseUser();
       await db.ficsDao.createFic(createTestFicsCompanion(title: 'Stored Fic'));
@@ -142,9 +184,67 @@ void main() {
       expect(syncService.abortCalls, 1);
     });
 
+    test('logout forgets integration secrets and the cached download', () async {
+      await seedSupabaseUser();
+      final service = makeService();
+      await service.initialize();
+      await service.loginWithSupabaseUser();
+      await settings.saveBookFusionApiKey('bf-key');
+      await settings.saveAo3Credentials(username: 'user', password: 'pw');
+      await settings.saveAo3Session('ao3-token');
+      await settings.saveFfnCredentials(email: 'me@example.com', password: 'pw');
+      await settings.saveFfnSession('ffn-token');
+      final uri = Uri.parse('https://archiveofourown.org/works/1');
+      await metadata.downloadFic(uri);
+      await metadata.downloadFic(uri);
+      expect(ficfetch.downloadCalls, 1);
+
+      await service.logout();
+
+      expect(secureStore.values, isEmpty);
+      expect(settings.hasBookFusionApiKey.value, isFalse);
+      expect(settings.hasAo3SessionToken.value, isFalse);
+      expect(settings.hasFfnSession.value, isFalse);
+      await metadata.downloadFic(uri);
+      expect(ficfetch.downloadCalls, 2);
+    });
+
+    test('logout still wipes local data when signing out fails offline', () async {
+      final offline = _supabaseClient(
+        MockClient((_) async => throw http.ClientException('offline')),
+      );
+      await seedSupabaseUser(offline);
+      final service = makeService(offline);
+      await service.initialize();
+      await service.loginWithSupabaseUser();
+      await settings.saveBookFusionApiKey('bf-key');
+      await db.ficsDao.createFic(createTestFicsCompanion(title: 'Stored Fic'));
+
+      await service.logout();
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(service.currentUser.value, isNull);
+      expect(prefs.getString('user_type'), isNull);
+      expect(await db.select(db.fics).get(), isEmpty);
+      expect(secureStore.values, isEmpty);
+    });
+
+    test('a nameless account replacing a named one drops the stale name', () async {
+      await seedSupabaseUser(null, null);
+      SharedPreferences.setMockInitialValues({'user_name': 'Old Name'});
+      final service = makeService();
+      await service.initialize();
+
+      await service.loginWithSupabaseUser();
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(service.currentUser.value?.name, isNull);
+      expect(prefs.getString('user_name'), isNull);
+    });
+
     test('switching to a different online account wipes local data', () async {
       await seedSupabaseUser();
-      final service = UserService(db, syncService, supabase);
+      final service = makeService();
       await service.initialize();
       await db.ficsDao.createFic(createTestFicsCompanion(title: 'Accounts Fic'));
 
@@ -160,7 +260,7 @@ void main() {
         'user_email': firstLogin.email,
         'user_created_at': firstLogin.createdAt.toIso8601String(),
       });
-      final service2 = UserService(db, syncService, supabase);
+      final service2 = makeService();
       await service2.initialize();
 
       expect(service2.currentUser.value?.id, 'other-online-user');
@@ -176,7 +276,7 @@ void main() {
 
     test('logging in again as the same online account keeps local data', () async {
       await seedSupabaseUser();
-      final service = UserService(db, syncService, supabase);
+      final service = makeService();
       await service.initialize();
       await service.loginWithSupabaseUser();
       await db.ficsDao.createFic(createTestFicsCompanion(title: 'Keep Fic'));

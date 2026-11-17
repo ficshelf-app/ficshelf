@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/features/auth/logout_screen.dart' show LogoutScreen;
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -26,7 +27,11 @@ void useLogoutController() {
     if (isHandled.value) return;
     isHandled.value = true;
 
-    await userService.logout();
+    try {
+      await userService.logout();
+    } catch (e, stackTrace) {
+      getIt<ErrorReporter>().log(e, stackTrace);
+    }
 
     if (context.mounted) {
       unawaited(context.router.replaceAll([const LoginRoute()]));

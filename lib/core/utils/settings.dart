@@ -242,6 +242,12 @@ class Settings {
     ffnAccount.value = null;
   }
 
+  Future<void> clearIntegrationSecrets() async {
+    await clearBookFusionApiKey();
+    await clearAo3Session();
+    await clearFfn();
+  }
+
   void _enabledListener() {
     _settingsPrefs.setBool('biometricsEnabled', biometricsEnabled.value);
   }

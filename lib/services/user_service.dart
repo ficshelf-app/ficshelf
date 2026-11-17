@@ -1,6 +1,8 @@
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/environments.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
+import 'package:ficshelf/core/utils/settings.dart';
+import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:injectable/injectable.dart';
@@ -10,7 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 @Environment(appEnvironment)
 @singleton
 class UserService {
-  new(this._db, this._syncService, this._supabase);
+  new(this._db, this._syncService, this._supabase, this._settings, this._metadata);
   static const String _userTypeKey = 'user_type';
   static const String _userIdKey = 'user_id';
   static const String _userEmailKey = 'user_email';
@@ -20,6 +22,8 @@ class UserService {
   final Database _db;
   final SyncService _syncService;
   final SupabaseClient _supabase;
+  final Settings _settings;
+  final MetadataService _metadata;
 
   final currentUser = ValueNotifier<AppUser?>(null);
 
@@ -35,8 +39,10 @@ class UserService {
     Database db,
     SyncService syncService,
     SupabaseClient supabase,
+    Settings settings,
+    MetadataService metadata,
   ) async {
-    final instance = UserService(db, syncService, supabase);
+    final instance = UserService(db, syncService, supabase, settings, metadata);
     await instance.initialize();
     return instance;
   }
@@ -87,8 +93,7 @@ class UserService {
     final switchedAccount = previousUser?.isOnline == true && previousUser!.id != user.id;
     if (switchedAccount) {
       _syncService.abortInFlightSync();
-      await _db.clearAllData();
-      await _syncService.clearSyncState();
+      await _wipeLocalState();
     }
 
     await _persistUser(user);
@@ -103,14 +108,24 @@ class UserService {
 
   Future<void> logout() async {
     if (currentUser.value?.isOnline == true) {
-      await _supabase.auth.signOut();
+      try {
+        await _supabase.auth.signOut();
+      } catch (e) {
+        debugPrint('Sign out failed, continuing with local logout: $e');
+      }
     }
 
     _syncService.abortInFlightSync();
     currentUser.value = null;
     await _clearPersistedUser();
+    await _wipeLocalState();
+  }
+
+  Future<void> _wipeLocalState() async {
     await _db.clearAllData();
     await _syncService.clearSyncState();
+    await _settings.clearIntegrationSecrets();
+    _metadata.clearCache();
   }
 
   Future<void> _persistUser(AppUser user) async {
@@ -120,6 +135,8 @@ class UserService {
     await prefs.setString(_userEmailKey, user.email);
     if (user.name != null) {
       await prefs.setString(_userNameKey, user.name!);
+    } else {
+      await prefs.remove(_userNameKey);
     }
     await prefs.setString(_userCreatedAtKey, user.createdAt.toIso8601String());
   }

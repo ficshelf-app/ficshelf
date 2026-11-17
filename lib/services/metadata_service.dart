@@ -135,6 +135,11 @@ class MetadataService {
     });
   }
 
+  void clearCache() {
+    _cachedDownload = null;
+    _cachedUri = null;
+  }
+
   Future<DownloadedFic> downloadFic(
     Uri uri, {
     Uint8List? coverImage,
