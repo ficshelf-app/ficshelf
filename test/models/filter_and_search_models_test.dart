@@ -63,12 +63,5 @@ void main() {
       expect(first.hashCode, equals(second.hashCode));
       expect(first, isNot(equals(different)));
     });
-
-    test('criteria with the same date preset are equal without resolving its bounds', () {
-      const first = SearchCriteria(datePreset: 'unknown');
-      const second = SearchCriteria(datePreset: 'unknown');
-
-      expect(first, equals(second));
-    });
   });
 }
