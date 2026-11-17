@@ -80,29 +80,20 @@ EditControllerState useEditController({String? ficId, String? url}) {
     isLoading.value = true;
     try {
       final ficData = form.toCompanion();
-
-      final String savedFicId;
-      if (ficId != null) {
-        await db.updateFic(ficData.copyWith(id: Value(ficId)));
-        savedFicId = ficId;
-
-        if (!context.mounted) return;
-        AppNotifications.showSuccess(context, 'Fic updated successfully!');
-      } else {
-        final fic = await db.createFic(ficData);
-        savedFicId = fic.id;
-
-        if (!context.mounted) return;
-        AppNotifications.showSuccess(context, 'Fic added successfully!');
-      }
-
-      await shelvesDao.setFicShelves(savedFicId, form.selectedShelfIds.value);
-      AppHaptics.confirm();
+      await db.saveFic(
+        ficId == null ? ficData : ficData.copyWith(id: Value(ficId)),
+        form.selectedShelfIds.value,
+      );
 
       if (!context.mounted) return;
+      AppNotifications.showSuccess(
+        context,
+        ficId == null ? 'Fic added successfully!' : 'Fic updated successfully!',
+      );
+      AppHaptics.confirm();
       context.router.pop();
     } catch (e, stackTrace) {
-      errorReporter.handle(e, stackTrace, context: context, message: 'Error saving fic');
+      errorReporter.handle(e, stackTrace, context: context);
     } finally {
       isLoading.value = false;
     }

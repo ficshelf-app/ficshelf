@@ -21,6 +21,16 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     return into(fics).insertReturning(fic);
   }
 
+  Future<Fic> saveFic(FicsCompanion fic, List<String> shelfIds) {
+    return transaction(() async {
+      final saved = fic.id.present
+          ? await updateFic(fic) ?? (throw StateError('Fic ${fic.id.value} not found'))
+          : await createFic(fic);
+      await attachedDatabase.shelvesDao.setFicShelves(saved.id, shelfIds);
+      return saved;
+    });
+  }
+
   Selectable<Fic> searchFics({
     required SearchCriteria criteria,
     required String sortField,

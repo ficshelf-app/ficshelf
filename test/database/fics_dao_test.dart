@@ -214,6 +214,42 @@ void main() {
     });
   });
 
+  group('FicsDao saveFic', () {
+    test('creates the fic and assigns its shelves', () async {
+      final shelf = await db.shelvesDao.createShelf(createTestShelfCompanion());
+
+      final saved = await dao.saveFic(createTestFicsCompanion(title: 'New'), [shelf.id]);
+
+      expect((await dao.queryFic(saved.id).getSingle()).title, 'New');
+      final shelves = await db.shelvesDao.queryShelvesForFic(saved.id).get();
+      expect(shelves.map((s) => s.id), [shelf.id]);
+    });
+
+    test('updates the fic and applies the shelf diff', () async {
+      final keep = await db.shelvesDao.createShelf(createTestShelfCompanion(name: 'Keep'));
+      final drop = await db.shelvesDao.createShelf(createTestShelfCompanion(name: 'Drop'));
+      final fic = await dao.createFic(createTestFicsCompanion(title: 'Old'));
+      await db.shelvesDao.setFicShelves(fic.id, [keep.id, drop.id]);
+
+      await dao.saveFic(createTestFicsCompanion(id: fic.id, title: 'Renamed'), [keep.id]);
+
+      expect((await dao.queryFic(fic.id).getSingle()).title, 'Renamed');
+      final shelves = await db.shelvesDao.queryShelvesForFic(fic.id).get();
+      expect(shelves.map((s) => s.id), [keep.id]);
+    });
+
+    test('throws for a missing fic and writes no shelf rows', () async {
+      final shelf = await db.shelvesDao.createShelf(createTestShelfCompanion());
+
+      await expectLater(
+        dao.saveFic(createTestFicsCompanion(id: 'missing'), [shelf.id]),
+        throwsStateError,
+      );
+
+      expect(await db.select(db.ficShelves).get(), isEmpty);
+    });
+  });
+
   group('FicsDao import/export', () {
     test('normalizes imported ids, tags, and is_deleted values; export omits id', () async {
       await dao.importFics([
