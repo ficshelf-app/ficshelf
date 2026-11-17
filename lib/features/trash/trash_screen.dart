@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/core/widgets/domain/fic_list_item.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
@@ -21,7 +22,19 @@ class TrashScreen extends HookWidget {
 
     return Scaffold(
       appBar: const M3EAppBar.top(leading: ShellDrawerButton(), title: Text('Trash')),
-      body: controller.deletedSnapshot.connectionState == .waiting
+      body: controller.deletedSnapshot.hasError
+          ? AppStateView(
+              icon: M3EIcons.error_outline_rounded,
+              iconColor: M3ETheme.of(context).colorScheme.error,
+              title: "Couldn't load the trash",
+              message: userMessage(controller.deletedSnapshot.error),
+              action: M3EButton.icon(
+                onPressed: controller.onRetry,
+                icon: const Icon(M3EIcons.refresh_rounded),
+                label: const Text('Try again'),
+              ),
+            )
+          : controller.deletedSnapshot.connectionState == .waiting
           ? const M3ELoadingIndicator().toCenter()
           : controller.fics.isEmpty
           ? const AppStateView(

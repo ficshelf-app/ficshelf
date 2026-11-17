@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 typedef TrashControllerState = ({
   AsyncSnapshot<List<Fic>> deletedSnapshot,
   List<Fic> fics,
+  VoidCallback onRetry,
   void Function(Fic fic) onOpenFic,
   Future<void> Function(Fic fic) onRestore,
   Future<void> Function(Fic fic) onPermanentDelete,
@@ -33,7 +34,9 @@ TrashControllerState useTrashController() {
   final userService = getIt<UserService>();
   final user = useValueListenable(userService.currentUser);
 
-  final deletedSnapshot = useStream(useMemoized(() => db.queryDeleted().watch()));
+  final attempt = useState(0);
+  final deletedSnapshot = useStream(useMemoized(() => db.queryDeleted().watch(), [attempt.value]));
+  final onRetry = useCallback(() => attempt.value++, [attempt]);
   final fics = deletedSnapshot.data ?? const <Fic>[];
 
   final onOpenFic = useCallback(
@@ -115,6 +118,7 @@ TrashControllerState useTrashController() {
   return (
     deletedSnapshot: deletedSnapshot,
     fics: fics,
+    onRetry: onRetry,
     onOpenFic: onOpenFic,
     onRestore: onRestore,
     onPermanentDelete: onPermanentDelete,
