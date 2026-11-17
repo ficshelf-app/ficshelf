@@ -146,9 +146,8 @@ class _FfnSessionSettingsSheet extends HookWidget {
                       supportingText: keychainNote,
                       leading: const Icon(M3EIcons.lock),
                       autofillHints: const [AutofillHints.password],
-                      validator: (value) => (value?.trim().isEmpty ?? true)
-                          ? 'Enter your FanFiction.net password'
-                          : null,
+                      validator: (value) =>
+                          (value?.isEmpty ?? true) ? 'Enter your FanFiction.net password' : null,
                     ),
                   ],
                 ),

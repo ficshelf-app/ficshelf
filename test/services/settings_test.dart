@@ -182,7 +182,7 @@ void main() {
       expect(settings.ao3Username.value, 'myuser');
       final creds = await settings.readAo3Credentials();
       expect(creds?.username, 'myuser');
-      expect(creds?.password, 'secret');
+      expect(creds?.password, ' secret ');
 
       await settings.clearAo3Credentials();
       expect(settings.hasAo3Credentials.value, false);

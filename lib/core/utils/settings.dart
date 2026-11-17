@@ -174,13 +174,12 @@ class Settings {
 
   Future<void> saveAo3Credentials({required String username, required String password}) async {
     final trimmedUser = username.trim();
-    final trimmedPass = password.trim();
-    if (trimmedUser.isEmpty || trimmedPass.isEmpty) {
+    if (trimmedUser.isEmpty || password.isEmpty) {
       await clearAo3Credentials();
       return;
     }
     await _secureStore.write(_ao3Username, trimmedUser);
-    await _secureStore.write(_ao3Password, trimmedPass);
+    await _secureStore.write(_ao3Password, password);
     hasAo3Credentials.value = true;
     ao3Username.value = trimmedUser;
   }

@@ -71,7 +71,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
         return;
       }
       final username = usernameController.text.trim();
-      final password = passwordController.text.trim();
+      final password = passwordController.text;
 
       isLoading.value = true;
       try {
@@ -219,7 +219,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
                             leading: const Icon(M3EIcons.lock),
                             autofillHints: const [AutofillHints.password],
                             validator: (value) =>
-                                (value?.trim().isEmpty ?? true) ? 'Enter your AO3 password' : null,
+                                (value?.isEmpty ?? true) ? 'Enter your AO3 password' : null,
                           ),
                         ],
                       ),
