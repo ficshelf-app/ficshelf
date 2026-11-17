@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:flutter/physics.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart' hide RoundedPolygon;
@@ -25,7 +25,7 @@ class CelebrationOverlay extends HookWidget {
     final poppers = useMemoized(_spawnPoppers);
 
     useEffect(() {
-      HapticFeedback.heavyImpact();
+      AppHaptics.celebrate();
       controller.forward().whenComplete(() => onDismiss?.call());
       return null;
     }, [controller]);

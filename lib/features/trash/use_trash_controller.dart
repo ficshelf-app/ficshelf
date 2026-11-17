@@ -1,11 +1,11 @@
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/trash_service.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +31,7 @@ TrashControllerState useTrashController() {
 
   final onRestore = useCallback((Fic fic) async {
     await db.restoreFic(fic.id);
-    await HapticFeedback.mediumImpact();
+    AppHaptics.confirm();
     if (!context.mounted) return;
     AppNotifications.showSuccess(context, 'Restored "${fic.title}"');
   }, [context, db]);
@@ -68,7 +68,7 @@ TrashControllerState useTrashController() {
       confirmIcon: M3EIcons.restore_rounded,
       action: () async {
         await db.restoreAllDeleted();
-        await HapticFeedback.mediumImpact();
+        AppHaptics.confirm();
       },
       successMessage: 'All deleted fics restored',
       errorMessage: 'Error restoring deleted fics',

@@ -1,10 +1,10 @@
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/model/read_status.dart';
+import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/widgets/domain/celebration_overlay.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatus) async {
@@ -26,7 +26,7 @@ Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatu
         await showCelebrationOverlay(context);
       }
     } else {
-      await HapticFeedback.mediumImpact();
+      AppHaptics.confirm();
     }
   } catch (e, stackTrace) {
     if (context.mounted) {

@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
+import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/fetch_failure_message.dart';
@@ -95,7 +96,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
       }
 
       await shelvesDao.setFicShelves(savedFicId, form.selectedShelfIds.value);
-      await HapticFeedback.mediumImpact();
+      AppHaptics.confirm();
 
       if (!context.mounted) return;
       context.router.pop();
@@ -201,7 +202,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
   }, [context, db, errorReporter, ficId, form]);
 
   final onClose = useCallback(() async {
-    await HapticFeedback.selectionClick();
+    AppHaptics.select();
     if (!context.mounted) return;
     if (!hasUnsavedChanges.value) {
       context.router.pop();

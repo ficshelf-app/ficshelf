@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/destructive_style.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
@@ -9,7 +10,6 @@ import 'package:ficshelf/core/widgets/discard_guard.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:ficshelf/features/shelves/use_shelf_edit_controller.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,7 +37,7 @@ class ShelfEditSheet extends HookWidget {
     final iconNames = ShelfIcons.icons.keys.toList();
 
     void select(ValueNotifier<String?> notifier, String value) {
-      HapticFeedback.selectionClick();
+      AppHaptics.select();
       notifier.value = value;
     }
 
