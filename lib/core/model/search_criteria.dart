@@ -55,18 +55,17 @@ class SearchCriteria {
   final int? wordsMin;
   final int? wordsMax;
 
-  DateTime? get addedAtFrom =>
-      startDate ??
-      (datePreset != null && datePreset != 'all' ? startDateForPreset(datePreset!) : null);
+  bool get _hasPreset => datePreset != null && datePreset != 'all';
 
-  DateTime? get addedAtTo =>
-      endDate ?? (datePreset != null && datePreset != 'all' ? endDateForPreset(datePreset!) : null);
+  DateTime? get addedAtFrom => startDate ?? (_hasPreset ? startDateForPreset(datePreset!) : null);
+
+  DateTime? get addedAtTo => endDate ?? (_hasPreset ? endDateForPreset(datePreset!) : null);
 
   bool get isActive =>
       readStatus != null ||
       ficStatus != null ||
       (ratingMin != null && ratingMin! > 0) ||
-      (datePreset != null && datePreset != 'all') ||
+      _hasPreset ||
       startDate != null ||
       endDate != null ||
       wordsMin != null ||
@@ -83,7 +82,7 @@ class SearchCriteria {
     if (ratingMin != null && ratingMin! > 0) {
       count++;
     }
-    if ((datePreset != null && datePreset != 'all') || startDate != null || endDate != null) {
+    if (_hasPreset || startDate != null || endDate != null) {
       count++;
     }
     if (wordsMin != null || wordsMax != null) {
