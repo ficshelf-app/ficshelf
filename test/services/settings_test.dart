@@ -1,23 +1,8 @@
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_harness.dart';
-
-class FakeLocalAuthentication extends LocalAuthentication {
-  new(this.available);
-
-  final bool available;
-
-  @override
-  Future<bool> get canCheckBiometrics async => available;
-
-  @override
-  Future<List<BiometricType>> getAvailableBiometrics() async {
-    return available ? [BiometricType.fingerprint] : [];
-  }
-}
 
 void main() {
   setUp(() {
@@ -29,7 +14,7 @@ void main() {
       SharedPreferences.setMockInitialValues({'biometricsEnabled': true});
 
       final settings = Settings(
-        localAuth: FakeLocalAuthentication(true),
+        localAuth: TestLocalAuthentication(true),
         secureStore: TestSecureSettingsStore(),
       );
       await settings.initialize();
@@ -41,7 +26,7 @@ void main() {
 
     test('persists biometricsEnabled changes through the listener', () async {
       final settings = Settings(
-        localAuth: FakeLocalAuthentication(false),
+        localAuth: TestLocalAuthentication(false),
         secureStore: TestSecureSettingsStore(),
       );
       await settings.initialize();
@@ -57,7 +42,7 @@ void main() {
     test('FicHub is on by default and the toggle persists', () async {
       Future<Settings> open() async {
         final settings = Settings(
-          localAuth: FakeLocalAuthentication(false),
+          localAuth: TestLocalAuthentication(false),
           secureStore: TestSecureSettingsStore(),
         );
         await settings.initialize();
@@ -79,7 +64,7 @@ void main() {
     test('racing sources is on by default and the toggle persists', () async {
       Future<Settings> open() async {
         final settings = Settings(
-          localAuth: FakeLocalAuthentication(false),
+          localAuth: TestLocalAuthentication(false),
           secureStore: TestSecureSettingsStore(),
         );
         await settings.initialize();
@@ -101,7 +86,7 @@ void main() {
     test('checking ongoing fics is off by default and the toggle persists', () async {
       Future<Settings> open() async {
         final settings = Settings(
-          localAuth: FakeLocalAuthentication(false),
+          localAuth: TestLocalAuthentication(false),
           secureStore: TestSecureSettingsStore(),
         );
         await settings.initialize();
@@ -137,7 +122,7 @@ void main() {
     test('saves and clears BookFusion API key in secure storage', () async {
       final secureStore = TestSecureSettingsStore();
       final settings = Settings(
-        localAuth: FakeLocalAuthentication(false),
+        localAuth: TestLocalAuthentication(false),
         secureStore: secureStore,
       );
       await settings.initialize();
@@ -157,7 +142,7 @@ void main() {
     test('saves, reads, and clears the AO3 session token', () async {
       final secureStore = TestSecureSettingsStore();
       final settings = Settings(
-        localAuth: FakeLocalAuthentication(false),
+        localAuth: TestLocalAuthentication(false),
         secureStore: secureStore,
       );
       await settings.initialize();
@@ -183,7 +168,7 @@ void main() {
     test('saves, reads, and clears AO3 credentials', () async {
       final secureStore = TestSecureSettingsStore();
       final settings = Settings(
-        localAuth: FakeLocalAuthentication(false),
+        localAuth: TestLocalAuthentication(false),
         secureStore: secureStore,
       );
       await settings.initialize();
@@ -208,7 +193,7 @@ void main() {
     test('saves, reads, and clears the FFN login', () async {
       final secureStore = TestSecureSettingsStore();
       final settings = Settings(
-        localAuth: FakeLocalAuthentication(false),
+        localAuth: TestLocalAuthentication(false),
         secureStore: secureStore,
       );
       await settings.initialize();
@@ -243,7 +228,7 @@ void main() {
       await secureStore.write('ffnSession', 'token');
       await secureStore.write('ffnEmail', 'me@example.com');
       final settings = Settings(
-        localAuth: FakeLocalAuthentication(false),
+        localAuth: TestLocalAuthentication(false),
         secureStore: secureStore,
       );
       await settings.initialize();

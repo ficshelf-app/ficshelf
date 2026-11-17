@@ -6,6 +6,9 @@ import 'package:ficshelf/core/network/dto/fic_status.dart';
 import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic.dart';
 import 'package:ficshelf/core/utils/settings.dart';
+import 'package:ficshelf/services/auto_sync_service.dart';
+import 'package:ficshelf/services/user_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:uuid/uuid.dart';
@@ -43,6 +46,32 @@ class TestLocalAuthentication extends LocalAuthentication {
   @override
   Future<List<BiometricType>> getAvailableBiometrics() async {
     return available ? [BiometricType.fingerprint] : [];
+  }
+}
+
+class FakeUserService extends Fake implements UserService {
+  @override
+  final ValueNotifier<AppUser?> currentUser = ValueNotifier<AppUser?>(null);
+
+  @override
+  String? get onlineUserId => currentUser.value?.onlineId;
+}
+
+class FakeAutoSyncService extends Fake implements AutoSyncService {
+  int startCalls = 0;
+  int stopCalls = 0;
+
+  @override
+  final ValueNotifier<bool> isRunning = ValueNotifier<bool>(true);
+
+  @override
+  Future<void> start() async {
+    startCalls++;
+  }
+
+  @override
+  void stop() {
+    stopCalls++;
   }
 }
 

@@ -46,16 +46,6 @@ class FakeConnectionService extends Fake implements ConnectionService {
   final isConnected = ValueNotifier<bool>(true);
 }
 
-class FakeAutoSyncService extends Fake implements AutoSyncService {
-  @override
-  final isRunning = ValueNotifier<bool>(true);
-}
-
-class FakeUserService extends Fake implements UserService {
-  @override
-  final currentUser = ValueNotifier<AppUser?>(null);
-}
-
 class FakeTrashService extends Fake implements TrashService;
 
 class FakeAuth extends Fake implements Auth;

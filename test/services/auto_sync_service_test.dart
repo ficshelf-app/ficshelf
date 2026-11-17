@@ -1,10 +1,7 @@
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
-import 'package:ficshelf/services/user_service.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_harness.dart';
@@ -23,14 +20,6 @@ class RecordingSyncService extends Fake implements SyncService {
     syncCalls.add(userId);
     return 0;
   }
-}
-
-class FakeUserService extends Fake implements UserService {
-  @override
-  final ValueNotifier<AppUser?> currentUser = ValueNotifier<AppUser?>(null);
-
-  @override
-  String? get onlineUserId => currentUser.value?.onlineId;
 }
 
 class RecordingErrorReporter extends ErrorReporter {

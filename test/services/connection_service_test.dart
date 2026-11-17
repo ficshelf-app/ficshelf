@@ -1,37 +1,10 @@
 import 'dart:async';
 
-import 'package:ficshelf/core/network/dto/app_user.dart';
-import 'package:ficshelf/services/auto_sync_service.dart';
 import 'package:ficshelf/services/connection_service.dart';
-import 'package:ficshelf/services/user_service.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 import '../support/test_harness.dart';
-
-class FakeAutoSyncService extends Fake implements AutoSyncService {
-  int startCalls = 0;
-  int stopCalls = 0;
-
-  @override
-  Future<void> start() async {
-    startCalls++;
-  }
-
-  @override
-  void stop() {
-    stopCalls++;
-  }
-}
-
-class FakeUserService extends Fake implements UserService {
-  @override
-  final ValueNotifier<AppUser?> currentUser = ValueNotifier<AppUser?>(null);
-
-  @override
-  String? get onlineUserId => currentUser.value?.onlineId;
-}
 
 /// A controllable [InternetConnection] for testing.
 class TestInternetConnection extends InternetConnection {
