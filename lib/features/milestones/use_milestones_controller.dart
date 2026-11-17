@@ -53,7 +53,8 @@ MilestonesControllerState useMilestonesController() {
   final onRefresh = useCallback(db.triggerRefresh, [db]);
 
   return (
-    isLoading: unlocksSnapshot.connectionState == .waiting,
+    isLoading:
+        unlocksSnapshot.connectionState == .waiting || statsSnapshot.connectionState == .waiting,
     unlocks: unlocks,
     stats: statsSnapshot.data,
     newCount: unseenIds.length,

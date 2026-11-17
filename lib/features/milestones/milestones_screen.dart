@@ -28,15 +28,16 @@ class MilestonesScreen extends HookWidget {
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              MilestonesProgress(
-                unlockedCount: controller.unlocks.length,
-                totalCount: kAllMilestones.length,
-                newCount: controller.newCount,
-              ),
               if (controller.isLoading)
                 const M3ELoadingIndicator().paddingVertical(AppSpacing.lg).toCenter()
-              else
+              else ...[
+                MilestonesProgress(
+                  unlockedCount: controller.unlocks.length,
+                  totalCount: kAllMilestones.length,
+                  newCount: controller.newCount,
+                ),
                 MilestoneSections(unlocks: controller.unlocks, stats: controller.stats),
+              ],
             ],
           ),
         ),
