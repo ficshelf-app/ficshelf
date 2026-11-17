@@ -1,9 +1,13 @@
+import 'dart:async';
+
+import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/trash_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -13,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 typedef TrashControllerState = ({
   AsyncSnapshot<List<Fic>> deletedSnapshot,
   List<Fic> fics,
+  void Function(Fic fic) onOpenFic,
   Future<void> Function(Fic fic) onRestore,
   Future<void> Function(Fic fic) onPermanentDelete,
   Future<void> Function() onRestoreAll,
@@ -28,6 +33,11 @@ TrashControllerState useTrashController() {
 
   final deletedSnapshot = useStream(useMemoized(() => db.queryDeleted().watch()));
   final fics = deletedSnapshot.data ?? const <Fic>[];
+
+  final onOpenFic = useCallback(
+    (Fic fic) => unawaited(context.router.push(DetailsRoute(ficId: fic.id, initialFic: fic))),
+    [context],
+  );
 
   final onRestore = useCallback((Fic fic) async {
     await db.restoreFic(fic.id);
@@ -99,6 +109,7 @@ TrashControllerState useTrashController() {
   return (
     deletedSnapshot: deletedSnapshot,
     fics: fics,
+    onOpenFic: onOpenFic,
     onRestore: onRestore,
     onPermanentDelete: onPermanentDelete,
     onRestoreAll: onRestoreAll,

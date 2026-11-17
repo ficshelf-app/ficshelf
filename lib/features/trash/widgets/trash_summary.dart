@@ -58,7 +58,7 @@ class TrashSummary extends StatelessWidget {
                 ),
               ),
               Text(
-                'Restore what you want back, or swipe a fic left to delete it permanently.',
+                'Tap a fic to open it, or use its menu to delete it permanently.',
                 style: typeScale.bodyMedium.copyWith(color: scheme.onTertiaryContainer),
               ),
             ],

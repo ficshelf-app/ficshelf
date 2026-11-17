@@ -55,6 +55,7 @@ class TrashScreen extends HookWidget {
                     AppChrome.shellScrollClearance(context),
                   ),
                   padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+                  onTap: (index) => controller.onOpenFic(controller.fics[index]),
                   semanticLabelBuilder: (index) => controller.fics[index].title,
                   itemBuilder: (context, index) =>
                       _item(context, controller, controller.fics[index]),
@@ -70,11 +71,33 @@ M3EListItem _item(BuildContext context, TrashControllerState controller, Fic fic
 
   return buildFicListItem(
     fic,
-    trailing: M3EIconButton(
-      icon: const Icon(M3EIcons.restore_from_trash),
-      tooltip: 'Restore',
-      onPressed: () => controller.onRestore(fic),
-      variant: .tonal,
+    trailing: Row(
+      mainAxisSize: .min,
+      children: [
+        M3EIconButton(
+          icon: const Icon(M3EIcons.restore_from_trash),
+          tooltip: 'Restore',
+          onPressed: () => controller.onRestore(fic),
+          variant: .tonal,
+        ),
+        M3EMenu.entries(
+          position: .bottomEnd,
+          anchorBuilder: (context, open) => M3EIconButton(
+            icon: const Icon(M3EIcons.more_vert),
+            tooltip: 'More actions',
+            variant: .standard,
+            onPressed: open,
+          ),
+          entries: const [
+            M3EMenuEntry(
+              label: 'Delete permanently',
+              trailing: Icon(M3EIcons.delete_forever),
+              value: 'delete',
+            ),
+          ],
+          onSelected: (_) => controller.onPermanentDelete(fic),
+        ),
+      ],
     ),
     swipe: M3EListItemSwipe(
       mode: .reveal,
