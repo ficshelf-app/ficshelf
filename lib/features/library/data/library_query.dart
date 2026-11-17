@@ -11,8 +11,6 @@ class LibraryQuery {
     this.sort,
     this.order,
     this.preset,
-    this.start,
-    this.end,
     this.rating,
     this.shelf,
     this.wordsMin,
@@ -24,15 +22,12 @@ class LibraryQuery {
   final String? sort;
   final String? order;
   final String? preset;
-  final DateTime? start;
-  final DateTime? end;
   final int? rating;
   final String? shelf;
   final int? wordsMin;
   final int? wordsMax;
 
-  Object get _key =>
-      (q, status, ficStatus, sort, order, preset, start, end, rating, shelf, wordsMin, wordsMax);
+  Object get _key => (q, status, ficStatus, sort, order, preset, rating, shelf, wordsMin, wordsMax);
 
   @override
   bool operator ==(Object other) => other is LibraryQuery && other._key == _key;
@@ -47,8 +42,6 @@ class LibraryQuery {
     sort: sort,
     order: order,
     preset: preset,
-    start: start,
-    end: end,
     rating: rating,
     shelf: shelf,
     wordsMin: wordsMin,
@@ -62,8 +55,6 @@ class LibraryQuery {
       sort == null &&
       order == null &&
       preset == null &&
-      start == null &&
-      end == null &&
       rating == null &&
       shelf == null &&
       wordsMin == null &&
@@ -79,8 +70,6 @@ class LibraryQuery {
     ficStatus: ficStatus,
     rating: rating,
     preset: preset,
-    start: start,
-    end: end,
     wMin: wordsMin,
     wMax: wordsMax,
   );
@@ -92,8 +81,6 @@ class LibraryQuery {
     ficStatus: () => criteria.ficStatus?.value,
     rating: () => criteria.ratingMin,
     preset: () => criteria.datePreset,
-    start: () => criteria.startDate,
-    end: () => criteria.endDate,
     wordsMin: () => criteria.wordsMin,
     wordsMax: () => criteria.wordsMax,
   );
@@ -105,8 +92,6 @@ class LibraryQuery {
     String? Function()? sort,
     String? Function()? order,
     String? Function()? preset,
-    DateTime? Function()? start,
-    DateTime? Function()? end,
     int? Function()? rating,
     String? Function()? shelf,
     int? Function()? wordsMin,
@@ -119,8 +104,6 @@ class LibraryQuery {
       sort: sort != null ? sort() : this.sort,
       order: order != null ? order() : this.order,
       preset: preset != null ? preset() : this.preset,
-      start: start != null ? start() : this.start,
-      end: end != null ? end() : this.end,
       rating: rating != null ? rating() : this.rating,
       shelf: shelf != null ? shelf() : this.shelf,
       wordsMin: wordsMin != null ? wordsMin() : this.wordsMin,

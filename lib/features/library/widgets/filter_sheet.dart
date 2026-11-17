@@ -74,14 +74,7 @@ class FilterSheet extends HookWidget {
               'last_month',
               'last_year',
             ].map((preset) => SelectionChipOption(value: preset, label: labelForPreset(preset))),
-            onChanged: (preset) {
-              state.value = state.value.copyWith(
-                datePreset: preset,
-                // Presets own their bounds; drop any custom range.
-                startDate: null,
-                endDate: null,
-              );
-            },
+            onChanged: (preset) => state.value = state.value.copyWith(datePreset: preset),
           ),
         ),
       ],

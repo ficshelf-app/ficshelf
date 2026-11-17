@@ -30,8 +30,6 @@ class SearchCriteria {
     String? ficStatus,
     int? rating,
     String? preset,
-    DateTime? start,
-    DateTime? end,
     int? wMin,
     int? wMax,
   }) {
@@ -42,8 +40,6 @@ class SearchCriteria {
       ficStatus: ficStatus != null ? FicStatus.fromValue(ficStatus) : null,
       ratingMin: rating,
       datePreset: preset,
-      startDate: start,
-      endDate: end,
       wordsMin: wMin,
       wordsMax: wMax,
     );

@@ -107,8 +107,6 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     query.ficStatus,
     query.rating,
     query.preset,
-    query.start,
-    query.end,
     query.wordsMin,
     query.wordsMax,
   ]);

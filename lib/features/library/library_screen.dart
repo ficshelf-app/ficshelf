@@ -20,8 +20,6 @@ class LibraryScreen extends HookWidget {
     @QueryParam('sort') this.sort,
     @QueryParam('order') this.order,
     @QueryParam('preset') this.preset,
-    @QueryParam('start') this.start,
-    @QueryParam('end') this.end,
     @QueryParam('rating') this.rating,
     @QueryParam('shelf') this.shelf,
     @QueryParam('wMin') this.wordsMin,
@@ -33,8 +31,6 @@ class LibraryScreen extends HookWidget {
   final String? sort;
   final String? order;
   final String? preset;
-  final DateTime? start;
-  final DateTime? end;
   final int? rating;
   final String? shelf;
   final int? wordsMin;
@@ -49,8 +45,6 @@ class LibraryScreen extends HookWidget {
       sort: sort,
       order: order,
       preset: preset,
-      start: start,
-      end: end,
       rating: rating,
       shelf: shelf,
       wordsMin: wordsMin,
