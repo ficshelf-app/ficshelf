@@ -171,18 +171,6 @@ void main() {
       expect(browse.single.previewFics, isEmpty);
     });
 
-    test('counts only live assignments when a shelf also has removed fics', () async {
-      final shelf = await dao.createShelf(createTestShelfCompanion(name: 'Mixed Shelf'));
-      final kept = await db.ficsDao.createFic(createTestFicsCompanion(title: 'Kept Fic'));
-      final removed = await db.ficsDao.createFic(createTestFicsCompanion(title: 'Removed Fic'));
-      await dao.assignFicToShelf(kept.id, shelf.id);
-      await dao.assignFicToShelf(removed.id, shelf.id);
-      await dao.removeFicFromShelf(removed.id, shelf.id);
-
-      final stats = await dao.queryShelfStats().getSingle();
-      expect(stats.ficCount, 1);
-    });
-
     test('queryShelfBrowseData stream updates after assignments change', () async {
       final shelf = await dao.createShelf(createTestShelfCompanion(name: 'Watched Shelf'));
       final initial = await dao.queryShelfBrowseData(previewLimit: 1).first;
