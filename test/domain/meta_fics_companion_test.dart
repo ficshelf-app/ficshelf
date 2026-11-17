@@ -1,5 +1,5 @@
 import 'package:ficshelf/core/domain/meta_fics_companion.dart';
-import 'package:ficshelf/core/network/dto/fic_status.dart';
+import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:flutter_test/flutter_test.dart';
 

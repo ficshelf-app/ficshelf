@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import 'package:ficshelf/core/network/dto/fic_status.dart';
-import 'package:ficshelf/core/network/dto/read_status.dart';
+import 'package:ficshelf/core/model/fic_status.dart';
+import 'package:ficshelf/core/model/read_status.dart';
 import 'package:uuid/uuid.dart';
 
 class Fics extends Table {

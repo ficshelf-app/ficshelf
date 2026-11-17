@@ -1,9 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/model/fic_status.dart';
+import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
-import 'package:ficshelf/core/network/dto/fic_status.dart';
-import 'package:ficshelf/core/network/dto/read_status.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';

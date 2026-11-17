@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/database/fics_table.dart';
-import 'package:ficshelf/core/network/dto/fic_status.dart';
+import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:injectable/injectable.dart';
 

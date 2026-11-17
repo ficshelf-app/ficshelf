@@ -1,5 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/network/dto/read_status.dart';
+import 'package:ficshelf/core/model/read_status.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 

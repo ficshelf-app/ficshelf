@@ -4,7 +4,7 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
-import 'package:ficshelf/core/network/dto/fic_status.dart';
+import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_harness.dart';

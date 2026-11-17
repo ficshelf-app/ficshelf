@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:ficshelf/core/network/dto/fic_status.dart';
-import 'package:ficshelf/core/network/dto/read_status.dart';
+import 'package:ficshelf/core/model/fic_status.dart';
+import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';

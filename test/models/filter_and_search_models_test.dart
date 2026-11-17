@@ -1,5 +1,5 @@
-import 'package:ficshelf/core/network/dto/fic_status.dart';
-import 'package:ficshelf/core/network/dto/read_status.dart';
+import 'package:ficshelf/core/model/fic_status.dart';
+import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/features/library/data/search_criteria.dart';
 import 'package:flutter_test/flutter_test.dart';
 

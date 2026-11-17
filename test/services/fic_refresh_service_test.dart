@@ -7,7 +7,7 @@ import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/domain/meta_fics_companion.dart';
-import 'package:ficshelf/core/network/dto/fic_status.dart';
+import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/services/fic_refresh_service.dart';
 import 'package:ficshelf/services/metadata_service.dart';

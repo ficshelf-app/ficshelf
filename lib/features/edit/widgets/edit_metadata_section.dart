@@ -1,5 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/network/dto/fic_status.dart';
+import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/fields/single_select_button.dart';
