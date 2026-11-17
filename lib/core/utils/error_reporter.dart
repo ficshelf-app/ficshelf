@@ -1,4 +1,5 @@
 import 'package:ficshelf/core/utils/app_notifications.dart';
+import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:injectable/injectable.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,7 +9,7 @@ class ErrorReporter {
     log(error, stackTrace);
 
     if (context != null && context.mounted) {
-      AppNotifications.showError(context, message ?? error.toString());
+      AppNotifications.showError(context, message ?? userMessage(error));
     }
   }
 

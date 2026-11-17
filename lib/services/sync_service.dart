@@ -7,6 +7,7 @@ import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/domain/sync_reconciler.dart';
 import 'package:ficshelf/core/environments.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/services/sync_remote.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
@@ -131,7 +132,7 @@ class SyncService {
       lastSyncAt.value = now;
     } catch (e, stackTrace) {
       _errorReporter.log(e, stackTrace);
-      lastError.value = '$e';
+      lastError.value = userMessage(e);
       syncedCount = 0;
     } finally {
       _pendingUserId = null;

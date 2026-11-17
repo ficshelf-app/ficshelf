@@ -2,6 +2,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/features/library/widgets/library_indicators.dart';
 import 'package:ficshelf/features/library/widgets/library_item.dart';
 import 'package:ficshelf/features/library/widgets/library_item_shimmer.dart';
@@ -57,11 +58,11 @@ class LibraryPagedList extends HookWidget {
                 );
           },
           firstPageErrorIndicatorBuilder: (context) => LibraryErrorIndicator(
-            error: pagingController.error.toString(),
+            error: userMessage(pagingController.error),
             onRetry: onClearFilters,
           ),
           newPageErrorIndicatorBuilder: (context) => LibraryErrorIndicator(
-            error: pagingController.error.toString(),
+            error: userMessage(pagingController.error),
             onRetry: onClearFilters,
           ),
           noItemsFoundIndicatorBuilder: (context) {

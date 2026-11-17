@@ -32,7 +32,7 @@ class SettingsWordCloud extends StatelessWidget {
                 icon: M3EIcons.error_outline_rounded,
                 iconColor: context.error,
                 title: "Couldn't load tags",
-                message: '${snapshot.error}',
+                message: 'Try again in a moment.',
               ).expanded()
             else if (!snapshot.hasData || snapshot.data!.isEmpty)
               const AppStateView(

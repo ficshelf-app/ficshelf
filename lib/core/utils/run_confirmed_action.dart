@@ -1,6 +1,7 @@
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/destructive_style.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,9 +66,14 @@ Future<bool> runConfirmedAction(
     }
 
     if (errorReporter != null) {
-      errorReporter.handle(e, stackTrace, context: context, message: errorMessage ?? e.toString());
+      errorReporter.handle(
+        e,
+        stackTrace,
+        context: context,
+        message: errorMessage ?? userMessage(e),
+      );
     } else {
-      AppNotifications.showError(context, errorMessage ?? e.toString());
+      AppNotifications.showError(context, errorMessage ?? userMessage(e));
     }
     return false;
   }

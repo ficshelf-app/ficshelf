@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 typedef AuthFlow = ({
   String? errorMessage,
@@ -30,10 +30,8 @@ AuthFlow useAuthFlow() {
     isAuthLoading.value = true;
     try {
       await attempt();
-    } on AuthException catch (e) {
-      errorMessage.value = e.message;
-    } catch (_) {
-      errorMessage.value = 'An unexpected error occurred.';
+    } catch (e) {
+      errorMessage.value = userMessage(e);
     } finally {
       isAuthLoading.value = false;
     }
