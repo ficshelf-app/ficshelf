@@ -23,6 +23,8 @@ Used across mobile and desktop environments during active reading sessions, offl
 - Supabase cloud synchronization with LWW reconciliation and conflict resolution.
 - Device security: Biometric gating (fingerprint / Face ID) on startup.
 - Connected services: BookFusion API key integration for direct uploads; AO3 session token for restricted/archive-locked fic access.
+- Ongoing-fic refresh: opt-in checks of ongoing fics for new chapters or completion, paced per site, run on app open and in a nightly background sweep (Android; iOS best-effort), with one summary notification per sweep.
+- Milestones: persistent, account-synced achievements (library, reading, habit, seasonal) surfaced as dashboard banners and a Milestones screen; an earned unlock is never taken back.
 - Resilient offline mode: Explicit warnings before destructive actions or offline logouts.
 
 ## Brand Commitments
