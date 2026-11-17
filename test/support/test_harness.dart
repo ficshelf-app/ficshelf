@@ -41,6 +41,9 @@ class TestLocalAuthentication extends LocalAuthentication {
   final bool available;
 
   @override
+  Future<bool> isDeviceSupported() async => available;
+
+  @override
   Future<bool> get canCheckBiometrics async => available;
 
   @override

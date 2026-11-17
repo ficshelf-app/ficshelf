@@ -109,6 +109,8 @@ class Settings {
   final ValueNotifier<bool> hasFfnSession = ValueNotifier(false);
   final ffnAccount = ValueNotifier<String?>(null);
 
+  bool biometricsDisabledAtStartup = false;
+
   final LocalAuthentication localAuth;
   final SecureSettingsStore _secureStore;
   late SharedPreferences _settingsPrefs;
@@ -128,19 +130,20 @@ class Settings {
     raceSources.value = _settingsPrefs.getBool('raceSources') ?? true;
     checkOngoingFics.value = _settingsPrefs.getBool('checkOngoingFics') ?? false;
     refreshWifiOnly.value = _settingsPrefs.getBool('refreshWifiOnly') ?? true;
-    biometricsAvailable.value =
-        !kIsWeb &&
-        await localAuth.canCheckBiometrics &&
-        (await localAuth.getAvailableBiometrics()).isNotEmpty;
+    biometricsAvailable.value = !kIsWeb && await localAuth.isDeviceSupported();
     await _loadIntegrationSettings();
-
-    isUnlocked.value = !biometricsAvailable.value && !biometricsEnabled.value;
 
     biometricsEnabled.addListener(_enabledListener);
     fichubEnabled.addListener(_fichubListener);
     raceSources.addListener(_raceSourcesListener);
     checkOngoingFics.addListener(_checkOngoingFicsListener);
     refreshWifiOnly.addListener(_refreshWifiOnlyListener);
+
+    if (!biometricsAvailable.value && biometricsEnabled.value) {
+      biometricsEnabled.value = false;
+      biometricsDisabledAtStartup = true;
+    }
+    isUnlocked.value = !biometricsAvailable.value && !biometricsEnabled.value;
   }
 
   Future<String?> readBookFusionApiKey() => _secureStore.read(_bookFusionApiKey);

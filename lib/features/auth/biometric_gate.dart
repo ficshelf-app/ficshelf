@@ -31,6 +31,15 @@ class BiometricGate extends HookWidget {
                       subtitle: 'Please authenticate to open FicShelf',
                     ),
                     const SizedBox(height: AppSpacing.xl),
+                    if (controller.errorMessage case final message?) ...[
+                      Text(
+                        message,
+                        textAlign: .center,
+                        style: M3ETheme.of(context).typeScale.bodyMedium
+                            .copyWith(color: M3ETheme.of(context).colorScheme.error),
+                      ).paddingSymmetric(horizontal: AppSpacing.xl),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
                     M3EButton.icon(
                       onPressed: controller.isAuthenticating ? null : controller.onAuthenticate,
                       size: M3EButtonSize.md,

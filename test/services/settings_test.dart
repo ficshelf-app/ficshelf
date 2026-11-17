@@ -24,6 +24,24 @@ void main() {
       settings.dispose();
     });
 
+    test('turns the lock off at startup when the device cannot authenticate', () async {
+      SharedPreferences.setMockInitialValues({'biometricsEnabled': true});
+
+      final settings = Settings(
+        localAuth: TestLocalAuthentication(false),
+        secureStore: TestSecureSettingsStore(),
+      );
+      await settings.initialize();
+
+      expect(settings.biometricsAvailable.value, false);
+      expect(settings.biometricsEnabled.value, false);
+      expect(settings.isUnlocked.value, true);
+      expect(settings.biometricsDisabledAtStartup, true);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('biometricsEnabled'), false);
+      settings.dispose();
+    });
+
     test('persists biometricsEnabled changes through the listener', () async {
       final settings = Settings(
         localAuth: TestLocalAuthentication(false),

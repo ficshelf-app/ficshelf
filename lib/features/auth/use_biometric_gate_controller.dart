@@ -1,25 +1,29 @@
 import 'dart:async';
 
-import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/settings.dart';
+import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:local_auth/local_auth.dart';
+
+const _lockTurnedOffMessage = 'Biometric lock turned off: no screen lock on this device';
 
 typedef BiometricGateControllerState = ({
   bool isLocked,
   bool isAuthenticating,
+  String? errorMessage,
   VoidCallback onAuthenticate,
   VoidCallback onUserActivity,
 });
 
 BiometricGateControllerState useBiometricGateController() {
-  final context = useContext();
   final settings = getIt<Settings>();
   final biometricsEnabled = useValueListenable(settings.biometricsEnabled);
-  final errorReporter = getIt<ErrorReporter>();
 
   final isAuthenticating = useState(false);
+  final errorMessage = useState<String?>(null);
   final lastActiveTime = useRef(DateTime.now());
 
   const inactivityTimeout = Duration(minutes: 5);
@@ -37,25 +41,44 @@ BiometricGateControllerState useBiometricGateController() {
     }
   }
 
+  void turnLockOff() {
+    settings.biometricsEnabled.value = false;
+    AppNotifications.showGlobal(_lockTurnedOffMessage);
+  }
+
   Future<void> authenticate() async {
     if (isAuthenticating.value) return;
     isAuthenticating.value = true;
+    errorMessage.value = null;
     try {
       final didAuthenticate = await settings.localAuth.authenticate(
         localizedReason: 'Please authenticate to open FicShelf',
-        biometricOnly: true,
       );
       if (didAuthenticate) {
         settings.isUnlocked.value = true;
       }
-    } on PlatformException catch (e, stack) {
-      if (context.mounted) {
-        errorReporter.handle(e, stack, context: context, message: 'Authentication failed');
+    } on LocalAuthException catch (e) {
+      switch (e.code) {
+        case .userCanceled || .systemCanceled || .authInProgress:
+          break;
+        case .noCredentialsSet || .noBiometricsEnrolled || .noBiometricHardware:
+          turnLockOff();
+        case _:
+          errorMessage.value = userMessage(e);
       }
     } finally {
       isAuthenticating.value = false;
     }
   }
+
+  useEffect(() {
+    if (settings.biometricsDisabledAtStartup) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        AppNotifications.showGlobal(_lockTurnedOffMessage);
+      });
+    }
+    return null;
+  }, const []);
 
   useEffect(() {
     if (biometricsEnabled && !settings.isUnlocked.value) {
@@ -92,6 +115,7 @@ BiometricGateControllerState useBiometricGateController() {
   return (
     isLocked: biometricsEnabled && !settings.isUnlocked.value,
     isAuthenticating: isAuthenticating.value,
+    errorMessage: errorMessage.value,
     onAuthenticate: onAuthenticate,
     onUserActivity: resetInactivityTimer,
   );
