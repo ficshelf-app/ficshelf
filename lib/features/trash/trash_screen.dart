@@ -35,28 +35,31 @@ class TrashScreen extends HookWidget {
               AppSpacing.xl,
               AppChrome.shellScrollClearance(context),
             )
-          : SingleChildScrollView(
-              padding: .only(bottom: AppChrome.shellScrollClearance(context)),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  TrashSummary(
+          : CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: TrashSummary(
                     count: controller.fics.length,
                     onRestoreAll: controller.onRestoreAll,
                     onClearAll: controller.onClearAll,
                   ),
-                  M3EList(
-                    itemCount: controller.fics.length,
-                    colorBuilder: (_) => M3ETheme.of(context).colorScheme.surfaceContainerLow,
-                    innerRadius: AppRadius.cornerJoin,
-                    margin: const .symmetric(horizontal: AppSpacing.sm),
-                    padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
-                    semanticLabelBuilder: (index) => controller.fics[index].title,
-                    itemBuilder: (context, index) =>
-                        _item(context, controller, controller.fics[index]),
+                ),
+                M3EList.sliver(
+                  itemCount: controller.fics.length,
+                  colorBuilder: (_) => M3ETheme.of(context).colorScheme.surfaceContainerLow,
+                  innerRadius: AppRadius.cornerJoin,
+                  margin: .fromLTRB(
+                    AppSpacing.sm,
+                    0,
+                    AppSpacing.sm,
+                    AppChrome.shellScrollClearance(context),
                   ),
-                ],
-              ),
+                  padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+                  semanticLabelBuilder: (index) => controller.fics[index].title,
+                  itemBuilder: (context, index) =>
+                      _item(context, controller, controller.fics[index]),
+                ),
+              ],
             ),
     );
   }
