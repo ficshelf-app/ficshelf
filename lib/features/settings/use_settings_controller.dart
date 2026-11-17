@@ -14,7 +14,7 @@ import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/features/auth/logout_screen.dart' show LogoutScreen;
-import 'package:ficshelf/features/settings/widgets/integration_settings_dialogs.dart';
+import 'package:ficshelf/features/settings/widgets/integration_settings_sheets.dart';
 import 'package:ficshelf/features/settings/widgets/settings_word_cloud.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -359,15 +359,15 @@ SettingsControllerState useSettingsController() {
   }, [context, user]);
 
   final onOpenBookFusionSettings = useCallback(() {
-    showBookFusionSettingsDialog(context, settings);
+    showBookFusionSettingsSheet(context, settings);
   }, [context, settings]);
 
   final onOpenAo3Settings = useCallback(() {
-    showAo3SessionSettingsDialog(context, settings);
+    showAo3SessionSettingsSheet(context, settings);
   }, [context, settings]);
 
   final onOpenFfnSettings = useCallback(() {
-    showFfnSessionSettingsDialog(context, settings);
+    showFfnSessionSettingsSheet(context, settings);
   }, [context, settings]);
 
   final onFichubToggled = useCallback((bool value) {

@@ -16,7 +16,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-Future<void> showBookFusionSettingsDialog(BuildContext context, Settings settings) async {
+Future<void> showBookFusionSettingsSheet(BuildContext context, Settings settings) async {
   await showM3EModalBottomSheet<void>(
     context: context,
     enableDrag: false,
@@ -24,7 +24,7 @@ Future<void> showBookFusionSettingsDialog(BuildContext context, Settings setting
   );
 }
 
-Future<void> showAo3SessionSettingsDialog(
+Future<void> showAo3SessionSettingsSheet(
   BuildContext context,
   Settings settings, {
   MetadataService? metadataService,
@@ -37,7 +37,7 @@ Future<void> showAo3SessionSettingsDialog(
   );
 }
 
-Future<void> showFfnSessionSettingsDialog(
+Future<void> showFfnSessionSettingsSheet(
   BuildContext context,
   Settings settings, {
   MetadataService? metadataService,

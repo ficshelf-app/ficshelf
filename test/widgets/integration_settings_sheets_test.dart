@@ -1,7 +1,7 @@
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/utils/settings.dart';
-import 'package:ficshelf/features/settings/widgets/integration_settings_dialogs.dart';
+import 'package:ficshelf/features/settings/widgets/integration_settings_sheets.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -48,7 +48,7 @@ void main() {
       await tester.pumpWidget(
         createTestApp(
           builder: (context) => ElevatedButton(
-            onPressed: () => showBookFusionSettingsDialog(context, settings),
+            onPressed: () => showBookFusionSettingsSheet(context, settings),
             child: const Text('Open'),
           ),
         ),
@@ -79,7 +79,7 @@ void main() {
       await tester.pumpWidget(
         createTestApp(
           builder: (context) => ElevatedButton(
-            onPressed: () => showBookFusionSettingsDialog(context, settings),
+            onPressed: () => showBookFusionSettingsSheet(context, settings),
             child: const Text('Open'),
           ),
         ),
@@ -131,7 +131,7 @@ void main() {
       await tester.pumpWidget(
         createTestApp(
           builder: (context) => ElevatedButton(
-            onPressed: () => showAo3SessionSettingsDialog(context, settings),
+            onPressed: () => showAo3SessionSettingsSheet(context, settings),
             child: const Text('Open'),
           ),
         ),
@@ -162,7 +162,7 @@ void main() {
       await tester.pumpWidget(
         createTestApp(
           builder: (context) => ElevatedButton(
-            onPressed: () => showAo3SessionSettingsDialog(context, settings),
+            onPressed: () => showAo3SessionSettingsSheet(context, settings),
             child: const Text('Open'),
           ),
         ),
@@ -197,7 +197,7 @@ void main() {
       await tester.pumpWidget(
         createTestApp(
           builder: (context) => ElevatedButton(
-            onPressed: () => showAo3SessionSettingsDialog(context, settings),
+            onPressed: () => showAo3SessionSettingsSheet(context, settings),
             child: const Text('Open'),
           ),
         ),
@@ -221,7 +221,7 @@ void main() {
         await tester.pumpWidget(
           createTestApp(
             builder: (context) => ElevatedButton(
-              onPressed: () => showAo3SessionSettingsDialog(context, settings),
+              onPressed: () => showAo3SessionSettingsSheet(context, settings),
               child: const Text('Open'),
             ),
           ),
@@ -263,7 +263,7 @@ void main() {
         createTestApp(
           builder: (context) => ElevatedButton(
             onPressed: () =>
-                showFfnSessionSettingsDialog(context, settings, metadataService: service),
+                showFfnSessionSettingsSheet(context, settings, metadataService: service),
             child: const Text('Open'),
           ),
         ),
