@@ -24,6 +24,7 @@ typedef EditControllerState = ({
   FicFormController form,
   GlobalKey<FormState> formKey,
   bool isLoading,
+  bool isSaving,
   bool isInitialLoadComplete,
   bool hasUnsavedChanges,
   String? fetchError,
@@ -45,6 +46,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
   final errorReporter = getIt<ErrorReporter>();
 
   final isLoading = useState(false);
+  final isSaving = useState(false);
   final isInitialLoadComplete = useState(ficId == null && url == null);
   final hasUnsavedChanges = useState(false);
   final fetchError = useState<String?>(null);
@@ -78,6 +80,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
 
     form.commitTagInput();
     isLoading.value = true;
+    isSaving.value = true;
     try {
       final ficData = form.toCompanion();
       await db.saveFic(
@@ -96,6 +99,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
       errorReporter.handle(e, stackTrace, context: context);
     } finally {
       isLoading.value = false;
+      isSaving.value = false;
     }
   }
 
@@ -194,6 +198,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
   }, [context, db, errorReporter, ficId, form]);
 
   final onClose = useCallback(() async {
+    if (isSaving.value) return;
     AppHaptics.select();
     if (!context.mounted) return;
     if (!hasUnsavedChanges.value) {
@@ -211,6 +216,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
     form: form,
     formKey: formKey,
     isLoading: isLoading.value,
+    isSaving: isSaving.value,
     isInitialLoadComplete: isInitialLoadComplete.value,
     hasUnsavedChanges: hasUnsavedChanges.value,
     fetchError: fetchError.value,

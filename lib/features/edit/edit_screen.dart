@@ -27,7 +27,7 @@ class EditScreen extends HookWidget {
     final form = controller.form;
 
     return PopScope(
-      canPop: !controller.hasUnsavedChanges,
+      canPop: !controller.hasUnsavedChanges && !controller.isSaving,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) controller.onClose();
       },
@@ -38,7 +38,7 @@ class EditScreen extends HookWidget {
           leading: M3EIconButton(
             icon: const Icon(M3EIcons.close),
             tooltip: 'Close',
-            onPressed: controller.onClose,
+            onPressed: controller.isSaving ? null : controller.onClose,
             variant: .standard,
           ),
         ),
