@@ -1,39 +1,98 @@
+import 'dart:async';
+
+import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:drift/drift.dart' show Selectable;
+import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/utils/date_preset.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
+import 'package:ficshelf/core/widgets/domain/date_filter_sheet.dart';
 import 'package:ficshelf/features/dashboard/widgets/stats/stat_card.dart';
 import 'package:ficshelf/features/dashboard/widgets/stats/stat_tile.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/router.gr.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DashboardStatsSection extends StatelessWidget {
-  const new({
-    required this.ficsReadSnapshot,
-    required this.ficsReadPreviousSnapshot,
-    required this.authorsReadSnapshot,
-    required this.authorsReadPreviousSnapshot,
-    required this.wordsReadSnapshot,
-    required this.wordsReadPreviousSnapshot,
-    required this.dateFilterLabel,
-    required this.periodDescription,
-    required this.isUnlocked,
-    required this.onOpenDateFilter,
-    super.key,
-  });
-  final AsyncSnapshot<int?> ficsReadSnapshot;
-  final AsyncSnapshot<int?> ficsReadPreviousSnapshot;
-  final AsyncSnapshot<int?> authorsReadSnapshot;
-  final AsyncSnapshot<int?> authorsReadPreviousSnapshot;
-  final AsyncSnapshot<int?> wordsReadSnapshot;
-  final AsyncSnapshot<int?> wordsReadPreviousSnapshot;
-  final String dateFilterLabel;
-  final String? periodDescription;
-  final bool isUnlocked;
-  final VoidCallback onOpenDateFilter;
+class DashboardStatsSection extends HookWidget {
+  const new({this.start, this.end, this.preset, this.category, super.key});
+  final DateTime? start;
+  final DateTime? end;
+  final String? preset;
+  final String? category;
 
   @override
   Widget build(BuildContext context) {
+    final db = getIt<FicsDao>();
+
+    final datePreset = preset ?? 'month';
+    final startDate = start ?? startDateForPreset(datePreset);
+    final endDate = end ?? endDateForPreset(datePreset);
+    final previousStartDate = useMemoized(() => previousStartDateForPreset(datePreset), [
+      datePreset,
+    ]);
+    final previousEndDate = useMemoized(() => previousEndDateForPreset(datePreset), [datePreset]);
+
+    final dateFilterLabel = useMemoized(
+      () => datePreset == 'custom'
+          ? '${DateFormat.yMd().format(startDate)} - ${DateFormat.yMd().format(endDate)}'
+          : labelForPreset(datePreset),
+      [datePreset],
+    );
+    final periodDescription = labelForPresetPrevious(datePreset);
+
+    final openDateFilter = useCallback(() async {
+      final result = await DateFilterSheet.show(
+        context: context,
+        initialStartDate: startDate,
+        initialEndDate: endDate,
+        initialPreset: datePreset,
+      );
+
+      if (result == null || !context.mounted) return;
+
+      final (:preset, startDate: newStart, endDate: newEnd) = result;
+
+      unawaited(
+        context.router.navigate(
+          preset == 'month'
+              ? DashboardRoute(category: category)
+              : DashboardRoute(start: newStart, end: newEnd, preset: preset, category: category),
+        ),
+      );
+    }, [startDate, endDate, datePreset, category]);
+
+    AsyncSnapshot<int?> useStat(
+      Selectable<int> Function({DateTime? startDate, DateTime? endDate}) query,
+      DateTime? from,
+      DateTime? to,
+    ) => useStream(
+      useMemoized(() => query(startDate: from, endDate: to).watchSingleOrNull(), [from, to]),
+    );
+
+    final ficsReadSnapshot = useStat(db.queryReadCount, startDate, endDate);
+    final ficsReadPreviousSnapshot = useStat(db.queryReadCount, previousStartDate, previousEndDate);
+    final authorsReadSnapshot = useStat(db.queryUniqueAuthorCount, startDate, endDate);
+    final authorsReadPreviousSnapshot = useStat(
+      db.queryUniqueAuthorCount,
+      previousStartDate,
+      previousEndDate,
+    );
+    final wordsReadSnapshot = useStat(db.queryWordsRead, startDate, endDate);
+    final wordsReadPreviousSnapshot = useStat(
+      db.queryWordsRead,
+      previousStartDate,
+      previousEndDate,
+    );
+
+    final settings = useMemoized(() => getIt<Settings>());
+    final isUnlocked = useValueListenable(settings.isUnlocked);
+
     return AppSection(
       header: AppSectionHeader(
         title: 'Statistics',
@@ -42,7 +101,7 @@ class DashboardStatsSection extends StatelessWidget {
           elevated: true,
           label: dateFilterLabel,
           leading: const Icon(M3EIcons.calendar_today),
-          onPressed: onOpenDateFilter,
+          onPressed: openDateFilter,
         ),
       ),
       child: Column(

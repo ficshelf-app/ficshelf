@@ -2,42 +2,27 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:drift/drift.dart' show Selectable;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/model/read_status.dart';
-import 'package:ficshelf/core/utils/date_preset.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
-import 'package:ficshelf/core/utils/settings.dart';
-import 'package:ficshelf/core/widgets/domain/date_filter_sheet.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef DashboardControllerState = ({
   List<Fic> currentlyReading,
-  String dateFilterLabel,
-  String? periodDescription,
   String discoveryCategory,
   List<Fic> discoveryItems,
   bool discoveryLoading,
-  AsyncSnapshot<int?> ficsReadSnapshot,
-  AsyncSnapshot<int?> ficsReadPreviousSnapshot,
-  AsyncSnapshot<int?> authorsReadSnapshot,
-  AsyncSnapshot<int?> authorsReadPreviousSnapshot,
-  AsyncSnapshot<int?> wordsReadSnapshot,
-  AsyncSnapshot<int?> wordsReadPreviousSnapshot,
   List<Milestone> milestones,
   List<UnseenUpdateFic> ficUpdates,
-  bool isUnlocked,
   RefreshCallback onRefresh,
-  Future<void> Function() onOpenDateFilter,
   VoidCallback onViewAllReading,
   ValueChanged<String?> onDiscoveryCategoryChanged,
   VoidCallback onDiscoverySeeAll,
@@ -58,41 +43,6 @@ DashboardControllerState useDashboardController({
   final milestonesDao = getIt<MilestonesDao>();
   final refreshDao = getIt<RefreshDao>();
   final errorReporter = getIt<ErrorReporter>();
-
-  final datePreset = preset ?? 'month';
-  final startDate = start ?? startDateForPreset(datePreset);
-  final endDate = end ?? endDateForPreset(datePreset);
-  final previousStartDate = useMemoized(() => previousStartDateForPreset(datePreset), [datePreset]);
-  final previousEndDate = useMemoized(() => previousEndDateForPreset(datePreset), [datePreset]);
-
-  final dateFilterLabel = useMemoized(
-    () => datePreset == 'custom'
-        ? '${DateFormat.yMd().format(startDate)} - ${DateFormat.yMd().format(endDate)}'
-        : labelForPreset(datePreset),
-    [datePreset],
-  );
-  final periodDescription = labelForPresetPrevious(datePreset);
-
-  final openDateFilter = useCallback(() async {
-    final result = await DateFilterSheet.show(
-      context: context,
-      initialStartDate: startDate,
-      initialEndDate: endDate,
-      initialPreset: datePreset,
-    );
-
-    if (result == null || !context.mounted) return;
-
-    final (:preset, startDate: newStart, endDate: newEnd) = result;
-
-    unawaited(
-      context.router.navigate(
-        preset == 'month'
-            ? DashboardRoute(category: category)
-            : DashboardRoute(start: newStart, end: newEnd, preset: preset, category: category),
-      ),
-    );
-  }, [startDate, endDate, datePreset, category]);
 
   final currentlyReadingSnapshot = useStream(
     useMemoized(() => db.queryCurrentlyReading(6).watch()),
@@ -175,48 +125,16 @@ DashboardControllerState useDashboardController({
     context.router.navigate(LibraryRoute(status: ReadStatus.reading.value));
   }, [context]);
 
-  AsyncSnapshot<int?> useStat(
-    Selectable<int> Function({DateTime? startDate, DateTime? endDate}) query,
-    DateTime? from,
-    DateTime? to,
-  ) => useStream(
-    useMemoized(() => query(startDate: from, endDate: to).watchSingleOrNull(), [from, to]),
-  );
-
-  final ficsReadSnapshot = useStat(db.queryReadCount, startDate, endDate);
-  final ficsReadPreviousSnapshot = useStat(db.queryReadCount, previousStartDate, previousEndDate);
-  final authorsReadSnapshot = useStat(db.queryUniqueAuthorCount, startDate, endDate);
-  final authorsReadPreviousSnapshot = useStat(
-    db.queryUniqueAuthorCount,
-    previousStartDate,
-    previousEndDate,
-  );
-  final wordsReadSnapshot = useStat(db.queryWordsRead, startDate, endDate);
-  final wordsReadPreviousSnapshot = useStat(db.queryWordsRead, previousStartDate, previousEndDate);
-
-  final settings = useMemoized(() => getIt<Settings>());
-  final isUnlocked = useValueListenable(settings.isUnlocked);
-
   final onRefresh = useCallback(db.triggerRefresh, [db]);
 
   return (
     currentlyReading: currentlyReading,
-    dateFilterLabel: dateFilterLabel,
-    periodDescription: periodDescription,
     discoveryCategory: discoveryCategory,
     discoveryItems: discoveryItems,
     discoveryLoading: discoveryLoading,
-    ficsReadSnapshot: ficsReadSnapshot,
-    ficsReadPreviousSnapshot: ficsReadPreviousSnapshot,
-    authorsReadSnapshot: authorsReadSnapshot,
-    authorsReadPreviousSnapshot: authorsReadPreviousSnapshot,
-    wordsReadSnapshot: wordsReadSnapshot,
-    wordsReadPreviousSnapshot: wordsReadPreviousSnapshot,
     milestones: milestones,
     ficUpdates: ficUpdates,
-    isUnlocked: isUnlocked,
     onRefresh: onRefresh,
-    onOpenDateFilter: openDateFilter,
     onViewAllReading: onViewAllReading,
     onDiscoveryCategoryChanged: onDiscoveryCategoryChanged,
     onDiscoverySeeAll: onDiscoverySeeAll,
