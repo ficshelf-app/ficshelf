@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// must never ask the user anything here — a cancel performed on this screen
 /// would have nothing to return to. The offline data-loss confirmation
 /// therefore lives in the calling screen (see
-/// `confirmLogoutAndLeave` in `use_settings_controller.dart`), before the
+/// `confirmLogoutAndLeave` in `use_account_controller.dart`), before the
 /// navigation happens.
 void useLogoutController() {
   final context = useContext();

@@ -1,40 +1,44 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/biometric_lock_switch.dart';
-import 'package:ficshelf/features/settings/use_settings_controller.dart';
 import 'package:ficshelf/features/settings/widgets/settings_list.dart';
+import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/router.gr.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsSecuritySection extends StatelessWidget {
-  const new({required this.controller, super.key});
-  final SettingsControllerState controller;
+class SettingsSecuritySection extends HookWidget {
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final settings = getIt<Settings>();
+    final enabled = useValueListenable(settings.biometricsEnabled);
+    final available = useValueListenable(settings.biometricsAvailable);
+
+    void toggle(bool value) => settings.biometricsEnabled.value = value;
+
     return SettingsList(
       title: 'Security',
       rows: [
         SettingsRow(
           icon: M3EIcons.fingerprint,
           headline: 'Biometric Lock',
-          supportingText: controller.biometricsAvailable ? 'Require on app open' : 'Not available',
-          enabled: controller.biometricsAvailable,
+          supportingText: available ? 'Require on app open' : 'Not available',
+          enabled: available,
           trailing: IgnorePointer(
-            child: BiometricLockSwitch(
-              value: controller.biometricsEnabled,
-              onChanged: controller.biometricsAvailable ? controller.onBiometricsToggled : null,
-            ),
+            child: BiometricLockSwitch(value: enabled, onChanged: available ? toggle : null),
           ),
           onTap: () {
-            if (controller.biometricsAvailable) {
-              controller.onBiometricsToggled(!controller.biometricsEnabled);
-            }
+            if (available) toggle(!enabled);
           },
         ),
         SettingsRow(
           icon: M3EIcons.info_outline,
           headline: 'About',
           supportingText: 'Version 1.0.0',
-          onTap: controller.onOpenAbout,
+          onTap: () => context.navigateTo(const AboutRoute()),
         ),
       ],
     );

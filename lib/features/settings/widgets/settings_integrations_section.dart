@@ -1,18 +1,19 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficfetch/ficfetch.dart' show ffnScrapeChapterLimit;
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/features/settings/use_settings_controller.dart';
+import 'package:ficshelf/features/settings/use_integrations_controller.dart';
 import 'package:ficshelf/features/settings/widgets/settings_list.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsIntegrationsSection extends StatelessWidget {
-  const new({required this.controller, super.key});
-  final SettingsControllerState controller;
+class SettingsIntegrationsSection extends HookWidget {
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = useIntegrationsController();
     return SettingsList(
       title: 'Integrations',
       rows: [

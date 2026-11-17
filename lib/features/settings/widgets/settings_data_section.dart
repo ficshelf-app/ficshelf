@@ -1,16 +1,17 @@
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/features/settings/use_settings_controller.dart';
+import 'package:ficshelf/features/settings/use_data_controller.dart';
 import 'package:ficshelf/features/settings/widgets/settings_list.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsDataSection extends StatelessWidget {
-  const new({required this.controller, super.key});
-  final SettingsControllerState controller;
+class SettingsDataSection extends HookWidget {
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = useDataController();
     final progress = controller.refreshProgress;
     return SettingsList(
       title: 'Data',

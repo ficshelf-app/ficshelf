@@ -2,17 +2,18 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/button_colors.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/sealed_header.dart';
-import 'package:ficshelf/features/settings/use_settings_controller.dart';
+import 'package:ficshelf/features/settings/use_account_controller.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsAccountHero extends StatelessWidget {
-  const new({required this.controller, super.key});
-  final SettingsControllerState controller;
+class SettingsAccountHero extends HookWidget {
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = useAccountController();
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
@@ -75,7 +76,10 @@ class SettingsAccountHero extends StatelessWidget {
                   maxLines: 1,
                 ),
               ).paddingOnly(right: SealedHeader.sealTextClearance),
-              Text(_statusText(isOnline), style: typeScale.bodyMedium.copyWith(color: onSurface)),
+              Text(
+                _statusText(controller, isOnline),
+                style: typeScale.bodyMedium.copyWith(color: onSurface),
+              ),
               InkWell(
                 onTap: controller.onOpenWordCloud,
                 borderRadius: .circular(AppRadius.sm),
@@ -133,7 +137,7 @@ class SettingsAccountHero extends StatelessWidget {
     );
   }
 
-  String _statusText(bool isOnline) {
+  String _statusText(AccountControllerState controller, bool isOnline) {
     if (!isOnline) return 'Offline mode · Stored locally on this device';
     if (controller.syncError != null) return controller.syncError!;
     if (!controller.isConnected) return 'Offline · Connect to sync';
