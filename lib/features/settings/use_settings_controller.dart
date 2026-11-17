@@ -7,15 +7,14 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
-import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/core/utils/settings.dart';
-import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/features/auth/logout_screen.dart' show LogoutScreen;
 import 'package:ficshelf/features/settings/widgets/ao3_settings_sheet.dart';
 import 'package:ficshelf/features/settings/widgets/bookfusion_settings_sheet.dart';
+import 'package:ficshelf/features/settings/widgets/change_password_sheet.dart';
 import 'package:ficshelf/features/settings/widgets/ffn_settings_sheet.dart';
 import 'package:ficshelf/features/settings/widgets/settings_word_cloud.dart';
 import 'package:ficshelf/injector.dart';
@@ -60,7 +59,7 @@ typedef SettingsControllerState = ({
   void Function() onOpenWordCloud,
   Future<void> Function() onSyncNow,
   Future<void> Function() onCheckUpdates,
-  Future<void> Function() onChangePassword,
+  VoidCallback onChangePassword,
   VoidCallback onLogout,
   Future<void> Function() onDeleteAllData,
   Future<void> Function() onDeleteAccount,
@@ -184,86 +183,9 @@ SettingsControllerState useSettingsController() {
     }
   }, [context, database, errorReporter]);
 
-  final onChangePassword = useCallback(() async {
-    final controller = TextEditingController();
-    final confirmController = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-
-    final confirmed = await M3EDialog.show<bool>(
-      context,
-      dialog: Builder(
-        builder: (dialogContext) {
-          return M3ESurface(
-            child: M3EDialog(
-              icon: const Icon(M3EIcons.lock_reset),
-              title: 'Update Password',
-              content: Form(
-                key: formKey,
-                child: Column(
-                  mainAxisSize: .min,
-                  children: [
-                    Text(
-                      "Enter your new password below. Make sure it's at least 6 characters long.",
-                      style: M3ETheme.of(dialogContext).typeScale.bodyMedium,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    M3ETextFormField(
-                      controller: controller,
-                      label: 'New Password',
-                      obscureText: true,
-                      showPasswordToggle: true,
-                      leading: const Icon(M3EIcons.lock_outline, size: AppIconSize.md),
-                      validator: (val) => (val?.length ?? 0) < 6 ? 'Minimum 6 characters' : null,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    M3ETextFormField(
-                      controller: confirmController,
-                      label: 'Confirm Password',
-                      obscureText: true,
-                      showPasswordToggle: true,
-                      leading: const Icon(M3EIcons.lock_outline, size: AppIconSize.md),
-                      validator: (val) {
-                        if (val != controller.text) return 'Passwords do not match';
-                        return null;
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                M3EButton.text(
-                  onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Cancel'),
-                ),
-                M3EButton.icon(
-                  onPressed: () {
-                    if (formKey.currentState!.validate()) {
-                      Navigator.pop(dialogContext, true);
-                    }
-                  },
-                  icon: const Icon(M3EIcons.check),
-                  label: const Text('Update Password'),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-
-    if (confirmed == true && context.mounted) {
-      try {
-        await auth.updateUser(UserAttributes(password: controller.text));
-        if (context.mounted) {
-          AppNotifications.showSuccess(context, 'Password updated successfully!');
-        }
-      } catch (e) {
-        if (context.mounted) {
-          AppNotifications.showError(context, 'Error updating password: $e');
-        }
-      }
-    }
-  }, [context, auth]);
+  final onChangePassword = useCallback(() {
+    unawaited(ChangePasswordSheet.show(context));
+  }, [context]);
 
   final onDeleteAccount = useCallback(() async {
     if (user?.isOffline == true) {

@@ -27,6 +27,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show UserAttributes, UserResponse;
 
 import '../support/test_harness.dart';
 
@@ -48,7 +49,21 @@ class FakeConnectionService extends Fake implements ConnectionService {
 
 class FakeTrashService extends Fake implements TrashService;
 
-class FakeAuth extends Fake implements Auth;
+class FakeAuth extends Fake implements Auth {
+  final updatedPasswords = <String?>[];
+
+  @override
+  Future<UserResponse> updateUser(UserAttributes attributes, {String? emailRedirectTo}) async {
+    updatedPasswords.add(attributes.password);
+    return UserResponse.fromJson({
+      'id': 'online-user-123',
+      'aud': 'authenticated',
+      'created_at': '2025-01-15T00:00:00Z',
+      'app_metadata': <String, dynamic>{},
+      'user_metadata': <String, dynamic>{},
+    });
+  }
+}
 
 class FakeMetadataService extends Fake implements MetadataService;
 
@@ -60,6 +75,7 @@ void main() {
   late FakeUserService userService;
   late Settings settings;
   late ErrorReporter errorReporter;
+  late FakeAuth auth;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -70,6 +86,7 @@ void main() {
     autoSyncService = FakeAutoSyncService();
     userService = FakeUserService();
     errorReporter = ErrorReporter();
+    auth = FakeAuth();
     settings = Settings(
       localAuth: TestLocalAuthentication(true),
       secureStore: TestSecureSettingsStore(),
@@ -83,7 +100,7 @@ void main() {
       ..registerSingleton<AutoSyncService>(autoSyncService)
       ..registerSingleton<UserService>(userService)
       ..registerSingleton<TrashService>(FakeTrashService())
-      ..registerSingleton<Auth>(FakeAuth())
+      ..registerSingleton<Auth>(auth)
       ..registerSingleton<Settings>(settings)
       ..registerSingleton<ErrorReporter>(errorReporter)
       ..registerSingleton<RefreshNotifications>(RefreshNotifications(database.refreshDao))
@@ -178,6 +195,39 @@ void main() {
     expect(find.text('Local Library'), findsOneWidget);
     expect(find.text('Exit Guest'), findsOneWidget);
     expect(find.text('Reset Local Data'), findsOneWidget);
+  });
+
+  testWidgets('change password sheet validates then updates the password', (tester) async {
+    setupViewport(tester);
+    userService.currentUser.value = AppUser(
+      id: 'online-user-123',
+      email: 'reader@example.com',
+      createdAt: DateTime(2025, 1, 15),
+      type: UserType.online,
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Password'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Update Password'), findsNWidgets(2));
+    final fields = find.byType(M3ETextFormField);
+    await tester.enterText(fields.at(0), 'hunter22');
+    await tester.enterText(fields.at(1), 'hunter23');
+    await tester.tap(find.widgetWithText(M3EButton, 'Update Password'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Passwords do not match'), findsOneWidget);
+    expect(auth.updatedPasswords, isEmpty);
+
+    await tester.enterText(fields.at(1), 'hunter22');
+    await tester.tap(find.widgetWithText(M3EButton, 'Update Password'));
+    await tester.pumpAndSettle();
+
+    expect(auth.updatedPasswords, ['hunter22']);
+    expect(find.text('Password updated successfully!'), findsOneWidget);
   });
 
   testWidgets('toggling biometric card updates setting', (tester) async {
