@@ -117,9 +117,9 @@ class Database extends _$Database {
     final importedUnlocks = _castJsonList(payload['milestone_unlocks']);
 
     await transaction(() async {
-      await ficsDao.importFics(importedFics);
+      final rekeyedFics = await ficsDao.importFics(importedFics);
       await shelvesDao.importShelves(importedShelves);
-      await shelvesDao.importFicShelves(importedAssignments);
+      await shelvesDao.importFicShelves(importedAssignments, ficIdRemap: rekeyedFics);
       await milestonesDao.importUnlocks(importedUnlocks);
     });
   }

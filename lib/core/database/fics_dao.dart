@@ -285,8 +285,14 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   }
 
   // Import/export
-  Future<void> importFics(List<Map<String, dynamic>> json) async {
+  Future<Map<String, String>> importFics(List<Map<String, dynamic>> json) async {
     final purgedIds = {for (final purged in await getAllPurgesForSync()) purged.ficId};
+    final rekeyed = {
+      for (final map in json)
+        if (map['id'] case final String id
+            when !Uuid.isValidUUID(fromString: id) || purgedIds.contains(id))
+          id: const Uuid().v4(),
+    };
     await batch((batch) {
       batch.insertAll(
         fics,
@@ -294,8 +300,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
           (map) => Fic.fromJson({
             ...map,
             'id': switch (map['id']) {
-              final String id when Uuid.isValidUUID(fromString: id) && !purgedIds.contains(id) =>
-                id,
+              final String id => rekeyed[id] ?? id,
               _ => const Uuid().v4(),
             },
             'tags': map['tags'] is List<dynamic>
@@ -315,6 +320,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
         mode: .insertOrReplace,
       );
     });
+    return rekeyed;
   }
 
   Future<void> deleteAllFics() async {

@@ -252,7 +252,10 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
     });
   }
 
-  Future<void> importFicShelves(List<Map<String, dynamic>> json) async {
+  Future<void> importFicShelves(
+    List<Map<String, dynamic>> json, {
+    Map<String, String> ficIdRemap = const {},
+  }) async {
     if (json.isEmpty) {
       return;
     }
@@ -264,7 +267,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
         .map(
           (map) => FicShelf.fromJson({
             ...map,
-            'ficId': _readAssignmentId(map, 'fic'),
+            'ficId': ficIdRemap[_readAssignmentId(map, 'fic')] ?? _readAssignmentId(map, 'fic'),
             'shelfId': _readAssignmentId(map, 'shelf'),
             'modified_at': map['modified_at'] ?? DateTime.now().toUtc().toIso8601String(),
             'is_deleted': map['is_deleted'] ?? false,

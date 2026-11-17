@@ -105,6 +105,22 @@ void main() {
       expect(importedFics.single.tags, '["legacy"]');
     });
 
+    test('restoring a backup after clearing the library keeps shelf assignments', () async {
+      final fic = await db.ficsDao.createFic(createTestFicsCompanion(title: 'Shelved'));
+      final shelf = await db.shelvesDao.createShelf(createTestShelfCompanion());
+      await db.shelvesDao.assignFicToShelf(fic.id, shelf.id);
+      final exported = jsonDecode(jsonEncode(await db.exportLibraryData()));
+      await db.ficsDao.deleteAllFics();
+
+      await db.importLibraryData(exported);
+
+      final restored = await db.select(db.fics).getSingle();
+      final assignment = await db.select(db.ficShelves).getSingle();
+      expect(restored.id, isNot(fic.id));
+      expect(assignment.ficId, restored.id);
+      expect(assignment.shelfId, shelf.id);
+    });
+
     test('restores milestone unlocks with their timestamps and seen state', () async {
       await db.milestonesDao.insertUnlocks(['fics_1', 'fics_10'], DateTime.utc(2024));
       await db.milestonesDao.markSeen(['fics_1']);
