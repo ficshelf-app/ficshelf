@@ -65,10 +65,7 @@ class DashboardScreen extends HookWidget {
                 header: const AppSectionHeader(title: 'Discovery'),
                 child: DiscoverySection(
                   category: controller.discoveryCategory,
-                  fics: controller.discoveryItems,
-                  isLoading: controller.discoveryLoading,
                   onCategoryChanged: controller.onDiscoveryCategoryChanged,
-                  onSeeAll: controller.onDiscoverySeeAll,
                 ),
               ),
               SizedBox(height: AppChrome.shellScrollClearance(context)),
