@@ -2,12 +2,11 @@ import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/utils/shelf_colors.dart';
-import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:ficshelf/core/widgets/app_back_button.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/core/widgets/domain/refresh_update_badge.dart';
+import 'package:ficshelf/core/widgets/domain/shelf_icon.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -265,11 +264,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
         children: [
           for (final shelf in shelves) ...[
             M3EChip(
-              leading: Icon(
-                ShelfIcons.getIcon(shelf.icon),
-                size: AppIconSize.sm,
-                color: ShelfColors.parseColor(shelf.color) ?? scheme.secondary,
-              ),
+              leading: ShelfIcon(icon: shelf.icon, color: shelf.color, size: AppIconSize.sm),
               label: shelf.name,
               elevated: true,
               onPressed: manageShelves,

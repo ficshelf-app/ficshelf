@@ -4,9 +4,8 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/utils/shelf_colors.dart';
-import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
+import 'package:ficshelf/core/widgets/domain/shelf_icon.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:ficshelf/features/shelves/shelf_edit_sheet.dart';
 import 'package:ficshelf/injector.dart';
@@ -291,7 +290,6 @@ class _ShelvesListContent extends StatelessWidget {
         final ficCount = shelves[index].ficCount;
         final id = shelf.id;
         final isSelected = selectedIds.contains(id);
-        final shelfColor = ShelfColors.parseColor(shelf.color) ?? scheme.primary;
         final count = '$ficCount ${ficCount == 1 ? 'fic' : 'fics'}';
         final description = shelf.description?.trim() ?? '';
 
@@ -299,12 +297,7 @@ class _ShelvesListContent extends StatelessWidget {
           headline: shelf.name,
           supportingText: description.isEmpty ? count : '$count · $description',
           selected: isSelected,
-          leading: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(color: shelfColor.alphaPercent(26), shape: .circle),
-            child: Icon(ShelfIcons.getIcon(shelf.icon), size: AppIconSize.lg, color: shelfColor),
-          ),
+          leading: ShelfIconTile(icon: shelf.icon, color: shelf.color),
           trailing: allowMultiple
               ? M3ECheckbox(
                   value: isSelected,

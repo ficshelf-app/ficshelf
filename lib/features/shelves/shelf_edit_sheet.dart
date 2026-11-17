@@ -7,6 +7,7 @@ import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/discard_guard.dart';
+import 'package:ficshelf/core/widgets/domain/shelf_icon.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:ficshelf/features/shelves/use_shelf_edit_controller.dart';
@@ -32,7 +33,7 @@ class ShelfEditSheet extends HookWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
 
-    final shelfColor = ShelfColors.parseColor(controller.selectedColor.value) ?? scheme.primary;
+    final shelfColor = ShelfColors.of(scheme, controller.selectedColor.value);
     final colorNames = ShelfColors.shelfColors.keys.toList();
     final iconNames = ShelfIcons.icons.keys.toList();
 
@@ -49,17 +50,9 @@ class ShelfEditSheet extends HookWidget {
         children: [
           SheetTitle(
             controller.isExisting ? 'Edit Shelf' : 'New Shelf',
-            leading: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutCubic,
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(color: shelfColor.alphaPercent(18), shape: .circle),
-              child: Icon(
-                ShelfIcons.getIcon(controller.selectedIcon.value),
-                size: AppIconSize.lg,
-                color: shelfColor,
-              ),
+            leading: ShelfIconTile(
+              icon: controller.selectedIcon.value,
+              color: controller.selectedColor.value,
             ),
           ),
           Flexible(
