@@ -58,6 +58,7 @@ const _sitePause = <Site, PauseRange>{
 };
 
 const _successInterval = Duration(hours: 20);
+const _transientRetry = Duration(hours: 1);
 const _maxBackoffDays = 7;
 const _parked = Duration(days: 3650);
 const _leaseSlack = Duration(minutes: 1);
@@ -232,7 +233,7 @@ class FicRefreshService {
         return (proceed: false, answeredByApp: false);
       }
       await _recordFailure(tag, due, error, now, tally);
-      return (proceed: true, answeredByApp: false);
+      return (proceed: !_isTransient(error), answeredByApp: false);
     }
   }
 
@@ -337,6 +338,7 @@ class FicRefreshService {
         failures + 1,
         'unsupportedUrl',
       ),
+      _ when _isTransient(error) => (now.add(_transientRetry), failures, _errorCode(error)),
       _ => (now.add(_backoff(failures + 1)), failures + 1, _errorCode(error)),
     };
     await _refreshDao.recordCheck(
@@ -397,6 +399,9 @@ bool _blocksSite(int status) => switch (status) {
 };
 
 Duration _backoff(int failures) => Duration(days: min(1 << min(failures - 1, 3), _maxBackoffDays));
+
+bool _isTransient(Object error) =>
+    error is FetchException && error.statusCode == null && !error.declined;
 
 String _errorCode(Object error) => switch (error) {
   FetchException(:final statusCode?) => 'http$statusCode',

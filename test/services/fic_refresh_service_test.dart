@@ -309,16 +309,48 @@ void main() {
 
     test('failures double the delay up to seven days', () async {
       final fic = await seed('${_ao3}1');
-      metadata.errors['${_ao3}1'] = const FetchException('timeout');
+      metadata.errors['${_ao3}1'] = const FetchException('boom', statusCode: 500);
 
       for (final (failures, days) in [(1, 1), (2, 2), (3, 4), (4, 7), (5, 7)]) {
         final checkedAt = now;
         final state = await runAndReadState(fic.id);
         expect(state.consecutiveFailures, failures);
         expect(state.nextCheckAt, checkedAt.add(Duration(days: days)));
+        expect(state.lastError, 'http500');
+        now = state.nextCheckAt!;
+      }
+    });
+
+    test('a failure without a response retries in an hour and does not count', () async {
+      final fic = await seed('${_ao3}1');
+      metadata.errors['${_ao3}1'] = const FetchException('timeout');
+
+      for (var i = 0; i < 3; i++) {
+        final checkedAt = now;
+        final state = await runAndReadState(fic.id);
+        expect(state.consecutiveFailures, 0);
+        expect(state.nextCheckAt, checkedAt.add(const Duration(hours: 1)));
         expect(state.lastError, 'fetch');
         now = state.nextCheckAt!;
       }
+    });
+
+    test('a failure without a response stops its lane but not the others', () async {
+      await seed('${_ao3}1');
+      final untouched = await seed('${_ao3}2');
+      await seed('${_ffn}1');
+      metadata
+        ..errors['${_ao3}1'] = const FetchException('timeout')
+        ..metas['${_ffn}1'] = _meta('${_ffn}1');
+
+      final report = await runOnce();
+
+      expect(metadata.fetched, unorderedEquals(['${_ao3}1', '${_ffn}1']));
+      expect(report.failed, 1);
+      expect(
+        await (db.select(db.ficRefreshStates)..where((t) => t.ficId.equals(untouched.id))).get(),
+        isEmpty,
+      );
     });
 
     test('three not-found results in a row stop checking', () async {
