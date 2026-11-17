@@ -228,6 +228,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   Future<Fic?> permanentlyDeleteFic(String id) {
     return transaction(() async {
       await (delete(ficShelves)..where((t) => t.ficId.equals(id))).go();
+      await (delete(db.ficRefreshStates)..where((t) => t.ficId.equals(id))).go();
 
       final deleted = await (delete(fics)..where((fics) => fics.id.equals(id))).goAndReturn();
       return deleted.firstOrNull;
@@ -245,6 +246,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
 
       if (deletedIds.isNotEmpty) {
         await (delete(ficShelves)..where((t) => t.ficId.isIn(deletedIds.nonNulls))).go();
+        await (delete(db.ficRefreshStates)..where((t) => t.ficId.isIn(deletedIds.nonNulls))).go();
       }
 
       return await (delete(fics)..where((fics) => fics.isDeleted.equals(true))).goAndReturn();
@@ -293,6 +295,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   Future<void> deleteAllFics() async {
     await transaction(() async {
       await delete(ficShelves).go();
+      await delete(db.ficRefreshStates).go();
       await delete(fics).go();
       await delete(db.milestoneUnlocks).go();
     });

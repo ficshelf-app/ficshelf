@@ -167,6 +167,52 @@ void main() {
     });
   });
 
+  group('FicsDao refresh state cleanup', () {
+    Future<void> seedRefreshState(String ficId) => db.refreshDao.recordCheck(
+      ficId,
+      checkedAt: DateTime.utc(2024),
+      nextCheckAt: DateTime.utc(2024, 1, 2),
+      consecutiveFailures: 0,
+      unseenUpdate: .newChapters,
+    );
+
+    Future<Set<String>> refreshStateFicIds() async => {
+      for (final state in await db.select(db.ficRefreshStates).get()) state.ficId,
+    };
+
+    test('permanentlyDeleteFic removes the refresh state, soft delete keeps it', () async {
+      final fic = await dao.createFic(createTestFicsCompanion(title: 'Ongoing'));
+      await seedRefreshState(fic.id);
+
+      await dao.deleteFic(fic.id);
+      expect(await refreshStateFicIds(), {fic.id});
+
+      await dao.permanentlyDeleteFic(fic.id);
+      expect(await refreshStateFicIds(), isEmpty);
+    });
+
+    test('permanentlyDeleteAllDeleted removes refresh state of deleted fics only', () async {
+      final trashed = await dao.createFic(createTestFicsCompanion(title: 'Trashed'));
+      final live = await dao.createFic(createTestFicsCompanion(title: 'Live'));
+      await seedRefreshState(trashed.id);
+      await seedRefreshState(live.id);
+      await dao.deleteFic(trashed.id);
+
+      await dao.permanentlyDeleteAllDeleted();
+
+      expect(await refreshStateFicIds(), {live.id});
+    });
+
+    test('deleteAllFics removes every refresh state', () async {
+      final fic = await dao.createFic(createTestFicsCompanion(title: 'Ongoing'));
+      await seedRefreshState(fic.id);
+
+      await dao.deleteAllFics();
+
+      expect(await refreshStateFicIds(), isEmpty);
+    });
+  });
+
   group('FicsDao import/export', () {
     test('normalizes imported ids, tags, and is_deleted values; export omits id', () async {
       await dao.importFics([
