@@ -1,7 +1,9 @@
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/utils/settings.dart';
-import 'package:ficshelf/features/settings/widgets/integration_settings_sheets.dart';
+import 'package:ficshelf/features/settings/widgets/ao3_settings_sheet.dart';
+import 'package:ficshelf/features/settings/widgets/bookfusion_settings_sheet.dart';
+import 'package:ficshelf/features/settings/widgets/ffn_settings_sheet.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
