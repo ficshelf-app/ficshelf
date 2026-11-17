@@ -5,6 +5,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -27,6 +28,7 @@ typedef TrashControllerState = ({
 TrashControllerState useTrashController() {
   final context = useContext();
   final db = getIt<FicsDao>();
+  final errorReporter = getIt<ErrorReporter>();
   final trashService = getIt<TrashService>();
   final userService = getIt<UserService>();
   final user = useValueListenable(userService.currentUser);
@@ -40,11 +42,15 @@ TrashControllerState useTrashController() {
   );
 
   final onRestore = useCallback((Fic fic) async {
-    await db.restoreFic(fic.id);
-    AppHaptics.confirm();
-    if (!context.mounted) return;
-    AppNotifications.showSuccess(context, 'Restored "${fic.title}"');
-  }, [context, db]);
+    try {
+      await db.restoreFic(fic.id);
+      AppHaptics.confirm();
+      if (!context.mounted) return;
+      AppNotifications.showSuccess(context, 'Restored "${fic.title}"');
+    } catch (e, st) {
+      errorReporter.handle(e, st, context: context, message: 'Error restoring "${fic.title}"');
+    }
+  }, [context, db, errorReporter]);
 
   final onPermanentDelete = useCallback((Fic fic) async {
     await runConfirmedAction(
