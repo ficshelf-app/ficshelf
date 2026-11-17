@@ -119,6 +119,23 @@ void main() {
       expect(syncService.syncCalls, ['user-3']);
     });
 
+    test('refresh state writes do not trigger sync', () async {
+      userService.currentUser.value = createTestAppUser(type: .online, id: 'user-6');
+      await service.start();
+      syncService.syncCalls.clear();
+
+      final now = DateTime.now().toUtc();
+      await db.refreshDao.recordCheck(
+        'fic-1',
+        checkedAt: now,
+        nextCheckAt: now,
+        consecutiveFailures: 0,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+
+      expect(syncService.syncCalls, isEmpty);
+    });
+
     test('ignores local update notifications while remote changes are being applied', () async {
       userService.currentUser.value = createTestAppUser(type: .online, id: 'user-5');
       await service.start();

@@ -25,11 +25,16 @@ class AutoSyncService {
 
   final ValueNotifier<bool> isRunning = ValueNotifier(false);
 
+  TableUpdateQuery get _syncedTables {
+    final db = _db.attachedDatabase;
+    return TableUpdateQuery.onAllTables([db.fics, db.shelves, db.ficShelves, db.milestoneUnlocks]);
+  }
+
   Future<void> start() {
     if (isRunning.value) return Future.value();
     isRunning.value = true;
 
-    _updateListener = _db.tableUpdates().listen((event) {
+    _updateListener = _db.tableUpdates(_syncedTables).listen((event) {
       _scheduleSync();
     });
     _syncTimer = Timer.periodic(const Duration(minutes: 3), (_) {
