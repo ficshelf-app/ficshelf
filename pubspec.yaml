@@ -14,7 +14,6 @@ dependencies:
   awesome_extensions: ^2.1.0
   better_share_handler: ^1.1.1
   crypto: ^3.0.7
-  cupertino_ui: ^1.0.0
   curl_impersonate_dart:
     git:
       url: https://github.com/ficshelf-app/curl_impersonate_dart
@@ -29,7 +28,6 @@ dependencies:
   flutter_animate: ^4.5.2
   flutter_hooks: ^0.21.3+1
   flutter_local_notifications: ^23.0.2
-  flutter_native_splash: ^2.4.8
   flutter_scatter: ^0.2.0
   flutter_secure_storage: ^10.3.1
   freezed_annotation: ^3.1.0
@@ -40,7 +38,6 @@ dependencies:
   injectable: ^3.0.0
   internet_connection_checker_plus: ^3.1.0
   intl: ^0.20.3
-  json_annotation: ^4.12.0
   legalize: ^1.2.2
   local_auth: ^3.0.1
   marionette_flutter: ^0.7.0
@@ -64,7 +61,6 @@ dependencies:
 dev_dependencies:
   auto_route_generator: ^10.6.0
   build_runner: ^2.15.0
-  coverage: ^1.15.1
   drift_dev: ^2.34.1+1
   flutter_test:
     sdk: flutter
