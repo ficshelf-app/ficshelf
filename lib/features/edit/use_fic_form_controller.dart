@@ -10,6 +10,14 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+List<String> mergeTags(List<String> tags, String raw) {
+  final merged = [...tags];
+  for (final candidate in raw.split(',').map((t) => t.trim()).where((t) => t.isNotEmpty)) {
+    if (!merged.contains(candidate)) merged.add(candidate);
+  }
+  return merged;
+}
+
 class FicFormController {
   const new({
     required this.titleController,
@@ -21,6 +29,7 @@ class FicFormController {
     required this.updatedController,
     required this.wordsController,
     required this.reviewController,
+    required this.tagInputController,
     required this.wordsFocusNode,
     required this.createdDate,
     required this.updatedDate,
@@ -42,6 +51,7 @@ class FicFormController {
   final TextEditingController updatedController;
   final TextEditingController wordsController;
   final TextEditingController reviewController;
+  final TextEditingController tagInputController;
   final FocusNode wordsFocusNode;
   final ValueNotifier<DateTime?> createdDate;
   final ValueNotifier<DateTime?> updatedDate;
@@ -155,6 +165,7 @@ FicFormController useFicFormController() {
   final updatedController = useTextEditingController();
   final wordsController = useTextEditingController();
   final reviewController = useTextEditingController();
+  final tagInputController = useTextEditingController();
   final wordsFocusNode = useFocusNode();
 
   useListenable(sourceController);
@@ -197,6 +208,7 @@ FicFormController useFicFormController() {
     updatedController: updatedController,
     wordsController: wordsController,
     reviewController: reviewController,
+    tagInputController: tagInputController,
     wordsFocusNode: wordsFocusNode,
     createdDate: createdDate,
     updatedDate: updatedDate,

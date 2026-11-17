@@ -1,15 +1,18 @@
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TagListFormField extends HookWidget {
   const new({
+    required this.inputController,
     required this.onChanged,
     required this.labelText,
     required this.initialTags,
     super.key,
   });
+  final TextEditingController inputController;
   final ValueChanged<List<String>> onChanged;
   final List<String> initialTags;
   final String? labelText;
@@ -17,25 +20,13 @@ class TagListFormField extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final tags = useState<List<String>>(initialTags);
-    final inputController = useTextEditingController();
 
     void addTag(String raw) {
-      final candidates = raw.split(',').map((t) => t.trim()).where((t) => t.isNotEmpty);
-      final newTags = [...tags.value];
-      var changed = false;
-      for (final candidate in candidates) {
-        if (!newTags.contains(candidate)) {
-          newTags.add(candidate);
-          changed = true;
-        }
-      }
-      if (changed) {
-        tags.value = newTags;
-        inputController.clear();
-        onChanged(newTags);
-      } else {
-        inputController.clear();
-      }
+      final newTags = mergeTags(tags.value, raw);
+      inputController.clear();
+      if (newTags.length == tags.value.length) return;
+      tags.value = newTags;
+      onChanged(newTags);
     }
 
     void removeTag(String tag) {

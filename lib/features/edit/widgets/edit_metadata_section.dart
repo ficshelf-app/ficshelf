@@ -44,6 +44,7 @@ class EditMetadataSection extends StatelessWidget {
             ],
           ),
           TagListFormField(
+            inputController: form.tagInputController,
             initialTags: form.tags.value,
             onChanged: (value) => form.tags.value = value,
             labelText: 'Tags',
