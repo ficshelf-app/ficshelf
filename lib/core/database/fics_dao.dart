@@ -33,9 +33,14 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     final dbQuery = select(fics).join([])..where(fics.isDeleted.equals(false));
 
     if (criteria.shelfId != null) {
-      dbQuery
-        ..join([innerJoin(ficShelves, ficShelves.ficId.equalsExp(fics.id))])
-        ..where(ficShelves.shelfId.equals(criteria.shelfId!));
+      dbQuery.join([
+        innerJoin(
+          ficShelves,
+          ficShelves.ficId.equalsExp(fics.id) &
+              ficShelves.shelfId.equals(criteria.shelfId!) &
+              ficShelves.isDeleted.equals(false),
+        ),
+      ]);
     }
     dbQuery
       ..limit(pageSize, offset: (pageKey - 1) * pageSize)

@@ -98,6 +98,30 @@ void main() {
     });
   });
 
+  group('FicsDao shelf filter', () {
+    test('excludes fics removed from the shelf and returns them once re-assigned', () async {
+      final shelf = await db.shelvesDao.createShelf(createTestShelfCompanion(name: 'Filtered'));
+      final fic = await dao.createFic(createTestFicsCompanion(title: 'Moves Around'));
+
+      Future<List<Fic>> filterByShelf() => dao
+          .searchFics(
+            criteria: SearchCriteria(shelfId: shelf.id),
+            sortField: 'title',
+            sortDirection: 'asc',
+            pageKey: 1,
+            pageSize: 10,
+          )
+          .get();
+
+      await db.shelvesDao.assignFicToShelf(fic.id, shelf.id);
+      await db.shelvesDao.removeFicFromShelf(fic.id, shelf.id);
+      expect(await filterByShelf(), isEmpty);
+
+      await db.shelvesDao.assignFicToShelf(fic.id, shelf.id);
+      expect((await filterByShelf()).map((f) => f.id), [fic.id]);
+    });
+  });
+
   group('FicsDao mutations', () {
     test('updates rating, read state, soft delete, restore, and hard delete', () async {
       final fic = await dao.createFic(
