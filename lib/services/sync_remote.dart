@@ -22,6 +22,8 @@ class SyncRemote {
   final SupabaseClient _supabase;
 
   static const _pageSize = 1000;
+  static const _pushChunkSize = 500;
+  static const _requestTimeout = Duration(seconds: 30);
 
   Future<List<T>> _fetch<T>(
     String table,
@@ -38,7 +40,7 @@ class SyncRemote {
       for (final column in orderBy) {
         query = query.order(column);
       }
-      final page = await query.range(rows.length, rows.length + _pageSize - 1);
+      final page = await _send(query.range(rows.length, rows.length + _pageSize - 1));
       rows.addAll(page.map(fromJson));
       if (page.length < _pageSize) {
         return rows;
@@ -51,12 +53,13 @@ class SyncRemote {
     List<T> rows,
     Map<String, dynamic> Function(T row) toJson,
   ) async {
-    if (rows.isEmpty) {
-      return;
+    for (var start = 0; start < rows.length; start += _pushChunkSize) {
+      final chunk = rows.skip(start).take(_pushChunkSize).map(toJson).toList();
+      await _send(_supabase.from(table).upsert(chunk));
     }
-
-    await _supabase.from(table).upsert(rows.map(toJson).toList());
   }
+
+  Future<T> _send<T>(Future<T> request) => request.timeout(_requestTimeout);
 
   Future<List<Fic>> fetchFics(String userId) =>
       _fetch('fics', userId, ['id'], (json) => SupabaseFic.fromJson(json).toFic());

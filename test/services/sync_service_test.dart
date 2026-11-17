@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
@@ -25,9 +27,16 @@ class RecordingErrorReporter extends ErrorReporter {
 class RowLimitedHttpClient extends MockSupabaseHttpClient {
   static const maxRows = 1000;
 
+  bool hanging = false;
+  int writeRequests = 0;
+
   @override
   Future<StreamedResponse> send(BaseRequest request) {
-    if (request.method != 'GET') return super.send(request);
+    if (hanging) return Completer<StreamedResponse>().future;
+    if (request.method != 'GET') {
+      writeRequests++;
+      return super.send(request);
+    }
 
     final requested = int.tryParse(request.url.queryParameters['limit'] ?? '');
     final capped = requested == null || requested > maxRows ? maxRows : requested;
@@ -40,7 +49,7 @@ class RowLimitedHttpClient extends MockSupabaseHttpClient {
 
 void main() {
   late Database db;
-  late MockSupabaseHttpClient mockHttpClient;
+  late RowLimitedHttpClient mockHttpClient;
   late SupabaseClient supabase;
   late RecordingErrorReporter errorReporter;
 
@@ -129,6 +138,51 @@ void main() {
       await service.sync('user-1');
 
       expect(await db.select(db.fics).get(), hasLength(total));
+    });
+
+    test('uploads large pushes in chunks', () async {
+      final service = await SyncService.create(
+        db.ficsDao,
+        db.shelvesDao,
+        db.milestonesDao,
+        supabase,
+        errorReporter,
+      );
+      await db.batch((batch) {
+        batch.insertAll(db.fics, [
+          for (var i = 0; i < 1200; i++) createTestFicsCompanion(id: 'fic-$i'),
+        ]);
+      });
+
+      await service.sync('user-1');
+
+      expect(mockHttpClient.writeRequests, 3);
+      expect(await supabase.from('fics').select().range(1000, 1999), hasLength(200));
+    });
+
+    testWidgets('times out a hung request and recovers for the next sync', (tester) async {
+      final service = await SyncService.create(
+        db.ficsDao,
+        db.shelvesDao,
+        db.milestonesDao,
+        supabase,
+        errorReporter,
+      );
+      mockHttpClient.hanging = true;
+
+      final hung = service.sync('user-1');
+      await tester.pump();
+      expect(service.isSyncing.value, true);
+      await tester.pump(const Duration(seconds: 31));
+      await hung;
+
+      expect(service.isSyncing.value, false);
+      expect(service.lastError.value, isNotNull);
+      expect(errorReporter.logCalls, 1);
+
+      mockHttpClient.hanging = false;
+      await tester.runAsync(() => service.sync('user-1'));
+      expect(service.lastError.value, isNull);
     });
 
     test('uploads local fics, shelves, and assignments into an empty remote database', () async {
