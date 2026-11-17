@@ -1,5 +1,5 @@
 import 'package:ficfetch/ficfetch.dart';
-import 'package:ficshelf/features/edit/fetch_failure_message.dart';
+import 'package:ficshelf/core/utils/fetch_failure_message.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
