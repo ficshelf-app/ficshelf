@@ -191,9 +191,11 @@ class _ReviewSheet extends HookWidget {
   Widget build(BuildContext context) {
     final textController = useTextEditingController(text: fic.review ?? '');
     useListenable(textController);
+    final isSaving = useState(false);
 
     Future<void> save() async {
       final updatedText = textController.text.trim();
+      isSaving.value = true;
       try {
         await getIt<FicsDao>().updateFic(
           FicsCompanion(
@@ -201,12 +203,12 @@ class _ReviewSheet extends HookWidget {
             review: drift.Value(updatedText.isEmpty ? null : updatedText),
           ),
         );
+        if (context.mounted) Navigator.of(context).pop();
       } catch (e, st) {
-        if (context.mounted) {
-          getIt<ErrorReporter>().handle(e, st, context: context, message: 'Could not save review');
-        }
+        if (!context.mounted) return;
+        isSaving.value = false;
+        getIt<ErrorReporter>().handle(e, st, context: context, message: 'Could not save review');
       }
-      if (context.mounted) Navigator.of(context).pop();
     }
 
     return DiscardGuard(
@@ -228,10 +230,14 @@ class _ReviewSheet extends HookWidget {
             secondary: M3EButton(
               style: .text,
               size: .md,
-              onPressed: () => Navigator.of(context).maybePop(),
+              onPressed: isSaving.value ? null : () => Navigator.of(context).maybePop(),
               child: const Text('Cancel'),
             ),
-            primary: M3EButton(size: .md, onPressed: save, child: const Text('Save Note')),
+            primary: M3EButton(
+              size: .md,
+              onPressed: isSaving.value ? null : save,
+              child: const Text('Save Note'),
+            ),
           ),
         ],
       ),
