@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -17,7 +18,7 @@ typedef ShelfEditControllerState = ({
   bool isExisting,
   bool isDirty,
   ValueNotifier<bool> isWorking,
-  VoidCallback save,
+  Future<void> Function() save,
   Future<void> Function() delete,
 });
 
@@ -58,38 +59,41 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
     };
   }, [shelfId]);
 
-  void save() {
+  Future<void> save() async {
     if (isWorking.value) return;
     if (formKey.currentState?.validate() != true) return;
 
+    final description = descriptionController.text.trim();
     final shelf = ShelfCompanion(
       id: Value.absentIfNull(shelfId),
-      name: Value(nameController.text),
-      description: Value(descriptionController.text.isEmpty ? null : descriptionController.text),
+      name: Value(nameController.text.trim()),
+      description: Value(description.isEmpty ? null : description),
       color: Value(selectedColor.value),
       icon: Value(selectedIcon.value),
     );
 
     isWorking.value = true;
-    () async {
-      try {
-        if (shelfId == null) {
-          final created = await shelvesDao.createShelf(shelf);
-          if (context.mounted) {
-            AppNotifications.showSuccess(context, 'Shelf created');
-            Navigator.of(context).pop<Shelf>(created);
-          }
-        } else {
-          await shelvesDao.updateShelf(shelf);
-          if (context.mounted) {
-            AppNotifications.showSuccess(context, 'Shelf updated');
-            Navigator.of(context).pop<Shelf>();
-          }
+    try {
+      if (shelfId == null) {
+        final created = await shelvesDao.createShelf(shelf);
+        if (context.mounted) {
+          AppNotifications.showSuccess(context, 'Shelf created');
+          Navigator.of(context).pop<Shelf>(created);
         }
-      } finally {
-        isWorking.value = false;
+      } else {
+        await shelvesDao.updateShelf(shelf);
+        if (context.mounted) {
+          AppNotifications.showSuccess(context, 'Shelf updated');
+          Navigator.of(context).pop<Shelf>();
+        }
       }
-    }();
+    } catch (e, st) {
+      if (context.mounted) {
+        getIt<ErrorReporter>().handle(e, st, context: context, message: 'Could not save shelf');
+      }
+    } finally {
+      isWorking.value = false;
+    }
   }
 
   Future<void> delete() async {

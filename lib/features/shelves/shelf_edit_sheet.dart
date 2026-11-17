@@ -73,8 +73,9 @@ class ShelfEditSheet extends HookWidget {
                             label: 'Name',
                             isRequired: true,
                             showClearButton: true,
-                            validator: (value) =>
-                                value == null || value.isEmpty ? 'Please enter a name' : null,
+                            validator: (value) => value == null || value.trim().isEmpty
+                                ? 'Please enter a name'
+                                : null,
                           ),
                           M3ETextFormField(
                             controller: controller.descriptionController,
