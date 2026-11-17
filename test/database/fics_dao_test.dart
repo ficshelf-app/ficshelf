@@ -99,6 +99,25 @@ void main() {
     });
   });
 
+  group('FicsDao sort fallback', () {
+    test('unknown sort field and direction fall back to newest first', () async {
+      final older = await dao.createFic(createTestFicsCompanion(addedAt: .utc(2024)));
+      final newer = await dao.createFic(createTestFicsCompanion(addedAt: .utc(2024, 2)));
+
+      final results = await dao
+          .searchFics(
+            criteria: const SearchCriteria(),
+            sortField: 'foo',
+            sortDirection: 'bar',
+            pageKey: 1,
+            pageSize: 10,
+          )
+          .get();
+
+      expect(results.map((fic) => fic.id), [newer.id, older.id]);
+    });
+  });
+
   group('FicsDao shelf filter', () {
     test('excludes fics removed from the shelf and returns them once re-assigned', () async {
       final shelf = await db.shelvesDao.createShelf(createTestShelfCompanion(name: 'Filtered'));

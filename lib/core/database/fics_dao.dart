@@ -54,8 +54,8 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       ..limit(pageSize, offset: (pageKey - 1) * pageSize)
       ..orderBy([
         OrderingTerm(
-          expression: fics.columnsByName[sortField]!,
-          mode: sortDirection == 'desc' ? OrderingMode.desc : OrderingMode.asc,
+          expression: fics.columnsByName[sortField] ?? fics.addedAt,
+          mode: sortDirection == 'asc' ? OrderingMode.asc : OrderingMode.desc,
         ),
       ]);
 
