@@ -18,11 +18,17 @@ class MilestoneSections extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unlocked = kAllMilestones.where((m) => unlocks.containsKey(m.id)).toList();
+    final unlocked = _stableSorted(
+      kAllMilestones.where((m) => unlocks.containsKey(m.id)),
+      (a, b) => unlocks[b.id]!.unlockedAt.compareTo(unlocks[a.id]!.unlockedAt),
+    );
     final locked = kAllMilestones.where((m) => !unlocks.containsKey(m.id)).toList();
     final fresh = unlocked.where((m) => unlocks[m.id]!.seenAt == null).toList();
     final earlier = unlocked.where((m) => unlocks[m.id]!.seenAt != null).toList();
-    final next = locked.where((m) => !m.isHidden).toList();
+    final next = _stableSorted(
+      locked.where((m) => !m.isHidden),
+      (a, b) => stats == null ? 0 : b.progress(stats!).compareTo(a.progress(stats!)),
+    );
     final secretCount = locked.length - next.length;
 
     _Row unlockedRow(Milestone m) => _Row(
@@ -71,6 +77,18 @@ class MilestoneSections extends StatelessWidget {
       ],
     );
   }
+}
+
+List<Milestone> _stableSorted(
+  Iterable<Milestone> items,
+  int Function(Milestone a, Milestone b) compare,
+) {
+  final indexed = items.indexed.toList()
+    ..sort((a, b) {
+      final order = compare(a.$2, b.$2);
+      return order != 0 ? order : a.$1.compareTo(b.$1);
+    });
+  return [for (final (_, milestone) in indexed) milestone];
 }
 
 enum _MilestoneTone { fresh, earned, locked }

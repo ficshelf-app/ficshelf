@@ -45,4 +45,49 @@ void main() {
     expect(find.text('10 / 25'), findsOneWidget);
     expect(find.text(DateFormat.yMMMd().format(unlockedAt.toLocal())), findsOneWidget);
   });
+
+  testWidgets(
+    'orders unlocked newest first and locked by progress, keeping catalog order on ties',
+    (tester) async {
+      tester.view.physicalSize = const Size(1000, 20000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      MilestoneUnlock unlock(String id, DateTime at) =>
+          MilestoneUnlock(milestoneId: id, unlockedAt: at, seenAt: at, modifiedAt: at);
+
+      await tester.pumpWidget(
+        M3ETheme(
+          data: Themes.m3e,
+          child: MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: MilestoneSections(
+                  unlocks: {
+                    'fics_1': unlock('fics_1', DateTime.utc(2024)),
+                    'shelf_25': unlock('shelf_25', DateTime.utc(2024, 2)),
+                  },
+                  stats: MilestoneStats({MilestoneMetric.finishedCount.key: 9}),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      double top(String title) => tester.getTopLeft(find.text(title)).dy;
+      final titles = [
+        'Respectable Shelf',
+        'First Fiction',
+        'Growing Library',
+        'Devoted Reader',
+        'Triple Digits',
+        'The Hoarder',
+      ];
+
+      expect([...titles]..sort((a, b) => top(a).compareTo(top(b))), titles);
+    },
+  );
 }
