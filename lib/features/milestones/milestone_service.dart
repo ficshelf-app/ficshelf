@@ -6,6 +6,7 @@ import 'package:ficshelf/core/environments.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
+import 'package:ficshelf/features/milestones/milestone_stats_query.dart';
 import 'package:injectable/injectable.dart';
 
 @Environment(appEnvironment)

@@ -7,8 +7,6 @@ import 'package:ficshelf/core/database/fics_table.dart';
 import 'package:ficshelf/core/database/shelves_table.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/model/search_criteria.dart';
-import 'package:ficshelf/features/milestones/catalog/catalog.dart';
-import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 
@@ -336,15 +334,6 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
           ..orderBy([(f) => OrderingTerm(expression: const FunctionCallExpression('RANDOM', []))])
           ..limit(1))
         .getSingleOrNull();
-  }
-
-  Selectable<MilestoneStats> queryMilestoneStats() {
-    final metrics = {for (final m in kAllMilestones) m.metric.key: m.metric}.values;
-    final columns = metrics.map((m) => '(${m.sql}) AS ${m.key}').join(', ');
-    return customSelect(
-      'SELECT $columns',
-      readsFrom: {fics, db.shelves},
-    ).map((row) => MilestoneStats({for (final m in metrics) m.key: row.read<int>(m.key)}));
   }
 
   Future<void> triggerRefresh() async {

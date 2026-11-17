@@ -3,6 +3,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/features/milestones/milestone_service.dart';
+import 'package:ficshelf/features/milestones/milestone_stats_query.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/test_harness.dart';

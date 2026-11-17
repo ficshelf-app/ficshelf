@@ -5,6 +5,7 @@ import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/model/search_criteria.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
+import 'package:ficshelf/features/milestones/milestone_stats_query.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_harness.dart';
