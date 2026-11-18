@@ -68,11 +68,11 @@ const List<Milestone> habitsMilestones = [
     isHidden: true,
   ),
   Milestone(
-    id: 'tracking_ongoing',
-    title: 'In the Trenches',
-    description: 'Currently reading an unfinished, ongoing fic.',
+    id: 'finished_ongoing',
+    title: 'Caught Up',
+    description: 'Finished reading a fic that is still ongoing.',
     icon: M3EIcons.update,
-    metric: MilestoneMetric.ongoingReadingCount,
+    metric: MilestoneMetric.finishedOngoingCount,
     target: 1,
   ),
   Milestone(

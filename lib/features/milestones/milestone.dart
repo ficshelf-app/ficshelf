@@ -82,9 +82,9 @@ final class MilestoneMetric {
     "SELECT (EXISTS (SELECT 1 $_finishedFics AND source LIKE '%archiveofourown.org%')) "
         "+ (EXISTS (SELECT 1 $_finishedFics AND source LIKE '%fanfiction.net%'))",
   );
-  static const ongoingReadingCount = MilestoneMetric(
-    'ongoing_reading_count',
-    "SELECT COUNT(*) $_liveFics AND status = 'ongoing' AND read_status = 'reading'",
+  static const finishedOngoingCount = MilestoneMetric(
+    'finished_ongoing_count',
+    "SELECT COUNT(*) $_finishedFics AND status = 'ongoing'",
   );
   static const maxFicsPerDay = MilestoneMetric(
     'max_fics_per_day',
