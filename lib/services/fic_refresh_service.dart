@@ -239,14 +239,18 @@ class FicRefreshService {
 
   Future<void> _applyFetched(String tag, Fic stored, Meta meta, DateTime now, _Tally tally) async {
     final hasKnownStatus = FicStatus.values.any((status) => status.value == meta.status);
-    final changes = meta.toFicsCompanion().copyWith(
+    final fetchedChanges = meta.toFicsCompanion().copyWith(
       id: Value(stored.id),
       source: const Value.absent(),
       status: hasKnownStatus ? null : const Value.absent(),
     );
-    final fetched = stored.copyWithCompanion(changes);
+    final fetched = stored.copyWithCompanion(fetchedChanges);
     final addedChapters = (fetched.chapters ?? 0) - (stored.chapters ?? 0);
     final isStale = addedChapters < 0;
+    final reopensFinished = addedChapters > 0 && stored.readStatus == .finished;
+    final changes = reopensFinished
+        ? fetchedChanges.copyWith(readStatus: const Value(.reading), finishedAt: const Value(null))
+        : fetchedChanges;
     final kind = switch ((stored.status, fetched.status)) {
       _ when isStale => null,
       (.ongoing, .complete) => RefreshUpdate.completed,

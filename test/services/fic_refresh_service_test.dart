@@ -8,6 +8,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/domain/meta_fics_companion.dart';
 import 'package:ficshelf/core/model/fic_status.dart';
+import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/services/fic_refresh_service.dart';
 import 'package:ficshelf/services/metadata_service.dart';
@@ -273,6 +274,32 @@ void main() {
     expect(report.updates, isEmpty);
     expect((await ficOf(missing.id)).status, FicStatus.ongoing);
     expect((await ficOf(unknown.id)).status, FicStatus.ongoing);
+  });
+
+  test('new chapters move a finished fic back to reading', () async {
+    final updated = await seed('${_ao3}1');
+    final unchanged = await seed('${_ffn}2');
+    for (final fic in [updated, unchanged]) {
+      await db.ficsDao.updateReadStatus(
+        fic.id,
+        .finished,
+        finishedAt: DateTime.utc(2026, 5, 20),
+        readChapter: 3,
+      );
+    }
+    metadata
+      ..metas['${_ao3}1'] = _meta('${_ao3}1', chapters: 4, status: 'complete')
+      ..metas['${_ffn}2'] = _meta('${_ffn}2');
+
+    await runOnce();
+
+    final reopened = await ficOf(updated.id);
+    expect(reopened.readStatus, ReadStatus.reading);
+    expect(reopened.finishedAt, isNull);
+    expect(reopened.readChapter, 3);
+    final stillFinished = await ficOf(unchanged.id);
+    expect(stillFinished.readStatus, ReadStatus.finished);
+    expect(stillFinished.finishedAt, isNotNull);
   });
 
   test('fewer chapters is treated as stale and not written', () async {
