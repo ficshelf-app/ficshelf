@@ -243,37 +243,29 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     });
   }
 
-  Future<Fic?> permanentlyDeleteFic(String id) {
+  Future<List<Fic>> _purge(Expression<bool> Function(Expression<String> ficId) matching) {
     return transaction(() async {
-      await (delete(ficShelves)..where((t) => t.ficId.equals(id))).go();
-      await (delete(db.ficRefreshStates)..where((t) => t.ficId.equals(id))).go();
-
-      final deleted = await (delete(fics)..where((fics) => fics.id.equals(id))).goAndReturn();
-      await _recordPurges(deleted.map((fic) => fic.id));
-      return deleted.firstOrNull;
-    });
-  }
-
-  Future<List<Fic>> permanentlyDeleteAllDeleted() {
-    return transaction(() async {
-      final deletedIds =
-          await (selectOnly(fics)
-                ..addColumns([fics.id])
-                ..where(fics.isDeleted.equals(true)))
-              .map((row) => row.read(fics.id))
-              .get();
-
-      if (deletedIds.isNotEmpty) {
-        await (delete(ficShelves)..where((t) => t.ficId.isIn(deletedIds.nonNulls))).go();
-        await (delete(db.ficRefreshStates)..where((t) => t.ficId.isIn(deletedIds.nonNulls))).go();
-      }
-
-      final deleted = await (delete(
-        fics,
-      )..where((fics) => fics.isDeleted.equals(true))).goAndReturn();
+      await (delete(ficShelves)..where((t) => matching(t.ficId))).go();
+      await (delete(db.ficRefreshStates)..where((t) => matching(t.ficId))).go();
+      final deleted = await (delete(fics)..where((t) => matching(t.id))).goAndReturn();
       await _recordPurges(deleted.map((fic) => fic.id));
       return deleted;
     });
+  }
+
+  Future<Fic?> permanentlyDeleteFic(String id) async {
+    final deleted = await _purge((ficId) => ficId.equals(id));
+    return deleted.firstOrNull;
+  }
+
+  Future<List<Fic>> permanentlyDeleteAllDeleted() {
+    return _purge(
+      (ficId) => ficId.isInQuery(
+        selectOnly(fics)
+          ..addColumns([fics.id])
+          ..where(fics.isDeleted.equals(true)),
+      ),
+    );
   }
 
   Future<Fic?> restoreFic(String id) => _patch(id, const FicsCompanion(isDeleted: Value(false)));
@@ -325,9 +317,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
 
   Future<void> deleteAllFics() async {
     await transaction(() async {
-      await delete(ficShelves).go();
-      await delete(db.ficRefreshStates).go();
-      await _recordPurges((await delete(fics).goAndReturn()).map((fic) => fic.id));
+      await _purge((_) => const Constant(true));
       await delete(db.milestoneUnlocks).go();
     });
   }
@@ -347,9 +337,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
       );
     });
     final purgedIds = selectOnly(purgedFics)..addColumns([purgedFics.ficId]);
-    await (delete(ficShelves)..where((t) => t.ficId.isInQuery(purgedIds))).go();
-    await (delete(db.ficRefreshStates)..where((t) => t.ficId.isInQuery(purgedIds))).go();
-    await (delete(fics)..where((t) => t.id.isInQuery(purgedIds))).go();
+    await _purge((ficId) => ficId.isInQuery(purgedIds));
   }
 
   Future<Map<String, int>> getTagWordCloud() async {
