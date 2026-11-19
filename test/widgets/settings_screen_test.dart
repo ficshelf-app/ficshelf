@@ -134,8 +134,7 @@ void main() {
     });
   }
 
-  // TODO: stale since 15b09f1 reworded the account hero; update the 'Cloud Sync Active' expectation.
-  testWidgets('renders all M3E settings sections for online user', skip: true, (tester) async {
+  testWidgets('renders all M3E settings sections for online user', (tester) async {
     setupViewport(tester);
     userService.currentUser.value = AppUser(
       id: 'online-user-123',
@@ -152,7 +151,7 @@ void main() {
 
     expect(find.byType(SettingsAccountHero), findsOneWidget);
     expect(find.text('reader@example.com'), findsOneWidget);
-    expect(find.text('Cloud Sync Active'), findsOneWidget);
+    expect(find.textContaining('Last synced Oct 7, 2026'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
     expect(find.text('Sign Out'), findsOneWidget);
 
@@ -171,7 +170,7 @@ void main() {
     expect(find.byType(SettingsSecuritySection), findsOneWidget);
     expect(find.text('Security'), findsOneWidget);
     expect(find.text('Biometric Lock'), findsOneWidget);
-    expect(find.byType(M3ESwitch), findsOneWidget);
+    expect(find.byType(M3ESwitch), findsNWidgets(4));
     expect(find.text('About'), findsOneWidget);
 
     expect(find.byType(SettingsDangerZoneSection), findsOneWidget);
