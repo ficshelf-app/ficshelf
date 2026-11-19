@@ -126,7 +126,7 @@ class StatCard extends StatelessWidget {
         value,
         if (subtitleWidget != null) ...[const SizedBox(height: AppSpacing.xs), subtitleWidget],
       ],
-    ).paddingAll(lead.statContentPadding);
+    ).paddingAll(lead ? AppSpacing.lg : AppSpacing.md);
 
     return StatTile(
       tone: tone,
