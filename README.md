@@ -5,8 +5,6 @@
 
 > A beautiful, offline-first Flutter application to track, organize, and manage your fanfiction library across devices.
 
-![App Screenshot Placeholder](docs/assets/banner_placeholder.png) <!-- Add a nice banner image of the app here later -->
-
 ---
 
 ## ✨ Features
