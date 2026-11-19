@@ -48,11 +48,11 @@ class BookFusionService {
 
     final digest = calculateBookFusionDigest(download.bytes);
     final headers = _authHeaders(apiKey);
-    onProgress?.call('Checking BookFusion library...');
+    onProgress?.call('Checking library...');
     final existingUpload = await _findExistingUpload(digest, headers);
 
     if (existingUpload == null) {
-      onProgress?.call('Preparing upload...');
+      onProgress?.call('Preparing...');
       final initRequest = _MultipartFormDataRequest('POST', Uri.parse('$_baseUrl/uploads/init'))
         ..headers.addAll(headers)
         ..fields.addAll([MapEntry('filename', download.fileName), MapEntry('digest', digest)]);
@@ -68,10 +68,10 @@ class BookFusionService {
         throw const FormatException('BookFusion upload initialization returned invalid data.');
       }
 
-      onProgress?.call('Uploading book file...');
+      onProgress?.call('Uploading...');
       await _uploadFileToStorage(uploadUrl, params!, download);
 
-      onProgress?.call('Processing on BookFusion...');
+      onProgress?.call('Processing...');
       final finalizeRequest = _buildMetadataRequest(
         'POST',
         Uri.parse('$_baseUrl/uploads/finalize'),
@@ -94,7 +94,7 @@ class BookFusionService {
       throw const FormatException('BookFusion existing upload did not include an id.');
     }
 
-    onProgress?.call('Updating BookFusion metadata...');
+    onProgress?.call('Updating...');
     final updateRequest = _buildMetadataRequest(
       'PUT',
       Uri.parse('$_baseUrl/uploads/$id'),

@@ -198,12 +198,7 @@ void main() {
       );
 
       expect(result.alreadyExisted, false);
-      expect(stages, [
-        'Checking BookFusion library...',
-        'Preparing upload...',
-        'Uploading book file...',
-        'Processing on BookFusion...',
-      ]);
+      expect(stages, ['Checking library...', 'Preparing...', 'Uploading...', 'Processing...']);
 
       for (final request in client.requests.where((r) => r.method == 'POST')) {
         expect(request.contentLength, isNotNull);

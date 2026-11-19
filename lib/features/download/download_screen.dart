@@ -120,6 +120,7 @@ class _ReadyView extends StatelessWidget {
     final scheme = M3ETheme.of(context).colorScheme;
     final typeScale = M3ETheme.of(context).typeScale;
     final download = controller.download!;
+    final stage = controller.bookFusionStage;
 
     return Column(
       mainAxisSize: .min,
@@ -174,8 +175,13 @@ class _ReadyView extends StatelessWidget {
           M3EButton.icon(
             style: .text,
             onPressed: controller.isWorking ? null : controller.onUploadToBookFusion,
-            icon: const Icon(M3EIcons.cloud_upload_rounded),
-            label: const Text('Upload to BookFusion'),
+            icon: stage == null
+                ? const Icon(M3EIcons.cloud_upload_rounded)
+                : const M3ELoadingIndicator(size: 24),
+            label: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: Text(stage ?? 'Upload to BookFusion', key: ValueKey(stage)),
+            ),
           ),
         ],
       ],

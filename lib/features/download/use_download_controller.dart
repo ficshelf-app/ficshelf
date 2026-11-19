@@ -22,6 +22,7 @@ typedef DownloadControllerState = ({
   DownloadedFic? download,
   String? errorMessage,
   bool bookFusionEnabled,
+  String? bookFusionStage,
   Future<void> Function() onSave,
   Future<void> Function() onShare,
   Future<void> Function() onUploadToBookFusion,
@@ -43,6 +44,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
   final download = useState<DownloadedFic?>(null);
   final errorMessage = useState<String?>(null);
   final isWorking = useState(false);
+  final bookFusionStage = useState<String?>(null);
   final attempt = useState(0);
 
   useEffect(() {
@@ -127,31 +129,32 @@ DownloadControllerState useDownloadController({required String ficId, required S
     final activeFic = fic;
     if (current == null || activeFic == null || isWorking.value) return;
     await runWorking('Unable to upload to BookFusion.', () async {
-      AppNotifications.showInfo(context, 'Uploading to BookFusion...');
-
-      Uint8List? coverBytes;
+      bookFusionStage.value = 'Preparing...';
       try {
-        coverBytes = await renderFicCoverPng(activeFic, dark: true);
-      } catch (e, stackTrace) {
-        errorReporter.log(e, stackTrace);
+        Uint8List? coverBytes;
+        try {
+          coverBytes = await renderFicCoverPng(activeFic, dark: true);
+        } catch (e, stackTrace) {
+          errorReporter.log(e, stackTrace);
+        }
+
+        final result = await bookFusionService.uploadFic(
+          current,
+          activeFic,
+          coverBytes: coverBytes,
+          onProgress: (stage) {
+            if (context.mounted) bookFusionStage.value = stage;
+          },
+        );
+
+        if (!context.mounted) return;
+
+        final uploadState = result.alreadyExisted ? 'Updated in' : 'Uploaded to';
+        final coverState = result.coverUploaded ? '' : ' without cover';
+        AppNotifications.showSuccess(context, '$uploadState BookFusion$coverState.');
+      } finally {
+        if (context.mounted) bookFusionStage.value = null;
       }
-
-      final result = await bookFusionService.uploadFic(
-        current,
-        activeFic,
-        coverBytes: coverBytes,
-        onProgress: (stage) {
-          if (context.mounted) {
-            AppNotifications.showInfo(context, stage);
-          }
-        },
-      );
-
-      if (!context.mounted) return;
-
-      final uploadState = result.alreadyExisted ? 'Updated in' : 'Uploaded to';
-      final coverState = result.coverUploaded ? '' : ' without cover';
-      AppNotifications.showSuccess(context, '$uploadState BookFusion$coverState.');
     });
   }
 
@@ -165,6 +168,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
     download: download.value,
     errorMessage: errorMessage.value,
     bookFusionEnabled: bookFusionEnabled,
+    bookFusionStage: bookFusionStage.value,
     onSave: onSave,
     onShare: onShare,
     onUploadToBookFusion: onUploadToBookFusion,
