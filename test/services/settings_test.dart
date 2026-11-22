@@ -42,6 +42,32 @@ void main() {
       settings.dispose();
     });
 
+    test('stays unlocked when biometrics are supported but the lock is off', () async {
+      final settings = Settings(
+        localAuth: TestLocalAuthentication(true),
+        secureStore: TestSecureSettingsStore(),
+      );
+      await settings.initialize();
+
+      expect(settings.isUnlocked.value, true);
+      settings.dispose();
+    });
+
+    test('unlocks when the lock is turned off while locked', () async {
+      SharedPreferences.setMockInitialValues({'biometricsEnabled': true});
+      final settings = Settings(
+        localAuth: TestLocalAuthentication(true),
+        secureStore: TestSecureSettingsStore(),
+      );
+      await settings.initialize();
+      expect(settings.isUnlocked.value, false);
+
+      settings.biometricsEnabled.value = false;
+
+      expect(settings.isUnlocked.value, true);
+      settings.dispose();
+    });
+
     test('persists biometricsEnabled changes through the listener', () async {
       final settings = Settings(
         localAuth: TestLocalAuthentication(false),

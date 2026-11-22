@@ -143,7 +143,7 @@ class Settings {
       biometricsEnabled.value = false;
       biometricsDisabledAtStartup = true;
     }
-    isUnlocked.value = !biometricsAvailable.value && !biometricsEnabled.value;
+    isUnlocked.value = !biometricsEnabled.value;
   }
 
   Future<String?> readBookFusionApiKey() => _secureStore.read(_bookFusionApiKey);
@@ -253,6 +253,7 @@ class Settings {
 
   void _enabledListener() {
     _settingsPrefs.setBool('biometricsEnabled', biometricsEnabled.value);
+    if (!biometricsEnabled.value) isUnlocked.value = true;
   }
 
   void _fichubListener() {
