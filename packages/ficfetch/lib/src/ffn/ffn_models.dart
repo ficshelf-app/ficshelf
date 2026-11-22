@@ -17,6 +17,10 @@ FicMetadata ffnStoryToMetadata(
   Map<String, dynamic> story, {
   required String source,
 }) {
+  if (story case {'Words': 0, 'DateSubmit': 0}) {
+    throw const StoryNotFoundException('FanFiction.net story not found');
+  }
+
   String? isoDate(String key) {
     final epoch = story[key];
     return epoch == null ? null : isoFromTimestamp('$epoch');

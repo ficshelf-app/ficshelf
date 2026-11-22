@@ -109,6 +109,19 @@ void main() {
       );
     });
 
+    test('reports a deleted story as StoryNotFoundException', () {
+      final deleted = {
+        ...header['Story']! as Map<String, Object?>,
+        'Words': 0,
+        'DateSubmit': 0,
+        'DateUpdate': 0,
+      };
+      expect(
+        () => ffnStoryToMetadata(deleted, source: _source),
+        throwsA(isA<StoryNotFoundException>()),
+      );
+    });
+
     test('maps onto FicContent', () {
       final content = parseFfnDownload(
         downloadBody(header, [(1, '<p>One</p>'), (2, '<p>Two</p>')]),
