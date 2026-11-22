@@ -65,6 +65,7 @@ class EditScreen extends HookWidget {
                           fetchError: controller.fetchError,
                           fetchedVia: controller.fetchedVia,
                           onFetch: controller.onLoadFromUrl,
+                          onPickSourceAndFetch: controller.onPickSourceAndFetch,
                           onPasteAndFetch: ficId == null ? controller.onPasteAndFetch : null,
                         ),
                       ).paddingOnly(top: AppSpacing.sm),

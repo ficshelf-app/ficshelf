@@ -35,6 +35,7 @@ class _FakeMetadata extends Fake implements MetadataService {
     Uri uri, {
     void Function(FicSource source)? onSource,
     bool? raceSources,
+    FicSource? source,
   }) async {
     final url = uri.toString();
     final site = normalizeUrl(url).site;

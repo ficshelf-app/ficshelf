@@ -10,11 +10,15 @@ import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/fetch_failure_message.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
+import 'package:ficshelf/core/utils/settings.dart';
+import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/features/edit/fetch_source_label.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
+import 'package:ficshelf/features/edit/widgets/fetch_source_sheet.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/metadata_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -31,6 +35,7 @@ typedef EditControllerState = ({
   String? fetchedVia,
   VoidCallback onClose,
   Future<void> Function(String url) onLoadFromUrl,
+  Future<void> Function(String url) onPickSourceAndFetch,
   Future<void> Function() onPasteAndFetch,
   VoidCallback onSave,
   VoidCallback onDelete,
@@ -44,6 +49,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
   final ficHub = getIt<MetadataService>();
   final shelvesDao = getIt<ShelvesDao>();
   final errorReporter = getIt<ErrorReporter>();
+  final settings = getIt<Settings>();
 
   final isLoading = useState(false);
   final isSaving = useState(false);
@@ -103,13 +109,17 @@ EditControllerState useEditController({String? ficId, String? url}) {
     }
   }
 
-  Future<void> loadFieldsFromUrl(String url) async {
+  Future<void> loadFieldsFromUrl(String url, {FicSource? only}) async {
     fetchError.value = null;
     fetchedVia.value = null;
     isLoading.value = true;
     try {
       FicSource? source;
-      final meta = await ficHub.fetchFicMetadata(Uri.parse(url), onSource: (s) => source = s);
+      final meta = await ficHub.fetchFicMetadata(
+        Uri.parse(url),
+        onSource: (s) => source = s,
+        source: only,
+      );
       form.applyMeta(meta);
       if (source case final s?) {
         fetchedVia.value = fetchSourceLabel(s, normalizeUrl(url).site);
@@ -132,6 +142,30 @@ EditControllerState useEditController({String? ficId, String? url}) {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  Future<void> pickSourceAndFetch(String url) async {
+    final Site site;
+    try {
+      site = normalizeUrl(url).site;
+    } on UnsupportedUrlError {
+      return await loadFieldsFromUrl(url);
+    }
+    AppHaptics.select();
+    final source = await showM3EModalBottomSheet<FicSource>(
+      context: context,
+      builder: (_) => FetchSourceSheet(
+        site: site,
+        sources: [
+          if (site == Site.ffn && settings.hasFfnSession.value) FicSource.ffnApp,
+          FicSource.direct,
+          if (!kIsWeb) FicSource.proxy,
+          if (settings.fichubEnabled.value) FicSource.fichub,
+        ],
+      ),
+    );
+    if (source == null || !context.mounted) return;
+    await loadFieldsFromUrl(url, only: source);
   }
 
   Future<void> pasteAndFetch() async {
@@ -223,6 +257,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
     fetchedVia: fetchedVia.value,
     onClose: onClose,
     onLoadFromUrl: onLoadFromUrl,
+    onPickSourceAndFetch: pickSourceAndFetch,
     onPasteAndFetch: pasteAndFetch,
     onSave: onSave,
     onDelete: onDelete,

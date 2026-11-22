@@ -133,6 +133,8 @@ class FicfetchClient {
   /// the FFN app, then the site (direct, then proxy), then FicHub. That is
   /// slower, but a source is only asked when every one before it has failed.
   ///
+  /// With a [source], only that source is asked.
+  ///
   /// Optionally accepts an [ao3SessionToken] for accessing restricted AO3
   /// works. The token is sent as `_otwarchive_session=<token>` cookie.  ///
   /// [headers] is merged over the per-site defaults, and currently applies
@@ -160,10 +162,13 @@ class FicfetchClient {
     bool useFichub = true,
     void Function(FicSource source)? onSource,
     bool raceSources = true,
+    FicSource? source,
   }) async {
+    bool asks(FicSource candidate) => source == null || source == candidate;
     final normalized = normalizeUrl(url);
     final contestants = <_Contestant<FicMetadata>>[
-      if (_usesFfnApp(normalized.site, ffnSessionToken))
+      if (asks(FicSource.ffnApp) &&
+          _usesFfnApp(normalized.site, ffnSessionToken))
         (
           name: 'FFN app',
           run: () => _from(
@@ -177,6 +182,7 @@ class FicfetchClient {
       ..._transportContestants(
         normalized.site,
         (client) => _dispatch(client, url, ao3SessionToken, headers),
+        asks: asks,
       ),
     ];
 
@@ -188,7 +194,7 @@ class FicfetchClient {
     final transport = _proxyClient ?? _httpClient;
     final canonicalUrl = normalized.canonicalUrl;
     final site = normalized.site;
-    if (useFichub) {
+    if (useFichub && asks(FicSource.fichub)) {
       contestants.add((
         name: 'FicHub',
         run: () => _from(
@@ -593,21 +599,24 @@ class FicfetchClient {
   /// proxy *replaces* the direct client rather than joining it.
   List<_Contestant<T>> _transportContestants<T>(
     Site site,
-    Future<T> Function(Client client) run,
-  ) {
+    Future<T> Function(Client client) run, {
+    bool Function(FicSource source) asks = _asksAll,
+  }) {
     Future<_Sourced<T>> on(Client client) => _from(
       identical(client, _httpClient) ? FicSource.direct : FicSource.proxy,
       run(client),
     );
-    final proxy = _proxyClient;
+    final proxy = asks(FicSource.proxy) ? _proxyClient : null;
     if (site == Site.siye && proxy != null) {
       return [(name: 'proxy (SIYE)', run: () => on(proxy))];
     }
     return [
-      (name: 'direct', run: () => on(_httpClient)),
+      if (asks(FicSource.direct)) (name: 'direct', run: () => on(_httpClient)),
       if (proxy != null) (name: 'proxy', run: () => on(proxy)),
     ];
   }
+
+  static bool _asksAll(FicSource _) => true;
 
   void _throwIfOverScrapeLimit(
     String firstPageHtml,

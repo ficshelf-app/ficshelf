@@ -120,6 +120,7 @@ class MetadataService {
     Uri uri, {
     void Function(FicSource source)? onSource,
     bool? raceSources,
+    FicSource? source,
   }) {
     return _withSession(uri, ({ao3Token, ffnToken}) async {
       final metadata = await _ficfetch.fetchMetadata(
@@ -130,6 +131,7 @@ class MetadataService {
         raceSources: raceSources ?? _settings.raceSources.value,
         fichubUserAgent: ficshelfFichubUserAgent,
         onSource: onSource,
+        source: source,
       );
       return Meta.fromFicMetadata(metadata);
     });

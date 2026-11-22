@@ -47,9 +47,10 @@ class FakeFicfetchClient extends FicfetchClient {
     bool useFichub = true,
     void Function(FicSource source)? onSource,
     bool raceSources = true,
+    FicSource? source,
   }) async {
     fetchCalls++;
-    onSource?.call(source);
+    onSource?.call(this.source);
     lastRaceSources = raceSources;
     lastUseFichub = useFichub;
     lastUrl = url;

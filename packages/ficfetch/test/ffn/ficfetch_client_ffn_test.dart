@@ -260,6 +260,22 @@ void main() {
     });
   });
 
+  test('a picked source is the only one asked', () async {
+    final api = _FakeFfnApi();
+
+    await expectLater(
+      clientWith(api).fetchMetadata(
+        _ffnUrl,
+        ffnSessionToken: 'tok',
+        source: FicSource.fichub,
+      ),
+      throwsA(isA<FetchError>()),
+    );
+
+    expect(api.calls, isEmpty);
+    expect(httpRequests.map((u) => u.host).toSet(), {'fichub.net'});
+  });
+
   group('onSource', () {
     test('names the app when it answers', () async {
       final sources = <FicSource>[];

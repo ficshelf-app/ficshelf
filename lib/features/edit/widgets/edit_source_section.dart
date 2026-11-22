@@ -12,6 +12,7 @@ class EditSourceSection extends StatelessWidget {
     required this.fetchError,
     required this.fetchedVia,
     required this.onFetch,
+    required this.onPickSourceAndFetch,
     this.onPasteAndFetch,
     super.key,
   });
@@ -20,6 +21,7 @@ class EditSourceSection extends StatelessWidget {
   final String? fetchError;
   final String? fetchedVia;
   final Future<void> Function(String url) onFetch;
+  final Future<void> Function(String url) onPickSourceAndFetch;
   final Future<void> Function()? onPasteAndFetch;
 
   bool get isNew => onPasteAndFetch != null;
@@ -95,6 +97,9 @@ class EditSourceSection extends StatelessWidget {
                         M3EButton.icon(
                           onPressed: form.hasSource && !isLoading
                               ? () => onFetch(form.sourceController.text)
+                              : null,
+                          onLongPress: form.hasSource && !isLoading
+                              ? () => onPickSourceAndFetch(form.sourceController.text)
                               : null,
                           icon: isLoading
                               ? const M3ELoadingIndicator(size: 24)
