@@ -3,6 +3,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
+import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/shelves/use_shelves_controller.dart';
 import 'package:ficshelf/features/shelves/widgets/shelf_browse_card.dart';
@@ -28,7 +29,13 @@ class ShelvesScreen extends HookWidget {
         onRetry: controller.onRetry,
       );
     } else if (!snapshot.hasData) {
-      body = const M3ELoadingIndicator().toCenter();
+      body = ListView.separated(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const .all(AppSpacing.sm),
+        itemCount: 3,
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+        itemBuilder: (_, _) => const _ShelfCardShimmer(),
+      );
     } else if (snapshot.data!.isEmpty) {
       body = AppStateView(
         icon: M3EIcons.shelves,
@@ -71,6 +78,35 @@ class ShelvesScreen extends HookWidget {
         ],
       ),
       body: body,
+    );
+  }
+}
+
+class _ShelfCardShimmer extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    return M3ECard(
+      variant: .filled,
+      color: M3ETheme.of(context).colorScheme.surfaceContainerLow,
+      borderRadius: .circular(AppRadius.lg),
+      padding: const .all(AppSpacing.md),
+      child: const Column(
+        crossAxisAlignment: .start,
+        spacing: AppSpacing.sm,
+        children: [
+          Row(
+            spacing: AppSpacing.md,
+            children: [
+              CustomShimmer(height: 44, width: 44, radius: AppRadius.md),
+              CustomShimmer(height: 18, width: 140),
+            ],
+          ),
+          CustomShimmer(height: 96, width: .infinity),
+          CustomShimmer(height: 14, width: 180),
+        ],
+      ),
     );
   }
 }

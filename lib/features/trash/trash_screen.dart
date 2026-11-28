@@ -4,6 +4,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
+import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/fic_list_item.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/trash/use_trash_controller.dart';
@@ -29,7 +30,25 @@ class TrashScreen extends HookWidget {
               onRetry: controller.onRetry,
             )
           : controller.deletedSnapshot.connectionState == .waiting
-          ? const M3ELoadingIndicator().toCenter()
+          ? ListView.builder(
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const .all(AppSpacing.lg),
+              itemCount: 6,
+              itemBuilder: (_, _) => const Row(
+                spacing: AppSpacing.lg,
+                children: [
+                  CustomShimmer(height: 56, width: 40),
+                  Column(
+                    crossAxisAlignment: .start,
+                    spacing: AppSpacing.sm,
+                    children: [
+                      CustomShimmer(height: 16, width: 180),
+                      CustomShimmer(height: 12, width: 120),
+                    ],
+                  ),
+                ],
+              ).paddingSymmetric(vertical: AppSpacing.sm),
+            )
           : controller.fics.isEmpty
           ? const AppStateView(
               icon: M3EIcons.restore_from_trash_rounded,
