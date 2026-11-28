@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:drift/extensions/json1.dart';
+import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_table.dart';
 import 'package:ficshelf/core/database/purged_fics_table.dart';
@@ -188,10 +189,30 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     return query.map((row) => row.read(ficCount) ?? 0);
   }
 
-  Selectable<Fic?> queryFicForSource(String source) {
-    return (select(fics)
-      ..where((fics) => fics.isDeleted.equals(false))
-      ..where((fics) => fics.source.equals(source)));
+  Future<Fic?> findFicForUrl(String url) async {
+    final key = _storyKey(url);
+    final storyId = RegExp(r'(\d+)$').firstMatch(key)?.group(1);
+    final candidates =
+        await (select(fics)..where(
+              (fics) => storyId == null ? fics.source.equals(key) : fics.source.like('%$storyId%'),
+            ))
+            .get();
+    final matches = candidates.where((fic) => _storyKey(fic.source!) == key).toList()
+      ..sort((a, b) => a.isDeleted == b.isDeleted ? 0 : (a.isDeleted ? 1 : -1));
+    return matches.firstOrNull;
+  }
+
+  static String _storyKey(String url) {
+    try {
+      final (:canonicalUrl, :site) = normalizeUrl(url);
+      return site == Site.ffn
+          ? canonicalUrl.substring(0, canonicalUrl.indexOf('/1/'))
+          : canonicalUrl;
+    } on UnsupportedUrlError {
+      return url.trim();
+    } on FormatException {
+      return url.trim();
+    }
   }
 
   Future<Fic?> _patch(String id, FicsCompanion changes) {

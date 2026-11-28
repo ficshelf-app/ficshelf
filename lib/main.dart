@@ -3,7 +3,6 @@ import 'dart:io' show Platform;
 
 import 'package:better_share_handler/better_share_handler.dart';
 import 'package:ficshelf/bootstrap.dart';
-import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/environments.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
@@ -44,7 +43,6 @@ class FicShelfApp extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final db = getIt<FicsDao>();
     final router = getIt<AppRouter>();
     final routerConfig = useMemoized(
       () => router.config(includePrefixMatches: true, deepLinkBuilder: refreshNotificationDeepLink),
@@ -59,11 +57,10 @@ class FicShelfApp extends HookWidget {
         final url = media?.content;
         if (url == null) return;
 
-        final fic = await db.queryFicForSource(url).getSingleOrNull();
         await router.untilReady();
         if (!context.mounted) return;
 
-        unawaited(router.push(fic != null ? EditRoute(ficId: fic.id) : EditRoute(url: url)));
+        unawaited(router.push(EditRoute(url: url)));
       }
 
       final sub = ShareHandlerPlatform.instance.sharedMediaStream.listen(openShared);

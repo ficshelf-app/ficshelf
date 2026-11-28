@@ -109,7 +109,35 @@ EditControllerState useEditController({String? ficId, String? url}) {
     }
   }
 
+  Future<bool> openExistingFic(String url) async {
+    final existing = await db.findFicForUrl(url);
+    if (existing == null || !context.mounted) return false;
+    if (existing.isDeleted) {
+      final restored = await runConfirmedAction(
+        context,
+        icon: M3EIcons.restore_from_trash_rounded,
+        title: 'Restore from trash?',
+        body: '"${existing.title}" by ${existing.author} is already in your trash.',
+        confirmLabel: 'Restore',
+        confirmIcon: M3EIcons.restore_from_trash_rounded,
+        action: () => db.restoreFic(existing.id),
+        successMessage: 'Fic restored',
+        errorReporter: errorReporter,
+      );
+      if (!context.mounted) return true;
+      if (!restored) {
+        form.sourceController.text = url;
+        return true;
+      }
+    } else {
+      AppNotifications.showInfo(context, 'Already in your library');
+    }
+    unawaited(context.router.replace(EditRoute(ficId: existing.id)));
+    return true;
+  }
+
   Future<void> loadFieldsFromUrl(String url, {FicSource? only}) async {
+    if (ficId == null && await openExistingFic(url)) return;
     fetchError.value = null;
     fetchedVia.value = null;
     isLoading.value = true;
@@ -194,6 +222,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
       final shelves = await shelvesDao.queryShelvesForFic(ficId).get();
       form.applyFic(fic, shelfIds: shelves.map((s) => s.id).toList(growable: false));
       isInitialLoadComplete.value = true;
+      hasUnsavedChanges.value = false;
     } else if (url != null) {
       await loadFieldsFromUrl(url);
       isInitialLoadComplete.value = true;

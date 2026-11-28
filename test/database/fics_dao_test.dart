@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/model/read_status.dart';
@@ -583,6 +583,40 @@ void main() {
       await pumpEventQueue();
       await db.shelvesDao.createShelf(createTestShelfCompanion(name: 'New Shelf'));
       await emitted;
+    });
+  });
+
+  group('FicsDao.findFicForUrl', () {
+    test('matches URL variants of the same story, preferring live over trashed', () async {
+      final ao3 = await dao.createFic(
+        createTestFicsCompanion(source: const Value('https://archiveofourown.org/works/123')),
+      );
+      final ffn = await dao.createFic(
+        createTestFicsCompanion(source: const Value('https://www.fanfiction.net/s/456/1/old-slug')),
+      );
+      await dao.createFic(
+        createTestFicsCompanion(source: const Value('https://archiveofourown.org/works/1234')),
+      );
+      final trashed = await dao.createFic(
+        createTestFicsCompanion(
+          source: const Value('https://siye.co.uk/viewstory.php?sid=789'),
+          isDeleted: true,
+        ),
+      );
+
+      expect(
+        (await dao.findFicForUrl(
+          'https://www.archiveofourown.org/works/123/chapters/9?view_adult=true',
+        ))?.id,
+        ao3.id,
+      );
+      expect((await dao.findFicForUrl('https://m.fanfiction.net/s/456/3/new-slug'))?.id, ffn.id);
+      expect(
+        (await dao.findFicForUrl('https://siye.co.uk/viewstory.php?sid=789&chapter=2'))?.id,
+        trashed.id,
+      );
+      expect(await dao.findFicForUrl('https://archiveofourown.org/works/12'), isNull);
+      expect(await dao.findFicForUrl('not a url'), isNull);
     });
   });
 }
