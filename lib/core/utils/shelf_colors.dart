@@ -21,6 +21,9 @@ class ShelfColors {
     return shelfColors[name];
   }
 
-  static Color of(M3EColorScheme scheme, String? colorName) =>
-      parseColor(colorName) ?? scheme.primary;
+  static Color of(M3EColorScheme scheme, String? colorName) {
+    final base = parseColor(colorName);
+    if (base == null) return scheme.primary;
+    return scheme.brightness == .dark ? Color.lerp(base, scheme.onSurface, 0.4)! : base;
+  }
 }

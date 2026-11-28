@@ -92,7 +92,7 @@ class ShelfEditSheet extends HookWidget {
                         final name = colorNames[index];
                         return _ColorSwatch(
                           name: name,
-                          color: ShelfColors.shelfColors[name]!,
+                          color: ShelfColors.of(scheme, name),
                           isSelected: controller.selectedColor.value == name,
                           onTap: () => select(controller.selectedColor, name),
                         );
