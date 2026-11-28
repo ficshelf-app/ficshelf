@@ -87,8 +87,8 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 
 ## Motifs & Patterns
 - **Sealed header (`SealedHeader`):** a large rounded block with a cookie-shaped seal (`M3EShapeContainer`, `cookie12Sided`, 120dp) cropped into the top-right corner, holding one icon. Used for the Settings account, Trash summary and Milestones progress. Takes an optional `padding`; Settings uses a tighter bottom (`AppSpacing.md`) so buttons do not float above empty space. Text inside reserves right padding so it never runs under the seal.
-- **Reading hub (Details):** one card whose colour and content follow read status: Start reading (unread), chapter display with slider, steppers, Mark finished (reading), Continue reading (abandoned), Finished with date chip and rating (finished). It animates size and colour on change. Overflow actions go in a ⋮ `M3EMenu` ("Mark as ...").
-- **Compact reading card (Dashboard quick update):** neutral `surfaceContainerHigh`, the cover unstretched (`Align` inside a stretched row) and the same vocabulary as the hub: chapter-led number, a static progress bar, tonal −/+ buttons, a Finish pill and a ⋮ menu with abandon. Never reuse the status tint here, since these cards are always Reading.
+- **Reading hub (Details):** one card whose colour and content follow read status: Start reading (unread), chapter display with slider, steppers, Mark finished (reading), Continue reading (abandoned), Finished with date chip and rating (finished). It animates size and colour on change. While reading, Mark finished is an `M3ESplitButton` whose dropdown holds the other statuses; other states put them in a ⋮ `M3EMenu` ("Mark as ...").
+- **Compact reading card (Dashboard quick update):** neutral `surfaceContainerHigh`, the cover unstretched (`Align` inside a stretched row) and the same vocabulary as the hub: chapter-led number, a static progress bar, tonal −/+ buttons, a Finish `M3ESplitButton` whose dropdown holds abandon. Never reuse the status tint here, since these cards are always Reading.
 - **Progress is static.** Use `M3ESlider` and `M3EProgressIndicator.linear` for reading progress. Wavy and animated variants are too busy for a state that is always on screen.
 - **Status control:** `SingleSelectButton` is a plain `M3EButtonGroup` sized to its labels. Show every option; do not hide one behind an overflow.
 - **Edit form:** filled `M3ETextFormField`s under `AppSectionHeader`s, a status-tinted Reading progress panel, a "Fetch details" button inside the Source section that says what it replaces, and a floating `M3EToolbar` for Save and Delete.
@@ -105,6 +105,7 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - **M3EChip**: Status indicators and easter egg stats.
 - **M3EButtonGroup (`SingleSelectButton`):** segmented single choice, e.g. read status and fic status.
 - **M3EMenu.entries:** overflow actions behind a `standard` ⋮ `M3EIconButton` (`position: .bottomEnd`).
+- **M3ESplitButton:** a primary action with its alternatives in the dropdown (`m3eMenuBuilder` with `M3EMenuEntry`), e.g. Finish / Abandon.
 - **M3ESlider / M3EProgressIndicator.linear:** static progress, never wavy.
 - **M3EDialog & showM3EModalBottomSheet**: Adaptive modal surfaces wrapped in `M3ESurface`, providing hero status banners, clear instructional guides, and tactile keyboard ergonomics.
 
