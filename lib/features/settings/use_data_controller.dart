@@ -15,12 +15,14 @@ import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:intl/intl.dart';
 import 'package:legalize/legalize.dart';
 
 typedef DataControllerState = ({
   bool checkOngoingFics,
   bool refreshWifiOnly,
   RefreshProgress? refreshProgress,
+  String? refreshStatus,
   Future<void> Function() onImportData,
   Future<void> Function() onExportData,
   Future<void> Function() onCheckUpdates,
@@ -39,6 +41,8 @@ DataControllerState useDataController() {
   final checkOngoingFics = useValueListenable(settings.checkOngoingFics);
   final refreshWifiOnly = useValueListenable(settings.refreshWifiOnly);
   final refreshProgress = useValueListenable(refreshService.progress);
+  final statusFuture = useMemoized(refreshService.readStatus, [refreshProgress == null]);
+  final refreshStatus = useFuture(statusFuture).data;
 
   final onExportData = useCallback(() async {
     AppNotifications.showInfo(context, 'Exporting fics and shelves...');
@@ -139,6 +143,7 @@ DataControllerState useDataController() {
     checkOngoingFics: checkOngoingFics,
     refreshWifiOnly: refreshWifiOnly,
     refreshProgress: refreshProgress,
+    refreshStatus: refreshStatus == null ? null : _describeStatus(refreshStatus, DateTime.now()),
     onImportData: onImportData,
     onExportData: onExportData,
     onCheckUpdates: onCheckUpdates,
@@ -156,6 +161,25 @@ String _describeRefresh(RefreshReport report) => switch (report) {
     if (failed > 0) '$failed failed',
     if (cooledDown.isNotEmpty) '${cooledDown.map(_siteLabel).join(', ')} paused',
   ].join(' · '),
+};
+
+String? _describeStatus(RefreshStatus status, DateTime now) {
+  final parts = [
+    if (status.lastSweepAt case final at?) ...[
+      'Checked ${_ago(now.difference(at))}',
+      '${status.lastUpdates} ${status.lastUpdates == 1 ? 'update' : 'updates'}',
+    ],
+    for (final MapEntry(key: site, value: until) in status.pausedUntil.entries)
+      '${_siteLabel(site)} paused until ${DateFormat.jm().format(until)}',
+  ];
+  return parts.isEmpty ? null : parts.join(' · ');
+}
+
+String _ago(Duration elapsed) => switch (elapsed) {
+  Duration(inMinutes: < 1) => 'just now',
+  Duration(inHours: < 1, :final inMinutes) => '${inMinutes}m ago',
+  Duration(inDays: < 1, :final inHours) => '${inHours}h ago',
+  Duration(:final inDays) => '${inDays}d ago',
 };
 
 String _siteLabel(Site site) => switch (site) {

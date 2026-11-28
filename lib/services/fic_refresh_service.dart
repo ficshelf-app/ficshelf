@@ -45,6 +45,8 @@ final class RefreshFinished extends RefreshReport {
 
 typedef RefreshProgress = ({int checked, int total});
 
+typedef RefreshStatus = ({DateTime? lastSweepAt, int lastUpdates, Map<Site, DateTime> pausedUntil});
+
 typedef _Joined = ({RefreshFinished report, DateTime since});
 
 typedef PauseRange = ({Duration min, Duration max});
@@ -64,6 +66,8 @@ const _parked = Duration(days: 3650);
 const _leaseSlack = Duration(minutes: 1);
 const _notFoundLimit = 3;
 const _leaseKey = 'refreshLeaseUntil';
+const _lastSweepKey = 'refreshLastSweepAt';
+const _lastUpdatesKey = 'refreshLastUpdates';
 
 @singleton
 class FicRefreshService {
@@ -97,6 +101,15 @@ class FicRefreshService {
   var _isJoining = false;
 
   ValueListenable<RefreshProgress?> get progress => _progress;
+
+  Future<RefreshStatus> readStatus() async {
+    final lastSweepAt = await _prefs.getInt(_lastSweepKey);
+    return (
+      lastSweepAt: lastSweepAt == null ? null : DateTime.fromMillisecondsSinceEpoch(lastSweepAt),
+      lastUpdates: await _prefs.getInt(_lastUpdatesKey) ?? 0,
+      pausedUntil: {for (final site in Site.values) site: ?await _coolingDownUntil(site)},
+    );
+  }
 
   Future<RefreshReport> run({required Duration budget, int? maxFics, bool force = false}) async {
     final joined = force && _active != null ? await _joinActive() : null;
@@ -181,6 +194,8 @@ class FicRefreshService {
       'done: checked ${tally.checked}, failed ${tally.failed}, updated ${tally.updates.length}, '
       'cooling down ${tally.cooledDown.map((site) => site.name)}',
     );
+    await _prefs.setInt(_lastSweepKey, _now().millisecondsSinceEpoch);
+    await _prefs.setInt(_lastUpdatesKey, tally.updates.length);
     return RefreshFinished(
       updates: tally.updates,
       checked: tally.checked,
