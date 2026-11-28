@@ -2,6 +2,7 @@ import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/environments.dart';
 import 'package:ficshelf/core/network/ficfetch_http_client_web.dart'
     if (dart.library.ffi) 'package:ficshelf/core/network/ficfetch_http_client_io.dart';
+import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/injector.config.dart';
 import 'package:ficshelf/router.dart';
 import 'package:flutter/foundation.dart';
@@ -32,4 +33,15 @@ Future<void> configureDependencies({required String environment}) {
       ..registerSingleton<AppRouter>(AppRouter());
   }
   return getIt.init(environment: environment).allReady();
+}
+
+@module
+abstract class SettingsModule {
+  @Environment(appEnvironment)
+  @singleton
+  Future<Settings> appSettings() => Settings.create();
+
+  @Environment(backgroundEnvironment)
+  @singleton
+  Future<Settings> backgroundSettings() => Settings.create(checkBiometrics: false);
 }

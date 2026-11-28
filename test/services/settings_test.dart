@@ -4,6 +4,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_harness.dart';
 
+class _CountingLocalAuthentication extends TestLocalAuthentication {
+  new(super.available);
+
+  int isDeviceSupportedCalls = 0;
+
+  @override
+  Future<bool> isDeviceSupported() {
+    isDeviceSupportedCalls++;
+    return super.isDeviceSupported();
+  }
+}
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -39,6 +51,22 @@ void main() {
       expect(settings.biometricsDisabledAtStartup, true);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool('biometricsEnabled'), false);
+      settings.dispose();
+    });
+
+    test('keeps biometrics enabled when startup skips the device check', () async {
+      SharedPreferences.setMockInitialValues({'biometricsEnabled': true});
+      final localAuth = _CountingLocalAuthentication(false);
+      final settings = Settings(localAuth: localAuth, secureStore: TestSecureSettingsStore());
+
+      await settings.initialize(checkBiometrics: false);
+
+      expect(localAuth.isDeviceSupportedCalls, 0);
+      expect(settings.biometricsAvailable.value, false);
+      expect(settings.biometricsEnabled.value, true);
+      expect(settings.biometricsDisabledAtStartup, false);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('biometricsEnabled'), true);
       settings.dispose();
     });
 

@@ -2,7 +2,6 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:injectable/injectable.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -88,7 +87,6 @@ class SharedPreferencesSecureSettingsStore implements SecureSettingsStore {
   }
 }
 
-@singleton
 class Settings {
   new({LocalAuthentication? localAuth, SecureSettingsStore? secureStore})
     : localAuth = localAuth ?? LocalAuthentication(),
@@ -115,14 +113,13 @@ class Settings {
   final SecureSettingsStore _secureStore;
   late SharedPreferences _settingsPrefs;
 
-  @factoryMethod
-  static Future<Settings> create() async {
+  static Future<Settings> create({bool checkBiometrics = true}) async {
     final service = Settings();
-    await service.initialize();
+    await service.initialize(checkBiometrics: checkBiometrics);
     return service;
   }
 
-  Future<void> initialize() async {
+  Future<void> initialize({bool checkBiometrics = true}) async {
     _settingsPrefs = await SharedPreferences.getInstance();
 
     biometricsEnabled.value = _settingsPrefs.getBool('biometricsEnabled') ?? false;
@@ -130,7 +127,9 @@ class Settings {
     raceSources.value = _settingsPrefs.getBool('raceSources') ?? true;
     checkOngoingFics.value = _settingsPrefs.getBool('checkOngoingFics') ?? false;
     refreshWifiOnly.value = _settingsPrefs.getBool('refreshWifiOnly') ?? true;
-    biometricsAvailable.value = !kIsWeb && await localAuth.isDeviceSupported();
+    if (checkBiometrics && !kIsWeb) {
+      biometricsAvailable.value = await localAuth.isDeviceSupported();
+    }
     await _loadIntegrationSettings();
 
     biometricsEnabled.addListener(_enabledListener);
@@ -139,7 +138,7 @@ class Settings {
     checkOngoingFics.addListener(_checkOngoingFicsListener);
     refreshWifiOnly.addListener(_refreshWifiOnlyListener);
 
-    if (!biometricsAvailable.value && biometricsEnabled.value) {
+    if (checkBiometrics && !biometricsAvailable.value && biometricsEnabled.value) {
       biometricsEnabled.value = false;
       biometricsDisabledAtStartup = true;
     }
