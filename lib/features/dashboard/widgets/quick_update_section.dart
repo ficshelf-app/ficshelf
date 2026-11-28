@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/model/read_status.dart';
-import 'package:ficshelf/core/utils/button_colors.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/domain/change_read_status.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_count.dart';
@@ -67,28 +66,20 @@ class QuickUpdateSection extends StatelessWidget {
                     onChanged: (value) => saveReadChapter(context, fic, value),
                   ),
                   const Spacer(),
-                  M3EButton.icon(
+                  M3ESplitButton<ReadStatus>(
+                    items: null,
+                    label: 'Finish',
+                    leadingIcon: M3EIcons.check_rounded,
+                    trailingTooltip: 'More actions',
                     onPressed: () => changeReadStatus(context, fic, ReadStatus.finished),
-                    icon: const Icon(M3EIcons.check_rounded),
-                    label: const Text('Finish'),
-                    decoration: buttonColors(scheme.primary, scheme.onPrimary),
-                  ),
-                  M3EMenu.entries(
-                    position: .bottomEnd,
-                    anchorBuilder: (context, open) => M3EIconButton(
-                      icon: const Icon(M3EIcons.more_vert),
-                      tooltip: 'More actions',
-                      variant: .standard,
-                      onPressed: open,
-                    ),
-                    entries: const [
+                    m3eMenuBuilder: (_) => const [
                       M3EMenuEntry(
                         label: 'Mark as abandoned',
                         trailing: Icon(M3EIcons.block_rounded),
                         value: ReadStatus.abandoned,
                       ),
                     ],
-                    onSelected: (status) => changeReadStatus(context, fic, status! as ReadStatus),
+                    onSelected: (status) => changeReadStatus(context, fic, status),
                   ),
                 ],
               ),

@@ -98,14 +98,19 @@ class DetailsReadingHub extends StatelessWidget {
                   spacing: AppSpacing.sm,
                   children: [
                     if (status == ReadStatus.reading)
-                      pill(
-                        icon: M3EIcons.check_rounded,
+                      M3ESplitButton<ReadStatus>(
+                        items: null,
                         label: 'Mark finished',
+                        leadingIcon: M3EIcons.check_rounded,
+                        trailingTooltip: 'Change reading status',
                         onPressed: () => changeReadStatus(context, fic, ReadStatus.finished),
-                        color: scheme.primary,
-                        onColor: scheme.onPrimary,
+                        m3eMenuBuilder: (_) => _StatusMenu.entriesExcept(const {
+                          ReadStatus.reading,
+                          ReadStatus.finished,
+                        }),
+                        onSelected: (status) => changeReadStatus(context, fic, status),
                       )
-                    else
+                    else ...[
                       pill(
                         icon: M3EIcons.play_arrow_rounded,
                         label: 'Continue reading',
@@ -113,7 +118,8 @@ class DetailsReadingHub extends StatelessWidget {
                         color: scheme.primary,
                         onColor: scheme.onPrimary,
                       ),
-                    statusMenu,
+                      statusMenu,
+                    ],
                   ],
                 ),
               )
@@ -260,18 +266,20 @@ class _StatusMenu extends StatelessWidget {
         variant: .standard,
         onPressed: open,
       ),
-      entries: [
-        for (final (status, icon) in _options)
-          if (status != fic.readStatus)
-            M3EMenuEntry(
-              label: 'Mark as ${status.label.toLowerCase()}',
-              trailing: Icon(icon),
-              value: status,
-            ),
-      ],
+      entries: entriesExcept({fic.readStatus}),
       onSelected: (status) => changeReadStatus(context, fic, status! as ReadStatus),
     );
   }
+
+  static List<M3EMenuEntry> entriesExcept(Set<ReadStatus> excluded) => [
+    for (final (status, icon) in _options)
+      if (!excluded.contains(status))
+        M3EMenuEntry(
+          label: 'Mark as ${status.label.toLowerCase()}',
+          trailing: Icon(icon),
+          value: status,
+        ),
+  ];
 
   static const List<(ReadStatus, IconData)> _options = [
     (ReadStatus.unread, M3EIcons.autorenew_rounded),
