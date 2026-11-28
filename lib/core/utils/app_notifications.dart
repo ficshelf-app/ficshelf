@@ -7,8 +7,6 @@ class AppNotificationAction {
   final VoidCallback onPressed;
 }
 
-/// Thin facade over the stock M3E snackbar. Tones/icons were dropped with
-/// the custom snackbar fork — the M3E bar is a plain message + one action.
 class AppNotifications {
   static final GlobalKey _hostKey = GlobalKey();
 
@@ -17,7 +15,13 @@ class AppNotifications {
   }
 
   static void showError(BuildContext context, String message, {AppNotificationAction? action}) {
-    _show(context, message: message, action: action);
+    _show(
+      context,
+      message: message,
+      action: action,
+      tone: .error,
+      icon: M3EIcons.error_outline_rounded,
+    );
   }
 
   static void showInfo(BuildContext context, String message, {AppNotificationAction? action}) {
@@ -34,12 +38,16 @@ class AppNotifications {
     BuildContext context, {
     required String message,
     AppNotificationAction? action,
+    M3ESnackbarTone tone = .standard,
+    IconData? icon,
   }) {
     M3ESnackbar.show(
       context,
       message: message,
       actionLabel: action?.label,
       onAction: action?.onPressed,
+      tone: tone,
+      icon: icon,
     );
   }
 }
