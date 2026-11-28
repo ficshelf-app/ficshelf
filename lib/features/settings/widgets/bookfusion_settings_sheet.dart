@@ -48,7 +48,7 @@ class _BookFusionSettingsSheet extends HookWidget {
       await settings.saveBookFusionApiKey(controller.text);
       if (context.mounted) {
         Navigator.pop(context);
-        AppNotifications.showSuccess(context, 'BookFusion settings saved.');
+        AppNotifications.showSuccess(context, 'BookFusion settings saved');
       }
     }
 
@@ -64,21 +64,21 @@ class _BookFusionSettingsSheet extends HookWidget {
         service: 'BookFusion',
         body: 'Your API key will be removed from this device. You can add it again later.',
         clear: settings.clearBookFusionApiKey,
-        clearedMessage: 'BookFusion API key cleared.',
+        clearedMessage: 'BookFusion API key cleared',
       ),
       primary: inEditMode
           ? M3EButton.icon(
               size: .md,
               onPressed: save,
               icon: const Icon(M3EIcons.check, size: AppIconSize.md),
-              label: const Text('Save Key'),
+              label: const Text('Save key'),
             )
           : M3EButton.icon(
               style: .tonal,
               size: .md,
               onPressed: () => isEditing.value = true,
               icon: const Icon(M3EIcons.edit, size: AppIconSize.md),
-              label: const Text('Change Key'),
+              label: const Text('Change key'),
             ),
       body: inEditMode
           ? Form(
@@ -94,7 +94,7 @@ class _BookFusionSettingsSheet extends HookWidget {
                   ),
                   SecretField(
                     controller: controller,
-                    label: isConfigured ? 'New API Key' : 'API Key',
+                    label: isConfigured ? 'New API key' : 'API key',
                     emptyError: 'Enter a BookFusion API key',
                   ),
                 ],

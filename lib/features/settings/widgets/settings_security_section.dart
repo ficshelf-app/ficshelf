@@ -24,7 +24,7 @@ class SettingsSecuritySection extends HookWidget {
       rows: [
         SettingsRow(
           icon: M3EIcons.fingerprint,
-          headline: 'Biometric Lock',
+          headline: 'Biometric lock',
           supportingText: available ? 'Require on app open' : 'Not available',
           enabled: available,
           trailing: IgnorePointer(

@@ -36,7 +36,7 @@ class ChangePasswordSheet extends HookWidget {
         await getIt<Auth>().updateUser(UserAttributes(password: newPassword.text));
         if (context.mounted) {
           Navigator.pop(context);
-          AppNotifications.showSuccess(context, 'Password updated successfully!');
+          AppNotifications.showSuccess(context, 'Password updated');
         }
       } catch (e) {
         if (context.mounted) AppNotifications.showError(context, userMessage(e));
@@ -48,14 +48,14 @@ class ChangePasswordSheet extends HookWidget {
     return DiscardGuard(
       isDirty: !saving.value && (newPassword.text.isNotEmpty || confirmPassword.text.isNotEmpty),
       child: SheetScaffold(
-        title: 'Update Password',
+        title: 'Update password',
         primary: M3EButton.icon(
           size: .md,
           onPressed: saving.value ? null : save,
           icon: saving.value
               ? M3ELoadingIndicator(size: 24, color: scheme.primary)
               : const Icon(M3EIcons.check, size: AppIconSize.md),
-          label: const Text('Update Password'),
+          label: const Text('Update password'),
         ),
         children: [
           Padding(
@@ -72,7 +72,7 @@ class ChangePasswordSheet extends HookWidget {
                   ),
                   M3ETextFormField(
                     controller: newPassword,
-                    label: 'New Password',
+                    label: 'New password',
                     obscureText: true,
                     showPasswordToggle: true,
                     leading: const Icon(M3EIcons.lock_outline, size: AppIconSize.md),
@@ -80,7 +80,7 @@ class ChangePasswordSheet extends HookWidget {
                   ),
                   M3ETextFormField(
                     controller: confirmPassword,
-                    label: 'Confirm Password',
+                    label: 'Confirm password',
                     obscureText: true,
                     showPasswordToggle: true,
                     leading: const Icon(M3EIcons.lock_outline, size: AppIconSize.md),

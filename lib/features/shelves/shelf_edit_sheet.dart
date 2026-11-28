@@ -49,7 +49,7 @@ class ShelfEditSheet extends HookWidget {
         crossAxisAlignment: .stretch,
         children: [
           SheetTitle(
-            controller.isExisting ? 'Edit Shelf' : 'New Shelf',
+            controller.isExisting ? 'Edit shelf' : 'New shelf',
             leading: ShelfIconTile(
               icon: controller.selectedIcon.value,
               color: controller.selectedColor.value,
@@ -79,7 +79,7 @@ class ShelfEditSheet extends HookWidget {
                           ),
                           M3ETextFormField(
                             controller: controller.descriptionController,
-                            label: 'Description (Optional)',
+                            label: 'Description (optional)',
                             showClearButton: true,
                           ),
                         ],
@@ -136,7 +136,7 @@ class ShelfEditSheet extends HookWidget {
               icon: controller.isWorking.value
                   ? M3ELoadingIndicator(size: 24, color: scheme.primary)
                   : const Icon(M3EIcons.check_rounded, size: AppIconSize.md),
-              label: Text(controller.isExisting ? 'Save' : 'Create Shelf'),
+              label: Text(controller.isExisting ? 'Save' : 'Create shelf'),
               onPressed: controller.isWorking.value ? null : controller.save,
             ),
           ),

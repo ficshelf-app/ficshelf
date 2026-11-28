@@ -24,23 +24,23 @@ class FilterSheet extends HookWidget {
         style: .text,
         size: .xs,
         onPressed: () => state.value = state.value.clearFilters(),
-        child: const Text('Clear All'),
+        child: const Text('Clear all'),
       ),
       primary: M3EButton(
         size: .md,
         onPressed: () => Navigator.pop(context, state.value),
-        child: const Text('Apply Filters'),
+        child: const Text('Apply filters'),
       ),
       children: [
         FilterSection(
-          title: 'Read Status',
+          title: 'Read status',
           child: FilterStatusGrid(
             selectedStatus: state.value.readStatus,
             onChanged: (status) => state.value = state.value.copyWith(readStatus: status),
           ),
         ),
         FilterSection(
-          title: 'Fic Status',
+          title: 'Fic status',
           child: FilterFicStatusGrid(
             selectedStatus: state.value.ficStatus,
             onChanged: (ficStatus) => state.value = state.value.copyWith(ficStatus: ficStatus),
@@ -55,7 +55,7 @@ class FilterSheet extends HookWidget {
           ).toCenter(),
         ),
         FilterSection(
-          title: 'Word Count',
+          title: 'Word count',
           child: FilterWordCountGrid(
             wordsMin: state.value.wordsMin,
             wordsMax: state.value.wordsMax,
@@ -64,7 +64,7 @@ class FilterSheet extends HookWidget {
           ),
         ),
         FilterSection(
-          title: 'Date Added',
+          title: 'Date added',
           child: SelectionChipGroup<String>(
             selected: state.value.datePreset ?? 'all',
             options: const [

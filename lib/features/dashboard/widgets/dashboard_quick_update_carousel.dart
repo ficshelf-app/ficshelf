@@ -38,13 +38,13 @@ class DashboardQuickUpdateCarousel extends StatelessWidget {
           ? AppSection(
               key: const ValueKey('quick-update-visible'),
               header: AppSectionHeader(
-                title: 'Currently Reading',
+                title: 'Currently reading',
                 action: currentlyReading.length <= 5
                     ? null
                     : M3EChip(
                         type: .filter,
                         elevated: true,
-                        label: 'View All',
+                        label: 'View all',
                         onPressed: onViewAll,
                       ),
               ),

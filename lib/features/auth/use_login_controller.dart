@@ -45,7 +45,7 @@ LoginControllerState useLoginController() {
         password: passwordController.text,
       );
       if (!context.mounted) return;
-      AppNotifications.showSuccess(context, 'Login successful!');
+      AppNotifications.showSuccess(context, 'Signed in');
 
       await flow.loadSupabaseUser();
 

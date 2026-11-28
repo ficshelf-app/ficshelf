@@ -121,3 +121,4 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - **DON'T** use saturated solid fills for status chips; tint the surface and keep text on `onSurface`/foreground.
 - **DON'T** add decorative gradients, glow, side stripes, or icon-in-circle on every row. Tonal colour, shape and type carry hierarchy.
 - **DON'T** use `.withAlpha(...)` or `.withValues(...)`; always use `.alphaPercent(...)`.
+- **DO** write copy in sentence case with no "!": short toasts drop the trailing period ("Fic added"), failures read "Couldn't <verb> <thing>. Try again", and destructive buttons name their object ("Delete library").

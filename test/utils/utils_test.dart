@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   group('date_preset', () {
     test('labels and previous labels map known presets', () {
-      expect(labelForPreset('month'), 'This Month');
+      expect(labelForPreset('month'), 'This month');
       expect(labelForPreset('custom'), 'Custom');
       expect(labelForPresetPrevious('last_year'), 'two years ago');
       expect(labelForPresetPrevious('all'), isNull);

@@ -79,9 +79,9 @@ void main() {
 
     // Verify Statistics section and cards
     expect(find.text('Statistics'), findsOneWidget);
-    expect(find.text('Fics Read'), findsOneWidget);
-    expect(find.text('Authors Read'), findsOneWidget);
-    expect(find.text('Words Read'), findsOneWidget);
+    expect(find.text('Fics read'), findsOneWidget);
+    expect(find.text('Authors read'), findsOneWidget);
+    expect(find.text('Words read'), findsOneWidget);
 
     // Verify cards are rendered with M3ECard
     expect(find.byType(M3ECard), findsWidgets);
@@ -155,7 +155,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Quick Update carousel should now be visible
-    expect(find.text('Currently Reading'), findsOneWidget);
+    expect(find.text('Currently reading'), findsOneWidget);
     expect(find.text('Star Wars: A New Dawn'), findsOneWidget);
     expect(find.text('John Doe'), findsOneWidget);
 
@@ -179,7 +179,7 @@ void main() {
     expect(find.text('Fresh Arrival'), findsOneWidget);
     expect(find.text('Done And Dusted'), findsNothing);
 
-    await tester.tap(find.text('Recently Finished').first);
+    await tester.tap(find.text('Recently finished').first);
     await tester.pumpAndSettle();
 
     expect(find.text('Done And Dusted'), findsOneWidget);

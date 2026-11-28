@@ -107,7 +107,7 @@ class DashboardStatsSection extends HookWidget {
         spacing: AppSpacing.xxs,
         children: [
           StatCard(
-            title: 'Words Read',
+            title: 'Words read',
             icon: M3EIcons.font_download,
             snapshot: wordsReadSnapshot,
             previousSnapshot: wordsReadPreviousSnapshot,
@@ -124,7 +124,7 @@ class DashboardStatsSection extends HookWidget {
               children: [
                 Expanded(
                   child: StatCard(
-                    title: 'Fics Read',
+                    title: 'Fics read',
                     icon: M3EIcons.menu_book,
                     snapshot: ficsReadSnapshot,
                     previousSnapshot: ficsReadPreviousSnapshot,
@@ -135,7 +135,7 @@ class DashboardStatsSection extends HookWidget {
                 ),
                 Expanded(
                   child: StatCard(
-                    title: 'Authors Read',
+                    title: 'Authors read',
                     icon: M3EIcons.people,
                     snapshot: authorsReadSnapshot,
                     previousSnapshot: authorsReadPreviousSnapshot,

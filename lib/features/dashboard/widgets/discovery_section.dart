@@ -17,7 +17,7 @@ class DiscoverySection extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    const options = {'latest': 'Just Added', 'finished': 'Recently Finished'};
+    const options = {'latest': 'Just added', 'finished': 'Recently finished'};
     final category = useState(options.keys.first);
 
     final db = getIt<FicsDao>();
@@ -40,8 +40,8 @@ class DiscoverySection extends HookWidget {
       }, [snapshot.hasError]);
     }
 
-    useReportStreamError(finishedSnapshot, 'Error loading recently finished fics');
-    useReportStreamError(latestSnapshot, 'Error loading latest fics');
+    useReportStreamError(finishedSnapshot, "Couldn't load recently finished fics");
+    useReportStreamError(latestSnapshot, "Couldn't load latest fics");
 
     final isFinished = category.value == 'finished';
     final fics = isFinished

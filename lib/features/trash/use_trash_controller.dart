@@ -46,7 +46,12 @@ TrashControllerState useTrashController() {
       if (!context.mounted) return;
       AppNotifications.showSuccess(context, 'Restored "${fic.title}"');
     } catch (e, st) {
-      errorReporter.handle(e, st, context: context, message: 'Error restoring "${fic.title}"');
+      errorReporter.handle(
+        e,
+        st,
+        context: context,
+        message: 'Couldn\'t restore "${fic.title}". Try again',
+      );
     }
   }, [context, db, errorReporter]);
 
@@ -54,15 +59,15 @@ TrashControllerState useTrashController() {
     await runConfirmedAction(
       context,
       icon: M3EIcons.delete_forever_rounded,
-      title: 'Permanently Delete?',
+      title: 'Delete permanently?',
       body:
           'Are you sure you want to permanently delete "${fic.title}" by ${fic.author}?\n\nThis action cannot be undone.',
-      confirmLabel: 'Delete Permanently',
+      confirmLabel: 'Delete permanently',
       confirmIcon: M3EIcons.delete_forever_outlined,
       isDestructive: true,
       action: () => db.permanentlyDeleteFic(fic.id),
       successMessage: 'Permanently deleted "${fic.title}"',
-      errorMessage: 'Error permanently deleting "${fic.title}"',
+      errorMessage: 'Couldn\'t delete "${fic.title}". Try again',
     );
   }, [context, db]);
 
@@ -70,16 +75,16 @@ TrashControllerState useTrashController() {
     await runConfirmedAction(
       context,
       icon: M3EIcons.settings_backup_restore_rounded,
-      title: 'Restore All Fics?',
+      title: 'Restore all fics?',
       body: 'Are you sure you want to restore all fics from the trash?',
-      confirmLabel: 'Restore All',
+      confirmLabel: 'Restore all',
       confirmIcon: M3EIcons.restore_rounded,
       action: () async {
         await db.restoreAllDeleted();
         AppHaptics.confirm();
       },
       successMessage: 'All deleted fics restored',
-      errorMessage: 'Error restoring deleted fics',
+      errorMessage: "Couldn't restore fics. Try again",
     );
   }, [context, db]);
 
@@ -87,14 +92,15 @@ TrashControllerState useTrashController() {
     await runConfirmedAction(
       context,
       icon: M3EIcons.delete_sweep_rounded,
-      title: 'Clear All Deleted?',
-      body: 'This will permanently delete ${fics.length} fics. This action cannot be undone.',
-      confirmLabel: 'Clear Everything',
+      title: 'Empty trash?',
+      body:
+          'This will permanently delete ${fics.length} ${fics.length == 1 ? 'fic' : 'fics'}. This action cannot be undone.',
+      confirmLabel: 'Empty trash',
       confirmIcon: M3EIcons.auto_delete_outlined,
       isDestructive: true,
       action: db.permanentlyDeleteAllDeleted,
       successMessage: 'All deleted fics cleared',
-      errorMessage: 'Error clearing deleted fics',
+      errorMessage: "Couldn't empty trash. Try again",
     );
   }, [context, db, fics.length]);
 

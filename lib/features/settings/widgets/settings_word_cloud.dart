@@ -16,7 +16,7 @@ class SettingsWordCloud extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const M3EAppBar.top(leading: AppBackButton(), title: Text("Your Library's Tags")),
+      appBar: const M3EAppBar.top(leading: AppBackButton(), title: Text("Your library's tags")),
       body: FutureBuilder<Map<String, int>>(
         future: tagsFuture,
         builder: (context, snapshot) => Column(

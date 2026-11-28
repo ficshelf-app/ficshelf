@@ -71,7 +71,7 @@ class SettingsAccountHero extends HookWidget {
                 fit: .scaleDown,
                 alignment: .centerLeft,
                 child: Text(
-                  isOnline ? (user?.email ?? 'Account') : 'Local Library',
+                  isOnline ? (user?.email ?? 'Account') : 'Local library',
                   style: typeScale.headlineSmall.copyWith(fontWeight: .w700, color: onSurface),
                   maxLines: 1,
                 ),
@@ -127,7 +127,7 @@ class SettingsAccountHero extends HookWidget {
                 style: M3EButtonStyle.tonal,
                 onPressed: controller.onLogout,
                 icon: const Icon(M3EIcons.logout),
-                label: Text(user?.isOffline == true ? 'Exit Guest' : 'Sign Out'),
+                label: Text(user?.isOffline == true ? 'Exit guest' : 'Sign out'),
                 decoration: buttonColors(onSurface.alphaPercent(12), onSurface),
               ),
             ],

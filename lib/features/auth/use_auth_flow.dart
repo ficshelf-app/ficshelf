@@ -45,7 +45,12 @@ AuthFlow useAuthFlow() {
       unawaited(context.router.replace(DashboardRoute()));
     } catch (e, stackTrace) {
       if (!context.mounted) return;
-      errorReporter.handle(e, stackTrace, context: context, message: 'Error logging in offline');
+      errorReporter.handle(
+        e,
+        stackTrace,
+        context: context,
+        message: "Couldn't start offline mode. Try again",
+      );
     } finally {
       isOfflineLoading.value = false;
     }

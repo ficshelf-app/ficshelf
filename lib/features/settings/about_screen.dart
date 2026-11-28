@@ -33,7 +33,7 @@ class AboutScreen extends StatelessWidget {
                   return const M3EListItem(headline: 'Version', trailing: Text('1.0.0'));
                 }
                 return M3EListItem(
-                  headline: 'Source Code',
+                  headline: 'Source code',
                   supportingText: 'github.com/ficshelf-app/ficshelf',
                   trailing: const Icon(M3EIcons.open_in_new, size: AppIconSize.md),
                   onTap: () => launchUrl(Uri.parse('https://github.com/ficshelf-app/ficshelf')),

@@ -70,7 +70,7 @@ class _FfnSessionSettingsSheet extends HookWidget {
           TextInput.finishAutofillContext();
           AppHaptics.confirm();
           Navigator.pop(context);
-          AppNotifications.showSuccess(context, 'Connected to FanFiction.net as $email.');
+          AppNotifications.showSuccess(context, 'Connected to FanFiction.net as $email');
         }
       } catch (e) {
         fail(userMessage(e));
@@ -92,7 +92,7 @@ class _FfnSessionSettingsSheet extends HookWidget {
         service: 'FanFiction.net',
         body: 'Your FanFiction.net login will be removed from this device. You can sign in again later.',
         clear: settings.clearFfn,
-        clearedMessage: 'FanFiction.net login cleared.',
+        clearedMessage: 'FanFiction.net login cleared',
       ),
       primary: !inEditMode
           ? M3EButton.icon(
@@ -100,7 +100,7 @@ class _FfnSessionSettingsSheet extends HookWidget {
               size: .md,
               onPressed: () => isEditing.value = true,
               icon: const Icon(M3EIcons.edit, size: AppIconSize.md),
-              label: const Text('Change Account'),
+              label: const Text('Change account'),
             )
           : M3EButton.icon(
               size: .md,
@@ -108,7 +108,7 @@ class _FfnSessionSettingsSheet extends HookWidget {
               icon: isLoading.value
                   ? M3ELoadingIndicator(size: 24, color: scheme.primary)
                   : const Icon(M3EIcons.check, size: AppIconSize.md),
-              label: const Text('Log In'),
+              label: const Text('Log in'),
             ),
       body: !inEditMode
           ? Text(

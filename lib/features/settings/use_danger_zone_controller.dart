@@ -39,15 +39,15 @@ DangerZoneControllerState useDangerZoneController() {
     final didDelete = await runConfirmedAction(
       context,
       icon: M3EIcons.person_remove_rounded,
-      title: 'Delete Account?',
+      title: 'Delete account?',
       body:
           'This action is irreversible and will delete all your fic data. Type DELETE to confirm.',
-      confirmLabel: 'Delete Permanently',
+      confirmLabel: 'Delete permanently',
       confirmIcon: M3EIcons.delete_forever_rounded,
       isDestructive: true,
       confirmPhrase: 'DELETE',
       action: userService.deleteAccount,
-      errorMessage: 'Error deleting account',
+      errorMessage: "Couldn't delete account. Try again",
       errorReporter: errorReporter,
     );
 
@@ -60,9 +60,9 @@ DangerZoneControllerState useDangerZoneController() {
     await runConfirmedAction(
       context,
       icon: M3EIcons.auto_delete_rounded,
-      title: 'Delete All Data?',
+      title: 'Delete library?',
       body: 'This will permanently remove all fics from your library. This cannot be undone.',
-      confirmLabel: 'Delete All',
+      confirmLabel: 'Delete library',
       confirmIcon: M3EIcons.delete_sweep_rounded,
       isDestructive: true,
       action: () async {
@@ -72,8 +72,8 @@ DangerZoneControllerState useDangerZoneController() {
           await ficsDao.deleteAllFics();
         }
       },
-      successMessage: 'All data deleted successfully!',
-      errorMessage: 'Error deleting all data',
+      successMessage: 'Library deleted',
+      errorMessage: "Couldn't delete library. Try again",
       errorReporter: errorReporter,
     );
   }, [context, errorReporter, ficsDao, trashService, user]);

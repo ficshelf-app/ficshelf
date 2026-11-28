@@ -31,7 +31,7 @@ class LayoutScreen extends HookWidget {
       final fic = await db.getRandomUnread();
       if (!context.mounted) return;
       if (fic == null) {
-        AppNotifications.showInfo(context, 'No unread fics to discover! Add some to get started.');
+        AppNotifications.showInfo(context, 'No unread fics to discover. Add some to get started');
       } else {
         unawaited(context.router.push(DetailsRoute(ficId: fic.id, initialFic: fic)));
       }

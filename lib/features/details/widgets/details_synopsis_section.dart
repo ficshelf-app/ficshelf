@@ -76,7 +76,7 @@ class DetailsSynopsisSection extends HookWidget {
                       child: Row(
                         mainAxisSize: .min,
                         children: [
-                          Text(isExpanded.value ? 'Show Less' : 'Read More'),
+                          Text(isExpanded.value ? 'Show less' : 'Read more'),
                           const SizedBox(width: AppSpacing.xxs),
                           Icon(
                             isExpanded.value

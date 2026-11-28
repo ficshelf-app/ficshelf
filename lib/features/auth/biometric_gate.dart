@@ -27,7 +27,7 @@ class BiometricGate extends HookWidget {
                   mainAxisAlignment: .center,
                   children: [
                     const BrandingHeader(
-                      title: 'App Locked',
+                      title: 'App locked',
                       subtitle: 'Please authenticate to open FicShelf',
                     ),
                     const SizedBox(height: AppSpacing.xl),

@@ -70,7 +70,7 @@ AccountControllerState useAccountController() {
       }
     } catch (e, stackTrace) {
       if (context.mounted) {
-        errorReporter.handle(e, stackTrace, context: context, message: 'Error syncing data');
+        errorReporter.handle(e, stackTrace, context: context, message: "Couldn't sync. Try again");
       }
     }
   }, [context, errorReporter, isSyncing, syncService, user]);
@@ -109,9 +109,9 @@ Future<void> confirmLogoutAndLeave(BuildContext context, {required bool isOfflin
     final confirmed = await runConfirmedAction(
       context,
       icon: M3EIcons.warning_rounded,
-      title: 'Data Loss Warning',
+      title: 'Delete local data?',
       body: 'You are using the app in offline mode. Logging out will permanently delete all your data as there is no cloud backup.',
-      confirmLabel: 'Delete Everything',
+      confirmLabel: 'Delete everything',
       confirmIcon: M3EIcons.delete_forever_outlined,
       isDestructive: true,
       barrierDismissible: false,

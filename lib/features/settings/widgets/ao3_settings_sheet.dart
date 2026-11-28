@@ -87,8 +87,8 @@ class _Ao3SessionSettingsSheet extends HookWidget {
             AppNotifications.showSuccess(
               context,
               session.username != null
-                  ? 'Connected to AO3 as @${session.username}.'
-                  : 'Connected to AO3 successfully.',
+                  ? 'Connected to AO3 as @${session.username}'
+                  : 'Connected to AO3',
             );
           }
         } else {
@@ -98,7 +98,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
             TextInput.finishAutofillContext();
             AppHaptics.confirm();
             Navigator.pop(context);
-            AppNotifications.showSuccess(context, 'AO3 credentials saved.');
+            AppNotifications.showSuccess(context, 'AO3 credentials saved');
           }
         }
       } catch (e) {
@@ -121,7 +121,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
       await settings.clearAo3Credentials();
       if (context.mounted) {
         Navigator.pop(context);
-        AppNotifications.showSuccess(context, 'AO3 session token saved.');
+        AppNotifications.showSuccess(context, 'AO3 session token saved');
       }
     }
 
@@ -131,7 +131,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
         : 'Restricted works access on AO3 is active on this device.';
 
     return IntegrationSheet(
-      title: 'AO3 Session',
+      title: 'AO3 session',
       isDirty:
           inEditMode &&
           (passwordController.text.isNotEmpty ||
@@ -139,14 +139,14 @@ class _Ao3SessionSettingsSheet extends HookWidget {
               usernameController.text != (settings.ao3Username.value ?? '')),
       inEditMode: inEditMode,
       isConfigured: isConfigured,
-      connectedStatus: ConnectedStatus(label: hasCredentials ? 'Auto-Renew Active' : 'Connected'),
+      connectedStatus: ConnectedStatus(label: hasCredentials ? 'Auto-renew active' : 'Connected'),
       onBack: () => isEditing.value = false,
       onDisconnect: () => confirmDisconnect(
         context,
         service: 'AO3',
         body: 'Your AO3 session will be removed from this device. You can sign in again later.',
         clear: settings.clearAo3Session,
-        clearedMessage: 'AO3 session cleared.',
+        clearedMessage: 'AO3 session cleared',
       ),
       primary: !inEditMode
           ? M3EButton.icon(
@@ -154,7 +154,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
               size: .md,
               onPressed: () => isEditing.value = true,
               icon: const Icon(M3EIcons.edit, size: AppIconSize.md),
-              label: Text(hasCredentials ? 'Change Account' : 'Change Token'),
+              label: Text(hasCredentials ? 'Change account' : 'Change token'),
             )
           : isAccountMode
           ? M3EButton.icon(
@@ -163,13 +163,13 @@ class _Ao3SessionSettingsSheet extends HookWidget {
               icon: isLoading.value
                   ? M3ELoadingIndicator(size: 24, color: scheme.primary)
                   : const Icon(M3EIcons.check, size: AppIconSize.md),
-              label: const Text('Log In'),
+              label: const Text('Log in'),
             )
           : M3EButton.icon(
               size: .md,
               onPressed: saveToken,
               icon: const Icon(M3EIcons.check, size: AppIconSize.md),
-              label: const Text('Save Token'),
+              label: const Text('Save token'),
             ),
       body: !inEditMode
           ? Text(
@@ -186,8 +186,8 @@ class _Ao3SessionSettingsSheet extends HookWidget {
                   selectionRequired: true,
                   haptic: .light,
                   actions: const [
-                    M3EButtonGroupAction(label: Text('AO3 Account')),
-                    M3EButtonGroupAction(label: Text('Session Token')),
+                    M3EButtonGroupAction(label: Text('AO3 account')),
+                    M3EButtonGroupAction(label: Text('Session token')),
                   ],
                   selectedIndex: authMode.value.index,
                   onSelectedIndexChanged: (index) {
@@ -204,7 +204,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
                         children: [
                           M3ETextFormField(
                             controller: usernameController,
-                            label: 'Username or Email',
+                            label: 'Username or email',
                             leading: const Icon(M3EIcons.person),
                             autofillHints: const [AutofillHints.username],
                             validator: (value) =>
@@ -239,7 +239,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
                         ),
                         SecretField(
                           controller: tokenController,
-                          label: isConfigured ? 'New Session Token' : 'Session Token',
+                          label: isConfigured ? 'New session token' : 'Session token',
                           emptyError: 'Enter an AO3 session token',
                         ),
                       ],

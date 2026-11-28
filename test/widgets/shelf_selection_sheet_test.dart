@@ -51,8 +51,8 @@ void main() {
     await pumpSheet(tester);
 
     expect(find.text('No shelves yet'), findsOneWidget);
-    expect(find.text('Create First Shelf'), findsOneWidget);
-    expect(find.text('Select Shelves'), findsOneWidget);
+    expect(find.text('Create first shelf'), findsOneWidget);
+    expect(find.text('Select shelves'), findsOneWidget);
   });
 
   testWidgets('renders shelves list with names and fic counts', (tester) async {
@@ -115,8 +115,8 @@ void main() {
 
     await pumpSheet(tester, initialSelected: [s1.id], allowMultiple: false);
 
-    expect(find.text('Filter by Shelf'), findsOneWidget);
-    expect(find.text('Apply Filter'), findsOneWidget);
+    expect(find.text('Filter by shelf'), findsOneWidget);
+    expect(find.text('Apply filter'), findsOneWidget);
 
     // Tap second shelf - replaces selection
     await tester.tap(find.text('To Read'));
@@ -130,7 +130,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
 
-    expect(find.text('Show All Fics'), findsOneWidget);
+    expect(find.text('Show all fics'), findsOneWidget);
   });
 
   testWidgets('search filters shelves dynamically and displays empty search state', (tester) async {
@@ -156,10 +156,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('No shelves matching "Mystery"'), findsOneWidget);
-    expect(find.text('Clear Search'), findsOneWidget);
+    expect(find.text('Clear search'), findsOneWidget);
 
     // Tap clear search
-    await tester.tap(find.text('Clear Search'));
+    await tester.tap(find.text('Clear search'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
 
@@ -186,6 +186,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
 
-    expect(find.text('Save Selection'), findsOneWidget);
+    expect(find.text('Save selection'), findsOneWidget);
   });
 }

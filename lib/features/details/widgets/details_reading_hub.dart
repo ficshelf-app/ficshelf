@@ -217,7 +217,7 @@ class _ReviewSheet extends HookWidget {
         mainAxisSize: .min,
         crossAxisAlignment: .stretch,
         children: [
-          const SheetTitle('Personal Review & Notes'),
+          const SheetTitle('Review & notes'),
           M3ETextFormField(
             controller: textController,
             label: 'Review',
@@ -236,7 +236,7 @@ class _ReviewSheet extends HookWidget {
             primary: M3EButton(
               size: .md,
               onPressed: isSaving.value ? null : save,
-              child: const Text('Save Note'),
+              child: const Text('Save note'),
             ),
           ),
         ],

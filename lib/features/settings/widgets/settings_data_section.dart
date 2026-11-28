@@ -60,13 +60,13 @@ class SettingsDataSection extends HookWidget {
           ),
         SettingsRow(
           icon: M3EIcons.file_download,
-          headline: 'Export Library',
+          headline: 'Export library',
           supportingText: 'Save fics and shelves to JSON',
           onTap: controller.onExportData,
         ),
         SettingsRow(
           icon: M3EIcons.file_upload,
-          headline: 'Import Library',
+          headline: 'Import library',
           supportingText: 'Restore from JSON file',
           onTap: controller.onImportData,
         ),

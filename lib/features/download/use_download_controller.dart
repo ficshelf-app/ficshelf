@@ -65,7 +65,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
         if (cancelled) return;
         download.value = result;
         if (fetchedFrom case final s? when context.mounted) {
-          AppNotifications.showInfo(context, 'Downloaded from ${s.label}.');
+          AppNotifications.showInfo(context, 'Downloaded from ${s.label}');
         }
       } catch (e, stackTrace) {
         if (cancelled) return;
@@ -95,7 +95,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
   Future<void> onSave() async {
     final current = download.value;
     if (current == null || isWorking.value) return;
-    await runWorking('Unable to save downloaded fic.', () async {
+    await runWorking("Couldn't save the fic. Try again", () async {
       final path = await ficHub.saveDownloadedFic(current);
 
       if (!context.mounted) return;
@@ -104,7 +104,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
         final location = savedLocation(path, current.fileName);
         AppNotifications.showSuccess(context, 'Fic saved to $location');
       } else {
-        AppNotifications.showInfo(context, 'Save cancelled.');
+        AppNotifications.showInfo(context, 'Save cancelled');
       }
     });
   }
@@ -112,7 +112,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
   Future<void> onShare() async {
     final current = download.value;
     if (current == null || isWorking.value) return;
-    await runWorking('Unable to share downloaded fic.', () async {
+    await runWorking("Couldn't share the fic. Try again", () async {
       final name = current.fileName;
       await SharePlus.instance.share(
         ShareParams(
@@ -128,7 +128,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
     final current = download.value;
     final activeFic = fic;
     if (current == null || activeFic == null || isWorking.value) return;
-    await runWorking('Unable to upload to BookFusion.', () async {
+    await runWorking("Couldn't upload to BookFusion. Try again", () async {
       bookFusionStage.value = 'Preparing...';
       try {
         Uint8List? coverBytes;
@@ -151,7 +151,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
 
         final uploadState = result.alreadyExisted ? 'Updated in' : 'Uploaded to';
         final coverState = result.coverUploaded ? '' : ' without cover';
-        AppNotifications.showSuccess(context, '$uploadState BookFusion$coverState.');
+        AppNotifications.showSuccess(context, '$uploadState BookFusion$coverState');
       } finally {
         if (context.mounted) bookFusionStage.value = null;
       }

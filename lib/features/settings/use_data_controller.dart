@@ -64,7 +64,7 @@ DataControllerState useDataController() {
             'Library exported to ${savedLocation(path, '$fileName.json')}',
           );
         } else {
-          AppNotifications.showInfo(context, 'Export cancelled.');
+          AppNotifications.showInfo(context, 'Export cancelled');
         }
       }
     } catch (e, stackTrace) {
@@ -90,7 +90,7 @@ DataControllerState useDataController() {
         await database.importLibraryData(decodedJson);
 
         if (context.mounted) {
-          AppNotifications.showSuccess(context, 'Library imported successfully!');
+          AppNotifications.showSuccess(context, 'Library imported');
         }
       }
     } catch (e, stackTrace) {
@@ -114,7 +114,7 @@ DataControllerState useDataController() {
       AppNotifications.showGlobal(_describeRefresh(report));
     } catch (e, stackTrace) {
       errorReporter.log(e, stackTrace);
-      AppNotifications.showGlobal('Error checking for updates');
+      AppNotifications.showGlobal("Couldn't check for updates. Try again");
     } finally {
       refreshService.progress.removeListener(publishProgress);
       await notifications.clearProgress();

@@ -16,7 +16,7 @@ class LibraryErrorIndicator extends StatelessWidget {
       message: error,
       action: M3EButton.icon(
         icon: const Icon(M3EIcons.refresh),
-        label: const Text('Reset Filters'),
+        label: const Text('Try again'),
         onPressed: onRetry,
       ),
     );
@@ -31,11 +31,11 @@ class LibraryNoResultsIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppStateView(
       icon: M3EIcons.filter_alt_off,
-      title: 'No matching fics!',
+      title: 'No matching fics',
       message: 'Try adjusting your filters or clearing them to see more stories.',
       action: M3EButton.icon(
         icon: const Icon(M3EIcons.clear),
-        label: const Text('Clear Filters'),
+        label: const Text('Clear filters'),
         onPressed: onClearFilters,
       ),
     );
@@ -49,8 +49,8 @@ class LibraryEmptyIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     return const AppStateView(
       icon: M3EIcons.bookmark_add_outlined,
-      title: 'Your library awaits!',
-      message: 'No fics in your list yet. Start by adding your favorite stories!',
+      title: 'Your library awaits',
+      message: 'No fics in your list yet. Start by adding your favorite stories.',
     );
   }
 }

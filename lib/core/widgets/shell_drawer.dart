@@ -174,7 +174,7 @@ class ShellDrawer extends StatelessWidget {
                       ),
                       M3ENavigationRailDestination(
                         icon: Icon(M3EIcons.casino),
-                        label: 'Feeling Lucky',
+                        label: 'Feeling lucky',
                       ),
                     ],
                   ),

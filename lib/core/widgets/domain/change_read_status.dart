@@ -30,7 +30,12 @@ Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatu
     }
   } catch (e, stackTrace) {
     if (context.mounted) {
-      errorReporter.handle(e, stackTrace, context: context, message: 'Error updating status');
+      errorReporter.handle(
+        e,
+        stackTrace,
+        context: context,
+        message: "Couldn't update status. Try again",
+      );
     }
   }
 }

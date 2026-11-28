@@ -15,7 +15,7 @@ Future<void> saveReadChapter(BuildContext context, Fic fic, int chapter) async {
         e,
         st,
         context: context,
-        message: 'Error updating read chapter',
+        message: "Couldn't update chapter. Try again",
       );
     }
   }

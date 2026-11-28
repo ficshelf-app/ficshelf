@@ -21,7 +21,7 @@ class SettingsDangerZoneSection extends HookWidget {
     final isOnline = user?.isOnline == true;
 
     return AppSection(
-      header: const AppSectionHeader(title: 'Danger Zone'),
+      header: const AppSectionHeader(title: 'Danger zone'),
       child: M3ECard(
         variant: M3ECardVariant.outlined,
         border: BorderSide(color: scheme.error.alphaPercent(35)),
@@ -43,9 +43,9 @@ class SettingsDangerZoneSection extends HookWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             _DangerRow(
-              title: 'Clear Library',
+              title: 'Delete library',
               subtitle: 'Removes every fic and milestone. Shelves and settings stay.',
-              buttonLabel: 'Delete All',
+              buttonLabel: 'Delete library',
               onPressed: controller.onDeleteAllData,
             ),
             if (isOnline || user?.isOffline == true) ...[
@@ -53,13 +53,13 @@ class SettingsDangerZoneSection extends HookWidget {
               M3EDivider(color: scheme.outlineVariant.alphaPercent(40)),
               const SizedBox(height: AppSpacing.md),
               _DangerRow(
-                title: isOnline ? 'Delete Account' : 'Reset Local Data',
+                title: isOnline ? 'Delete account' : 'Reset local data',
                 subtitle: isOnline
                     ? (controller.isConnected
                           ? 'Delete account and synced fics'
                           : 'Go online to delete your account')
                     : 'Removes all fics and shelves, then leaves guest mode.',
-                buttonLabel: isOnline ? 'Delete' : 'Reset',
+                buttonLabel: isOnline ? 'Delete account' : 'Reset',
                 onPressed: (isOnline && !controller.isConnected)
                     ? null
                     : controller.onDeleteAccount,

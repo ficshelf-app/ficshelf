@@ -90,18 +90,18 @@ class ShelfBrowseCard extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   ShelfMetaStat(
-                    label: 'Fics',
+                    label: 'fics',
                     value: numberFormat.format(stats.ficCount),
                     icon: M3EIcons.auto_stories_rounded,
                   ),
                   ShelfMetaStat(
-                    label: 'Words',
+                    label: 'words',
                     value: numberFormat.format(stats.totalWords),
                     icon: M3EIcons.notes_rounded,
                   ),
                   if (stats.readingCount > 0)
                     ShelfMetaStat(
-                      label: 'Reading',
+                      label: 'reading',
                       value: numberFormat.format(stats.readingCount),
                       icon: M3EIcons.bookmark_rounded,
                       color: scheme.emphasis,

@@ -36,7 +36,7 @@ class ShelvesScreen extends HookWidget {
         message: 'Create a shelf to group fics into favorites, moods, or reading projects.',
         action: M3EButton.filled(
           icon: const Icon(M3EIcons.add),
-          label: const Text('Add Shelf'),
+          label: const Text('Add shelf'),
           onPressed: controller.onOpenShelfDialog,
         ),
       ).paddingLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, bottomInset);
@@ -64,7 +64,7 @@ class ShelvesScreen extends HookWidget {
         actions: [
           M3EIconButton(
             icon: const Icon(M3EIcons.add),
-            tooltip: 'Add Shelf',
+            tooltip: 'Add shelf',
             onPressed: controller.onOpenShelfDialog,
             variant: .standard,
           ).paddingOnly(right: AppSpacing.md),

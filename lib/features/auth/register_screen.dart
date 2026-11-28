@@ -39,7 +39,7 @@ class RegisterScreen extends HookWidget {
         AuthPasswordField(
           fieldKey: const ValueKey(_confirmPasswordFieldKey),
           controller: controller.confirmPasswordController,
-          label: 'Confirm Password',
+          label: 'Confirm password',
           validator: (value) {
             if (value == null || value.isEmpty) {
               return 'Please confirm your password';
@@ -53,7 +53,7 @@ class RegisterScreen extends HookWidget {
         const SizedBox(height: AppSpacing.lg),
         AuthErrorText(message: controller.authErrorMessage),
         AuthSubmitButton(
-          label: 'Sign Up',
+          label: 'Sign up',
           icon: M3EIcons.person_add_rounded,
           isSubmitting: controller.isSubmitting,
           onPressed: controller.onRegister,

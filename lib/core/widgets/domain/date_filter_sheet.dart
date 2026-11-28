@@ -85,12 +85,12 @@ class DateFilterSheet extends HookWidget {
     final canApply = !isCustom || (startDate.value != null && endDate.value != null);
 
     return SheetScaffold(
-      title: 'Filter by Date',
+      title: 'Filter by date',
       spacing: AppSpacing.md,
       primary: M3EButton(
         size: .md,
         onPressed: canApply ? apply : null,
-        child: const Text('Apply Range'),
+        child: const Text('Apply range'),
       ),
       children: [
         Wrap(

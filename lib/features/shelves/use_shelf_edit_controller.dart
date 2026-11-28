@@ -89,7 +89,12 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
       }
     } catch (e, st) {
       if (context.mounted) {
-        getIt<ErrorReporter>().handle(e, st, context: context, message: 'Could not save shelf');
+        getIt<ErrorReporter>().handle(
+          e,
+          st,
+          context: context,
+          message: "Couldn't save shelf. Try again",
+        );
       }
     } finally {
       isWorking.value = false;
@@ -102,12 +107,12 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
     await runConfirmedAction(
       context,
       icon: M3EIcons.delete_outline,
-      title: 'Delete Shelf?',
+      title: 'Delete shelf?',
       body:
           'Are you sure you want to delete "${nameController.text}"? Fics on this shelf will not be deleted.',
       confirmLabel: 'Delete',
       isDestructive: true,
-      errorMessage: 'Could not delete shelf',
+      errorMessage: "Couldn't delete shelf. Try again",
       action: () async {
         isWorking.value = true;
         try {

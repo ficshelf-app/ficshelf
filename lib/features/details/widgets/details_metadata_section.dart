@@ -19,7 +19,7 @@ class DetailsMetadataSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        const AppSectionHeader(title: 'More Details'),
+        const AppSectionHeader(title: 'More details'),
         Column(
           crossAxisAlignment: .stretch,
           children: [

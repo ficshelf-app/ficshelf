@@ -44,9 +44,9 @@ void main() {
   testWidgets('preset chip + Apply pops the preset without dates', (tester) async {
     final result = await openSheet(tester);
 
-    await tester.tap(find.text('Last Year'));
+    await tester.tap(find.text('Last year'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Apply Range'));
+    await tester.tap(find.text('Apply range'));
     await tester.pumpAndSettle();
 
     expect(result(), isNotNull);
@@ -58,20 +58,20 @@ void main() {
     final result = await openSheet(tester);
 
     // Pick a preset, then tap a day — the custom chip takes over.
-    await tester.tap(find.text('Last Year'));
+    await tester.tap(find.text('Last year'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('10').first);
     await tester.pumpAndSettle();
 
     // Apply is disabled again: a fresh start tap cleared the end date.
-    await tester.tap(find.text('Apply Range'));
+    await tester.tap(find.text('Apply range'));
     await tester.pumpAndSettle();
     expect(result(), isNull);
 
     // Complete the range and apply.
     await tester.tap(find.text('18').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Apply Range'));
+    await tester.tap(find.text('Apply range'));
     await tester.pumpAndSettle();
 
     expect(result(), isNotNull);
@@ -106,12 +106,12 @@ void main() {
 
     // Verify it renders inside a modal bottom sheet
     expect(find.byType(DateFilterSheet), findsOneWidget);
-    expect(find.text('Filter by Date'), findsOneWidget);
+    expect(find.text('Filter by date'), findsOneWidget);
 
-    await tester.tap(find.text('This Month'));
+    await tester.tap(find.text('This month'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Apply Range'));
+    await tester.tap(find.text('Apply range'));
     await tester.pumpAndSettle();
 
     expect(result, isNotNull);

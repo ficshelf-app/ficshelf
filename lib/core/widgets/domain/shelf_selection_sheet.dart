@@ -88,7 +88,7 @@ class ShelfSelectionSheet extends HookWidget {
       crossAxisAlignment: .stretch,
       children: [
         SheetTitle(
-          allowMultiple ? 'Select Shelves' : 'Filter by Shelf',
+          allowMultiple ? 'Select shelves' : 'Filter by shelf',
           trailing: Row(
             mainAxisSize: .min,
             spacing: AppSpacing.sm,
@@ -111,7 +111,7 @@ class ShelfSelectionSheet extends HookWidget {
               M3EButton.icon(
                 style: .tonal,
                 icon: const Icon(M3EIcons.add_rounded, size: AppIconSize.md),
-                label: const Text('New Shelf'),
+                label: const Text('New shelf'),
                 onPressed: createNewShelf,
               ),
             ],
@@ -197,19 +197,19 @@ class ShelfSelectionSheet extends HookWidget {
                   style: .text,
                   size: .md,
                   onPressed: () => Navigator.pop(context, selectedCount > 0 ? <String>[] : null),
-                  child: Text(selectedCount > 0 ? 'Clear Filter' : 'Cancel'),
+                  child: Text(selectedCount > 0 ? 'Clear filter' : 'Cancel'),
                 ),
           primary: allowMultiple
               ? M3EButton.icon(
                   size: .md,
                   icon: const Icon(M3EIcons.check_rounded, size: AppIconSize.md),
-                  label: Text(selectedCount == 0 ? 'Save Selection' : 'Save ($selectedCount)'),
+                  label: Text(selectedCount == 0 ? 'Save selection' : 'Save ($selectedCount)'),
                   onPressed: () => Navigator.pop(context, selectedIds.value.toList()),
                 )
               : M3EButton.icon(
                   size: .md,
                   icon: const Icon(M3EIcons.filter_list_rounded, size: AppIconSize.md),
-                  label: Text(selectedCount == 0 ? 'Show All Fics' : 'Apply Filter'),
+                  label: Text(selectedCount == 0 ? 'Show all fics' : 'Apply filter'),
                   onPressed: () => Navigator.pop(context, selectedIds.value.toList()),
                 ),
         ),
@@ -257,7 +257,7 @@ class _ShelvesListContent extends StatelessWidget {
         action: M3EButton.icon(
           size: .md,
           icon: const Icon(M3EIcons.add_rounded),
-          label: const Text('Create First Shelf'),
+          label: const Text('Create first shelf'),
           onPressed: onCreateShelf,
         ),
       ).paddingAll(AppSpacing.xl);
@@ -269,7 +269,7 @@ class _ShelvesListContent extends StatelessWidget {
         title: 'No matches',
         message: 'No shelves matching "$searchQuery"',
         compact: true,
-        action: M3EButton(onPressed: onClearSearch, child: const Text('Clear Search')),
+        action: M3EButton(onPressed: onClearSearch, child: const Text('Clear search')),
       ).paddingAll(AppSpacing.xl);
     }
 

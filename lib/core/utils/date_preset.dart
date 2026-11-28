@@ -1,10 +1,10 @@
 String labelForPreset(String preset) {
   return switch (preset) {
-    'all' => 'All Time',
-    'month' => 'This Month',
-    'year' => 'This Year',
-    'last_month' => 'Last Month',
-    'last_year' => 'Last Year',
+    'all' => 'All time',
+    'month' => 'This month',
+    'year' => 'This year',
+    'last_month' => 'Last month',
+    'last_year' => 'Last year',
     'custom' => 'Custom',
     _ => throw ArgumentError('Invalid preset: $preset'),
   };

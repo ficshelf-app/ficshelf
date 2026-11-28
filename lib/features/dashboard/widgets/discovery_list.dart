@@ -86,7 +86,7 @@ class DiscoveryList extends StatelessWidget {
           return Row(
             children: [
               Text(
-                'View All',
+                'View all',
                 style: typeScale.bodySmall.copyWith(color: scheme.primary, fontWeight: .w700),
               ),
               const SizedBox(width: AppSpacing.xs),

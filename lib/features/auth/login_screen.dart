@@ -23,7 +23,7 @@ class LoginScreen extends HookWidget {
 
     return AuthFormScaffold(
       formKey: controller.formKey,
-      title: 'Welcome Back',
+      title: 'Welcome back',
       subtitle: 'Sign in to continue your reading journey',
       headerGap: 48,
       children: [
@@ -44,7 +44,7 @@ class LoginScreen extends HookWidget {
             itemCount: 1,
             color: M3ETheme.of(context).colorScheme.surfaceContainerLow,
             itemBuilder: (context, _) => M3EListItem(
-              headline: 'Enable Biometric Lock',
+              headline: 'Enable biometric lock',
               supportingText: 'Use fingerprint/face to unlock app',
               leading: const Icon(M3EIcons.fingerprint),
               trailing: BiometricLockSwitch(

@@ -66,7 +66,7 @@ void main() {
       expect(find.text('Navigate to Settings → API & Integrations'), findsOneWidget);
       expect(find.text('Copy your personal API key and paste below'), findsOneWidget);
       await tester.enterText(find.byType(M3ETextFormField), 'bf-test-key-12345');
-      await tester.tap(find.text('Save Key'));
+      await tester.tap(find.text('Save key'));
       await tester.pumpAndSettle();
 
       expect(settings.hasBookFusionApiKey.value, isTrue);
@@ -93,19 +93,19 @@ void main() {
 
       expect(find.text('Connected'), findsOneWidget);
       expect(find.text('EPUB uploads to BookFusion are active on this device.'), findsOneWidget);
-      expect(find.text('Change Key'), findsOneWidget);
+      expect(find.text('Change key'), findsOneWidget);
       expect(find.text('Disconnect'), findsOneWidget);
 
       expect(find.byType(M3ETextFormField), findsNothing);
-      expect(find.text('Save Key'), findsNothing);
+      expect(find.text('Save key'), findsNothing);
 
-      await tester.tap(find.text('Change Key'));
+      await tester.tap(find.text('Change key'));
       await tester.pumpAndSettle();
 
       expect(find.byType(M3ETextFormField), findsOneWidget);
       expect(find.text('Where do I find my key?'), findsOneWidget);
       expect(find.text('Back'), findsOneWidget);
-      expect(find.text('Save Key'), findsOneWidget);
+      expect(find.text('Save key'), findsOneWidget);
 
       await tester.tap(find.text('Back'));
       await tester.pumpAndSettle();
@@ -143,17 +143,17 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('AO3 Session'), findsOneWidget);
-      expect(find.text('AO3 Account'), findsWidgets);
-      expect(find.text('Session Token'), findsWidgets);
+      expect(find.text('AO3 session'), findsOneWidget);
+      expect(find.text('AO3 account'), findsWidgets);
+      expect(find.text('Session token'), findsWidgets);
 
       // Switch to manual token tab
-      await tester.tap(find.text('Session Token').first);
+      await tester.tap(find.text('Session token').first);
       await tester.pumpAndSettle();
 
       expect(find.text('Log in at archiveofourown.org in your browser'), findsOneWidget);
       await tester.enterText(find.byType(M3ETextFormField), 'session-token-xyz');
-      await tester.tap(find.text('Save Token'));
+      await tester.tap(find.text('Save token'));
       await tester.pumpAndSettle();
 
       expect(settings.hasAo3SessionToken.value, isTrue);
@@ -181,7 +181,7 @@ void main() {
 
       await tester.enterText(textFields.at(0), 'my_ao3_user');
       await tester.enterText(textFields.at(1), 'my_ao3_pass');
-      await tester.tap(find.text('Log In'));
+      await tester.tap(find.text('Log in'));
       await tester.pumpAndSettle();
 
       expect(settings.hasAo3Credentials.value, isTrue);
@@ -209,9 +209,9 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Auto-Renew Active'), findsOneWidget);
+      expect(find.text('Auto-renew active'), findsOneWidget);
       expect(find.textContaining('Connected as @reader1'), findsOneWidget);
-      expect(find.text('Change Account'), findsOneWidget);
+      expect(find.text('Change account'), findsOneWidget);
       expect(find.text('Disconnect'), findsOneWidget);
     });
 
@@ -238,19 +238,19 @@ void main() {
           find.text('Restricted works access on AO3 is active on this device.'),
           findsOneWidget,
         );
-        expect(find.text('Change Token'), findsOneWidget);
+        expect(find.text('Change token'), findsOneWidget);
         expect(find.text('Disconnect'), findsOneWidget);
         expect(find.byType(M3ETextFormField), findsNothing);
 
-        await tester.tap(find.text('Change Token'));
+        await tester.tap(find.text('Change token'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Session Token'), findsWidgets);
+        expect(find.text('Session token'), findsWidgets);
         expect(find.text('Back'), findsOneWidget);
-        expect(find.text('Save Token'), findsOneWidget);
+        expect(find.text('Save token'), findsOneWidget);
 
         await tester.enterText(find.byType(M3ETextFormField), 'new-ao3-token');
-        await tester.tap(find.text('Save Token'));
+        await tester.tap(find.text('Save token'));
         await tester.pumpAndSettle();
 
         expect(await settings.readAo3Session(), 'new-ao3-token');
@@ -285,12 +285,12 @@ void main() {
 
       await tester.enterText(fields.at(0), 'me@example.com');
       await tester.enterText(fields.at(1), ' hunter2 ');
-      await tester.tap(find.text('Log In'));
+      await tester.tap(find.text('Log in'));
       await tester.pumpAndSettle();
 
       expect(settings.hasFfnSession.value, isTrue);
       expect(settings.ffnAccount.value, 'me@example.com');
-      expect(find.text('Connected to FanFiction.net as me@example.com.'), findsOneWidget);
+      expect(find.text('Connected to FanFiction.net as me@example.com'), findsOneWidget);
       expect(await settings.readFfnSession(), 'tok-me@example.com');
       expect(await settings.readFfnCredentials(), (email: 'me@example.com', password: ' hunter2 '));
     });
@@ -301,12 +301,12 @@ void main() {
       final fields = find.byType(M3ETextFormField);
       await tester.enterText(fields.at(0), 'me@example.com');
       await tester.enterText(fields.at(1), 'wrong');
-      await tester.tap(find.text('Log In'));
+      await tester.tap(find.text('Log in'));
       await tester.pumpAndSettle();
 
       expect(settings.hasFfnSession.value, isFalse);
       expect(await settings.readFfnCredentials(), isNull);
-      expect(find.text('Log In'), findsOneWidget);
+      expect(find.text('Log in'), findsOneWidget);
     });
 
     testWidgets('shows the connected summary and disconnects', (tester) async {
@@ -316,7 +316,7 @@ void main() {
 
       expect(find.text('Connected'), findsOneWidget);
       expect(find.textContaining('Connected as me@example.com.'), findsOneWidget);
-      expect(find.text('Change Account'), findsOneWidget);
+      expect(find.text('Change account'), findsOneWidget);
       expect(find.byType(M3ETextFormField), findsNothing);
 
       await tester.tap(find.text('Disconnect'));

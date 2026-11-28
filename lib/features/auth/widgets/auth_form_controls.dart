@@ -69,7 +69,7 @@ class AuthOfflineButton extends StatelessWidget {
       style: M3EButtonStyle.text,
       onPressed: isSubmitting ? null : onPressed,
       icon: const Icon(M3EIcons.wifi_off),
-      label: const Text('Use Offline Account'),
+      label: const Text('Use offline account'),
     ).authEntrance(enabled: animate, delay: 800.ms, slide: false);
   }
 }

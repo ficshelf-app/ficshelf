@@ -153,7 +153,7 @@ void main() {
     expect(find.text('reader@example.com'), findsOneWidget);
     expect(find.textContaining('Last synced Oct 7, 2026'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
-    expect(find.text('Sign Out'), findsOneWidget);
+    expect(find.text('Sign out'), findsOneWidget);
 
     expect(find.byType(SettingsIntegrationsSection), findsOneWidget);
     expect(find.text('Integrations'), findsOneWidget);
@@ -164,19 +164,19 @@ void main() {
 
     expect(find.byType(SettingsDataSection), findsOneWidget);
     expect(find.text('Data'), findsOneWidget);
-    expect(find.text('Export Library'), findsOneWidget);
-    expect(find.text('Import Library'), findsOneWidget);
+    expect(find.text('Export library'), findsOneWidget);
+    expect(find.text('Import library'), findsOneWidget);
 
     expect(find.byType(SettingsSecuritySection), findsOneWidget);
     expect(find.text('Security'), findsOneWidget);
-    expect(find.text('Biometric Lock'), findsOneWidget);
+    expect(find.text('Biometric lock'), findsOneWidget);
     expect(find.byType(M3ESwitch), findsNWidgets(4));
     expect(find.text('About'), findsOneWidget);
 
     expect(find.byType(SettingsDangerZoneSection), findsOneWidget);
-    expect(find.text('Danger Zone'), findsOneWidget);
-    expect(find.text('Clear Library'), findsOneWidget);
-    expect(find.text('Delete Account'), findsOneWidget);
+    expect(find.text('Danger zone'), findsOneWidget);
+    expect(find.text('Delete library'), findsNWidgets(2));
+    expect(find.text('Delete account'), findsNWidgets(2));
   });
 
   testWidgets('renders properly in offline guest mode', (tester) async {
@@ -191,9 +191,9 @@ void main() {
     await tester.pumpWidget(createTestWidget());
     await tester.pumpAndSettle();
 
-    expect(find.text('Local Library'), findsOneWidget);
-    expect(find.text('Exit Guest'), findsOneWidget);
-    expect(find.text('Reset Local Data'), findsOneWidget);
+    expect(find.text('Local library'), findsOneWidget);
+    expect(find.text('Exit guest'), findsOneWidget);
+    expect(find.text('Reset local data'), findsOneWidget);
   });
 
   testWidgets('change password sheet validates then updates the password', (tester) async {
@@ -211,22 +211,22 @@ void main() {
     await tester.tap(find.text('Password'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Update Password'), findsNWidgets(2));
+    expect(find.text('Update password'), findsNWidgets(2));
     final fields = find.byType(M3ETextFormField);
     await tester.enterText(fields.at(0), 'hunter22');
     await tester.enterText(fields.at(1), 'hunter23');
-    await tester.tap(find.widgetWithText(M3EButton, 'Update Password'));
+    await tester.tap(find.widgetWithText(M3EButton, 'Update password'));
     await tester.pumpAndSettle();
 
     expect(find.text('Passwords do not match'), findsOneWidget);
     expect(auth.updatedPasswords, isEmpty);
 
     await tester.enterText(fields.at(1), 'hunter22');
-    await tester.tap(find.widgetWithText(M3EButton, 'Update Password'));
+    await tester.tap(find.widgetWithText(M3EButton, 'Update password'));
     await tester.pumpAndSettle();
 
     expect(auth.updatedPasswords, ['hunter22']);
-    expect(find.text('Password updated successfully!'), findsOneWidget);
+    expect(find.text('Password updated'), findsOneWidget);
   });
 
   testWidgets('delete account stays disabled until DELETE is typed', (tester) async {
@@ -242,11 +242,11 @@ void main() {
     await tester.pumpWidget(createTestWidget());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(M3EButton, 'Delete'));
+    await tester.tap(find.widgetWithText(M3EButton, 'Delete account'));
     await tester.pumpAndSettle();
 
     M3EButton confirmButton() =>
-        tester.widget<M3EButton>(find.widgetWithText(M3EButton, 'Delete Permanently'));
+        tester.widget<M3EButton>(find.widgetWithText(M3EButton, 'Delete permanently'));
     expect(confirmButton().onPressed, isNull);
 
     await tester.enterText(find.byType(M3ETextFormField), 'delete');
@@ -257,7 +257,7 @@ void main() {
     await tester.pump();
     expect(confirmButton().onPressed, isNotNull);
 
-    await tester.tap(find.text('Delete Permanently'));
+    await tester.tap(find.text('Delete permanently'));
     await tester.pumpAndSettle();
 
     expect(userService.deleteAccountCalls, 1);
@@ -295,7 +295,7 @@ void main() {
     expect(settings.biometricsEnabled.value, false);
 
     // Tap on the headline text of the card, not just the switch
-    await tester.tap(find.text('Biometric Lock'));
+    await tester.tap(find.text('Biometric lock'));
     await tester.pumpAndSettle();
 
     expect(settings.biometricsEnabled.value, true);
@@ -336,8 +336,8 @@ void main() {
     await tester.tap(find.text('AO3'));
     await tester.pumpAndSettle();
 
-    expect(find.text('AO3 Session'), findsOneWidget);
-    expect(find.text('Log In'), findsOneWidget);
+    expect(find.text('AO3 session'), findsOneWidget);
+    expect(find.text('Log in'), findsOneWidget);
   });
 
   testWidgets('tapping the FicHub row toggles the setting', (tester) async {
@@ -428,7 +428,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Email'), findsOneWidget);
-    expect(find.text('Log In'), findsOneWidget);
+    expect(find.text('Log in'), findsOneWidget);
   });
 
   testWidgets('renders check icon without connected text when integrations are configured', (

@@ -80,7 +80,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
 
   Future<void> saveFic() async {
     if (!formKey.currentState!.validate()) {
-      AppNotifications.showError(context, 'Fix the highlighted fields to save.');
+      AppNotifications.showError(context, 'Fix the highlighted fields to save');
       return;
     }
 
@@ -95,10 +95,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
       );
 
       if (!context.mounted) return;
-      AppNotifications.showSuccess(
-        context,
-        ficId == null ? 'Fic added successfully!' : 'Fic updated successfully!',
-      );
+      AppNotifications.showSuccess(context, ficId == null ? 'Fic added' : 'Fic updated');
       AppHaptics.confirm();
       context.router.pop();
     } catch (e, stackTrace) {
@@ -166,7 +163,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
       fetchError.value = fetchFailureMessage(e);
     } catch (e, stackTrace) {
       errorReporter.log(e, stackTrace);
-      fetchError.value = 'Error fetching fic metadata. Try entering details manually.';
+      fetchError.value = "Couldn't fetch fic details. Try again or enter them manually.";
     } finally {
       isLoading.value = false;
     }
@@ -201,7 +198,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
     final text = data?.text?.trim() ?? '';
     final isLink = Uri.tryParse(text)?.hasAuthority == true && text.startsWith('http');
     if (!isLink) {
-      if (context.mounted) AppNotifications.showError(context, 'No story link on your clipboard.');
+      if (context.mounted) AppNotifications.showError(context, 'No story link on your clipboard');
       return;
     }
     form.sourceController.text = text;
@@ -242,15 +239,15 @@ EditControllerState useEditController({String? ficId, String? url}) {
     final didDelete = await runConfirmedAction(
       context,
       icon: M3EIcons.delete_outline_rounded,
-      title: 'Delete Fic?',
+      title: 'Delete fic?',
       body:
           'Are you sure you want to delete "${form.titleController.text}" by ${form.authorController.text}?\n\nYou can restore it later from Trash.',
-      confirmLabel: 'Move to Trash',
+      confirmLabel: 'Move to trash',
       confirmIcon: M3EIcons.delete_sweep_outlined,
       isDestructive: true,
       action: () => db.deleteFic(ficId!),
-      successMessage: 'Fic deleted successfully!',
-      errorMessage: 'Error deleting fic',
+      successMessage: 'Moved to trash',
+      errorMessage: "Couldn't delete fic. Try again",
       errorReporter: errorReporter,
     );
 
