@@ -55,7 +55,8 @@ FicShelf's visual design is rooted in the Material 3 Expressive design system. I
 ## Typography
 Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - `headlineLarge` / `headlineMedium` for screen heroes.
-- `titleMedium` / `titleSmall` with `FontWeight.w700` for list headlines and card titles. Section and sheet titles are also `w700`; `M3EListItem` headlines keep the regular default.
+- List headlines, card titles and section titles use the emphasized scale (`M3ETheme.of(context).typography.emphasized.titleMedium` / `titleSmall`, w700) rather than `copyWith(fontWeight: w700)`. Emphasized labels likewise replace bold label overrides. `M3EListItem` headlines keep the regular default.
+- Sheet titles are `titleLarge` at `w700` (see `sheet_chrome.dart`). Headlines and `titleLarge` keep an explicit `w700` override, since their emphasized variants are only w500.
 - `bodyMedium` / `bodySmall` for descriptions and supporting text.
 - `labelSmall` for tags, badges, and metadata chips.
 - **Icon sizes come from `AppIconSize`:** `sm` 16, `md` 20, `lg` 24, `xl` 40, `hero` 120. Spinners are 24.
