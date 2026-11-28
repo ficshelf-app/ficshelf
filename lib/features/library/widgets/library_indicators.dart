@@ -9,16 +9,10 @@ class LibraryErrorIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppStateView(
-      icon: M3EIcons.error_outline,
-      iconColor: M3ETheme.of(context).colorScheme.error,
-      title: 'Something went wrong',
+    return AppStateView.error(
+      title: "Couldn't load your library",
       message: error,
-      action: M3EButton.icon(
-        icon: const Icon(M3EIcons.refresh),
-        label: const Text('Try again'),
-        onPressed: onRetry,
-      ),
+      onRetry: onRetry,
     );
   }
 }

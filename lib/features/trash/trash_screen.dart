@@ -23,16 +23,10 @@ class TrashScreen extends HookWidget {
     return Scaffold(
       appBar: const M3EAppBar.top(leading: ShellDrawerButton(), title: Text('Trash')),
       body: controller.deletedSnapshot.hasError
-          ? AppStateView(
-              icon: M3EIcons.error_outline_rounded,
-              iconColor: M3ETheme.of(context).colorScheme.error,
+          ? AppStateView.error(
               title: "Couldn't load the trash",
               message: userMessage(controller.deletedSnapshot.error),
-              action: M3EButton.icon(
-                onPressed: controller.onRetry,
-                icon: const Icon(M3EIcons.refresh_rounded),
-                label: const Text('Try again'),
-              ),
+              onRetry: controller.onRetry,
             )
           : controller.deletedSnapshot.connectionState == .waiting
           ? const M3ELoadingIndicator().toCenter()

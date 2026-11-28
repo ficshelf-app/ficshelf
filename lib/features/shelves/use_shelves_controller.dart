@@ -11,13 +11,16 @@ typedef ShelvesControllerState = ({
   AsyncSnapshot<List<ShelfBrowseData>> browseSnapshot,
   Future<void> Function([Shelf? shelf]) onOpenShelfDialog,
   void Function(Shelf shelf) onOpenShelf,
+  VoidCallback onRetry,
 });
 
 ShelvesControllerState useShelvesController() {
   final context = useContext();
   final shelvesDao = getIt<ShelvesDao>();
 
-  final browseSnapshot = useStream(useMemoized(shelvesDao.queryShelfBrowseData));
+  final attempt = useState(0);
+  final browseSnapshot = useStream(useMemoized(shelvesDao.queryShelfBrowseData, [attempt.value]));
+  final onRetry = useCallback(() => attempt.value++, [attempt]);
 
   final onOpenShelfDialog = useCallback(([Shelf? shelf]) async {
     await ShelfEditSheet.show(context, shelfId: shelf?.id);
@@ -31,5 +34,6 @@ ShelvesControllerState useShelvesController() {
     browseSnapshot: browseSnapshot,
     onOpenShelfDialog: onOpenShelfDialog,
     onOpenShelf: onOpenShelf,
+    onRetry: onRetry,
   );
 }

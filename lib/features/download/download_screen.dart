@@ -95,17 +95,11 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppStateView(
-      icon: M3EIcons.error_outline_rounded,
-      iconColor: M3ETheme.of(context).colorScheme.error,
-      title: 'Download failed',
+    return AppStateView.error(
+      title: "Couldn't download the ebook",
       message: message,
+      onRetry: onRetry,
       compact: true,
-      action: M3EButton.icon(
-        onPressed: onRetry,
-        icon: const Icon(M3EIcons.refresh_rounded),
-        label: const Text('Retry'),
-      ),
     );
   }
 }

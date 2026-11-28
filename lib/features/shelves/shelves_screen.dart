@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/shelves/use_shelves_controller.dart';
@@ -21,11 +22,10 @@ class ShelvesScreen extends HookWidget {
 
     Widget body;
     if (snapshot.hasError) {
-      body = AppStateView(
-        icon: M3EIcons.error_outline_rounded,
-        iconColor: context.error,
-        title: 'Unable to load shelves',
-        message: 'Unable to load shelves right now.',
+      body = AppStateView.error(
+        title: "Couldn't load shelves",
+        message: userMessage(snapshot.error),
+        onRetry: controller.onRetry,
       );
     } else if (!snapshot.hasData) {
       body = const M3ELoadingIndicator().toCenter();

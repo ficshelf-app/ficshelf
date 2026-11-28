@@ -11,20 +11,43 @@ class AppStateView extends StatelessWidget {
     required this.message,
     super.key,
     this.action,
-    this.iconColor,
     this.compact = false,
+    this.isError = false,
   });
+
+  new error({
+    required String title,
+    required String message,
+    VoidCallback? onRetry,
+    bool compact = false,
+    Key? key,
+  }) : this(
+         key: key,
+         icon: M3EIcons.error_outline_rounded,
+         title: title,
+         message: message,
+         compact: compact,
+         isError: true,
+         action: onRetry == null
+             ? null
+             : M3EButton.icon(
+                 onPressed: onRetry,
+                 icon: const Icon(M3EIcons.refresh_rounded),
+                 label: const Text('Try again'),
+               ),
+       );
+
   final IconData icon;
   final String title;
   final String message;
   final Widget? action;
-  final Color? iconColor;
   final bool compact;
+  final bool isError;
 
   @override
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
-    final effectiveIconColor = iconColor ?? theme.colorScheme.primary;
+    final effectiveIconColor = isError ? theme.colorScheme.error : theme.colorScheme.primary;
     final titleStyle = compact ? theme.typeScale.titleMedium : theme.typeScale.headlineSmall;
     final messageStyle = compact ? theme.typeScale.bodyMedium : theme.typeScale.bodyLarge;
     final titleGap = compact ? AppSpacing.md : AppSpacing.xl;
