@@ -1,3 +1,4 @@
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,17 +39,42 @@ class AppNotifications {
     BuildContext context, {
     required String message,
     AppNotificationAction? action,
-    M3ESnackbarTone tone = .standard,
+    M3ESnackbarTone tone = .accent,
     IconData? icon,
   }) {
-    M3ESnackbar.show(
-      context,
-      message: message,
-      actionLabel: action?.label,
-      onAction: action?.onPressed,
-      tone: tone,
-      icon: icon,
-    );
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    final snackTheme = M3ETheme.of(context).snackBarTheme;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: .floating,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          clipBehavior: .none,
+          padding: .zero,
+          margin: EdgeInsets.fromLTRB(
+            snackTheme.overlayHorizontalInset,
+            0,
+            snackTheme.overlayHorizontalInset,
+            AppSpacing.xs,
+          ),
+          duration: action == null ? snackTheme.defaultDuration : const Duration(seconds: 8),
+          content: M3ESnackbarDismissScope(
+            dismiss: messenger.hideCurrentSnackBar,
+            child: Center(
+              child: M3ESnackbar(
+                message: message,
+                actionLabel: action?.label,
+                onAction: action?.onPressed,
+                tone: tone,
+                icon: icon,
+              ),
+            ),
+          ),
+        ),
+      );
   }
 }
 
