@@ -39,16 +39,13 @@ class _DatePill extends StatelessWidget {
         children: [
           Text(
             label,
-            style: theme.typeScale.labelSmall.copyWith(
-              color: scheme.onSurfaceVariant,
-              fontWeight: .w700,
-            ),
+            style: theme.typography.emphasized.labelSmall.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: AppSpacing.xxs),
           FittedBox(
             fit: .scaleDown,
             alignment: .centerLeft,
-            child: Text(value, style: theme.typeScale.labelLarge.copyWith(fontWeight: .w700)),
+            child: Text(value, style: theme.typography.emphasized.labelLarge),
           ),
         ],
       ).paddingSymmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),

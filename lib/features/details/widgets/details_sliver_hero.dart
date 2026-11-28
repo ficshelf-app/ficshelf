@@ -212,9 +212,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                         children: [
                           Text(
                             fic?.title ?? '',
-                            style: theme.typeScale.titleMedium.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: theme.typography.emphasized.titleMedium,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),

@@ -95,8 +95,7 @@ class ShelfPreview extends StatelessWidget {
                     children: [
                       Text(
                         '+$moreCount',
-                        style: typeScale.titleMedium.copyWith(
-                          fontWeight: FontWeight.w700,
+                        style: theme.typography.emphasized.titleMedium.copyWith(
                           color: scheme.onSurface,
                         ),
                       ),

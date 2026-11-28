@@ -65,8 +65,7 @@ class LibraryItem extends StatelessWidget {
                 children: [
                   Text(
                     fic.title,
-                    style: theme.typeScale.titleMedium.copyWith(
-                      fontWeight: .bold,
+                    style: theme.typography.emphasized.titleMedium.copyWith(
                       color: scheme.onSurface,
                     ),
                     maxLines: 2,

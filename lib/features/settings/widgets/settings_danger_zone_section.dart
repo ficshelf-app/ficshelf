@@ -98,7 +98,7 @@ class _DangerRow extends StatelessWidget {
           children: [
             Text(
               title,
-              style: typeScale.titleSmall.copyWith(fontWeight: .w700, color: scheme.onSurface),
+              style: theme.typography.emphasized.titleSmall.copyWith(color: scheme.onSurface),
             ),
             const SizedBox(height: AppSpacing.xxs),
             Text(subtitle, style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant)),

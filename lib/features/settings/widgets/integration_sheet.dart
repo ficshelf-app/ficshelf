@@ -149,10 +149,7 @@ class ConnectedStatus extends StatelessWidget {
       spacing: AppSpacing.xs,
       children: [
         Icon(M3EIcons.check_circle, size: AppIconSize.md, color: scheme.success),
-        Text(
-          label,
-          style: theme.typeScale.labelLarge.copyWith(color: scheme.success, fontWeight: .w700),
-        ),
+        Text(label, style: theme.typography.emphasized.labelLarge.copyWith(color: scheme.success)),
       ],
     );
   }

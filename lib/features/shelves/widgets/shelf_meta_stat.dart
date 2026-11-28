@@ -13,7 +13,6 @@ class ShelfMetaStat extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
-    final typeScale = theme.typeScale;
     final effectiveColor = color ?? scheme.onSurfaceVariant;
 
     return Row(
@@ -23,7 +22,7 @@ class ShelfMetaStat extends StatelessWidget {
         Icon(icon, size: AppIconSize.sm, color: effectiveColor),
         Text(
           '$value $label',
-          style: typeScale.labelSmall.copyWith(color: scheme.onSurface, fontWeight: .w700),
+          style: theme.typography.emphasized.labelSmall.copyWith(color: scheme.onSurface),
         ),
       ],
     );

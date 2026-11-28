@@ -85,7 +85,7 @@ class _UpdateRow extends StatelessWidget {
                 item.fic.title,
                 maxLines: 1,
                 overflow: .ellipsis,
-                style: theme.typeScale.titleSmall.copyWith(fontWeight: .w700),
+                style: theme.typography.emphasized.titleSmall,
               ),
               Text(
                 item.fic.author,

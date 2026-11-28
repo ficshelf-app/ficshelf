@@ -41,7 +41,7 @@ class QuickUpdateSection extends StatelessWidget {
             children: [
               Text(
                 fic.title,
-                style: typeScale.titleSmall.copyWith(fontWeight: .bold, color: scheme.onSurface),
+                style: theme.typography.emphasized.titleSmall.copyWith(color: scheme.onSurface),
                 maxLines: 1,
                 overflow: .ellipsis,
               ),

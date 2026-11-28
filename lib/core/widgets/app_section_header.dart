@@ -22,8 +22,7 @@ class AppSectionHeader extends StatelessWidget {
           children: [
             Text(
               title,
-              style: theme.typeScale.titleMedium.copyWith(
-                fontWeight: .bold,
+              style: theme.typography.emphasized.titleMedium.copyWith(
                 color: theme.colorScheme.onSurface,
               ),
             ),

@@ -102,9 +102,8 @@ class ShelfSelectionSheet extends HookWidget {
                   ),
                   child: Text(
                     '$selectedCount',
-                    style: typeScale.labelSmall.copyWith(
+                    style: theme.typography.emphasized.labelSmall.copyWith(
                       color: scheme.onSecondaryContainer,
-                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

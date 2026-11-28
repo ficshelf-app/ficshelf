@@ -41,7 +41,8 @@ class MilestoneBanner extends StatelessWidget {
               children: [
                 Text(
                   milestone.title,
-                  style: typeScale.titleMedium.copyWith(fontWeight: .w700, color: scheme.onSurface),
+                  style: M3ETheme.of(context).typography.emphasized.titleMedium
+                      .copyWith(color: scheme.onSurface),
                 ),
                 Text(
                   milestone.description,
