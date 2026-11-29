@@ -74,9 +74,9 @@ class _DateField extends StatelessWidget {
       onTap: () async {
         final picked = await M3EDatePicker.show(
           context,
-          initialDate: date.value ?? DateTime.now().toUtc(),
+          initialDate: date.value?.toLocal() ?? DateTime.now(),
           firstDate: DateTime(1970),
-          lastDate: DateTime.now().toUtc(),
+          lastDate: DateTime.now(),
         );
         if (picked == null) return;
         date.value = picked.toUtc();
