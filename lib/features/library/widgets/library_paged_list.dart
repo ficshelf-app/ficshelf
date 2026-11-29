@@ -1,4 +1,3 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
@@ -25,6 +24,8 @@ class LibraryPagedList extends StatelessWidget {
   final Map<String, RefreshUpdate> unseenUpdates;
   final bool isDefault;
   final VoidCallback onClearFilters;
+
+  static const _skeletonCount = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +70,12 @@ class LibraryPagedList extends StatelessWidget {
           },
           noMoreItemsIndicatorBuilder: (context) =>
               SizedBox(height: AppChrome.shellScrollClearance(context)),
-          firstPageProgressIndicatorBuilder: (context) => nil,
+          firstPageProgressIndicatorBuilder: (context) => Column(
+            children: [
+              for (var i = 0; i < _skeletonCount; i++)
+                LibraryItemShimmer(position: calculateCardPosition(i, _skeletonCount)),
+            ],
+          ),
           newPageProgressIndicatorBuilder: (context) => const LibraryItemShimmer(position: .last),
         ),
       ),
