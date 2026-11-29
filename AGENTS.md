@@ -84,6 +84,7 @@ The best code is the code that never had to be written.
 - **Scoped Formatting**: Format modified/staged Dart files (`dart format <files>`) before committing. The pre-commit hook automatically formats staged files.
 - **Strict Linting**: Adhere strictly to the project's linter rules; ensure zero analyzer errors or warnings before handoff (`dart analyze`).
 - **Compile-Time Config**: `SUPABASE_URL` and `SUPABASE_ANON_KEY` come from `.env` through `--dart-define-from-file=.env`; nothing bundles `.env`. Every `flutter run` and `flutter build` needs that flag, otherwise startup throws `Missing required environment value: SUPABASE_URL`. `flutter test` does not: no test calls `bootstrapCore`. `.vscode/launch.json` passes the flag already.
+- **Device Installs**: Never run `flutter install` or `adb uninstall` when installing builds onto a physical device—`flutter install` uninstalls existing packages, which wipes local app data. Always update in place with `adb -s <device> install -r <apk>`, and stop to ask the user if `adb` rejects the install due to a signature or version mismatch.
 - **Hot Reload Diagnostics**: If `hot_reload` or `hot_restart` fails with RPC error `-32603`, run `dart analyze` immediately before investigating tooling. `-32603` indicates a Dart compilation failure.
 
 ---
