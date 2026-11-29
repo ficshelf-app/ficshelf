@@ -363,15 +363,15 @@ void _drawDiamondMark(Canvas canvas, Offset c, double r, Color color) {
 TextPlacementConfig _garamondTitle(
   Color color,
   double width, {
-  double baseSize = 38,
-  double minSize = 24,
-  int maxLines = 5,
+  double baseSize = 44,
+  double minSize = 34,
+  int maxLines = 4,
 }) => TextPlacementConfig(
   width: width,
   maxLines: maxLines,
   baseSize: baseSize,
   minSize: minSize,
-  lineHeight: 1.12,
+  lineHeight: 1.08,
   centerY: 0,
   style: const TextStyle(fontFamily: _coverFontFamily, fontWeight: .w600),
   color: color,
@@ -380,16 +380,16 @@ TextPlacementConfig _garamondTitle(
 TextPlacementConfig _garamondAuthor(
   Color color,
   double width, {
-  double baseSize = 26,
-  double minSize = 21,
+  double baseSize = 31,
+  double minSize = 27,
   int maxLines = 2,
 }) => TextPlacementConfig(
   width: width,
   maxLines: maxLines,
   baseSize: baseSize,
   minSize: minSize,
-  lineHeight: 1.12,
-  letterSpacing: 0.25,
+  lineHeight: 1.08,
+  letterSpacing: 0.1,
   centerY: 0,
   style: const TextStyle(fontFamily: _coverFontFamily, fontWeight: .w400),
   color: color,
@@ -520,22 +520,22 @@ abstract final class ClassicFramedCover {
       ..drawRect(const .fromLTWH(16, 16, 268, 418), _stroke(pal.foil, 2.8, opacityPercent: 92))
       ..drawRect(const .fromLTWH(23, 23, 254, 404), _stroke(pal.foil, 1.0, opacityPercent: 45));
 
-    _drawCrest(canvas, emblem, const Offset(150, 76), pal.foil);
-    _drawSwelledRule(canvas, const .fromLTWH(130, 108, 40, 8), pal.foil);
+    _drawCrest(canvas, emblem, const Offset(150, 72), pal.foil);
+    _drawSwelledRule(canvas, const .fromLTWH(130, 102, 40, 8), pal.foil);
 
     CoverStack.draw(
       canvas,
-      zone: const .fromLTRB(43, 132, 257, 404),
+      zone: const .fromLTRB(34, 124, 266, 408),
       items: [
         StackText(
           title,
-          _garamondTitle(pal.foil, 214, baseSize: _isShortTitle(title) ? 46 : 38),
+          _garamondTitle(pal.foil, 228, baseSize: _isShortTitle(title) ? 52 : 44),
           role: .title,
         ),
-        const StackGap(0.65),
-        _swelledStackRule(pal.foil, widthFactor: 0.45, minWidth: 36),
         const StackGap(0.55),
-        StackText(author, _garamondAuthor(pal.foil.alphaPercent(92), 206), role: .author),
+        _swelledStackRule(pal.foil, widthFactor: 0.45, minWidth: 36),
+        const StackGap(0.45),
+        StackText(author, _garamondAuthor(pal.foil.alphaPercent(94), 228), role: .author),
       ],
     );
     _drawOuterRim(canvas, isDark);
@@ -551,67 +551,67 @@ abstract final class QuarterBoundCover {
     _fillBackground(canvas, pal.cloth);
     CoverTextures.drawHerringboneTwill(canvas, pal.texture);
 
-    canvas.drawRect(const .fromLTWH(0, 0, 48, coverCanvasHeight), Paint()..color = pal.spine);
+    canvas.drawRect(const .fromLTWH(0, 0, 44, coverCanvasHeight), Paint()..color = pal.spine);
     for (final y in const [58.0, 126.0, 225.0, 324.0, 392.0]) {
       canvas
-        ..drawLine(Offset(6, y), Offset(40, y), _stroke(pal.foil, 2.2, opacityPercent: 85))
-        ..drawLine(Offset(6, y + 4), Offset(40, y + 4), _stroke(pal.foil, 1.0, opacityPercent: 45));
+        ..drawLine(Offset(5, y), Offset(37, y), _stroke(pal.foil, 2.2, opacityPercent: 85))
+        ..drawLine(Offset(5, y + 4), Offset(37, y + 4), _stroke(pal.foil, 1.0, opacityPercent: 45));
     }
 
     canvas
       ..drawLine(
-        const Offset(44, 0),
-        const Offset(44, coverCanvasHeight),
+        const Offset(40, 0),
+        const Offset(40, coverCanvasHeight),
         _stroke(const Color(0xFF0A0808), 1.8, opacityPercent: 55),
       )
       ..drawLine(
-        const Offset(48, 0),
-        const Offset(48, coverCanvasHeight),
+        const Offset(44, 0),
+        const Offset(44, coverCanvasHeight),
         _stroke(pal.foil, 2.8, opacityPercent: 90),
       );
 
     final cornerTopRight = Path()
-      ..moveTo(254, 0)
+      ..moveTo(256, 0)
       ..lineTo(300, 0)
-      ..lineTo(300, 46)
+      ..lineTo(300, 44)
       ..close();
     final cornerBottomRight = Path()
-      ..moveTo(254, 450)
+      ..moveTo(256, 450)
       ..lineTo(300, 450)
-      ..lineTo(300, 404)
+      ..lineTo(300, 406)
       ..close();
     canvas
       ..drawPath(cornerTopRight, Paint()..color = pal.spine)
       ..drawPath(cornerBottomRight, Paint()..color = pal.spine)
       ..drawLine(
-        const Offset(254, 0),
-        const Offset(300, 46),
+        const Offset(256, 0),
+        const Offset(300, 44),
         _stroke(pal.foil, 2.2, opacityPercent: 88),
       )
       ..drawLine(
-        const Offset(254, 450),
-        const Offset(300, 404),
+        const Offset(256, 450),
+        const Offset(300, 406),
         _stroke(pal.foil, 2.2, opacityPercent: 88),
       );
 
-    _drawDiamondMark(canvas, const Offset(174, 74), 6.5, pal.foil.alphaPercent(90));
+    _drawDiamondMark(canvas, const Offset(172, 70), 6.0, pal.foil.alphaPercent(90));
     canvas
-      ..drawCircle(const Offset(158, 74), 2.0, Paint()..color = pal.foil.alphaPercent(70))
-      ..drawCircle(const Offset(190, 74), 2.0, Paint()..color = pal.foil.alphaPercent(70));
+      ..drawCircle(const Offset(157, 70), 2.0, Paint()..color = pal.foil.alphaPercent(70))
+      ..drawCircle(const Offset(187, 70), 2.0, Paint()..color = pal.foil.alphaPercent(70));
 
     CoverStack.draw(
       canvas,
-      zone: const .fromLTRB(74, 114, 274, 412),
+      zone: const .fromLTRB(56, 102, 288, 416),
       items: [
         StackText(
           title,
-          _garamondTitle(pal.foil, 198, baseSize: _isShortTitle(title) ? 44 : 36),
+          _garamondTitle(pal.foil, 224, baseSize: _isShortTitle(title) ? 50 : 44),
           role: .title,
         ),
-        const StackGap(0.65),
-        _swelledStackRule(pal.foil, widthFactor: 0.45, minWidth: 36),
         const StackGap(0.55),
-        StackText(author, _garamondAuthor(pal.foil.alphaPercent(92), 194), role: .author),
+        _swelledStackRule(pal.foil, widthFactor: 0.45, minWidth: 36),
+        const StackGap(0.45),
+        StackText(author, _garamondAuthor(pal.foil.alphaPercent(94), 228), role: .author),
       ],
     );
     _drawOuterRim(canvas, isDark);
@@ -632,8 +632,8 @@ abstract final class FolioMedallionCover {
       ..drawRect(const .fromLTWH(16, 16, 268, 418), _stroke(pal.foil, 2.4, opacityPercent: 85))
       ..drawRect(const .fromLTWH(22, 22, 256, 406), _stroke(pal.foil, 0.9, opacityPercent: 35));
 
-    const center = Offset(150, 114);
-    const r = 52.0;
+    const center = Offset(150, 102);
+    const r = 46.0;
     final fillPaint = Paint()..color = pal.foil;
     final haloPaint = _stroke(pal.foil, 1.3, opacityPercent: 55);
 
@@ -641,7 +641,7 @@ abstract final class FolioMedallionCover {
       case 0:
         canvas
           ..drawCircle(center, r, fillPaint)
-          ..drawCircle(center, r + 6, haloPaint);
+          ..drawCircle(center, r + 5.5, haloPaint);
       case 1:
         Path lozenge(double radius) => Path()
           ..moveTo(center.dx, center.dy - radius)
@@ -651,7 +651,7 @@ abstract final class FolioMedallionCover {
           ..close();
         canvas
           ..drawPath(lozenge(r * 1.12), fillPaint)
-          ..drawPath(lozenge((r + 7) * 1.12), haloPaint);
+          ..drawPath(lozenge((r + 6.5) * 1.12), haloPaint);
       default:
         Path octagon(double radius) {
           final path = Path();
@@ -669,24 +669,24 @@ abstract final class FolioMedallionCover {
         }
         canvas
           ..drawPath(octagon(r * 1.04), fillPaint)
-          ..drawPath(octagon((r + 6.5) * 1.04), haloPaint);
+          ..drawPath(octagon((r + 6) * 1.04), haloPaint);
     }
 
     canvas
       ..drawLine(
-        const Offset(42, 114),
-        const Offset(76, 114),
+        const Offset(42, 102),
+        const Offset(82, 102),
         _stroke(pal.foil, 1.4, opacityPercent: 65),
       )
       ..drawLine(
-        const Offset(224, 114),
-        const Offset(258, 114),
+        const Offset(218, 102),
+        const Offset(258, 102),
         _stroke(pal.foil, 1.4, opacityPercent: 65),
       );
 
     final ch = _initial(title);
     final isWide = ch == 'W' || ch == 'M';
-    final glyphSize = shape == 1 ? (isWide ? 48.0 : 56.0) : (isWide ? 56.0 : 66.0);
+    final glyphSize = shape == 1 ? (isWide ? 44.0 : 50.0) : (isWide ? 50.0 : 58.0);
     final initialPainter = TextPainter(
       text: TextSpan(
         text: ch,
@@ -707,13 +707,17 @@ abstract final class FolioMedallionCover {
 
     CoverStack.draw(
       canvas,
-      zone: const .fromLTRB(40, 194, 260, 412),
+      zone: const .fromLTRB(34, 174, 266, 414),
       items: [
-        StackText(title, _garamondTitle(pal.foil, 212, baseSize: 36, minSize: 23), role: .title),
-        const StackGap(),
-        _swelledStackRule(pal.foil, widthFactor: 0.42),
+        StackText(
+          title,
+          _garamondTitle(pal.foil, 228, baseSize: _isShortTitle(title) ? 48 : 42),
+          role: .title,
+        ),
         const StackGap(0.5),
-        StackText(author, _garamondAuthor(pal.foil.alphaPercent(92), 208), role: .author),
+        _swelledStackRule(pal.foil, widthFactor: 0.42),
+        const StackGap(0.45),
+        StackText(author, _garamondAuthor(pal.foil.alphaPercent(94), 228), role: .author),
       ],
     );
     _drawOuterRim(canvas, isDark);
@@ -741,8 +745,8 @@ abstract final class ArchBookplateCover {
         ..close();
     }
 
-    const outerRect = Rect.fromLTRB(26, 26, 274, 424);
-    const innerRect = Rect.fromLTRB(33, 33, 267, 417);
+    const outerRect = Rect.fromLTRB(22, 22, 278, 428);
+    const innerRect = Rect.fromLTRB(29, 29, 271, 421);
     final outerArch = archPath(outerRect, 10);
     final innerArch = archPath(innerRect, 7);
 
@@ -751,32 +755,28 @@ abstract final class ArchBookplateCover {
       ..drawPath(outerArch, _stroke(pal.paperBorder, 2.6, opacityPercent: 90))
       ..drawPath(innerArch, _stroke(pal.paperInk, 1.1, opacityPercent: 35));
 
-    _drawDiamondMark(canvas, const Offset(150, 74), 5.0, pal.paperInk.alphaPercent(72));
+    _drawDiamondMark(canvas, const Offset(150, 66), 5.0, pal.paperInk.alphaPercent(72));
 
     final authorStack = CoverStack.draw(
       canvas,
-      zone: const .fromLTRB(48, 332, 252, 404),
+      zone: const .fromLTRB(36, 326, 264, 410),
       anchor: .bottom,
       items: [
-        StackText(
-          author,
-          _garamondAuthor(pal.paperInk.alphaPercent(88), 196, baseSize: 25, minSize: 20),
-          role: .author,
-        ),
+        StackText(author, _garamondAuthor(pal.paperInk.alphaPercent(90), 228), role: .author),
       ],
     );
     final authorTop = authorStack.rects.isEmpty ? 390.0 : authorStack.rects.first.top;
 
     CoverStack.draw(
       canvas,
-      zone: .fromLTRB(48, 102, 252, authorTop - 16),
+      zone: .fromLTRB(38, 88, 262, authorTop - 14),
       items: [
         StackText(
           title,
-          _garamondTitle(pal.paperInk, 198, baseSize: 36, minSize: 22),
+          _garamondTitle(pal.paperInk, 220, baseSize: _isShortTitle(title) ? 48 : 42),
           role: .title,
         ),
-        const StackGap(),
+        const StackGap(0.55),
         _swelledStackRule(pal.paperInk, widthFactor: 0.40, minWidth: 32),
       ],
     );
@@ -793,40 +793,40 @@ abstract final class BookclothPlaqueCover {
     _fillBackground(canvas, pal.cloth);
     CoverTextures.drawLaidRib(canvas, pal.texture);
 
-    canvas.drawRect(const .fromLTWH(16, 16, 268, 418), _stroke(pal.foil, 2.4, opacityPercent: 85));
+    canvas.drawRect(const .fromLTWH(14, 14, 272, 422), _stroke(pal.foil, 2.4, opacityPercent: 85));
 
-    const plaqueWidth = 212.0;
-    const innerWidth = 176.0;
-    const maxInnerHeight = 224.0;
+    const plaqueWidth = 248.0;
+    const innerWidth = 228.0;
+    const maxInnerHeight = 264.0;
 
     final stackItems = [
       StackText(
         title,
-        _garamondTitle(pal.paperInk, innerWidth, baseSize: 34, minSize: 21),
+        _garamondTitle(pal.paperInk, innerWidth, baseSize: _isShortTitle(title) ? 46 : 40),
         role: .title,
       ),
-      const StackGap(0.55),
-      _swelledStackRule(pal.paperInk, widthFactor: 0.42, minWidth: 32),
       const StackGap(0.5),
+      _swelledStackRule(pal.paperInk, widthFactor: 0.42, minWidth: 32),
+      const StackGap(0.45),
       StackText(
         author,
-        _garamondAuthor(pal.paperInk.alphaPercent(88), innerWidth, baseSize: 25, minSize: 19),
+        _garamondAuthor(pal.paperInk.alphaPercent(90), innerWidth, baseSize: 30),
         role: .author,
       ),
     ];
 
     final measured = CoverStack.layout(
-      zone: const .fromLTRB(62, 0, 62 + innerWidth, maxInnerHeight),
+      zone: const .fromLTRB(36, 0, 36 + innerWidth, maxInnerHeight),
       items: stackItems,
       anchor: .top,
       recordDebug: false,
     );
 
     final contentH = measured.rects.isEmpty
-        ? 90.0
+        ? 100.0
         : measured.rects.last.bottom - measured.rects.first.top;
-    final plaqueH = (contentH + 52.0).clamp(132.0, 278.0);
-    final plaqueTop = (205.0 - plaqueH / 2).clamp(48.0, 130.0);
+    final plaqueH = (contentH + 46.0).clamp(142.0, 314.0);
+    final plaqueTop = (202.0 - plaqueH / 2).clamp(44.0, 126.0);
     final plaqueRect = Rect.fromLTWH((300 - plaqueWidth) / 2, plaqueTop, plaqueWidth, plaqueH);
 
     canvas
@@ -838,9 +838,9 @@ abstract final class BookclothPlaqueCover {
       ..drawRect(plaqueRect, _stroke(pal.paperBorder, 2.2, opacityPercent: 90))
       ..drawRect(plaqueRect.deflate(6), _stroke(pal.paperInk, 1.0, opacityPercent: 40));
 
-    CoverStack.draw(canvas, zone: plaqueRect.deflate(18), items: stackItems);
+    CoverStack.draw(canvas, zone: plaqueRect.deflate(10), items: stackItems);
 
-    final markY = ((plaqueRect.bottom + 434) / 2).clamp(368.0, 396.0);
+    final markY = ((plaqueRect.bottom + 434) / 2).clamp(376.0, 400.0);
     _drawDiamondMark(canvas, Offset(150, markY), 5.5, pal.foil.alphaPercent(85));
     _drawOuterRim(canvas, isDark);
   }
@@ -855,8 +855,8 @@ abstract final class BandedMeridianCover {
     _fillBackground(canvas, pal.cloth);
     CoverTextures.drawDiamondBuckram(canvas, pal.texture);
 
-    const bandTop = 114.0;
-    const bandBottom = 342.0;
+    const bandTop = 104.0;
+    const bandBottom = 346.0;
 
     canvas.drawRect(
       const .fromLTRB(0, bandTop, coverCanvasWidth, bandBottom),
@@ -867,20 +867,20 @@ abstract final class BandedMeridianCover {
     canvas
       ..save()
       ..clipRect(const .fromLTWH(0, 0, coverCanvasWidth, bandTop));
-    for (final (r, w) in const [(68.0, 2.4), (46.0, 1.4), (24.0, 1.2)]) {
+    for (final (r, w) in const [(64.0, 2.4), (44.0, 1.4), (24.0, 1.2)]) {
       canvas.drawCircle(domeCenter, r, _stroke(pal.foil, w, opacityPercent: 90));
     }
     for (final deg in const [-50.0, -25.0, 0.0, 25.0, 50.0]) {
       final rad = deg * math.pi / 180;
       canvas.drawLine(
         Offset(domeCenter.dx + 12 * math.sin(rad), domeCenter.dy - 12 * math.cos(rad)),
-        Offset(domeCenter.dx + 68 * math.sin(rad), domeCenter.dy - 68 * math.cos(rad)),
+        Offset(domeCenter.dx + 64 * math.sin(rad), domeCenter.dy - 64 * math.cos(rad)),
         _stroke(pal.foil, 1.5, opacityPercent: 72),
       );
     }
     canvas
       ..restore()
-      ..drawCircle(const Offset(150, bandTop - 46), 3.2, Paint()..color = pal.foil)
+      ..drawCircle(const Offset(150, bandTop - 44), 3.2, Paint()..color = pal.foil)
       ..drawLine(
         const Offset(0, bandTop),
         const Offset(coverCanvasWidth, bandTop),
@@ -904,22 +904,22 @@ abstract final class BandedMeridianCover {
 
     CoverStack.draw(
       canvas,
-      zone: const .fromLTRB(30, bandTop + 18, 270, bandBottom - 18),
+      zone: const .fromLTRB(22, bandTop + 14, 278, bandBottom - 14),
       items: [
         StackText(
           title,
-          _garamondTitle(pal.paperInk, 232, baseSize: 38, minSize: 22, maxLines: 4),
+          _garamondTitle(pal.paperInk, 252, baseSize: _isShortTitle(title) ? 50 : 42),
           role: .title,
         ),
-        const StackGap(),
+        const StackGap(0.55),
         _swelledStackRule(pal.paperInk, widthFactor: 0.42),
       ],
     );
 
     CoverStack.draw(
       canvas,
-      zone: const .fromLTRB(30, bandBottom + 16, 270, 434),
-      items: [StackText(author, _garamondAuthor(pal.foil, 230), role: .author)],
+      zone: const .fromLTRB(22, bandBottom + 12, 278, 438),
+      items: [StackText(author, _garamondAuthor(pal.foil, 252, baseSize: 32), role: .author)],
     );
     _drawOuterRim(canvas, isDark);
   }
