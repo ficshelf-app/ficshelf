@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter, lerpDouble;
+import 'dart:ui' show lerpDouble;
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
@@ -118,27 +118,86 @@ class _LibraryQuickTriageOverlay extends StatefulWidget {
   State<_LibraryQuickTriageOverlay> createState() => _LibraryQuickTriageOverlayState();
 }
 
-class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay> {
+class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
+    with SingleTickerProviderStateMixin {
   static const double _maxCardWidth = 420;
   static const double _dismissDragThreshold = 72;
   static const double _dismissVelocityThreshold = 500;
   static const double _maxUpwardDrag = -12;
-  static const double _maxBlurSigma = 6;
+
+  late final AnimationController _dragResetController;
+  late CurvedAnimation _entranceCurve;
+  late CurvedAnimation _exitCurve;
+  late CurvedAnimation _menuOpacity;
 
   Stream<Fic?>? _ficStream;
   Stream<List<Shelf>>? _shelvesStream;
   double _dragOffsetY = 0;
+  double _dragResetStartY = 0;
   bool _dismissing = false;
 
   @override
   void initState() {
     super.initState();
+    _dragResetController = AnimationController(vsync: this, duration: AppMotion.short)
+      ..addListener(() {
+        final t = AppMotion.curve.transform(_dragResetController.value);
+        setState(() => _dragOffsetY = lerpDouble(_dragResetStartY, 0, t)!);
+      });
+    _initCurves();
     if (getIt.isRegistered<FicsDao>()) {
       _ficStream = getIt<FicsDao>().queryFic(widget.fic.id).watchSingleOrNull();
     }
     if (getIt.isRegistered<ShelvesDao>()) {
       _shelvesStream = getIt<ShelvesDao>().queryShelvesForFic(widget.fic.id).watch();
     }
+  }
+
+  void _initCurves() {
+    final curve = widget.disableAnimations ? Curves.linear : M3EMotion.emphasizedDecelerate;
+    final reverseCurve = widget.disableAnimations ? Curves.linear : M3EMotion.emphasizedAccelerate;
+    _entranceCurve = CurvedAnimation(
+      parent: widget.animation,
+      curve: curve,
+      reverseCurve: reverseCurve,
+    );
+    _exitCurve = CurvedAnimation(
+      parent: widget.animation,
+      curve: widget.disableAnimations ? Curves.linear : Curves.easeOutCubic,
+      reverseCurve: reverseCurve,
+    );
+    _menuOpacity = widget.disableAnimations
+        ? _entranceCurve
+        : CurvedAnimation(
+            parent: widget.animation,
+            curve: const Interval(0.18, 1, curve: M3EMotion.emphasizedDecelerate),
+            reverseCurve: const Interval(0, 0.85, curve: M3EMotion.emphasizedAccelerate),
+          );
+  }
+
+  @override
+  void didUpdateWidget(covariant _LibraryQuickTriageOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animation != widget.animation ||
+        oldWidget.disableAnimations != widget.disableAnimations) {
+      _disposeCurves();
+      _initCurves();
+    }
+  }
+
+  void _disposeCurves() {
+    _entranceCurve.dispose();
+    _exitCurve.dispose();
+    if (!identical(_menuOpacity, _entranceCurve)) {
+      _menuOpacity.dispose();
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposeCurves();
+    _dragResetController.dispose();
+    super.dispose();
   }
 
   void _dismiss() {
@@ -153,6 +212,7 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay> 
   }
 
   void _onVerticalDragUpdate(DragUpdateDetails details) {
+    if (_dragResetController.isAnimating) _dragResetController.stop();
     setState(() {
       _dragOffsetY = (_dragOffsetY + details.delta.dy).clamp(_maxUpwardDrag, 220);
     });
@@ -165,7 +225,12 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay> 
       _dismiss();
       return;
     }
-    setState(() => _dragOffsetY = 0);
+    if (widget.disableAnimations) {
+      setState(() => _dragOffsetY = 0);
+      return;
+    }
+    _dragResetStartY = _dragOffsetY;
+    _dragResetController.forward(from: 0);
   }
 
   Future<void> _onStatusChanged(Fic fic, ReadStatus newStatus) async {
@@ -204,12 +269,6 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay> 
     final scheme = M3ETheme.of(context).colorScheme;
     final screenSize = MediaQuery.sizeOf(context);
     final safePadding = MediaQuery.paddingOf(context);
-    final curve = widget.disableAnimations
-        ? Curves.linear
-        : widget.animation.status == .reverse
-        ? M3EMotion.emphasizedAccelerate
-        : M3EMotion.emphasizedDecelerate;
-    final curved = CurvedAnimation(parent: widget.animation, curve: curve);
 
     final targetWidth = (screenSize.width - AppSpacing.lg * 2).clamp(0.0, _maxCardWidth);
     final sourceCenterY = widget.sourceRect?.center.dy;
@@ -221,38 +280,18 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay> 
         ? 0.94
         : (widget.sourceRect!.width / targetWidth).clamp(0.88, 0.98);
 
-    final menuOpacity = widget.disableAnimations
-        ? curved
-        : CurvedAnimation(
-            parent: widget.animation,
-            curve: const Interval(0.18, 1, curve: M3EMotion.emphasizedDecelerate),
-            reverseCurve: const Interval(0, 0.85, curve: M3EMotion.emphasizedAccelerate),
-          );
-
     return Material(
       type: .transparency,
       child: Stack(
         fit: .expand,
         children: [
-          AnimatedBuilder(
-            animation: curved,
-            builder: (context, child) {
-              final t = curved.value.clamp(0.0, 1.0);
-              final scrim = GestureDetector(
-                behavior: .opaque,
-                onTap: _dismiss,
-                child: Opacity(
-                  opacity: t,
-                  child: ColoredBox(color: scheme.scrim.alphaPercent(52)),
-                ),
-              );
-              if (widget.disableAnimations || t == 0) return scrim;
-              final sigma = _maxBlurSigma * t;
-              return BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-                child: scrim,
-              );
-            },
+          FadeTransition(
+            opacity: _exitCurve,
+            child: GestureDetector(
+              behavior: .opaque,
+              onTap: _dismiss,
+              child: ColoredBox(color: scheme.scrim.alphaPercent(56)),
+            ),
           ),
           SafeArea(
             child: GestureDetector(
@@ -278,59 +317,59 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay> 
                                 widget.actionsBuilder?.call(activeFic, shelves) ?? widget.actions;
 
                             return AnimatedBuilder(
-                              animation: curved,
+                              animation: _entranceCurve,
                               builder: (context, child) {
-                                final t = curved.value.clamp(0.0, 1.0);
+                                final t = _entranceCurve.value.clamp(0.0, 1.0);
                                 final translateY = widget.disableAnimations
-                                    ? 0.0
+                                    ? _dragOffsetY
                                     : lerpDouble(startOffsetY, 0, t)! + _dragOffsetY;
                                 final scale = widget.disableAnimations
                                     ? 1.0
                                     : lerpDouble(startScale, 1.0, t)!;
-                                return AnimatedContainer(
-                                  duration: _dragOffsetY == 0 && !widget.disableAnimations
-                                      ? AppMotion.short
-                                      : .zero,
-                                  curve: AppMotion.curve,
-                                  transform: .translationValues(0, translateY, 0),
+                                return Transform.translate(
+                                  offset: Offset(0, translateY),
                                   child: Transform.scale(
                                     scale: scale,
                                     child: Opacity(opacity: t, child: child),
                                   ),
                                 );
                               },
-                              child: GestureDetector(
-                                onVerticalDragUpdate: _onVerticalDragUpdate,
-                                onVerticalDragEnd: _onVerticalDragEnd,
-                                child: Column(
-                                  mainAxisSize: .min,
-                                  crossAxisAlignment: .stretch,
-                                  spacing: AppSpacing.sm,
-                                  children: [
-                                    _FocusedFicPreviewCard(
-                                      fic: activeFic,
-                                      update: widget.update,
-                                      showQuickControls:
-                                          widget.showQuickControls && getIt.isRegistered<FicsDao>(),
-                                      onPressed: () => _dismissAndRun(widget.onOpenDetails),
-                                      onStatusChanged: (s) =>
-                                          unawaited(_onStatusChanged(activeFic, s)),
-                                      onStepChapter: (c) => unawaited(_onStepChapter(activeFic, c)),
-                                      onRatingChanged: (r) =>
-                                          unawaited(_onRatingChanged(activeFic, r)),
-                                    ),
-                                    if (resolvedActions.isNotEmpty)
-                                      FadeTransition(
-                                        opacity: menuOpacity,
-                                        child: _QuickTriageActionMenu(
-                                          actions: resolvedActions,
-                                          onSelect: (action) {
-                                            AppHaptics.select();
-                                            _dismissAndRun(action.onTap);
-                                          },
-                                        ),
+                              child: RepaintBoundary(
+                                child: GestureDetector(
+                                  onVerticalDragUpdate: _onVerticalDragUpdate,
+                                  onVerticalDragEnd: _onVerticalDragEnd,
+                                  child: Column(
+                                    mainAxisSize: .min,
+                                    crossAxisAlignment: .stretch,
+                                    spacing: AppSpacing.sm,
+                                    children: [
+                                      _FocusedFicPreviewCard(
+                                        fic: activeFic,
+                                        update: widget.update,
+                                        showQuickControls:
+                                            widget.showQuickControls &&
+                                            getIt.isRegistered<FicsDao>(),
+                                        onPressed: () => _dismissAndRun(widget.onOpenDetails),
+                                        onStatusChanged: (s) =>
+                                            unawaited(_onStatusChanged(activeFic, s)),
+                                        onStepChapter: (c) =>
+                                            unawaited(_onStepChapter(activeFic, c)),
+                                        onRatingChanged: (r) =>
+                                            unawaited(_onRatingChanged(activeFic, r)),
                                       ),
-                                  ],
+                                      if (resolvedActions.isNotEmpty)
+                                        FadeTransition(
+                                          opacity: _menuOpacity,
+                                          child: _QuickTriageActionMenu(
+                                            actions: resolvedActions,
+                                            onSelect: (action) {
+                                              AppHaptics.select();
+                                              _dismissAndRun(action.onTap);
+                                            },
+                                          ),
+                                        ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             );
