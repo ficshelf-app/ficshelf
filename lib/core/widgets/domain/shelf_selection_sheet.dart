@@ -29,67 +29,38 @@ class ShelfSelectionSheet extends HookWidget {
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
-    final typeScale = theme.typeScale;
 
     final shelfDao = getIt<ShelvesDao>();
     final shelvesStream = useMemoized(() => shelfDao.getAllShelvesWithFicCount().watch());
     final shelvesSnapshot = useStream(shelvesStream);
-
-    final selectedIds = useState<Set<String>>(initialSelectedShelfIds.toSet());
-    final searchQuery = useState('');
-    final searchController = useTextEditingController();
     final searchFocusNode = useFocusNode();
-    final debounceTimer = useRef<Timer?>(null);
-
-    useEffect(() {
-      return () => debounceTimer.value?.cancel();
-    }, const []);
+    final selection = _useShelfSelection(
+      initialSelectedShelfIds: initialSelectedShelfIds,
+      allowMultiple: allowMultiple,
+    );
 
     final allShelves = shelvesSnapshot.data ?? const <ShelfWithStats>[];
 
     final filteredShelves = useMemoized(() {
       if (!shelvesSnapshot.hasData) return <ShelfWithStats>[];
-      final query = searchQuery.value.trim().toLowerCase();
+      final query = selection.searchQuery.trim().toLowerCase();
       if (query.isEmpty) return allShelves;
       return allShelves.where((s) {
         final nameMatch = s.shelf.name.toLowerCase().contains(query);
         final descMatch = s.shelf.description?.toLowerCase().contains(query) ?? false;
         return nameMatch || descMatch;
       }).toList();
-    }, [shelvesSnapshot.data, searchQuery.value]);
-
-    void toggleShelf(String id) {
-      AppHaptics.select();
-      final newSet = Set<String>.from(selectedIds.value);
-      if (newSet.contains(id)) {
-        newSet.remove(id);
-      } else {
-        if (!allowMultiple) {
-          newSet.clear();
-        }
-        newSet.add(id);
-      }
-      selectedIds.value = newSet;
-    }
-
-    void selectAll() {
-      AppHaptics.select();
-      selectedIds.value = allShelves.map((s) => s.shelf.id).toSet();
-    }
-
-    void clearAll() {
-      AppHaptics.select();
-      selectedIds.value = <String>{};
-    }
+    }, [shelvesSnapshot.data, selection.searchQuery]);
 
     Future<void> createNewShelf() async {
       final created = await onCreateShelf(context);
       if (created != null && context.mounted) {
-        toggleShelf(created.id);
+        selection.toggle(created.id);
       }
     }
 
-    final selectedCount = selectedIds.value.length;
+    final selectedIds = selection.selectedIds;
+    final selectedCount = selectedIds.length;
     return Column(
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
@@ -126,69 +97,38 @@ class ShelfSelectionSheet extends HookWidget {
         Padding(
           padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
           child: M3ESearchBar(
-            controller: searchController,
+            controller: selection.searchController,
             focusNode: searchFocusNode,
             hintText: 'Search shelves...',
             leading: const Icon(M3EIcons.search_rounded),
             showClearButton: true,
             margin: 0,
             focusedMargin: 0,
-            onChanged: (value) {
-              debounceTimer.value?.cancel();
-              if (value.isEmpty) {
-                searchQuery.value = '';
-              } else {
-                debounceTimer.value = Timer(const Duration(milliseconds: 200), () {
-                  searchQuery.value = value;
-                });
-              }
-            },
+            onChanged: selection.onSearchChanged,
           ),
         ),
 
         if (allowMultiple && allShelves.length > 1)
-          Padding(
-            padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xxs),
-            child: Row(
-              children: [
-                Text(
-                  '${filteredShelves.length} of ${allShelves.length} shelves',
-                  style: typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                ),
-                const Spacer(),
-                if (selectedCount < allShelves.length)
-                  M3EButton(
-                    style: .text,
-                    size: .xs,
-                    onPressed: selectAll,
-                    child: const Text('Select all'),
-                  ),
-                if (selectedCount > 0)
-                  M3EButton(
-                    style: .text,
-                    size: .xs,
-                    onPressed: clearAll,
-                    child: const Text('Clear all'),
-                  ),
-              ],
-            ),
+          _SelectionToolbar(
+            visibleCount: filteredShelves.length,
+            totalCount: allShelves.length,
+            selectedCount: selectedCount,
+            onSelectAll: () => selection.selectAll(allShelves.map((s) => s.shelf.id)),
+            onClearAll: selection.clearAll,
           ),
 
         Flexible(
           child: _ShelvesListContent(
             shelves: filteredShelves,
-            selectedIds: selectedIds.value,
+            selectedIds: selectedIds,
             allowMultiple: allowMultiple,
             isLoading: shelvesSnapshot.isLoading,
             error: shelvesSnapshot.error,
-            searchQuery: searchQuery.value,
+            searchQuery: selection.searchQuery,
             totalShelvesCount: allShelves.length,
-            onToggleShelf: toggleShelf,
+            onToggleShelf: selection.toggle,
             onCreateShelf: createNewShelf,
-            onClearSearch: () {
-              searchController.clear();
-              searchQuery.value = '';
-            },
+            onClearSearch: selection.clearSearch,
           ),
         ),
 
@@ -211,16 +151,138 @@ class ShelfSelectionSheet extends HookWidget {
                   size: .md,
                   icon: const Icon(M3EIcons.check_rounded, size: AppIconSize.md),
                   label: Text(selectedCount == 0 ? 'Save selection' : 'Save ($selectedCount)'),
-                  onPressed: () => Navigator.pop(context, selectedIds.value.toList()),
+                  onPressed: () => Navigator.pop(context, selectedIds.toList()),
                 )
               : M3EButton.icon(
                   size: .md,
                   icon: const Icon(M3EIcons.filter_list_rounded, size: AppIconSize.md),
                   label: Text(selectedCount == 0 ? 'Show all fics' : 'Apply filter'),
-                  onPressed: () => Navigator.pop(context, selectedIds.value.toList()),
+                  onPressed: () => Navigator.pop(context, selectedIds.toList()),
                 ),
         ),
       ],
+    );
+  }
+}
+
+class _ShelfSelection {
+  const new({
+    required this.selectedIds,
+    required this.searchQuery,
+    required this.searchController,
+    required this.onSearchChanged,
+    required this.clearSearch,
+    required this.toggle,
+    required this.selectAll,
+    required this.clearAll,
+  });
+  final Set<String> selectedIds;
+  final String searchQuery;
+  final TextEditingController searchController;
+  final ValueChanged<String> onSearchChanged;
+  final VoidCallback clearSearch;
+  final void Function(String id) toggle;
+  final void Function(Iterable<String> ids) selectAll;
+  final VoidCallback clearAll;
+}
+
+_ShelfSelection _useShelfSelection({
+  required List<String> initialSelectedShelfIds,
+  required bool allowMultiple,
+}) {
+  final selectedIds = useState<Set<String>>(initialSelectedShelfIds.toSet());
+  final searchQuery = useState('');
+  final searchController = useTextEditingController();
+  final debounceTimer = useRef<Timer?>(null);
+
+  useEffect(() {
+    return () => debounceTimer.value?.cancel();
+  }, const []);
+
+  return _ShelfSelection(
+    selectedIds: selectedIds.value,
+    searchQuery: searchQuery.value,
+    searchController: searchController,
+    onSearchChanged: (value) {
+      debounceTimer.value?.cancel();
+      if (value.isEmpty) {
+        searchQuery.value = '';
+      } else {
+        debounceTimer.value = Timer(const Duration(milliseconds: 200), () {
+          searchQuery.value = value;
+        });
+      }
+    },
+    clearSearch: () {
+      searchController.clear();
+      searchQuery.value = '';
+    },
+    toggle: (id) {
+      AppHaptics.select();
+      final newSet = Set<String>.from(selectedIds.value);
+      if (newSet.contains(id)) {
+        newSet.remove(id);
+      } else {
+        if (!allowMultiple) newSet.clear();
+        newSet.add(id);
+      }
+      selectedIds.value = newSet;
+    },
+    selectAll: (ids) {
+      AppHaptics.select();
+      selectedIds.value = ids.toSet();
+    },
+    clearAll: () {
+      AppHaptics.select();
+      selectedIds.value = <String>{};
+    },
+  );
+}
+
+class _SelectionToolbar extends StatelessWidget {
+  const new({
+    required this.visibleCount,
+    required this.totalCount,
+    required this.selectedCount,
+    required this.onSelectAll,
+    required this.onClearAll,
+  });
+  final int visibleCount;
+  final int totalCount;
+  final int selectedCount;
+  final VoidCallback onSelectAll;
+  final VoidCallback onClearAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+
+    return Padding(
+      padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xxs),
+      child: Row(
+        children: [
+          Text(
+            '$visibleCount of $totalCount shelves',
+            style: theme.typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
+          ),
+          const Spacer(),
+          if (selectedCount < totalCount)
+            M3EButton(
+              style: .text,
+              size: .xs,
+              onPressed: onSelectAll,
+              child: const Text('Select all'),
+            ),
+          if (selectedCount > 0)
+            M3EButton(
+              style: .text,
+              size: .xs,
+              onPressed: onClearAll,
+              child: const Text('Clear all'),
+            ),
+        ],
+      ),
     );
   }
 }
