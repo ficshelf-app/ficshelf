@@ -99,6 +99,7 @@ class LibraryScreen extends HookWidget {
               LibraryPagedList(
                 pagingController: controller.pagingController,
                 shouldAnimateItems: controller.shouldAnimateItems,
+                unseenUpdates: controller.unseenUpdates,
                 isDefault: query.isDefault,
                 onClearFilters: controller.onResetFilters,
               ),

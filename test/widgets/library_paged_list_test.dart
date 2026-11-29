@@ -1,10 +1,8 @@
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/features/library/widgets/library_indicators.dart';
 import 'package:ficshelf/features/library/widgets/library_paged_list.dart';
-import 'package:ficshelf/injector.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -13,19 +11,8 @@ import 'package:material_ui/material_ui.dart';
 import '../support/test_harness.dart';
 
 void main() {
-  late Database db;
-
-  setUp(() {
-    CustomShimmer.disableShimmer = true;
-    db = createInMemoryDatabase();
-    getIt.registerSingleton<RefreshDao>(db.refreshDao);
-  });
-
-  tearDown(() async {
-    CustomShimmer.disableShimmer = false;
-    await getIt.reset();
-    await db.close();
-  });
+  setUp(() => CustomShimmer.disableShimmer = true);
+  tearDown(() => CustomShimmer.disableShimmer = false);
 
   Future<void> pump(
     WidgetTester tester,
@@ -44,6 +31,7 @@ void main() {
                 LibraryPagedList(
                   pagingController: controller,
                   shouldAnimateItems: shouldAnimateItems,
+                  unseenUpdates: const {},
                   isDefault: false,
                   onClearFilters: onClearFilters,
                 ),

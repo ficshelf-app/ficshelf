@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/database/fic_refresh_table.dart';
+import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/model/search_criteria.dart';
 import 'package:ficshelf/core/navigation/library_memory.dart';
@@ -29,6 +31,7 @@ typedef LibraryControllerState = ({
   ValueNotifier<bool> showScrollToTop,
   Shelf? activeShelf,
   SearchCriteria activeFilterState,
+  Map<String, RefreshUpdate> unseenUpdates,
   ValueChanged<String> onSearchQueryChanged,
   VoidCallback onOpenFilters,
   VoidCallback onOpenSortOptions,
@@ -113,6 +116,9 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
   );
   final activeShelfSnapshot = useStream(activeShelfFuture);
   final activeShelf = query.shelf == null ? null : activeShelfSnapshot.data;
+
+  final unseenUpdates =
+      useStream(useMemoized(getIt<RefreshDao>().watchUnseenUpdates)).data ?? const {};
 
   final searchDebounce = useRef<Timer?>(null);
   useEffect(
@@ -208,6 +214,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     showScrollToTop: showScrollToTop,
     activeShelf: activeShelf,
     activeFilterState: criteria,
+    unseenUpdates: unseenUpdates,
     onSearchQueryChanged: onSearchQueryChanged,
     onOpenFilters: onOpenFilters,
     onOpenSortOptions: onOpenSortOptions,
