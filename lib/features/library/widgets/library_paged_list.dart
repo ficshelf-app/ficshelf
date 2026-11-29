@@ -59,11 +59,11 @@ class LibraryPagedList extends HookWidget {
           },
           firstPageErrorIndicatorBuilder: (context) => LibraryErrorIndicator(
             error: userMessage(pagingController.error),
-            onRetry: onClearFilters,
+            onRetry: pagingController.refresh,
           ),
           newPageErrorIndicatorBuilder: (context) => LibraryErrorIndicator(
             error: userMessage(pagingController.error),
-            onRetry: onClearFilters,
+            onRetry: fetchNextPage,
           ),
           noItemsFoundIndicatorBuilder: (context) {
             if (!isDefault) {
