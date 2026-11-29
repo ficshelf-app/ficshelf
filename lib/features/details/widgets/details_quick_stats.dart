@@ -46,7 +46,7 @@ class DetailsQuickStats extends StatelessWidget {
           TextSpan(text: '$wordCount words · $chapterCount chapters · '),
           TextSpan(
             text: statusLabel,
-            style: base.copyWith(color: statusColor, fontWeight: .w700),
+            style: theme.typography.emphasized.labelLarge.copyWith(color: statusColor),
           ),
           TextSpan(text: ' · Updated $updatedDate'),
         ],

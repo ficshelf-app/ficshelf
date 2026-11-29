@@ -7,6 +7,7 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/cover_engine.dart';
 import 'package:ficshelf/core/widgets/domain/cover_templates.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 const int _maxCachedPictures = 500;
@@ -111,7 +112,7 @@ class FicCover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == .dark;
+    final isDark = M3ETheme.of(context).brightness == .dark;
 
     return SizedBox(
       width: width,

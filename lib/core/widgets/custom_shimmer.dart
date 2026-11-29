@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CustomShimmer extends StatelessWidget {
@@ -21,7 +22,7 @@ class CustomShimmer extends StatelessWidget {
         height: height,
         width: width,
         decoration: BoxDecoration(
-          color: context.colorScheme.surfaceContainerHighest,
+          color: M3ETheme.of(context).colorScheme.surfaceContainerHighest,
           borderRadius: .circular(radius ?? AppRadius.sm),
         ),
       );

@@ -122,7 +122,8 @@ class _FinishedLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = M3ETheme.of(context).colorScheme;
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
     final curved = CurvedAnimation(
       parent: animation,
       curve: const Interval(0.3, 0.55, curve: Curves.easeOutCubic),
@@ -140,9 +141,8 @@ class _FinishedLabel extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
             child: Text(
               'Finished!',
-              style: context.textTheme.titleMedium?.copyWith(
+              style: theme.typography.emphasized.titleMedium.copyWith(
                 color: scheme.onSecondaryContainer,
-                fontWeight: .w700,
               ),
             ),
           ),
