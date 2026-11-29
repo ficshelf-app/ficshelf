@@ -2,6 +2,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/user_message.dart';
+import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/features/dashboard/use_discovery.dart';
 import 'package:ficshelf/features/dashboard/widgets/discovery_list.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -35,13 +37,23 @@ class DiscoverySection extends HookWidget {
           ).paddingHorizontal(AppSpacing.sm),
         ),
         const SizedBox(height: AppSpacing.sm),
-        DiscoveryList(
-          fics: isFinished ? discovery.finished : discovery.latest,
-          isLoading: discovery.isLoading,
-          onSeeAll: () => context.router.navigate(
-            LibraryRoute(status: isFinished ? ReadStatus.finished.value : ReadStatus.unread.value),
+        if (discovery.error != null)
+          AppStateView.error(
+            title: "Couldn't load these fics",
+            message: userMessage(discovery.error),
+            onRetry: discovery.onRetry,
+            compact: true,
+          ).paddingSymmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xl)
+        else
+          DiscoveryList(
+            fics: isFinished ? discovery.finished : discovery.latest,
+            isLoading: discovery.isLoading,
+            onSeeAll: () => context.router.navigate(
+              LibraryRoute(
+                status: isFinished ? ReadStatus.finished.value : ReadStatus.unread.value,
+              ),
+            ),
           ),
-        ),
       ],
     );
   }
