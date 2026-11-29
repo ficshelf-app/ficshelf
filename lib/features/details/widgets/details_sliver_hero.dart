@@ -184,7 +184,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                                 },
                               ),
                               const SizedBox(height: AppSpacing.sm),
-                              _buildShelvesSummary(context, scheme, theme),
+                              _ShelvesSummary(shelves: shelves, onManage: manageShelves),
                             ],
                           ],
                         ),
@@ -247,13 +247,28 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
     );
   }
 
-  Widget _buildShelvesSummary(BuildContext context, M3EColorScheme scheme, M3EThemeData theme) {
+  @override
+  bool shouldRebuild(covariant _DetailsHeroDelegate oldDelegate) {
+    return oldDelegate.fic != fic ||
+        oldDelegate.isLoading != isLoading ||
+        oldDelegate.shelves != shelves ||
+        oldDelegate.update != update;
+  }
+}
+
+class _ShelvesSummary extends StatelessWidget {
+  const new({required this.shelves, required this.onManage});
+  final List<Shelf> shelves;
+  final VoidCallback onManage;
+
+  @override
+  Widget build(BuildContext context) {
     if (shelves.isEmpty) {
       return M3EChip(
         leading: const Icon(M3EIcons.add_rounded, size: AppIconSize.sm),
         label: 'Add to shelf',
         elevated: true,
-        onPressed: manageShelves,
+        onPressed: onManage,
       );
     }
     return SingleChildScrollView(
@@ -266,20 +281,12 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
               leading: ShelfIcon(icon: shelf.icon, color: shelf.color, size: AppIconSize.sm),
               label: shelf.name,
               elevated: true,
-              onPressed: manageShelves,
+              onPressed: onManage,
             ),
             const SizedBox(width: AppSpacing.xs),
           ],
         ],
       ),
     );
-  }
-
-  @override
-  bool shouldRebuild(covariant _DetailsHeroDelegate oldDelegate) {
-    return oldDelegate.fic != fic ||
-        oldDelegate.isLoading != isLoading ||
-        oldDelegate.shelves != shelves ||
-        oldDelegate.update != update;
   }
 }
