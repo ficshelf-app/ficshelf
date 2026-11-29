@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/core/navigation/library_memory.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/features/library/library_memory.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:material_3_expressive/components/navigation_rail/components/m3e_rail_item_button.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';

@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/navigation/library_memory.dart';
+import 'package:ficshelf/core/navigation/library_search_focus.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:ficshelf/core/navigation/shell_transitions.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/widgets/shell_bottom_bar.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
-import 'package:ficshelf/features/library/library_memory.dart';
-import 'package:ficshelf/features/library/library_search_focus.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';

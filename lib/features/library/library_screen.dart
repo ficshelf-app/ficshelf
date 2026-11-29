@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/core/navigation/library_query.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
-import 'package:ficshelf/features/library/data/library_query.dart';
 import 'package:ficshelf/features/library/use_library_controller.dart';
 import 'package:ficshelf/features/library/widgets/library_filter_bar.dart';
 import 'package:ficshelf/features/library/widgets/library_paged_list.dart';

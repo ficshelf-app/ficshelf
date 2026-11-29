@@ -1,5 +1,5 @@
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/features/library/data/library_query.dart';
+import 'package:ficshelf/core/navigation/library_query.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 
 typedef LibrarySnapshot = ({PagingState<int, Fic> paging, double scrollOffset});
