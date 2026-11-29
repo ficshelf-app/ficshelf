@@ -111,7 +111,8 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
         : shelvesDao.getShelfById(currentQuery.value.shelf!).watchSingleOrNull(),
     [currentQuery.value.shelf, shelvesDao],
   );
-  final activeShelf = useStream(activeShelfFuture).data;
+  final activeShelfSnapshot = useStream(activeShelfFuture);
+  final activeShelf = query.shelf == null ? null : activeShelfSnapshot.data;
 
   final searchDebounce = useRef<Timer?>(null);
   useEffect(
