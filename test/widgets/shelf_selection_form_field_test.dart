@@ -42,6 +42,7 @@ void main() {
                 child: ShelfSelectionFormField(
                   initialSelectedShelfIds: selected,
                   onChanged: onChanged ?? (_) {},
+                  onCreateShelf: (_) async => null,
                 ),
               ),
             ),

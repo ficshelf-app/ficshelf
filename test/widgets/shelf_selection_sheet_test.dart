@@ -37,6 +37,7 @@ void main() {
           home: Scaffold(
             body: ShelfSelectionSheet(
               initialSelectedShelfIds: initialSelected,
+              onCreateShelf: (_) async => null,
               allowMultiple: allowMultiple,
             ),
           ),

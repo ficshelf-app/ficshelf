@@ -13,6 +13,7 @@ import 'package:ficshelf/features/library/hooks/use_fic_pagination.dart';
 import 'package:ficshelf/features/library/widgets/filter_sheet.dart';
 import 'package:ficshelf/features/library/widgets/sort_sheet.dart';
 import 'package:ficshelf/features/refresh/pull_to_sync.dart';
+import 'package:ficshelf/features/shelves/shelf_edit_sheet.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -174,6 +175,7 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
         initialSelectedShelfIds: currentQuery.value.shelf != null
             ? [currentQuery.value.shelf!]
             : [],
+        onCreateShelf: ShelfEditSheet.show,
         allowMultiple: false,
       ),
     );

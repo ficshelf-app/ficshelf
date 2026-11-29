@@ -11,6 +11,7 @@ import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+import 'package:ficshelf/features/shelves/shelf_edit_sheet.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -74,7 +75,10 @@ DetailsControllerState useDetailsController({required String ficId, Fic? initial
     final currentShelfIds = shelves.map((s) => s.id).toList();
     final result = await showM3EModalBottomSheet<List<String>>(
       context: context,
-      builder: (sheetContext) => ShelfSelectionSheet(initialSelectedShelfIds: currentShelfIds),
+      builder: (sheetContext) => ShelfSelectionSheet(
+        initialSelectedShelfIds: currentShelfIds,
+        onCreateShelf: ShelfEditSheet.show,
+      ),
     );
 
     if (result != null) {

@@ -10,6 +10,7 @@ import 'package:ficshelf/features/edit/widgets/edit_metadata_section.dart';
 import 'package:ficshelf/features/edit/widgets/edit_progress_section.dart';
 import 'package:ficshelf/features/edit/widgets/edit_review_section.dart';
 import 'package:ficshelf/features/edit/widgets/edit_source_section.dart';
+import 'package:ficshelf/features/shelves/shelf_edit_sheet.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -84,6 +85,7 @@ class EditScreen extends HookWidget {
                           labelText: 'Add to shelves',
                           initialSelectedShelfIds: form.selectedShelfIds.value,
                           onChanged: (value) => form.selectedShelfIds.value = value,
+                          onCreateShelf: ShelfEditSheet.show,
                         ),
                       ).paddingOnly(bottom: AppSpacing.lg),
                       EditReviewSection(form: form).paddingOnly(bottom: AppSpacing.lg),

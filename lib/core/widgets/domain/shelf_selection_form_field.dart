@@ -1,3 +1,4 @@
+import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_icon.dart';
@@ -12,6 +13,7 @@ class ShelfSelectionFormField extends HookWidget {
   const new({
     required this.initialSelectedShelfIds,
     required this.onChanged,
+    required this.onCreateShelf,
     this.labelText = 'Shelves',
     this.helperText,
     this.allowMultiple = true,
@@ -19,6 +21,7 @@ class ShelfSelectionFormField extends HookWidget {
   });
   final List<String> initialSelectedShelfIds;
   final ValueChanged<List<String>> onChanged;
+  final Future<Shelf?> Function(BuildContext) onCreateShelf;
   final String? labelText;
   final String? helperText;
   final bool allowMultiple;
@@ -45,6 +48,7 @@ class ShelfSelectionFormField extends HookWidget {
         context: context,
         builder: (context) => ShelfSelectionSheet(
           initialSelectedShelfIds: selectedIds.value,
+          onCreateShelf: onCreateShelf,
           allowMultiple: allowMultiple,
         ),
       );
