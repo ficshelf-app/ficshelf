@@ -7,7 +7,6 @@ import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/domain/reading_actions.dart';
-import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/button_colors.dart';
@@ -25,22 +24,16 @@ import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-typedef QuickTriageActionsBuilder = List<QuickTriageAction> Function(Fic fic, List<Shelf> shelves);
+class QuickTriageActions {
+  const new({this.onManageShelves, this.onDownload, this.onEdit, this.onMoveToTrash});
 
-class QuickTriageAction {
-  const new({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-    this.trailingText,
-    this.isDestructive = false,
-  });
+  final Future<void> Function(Fic fic, List<Shelf> shelves)? onManageShelves;
+  final ValueChanged<Fic>? onDownload;
+  final ValueChanged<Fic>? onEdit;
+  final ValueChanged<Fic>? onMoveToTrash;
 
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-  final String? trailingText;
-  final bool isDestructive;
+  bool get isEmpty =>
+      onManageShelves == null && onDownload == null && onEdit == null && onMoveToTrash == null;
 }
 
 Future<void> showLibraryQuickTriage(
@@ -49,8 +42,7 @@ Future<void> showLibraryQuickTriage(
   RefreshUpdate? update,
   GlobalKey? sourceKey,
   VoidCallback? onOpenDetails,
-  List<QuickTriageAction> actions = const [],
-  QuickTriageActionsBuilder? actionsBuilder,
+  QuickTriageActions actions = const QuickTriageActions(),
   bool showQuickControls = true,
 }) {
   final disableAnimations = MediaQuery.disableAnimationsOf(context);
@@ -73,7 +65,6 @@ Future<void> showLibraryQuickTriage(
         update: update,
         onOpenDetails: onOpenDetails,
         actions: actions,
-        actionsBuilder: actionsBuilder,
         showQuickControls: showQuickControls,
       ),
     ),
@@ -99,7 +90,6 @@ class _LibraryQuickTriageOverlay extends StatefulWidget {
     required this.update,
     required this.onOpenDetails,
     required this.actions,
-    required this.actionsBuilder,
     required this.showQuickControls,
   });
 
@@ -110,8 +100,7 @@ class _LibraryQuickTriageOverlay extends StatefulWidget {
   final Fic fic;
   final RefreshUpdate? update;
   final VoidCallback? onOpenDetails;
-  final List<QuickTriageAction> actions;
-  final QuickTriageActionsBuilder? actionsBuilder;
+  final QuickTriageActions actions;
   final bool showQuickControls;
 
   @override
@@ -128,7 +117,7 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
   late final AnimationController _dragResetController;
   late CurvedAnimation _entranceCurve;
   late CurvedAnimation _exitCurve;
-  late CurvedAnimation _menuOpacity;
+  late CurvedAnimation _dockOpacity;
 
   Stream<Fic?>? _ficStream;
   Stream<List<Shelf>>? _shelvesStream;
@@ -166,7 +155,7 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
       curve: widget.disableAnimations ? Curves.linear : Curves.easeOutCubic,
       reverseCurve: reverseCurve,
     );
-    _menuOpacity = widget.disableAnimations
+    _dockOpacity = widget.disableAnimations
         ? _entranceCurve
         : CurvedAnimation(
             parent: widget.animation,
@@ -188,8 +177,8 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
   void _disposeCurves() {
     _entranceCurve.dispose();
     _exitCurve.dispose();
-    if (!identical(_menuOpacity, _entranceCurve)) {
-      _menuOpacity.dispose();
+    if (!identical(_dockOpacity, _entranceCurve)) {
+      _dockOpacity.dispose();
     }
   }
 
@@ -313,9 +302,6 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
                           initialData: const <Shelf>[],
                           builder: (context, shelvesSnap) {
                             final shelves = shelvesSnap.data ?? const <Shelf>[];
-                            final resolvedActions =
-                                widget.actionsBuilder?.call(activeFic, shelves) ?? widget.actions;
-
                             return AnimatedBuilder(
                               animation: _entranceCurve,
                               builder: (context, child) {
@@ -343,7 +329,7 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
                                     crossAxisAlignment: .stretch,
                                     spacing: AppSpacing.sm,
                                     children: [
-                                      _FocusedFicPreviewCard(
+                                      _EditorialPreviewCard(
                                         fic: activeFic,
                                         update: widget.update,
                                         showQuickControls:
@@ -357,14 +343,16 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
                                         onRatingChanged: (r) =>
                                             unawaited(_onRatingChanged(activeFic, r)),
                                       ),
-                                      if (resolvedActions.isNotEmpty)
+                                      if (!widget.actions.isEmpty)
                                         FadeTransition(
-                                          opacity: _menuOpacity,
-                                          child: _QuickTriageActionMenu(
-                                            actions: resolvedActions,
-                                            onSelect: (action) {
+                                          opacity: _dockOpacity,
+                                          child: _EditorialActionDock(
+                                            fic: activeFic,
+                                            shelves: shelves,
+                                            actions: widget.actions,
+                                            onSelect: (callback) {
                                               AppHaptics.select();
-                                              _dismissAndRun(action.onTap);
+                                              _dismissAndRun(callback);
                                             },
                                           ),
                                         ),
@@ -388,7 +376,7 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
   }
 }
 
-class _FocusedFicPreviewCard extends StatelessWidget {
+class _EditorialPreviewCard extends StatelessWidget {
   const new({
     required this.fic,
     required this.showQuickControls,
@@ -400,7 +388,6 @@ class _FocusedFicPreviewCard extends StatelessWidget {
   });
 
   static const double _coverWidth = 64;
-  static const int _maxVisibleTags = 3;
   static final _wordCountFormat = NumberFormat.compact();
 
   final Fic fic;
@@ -411,34 +398,43 @@ class _FocusedFicPreviewCard extends StatelessWidget {
   final ValueChanged<int> onStepChapter;
   final ValueChanged<int> onRatingChanged;
 
+  static String _formatReadTime(Fic fic) {
+    final isRemaining = fic.readStatus == .reading && (fic.chapters ?? 0) > 1;
+    final fraction = isRemaining
+        ? (1 - ((fic.readChapter ?? 1) / fic.chapters!).clamp(0.0, 1.0))
+        : 1.0;
+    final minutes = ((fic.words * fraction) / 250).round().clamp(1, 99999);
+    final label = minutes < 60
+        ? '~${minutes}m'
+        : minutes % 60 == 0
+        ? '~${minutes ~/ 60}h'
+        : '~${minutes ~/ 60}h ${minutes % 60}m';
+    return isRemaining ? '$label left' : label;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
-    final tags = fic.tagList;
-    final visibleTags = tags.take(_maxVisibleTags).toList();
-    final remainingTags = tags.length - visibleTags.length;
     final description = fic.description?.trim();
-    final sourceHost = _formatSourceHost(fic.source);
     final statusTone = switch (fic.readStatus) {
       .reading => scheme.emphasis,
       .finished => scheme.success,
       .abandoned => scheme.danger,
       _ => null,
     };
-    final ficStatusColor = fic.status == FicStatus.complete ? scheme.success : scheme.tertiary;
 
     return M3ECard(
       key: const ValueKey('library_quick_triage_preview'),
       variant: .filled,
       color: scheme.surfaceContainerHigh,
       borderRadius: .circular(AppRadius.xl),
-      padding: const .all(AppSpacing.md),
+      padding: const .all(AppSpacing.lg),
       onPressed: onPressed,
       child: Column(
         mainAxisSize: .min,
         crossAxisAlignment: .start,
-        spacing: AppSpacing.sm,
+        spacing: AppSpacing.md,
         children: [
           Row(
             crossAxisAlignment: .start,
@@ -459,11 +455,9 @@ class _FocusedFicPreviewCard extends StatelessWidget {
                       overflow: .ellipsis,
                     ),
                     Text(
-                      fic.author,
-                      style: theme.typeScale.bodySmall.copyWith(
-                        color: scheme.onSurface.alphaPercent(75),
-                      ),
-                      maxLines: 1,
+                      '${fic.author} · ${_wordCountFormat.format(fic.words)} words · ${_formatReadTime(fic)}',
+                      style: theme.typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
+                      maxLines: 2,
                       overflow: .ellipsis,
                     ),
                     Wrap(
@@ -484,30 +478,20 @@ class _FocusedFicPreviewCard extends StatelessWidget {
               ),
             ],
           ),
-          _MetadataSummary(
-            fic: fic,
-            sourceHost: sourceHost,
-            ficStatusColor: ficStatusColor,
-            wordCountFormat: _wordCountFormat,
-          ),
-          if (visibleTags.isNotEmpty)
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final tag in visibleTags) _TagPill(label: tag),
-                if (remainingTags > 0) _TagPill(label: '+$remainingTags more', isMuted: true),
-              ],
-            ),
           if (description != null && description.isNotEmpty)
             Text(
               description,
-              maxLines: 2,
+              maxLines: 6,
               overflow: .ellipsis,
+              style: theme.typeScale.bodyMedium.copyWith(color: scheme.onSurface),
+            )
+          else
+            Text(
+              'No synopsis saved yet.',
               style: theme.typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
             ),
           if (showQuickControls)
-            _QuickReadingControls(
+            _EditorialProgressPill(
               fic: fic,
               onStatusChanged: onStatusChanged,
               onStepChapter: onStepChapter,
@@ -517,16 +501,9 @@ class _FocusedFicPreviewCard extends StatelessWidget {
       ),
     );
   }
-
-  static String? _formatSourceHost(String? source) {
-    if (source == null || source.trim().isEmpty) return null;
-    final host = Uri.tryParse(source.trim())?.host ?? '';
-    if (host.isEmpty) return null;
-    return host.startsWith('www.') ? host.substring(4) : host;
-  }
 }
 
-class _QuickReadingControls extends StatelessWidget {
+class _EditorialProgressPill extends StatelessWidget {
   const new({
     required this.fic,
     required this.onStatusChanged,
@@ -534,7 +511,7 @@ class _QuickReadingControls extends StatelessWidget {
     required this.onRatingChanged,
   });
 
-  static const double _starSize = 28;
+  static const double _starSize = 24;
 
   final Fic fic;
   final ValueChanged<ReadStatus> onStatusChanged;
@@ -543,54 +520,36 @@ class _QuickReadingControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-    final status = fic.readStatus;
-    final surface = switch (status) {
-      .unread => scheme.surfaceContainerHighest,
-      _ => scheme.readStatusSurface(status),
-    };
-    final foreground = scheme.readStatusForeground(status);
+    final scheme = M3ETheme.of(context).colorScheme;
+    final foreground = scheme.readStatusForeground(fic.readStatus);
     final total = fic.chapters ?? 1;
     final current = (fic.readChapter ?? 1).clamp(1, total);
 
     return AnimatedContainer(
       duration: AppMotion.medium,
       curve: AppMotion.curve,
-      decoration: BoxDecoration(color: surface, borderRadius: .circular(AppRadius.lg)),
-      padding: const .all(AppSpacing.md),
+      padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: fic.readStatus == .unread
+            ? scheme.surfaceContainerHighest
+            : scheme.readStatusSurface(fic.readStatus),
+        borderRadius: .circular(AppRadius.lg),
+      ),
       child: AnimatedSize(
         duration: AppMotion.medium,
         curve: AppMotion.curve,
         alignment: .topCenter,
-        child: switch (status) {
-          .reading || .abandoned => Column(
-            crossAxisAlignment: .stretch,
+        child: switch (fic.readStatus) {
+          .reading || .abandoned when total > 1 => Row(
             spacing: AppSpacing.sm,
             children: [
-              if (total > 1)
-                ChapterCount(current: current, total: total, compact: true, color: foreground),
-              Row(
-                spacing: AppSpacing.sm,
-                children: [
-                  if (total > 1)
-                    ChapterStepButtons(current: current, max: total, onChanged: onStepChapter)
-                  else
-                    Text(
-                      status.label,
-                      style: theme.typography.emphasized.labelLarge.copyWith(color: foreground),
-                    ),
-                  const Spacer(),
-                  M3EButton.icon(
-                    onPressed: () => onStatusChanged(status == .reading ? .finished : .reading),
-                    icon: Icon(
-                      status == .reading ? M3EIcons.check_rounded : M3EIcons.play_arrow_rounded,
-                    ),
-                    label: Text(status == .reading ? 'Mark finished' : 'Continue'),
-                    decoration: buttonColors(scheme.primary, scheme.onPrimary),
-                  ),
-                ],
-              ),
+              ChapterCount(
+                current: current,
+                total: total,
+                compact: true,
+                color: foreground,
+              ).expanded(),
+              ChapterStepButtons(current: current, max: total, onChanged: onStepChapter),
             ],
           ),
           .finished => Row(
@@ -608,6 +567,16 @@ class _QuickReadingControls extends StatelessWidget {
                 label: const Text('Re-read'),
                 decoration: buttonColors(scheme.success.alphaPercent(22), foreground),
               ),
+            ],
+          ),
+          .reading => Row(
+            children: [
+              M3EButton.icon(
+                onPressed: () => onStatusChanged(.finished),
+                icon: const Icon(M3EIcons.check_rounded),
+                label: const Text('Mark finished'),
+                decoration: buttonColors(scheme.primary, scheme.onPrimary),
+              ).expanded(),
             ],
           ),
           _ => Row(
@@ -633,145 +602,68 @@ class _QuickReadingControls extends StatelessWidget {
   }
 }
 
-class _MetadataSummary extends StatelessWidget {
+class _EditorialActionDock extends StatelessWidget {
   const new({
     required this.fic,
-    required this.sourceHost,
-    required this.ficStatusColor,
-    required this.wordCountFormat,
+    required this.shelves,
+    required this.actions,
+    required this.onSelect,
   });
 
   final Fic fic;
-  final String? sourceHost;
-  final Color ficStatusColor;
-  final NumberFormat wordCountFormat;
+  final List<Shelf> shelves;
+  final QuickTriageActions actions;
+  final ValueChanged<VoidCallback> onSelect;
 
   @override
   Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-    final baseStyle = theme.typeScale.labelLarge.copyWith(color: scheme.onSurfaceVariant);
+    final scheme = M3ETheme.of(context).colorScheme;
 
-    final chapterText = switch ((fic.readChapter, fic.chapters)) {
-      (final read?, final total?) when read > 0 => 'Ch. $read/$total',
-      (_, final total?) => '$total ch.',
-      (final read?, null) when read > 0 => 'Ch. $read',
-      _ => null,
-    };
-
-    final rating = fic.rating;
-    final ratingText = rating != null && rating > 0
-        ? '${(rating / 2).toStringAsFixed(rating.isEven ? 0 : 1)}/5'
-        : null;
-
-    final updatedText = fic.updatedAt != null ? DateFormat('MMM y').format(fic.updatedAt!) : null;
-
-    return Text.rich(
-      TextSpan(
-        style: baseStyle,
+    return M3ECard(
+      variant: .filled,
+      color: scheme.surfaceContainerHigh,
+      borderRadius: .circular(AppRadius.round),
+      padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+      child: Row(
+        mainAxisAlignment: .spaceBetween,
         children: [
-          TextSpan(text: '${wordCountFormat.format(fic.words)} words'),
-          if (chapterText != null) TextSpan(text: ' · $chapterText'),
-          const TextSpan(text: ' · '),
-          TextSpan(
-            text: fic.status.label,
-            style: theme.typography.emphasized.labelLarge.copyWith(color: ficStatusColor),
+          if (actions.onManageShelves case final manageShelves?)
+            M3EButton.icon(
+              style: .tonal,
+              onPressed: () => onSelect(() => unawaited(manageShelves(fic, shelves))),
+              icon: const Icon(M3EIcons.library_books),
+              label: Text(shelves.isEmpty ? 'Shelves' : 'Shelves (${shelves.length})'),
+            )
+          else
+            const SizedBox.shrink(),
+          Row(
+            mainAxisSize: .min,
+            spacing: AppSpacing.xs,
+            children: [
+              if (actions.onDownload case final download?)
+                M3EIconButton(
+                  variant: .tonal,
+                  tooltip: 'Download EPUB',
+                  icon: const Icon(M3EIcons.download_rounded),
+                  onPressed: () => onSelect(() => download(fic)),
+                ),
+              if (actions.onEdit case final edit?)
+                M3EIconButton(
+                  variant: .tonal,
+                  tooltip: 'Edit details',
+                  icon: const Icon(M3EIcons.edit_rounded),
+                  onPressed: () => onSelect(() => edit(fic)),
+                ),
+              if (actions.onMoveToTrash case final trash?)
+                M3EIconButton(
+                  variant: .tonal,
+                  tooltip: 'Move to trash',
+                  icon: Icon(M3EIcons.delete_outline_rounded, color: scheme.error),
+                  onPressed: () => onSelect(() => trash(fic)),
+                ),
+            ],
           ),
-          if (ratingText != null) ...[
-            const TextSpan(text: ' · '),
-            WidgetSpan(
-              alignment: .middle,
-              child: Padding(
-                padding: const .only(right: AppSpacing.xxs),
-                child: Icon(M3EIcons.star, size: AppIconSize.sm, color: scheme.warning),
-              ),
-            ),
-            TextSpan(text: ratingText),
-          ],
-          if (updatedText != null) TextSpan(text: ' · $updatedText'),
-          if (sourceHost != null) TextSpan(text: ' · $sourceHost'),
         ],
-      ),
-    );
-  }
-}
-
-class _TagPill extends StatelessWidget {
-  const new({required this.label, this.isMuted = false});
-
-  final String label;
-  final bool isMuted;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-
-    return Container(
-      padding: const .symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs),
-      decoration: BoxDecoration(
-        color: isMuted ? scheme.onSurface.alphaPercent(6) : scheme.surfaceContainerHighest,
-        borderRadius: .circular(AppRadius.xs),
-      ),
-      child: Text(
-        label,
-        style: theme.typeScale.labelSmall.copyWith(color: scheme.onSurfaceVariant),
-        maxLines: 1,
-        overflow: .ellipsis,
-      ),
-    );
-  }
-}
-
-class _QuickTriageActionMenu extends StatelessWidget {
-  const new({required this.actions, required this.onSelect});
-
-  final List<QuickTriageAction> actions;
-  final ValueChanged<QuickTriageAction> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-    final menuTheme = theme.menuTheme;
-    final palette = menuTheme.colors(scheme);
-
-    final nodes = <M3EMenuNode>[];
-    var insertedDestructiveDivider = false;
-    for (final action in actions) {
-      if (action.isDestructive && !insertedDestructiveDivider && nodes.isNotEmpty) {
-        nodes.add(const M3EMenuDivider());
-        insertedDestructiveDivider = true;
-      }
-      nodes.add(
-        M3EMenuEntry(
-          label: action.label,
-          leading: Icon(action.icon),
-          trailingText: action.trailingText,
-          isDestructive: action.isDestructive,
-          value: action,
-        ),
-      );
-    }
-
-    return DecoratedBox(
-      decoration: ShapeDecoration(color: palette.container, shape: menuTheme.containerShape),
-      child: ClipPath(
-        clipper: ShapeBorderClipper(shape: menuTheme.containerShape),
-        child: Padding(
-          padding: .symmetric(
-            vertical: menuTheme.verticalPadding,
-            horizontal: menuTheme.contentHorizontalPadding,
-          ),
-          child: M3EMenuContent(
-            nodes: nodes,
-            closeOnSelect: false,
-            autofocusFirst: false,
-            onSelect: (value) {
-              if (value is QuickTriageAction) onSelect(value);
-            },
-          ),
-        ),
       ),
     );
   }

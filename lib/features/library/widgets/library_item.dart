@@ -89,45 +89,28 @@ class LibraryItem extends HookWidget {
       );
     }
 
-    List<QuickTriageAction> buildTriageActions(Fic activeFic, List<Shelf> shelves) {
-      final source = activeFic.source?.trim();
+    QuickTriageActions buildTriageActions() {
+      final source = fic.source?.trim();
       final canDownload = source != null && source.isNotEmpty;
 
-      return [
-        if (getIt.isRegistered<ShelvesDao>())
-          QuickTriageAction(
-            label: 'Manage shelves',
-            icon: M3EIcons.library_books,
-            trailingText: shelves.isEmpty ? null : '${shelves.length}',
-            onTap: () => unawaited(manageShelves(activeFic, shelves)),
-          ),
-        if (canDownload)
-          QuickTriageAction(
-            label: 'Download EPUB',
-            icon: M3EIcons.download_rounded,
-            onTap: () {
-              if (context.mounted) {
-                unawaited(context.router.push(DownloadRoute(ficId: activeFic.id, source: source)));
+      return QuickTriageActions(
+        onManageShelves: getIt.isRegistered<ShelvesDao>() ? manageShelves : null,
+        onDownload: canDownload
+            ? (activeFic) {
+                if (context.mounted) {
+                  unawaited(
+                    context.router.push(DownloadRoute(ficId: activeFic.id, source: source)),
+                  );
+                }
               }
-            },
-          ),
-        QuickTriageAction(
-          label: 'Edit',
-          icon: M3EIcons.edit_rounded,
-          onTap: () {
-            if (context.mounted) {
-              unawaited(context.router.push(EditRoute(ficId: activeFic.id)));
-            }
-          },
-        ),
-        if (getIt.isRegistered<FicsDao>())
-          QuickTriageAction(
-            label: 'Move to trash',
-            icon: M3EIcons.delete_outline_rounded,
-            isDestructive: true,
-            onTap: () => moveToTrash(activeFic),
-          ),
-      ];
+            : null,
+        onEdit: (activeFic) {
+          if (context.mounted) {
+            unawaited(context.router.push(EditRoute(ficId: activeFic.id)));
+          }
+        },
+        onMoveToTrash: getIt.isRegistered<FicsDao>() ? moveToTrash : null,
+      );
     }
 
     final statusTone = switch (fic.readStatus) {
@@ -155,7 +138,7 @@ class LibraryItem extends HookWidget {
                 update: update,
                 sourceKey: cardKey,
                 onOpenDetails: openDetails,
-                actionsBuilder: buildTriageActions,
+                actions: buildTriageActions(),
               ),
             );
           },

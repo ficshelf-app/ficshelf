@@ -43,8 +43,8 @@ void main() {
     readStatus: readStatus,
     rating: rating,
     source: 'https://www.archiveofourown.org/works/12345',
-    tags: jsonEncode(['Angst', 'Slow Burn', 'Found Family', 'Magic', 'Fix-It', 'AU']),
-    description: 'A long-form retelling with plenty of detail so the expanded focus card reveals far more synopsis than the compact list row.',
+    tags: jsonEncode(['Angst', 'Slow Burn', 'Found Family']),
+    description: 'A long-form retelling with plenty of detail so the expanded editorial glance reveals far more synopsis than the compact list row.',
   );
 
   Future<Database> setupDatabaseWithFic(Fic fic, {bool assignShelf = false}) async {
@@ -68,7 +68,7 @@ void main() {
     WidgetTester tester, {
     required Fic fic,
     VoidCallback? onOpenDetails,
-    List<QuickTriageAction> actions = const [],
+    QuickTriageActions actions = const QuickTriageActions(),
     bool disableAnimations = false,
   }) async {
     await tester.pumpWidget(
@@ -106,7 +106,7 @@ void main() {
     );
   }
 
-  testWidgets('long-press focuses rich fic preview and M3E menu actions', (tester) async {
+  testWidgets('long-press opens editorial preview and action dock callbacks', (tester) async {
     var openCount = 0;
     var shelfTapped = 0;
     final fic = buildRichFic();
@@ -115,20 +115,10 @@ void main() {
       tester,
       fic: fic,
       onOpenDetails: () => openCount++,
-      actions: [
-        QuickTriageAction(
-          label: 'Manage shelves',
-          icon: M3EIcons.library_books,
-          trailingText: '2',
-          onTap: () => shelfTapped++,
-        ),
-        QuickTriageAction(
-          label: 'Move to trash',
-          icon: M3EIcons.delete_outline_rounded,
-          isDestructive: true,
-          onTap: () {},
-        ),
-      ],
+      actions: QuickTriageActions(
+        onManageShelves: (_, _) async => shelfTapped++,
+        onMoveToTrash: (_) {},
+      ),
     );
 
     await tester.longPress(find.text(fic.title));
@@ -136,18 +126,12 @@ void main() {
 
     final previewCard = find.byKey(const ValueKey('library_quick_triage_preview'));
     expect(previewCard, findsOneWidget);
-    expect(find.byType(M3EMenuContent), findsOneWidget);
-    expect(find.byType(M3EMenuItem), findsNWidgets(2));
-    expect(find.text('Manage shelves'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
-    expect(find.text('Move to trash'), findsOneWidget);
-    expect(find.text('Found Family'), findsOneWidget);
-    expect(find.text('+3 more'), findsOneWidget);
-    expect(find.textContaining('Ch. 5/12'), findsOneWidget);
-    expect(find.textContaining('4.5/5'), findsOneWidget);
-    expect(find.textContaining('archiveofourown.org'), findsOneWidget);
+    expect(find.textContaining('42K words'), findsOneWidget);
+    expect(find.textContaining('left'), findsOneWidget);
+    expect(find.text('Shelves'), findsOneWidget);
+    expect(find.bySemanticsLabel('Move to trash'), findsOneWidget);
 
-    await tester.tap(find.text('Manage shelves'));
+    await tester.tap(find.text('Shelves'));
     await tester.pumpAndSettle();
 
     expect(shelfTapped, 1);
@@ -155,7 +139,7 @@ void main() {
     expect(previewCard, findsNothing);
   });
 
-  testWidgets('tapping focused preview opens details and system back pops only overlay', (
+  testWidgets('tapping editorial preview opens details and system back pops only overlay', (
     tester,
   ) async {
     var openCount = 0;
@@ -204,9 +188,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Start reading'), findsOneWidget);
-    expect(find.text('Manage shelves'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
-    expect(find.text('Download EPUB'), findsOneWidget);
+    expect(find.text('Shelves (1)'), findsOneWidget);
+    expect(find.bySemanticsLabel('Download EPUB'), findsOneWidget);
 
     await tester.tap(find.text('Start reading'));
     await tester.pumpAndSettle();
@@ -247,7 +230,7 @@ void main() {
     expect(find.byType(StarRatingFormField), findsOneWidget);
     expect(find.text('Re-read'), findsOneWidget);
 
-    await tester.tap(find.text('Move to trash'));
+    await tester.tap(find.bySemanticsLabel('Move to trash'));
     await tester.pumpAndSettle();
 
     var row = await db.ficsDao.queryFic(fic.id).getSingle();
@@ -261,20 +244,21 @@ void main() {
     expect(row.isDeleted, isFalse);
   });
 
-  testWidgets('reduced motion skips BackdropFilter and settles immediately', (tester) async {
+  testWidgets('reduced motion settles immediately without BackdropFilter', (tester) async {
     final fic = buildRichFic();
 
     await pumpTriageHost(
       tester,
       fic: fic,
       disableAnimations: true,
-      actions: [QuickTriageAction(label: 'Open details', icon: M3EIcons.open_in_new, onTap: () {})],
+      actions: QuickTriageActions(onEdit: (_) {}),
     );
 
     await tester.longPress(find.text(fic.title));
     await tester.pump();
 
     expect(find.byKey(const ValueKey('library_quick_triage_preview')), findsOneWidget);
+    expect(find.bySemanticsLabel('Edit details'), findsOneWidget);
     expect(find.byType(BackdropFilter), findsNothing);
   });
 }
