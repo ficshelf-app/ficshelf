@@ -18,7 +18,7 @@ class BrandingHeader extends HookWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
-    final entranceTarget = useRouteArrived(progress: 0.4) ? 1.0 : 0.0;
+    final entranceTarget = useRouteArrived(progress: 0.1) ? 1.0 : 0.0;
 
     return Column(
       children: [

@@ -57,7 +57,7 @@ class AppRouter extends RootStackRouter {
       enablePredictiveBackGesture: true,
       predictiveBackPageTransitionsBuilder: slideUpTransition,
     ),
-    AutoRoute(path: '/settings/about', page: AboutRoute.page),
+    AutoRoute(path: '/settings/about', page: AboutRoute.page, allowSnapshotting: false),
     AutoRoute(path: '/login', page: LoginRoute.page),
     AutoRoute(path: '/register', page: RegisterRoute.page),
     AutoRoute(path: '/logout', page: LogoutRoute.page),
