@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
+import 'package:ficshelf/core/widgets/busy_icon.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,9 +46,10 @@ class EditSourceSection extends StatelessWidget {
               showClearButton: true,
               trailing: isNew && !form.hasSource
                   ? M3EIconButton(
-                      icon: isLoading
-                          ? const M3ELoadingIndicator(size: 24)
-                          : const Icon(M3EIcons.content_paste, size: AppIconSize.md),
+                      icon: BusyIcon(
+                        busy: isLoading,
+                        icon: const Icon(M3EIcons.content_paste, size: AppIconSize.md),
+                      ),
                       tooltip: 'Paste link and fetch details',
                       onPressed: isLoading ? null : onPasteAndFetch,
                       variant: .standard,
@@ -101,9 +103,10 @@ class EditSourceSection extends StatelessWidget {
                           onLongPress: form.hasSource && !isLoading
                               ? () => onPickSourceAndFetch(form.sourceController.text)
                               : null,
-                          icon: isLoading
-                              ? const M3ELoadingIndicator(size: 24)
-                              : const Icon(M3EIcons.refresh_rounded),
+                          icon: BusyIcon(
+                            busy: isLoading,
+                            icon: const Icon(M3EIcons.refresh_rounded),
+                          ),
                           label: const Text('Fetch details'),
                         ),
                       ],

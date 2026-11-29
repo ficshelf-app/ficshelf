@@ -6,6 +6,7 @@ import 'package:ficshelf/core/utils/destructive_style.dart';
 import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/utils/shelf_icons.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
+import 'package:ficshelf/core/widgets/busy_icon.dart';
 import 'package:ficshelf/core/widgets/discard_guard.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_icon.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
@@ -133,9 +134,11 @@ class ShelfEditSheet extends HookWidget {
                   ),
             primary: M3EButton.icon(
               size: .md,
-              icon: controller.isWorking.value
-                  ? M3ELoadingIndicator(size: 24, color: scheme.primary)
-                  : const Icon(M3EIcons.check_rounded, size: AppIconSize.md),
+              icon: BusyIcon(
+                busy: controller.isWorking.value,
+                color: scheme.primary,
+                icon: const Icon(M3EIcons.check_rounded, size: AppIconSize.md),
+              ),
               label: Text(controller.isExisting ? 'Save' : 'Create shelf'),
               onPressed: controller.isWorking.value ? null : controller.save,
             ),

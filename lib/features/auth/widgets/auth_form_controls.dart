@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/busy_icon.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,7 +52,7 @@ class AuthSubmitButton extends StatelessWidget {
     return M3EButton.icon(
       size: M3EButtonSize.md,
       onPressed: isSubmitting ? null : onPressed,
-      icon: isSubmitting ? const M3ELoadingIndicator(size: 24) : Icon(icon),
+      icon: BusyIcon(busy: isSubmitting, icon: Icon(icon)),
       label: Text(label),
     ).authEntrance(enabled: animate, delay: 700.ms);
   }

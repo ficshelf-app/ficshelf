@@ -3,6 +3,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_back_button.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
+import 'package:ficshelf/core/widgets/busy_icon.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/features/download/use_download_controller.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -169,9 +170,7 @@ class _ReadyView extends StatelessWidget {
           M3EButton.icon(
             style: .text,
             onPressed: controller.isWorking ? null : controller.onUploadToBookFusion,
-            icon: stage == null
-                ? const Icon(M3EIcons.cloud_upload_rounded)
-                : const M3ELoadingIndicator(size: 24),
+            icon: BusyIcon(busy: stage != null, icon: const Icon(M3EIcons.cloud_upload_rounded)),
             label: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: Text(stage ?? 'Upload to BookFusion', key: ValueKey(stage)),

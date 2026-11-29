@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/button_colors.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/busy_icon.dart';
 import 'package:ficshelf/core/widgets/sealed_header.dart';
 import 'package:ficshelf/features/settings/use_account_controller.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -107,9 +108,11 @@ class SettingsAccountHero extends HookWidget {
                   onPressed: controller.isConnected && !controller.isSyncing
                       ? controller.onSyncNow
                       : null,
-                  icon: controller.isSyncing
-                      ? M3ELoadingIndicator(size: 24, color: onSeal)
-                      : const Icon(M3EIcons.sync),
+                  icon: BusyIcon(
+                    busy: controller.isSyncing,
+                    color: onSeal,
+                    icon: const Icon(M3EIcons.sync),
+                  ),
                   label: const Text('Sync now'),
                   decoration: buttonColors(seal, onSeal),
                 ),

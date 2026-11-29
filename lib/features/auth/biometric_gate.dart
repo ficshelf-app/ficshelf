@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/branding_header.dart';
+import 'package:ficshelf/core/widgets/busy_icon.dart';
 import 'package:ficshelf/features/auth/use_biometric_gate_controller.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -43,9 +44,10 @@ class BiometricGate extends HookWidget {
                     M3EButton.icon(
                       onPressed: controller.isAuthenticating ? null : controller.onAuthenticate,
                       size: M3EButtonSize.md,
-                      icon: controller.isAuthenticating
-                          ? const M3ELoadingIndicator(size: 24)
-                          : const Icon(M3EIcons.fingerprint),
+                      icon: BusyIcon(
+                        busy: controller.isAuthenticating,
+                        icon: const Icon(M3EIcons.fingerprint),
+                      ),
                       label: const Text('Authenticate'),
                     ),
                   ],
