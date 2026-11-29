@@ -11,6 +11,7 @@ import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/fetch_failure_message.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/core/utils/settings.dart';
+import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/features/edit/fetch_source_label.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
@@ -149,21 +150,13 @@ EditControllerState useEditController({String? ficId, String? url}) {
       if (source case final s?) {
         fetchedVia.value = fetchSourceLabel(s, normalizeUrl(url).site);
       }
-    } on UnsupportedUrlError catch (e, stackTrace) {
-      errorReporter.log(e, stackTrace);
-      fetchError.value =
-          "This URL isn't supported yet. Currently supports AO3, FanFiction.net, and SIYE.";
-    } on AuthRequiredError {
-      fetchError.value = 'This AO3 work requires login. Add your session token in Settings.';
-    } on StoryNotFoundError catch (e, stackTrace) {
-      errorReporter.log(e, stackTrace);
-      fetchError.value = 'Story not found. Check the URL and try again.';
-    } on FetchError catch (e, stackTrace) {
-      errorReporter.log(e, stackTrace);
-      fetchError.value = fetchFailureMessage(e);
     } catch (e, stackTrace) {
-      errorReporter.log(e, stackTrace);
-      fetchError.value = "Couldn't fetch fic details. Try again or enter them manually.";
+      if (e is! AuthRequiredError) errorReporter.log(e, stackTrace);
+      fetchError.value = switch (e) {
+        FetchError() => fetchFailureMessage(e),
+        UnsupportedUrlError() || AuthRequiredError() || StoryNotFoundError() => userMessage(e),
+        _ => "Couldn't fetch fic details. Try again or enter them manually.",
+      };
     } finally {
       isLoading.value = false;
     }
