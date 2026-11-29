@@ -11,7 +11,6 @@ class CustomShimmer extends StatelessWidget {
   final double width;
   final double? radius;
 
-  // Flag to disable shimmer in tests
   static bool disableShimmer = false;
 
   @override

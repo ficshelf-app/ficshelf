@@ -85,8 +85,7 @@ class SettingsWordCloud extends StatelessWidget {
       final tag = entry.key;
       final count = entry.value;
 
-      // Scale text size based on tag count
-      // Using square root to make even slightly more frequent words noticeably bigger
+      // Square root makes even slightly more frequent words noticeably bigger
       final weight = sqrt((count - minCount) / (maxCount - minCount));
       final fontSize = 12.0 + (36.0 * weight);
       final color = colors[random.nextInt(colors.length)];

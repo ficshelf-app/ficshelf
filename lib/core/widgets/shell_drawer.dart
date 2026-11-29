@@ -2,15 +2,11 @@ import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/features/library/library_memory.dart';
-import 'package:ficshelf/layout.dart' show LayoutScreen;
 import 'package:ficshelf/router.gr.dart';
 import 'package:material_3_expressive/components/navigation_rail/components/m3e_rail_item_button.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Scope exposing an `open()` callback that opens the shell navigation
-/// drawer. Installed by [LayoutScreen] above [AutoTabsScaffold] so tab
-/// screens can open the drawer from their own AppBars.
 class ShellDrawerScope extends InheritedWidget {
   const new({required this.openDrawer, required super.child, super.key});
 
@@ -30,8 +26,6 @@ class ShellDrawerScope extends InheritedWidget {
   bool updateShouldNotify(ShellDrawerScope oldWidget) => openDrawer != oldWidget.openDrawer;
 }
 
-/// Hamburger that opens the shell navigation drawer. Rendered as the
-/// leading widget of each tab screen's AppBar.
 class ShellDrawerButton extends StatelessWidget {
   const new({super.key});
 
@@ -46,11 +40,6 @@ class ShellDrawerButton extends StatelessWidget {
   }
 }
 
-/// Custom shell drawer: a side-sheet-styled panel (header, close action,
-/// rounded visible edge) sliding in from the left, hosting an always
-/// expanded [M3ENavigationRail]. Settings lives in its own rail section
-/// (separated from the primary destinations), and the random-unread action
-/// ([onLucky]) is a rail destination.
 class ShellDrawer extends StatelessWidget {
   const new({required this.onLucky, super.key});
 

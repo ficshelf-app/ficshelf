@@ -89,7 +89,6 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
     void listener() {
       if (scrollController.hasClients) {
         libraryMemory.scrollOffset = scrollController.offset;
-        // Cancel animations if the user starts scrolling
         if (scrollController.position.userScrollDirection != .idle && shouldAnimateItems.value) {
           shouldAnimateItems.value = false;
         }
