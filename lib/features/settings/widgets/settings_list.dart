@@ -13,6 +13,21 @@ class SettingsRow {
     this.trailing,
     this.enabled = true,
   });
+
+  new toggle({
+    required this.icon,
+    required this.headline,
+    required this.supportingText,
+    required bool value,
+    required ValueChanged<bool>? onChanged,
+    Widget Function(bool value, ValueChanged<bool>? onChanged)? switchBuilder,
+  }) : enabled = onChanged != null,
+       onTap = (() => onChanged?.call(!value)),
+       trailing = IgnorePointer(
+         child:
+             switchBuilder?.call(value, onChanged) ?? M3ESwitch(value: value, onChanged: onChanged),
+       );
+
   final IconData icon;
   final String headline;
   final String supportingText;

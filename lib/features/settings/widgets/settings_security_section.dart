@@ -22,17 +22,14 @@ class SettingsSecuritySection extends HookWidget {
     return SettingsList(
       title: 'Security',
       rows: [
-        SettingsRow(
+        SettingsRow.toggle(
           icon: M3EIcons.fingerprint,
           headline: 'Biometric lock',
           supportingText: available ? 'Require on app open' : 'Not available',
-          enabled: available,
-          trailing: IgnorePointer(
-            child: BiometricLockSwitch(value: enabled, onChanged: available ? toggle : null),
-          ),
-          onTap: () {
-            if (available) toggle(!enabled);
-          },
+          value: enabled,
+          onChanged: available ? toggle : null,
+          switchBuilder: (value, onChanged) =>
+              BiometricLockSwitch(value: value, onChanged: onChanged),
         ),
         SettingsRow(
           icon: M3EIcons.info_outline,

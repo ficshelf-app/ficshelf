@@ -33,30 +33,20 @@ class SettingsDataSection extends HookWidget {
           enabled: progress == null,
           onTap: controller.onCheckUpdates,
         ),
-        SettingsRow(
+        SettingsRow.toggle(
           icon: M3EIcons.autorenew,
           headline: 'Check ongoing fics for updates',
           supportingText: 'Looks for new chapters in the background',
-          trailing: IgnorePointer(
-            child: M3ESwitch(
-              value: controller.checkOngoingFics,
-              onChanged: controller.onCheckOngoingFicsToggled,
-            ),
-          ),
-          onTap: () => controller.onCheckOngoingFicsToggled(!controller.checkOngoingFics),
+          value: controller.checkOngoingFics,
+          onChanged: controller.onCheckOngoingFicsToggled,
         ),
         if (controller.checkOngoingFics && defaultTargetPlatform == .android)
-          SettingsRow(
+          SettingsRow.toggle(
             icon: M3EIcons.wifi,
             headline: 'Check on Wi-Fi only',
             supportingText: 'Skips the nightly check on mobile data',
-            trailing: IgnorePointer(
-              child: M3ESwitch(
-                value: controller.refreshWifiOnly,
-                onChanged: controller.onRefreshWifiOnlyToggled,
-              ),
-            ),
-            onTap: () => controller.onRefreshWifiOnlyToggled(!controller.refreshWifiOnly),
+            value: controller.refreshWifiOnly,
+            onChanged: controller.onRefreshWifiOnlyToggled,
           ),
         SettingsRow(
           icon: M3EIcons.file_download,

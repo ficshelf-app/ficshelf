@@ -39,33 +39,23 @@ class SettingsIntegrationsSection extends HookWidget {
             trailing: _ConfiguredStatus(isSet: controller.hasFfnSession),
             onTap: controller.onOpenFfnSettings,
           ),
-        SettingsRow(
+        SettingsRow.toggle(
           icon: M3EIcons.cloud_download,
           headline: 'FicHub',
           supportingText: controller.raceSources
               ? 'Also asks FicHub about every link you add'
               : 'Asks FicHub only when other sources fail',
-          trailing: IgnorePointer(
-            child: M3ESwitch(
-              value: controller.fichubEnabled,
-              onChanged: controller.onFichubToggled,
-            ),
-          ),
-          onTap: () => controller.onFichubToggled(!controller.fichubEnabled),
+          value: controller.fichubEnabled,
+          onChanged: controller.onFichubToggled,
         ),
-        SettingsRow(
+        SettingsRow.toggle(
           icon: M3EIcons.bolt,
           headline: 'Fetch from all sources at once',
           supportingText: controller.raceSources
               ? 'Fastest. Uses whichever source answers first'
               : 'Slower. Tries one source at a time, moving on only if it fails',
-          trailing: IgnorePointer(
-            child: M3ESwitch(
-              value: controller.raceSources,
-              onChanged: controller.onRaceSourcesToggled,
-            ),
-          ),
-          onTap: () => controller.onRaceSourcesToggled(!controller.raceSources),
+          value: controller.raceSources,
+          onChanged: controller.onRaceSourcesToggled,
         ),
       ],
     );
