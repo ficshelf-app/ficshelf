@@ -2,11 +2,11 @@ import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
-import 'package:ficshelf/features/milestones/milestone_service.dart';
 import 'package:ficshelf/features/milestones/milestone_stats_query.dart';
+import 'package:ficshelf/services/milestone_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/test_harness.dart';
+import '../support/test_harness.dart';
 
 void main() {
   late Database db;
