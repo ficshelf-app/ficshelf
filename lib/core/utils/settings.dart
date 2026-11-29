@@ -112,6 +112,7 @@ class Settings {
   final LocalAuthentication localAuth;
   final SecureSettingsStore _secureStore;
   late SharedPreferences _settingsPrefs;
+  final _disposers = <VoidCallback>[];
 
   static Future<Settings> create({bool checkBiometrics = true}) async {
     final service = Settings();
@@ -122,21 +123,18 @@ class Settings {
   Future<void> initialize({bool checkBiometrics = true}) async {
     _settingsPrefs = await SharedPreferences.getInstance();
 
-    biometricsEnabled.value = _settingsPrefs.getBool('biometricsEnabled') ?? false;
-    fichubEnabled.value = _settingsPrefs.getBool('fichubEnabled') ?? true;
-    raceSources.value = _settingsPrefs.getBool('raceSources') ?? true;
-    checkOngoingFics.value = _settingsPrefs.getBool('checkOngoingFics') ?? false;
-    refreshWifiOnly.value = _settingsPrefs.getBool('refreshWifiOnly') ?? true;
+    _persist(biometricsEnabled, 'biometricsEnabled', false);
+    _persist(fichubEnabled, 'fichubEnabled', true);
+    _persist(raceSources, 'raceSources', true);
+    _persist(checkOngoingFics, 'checkOngoingFics', false);
+    _persist(refreshWifiOnly, 'refreshWifiOnly', true);
+    biometricsEnabled.addListener(_unlockWhenBiometricsDisabled);
+    _disposers.add(() => biometricsEnabled.removeListener(_unlockWhenBiometricsDisabled));
+
     if (checkBiometrics && !kIsWeb) {
       biometricsAvailable.value = await localAuth.isDeviceSupported();
     }
     await _loadIntegrationSettings();
-
-    biometricsEnabled.addListener(_enabledListener);
-    fichubEnabled.addListener(_fichubListener);
-    raceSources.addListener(_raceSourcesListener);
-    checkOngoingFics.addListener(_checkOngoingFicsListener);
-    refreshWifiOnly.addListener(_refreshWifiOnlyListener);
 
     if (checkBiometrics && !biometricsAvailable.value && biometricsEnabled.value) {
       biometricsEnabled.value = false;
@@ -250,25 +248,15 @@ class Settings {
     await clearFfn();
   }
 
-  void _enabledListener() {
-    _settingsPrefs.setBool('biometricsEnabled', biometricsEnabled.value);
+  void _persist(ValueNotifier<bool> notifier, String key, bool fallback) {
+    notifier.value = _settingsPrefs.getBool(key) ?? fallback;
+    void save() => _settingsPrefs.setBool(key, notifier.value);
+    notifier.addListener(save);
+    _disposers.add(() => notifier.removeListener(save));
+  }
+
+  void _unlockWhenBiometricsDisabled() {
     if (!biometricsEnabled.value) isUnlocked.value = true;
-  }
-
-  void _fichubListener() {
-    _settingsPrefs.setBool('fichubEnabled', fichubEnabled.value);
-  }
-
-  void _raceSourcesListener() {
-    _settingsPrefs.setBool('raceSources', raceSources.value);
-  }
-
-  void _checkOngoingFicsListener() {
-    _settingsPrefs.setBool('checkOngoingFics', checkOngoingFics.value);
-  }
-
-  void _refreshWifiOnlyListener() {
-    _settingsPrefs.setBool('refreshWifiOnly', refreshWifiOnly.value);
   }
 
   Future<void> _loadIntegrationSettings() async {
@@ -291,11 +279,10 @@ class Settings {
   }
 
   void dispose() {
-    biometricsEnabled.removeListener(_enabledListener);
-    fichubEnabled.removeListener(_fichubListener);
-    raceSources.removeListener(_raceSourcesListener);
-    checkOngoingFics.removeListener(_checkOngoingFicsListener);
-    refreshWifiOnly.removeListener(_refreshWifiOnlyListener);
+    for (final dispose in _disposers) {
+      dispose();
+    }
+    _disposers.clear();
   }
 }
 
