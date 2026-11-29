@@ -1,9 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/app_info.dart';
-import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/biometric_lock_switch.dart';
+import 'package:ficshelf/features/settings/use_security_controller.dart';
 import 'package:ficshelf/features/settings/widgets/settings_list.dart';
-import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -14,11 +13,11 @@ class SettingsSecuritySection extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final settings = getIt<Settings>();
-    final enabled = useValueListenable(settings.biometricsEnabled);
-    final available = useValueListenable(settings.biometricsAvailable);
-
-    void toggle(bool value) => settings.biometricsEnabled.value = value;
+    final (
+      biometricsEnabled: enabled,
+      biometricsAvailable: available,
+      onBiometricsToggled: toggle,
+    ) = useSecurityController();
 
     return SettingsList(
       title: 'Security',
