@@ -1,17 +1,17 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
+import 'package:ficshelf/core/navigation/cover_flight.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/core/widgets/domain/refresh_update_badge.dart';
 import 'package:ficshelf/core/widgets/status_pill.dart';
-import 'package:ficshelf/router.gr.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-class LibraryItem extends StatelessWidget {
+class LibraryItem extends HookWidget {
   const new({required this.fic, required this.position, this.update, super.key});
   static final _wordCountFormat = NumberFormat.compact();
 
@@ -36,6 +36,7 @@ class LibraryItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
+    final coverKey = useMemoized(GlobalKey.new);
 
     final statusTone = switch (fic.readStatus) {
       .reading => scheme.emphasis,
@@ -51,12 +52,15 @@ class LibraryItem extends StatelessWidget {
         padding: EdgeInsets.zero,
         onPressed: () {
           FocusScope.of(context).unfocus();
-          context.router.push(DetailsRoute(ficId: fic.id, initialFic: fic));
+          pushDetailsWithCover(context, fic: fic, coverKey: coverKey);
         },
         child: Row(
           crossAxisAlignment: .start,
           children: [
-            FicCover(fic: fic),
+            KeyedSubtree(
+              key: coverKey,
+              child: FicCover(fic: fic),
+            ),
             const SizedBox(width: padding),
             SizedBox(
               height: FicCover.heightFor(coverWidth),

@@ -1,16 +1,16 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/navigation/cover_flight.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/core/widgets/domain/fic_list_item.dart';
-import 'package:ficshelf/router.gr.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DiscoveryList extends StatelessWidget {
+class DiscoveryList extends HookWidget {
   const new({required this.fics, required this.isLoading, super.key, this.onSeeAll});
   final List<Fic> fics;
   final bool isLoading;
@@ -21,6 +21,8 @@ class DiscoveryList extends StatelessWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
+    final coverKeys = useMemoized(() => <String, GlobalKey>{});
+    GlobalKey keyFor(String id) => coverKeys.putIfAbsent(id, GlobalKey.new);
 
     final totalItems = isLoading ? 3 : fics.length + (onSeeAll != null && fics.isNotEmpty ? 1 : 0);
     final listColor = scheme.surfaceContainerLow;
@@ -76,11 +78,14 @@ class DiscoveryList extends StatelessWidget {
               if (index == fics.length) {
                 onSeeAll!();
               } else {
-                context.router.push(DetailsRoute(ficId: fics[index].id, initialFic: fics[index]));
+                final fic = fics[index];
+                pushDetailsWithCover(context, fic: fic, coverKey: keyFor(fic.id));
               }
             }
-          : (index) =>
-                context.router.push(DetailsRoute(ficId: fics[index].id, initialFic: fics[index])),
+          : (index) {
+              final fic = fics[index];
+              pushDetailsWithCover(context, fic: fic, coverKey: keyFor(fic.id));
+            },
       itemBuilder: (context, index) {
         if (index == fics.length) {
           return Row(
@@ -95,7 +100,7 @@ class DiscoveryList extends StatelessWidget {
           );
         }
 
-        return buildFicListItem(fics[index]);
+        return buildFicListItem(fics[index], coverKey: keyFor(fics[index].id));
       },
     );
   }

@@ -9,11 +9,19 @@ const double ficListCoverWidth = 36;
 final _wordCountFormat = NumberFormat.compact();
 
 /// A function, not a widget: [M3EList] reads `swipe` off the item it is handed.
-M3EListItem buildFicListItem(Fic fic, {Widget? trailing, M3EListItemSwipe? swipe}) => M3EListItem(
+M3EListItem buildFicListItem(
+  Fic fic, {
+  Key? coverKey,
+  Widget? trailing,
+  M3EListItemSwipe? swipe,
+}) => M3EListItem(
   headline: fic.title,
   supportingText:
       'by ${fic.author} · ${_wordCountFormat.format(fic.words)} words · ${fic.readStatus.label}',
-  leading: FicCover(fic: fic, width: ficListCoverWidth),
+  leading: KeyedSubtree(
+    key: coverKey,
+    child: FicCover(fic: fic, width: ficListCoverWidth),
+  ),
   trailing: trailing,
   swipe: swipe,
 );

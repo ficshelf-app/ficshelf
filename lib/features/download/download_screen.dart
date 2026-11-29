@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/navigation/cover_flight.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_back_button.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
@@ -22,14 +23,15 @@ class DownloadScreen extends HookWidget {
 
     return Scaffold(
       appBar: const M3EAppBar.top(leading: AppBackButton(), title: Text('Download eBook')),
-      body: DownloadBody(controller: controller),
+      body: DownloadBody(controller: controller, ficId: ficId),
     );
   }
 }
 
 class DownloadBody extends StatelessWidget {
-  const new({required this.controller, super.key});
+  const new({required this.controller, this.ficId, super.key});
   final DownloadControllerState controller;
+  final String? ficId;
 
   String _formatBytes(int bytes) {
     if (bytes < 1024) return '$bytes B';
@@ -53,7 +55,7 @@ class DownloadBody extends StatelessWidget {
                 mainAxisSize: .min,
                 crossAxisAlignment: .stretch,
                 children: [
-                  _FicHeader(controller: controller),
+                  _FicHeader(controller: controller, ficId: ficId),
                   AnimatedSwitcher(
                     duration: switchDuration,
                     switchInCurve: AppMotion.curve,
@@ -74,17 +76,22 @@ class DownloadBody extends StatelessWidget {
 }
 
 class _FicHeader extends StatelessWidget {
-  const new({required this.controller});
+  const new({required this.controller, this.ficId});
   final DownloadControllerState controller;
+  final String? ficId;
 
   @override
   Widget build(BuildContext context) {
     final fic = controller.fic;
+    final cover = fic != null ? FicCover(fic: fic, width: 200) : FicCover.placeholder(200);
+    final heroFicId = fic?.id ?? ficId;
 
     return Column(
       mainAxisAlignment: .center,
       mainAxisSize: .min,
-      children: [if (fic != null) FicCover(fic: fic, width: 200) else FicCover.placeholder(200)],
+      children: [
+        if (heroFicId != null) buildDownloadCoverHero(ficId: heroFicId, child: cover) else cover,
+      ],
     );
   }
 }

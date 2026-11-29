@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
+import 'package:ficshelf/core/navigation/cover_flight.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_back_button.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
@@ -177,7 +178,14 @@ class _HeroExpanded extends StatelessWidget {
             if (isLoading)
               FicCover.placeholder(144)
             else if (fic != null)
-              FicCover(fic: fic, width: 144),
+              CoverFlightTarget(
+                ficId: fic.id,
+                child: buildDownloadCoverHero(
+                  ficId: fic.id,
+                  enabled: opacity > 0.4,
+                  child: FicCover(fic: fic, width: 144),
+                ),
+              ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(

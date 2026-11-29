@@ -1,17 +1,17 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/domain/reading_actions.dart';
 import 'package:ficshelf/core/model/read_status.dart';
+import 'package:ficshelf/core/navigation/cover_flight.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_count.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
-import 'package:ficshelf/router.gr.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-class QuickUpdateSection extends StatelessWidget {
+class QuickUpdateSection extends HookWidget {
   const new({required this.fic, super.key});
   final Fic fic;
 
@@ -20,6 +20,7 @@ class QuickUpdateSection extends StatelessWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
+    final coverKey = useMemoized(GlobalKey.new);
     final total = fic.chapters ?? 1;
     final chapter = (fic.readChapter ?? 1).clamp(1, total);
 
@@ -28,12 +29,17 @@ class QuickUpdateSection extends StatelessWidget {
       color: scheme.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(AppRadius.lg),
       padding: EdgeInsets.zero,
-      onPressed: () => context.router.navigate(DetailsRoute(ficId: fic.id, initialFic: fic)),
+      onPressed: () => pushDetailsWithCover(context, fic: fic, coverKey: coverKey, navigate: true),
       child: Row(
         crossAxisAlignment: .stretch,
         spacing: AppSpacing.md,
         children: [
-          Align(child: FicCover(fic: fic)),
+          Align(
+            child: KeyedSubtree(
+              key: coverKey,
+              child: FicCover(fic: fic),
+            ),
+          ),
           Column(
             crossAxisAlignment: .stretch,
             children: [
