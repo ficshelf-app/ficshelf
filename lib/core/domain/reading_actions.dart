@@ -37,3 +37,17 @@ Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatu
     );
   }
 }
+
+Future<void> saveReadChapter(BuildContext context, Fic fic, int chapter) async {
+  try {
+    await getIt<FicsDao>().updateReadChapter(fic.id, chapter);
+    AppHaptics.step();
+  } catch (e, st) {
+    getIt<ErrorReporter>().handle(
+      e,
+      st,
+      context: context.mounted ? context : null,
+      message: "Couldn't update chapter. Try again",
+    );
+  }
+}
