@@ -63,23 +63,18 @@ class TextPlacementConfig {
   final Color color;
   final bool perLineScale;
 
-  TextPlacementConfig copyWith({
-    double? baseSize,
-    int? maxLines,
-    double? centerY,
-    TextAlign? align,
-  }) => TextPlacementConfig(
+  TextPlacementConfig copyWith({double? baseSize, int? maxLines}) => TextPlacementConfig(
     width: width,
     maxLines: maxLines ?? this.maxLines,
     baseSize: baseSize ?? this.baseSize,
     minSize: minSize,
     lineHeight: lineHeight,
-    centerY: centerY ?? this.centerY,
+    centerY: centerY,
     style: style,
     color: color,
     letterSpacing: letterSpacing,
     uppercase: uppercase,
-    align: align ?? this.align,
+    align: align,
     perLineScale: perLineScale,
   );
 }
@@ -205,10 +200,12 @@ abstract final class CoverTextEngine {
     const minSplittableLength = 12;
     final out = <String>[];
     for (final token in tokens) {
+      if (token.length < minSplittableLength) {
+        out.add(token);
+        continue;
+      }
       var rest = token;
-      while (token.length >= minSplittableLength &&
-          _measureWidth(rest, size, config) > config.width &&
-          rest.length >= minPiece * 2) {
+      while (_measureWidth(rest, size, config) > config.width && rest.length >= minPiece * 2) {
         var cut = rest.length - minPiece;
         while (cut > minPiece &&
             _measureWidth('${rest.substring(0, cut)}-', size, config) > config.width) {

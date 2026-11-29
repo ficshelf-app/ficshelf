@@ -329,15 +329,7 @@ void _drawSwelledRule(Canvas canvas, Rect rect, Color color) {
     ..quadraticBezierTo(cx - hw * 0.45, cy + hh, cx - hw, cy)
     ..close();
   canvas.drawPath(path, Paint()..color = color.alphaPercent(78));
-
-  const d = 3.4;
-  final diamond = Path()
-    ..moveTo(cx, cy - d)
-    ..lineTo(cx + d * 0.75, cy)
-    ..lineTo(cx, cy + d)
-    ..lineTo(cx - d * 0.75, cy)
-    ..close();
-  canvas.drawPath(diamond, Paint()..color = color.alphaPercent(90));
+  _drawDiamondMark(canvas, rect.center, 3.4, color.alphaPercent(90));
 }
 
 void _drawDiamondMark(Canvas canvas, Offset c, double r, Color color) {

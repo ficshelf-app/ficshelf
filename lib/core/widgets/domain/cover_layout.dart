@@ -9,14 +9,14 @@ void Function(CoverStackLayout layout)? debugCoverStackSink;
 
 enum StackAnchor { top, center, bottom }
 
-enum StackRole { title, author, other }
+enum StackRole { title, author }
 
 sealed class StackItem {
   const new();
 }
 
 final class StackText extends StackItem {
-  const new(this.text, this.config, {this.role = .other});
+  const new(this.text, this.config, {required this.role});
   final String text;
   final TextPlacementConfig config;
   final StackRole role;
@@ -27,8 +27,8 @@ final class StackRule extends StackItem {
   const new({
     required this.height,
     required this.paint,
-    this.widthFactor = 0.4,
-    this.minWidth = 32,
+    required this.widthFactor,
+    required this.minWidth,
   });
   final double height;
   final void Function(Canvas canvas, Rect rect) paint;
@@ -65,13 +65,12 @@ abstract final class CoverStack {
     required Rect zone,
     required List<StackItem> items,
     StackAnchor anchor = .center,
-    TextAlign align = .center,
     bool recordDebug = true,
   }) {
-    final x = align == .left ? zone.left : zone.center.dx;
+    final x = zone.center.dx;
     final configs = <int, TextPlacementConfig>{
       for (final (i, item) in items.indexed)
-        if (item is StackText) i: item.config.copyWith(align: align, centerY: 0),
+        if (item is StackText) i: item.config,
     };
     TextFitResult fit(int i) =>
         CoverTextEngine.fitText(rawText: (items[i] as StackText).text, config: configs[i]!);
@@ -128,9 +127,6 @@ abstract final class CoverStack {
     };
 
     final titleWidth = withRole(.title).map((i) => fits[i]!.maxLineWidth).fold(0.0, math.max);
-    final textLeft = configs.keys
-        .map((i) => fits[i]!.bounds(x, align).left)
-        .fold(zone.right, math.min);
 
     final rects = <Rect>[];
     final painters = <void Function(Canvas)>[];
@@ -142,7 +138,7 @@ abstract final class CoverStack {
           final config = configs[i]!;
           final dy = y - res.top;
           if (res.lines.isNotEmpty) {
-            rects.add(res.bounds(x, align).shift(Offset(0, dy)));
+            rects.add(res.bounds(x, .center).shift(Offset(0, dy)));
           }
           painters.add((canvas) {
             canvas
@@ -153,8 +149,7 @@ abstract final class CoverStack {
           });
         case final StackRule rule:
           final w = (rule.widthFactor * titleWidth).clamp(rule.minWidth, zone.width);
-          final left = align == .left ? math.min(textLeft, zone.right - w) : x - w / 2;
-          final rect = Rect.fromLTWH(left, y, w, h);
+          final rect = Rect.fromLTWH(x - w / 2, y, w, h);
           rects.add(rect);
           painters.add((canvas) => rule.paint(canvas, rect));
         case StackGap():
@@ -180,9 +175,8 @@ abstract final class CoverStack {
     required Rect zone,
     required List<StackItem> items,
     StackAnchor anchor = .center,
-    TextAlign align = .center,
   }) {
-    final l = layout(zone: zone, items: items, anchor: anchor, align: align);
+    final l = layout(zone: zone, items: items, anchor: anchor);
     l.paint(canvas);
     return l;
   }
