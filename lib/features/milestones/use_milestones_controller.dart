@@ -14,10 +14,13 @@ import 'package:material_ui/material_ui.dart';
 
 typedef MilestonesControllerState = ({
   bool isLoading,
+  bool hasError,
+  Object? error,
   Map<String, MilestoneUnlock> unlocks,
   MilestoneStats? stats,
   int newCount,
   RefreshCallback onRefresh,
+  VoidCallback onRetry,
 });
 
 MilestonesControllerState useMilestonesController() {
@@ -25,8 +28,15 @@ MilestonesControllerState useMilestonesController() {
   final milestonesDao = getIt<MilestonesDao>();
   final errorReporter = getIt<ErrorReporter>();
 
-  final unlocksSnapshot = useStream(useMemoized(() => milestonesDao.queryUnlocks().watch()));
-  final statsSnapshot = useStream(useMemoized(() => db.queryMilestoneStats().watchSingleOrNull()));
+  final attempt = useState(0);
+  final unlocksSnapshot = useStream(
+    useMemoized(() => milestonesDao.queryUnlocks().watch(), [attempt.value]),
+  );
+  final statsSnapshot = useStream(
+    useMemoized(() => db.queryMilestoneStats().watchSingleOrNull(), [attempt.value]),
+  );
+  final onRetry = useCallback(() => attempt.value++, [attempt]);
+  final error = unlocksSnapshot.error ?? statsSnapshot.error;
 
   final unlocks = useMemoized(
     () => {
@@ -55,11 +65,13 @@ MilestonesControllerState useMilestonesController() {
   final onRefresh = useCallback(() => pullToSync(context), [context]);
 
   return (
-    isLoading:
-        unlocksSnapshot.connectionState == .waiting || statsSnapshot.connectionState == .waiting,
+    isLoading: !unlocksSnapshot.hasData || !statsSnapshot.hasData,
+    hasError: error != null,
+    error: error,
     unlocks: unlocks,
     stats: statsSnapshot.data,
     newCount: unseenIds.length,
     onRefresh: onRefresh,
+    onRetry: onRetry,
   );
 }

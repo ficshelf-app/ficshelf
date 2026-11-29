@@ -11,11 +11,14 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/test_harness.dart';
 
 class _Probe extends HookWidget {
-  const new();
+  const new({this.onState});
+
+  final void Function(MilestonesControllerState state)? onState;
 
   @override
   Widget build(BuildContext context) {
-    useMilestonesController();
+    final state = useMilestonesController();
+    onState?.call(state);
     return const SizedBox();
   }
 }
@@ -50,5 +53,33 @@ void main() {
 
     final afterLeaving = await tester.runAsync(() => db.milestonesDao.queryUnlocks().get());
     expect(afterLeaving!.single.seenAt, isNotNull);
+  });
+
+  testWidgets('surfaces query errors and recovers on retry', (tester) async {
+    late MilestonesControllerState state;
+    Future<void> settle() async {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump();
+    }
+
+    await tester.runAsync(
+      () => db.customStatement('ALTER TABLE milestone_unlocks RENAME TO hidden'),
+    );
+    await tester.pumpWidget(_Probe(onState: (s) => state = s));
+    await settle();
+
+    expect(state.hasError, isTrue);
+    expect(state.error, isNotNull);
+    expect(state.isLoading, isTrue);
+
+    await tester.runAsync(
+      () => db.customStatement('ALTER TABLE hidden RENAME TO milestone_unlocks'),
+    );
+    state.onRetry();
+    await tester.pump();
+    await settle();
+
+    expect(state.hasError, isFalse);
+    expect(state.isLoading, isFalse);
   });
 }
