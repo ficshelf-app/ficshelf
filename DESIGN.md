@@ -60,7 +60,7 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - `bodyMedium` / `bodySmall` for descriptions and supporting text.
 - `labelSmall` for tags, badges, and metadata chips.
 - **Icon sizes come from `AppIconSize`:** `sm` 16, `md` 20, `lg` 24, `xl` 40, `hero` 120. Spinners are 24.
-- **Supported weights only.** Roboto comes from the system and has no real w600 or w800: use `w400`, `w500` or `w700`. Adding w600 means bundling Roboto in each weight (see the Cinzel assets).
+- **Supported weights only.** Roboto comes from the system and has no real w600 or w800: use `w400`, `w500` or `w700`. Adding w600 means bundling Roboto in each weight (see the EB Garamond assets).
 - **Few sizes, few weights.** A surface uses one display style (a bold headline or the chapter number at `w700`) and one regular body style. Do not stack a titleMedium `w700` status line between them; fold status into the body line.
 - **Numbers lead.** Progress surfaces lead with the chapter number in a large display style (`displaySmall`/`headlineSmall`, `w700`, `height: 1`), baseline-aligned with a quieter "of N chapters" and a percentage at the far end.
 

@@ -3,6 +3,7 @@ import 'dart:ui' as ui show Picture;
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/widgets/domain/cover_engine.dart';
+import 'package:ficshelf/core/widgets/domain/cover_layout.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
@@ -11,154 +12,217 @@ import 'package:flutter/painting.dart';
 const double coverCanvasWidth = 300;
 const double coverCanvasHeight = 450;
 
-/// Picks and paints one of the six Fine Press cover templates for
-/// [title]/[author]. The template index (and every template-internal
-/// variation) is derived deterministically from [rand], which is seeded from
-/// the fic identity.
-///
-/// The v4 "Fine Press Series" unifies all six designs into one cohesive
-/// family of foil-stamped bookbinding styles sharing a single typography
-/// scheme (Cinzel 700/500) and a shared bookcloth/foil palette system.
-void drawCoverTemplate(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
-  switch (rand.nextInt(6)) {
+const Rect _coverRect = .fromLTWH(0, 0, coverCanvasWidth, coverCanvasHeight);
+
+/// Picks and paints one of the six Modern Fine Press cover templates for
+/// [title]/[author].
+void drawCoverTemplate(
+  Canvas canvas,
+  CoverRandom rand,
+  String title,
+  String author,
+  bool isDark, {
+  @visibleForTesting int? templateIndex,
+}) {
+  switch (templateIndex ?? rand.nextInt(6)) {
     case 0:
-      LinenClothCover.draw(canvas, rand, title, author, isDark);
+      ClassicFramedCover.draw(canvas, rand, title, author, isDark);
     case 1:
       QuarterBoundCover.draw(canvas, rand, title, author, isDark);
     case 2:
-      CornerFiligreeCover.draw(canvas, rand, title, author, isDark);
+      FolioMedallionCover.draw(canvas, rand, title, author, isDark);
     case 3:
-      FinePressMedallionCover.draw(canvas, rand, title, author, isDark);
+      ArchBookplateCover.draw(canvas, rand, title, author, isDark);
     case 4:
-      DebossedHeritageCover.draw(canvas, rand, title, author, isDark);
+      BookclothPlaqueCover.draw(canvas, rand, title, author, isDark);
     case 5:
-      CelestialStarlineCover.draw(canvas, rand, title, author, isDark);
+      BandedMeridianCover.draw(canvas, rand, title, author, isDark);
   }
 }
 
-typedef _BookPalette = ({Color cloth, Color texture, Color foil, Color labelBg});
+typedef _PressPalette = ({
+  Color cloth,
+  Color texture,
+  Color foil,
+  Color spine,
+  Color paper,
+  Color paperInk,
+  Color paperBorder,
+});
 
-const _bookPalettesDark = <_BookPalette>[
+const _palettesLight = <_PressPalette>[
   (
-    cloth: Color(0xFF4A1F28),
-    texture: Color(0xFF331218),
-    foil: Color(0xFFE8C872),
-    labelBg: Color(0xFFFAF4EB),
+    cloth: Color(0xFF112A4C),
+    texture: Color(0xFF0A1B33),
+    foil: Color(0xFFE7D192),
+    spine: Color(0xFF421D26),
+    paper: Color(0xFFF1EAE0),
+    paperInk: Color(0xFF112540),
+    paperBorder: Color(0xFFE7D192),
   ),
   (
-    cloth: Color(0xFF1F3D2F),
-    texture: Color(0xFF152A20),
-    foil: Color(0xFFE8C872),
-    labelBg: Color(0xFFF4EFE6),
+    cloth: Color(0xFF2A425E),
+    texture: Color(0xFF1D2F45),
+    foil: Color(0xFFEAEFF6),
+    spine: Color(0xFF162334),
+    paper: Color(0xFFF0ECE4),
+    paperInk: Color(0xFF1C2D42),
+    paperBorder: Color(0xFFD5DCE6),
   ),
   (
-    cloth: Color(0xFF1C2E4A),
-    texture: Color(0xFF121E33),
-    foil: Color(0xFFDCE2EE),
-    labelBg: Color(0xFFF4F0E8),
+    cloth: Color(0xFF5A1E2D),
+    texture: Color(0xFF3E121D),
+    foil: Color(0xFFEBD08A),
+    spine: Color(0xFF261419),
+    paper: Color(0xFFF2EAE1),
+    paperInk: Color(0xFF3D131E),
+    paperBorder: Color(0xFFEBD08A),
   ),
   (
-    cloth: Color(0xFF40291B),
-    texture: Color(0xFF2A1A0F),
-    foil: Color(0xFFE0B36B),
-    labelBg: Color(0xFFF7F1E7),
+    cloth: Color(0xFF1D4336),
+    texture: Color(0xFF122C23),
+    foil: Color(0xFFE6CC8C),
+    spine: Color(0xFF3D241B),
+    paper: Color(0xFFEFEAE0),
+    paperInk: Color(0xFF143027),
+    paperBorder: Color(0xFFE6CC8C),
   ),
   (
-    cloth: Color(0xFF3F2340),
-    texture: Color(0xFF291428),
-    foil: Color(0xFFE8B9A0),
-    labelBg: Color(0xFFF7F0F5),
+    cloth: Color(0xFF42294A),
+    texture: Color(0xFF2C1932),
+    foil: Color(0xFFEAC7B8),
+    spine: Color(0xFF211426),
+    paper: Color(0xFFF2EBEB),
+    paperInk: Color(0xFF2F1C36),
+    paperBorder: Color(0xFFEAC7B8),
   ),
   (
-    cloth: Color(0xFF1B1B1C),
-    texture: Color(0xFF0E0E0F),
-    foil: Color(0xFFE8A572),
-    labelBg: Color(0xFFF5EFEB),
+    cloth: Color(0xFF3B2821),
+    texture: Color(0xFF261813),
+    foil: Color(0xFFE6BD7E),
+    spine: Color(0xFF1B1310),
+    paper: Color(0xFFF2EAE0),
+    paperInk: Color(0xFF2E1E18),
+    paperBorder: Color(0xFFE6BD7E),
   ),
   (
-    cloth: Color(0xFF243844),
-    texture: Color(0xFF17262E),
-    foil: Color(0xFFE0CA82),
-    labelBg: Color(0xFFF0F4F5),
+    cloth: Color(0xFF7B3D2B),
+    texture: Color(0xFF59291B),
+    foil: Color(0xFFF3E2BE),
+    spine: Color(0xFF331B16),
+    paper: Color(0xFFF3ECE0),
+    paperInk: Color(0xFF4C2217),
+    paperBorder: Color(0xFFF3E2BE),
   ),
   (
-    cloth: Color(0xFF4B1A2E),
-    texture: Color(0xFF30101D),
-    foil: Color(0xFFF0DCA8),
-    labelBg: Color(0xFFFBF2F0),
+    cloth: Color(0xFF222730),
+    texture: Color(0xFF161920),
+    foil: Color(0xFFDCE3EE),
+    spine: Color(0xFF4A1F29),
+    paper: Color(0xFFEDEAE3),
+    paperInk: Color(0xFF1B2028),
+    paperBorder: Color(0xFFDCE3EE),
   ),
   (
-    cloth: Color(0xFF18393C),
-    texture: Color(0xFF0F2325),
-    foil: Color(0xFFEDE6CF),
-    labelBg: Color(0xFFF2F5F0),
+    cloth: Color(0xFFDDE3EB),
+    texture: Color(0xFFC7D0DC),
+    foil: Color(0xFF142A4C),
+    spine: Color(0xFF1B355C),
+    paper: Color(0xFFF4EFE6),
+    paperInk: Color(0xFF142A4C),
+    paperBorder: Color(0xFF2D4870),
   ),
 ];
 
-const _bookPalettesLight = <_BookPalette>[
+const _palettesDark = <_PressPalette>[
   (
-    cloth: Color(0xFF6E2A37),
-    texture: Color(0xFF541C27),
-    foil: Color(0xFFF4D486),
-    labelBg: Color(0xFFFDFBF7),
+    cloth: Color(0xFF0E223D),
+    texture: Color(0xFF081426),
+    foil: Color(0xFFE2CA88),
+    spine: Color(0xFF36171E),
+    paper: Color(0xFF202A3B),
+    paperInk: Color(0xFFEDE5D6),
+    paperBorder: Color(0xFFE2CA88),
   ),
   (
-    cloth: Color(0xFF2A5040),
-    texture: Color(0xFF1C3A2E),
-    foil: Color(0xFFF4D486),
-    labelBg: Color(0xFFFDFBF7),
+    cloth: Color(0xFF1E3045),
+    texture: Color(0xFF142130),
+    foil: Color(0xFFDDE4F0),
+    spine: Color(0xFF121C2A),
+    paper: Color(0xFF2B384A),
+    paperInk: Color(0xFFEDF1F7),
+    paperBorder: Color(0xFF9EB0C9),
   ),
   (
-    cloth: Color(0xFF2C4063),
-    texture: Color(0xFF1D2E4A),
-    foil: Color(0xFFF2EFE6),
-    labelBg: Color(0xFFFAF8F3),
+    cloth: Color(0xFF461622),
+    texture: Color(0xFF2F0D16),
+    foil: Color(0xFFE4C680),
+    spine: Color(0xFF1F1115),
+    paper: Color(0xFF2D2125),
+    paperInk: Color(0xFFF0E6DA),
+    paperBorder: Color(0xFFE4C680),
   ),
   (
-    cloth: Color(0xFF4C3425),
-    texture: Color(0xFF352115),
-    foil: Color(0xFFF4D486),
-    labelBg: Color(0xFFFDFBF7),
+    cloth: Color(0xFF16342A),
+    texture: Color(0xFF0D211A),
+    foil: Color(0xFFDFC484),
+    spine: Color(0xFF311D16),
+    paper: Color(0xFF222E2A),
+    paperInk: Color(0xFFECE7DC),
+    paperBorder: Color(0xFFDFC484),
   ),
   (
-    cloth: Color(0xFF4D294B),
-    texture: Color(0xFF381B36),
-    foil: Color(0xFFF4D486),
-    labelBg: Color(0xFFFDFBF7),
+    cloth: Color(0xFF321E39),
+    texture: Color(0xFF201225),
+    foil: Color(0xFFE3C0B2),
+    spine: Color(0xFF1A101E),
+    paper: Color(0xFF2B2430),
+    paperInk: Color(0xFFEFE8EC),
+    paperBorder: Color(0xFFE3C0B2),
   ),
   (
-    cloth: Color(0xFF35393C),
-    texture: Color(0xFF222527),
-    foil: Color(0xFFE89F70),
-    labelBg: Color(0xFFFAF6F4),
+    cloth: Color(0xFF2E1E18),
+    texture: Color(0xFF1C120E),
+    foil: Color(0xFFDFB578),
+    spine: Color(0xFF17100D),
+    paper: Color(0xFF2B2523),
+    paperInk: Color(0xFFEFE7DB),
+    paperBorder: Color(0xFFDFB578),
   ),
   (
-    cloth: Color(0xFFF2EADB),
-    texture: Color(0xFFE2D7C2),
-    foil: Color(0xFF59261E),
-    labelBg: Color(0xFFFFFFFF),
+    cloth: Color(0xFF5E2D1F),
+    texture: Color(0xFF421D13),
+    foil: Color(0xFFEAD7B0),
+    spine: Color(0xFF291511),
+    paper: Color(0xFF302420),
+    paperInk: Color(0xFFF2EADC),
+    paperBorder: Color(0xFFEAD7B0),
   ),
   (
-    cloth: Color(0xFF8C4A2F),
-    texture: Color(0xFF6E3419),
-    foil: Color(0xFFF6DFA6),
-    labelBg: Color(0xFFFDF8F2),
+    cloth: Color(0xFF161920),
+    texture: Color(0xFF0E1015),
+    foil: Color(0xFFD2DAE8),
+    spine: Color(0xFF3E1922),
+    paper: Color(0xFF292E38),
+    paperInk: Color(0xFFEBEFF5),
+    paperBorder: Color(0xFF9BA7BC),
   ),
   (
-    cloth: Color(0xFF27364F),
-    texture: Color(0xFF182338),
-    foil: Color(0xFFE9E2CE),
-    labelBg: Color(0xFFF8F8F4),
+    cloth: Color(0xFF253143),
+    texture: Color(0xFF18202D),
+    foil: Color(0xFFDCE3F0),
+    spine: Color(0xFF131A24),
+    paper: Color(0xFF1A222F),
+    paperInk: Color(0xFFE7ECF4),
+    paperBorder: Color(0xFF9EB0C9),
   ),
 ];
 
-/// Shared vector texture painters — one physical binding material per
-/// template, drawn in canvas space with zero asset overhead. These run once
-/// per cover (on cache miss) inside the recorded [ui.Picture].
+/// Scale-aware vector binding textures recorded once inside [ui.Picture].
 abstract final class CoverTextures {
   static final Path _linenWeavePath = () {
     final path = Path();
-    for (double x = -450; x < coverCanvasWidth + 450; x += 20) {
+    for (double x = -450; x < coverCanvasWidth + 450; x += 18) {
       path
         ..moveTo(x, 0)
         ..lineTo(x + 450, coverCanvasHeight)
@@ -168,27 +232,9 @@ abstract final class CoverTextures {
     return path;
   }();
 
-  static final Path _moroccoLeatherPath = () {
-    final path = Path();
-    for (double y = 0; y < coverCanvasHeight; y += 13) {
-      final rowIndex = (y / 13).floor();
-      final xShift = rowIndex.isEven ? 0.0 : 6.5;
-      for (double x = -10; x < coverCanvasWidth + 10; x += 13) {
-        final cx = x + xShift;
-        path
-          ..addOval(Rect.fromCircle(center: Offset(cx + 2.5, y + 2.5), radius: 1.3))
-          ..addOval(Rect.fromCircle(center: Offset(cx + 9.0, y + 3.5), radius: 1.1))
-          ..addOval(Rect.fromCircle(center: Offset(cx + 6.0, y + 7.5), radius: 1.4))
-          ..addOval(Rect.fromCircle(center: Offset(cx + 1.5, y + 10.5), radius: 1))
-          ..addOval(Rect.fromCircle(center: Offset(cx + 10.5, y + 10.0), radius: 1.3));
-      }
-    }
-    return path;
-  }();
-
   static final Path _laidRibPath = () {
     final path = Path();
-    for (double y = 0; y < coverCanvasHeight; y += 6) {
+    for (double y = 0; y < coverCanvasHeight; y += 10) {
       path
         ..moveTo(0, y)
         ..lineTo(coverCanvasWidth, y);
@@ -198,7 +244,7 @@ abstract final class CoverTextures {
 
   static final Path _laidChainPath = () {
     final path = Path();
-    for (double x = 0; x < coverCanvasWidth; x += 28) {
+    for (double x = 20; x < coverCanvasWidth; x += 32) {
       path
         ..moveTo(x, 0)
         ..lineTo(x, coverCanvasHeight);
@@ -208,13 +254,13 @@ abstract final class CoverTextures {
 
   static final Path _diamondBuckramPath = () {
     final path = Path();
-    for (double y = 0; y < coverCanvasHeight; y += 12) {
-      for (double x = 0; x < coverCanvasWidth; x += 12) {
+    for (double y = 0; y < coverCanvasHeight; y += 18) {
+      for (double x = 0; x < coverCanvasWidth; x += 18) {
         path
-          ..moveTo(x + 6, y)
-          ..lineTo(x + 12, y + 6)
-          ..lineTo(x + 6, y + 12)
-          ..lineTo(x, y + 6)
+          ..moveTo(x + 9, y)
+          ..lineTo(x + 18, y + 9)
+          ..lineTo(x + 9, y + 18)
+          ..lineTo(x, y + 9)
           ..close();
       }
     }
@@ -223,118 +269,54 @@ abstract final class CoverTextures {
 
   static final Path _herringboneTwillPath = () {
     final path = Path();
-    for (double y = 0; y < coverCanvasHeight; y += 12) {
-      for (double x = 0; x < coverCanvasWidth; x += 12) {
+    for (double y = 0; y < coverCanvasHeight; y += 16) {
+      for (double x = 0; x < coverCanvasWidth; x += 16) {
         path
           ..moveTo(x, y)
-          ..lineTo(x + 6, y + 6)
-          ..lineTo(x + 12, y)
-          ..moveTo(x, y + 12)
-          ..lineTo(x + 6, y + 6)
-          ..lineTo(x + 12, y + 12);
+          ..lineTo(x + 8, y + 8)
+          ..lineTo(x + 16, y)
+          ..moveTo(x, y + 16)
+          ..lineTo(x + 8, y + 8)
+          ..lineTo(x + 16, y + 16);
       }
     }
     return path;
   }();
 
-  static final Path _moireSilkPath = () {
-    final path = Path();
-    for (double y = 0; y < coverCanvasHeight; y += 18) {
-      final row = (y / 18).floor();
-      final phase = (row % 4) * 6.0;
-      final amp = row.isEven ? 5.5 : 3.5;
-      for (double x = -24; x < coverCanvasWidth + 24; x += 24) {
-        final px = x + phase;
-        path
-          ..moveTo(px, y + 4)
-          ..quadraticBezierTo(px + 12, y + 4 - amp, px + 24, y + 4)
-          ..moveTo(px, y + 13)
-          ..quadraticBezierTo(px + 12, y + 13 + amp, px + 24, y + 13);
-      }
-    }
-    return path;
-  }();
-
-  /// 1. Linen Crossweave (Linen Cloth Hardcover).
   static void drawLinenWeave(Canvas canvas, Color color) {
-    final paint = Paint()
-      ..color = color.alphaPercent(42)
-      ..strokeWidth = 0.8
-      ..style = .stroke;
-    canvas.drawPath(_linenWeavePath, paint);
+    canvas.drawPath(_linenWeavePath, _stroke(color, 1.2, opacityPercent: 36));
   }
 
-  /// 2. Morocco Pebble Leather (Quarter-Bound Leather).
-  static void drawMoroccoLeather(Canvas canvas, Color color) {
-    final paint = Paint()
-      ..color = color.alphaPercent(36)
-      ..style = .fill;
-    canvas.drawPath(_moroccoLeatherPath, paint);
-  }
-
-  /// 3. Laid Antique Rib (Gilded Corner Filigree).
   static void drawLaidRib(Canvas canvas, Color color) {
-    final ribPaint = Paint()
-      ..color = color.alphaPercent(28)
-      ..strokeWidth = 0.8;
-    final chainPaint = Paint()
-      ..color = color.alphaPercent(18)
-      ..strokeWidth = 0.5;
     canvas
-      ..drawPath(_laidRibPath, ribPaint)
-      ..drawPath(_laidChainPath, chainPaint);
+      ..drawPath(_laidRibPath, _stroke(color, 1.1, opacityPercent: 32))
+      ..drawPath(_laidChainPath, _stroke(color, 0.8, opacityPercent: 18));
   }
 
-  /// 4. Diamond Buckram (Fine Press Medallion).
   static void drawDiamondBuckram(Canvas canvas, Color color) {
-    final paint = Paint()
-      ..color = color.alphaPercent(38)
-      ..strokeWidth = 0.85
-      ..style = .stroke;
-    canvas.drawPath(_diamondBuckramPath, paint);
+    canvas.drawPath(_diamondBuckramPath, _stroke(color, 1.1, opacityPercent: 34));
   }
 
-  /// 5. Herringbone Canvas Twill (Debossed Heritage Panel).
   static void drawHerringboneTwill(Canvas canvas, Color color) {
-    final paint = Paint()
-      ..color = color.alphaPercent(34)
-      ..strokeWidth = 0.95
-      ..style = .stroke;
-    canvas.drawPath(_herringboneTwillPath, paint);
-  }
-
-  /// 6. Moiré Silk Watermark (Celestial Starline).
-  static void drawMoireSilk(Canvas canvas, Color color) {
-    final paint = Paint()
-      ..color = color.alphaPercent(28)
-      ..strokeWidth = 0.95
-      ..style = .stroke;
-    canvas.drawPath(_moireSilkPath, paint);
+    canvas.drawPath(_herringboneTwillPath, _stroke(color, 1.2, opacityPercent: 34));
   }
 }
 
 void _fillBackground(Canvas canvas, Color color) {
+  canvas.drawRect(_coverRect, Paint()..color = color);
+}
+
+void _drawOuterRim(Canvas canvas, bool isDark) {
+  final rimColor = isDark
+      ? const Color(0xFFFFFFFF).alphaPercent(10)
+      : const Color(0xFF000000).alphaPercent(9);
   canvas.drawRect(
-    const .fromLTWH(0, 0, coverCanvasWidth, coverCanvasHeight),
-    Paint()..color = color,
+    const .fromLTWH(0.75, 0.75, coverCanvasWidth - 1.5, coverCanvasHeight - 1.5),
+    _stroke(rimColor, 1.5),
   );
 }
 
-@visibleForTesting
-String coverFontFamily = 'Cinzel';
-
-@visibleForTesting
-FontWeight coverTitleWeight = .w700;
-
-@visibleForTesting
-FontWeight coverAuthorWeight = .w500;
-
-TextStyle _cinzel({double? fontSize, double? letterSpacing, FontWeight? fontWeight}) => TextStyle(
-  fontFamily: coverFontFamily,
-  fontWeight: fontWeight ?? .w400,
-  fontSize: fontSize,
-  letterSpacing: letterSpacing,
-);
+const String _coverFontFamily = 'EBGaramond';
 
 String _initial(String text) =>
     text.trim().isNotEmpty ? text.trim().substring(0, 1).toUpperCase() : '?';
@@ -344,800 +326,601 @@ Paint _stroke(Color color, double strokeWidth, {double opacityPercent = 100}) =>
   ..style = .stroke
   ..strokeWidth = strokeWidth;
 
-/// Draws a classical French swelled rule (tapering to hairline points with a
-/// center diamond accent).
-void _drawRule(
-  Canvas canvas,
-  double centerX,
-  double y,
-  double width,
-  double height,
-  Color foil, {
-  double opacityPercent = 75,
-  bool withDiamond = true,
-}) {
-  final halfW = width / 2;
-  final halfH = height / 2;
+void _drawSwelledRule(Canvas canvas, Rect rect, Color color) {
+  final cx = rect.center.dx;
+  final cy = rect.center.dy;
+  final hw = rect.width / 2;
+  const hh = 1.1;
   final path = Path()
-    ..moveTo(centerX - halfW, y)
-    ..quadraticBezierTo(centerX - halfW * 0.45, y - halfH, centerX, y - halfH * 1.25)
-    ..quadraticBezierTo(centerX + halfW * 0.45, y - halfH, centerX + halfW, y)
-    ..quadraticBezierTo(centerX + halfW * 0.45, y + halfH, centerX, y + halfH * 1.25)
-    ..quadraticBezierTo(centerX - halfW * 0.45, y + halfH, centerX - halfW, y)
+    ..moveTo(cx - hw, cy)
+    ..quadraticBezierTo(cx - hw * 0.45, cy - hh, cx, cy - hh * 1.3)
+    ..quadraticBezierTo(cx + hw * 0.45, cy - hh, cx + hw, cy)
+    ..quadraticBezierTo(cx + hw * 0.45, cy + hh, cx, cy + hh * 1.3)
+    ..quadraticBezierTo(cx - hw * 0.45, cy + hh, cx - hw, cy)
     ..close();
+  canvas.drawPath(path, Paint()..color = color.alphaPercent(78));
 
-  final fill = Paint()
-    ..color = foil.alphaPercent(opacityPercent)
-    ..style = .fill;
-  canvas.drawPath(path, fill);
-
-  if (withDiamond) {
-    final dSize = height * 2.0;
-    final dPath = Path()
-      ..moveTo(centerX, y - dSize)
-      ..lineTo(centerX + dSize * 0.75, y)
-      ..lineTo(centerX, y + dSize)
-      ..lineTo(centerX - dSize * 0.75, y)
-      ..close();
-    canvas.drawPath(dPath, fill);
-  }
+  const d = 3.4;
+  final diamond = Path()
+    ..moveTo(cx, cy - d)
+    ..lineTo(cx + d * 0.75, cy)
+    ..lineTo(cx, cy + d)
+    ..lineTo(cx - d * 0.75, cy)
+    ..close();
+  canvas.drawPath(diamond, Paint()..color = color.alphaPercent(90));
 }
 
-/// Draws a dashed straight line (dart:ui exposes no dash path effect).
-void _drawDashedLine(
-  Canvas canvas,
-  Offset from,
-  Offset to,
-  Paint paint, {
-  double dash = 3,
-  double gap = 4,
-}) {
-  final delta = to - from;
-  final length = delta.distance;
-  if (length == 0) return;
-  final dir = Offset(delta.dx / length, delta.dy / length);
-  var distance = 0.0;
-  while (distance < length) {
-    final end = math.min(distance + dash, length);
-    canvas.drawLine(from + dir * distance, from + dir * end, paint);
-    distance = end + gap;
-  }
+void _drawDiamondMark(Canvas canvas, Offset c, double r, Color color) {
+  final path = Path()
+    ..moveTo(c.dx, c.dy - r)
+    ..lineTo(c.dx + r * 0.75, c.dy)
+    ..lineTo(c.dx, c.dy + r)
+    ..lineTo(c.dx - r * 0.75, c.dy)
+    ..close();
+  canvas.drawPath(path, Paint()..color = color);
 }
 
-/// Draws a dashed circle (dart:ui exposes no dash path effect).
-void _drawDashedCircle(
-  Canvas canvas,
-  Offset center,
-  double radius,
-  Paint paint, {
-  double dash = 2,
-  double gap = 3,
-}) {
-  const fullCircle = math.pi * 2;
-  var angle = 0.0;
-  while (angle < fullCircle) {
-    canvas.drawArc(
-      .fromCircle(center: center, radius: radius),
-      angle,
-      math.min(dash / radius, fullCircle - angle),
-      false,
-      paint,
+TextPlacementConfig _garamondTitle(
+  Color color,
+  double width, {
+  double baseSize = 38,
+  double minSize = 24,
+  int maxLines = 5,
+}) => TextPlacementConfig(
+  width: width,
+  maxLines: maxLines,
+  baseSize: baseSize,
+  minSize: minSize,
+  lineHeight: 1.12,
+  centerY: 0,
+  style: const TextStyle(fontFamily: _coverFontFamily, fontWeight: .w600),
+  color: color,
+);
+
+TextPlacementConfig _garamondAuthor(
+  Color color,
+  double width, {
+  double baseSize = 26,
+  double minSize = 21,
+  int maxLines = 2,
+}) => TextPlacementConfig(
+  width: width,
+  maxLines: maxLines,
+  baseSize: baseSize,
+  minSize: minSize,
+  lineHeight: 1.12,
+  letterSpacing: 0.25,
+  centerY: 0,
+  style: const TextStyle(fontFamily: _coverFontFamily, fontWeight: .w400),
+  color: color,
+);
+
+bool _isShortTitle(String title) {
+  final trimmed = title.trim();
+  return trimmed.split(RegExp(r'\s+')).length <= 2 && trimmed.length <= 14;
+}
+
+StackRule _swelledStackRule(Color color, {double widthFactor = 0.44, double minWidth = 34}) =>
+    StackRule(
+      height: 8,
+      widthFactor: widthFactor,
+      minWidth: minWidth,
+      paint: (canvas, rect) => _drawSwelledRule(canvas, rect, color),
     );
-    angle += (dash + gap) / radius;
-  }
-}
 
-/// Stamped publisher mark variants for the Linen Cloth Hardcover, centered at
-/// [center].
-void _drawStampedEmblem(Canvas canvas, CoverRandom rand, Offset center, Color foil) {
-  final strokePaint = _stroke(foil, 1.25)..strokeCap = .round;
-  final fillPaint = Paint()
-    ..color = foil.alphaPercent(90)
-    ..style = .fill;
+void _drawCrest(Canvas canvas, int variant, Offset c, Color foil) {
+  final strokePaint = _stroke(foil, 2.2)..strokeCap = .round;
+  final fillPaint = Paint()..color = foil.alphaPercent(94);
 
-  switch (rand.nextInt(4)) {
-    case 0: // 8-point faceted Compass Rose with cardinal ticks.
-      const rMajor = 15.0;
-      const rMinor = 8.5;
-      const rInner = 3.5;
-      for (var i = 0; i < 8; i++) {
-        final isMajor = i.isEven;
-        final r = isMajor ? rMajor : rMinor;
-        final angle = i * math.pi / 4;
-        final nextAngle = angle + math.pi / 8;
-        final prevAngle = angle - math.pi / 8;
-
-        final tipX = center.dx + r * math.sin(angle);
-        final tipY = center.dy - r * math.cos(angle);
-        final rightX = center.dx + rInner * math.sin(nextAngle);
-        final rightY = center.dy - rInner * math.cos(nextAngle);
-        final leftX = center.dx + rInner * math.sin(prevAngle);
-        final leftY = center.dy - rInner * math.cos(prevAngle);
-
-        final rightFacet = Path()
-          ..moveTo(center.dx, center.dy)
-          ..lineTo(tipX, tipY)
-          ..lineTo(rightX, rightY)
-          ..close();
-        canvas.drawPath(rightFacet, fillPaint);
-
-        final leftFacet = Path()
-          ..moveTo(center.dx, center.dy)
-          ..lineTo(tipX, tipY)
-          ..lineTo(leftX, leftY)
-          ..close();
-        canvas.drawPath(leftFacet, _stroke(foil, 0.8));
-      }
-      canvas
-        ..drawCircle(center, 1.8, fillPaint)
-        ..drawLine(
-          Offset(center.dx, center.dy - 17),
-          Offset(center.dx, center.dy - 20),
-          strokePaint,
-        )
-        ..drawLine(
-          Offset(center.dx, center.dy + 17),
-          Offset(center.dx, center.dy + 20),
-          strokePaint,
-        )
-        ..drawLine(
-          Offset(center.dx - 17, center.dy),
-          Offset(center.dx - 20, center.dy),
-          strokePaint,
-        )
-        ..drawLine(
-          Offset(center.dx + 17, center.dy),
-          Offset(center.dx + 20, center.dy),
-          strokePaint,
+  switch (variant % 4) {
+    case 0: // Faceted compass rose
+      for (var i = 0; i < 4; i++) {
+        final a = i * math.pi / 2;
+        final tip = Offset(c.dx + 19 * math.sin(a), c.dy - 19 * math.cos(a));
+        final l = Offset(
+          c.dx + 4.5 * math.sin(a - math.pi / 4),
+          c.dy - 4.5 * math.cos(a - math.pi / 4),
         );
+        final r = Offset(
+          c.dx + 4.5 * math.sin(a + math.pi / 4),
+          c.dy - 4.5 * math.cos(a + math.pi / 4),
+        );
+        final rightHalf = Path()
+          ..moveTo(c.dx, c.dy)
+          ..lineTo(tip.dx, tip.dy)
+          ..lineTo(r.dx, r.dy)
+          ..close();
+        final leftHalf = Path()
+          ..moveTo(c.dx, c.dy)
+          ..lineTo(tip.dx, tip.dy)
+          ..lineTo(l.dx, l.dy)
+          ..close();
+        canvas
+          ..drawPath(rightHalf, fillPaint)
+          ..drawPath(leftHalf, _stroke(foil, 1.5));
+      }
+      for (var i = 0; i < 4; i++) {
+        final a = i * math.pi / 2 + math.pi / 4;
+        canvas.drawLine(
+          c,
+          Offset(c.dx + 11 * math.sin(a), c.dy - 11 * math.cos(a)),
+          _stroke(foil, 1.6),
+        );
+      }
+      canvas.drawCircle(c, 3.0, fillPaint);
 
-    case 1: // Classical Laurel Wreath with naturalistic paired leaves.
-      canvas.drawCircle(Offset(center.dx, center.dy - 12), 2, fillPaint);
+    case 1: // Armillary sphere
+      canvas
+        ..drawCircle(c, 15, strokePaint)
+        ..save()
+        ..translate(c.dx, c.dy)
+        ..rotate(-math.pi / 6)
+        ..drawOval(Rect.fromCenter(center: .zero, width: 32, height: 11), _stroke(foil, 1.8))
+        ..restore()
+        ..drawLine(Offset(c.dx - 20, c.dy), Offset(c.dx + 20, c.dy), _stroke(foil, 1.7))
+        ..drawLine(Offset(c.dx, c.dy - 20), Offset(c.dx, c.dy + 20), _stroke(foil, 1.7))
+        ..drawCircle(c, 3.2, fillPaint);
+
+    case 2: // Classical laurel wreath
       final stemL = Path()
-        ..moveTo(center.dx, center.dy - 10)
-        ..quadraticBezierTo(center.dx - 14, center.dy - 2, center.dx - 11, center.dy + 12);
+        ..moveTo(c.dx - 3, c.dy + 16)
+        ..quadraticBezierTo(c.dx - 20, c.dy + 4, c.dx - 13, c.dy - 14);
       final stemR = Path()
-        ..moveTo(center.dx, center.dy - 10)
-        ..quadraticBezierTo(center.dx + 14, center.dy - 2, center.dx + 11, center.dy + 12);
+        ..moveTo(c.dx + 3, c.dy + 16)
+        ..quadraticBezierTo(c.dx + 20, c.dy + 4, c.dx + 13, c.dy - 14);
       canvas
         ..drawPath(stemL, strokePaint)
         ..drawPath(stemR, strokePaint);
-
-      void drawLeaf(double x, double y, double angle, double scale) {
+      for (final (dx, dy, ang) in const [
+        (-11.0, -9.0, -0.6),
+        (-16.0, 0.0, -1.0),
+        (-13.0, 9.0, -1.4),
+        (11.0, -9.0, 0.6),
+        (16.0, 0.0, 1.0),
+        (13.0, 9.0, 1.4),
+      ]) {
         canvas
           ..save()
-          ..translate(x, y)
-          ..rotate(angle);
+          ..translate(c.dx + dx, c.dy + dy)
+          ..rotate(ang);
         final leaf = Path()
-          ..moveTo(0, 0)
-          ..quadraticBezierTo(3.5 * scale, 3.5 * scale, 0, 7 * scale)
-          ..quadraticBezierTo(-3.5 * scale, 3.5 * scale, 0, 0)
+          ..moveTo(0, -5)
+          ..quadraticBezierTo(4.2, 0, 0, 5)
+          ..quadraticBezierTo(-4.2, 0, 0, -5)
           ..close();
         canvas
           ..drawPath(leaf, fillPaint)
           ..restore();
       }
+      _drawDiamondMark(canvas, Offset(c.dx, c.dy - 16), 3.6, foil);
 
-      drawLeaf(center.dx - 6, center.dy - 7, -0.7, 0.9);
-      drawLeaf(center.dx - 11, center.dy - 1, -1.1, 0.95);
-      drawLeaf(center.dx - 13, center.dy + 6, -1.5, 0.9);
-
-      drawLeaf(center.dx + 6, center.dy - 7, 0.7, 0.9);
-      drawLeaf(center.dx + 11, center.dy - 1, 1.1, 0.95);
-      drawLeaf(center.dx + 13, center.dy + 6, 1.5, 0.9);
-
-      final tie = Path()
-        ..moveTo(center.dx - 8, center.dy + 14)
-        ..quadraticBezierTo(center.dx, center.dy + 12, center.dx + 8, center.dy + 14);
-      canvas.drawPath(tie, strokePaint..strokeWidth = 1.0);
-
-    case 2: // Armillary Astrolabe sphere.
+    default: // Octagram printer's mark
       canvas
-        ..drawCircle(center, 12, strokePaint..strokeWidth = 1.3)
+        ..drawRect(Rect.fromCenter(center: c, width: 22, height: 22), strokePaint)
         ..save()
-        ..translate(center.dx, center.dy)
-        ..rotate(-math.pi / 6)
-        ..drawOval(
-          Rect.fromCenter(center: .zero, width: 24, height: 9),
-          strokePaint..strokeWidth = 1.0,
-        )
+        ..translate(c.dx, c.dy)
+        ..rotate(math.pi / 4)
+        ..drawRect(Rect.fromCenter(center: .zero, width: 22, height: 22), strokePaint)
         ..restore()
-        ..drawLine(
-          Offset(center.dx - 16, center.dy),
-          Offset(center.dx + 16, center.dy),
-          strokePaint..strokeWidth = 1.0,
-        )
-        ..drawLine(
-          Offset(center.dx, center.dy - 16),
-          Offset(center.dx, center.dy + 16),
-          strokePaint..strokeWidth = 1.0,
-        )
-        ..drawCircle(center, 2, fillPaint);
-
-    default: // Armorial Seal / Heraldic Fleur-de-lis.
-      canvas.drawCircle(center, 13, strokePaint..strokeWidth = 1.4);
-      const numBeads = 16;
-      for (var i = 0; i < numBeads; i++) {
-        final a = i * 2 * math.pi / numBeads;
-        canvas.drawCircle(
-          Offset(center.dx + 10.5 * math.cos(a), center.dy + 10.5 * math.sin(a)),
-          0.8,
-          fillPaint,
-        );
-      }
-      final centerPetal = Path()
-        ..moveTo(center.dx, center.dy - 7)
-        ..quadraticBezierTo(center.dx + 2.5, center.dy - 3, center.dx, center.dy + 1)
-        ..quadraticBezierTo(center.dx - 2.5, center.dy - 3, center.dx, center.dy - 7)
-        ..close();
-      canvas.drawPath(centerPetal, fillPaint);
-      final wingL = Path()
-        ..moveTo(center.dx, center.dy)
-        ..quadraticBezierTo(center.dx - 6, center.dy - 3, center.dx - 5.5, center.dy - 6)
-        ..quadraticBezierTo(center.dx - 4, center.dy - 1, center.dx, center.dy + 1);
-      final wingR = Path()
-        ..moveTo(center.dx, center.dy)
-        ..quadraticBezierTo(center.dx + 6, center.dy - 3, center.dx + 5.5, center.dy - 6)
-        ..quadraticBezierTo(center.dx + 4, center.dy - 1, center.dx, center.dy + 1);
-      canvas
-        ..drawPath(wingL, strokePaint..strokeWidth = 1.1)
-        ..drawPath(wingR, strokePaint..strokeWidth = 1.1)
-        ..drawLine(
-          Offset(center.dx - 4, center.dy + 1),
-          Offset(center.dx + 4, center.dy + 1),
-          strokePaint..strokeWidth = 1.5,
-        )
-        ..drawCircle(Offset(center.dx, center.dy + 4), 1.2, fillPaint);
+        ..drawCircle(c, 4.2, fillPaint);
   }
 }
 
-void _drawTitleAndAuthor(
-  Canvas canvas, {
-  required String title,
-  required String author,
-  required Color foil,
-  required double titleCenterY,
-  required double titleWidth,
-  required double authorWidth,
-  double x = 150,
-  double titleSize = 36,
-  double authorSize = 25,
-  double lineHeight = 1.15,
-  double letterSpacing = 1.2,
-  double ruleGap = 22,
-  double ruleWidth = 32,
-  double ruleOpacityPercent = 75,
-  Color? authorColor,
-}) {
-  final titleConfig = TextPlacementConfig(
-    width: titleWidth,
-    maxLines: 4,
-    baseSize: titleSize,
-    minSize: 18,
-    lineHeight: lineHeight,
-    letterSpacing: letterSpacing,
-    uppercase: true,
-    centerY: titleCenterY,
-    style: _cinzel(fontWeight: coverTitleWeight),
-    color: foil,
-    perLineScale: true,
-  );
-  final titleRes = CoverTextEngine.fitText(rawText: title, config: titleConfig);
-  CoverTextEngine.drawFittedText(canvas, result: titleRes, config: titleConfig, x: x);
-
-  final ruleY = titleRes.lastLineCenterY + (titleRes.fontSize * lineHeight * 0.9) + ruleGap;
-  _drawRule(canvas, x, ruleY, ruleWidth, 1.4, foil, opacityPercent: ruleOpacityPercent);
-
-  final authorConfig = TextPlacementConfig(
-    width: authorWidth,
-    maxLines: author.length > 13 || author.contains(RegExp(r'[\s_\-]')) ? 2 : 1,
-    baseSize: authorSize,
-    minSize: 16,
-    lineHeight: 1.05,
-    letterSpacing: 1.6,
-    uppercase: true,
-    centerY: ruleY + 28,
-    style: _cinzel(fontWeight: coverAuthorWeight),
-    color: authorColor ?? foil,
-  );
-  final authorRes = CoverTextEngine.fitText(rawText: author, config: authorConfig);
-  CoverTextEngine.drawFittedText(canvas, result: authorRes, config: authorConfig, x: x);
-}
-
-/// Template 0 — Linen Cloth Hardcover: diagonal linen crossweave with an
-/// inset foil frame and one of four stamped emblems.
-abstract final class LinenClothCover {
+/// Template 0 — Classic Framed: linen crossweave, double foil frame, and a
+/// crisp geometric press emblem above mixed-case EB Garamond typography.
+abstract final class ClassicFramedCover {
   static void draw(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
-    final pal = rand.pick(isDark ? _bookPalettesDark : _bookPalettesLight);
+    final pal = rand.pick(isDark ? _palettesDark : _palettesLight);
+    final emblem = rand.nextInt(4);
 
     _fillBackground(canvas, pal.cloth);
     CoverTextures.drawLinenWeave(canvas, pal.texture);
 
-    canvas.drawRect(const .fromLTWH(15, 15, 270, 420), _stroke(pal.foil, 1.5, opacityPercent: 90));
+    canvas
+      ..drawRect(const .fromLTWH(16, 16, 268, 418), _stroke(pal.foil, 2.8, opacityPercent: 92))
+      ..drawRect(const .fromLTWH(23, 23, 254, 404), _stroke(pal.foil, 1.0, opacityPercent: 45));
 
-    const emblemCenter = Offset(150, 84);
-    _drawStampedEmblem(canvas, rand, emblemCenter, pal.foil);
-    _drawRule(canvas, 150, 106, 32, 1.4, pal.foil);
+    _drawCrest(canvas, emblem, const Offset(150, 76), pal.foil);
+    _drawSwelledRule(canvas, const .fromLTWH(130, 108, 40, 8), pal.foil);
 
-    _drawTitleAndAuthor(
+    CoverStack.draw(
       canvas,
-      title: title,
-      author: author,
-      foil: pal.foil,
-      titleCenterY: 210,
-      titleWidth: 242,
-      authorWidth: 232,
-      ruleOpacityPercent: 65,
-      authorColor: pal.foil.alphaPercent(95),
+      zone: const .fromLTRB(43, 132, 257, 404),
+      items: [
+        StackText(
+          title,
+          _garamondTitle(pal.foil, 214, baseSize: _isShortTitle(title) ? 46 : 38),
+          role: .title,
+        ),
+        const StackGap(0.65),
+        _swelledStackRule(pal.foil, widthFactor: 0.45, minWidth: 36),
+        const StackGap(0.55),
+        StackText(author, _garamondAuthor(pal.foil.alphaPercent(92), 206), role: .author),
+      ],
     );
+    _drawOuterRim(canvas, isDark);
   }
 }
 
-/// Template 1 — Quarter-Bound Leather: tooled morocco leather spine band
-/// and matching leather corner tips with a large framed inset title card.
+/// Template 1 — Quarter-Bound: contrasting leather spine with raised foil
+/// hubs and matching corner tips over herringbone twill.
 abstract final class QuarterBoundCover {
   static void draw(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
-    final pal = rand.pick(isDark ? _bookPalettesDark : _bookPalettesLight);
-    final spineColor = isDark ? const Color(0xFF482D1F) : const Color(0xFF3E2419);
+    final pal = rand.pick(isDark ? _palettesDark : _palettesLight);
 
     _fillBackground(canvas, pal.cloth);
-    CoverTextures.drawMoroccoLeather(canvas, pal.texture);
+    CoverTextures.drawHerringboneTwill(canvas, pal.texture);
 
-    // Spine leather wrap.
-    canvas.drawRect(const .fromLTWH(0, 0, 44, 450), Paint()..color = spineColor);
+    canvas.drawRect(const .fromLTWH(0, 0, 48, coverCanvasHeight), Paint()..color = pal.spine);
+    for (final y in const [58.0, 126.0, 225.0, 324.0, 392.0]) {
+      canvas
+        ..drawLine(Offset(6, y), Offset(40, y), _stroke(pal.foil, 2.2, opacityPercent: 85))
+        ..drawLine(Offset(6, y + 4), Offset(40, y + 4), _stroke(pal.foil, 1.0, opacityPercent: 45));
+    }
 
-    // Leather corner tips (half-binding style).
-    final cornerTopRight = Path()
-      ..moveTo(264, 0)
-      ..lineTo(300, 0)
-      ..lineTo(300, 36)
-      ..close();
-    final cornerBottomRight = Path()
-      ..moveTo(264, 450)
-      ..lineTo(300, 450)
-      ..lineTo(300, 414)
-      ..close();
     canvas
-      ..drawPath(cornerTopRight, Paint()..color = spineColor)
-      ..drawPath(cornerBottomRight, Paint()..color = spineColor)
-      ..drawLine(
-        const Offset(264, 0),
-        const Offset(300, 36),
-        _stroke(pal.foil, 1.2, opacityPercent: 80),
-      )
-      ..drawLine(
-        const Offset(264, 450),
-        const Offset(300, 414),
-        _stroke(pal.foil, 1.2, opacityPercent: 80),
-      );
-
-    // Spine tooling: blind groove, gold fillet line, and saddle stitching.
-    final blindGrooveColor = isDark ? const Color(0xFF26160F) : const Color(0xFF20120B);
-    canvas
-      ..drawLine(
-        const Offset(41, 0),
-        const Offset(41, 450),
-        _stroke(blindGrooveColor, 1.6, opacityPercent: 60),
-      )
       ..drawLine(
         const Offset(44, 0),
-        const Offset(44, 450),
-        _stroke(pal.foil, 1.5, opacityPercent: 85),
+        const Offset(44, coverCanvasHeight),
+        _stroke(const Color(0xFF0A0808), 1.8, opacityPercent: 55),
+      )
+      ..drawLine(
+        const Offset(48, 0),
+        const Offset(48, coverCanvasHeight),
+        _stroke(pal.foil, 2.8, opacityPercent: 90),
       );
 
-    final stitchPaint = _stroke(pal.foil, 0.8, opacityPercent: 50);
-    _drawDashedLine(canvas, const Offset(37, 0), const Offset(37, 450), stitchPaint);
-
-    // Stamping ink: gold foil directly on cloth board.
-    final labelInk = pal.foil;
-    const clothCenterX = 172.0;
-
-    // Top rosette fleuron.
-    const rosetteCenter = Offset(clothCenterX, 80);
-    canvas.drawCircle(rosetteCenter, 8, _stroke(labelInk, 1.1));
-    for (var i = 0; i < 8; i++) {
-      final a = i * math.pi / 4;
-      canvas.drawCircle(
-        Offset(rosetteCenter.dx + 5.2 * math.cos(a), rosetteCenter.dy + 5.2 * math.sin(a)),
-        1.1,
-        Paint()..color = labelInk,
-      );
-    }
-    canvas.drawCircle(rosetteCenter, 2, Paint()..color = labelInk);
-
-    _drawTitleAndAuthor(
-      canvas,
-      title: title,
-      author: author,
-      foil: labelInk,
-      x: clothCenterX,
-      titleCenterY: 210,
-      titleWidth: 236,
-      titleSize: 34,
-      letterSpacing: 1,
-      authorWidth: 228,
-      authorSize: 24,
-      ruleGap: 20,
-      ruleWidth: 44,
-    );
-  }
-}
-
-/// Template 2 — Gilded Corner Filigree: double hairline borders with Art
-/// Nouveau corner cartouches and a printer's arabesque fleuron headpiece.
-abstract final class CornerFiligreeCover {
-  static void draw(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
-    final pal = rand.pick(isDark ? _bookPalettesDark : _bookPalettesLight);
-
-    _fillBackground(canvas, pal.cloth);
-    CoverTextures.drawLaidRib(canvas, pal.texture);
-    canvas
-      ..drawRect(const .fromLTWH(12, 12, 276, 426), _stroke(pal.foil, 1.4, opacityPercent: 88))
-      ..drawRect(const .fromLTWH(18, 18, 264, 414), _stroke(pal.foil, 0.8, opacityPercent: 55));
-
-    // Four Art Nouveau corner cartouches: flowing scrolled vines and leaf cusps.
-    const corners = [
-      (22.0, 22.0, 1.0, 1.0),
-      (278.0, 22.0, -1.0, 1.0),
-      (278.0, 428.0, -1.0, -1.0),
-      (22.0, 428.0, 1.0, -1.0),
-    ];
-    for (final (x, y, sx, sy) in corners) {
-      final vine = Path()
-        ..moveTo(x + 36 * sx, y)
-        ..quadraticBezierTo(x + 5 * sx, y, x, y + 5 * sy)
-        ..lineTo(x, y + 36 * sy);
-      canvas
-        ..drawPath(vine, _stroke(pal.foil, 1.3))
-        ..drawCircle(Offset(x + 36 * sx, y), 1.5, Paint()..color = pal.foil)
-        ..drawCircle(Offset(x, y + 36 * sy), 1.5, Paint()..color = pal.foil);
-
-      final cusp = Path()
-        ..moveTo(x + 16 * sx, y)
-        ..quadraticBezierTo(x + 12 * sx, y + 12 * sy, x, y + 16 * sy)
-        ..quadraticBezierTo(x + 8 * sx, y + 8 * sy, x + 16 * sx, y)
-        ..close();
-      canvas
-        ..drawPath(cusp, Paint()..color = pal.foil.alphaPercent(90))
-        ..drawCircle(Offset(x + 20 * sx, y + 20 * sy), 1.8, Paint()..color = pal.foil);
-    }
-
-    // Printer's arabesque fleuron headpiece.
-    const headpieceCenter = Offset(150, 84);
-    final bud = Path()
-      ..moveTo(headpieceCenter.dx, headpieceCenter.dy - 6)
-      ..lineTo(headpieceCenter.dx + 3.5, headpieceCenter.dy)
-      ..lineTo(headpieceCenter.dx, headpieceCenter.dy + 6)
-      ..lineTo(headpieceCenter.dx - 3.5, headpieceCenter.dy)
+    final cornerTopRight = Path()
+      ..moveTo(254, 0)
+      ..lineTo(300, 0)
+      ..lineTo(300, 46)
       ..close();
-    canvas.drawPath(bud, Paint()..color = pal.foil);
-
-    final voluteL = Path()
-      ..moveTo(headpieceCenter.dx - 4, headpieceCenter.dy)
-      ..cubicTo(
-        headpieceCenter.dx - 14,
-        headpieceCenter.dy - 7,
-        headpieceCenter.dx - 26,
-        headpieceCenter.dy + 7,
-        headpieceCenter.dx - 38,
-        headpieceCenter.dy,
-      )
-      ..cubicTo(
-        headpieceCenter.dx - 46,
-        headpieceCenter.dy - 5,
-        headpieceCenter.dx - 52,
-        headpieceCenter.dy + 3,
-        headpieceCenter.dx - 54,
-        headpieceCenter.dy,
-      );
-    final voluteR = Path()
-      ..moveTo(headpieceCenter.dx + 4, headpieceCenter.dy)
-      ..cubicTo(
-        headpieceCenter.dx + 14,
-        headpieceCenter.dy - 7,
-        headpieceCenter.dx + 26,
-        headpieceCenter.dy + 7,
-        headpieceCenter.dx + 38,
-        headpieceCenter.dy,
-      )
-      ..cubicTo(
-        headpieceCenter.dx + 46,
-        headpieceCenter.dy - 5,
-        headpieceCenter.dx + 52,
-        headpieceCenter.dy + 3,
-        headpieceCenter.dx + 54,
-        headpieceCenter.dy,
-      );
+    final cornerBottomRight = Path()
+      ..moveTo(254, 450)
+      ..lineTo(300, 450)
+      ..lineTo(300, 404)
+      ..close();
     canvas
-      ..drawPath(voluteL, _stroke(pal.foil, 1.2))
-      ..drawPath(voluteR, _stroke(pal.foil, 1.2))
-      ..drawCircle(
-        Offset(headpieceCenter.dx - 56, headpieceCenter.dy),
-        1.8,
-        Paint()..color = pal.foil,
+      ..drawPath(cornerTopRight, Paint()..color = pal.spine)
+      ..drawPath(cornerBottomRight, Paint()..color = pal.spine)
+      ..drawLine(
+        const Offset(254, 0),
+        const Offset(300, 46),
+        _stroke(pal.foil, 2.2, opacityPercent: 88),
       )
-      ..drawCircle(
-        Offset(headpieceCenter.dx + 56, headpieceCenter.dy),
-        1.8,
-        Paint()..color = pal.foil,
-      )
-      ..drawCircle(
-        Offset(headpieceCenter.dx - 24, headpieceCenter.dy - 2.5),
-        1.3,
-        Paint()..color = pal.foil,
-      )
-      ..drawCircle(
-        Offset(headpieceCenter.dx + 24, headpieceCenter.dy - 2.5),
-        1.3,
-        Paint()..color = pal.foil,
+      ..drawLine(
+        const Offset(254, 450),
+        const Offset(300, 404),
+        _stroke(pal.foil, 2.2, opacityPercent: 88),
       );
 
-    _drawTitleAndAuthor(
+    _drawDiamondMark(canvas, const Offset(174, 74), 6.5, pal.foil.alphaPercent(90));
+    canvas
+      ..drawCircle(const Offset(158, 74), 2.0, Paint()..color = pal.foil.alphaPercent(70))
+      ..drawCircle(const Offset(190, 74), 2.0, Paint()..color = pal.foil.alphaPercent(70));
+
+    CoverStack.draw(
       canvas,
-      title: title,
-      author: author,
-      foil: pal.foil,
-      titleCenterY: 212,
-      titleWidth: 236,
-      lineHeight: 1.18,
-      authorWidth: 226,
-      ruleWidth: 50,
+      zone: const .fromLTRB(74, 114, 274, 412),
+      items: [
+        StackText(
+          title,
+          _garamondTitle(pal.foil, 198, baseSize: _isShortTitle(title) ? 44 : 36),
+          role: .title,
+        ),
+        const StackGap(0.65),
+        _swelledStackRule(pal.foil, widthFactor: 0.45, minWidth: 36),
+        const StackGap(0.55),
+        StackText(author, _garamondAuthor(pal.foil.alphaPercent(92), 194), role: .author),
+      ],
     );
+    _drawOuterRim(canvas, isDark);
   }
 }
 
-/// Template 3 — Fine Press Medallion: sunburst circular medallion holding
-/// the title's initial over diamond buckram cloth.
-abstract final class FinePressMedallionCover {
+/// Template 2 — Folio Medallion: solid duotone monogram seal (circle,
+/// lozenge, or octagon) with knocked-out EB Garamond initial.
+abstract final class FolioMedallionCover {
   static void draw(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
-    final pal = rand.pick(isDark ? _bookPalettesDark : _bookPalettesLight);
+    final pal = rand.pick(isDark ? _palettesDark : _palettesLight);
+    final shape = rand.nextInt(3);
 
     _fillBackground(canvas, pal.cloth);
     CoverTextures.drawDiamondBuckram(canvas, pal.texture);
 
-    canvas.drawRect(const .fromLTWH(16, 16, 268, 418), _stroke(pal.foil, 1.4, opacityPercent: 85));
+    canvas
+      ..drawRect(const .fromLTWH(16, 16, 268, 418), _stroke(pal.foil, 2.4, opacityPercent: 85))
+      ..drawRect(const .fromLTWH(22, 22, 256, 406), _stroke(pal.foil, 0.9, opacityPercent: 35));
 
-    // Top sunburst medallion.
-    const medallionCenter = Offset(150, 84);
+    const center = Offset(150, 114);
+    const r = 52.0;
+    final fillPaint = Paint()..color = pal.foil;
+    final haloPaint = _stroke(pal.foil, 1.3, opacityPercent: 55);
 
-    // 16-point radiant sunburst collar rays.
-    const numRays = 16;
-    for (var i = 0; i < numRays; i++) {
-      final a = i * 2 * math.pi / numRays;
-      final dx = math.cos(a);
-      final dy = math.sin(a);
-      canvas.drawLine(
-        Offset(medallionCenter.dx + 29 * dx, medallionCenter.dy + 29 * dy),
-        Offset(medallionCenter.dx + 34 * dx, medallionCenter.dy + 34 * dy),
-        _stroke(pal.foil, 1.2, opacityPercent: 90),
-      );
+    switch (shape) {
+      case 0:
+        canvas
+          ..drawCircle(center, r, fillPaint)
+          ..drawCircle(center, r + 6, haloPaint);
+      case 1:
+        Path lozenge(double radius) => Path()
+          ..moveTo(center.dx, center.dy - radius)
+          ..lineTo(center.dx + radius, center.dy)
+          ..lineTo(center.dx, center.dy + radius)
+          ..lineTo(center.dx - radius, center.dy)
+          ..close();
+        canvas
+          ..drawPath(lozenge(r * 1.12), fillPaint)
+          ..drawPath(lozenge((r + 7) * 1.12), haloPaint);
+      default:
+        Path octagon(double radius) {
+          final path = Path();
+          for (var i = 0; i < 8; i++) {
+            final a = i * math.pi / 4 + math.pi / 8;
+            final x = center.dx + radius * math.cos(a);
+            final y = center.dy + radius * math.sin(a);
+            if (i == 0) {
+              path.moveTo(x, y);
+            } else {
+              path.lineTo(x, y);
+            }
+          }
+          return path..close();
+        }
+        canvas
+          ..drawPath(octagon(r * 1.04), fillPaint)
+          ..drawPath(octagon((r + 6.5) * 1.04), haloPaint);
     }
 
-    canvas.drawCircle(medallionCenter, 28, _stroke(pal.foil, 1.5));
-    _drawDashedCircle(canvas, medallionCenter, 23.5, _stroke(pal.foil, 0.9), dash: 2.5, gap: 2.5);
-
-    // Flanking horizontal ornament rules with diamond terminals.
     canvas
       ..drawLine(
-        const Offset(65, 84),
-        const Offset(108, 84),
-        _stroke(pal.foil, 1.2, opacityPercent: 80),
+        const Offset(42, 114),
+        const Offset(76, 114),
+        _stroke(pal.foil, 1.4, opacityPercent: 65),
       )
       ..drawLine(
-        const Offset(192, 84),
-        const Offset(235, 84),
-        _stroke(pal.foil, 1.2, opacityPercent: 80),
+        const Offset(224, 114),
+        const Offset(258, 114),
+        _stroke(pal.foil, 1.4, opacityPercent: 65),
       );
-    final termL = Path()
-      ..moveTo(65, 81)
-      ..lineTo(68, 84)
-      ..lineTo(65, 87)
-      ..lineTo(62, 84)
-      ..close();
-    final termR = Path()
-      ..moveTo(235, 81)
-      ..lineTo(238, 84)
-      ..lineTo(235, 87)
-      ..lineTo(232, 84)
-      ..close();
-    canvas
-      ..drawPath(termL, Paint()..color = pal.foil)
-      ..drawPath(termR, Paint()..color = pal.foil);
 
+    final ch = _initial(title);
+    final isWide = ch == 'W' || ch == 'M';
+    final glyphSize = shape == 1 ? (isWide ? 48.0 : 56.0) : (isWide ? 56.0 : 66.0);
     final initialPainter = TextPainter(
       text: TextSpan(
-        text: _initial(title),
-        style: _cinzel(fontSize: 26, fontWeight: coverTitleWeight).copyWith(color: pal.foil),
+        text: ch,
+        style: TextStyle(
+          fontFamily: _coverFontFamily,
+          fontWeight: .w600,
+          fontSize: glyphSize,
+          height: 1.0,
+          color: pal.cloth,
+        ),
       ),
       textDirection: .ltr,
     )..layout();
     initialPainter.paint(
       canvas,
-      Offset(
-        medallionCenter.dx - (initialPainter.width / 2),
-        medallionCenter.dy - (initialPainter.height / 2),
+      Offset(center.dx - initialPainter.width / 2, center.dy - initialPainter.height / 2 - 2),
+    );
+
+    CoverStack.draw(
+      canvas,
+      zone: const .fromLTRB(40, 194, 260, 412),
+      items: [
+        StackText(title, _garamondTitle(pal.foil, 212, baseSize: 36, minSize: 23), role: .title),
+        const StackGap(),
+        _swelledStackRule(pal.foil, widthFactor: 0.42),
+        const StackGap(0.5),
+        StackText(author, _garamondAuthor(pal.foil.alphaPercent(92), 208), role: .author),
+      ],
+    );
+    _drawOuterRim(canvas, isDark);
+  }
+}
+
+/// Template 3 — Arch Bookplate: sculptural Roman arch archival inlay framed by
+/// woven cloth.
+abstract final class ArchBookplateCover {
+  static void draw(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
+    final pal = rand.pick(isDark ? _palettesDark : _palettesLight);
+
+    _fillBackground(canvas, pal.cloth);
+    CoverTextures.drawLinenWeave(canvas, pal.texture);
+
+    Path archPath(Rect r, double bottomRadius) {
+      final radius = r.width / 2;
+      return Path()
+        ..moveTo(r.left, r.top + radius)
+        ..arcTo(Rect.fromLTWH(r.left, r.top, r.width, r.width), math.pi, math.pi, false)
+        ..lineTo(r.right, r.bottom - bottomRadius)
+        ..quadraticBezierTo(r.right, r.bottom, r.right - bottomRadius, r.bottom)
+        ..lineTo(r.left + bottomRadius, r.bottom)
+        ..quadraticBezierTo(r.left, r.bottom, r.left, r.bottom - bottomRadius)
+        ..close();
+    }
+
+    const outerRect = Rect.fromLTRB(26, 26, 274, 424);
+    const innerRect = Rect.fromLTRB(33, 33, 267, 417);
+    final outerArch = archPath(outerRect, 10);
+    final innerArch = archPath(innerRect, 7);
+
+    canvas
+      ..drawPath(outerArch, Paint()..color = pal.paper)
+      ..drawPath(outerArch, _stroke(pal.paperBorder, 2.6, opacityPercent: 90))
+      ..drawPath(innerArch, _stroke(pal.paperInk, 1.1, opacityPercent: 35));
+
+    _drawDiamondMark(canvas, const Offset(150, 74), 5.0, pal.paperInk.alphaPercent(72));
+
+    final authorStack = CoverStack.draw(
+      canvas,
+      zone: const .fromLTRB(48, 332, 252, 404),
+      anchor: .bottom,
+      items: [
+        StackText(
+          author,
+          _garamondAuthor(pal.paperInk.alphaPercent(88), 196, baseSize: 25, minSize: 20),
+          role: .author,
+        ),
+      ],
+    );
+    final authorTop = authorStack.rects.isEmpty ? 390.0 : authorStack.rects.first.top;
+
+    CoverStack.draw(
+      canvas,
+      zone: .fromLTRB(48, 102, 252, authorTop - 16),
+      items: [
+        StackText(
+          title,
+          _garamondTitle(pal.paperInk, 198, baseSize: 36, minSize: 22),
+          role: .title,
+        ),
+        const StackGap(),
+        _swelledStackRule(pal.paperInk, widthFactor: 0.40, minWidth: 32),
+      ],
+    );
+    _drawOuterRim(canvas, isDark);
+  }
+}
+
+/// Template 4 — Bookcloth Plaque: laid-rib cloth framing a height-capped pasted
+/// archival paper label.
+abstract final class BookclothPlaqueCover {
+  static void draw(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
+    final pal = rand.pick(isDark ? _palettesDark : _palettesLight);
+
+    _fillBackground(canvas, pal.cloth);
+    CoverTextures.drawLaidRib(canvas, pal.texture);
+
+    canvas.drawRect(const .fromLTWH(16, 16, 268, 418), _stroke(pal.foil, 2.4, opacityPercent: 85));
+
+    const plaqueWidth = 212.0;
+    const innerWidth = 176.0;
+    const maxInnerHeight = 224.0;
+
+    final stackItems = [
+      StackText(
+        title,
+        _garamondTitle(pal.paperInk, innerWidth, baseSize: 34, minSize: 21),
+        role: .title,
       ),
+      const StackGap(0.55),
+      _swelledStackRule(pal.paperInk, widthFactor: 0.42, minWidth: 32),
+      const StackGap(0.5),
+      StackText(
+        author,
+        _garamondAuthor(pal.paperInk.alphaPercent(88), innerWidth, baseSize: 25, minSize: 19),
+        role: .author,
+      ),
+    ];
+
+    final measured = CoverStack.layout(
+      zone: const .fromLTRB(62, 0, 62 + innerWidth, maxInnerHeight),
+      items: stackItems,
+      anchor: .top,
+      recordDebug: false,
     );
 
-    _drawTitleAndAuthor(
-      canvas,
-      title: title,
-      author: author,
-      foil: pal.foil,
-      titleCenterY: 215,
-      titleWidth: 242,
-      authorWidth: 232,
-      ruleGap: 20,
-      ruleOpacityPercent: 65,
-    );
+    final contentH = measured.rects.isEmpty
+        ? 90.0
+        : measured.rects.last.bottom - measured.rects.first.top;
+    final plaqueH = (contentH + 52.0).clamp(132.0, 278.0);
+    final plaqueTop = (205.0 - plaqueH / 2).clamp(48.0, 130.0);
+    final plaqueRect = Rect.fromLTWH((300 - plaqueWidth) / 2, plaqueTop, plaqueWidth, plaqueH);
+
+    canvas
+      ..drawRect(
+        plaqueRect.shift(const Offset(0, 3)),
+        Paint()..color = const Color(0xFF000000).alphaPercent(19),
+      )
+      ..drawRect(plaqueRect, Paint()..color = pal.paper)
+      ..drawRect(plaqueRect, _stroke(pal.paperBorder, 2.2, opacityPercent: 90))
+      ..drawRect(plaqueRect.deflate(6), _stroke(pal.paperInk, 1.0, opacityPercent: 40));
+
+    CoverStack.draw(canvas, zone: plaqueRect.deflate(18), items: stackItems);
+
+    final markY = ((plaqueRect.bottom + 434) / 2).clamp(368.0, 396.0);
+    _drawDiamondMark(canvas, Offset(150, markY), 5.5, pal.foil.alphaPercent(85));
+    _drawOuterRim(canvas, isDark);
   }
 }
 
-/// Template 4 — Debossed Heritage Panel: tactile blind-debossed sunken field
-/// with bevel shading and a faceted Oxford header diamond on herringbone twill.
-abstract final class DebossedHeritageCover {
+/// Template 5 — Banded Meridian: cloth top and bottom bands framing an archival
+/// center field with a meridian observatory dome seated on the upper horizon.
+abstract final class BandedMeridianCover {
   static void draw(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
-    final pal = rand.pick(isDark ? _bookPalettesDark : _bookPalettesLight);
-    final shadowColor = isDark ? const Color(0xFF100B08) : const Color(0xFF261D16);
+    final pal = rand.pick(isDark ? _palettesDark : _palettesLight);
 
     _fillBackground(canvas, pal.cloth);
-    CoverTextures.drawHerringboneTwill(canvas, pal.texture);
+    CoverTextures.drawDiamondBuckram(canvas, pal.texture);
 
-    // Sunken inner field with 3D tactile deboss bevel shading.
-    canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(const .fromLTWH(18, 18, 264, 414), const .circular(3)),
-        Paint()..color = shadowColor.alphaPercent(22),
-      )
-      // Top and left recessed lip (ambient overhead shadow).
-      ..drawLine(
-        const Offset(18, 19),
-        const Offset(282, 19),
-        _stroke(shadowColor, 2, opacityPercent: 65),
-      )
-      ..drawLine(
-        const Offset(19, 18),
-        const Offset(19, 432),
-        _stroke(shadowColor, 2, opacityPercent: 65),
-      )
-      // Bottom and right recessed bevel (ambient highlight sheen).
-      ..drawLine(
-        const Offset(19, 432),
-        const Offset(282, 432),
-        _stroke(pal.foil, 1, opacityPercent: 35),
-      )
-      ..drawLine(
-        const Offset(282, 19),
-        const Offset(282, 432),
-        _stroke(pal.foil, 1, opacityPercent: 35),
-      )
-      // Inner gold hairline frame.
-      ..drawRRect(
-        RRect.fromRectAndRadius(const .fromLTWH(24, 24, 252, 402), const .circular(2)),
-        _stroke(pal.foil, 1.1, opacityPercent: 85),
-      )
-      // Header diamond ornament: faceted Oxford diamond with wing rules and pearls.
-      ..drawLine(
-        const Offset(105, 84),
-        const Offset(195, 84),
-        _stroke(pal.foil, 1.2, opacityPercent: 80),
-      );
-    final diamond = Path()
-      ..moveTo(150, 74)
-      ..lineTo(160, 84)
-      ..lineTo(150, 94)
-      ..lineTo(140, 84)
-      ..close();
-    canvas.drawPath(diamond, Paint()..color = pal.foil);
-    final innerDiamond = Path()
-      ..moveTo(150, 77)
-      ..lineTo(157, 84)
-      ..lineTo(150, 91)
-      ..lineTo(143, 84)
-      ..close();
-    canvas
-      ..drawPath(innerDiamond, Paint()..color = pal.cloth)
-      ..drawCircle(const Offset(150, 84), 1.8, Paint()..color = pal.foil)
-      ..drawCircle(const Offset(100, 84), 1.6, Paint()..color = pal.foil)
-      ..drawCircle(const Offset(200, 84), 1.6, Paint()..color = pal.foil);
+    const bandTop = 114.0;
+    const bandBottom = 342.0;
 
-    _drawTitleAndAuthor(
-      canvas,
-      title: title,
-      author: author,
-      foil: pal.foil,
-      titleCenterY: 212,
-      titleWidth: 234,
-      authorWidth: 224,
-      ruleOpacityPercent: 70,
+    canvas.drawRect(
+      const .fromLTRB(0, bandTop, coverCanvasWidth, bandBottom),
+      Paint()..color = pal.paper,
     );
-  }
-}
 
-/// Template 5 — Celestial Starline: astrolabe celestial dome arcs with
-/// degree tick marks, radiant rays, and diamond starbursts over moiré silk.
-abstract final class CelestialStarlineCover {
-  static void draw(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
-    final pal = rand.pick(isDark ? _bookPalettesDark : _bookPalettesLight);
-
-    _fillBackground(canvas, pal.cloth);
-    CoverTextures.drawMoireSilk(canvas, pal.texture);
-
-    canvas.drawRect(const .fromLTWH(15, 15, 270, 420), _stroke(pal.foil, 1.3, opacityPercent: 88));
-
-    // Celestial astrolabe dome, clipped to the upper hemisphere.
-    const domeCenter = Offset(150, 138);
+    const domeCenter = Offset(150, bandTop);
     canvas
       ..save()
-      ..clipRect(const .fromLTWH(0, 0, coverCanvasWidth, 140));
-
-    const domeArcs = [(90.0, 1.4), (68.0, 0.9), (48.0, 0.9), (28.0, 0.9)];
-    for (final (radius, strokeWidth) in domeArcs) {
-      canvas.drawCircle(domeCenter, radius, _stroke(pal.foil, strokeWidth));
+      ..clipRect(const .fromLTWH(0, 0, coverCanvasWidth, bandTop));
+    for (final (r, w) in const [(68.0, 2.4), (46.0, 1.4), (24.0, 1.2)]) {
+      canvas.drawCircle(domeCenter, r, _stroke(pal.foil, w, opacityPercent: 90));
     }
-
-    // 13 astronomical degree tick marks along the outer dome arc (0°..180°).
-    for (var deg = 0; deg <= 180; deg += 15) {
+    for (final deg in const [-50.0, -25.0, 0.0, 25.0, 50.0]) {
       final rad = deg * math.pi / 180;
-      final dx = -math.cos(rad);
-      final dy = -math.sin(rad);
       canvas.drawLine(
-        Offset(domeCenter.dx + 86 * dx, domeCenter.dy + 86 * dy),
-        Offset(domeCenter.dx + 90 * dx, domeCenter.dy + 90 * dy),
-        _stroke(pal.foil, 1, opacityPercent: 75),
+        Offset(domeCenter.dx + 12 * math.sin(rad), domeCenter.dy - 12 * math.cos(rad)),
+        Offset(domeCenter.dx + 68 * math.sin(rad), domeCenter.dy - 68 * math.cos(rad)),
+        _stroke(pal.foil, 1.5, opacityPercent: 72),
       );
     }
-
-    // Seven radiant rays at -60°..60° from vertical.
-    for (final degrees in const [-60.0, -40.0, -20.0, 0.0, 20.0, 40.0, 60.0]) {
-      final angle = degrees * math.pi / 180;
-      final dx = math.sin(angle);
-      final dy = -math.cos(angle);
-      canvas.drawLine(
-        Offset(domeCenter.dx + 14 * dx, domeCenter.dy + 14 * dy),
-        Offset(domeCenter.dx + 88 * dx, domeCenter.dy + 88 * dy),
-        _stroke(pal.foil, 1, opacityPercent: 80),
-      );
-    }
-
-    // 4-point diamond starbursts (glints).
-    void drawStar(double cx, double cy, double r, double w) {
-      final star = Path()
-        ..moveTo(cx, cy - r)
-        ..quadraticBezierTo(cx, cy, cx + w, cy)
-        ..quadraticBezierTo(cx, cy, cx, cy + r)
-        ..quadraticBezierTo(cx, cy, cx - w, cy)
-        ..quadraticBezierTo(cx, cy, cx, cy - r)
-        ..close();
-      canvas
-        ..drawPath(star, Paint()..color = pal.foil)
-        ..drawCircle(Offset(cx, cy), 1, Paint()..color = pal.cloth);
-    }
-
-    drawStar(150, 74, 7, 2.4);
-    drawStar(112, 94, 5, 1.8);
-    drawStar(188, 94, 5, 1.8);
     canvas
-      ..drawCircle(const Offset(82, 114), 1.6, Paint()..color = pal.foil)
-      ..drawCircle(const Offset(218, 114), 1.6, Paint()..color = pal.foil)
       ..restore()
-      // Horizon line below the dome.
+      ..drawCircle(const Offset(150, bandTop - 46), 3.2, Paint()..color = pal.foil)
       ..drawLine(
-        const Offset(36, 144),
-        const Offset(264, 144),
-        _stroke(pal.foil, 1.2, opacityPercent: 80),
+        const Offset(0, bandTop),
+        const Offset(coverCanvasWidth, bandTop),
+        _stroke(pal.paperBorder, 2.8, opacityPercent: 94),
+      )
+      ..drawLine(
+        const Offset(0, bandTop + 5),
+        const Offset(coverCanvasWidth, bandTop + 5),
+        _stroke(pal.paperInk, 1.0, opacityPercent: 35),
+      )
+      ..drawLine(
+        const Offset(0, bandBottom),
+        const Offset(coverCanvasWidth, bandBottom),
+        _stroke(pal.paperBorder, 2.8, opacityPercent: 94),
+      )
+      ..drawLine(
+        const Offset(0, bandBottom - 5),
+        const Offset(coverCanvasWidth, bandBottom - 5),
+        _stroke(pal.paperInk, 1.0, opacityPercent: 35),
       );
 
-    _drawTitleAndAuthor(
+    CoverStack.draw(
       canvas,
-      title: title,
-      author: author,
-      foil: pal.foil,
-      titleCenterY: 236,
-      titleWidth: 236,
-      authorWidth: 226,
-      ruleGap: 20,
-      ruleOpacityPercent: 70,
+      zone: const .fromLTRB(30, bandTop + 18, 270, bandBottom - 18),
+      items: [
+        StackText(
+          title,
+          _garamondTitle(pal.paperInk, 232, baseSize: 38, minSize: 22, maxLines: 4),
+          role: .title,
+        ),
+        const StackGap(),
+        _swelledStackRule(pal.paperInk, widthFactor: 0.42),
+      ],
     );
+
+    CoverStack.draw(
+      canvas,
+      zone: const .fromLTRB(30, bandBottom + 16, 270, 434),
+      items: [StackText(author, _garamondAuthor(pal.foil, 230), role: .author)],
+    );
+    _drawOuterRim(canvas, isDark);
   }
 }
