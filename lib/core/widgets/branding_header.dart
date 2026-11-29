@@ -1,13 +1,11 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/navigation/use_route_arrived.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/ficshelf_mark.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-class BrandingHeader extends HookWidget {
+class BrandingHeader extends StatelessWidget {
   const new({super.key, this.title, this.subtitle, this.iconSize = 64});
   final String? title;
   final String? subtitle;
@@ -18,7 +16,6 @@ class BrandingHeader extends HookWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
-    final entranceTarget = useRouteArrived(progress: 0.1) ? 1.0 : 0.0;
 
     return Column(
       children: [
@@ -32,7 +29,7 @@ class BrandingHeader extends HookWidget {
             )
             .animate(onPlay: (controller) => controller.repeat(reverse: true))
             .moveY(begin: -2, end: 2, duration: 2.seconds, curve: Curves.easeInOut)
-            .animate(target: entranceTarget)
+            .animate()
             .fadeIn(duration: 600.ms)
             .scale(begin: const Offset(0.8, 0.8), curve: Curves.easeOutBack),
         const SizedBox(height: AppSpacing.lg),
@@ -44,7 +41,7 @@ class BrandingHeader extends HookWidget {
                 letterSpacing: -1,
               ),
             )
-            .animate(target: entranceTarget)
+            .animate()
             .fadeIn(delay: 200.ms, duration: 600.ms)
             .slideX(begin: 0.1, curve: Curves.easeOut),
         if (title != null) ...[
@@ -53,7 +50,7 @@ class BrandingHeader extends HookWidget {
                 title!,
                 style: typeScale.headlineSmall.copyWith(fontWeight: .w500, color: scheme.secondary),
               )
-              .animate(target: entranceTarget)
+              .animate()
               .fadeIn(delay: 400.ms, duration: 600.ms)
               .slideX(begin: 0.1, curve: Curves.easeOut),
         ],
@@ -63,7 +60,7 @@ class BrandingHeader extends HookWidget {
             subtitle!,
             textAlign: .center,
             style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-          ).animate(target: entranceTarget).fadeIn(delay: 600.ms, duration: 600.ms),
+          ).animate().fadeIn(delay: 600.ms, duration: 600.ms),
         ],
       ],
     );

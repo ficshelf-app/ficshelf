@@ -1,7 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/navigation/use_route_arrived.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/floating_toolbar.dart';
 import 'package:ficshelf/features/details/use_details_controller.dart';
@@ -24,7 +23,6 @@ class DetailsScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final controller = useDetailsController(ficId: ficId, initialFic: initialFic);
-    final hasRouteArrived = useRouteArrived();
 
     return Scaffold(
       extendBody: true,
@@ -81,7 +79,7 @@ class DetailsScreen extends HookWidget {
         ],
       ),
       bottomNavigationBar: FloatingToolbar(
-        isReady: controller.isPageReady && hasRouteArrived,
+        isReady: controller.isPageReady,
         actions: [
           if (controller.canDownload)
             M3EToolbarAction(
