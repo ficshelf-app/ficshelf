@@ -75,8 +75,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
+    final scheme = M3ETheme.of(context).colorScheme;
     final topPadding = MediaQuery.paddingOf(context).top;
 
     final range = maxExtent - minExtent;
@@ -111,135 +110,21 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
               ),
 
             if (progress > 0.05)
-              Positioned(
+              _HeroExpanded(
                 top: topPadding + kToolbarHeight - (shrinkOffset * 0.4),
-                left: AppSpacing.lg,
-                right: AppSpacing.lg,
-                height: 226,
-                child: Opacity(
-                  opacity: (progress - 0.25).clamp(0.0, 1.0) / 0.75,
-                  child: Row(
-                    children: [
-                      if (isLoading)
-                        FicCover.placeholder(144)
-                      else if (fic != null)
-                        FicCover(fic: fic!, width: 144),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (isLoading) ...[
-                              const CustomShimmer(height: 24, width: 160, radius: AppRadius.sm),
-                              const SizedBox(height: AppSpacing.sm),
-                              const CustomShimmer(height: 16, width: 100, radius: AppRadius.sm),
-                              const SizedBox(height: AppSpacing.md),
-                              const CustomShimmer(height: 28, width: 120, radius: AppRadius.round),
-                            ] else if (fic != null) ...[
-                              if (update case final update?) ...[
-                                RefreshUpdateBadge(update),
-                                const SizedBox(height: AppSpacing.sm),
-                              ],
-                              Text(
-                                fic!.title,
-                                style: theme.typeScale.headlineSmall.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.15,
-                                ),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              M3ETappable(
-                                onTap: () {
-                                  context.router.navigate(LibraryRoute(q: fic!.author));
-                                },
-                                builder: (context, state) {
-                                  final color = state.hovered || state.pressed
-                                      ? scheme.primary
-                                      : scheme.onSurfaceVariant;
-                                  return Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          fic!.author,
-                                          style: theme.typeScale.bodyMedium.copyWith(
-                                            color: color,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      Icon(
-                                        M3EIcons.chevron_right_rounded,
-                                        size: AppIconSize.md,
-                                        color: color,
-                                      ),
-                                    ],
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              _ShelvesSummary(shelves: shelves, onManage: manageShelves),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                opacity: (progress - 0.25).clamp(0.0, 1.0) / 0.75,
+                isLoading: isLoading,
+                fic: fic,
+                shelves: shelves,
+                onManageShelves: manageShelves,
+                update: update,
               ),
 
-            Positioned(
+            _HeroCollapsedBar(
               top: topPadding,
-              left: 0,
-              right: 0,
-              height: kToolbarHeight,
-              child: Row(
-                children: [
-                  const SizedBox(width: AppSpacing.xs),
-                  const AppBackButton(),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Opacity(
-                      opacity: (1.0 - (progress / 0.35)).clamp(0.0, 1.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            fic?.title ?? '',
-                            style: theme.typography.emphasized.titleMedium,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (fic?.author.isNotEmpty == true)
-                            Text(
-                              fic!.author,
-                              style: theme.typeScale.labelSmall.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (fic?.source != null)
-                    M3EIconButton(
-                      icon: const Icon(M3EIcons.open_in_browser_rounded),
-                      tooltip: 'Open in browser',
-                      onPressed: () => onOpenSource(fic!.source!),
-                      variant: .standard,
-                    ),
-                  const SizedBox(width: AppSpacing.xs),
-                ],
-              ),
+              titleOpacity: (1.0 - (progress / 0.35)).clamp(0.0, 1.0),
+              fic: fic,
+              onOpenSource: onOpenSource,
             ),
           ],
         ),
@@ -253,6 +138,182 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
         oldDelegate.isLoading != isLoading ||
         oldDelegate.shelves != shelves ||
         oldDelegate.update != update;
+  }
+}
+
+class _HeroExpanded extends StatelessWidget {
+  const new({
+    required this.top,
+    required this.opacity,
+    required this.isLoading,
+    required this.fic,
+    required this.shelves,
+    required this.onManageShelves,
+    required this.update,
+  });
+  final double top;
+  final double opacity;
+  final bool isLoading;
+  final Fic? fic;
+  final List<Shelf> shelves;
+  final VoidCallback onManageShelves;
+  final RefreshUpdate? update;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+    final fic = this.fic;
+
+    return Positioned(
+      top: top,
+      left: AppSpacing.lg,
+      right: AppSpacing.lg,
+      height: 226,
+      child: Opacity(
+        opacity: opacity,
+        child: Row(
+          children: [
+            if (isLoading)
+              FicCover.placeholder(144)
+            else if (fic != null)
+              FicCover(fic: fic, width: 144),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isLoading) ...[
+                    const CustomShimmer(height: 24, width: 160, radius: AppRadius.sm),
+                    const SizedBox(height: AppSpacing.sm),
+                    const CustomShimmer(height: 16, width: 100, radius: AppRadius.sm),
+                    const SizedBox(height: AppSpacing.md),
+                    const CustomShimmer(height: 28, width: 120, radius: AppRadius.round),
+                  ] else if (fic != null) ...[
+                    if (update case final update?) ...[
+                      RefreshUpdateBadge(update),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
+                    Text(
+                      fic.title,
+                      style: theme.typeScale.headlineSmall.copyWith(
+                        fontWeight: FontWeight.w700,
+                        height: 1.15,
+                      ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    M3ETappable(
+                      onTap: () {
+                        context.router.navigate(LibraryRoute(q: fic.author));
+                      },
+                      builder: (context, state) {
+                        final color = state.hovered || state.pressed
+                            ? scheme.primary
+                            : scheme.onSurfaceVariant;
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                fic.author,
+                                style: theme.typeScale.bodyMedium.copyWith(
+                                  color: color,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Icon(
+                              M3EIcons.chevron_right_rounded,
+                              size: AppIconSize.md,
+                              color: color,
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    _ShelvesSummary(shelves: shelves, onManage: onManageShelves),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HeroCollapsedBar extends StatelessWidget {
+  const new({
+    required this.top,
+    required this.titleOpacity,
+    required this.fic,
+    required this.onOpenSource,
+  });
+  final double top;
+  final double titleOpacity;
+  final Fic? fic;
+  final Future<void> Function(String url) onOpenSource;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    final fic = this.fic;
+
+    return Positioned(
+      top: top,
+      left: 0,
+      right: 0,
+      height: kToolbarHeight,
+      child: Row(
+        children: [
+          const SizedBox(width: AppSpacing.xs),
+          const AppBackButton(),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Opacity(
+              opacity: titleOpacity,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    fic?.title ?? '',
+                    style: theme.typography.emphasized.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (fic != null && fic.author.isNotEmpty)
+                    Text(
+                      fic.author,
+                      style: theme.typeScale.labelSmall.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (fic?.source case final source?)
+            M3EIconButton(
+              icon: const Icon(M3EIcons.open_in_browser_rounded),
+              tooltip: 'Open in browser',
+              onPressed: () => onOpenSource(source),
+              variant: .standard,
+            ),
+          const SizedBox(width: AppSpacing.xs),
+        ],
+      ),
+    );
   }
 }
 
