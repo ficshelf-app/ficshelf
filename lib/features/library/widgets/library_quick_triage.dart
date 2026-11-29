@@ -54,7 +54,7 @@ Future<void> showLibraryQuickTriage(
       barrierDismissible: true,
       barrierColor: Colors.transparent,
       transitionDuration: disableAnimations ? .zero : AppMotion.medium,
-      reverseTransitionDuration: disableAnimations ? .zero : AppMotion.short,
+      reverseTransitionDuration: disableAnimations ? .zero : AppMotion.medium,
       pageBuilder: (_, _, _) => const SizedBox.shrink(),
       transitionsBuilder: (routeContext, animation, _, _) => _LibraryQuickTriageOverlay(
         callerContext: context,
@@ -118,6 +118,7 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
   late CurvedAnimation _entranceCurve;
   late CurvedAnimation _exitCurve;
   late CurvedAnimation _dockOpacity;
+  late Animation<Offset> _dockSlide;
 
   Stream<Fic?>? _ficStream;
   Stream<List<Shelf>>? _shelvesStream;
@@ -144,7 +145,7 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
 
   void _initCurves() {
     final curve = widget.disableAnimations ? Curves.linear : M3EMotion.emphasizedDecelerate;
-    final reverseCurve = widget.disableAnimations ? Curves.linear : M3EMotion.emphasizedAccelerate;
+    final reverseCurve = widget.disableAnimations ? Curves.linear : Curves.easeInOutCubic;
     _entranceCurve = CurvedAnimation(
       parent: widget.animation,
       curve: curve,
@@ -153,15 +154,21 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
     _exitCurve = CurvedAnimation(
       parent: widget.animation,
       curve: widget.disableAnimations ? Curves.linear : Curves.easeOutCubic,
-      reverseCurve: reverseCurve,
+      reverseCurve: widget.disableAnimations
+          ? Curves.linear
+          : const Interval(0, 0.45, curve: Curves.easeOut),
     );
     _dockOpacity = widget.disableAnimations
         ? _entranceCurve
         : CurvedAnimation(
             parent: widget.animation,
             curve: const Interval(0.18, 1, curve: M3EMotion.emphasizedDecelerate),
-            reverseCurve: const Interval(0, 0.85, curve: M3EMotion.emphasizedAccelerate),
+            reverseCurve: const Interval(0.55, 1, curve: Curves.easeIn),
           );
+    _dockSlide = Tween<Offset>(
+      begin: widget.disableAnimations ? .zero : const Offset(0, -0.35),
+      end: .zero,
+    ).animate(_dockOpacity);
   }
 
   @override
@@ -256,18 +263,7 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
   @override
   Widget build(BuildContext context) {
     final scheme = M3ETheme.of(context).colorScheme;
-    final screenSize = MediaQuery.sizeOf(context);
     final safePadding = MediaQuery.paddingOf(context);
-
-    final targetWidth = (screenSize.width - AppSpacing.lg * 2).clamp(0.0, _maxCardWidth);
-    final sourceCenterY = widget.sourceRect?.center.dy;
-    final screenCenterY = (safePadding.top + screenSize.height - safePadding.bottom) / 2;
-    final startOffsetY = sourceCenterY == null
-        ? 0.0
-        : (sourceCenterY - screenCenterY).clamp(-200.0, 200.0);
-    final startScale = widget.sourceRect == null || targetWidth <= 0
-        ? 0.94
-        : (widget.sourceRect!.width / targetWidth).clamp(0.88, 0.98);
 
     return Material(
       type: .transparency,
@@ -286,87 +282,83 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
             child: GestureDetector(
               behavior: .translucent,
               onTap: _dismiss,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: _maxCardWidth),
-                  child: SingleChildScrollView(
-                    padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
-                    physics: const BouncingScrollPhysics(),
-                    child: StreamBuilder<Fic?>(
-                      stream: _ficStream,
-                      initialData: widget.fic,
-                      builder: (context, ficSnap) {
-                        final activeFic = ficSnap.data ?? widget.fic;
-                        return StreamBuilder<List<Shelf>>(
-                          stream: _shelvesStream,
-                          initialData: const <Shelf>[],
-                          builder: (context, shelvesSnap) {
-                            final shelves = shelvesSnap.data ?? const <Shelf>[];
-                            return AnimatedBuilder(
-                              animation: _entranceCurve,
-                              builder: (context, child) {
-                                final t = _entranceCurve.value.clamp(0.0, 1.0);
-                                final translateY = widget.disableAnimations
-                                    ? _dragOffsetY
-                                    : lerpDouble(startOffsetY, 0, t)! + _dragOffsetY;
-                                final scale = widget.disableAnimations
-                                    ? 1.0
-                                    : lerpDouble(startScale, 1.0, t)!;
-                                return Transform.translate(
-                                  offset: Offset(0, translateY),
-                                  child: Transform.scale(
-                                    scale: scale,
-                                    child: Opacity(opacity: t, child: child),
+              child: StreamBuilder<Fic?>(
+                stream: _ficStream,
+                initialData: widget.fic,
+                builder: (context, ficSnap) {
+                  final activeFic = ficSnap.data ?? widget.fic;
+                  return StreamBuilder<List<Shelf>>(
+                    stream: _shelvesStream,
+                    initialData: const <Shelf>[],
+                    builder: (context, shelvesSnap) {
+                      final shelves = shelvesSnap.data ?? const <Shelf>[];
+                      return AnimatedBuilder(
+                        animation: _entranceCurve,
+                        builder: (context, child) {
+                          final t = _entranceCurve.value.clamp(0.0, 1.0);
+                          return CustomSingleChildLayout(
+                            delegate: _AnchorTriageLayoutDelegate(
+                              sourceRect: widget.sourceRect,
+                              safePadding: safePadding,
+                              maxCardWidth: _maxCardWidth,
+                              progress: widget.disableAnimations ? 1 : t,
+                              dragOffsetY: _dragOffsetY,
+                            ),
+                            child: Transform.scale(
+                              alignment: .topCenter,
+                              scale: widget.disableAnimations ? 1.0 : lerpDouble(0.95, 1.0, t)!,
+                              child: FadeTransition(opacity: _exitCurve, child: child),
+                            ),
+                          );
+                        },
+                        child: RepaintBoundary(
+                          child: SingleChildScrollView(
+                            physics: const ClampingScrollPhysics(),
+                            child: GestureDetector(
+                              onVerticalDragUpdate: _onVerticalDragUpdate,
+                              onVerticalDragEnd: _onVerticalDragEnd,
+                              child: Column(
+                                mainAxisSize: .min,
+                                crossAxisAlignment: .stretch,
+                                spacing: AppSpacing.sm,
+                                children: [
+                                  _EditorialPreviewCard(
+                                    fic: activeFic,
+                                    update: widget.update,
+                                    showQuickControls:
+                                        widget.showQuickControls && getIt.isRegistered<FicsDao>(),
+                                    onPressed: () => _dismissAndRun(widget.onOpenDetails),
+                                    onStatusChanged: (s) =>
+                                        unawaited(_onStatusChanged(activeFic, s)),
+                                    onStepChapter: (c) => unawaited(_onStepChapter(activeFic, c)),
+                                    onRatingChanged: (r) =>
+                                        unawaited(_onRatingChanged(activeFic, r)),
                                   ),
-                                );
-                              },
-                              child: RepaintBoundary(
-                                child: GestureDetector(
-                                  onVerticalDragUpdate: _onVerticalDragUpdate,
-                                  onVerticalDragEnd: _onVerticalDragEnd,
-                                  child: Column(
-                                    mainAxisSize: .min,
-                                    crossAxisAlignment: .stretch,
-                                    spacing: AppSpacing.sm,
-                                    children: [
-                                      _EditorialPreviewCard(
-                                        fic: activeFic,
-                                        update: widget.update,
-                                        showQuickControls:
-                                            widget.showQuickControls &&
-                                            getIt.isRegistered<FicsDao>(),
-                                        onPressed: () => _dismissAndRun(widget.onOpenDetails),
-                                        onStatusChanged: (s) =>
-                                            unawaited(_onStatusChanged(activeFic, s)),
-                                        onStepChapter: (c) =>
-                                            unawaited(_onStepChapter(activeFic, c)),
-                                        onRatingChanged: (r) =>
-                                            unawaited(_onRatingChanged(activeFic, r)),
-                                      ),
-                                      if (!widget.actions.isEmpty)
-                                        FadeTransition(
-                                          opacity: _dockOpacity,
-                                          child: _EditorialActionDock(
-                                            fic: activeFic,
-                                            shelves: shelves,
-                                            actions: widget.actions,
-                                            onSelect: (callback) {
-                                              AppHaptics.select();
-                                              _dismissAndRun(callback);
-                                            },
-                                          ),
+                                  if (!widget.actions.isEmpty)
+                                    FadeTransition(
+                                      opacity: _dockOpacity,
+                                      child: SlideTransition(
+                                        position: _dockSlide,
+                                        child: _EditorialActionDock(
+                                          fic: activeFic,
+                                          shelves: shelves,
+                                          actions: widget.actions,
+                                          onSelect: (callback) {
+                                            AppHaptics.select();
+                                            _dismissAndRun(callback);
+                                          },
                                         ),
-                                    ],
-                                  ),
-                                ),
+                                      ),
+                                    ),
+                                ],
                               ),
-                            );
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
               ),
             ),
           ),
@@ -374,6 +366,63 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
       ),
     );
   }
+}
+
+class _AnchorTriageLayoutDelegate extends SingleChildLayoutDelegate {
+  const new({
+    required this.sourceRect,
+    required this.safePadding,
+    required this.maxCardWidth,
+    required this.progress,
+    required this.dragOffsetY,
+  });
+
+  final Rect? sourceRect;
+  final EdgeInsets safePadding;
+  final double maxCardWidth;
+  final double progress;
+  final double dragOffsetY;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    final maxW = (constraints.maxWidth - AppSpacing.lg * 2).clamp(0.0, maxCardWidth);
+    final maxH = (constraints.maxHeight - AppSpacing.sm * 2).clamp(0.0, constraints.maxHeight);
+    return BoxConstraints(minWidth: maxW, maxWidth: maxW, maxHeight: maxH);
+  }
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    const minTop = AppSpacing.sm;
+    final maxBottom = (size.height - AppSpacing.sm).clamp(minTop, size.height);
+    final maxAllowedTop = (maxBottom - childSize.height).clamp(minTop, maxBottom);
+
+    final dx = switch (sourceRect) {
+      final rect? => ((rect.center.dx - safePadding.left) - childSize.width / 2).clamp(
+        AppSpacing.lg,
+        (size.width - childSize.width - AppSpacing.lg).clamp(AppSpacing.lg, size.width),
+      ),
+      null => (size.width - childSize.width) / 2,
+    };
+
+    if (sourceRect == null) {
+      final centeredTop = ((size.height - childSize.height) / 2).clamp(minTop, maxAllowedTop);
+      return Offset(dx, centeredTop + dragOffsetY);
+    }
+
+    final rawSourceTop = sourceRect!.top - safePadding.top;
+    final startTop = rawSourceTop.clamp(minTop, maxBottom);
+    final targetTop = rawSourceTop.clamp(minTop, maxAllowedTop);
+    final dy = lerpDouble(startTop, targetTop + dragOffsetY, progress)!;
+    return Offset(dx, dy);
+  }
+
+  @override
+  bool shouldRelayout(covariant _AnchorTriageLayoutDelegate oldDelegate) =>
+      oldDelegate.sourceRect != sourceRect ||
+      oldDelegate.safePadding != safePadding ||
+      oldDelegate.maxCardWidth != maxCardWidth ||
+      oldDelegate.progress != progress ||
+      oldDelegate.dragOffsetY != dragOffsetY;
 }
 
 class _EditorialPreviewCard extends StatelessWidget {

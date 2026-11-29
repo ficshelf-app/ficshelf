@@ -261,4 +261,88 @@ void main() {
     expect(find.bySemanticsLabel('Edit details'), findsOneWidget);
     expect(find.byType(BackdropFilter), findsNothing);
   });
+
+  testWidgets('anchors directly over top item and shifts bottom item up then back on dismiss', (
+    tester,
+  ) async {
+    final fic = buildRichFic();
+    final topKey = GlobalKey();
+    final bottomKey = GlobalKey();
+
+    await tester.pumpWidget(
+      M3ETheme(
+        data: Themes.m3e,
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Stack(
+                children: [
+                  Positioned(
+                    top: 40,
+                    left: 16,
+                    right: 16,
+                    child: KeyedSubtree(
+                      key: topKey,
+                      child: M3ECard(
+                        onPressed: () {},
+                        onLongPress: () => showLibraryQuickTriage(
+                          context,
+                          fic: fic,
+                          sourceKey: topKey,
+                          actions: QuickTriageActions(onEdit: (_) {}),
+                        ),
+                        child: const Text('Top fic'),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 500,
+                    left: 16,
+                    right: 16,
+                    child: KeyedSubtree(
+                      key: bottomKey,
+                      child: M3ECard(
+                        onPressed: () {},
+                        onLongPress: () => showLibraryQuickTriage(
+                          context,
+                          fic: fic,
+                          sourceKey: bottomKey,
+                          actions: QuickTriageActions(onEdit: (_) {}),
+                        ),
+                        child: const Text('Bottom fic'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final previewCard = find.byKey(const ValueKey('library_quick_triage_preview'));
+
+    await tester.longPress(find.text('Top fic'));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(previewCard).dy, closeTo(40, 1));
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(previewCard, findsNothing);
+
+    await tester.longPress(find.text('Bottom fic'));
+    await tester.pumpAndSettle();
+    final shiftedTop = tester.getTopLeft(previewCard).dy;
+    expect(shiftedTop, lessThan(500));
+    expect(tester.getBottomRight(find.bySemanticsLabel('Edit details')).dy, lessThanOrEqualTo(600));
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 160));
+    expect(tester.getTopLeft(previewCard).dy, greaterThan(shiftedTop));
+
+    await tester.pumpAndSettle();
+    expect(previewCard, findsNothing);
+  });
 }
