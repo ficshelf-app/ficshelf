@@ -26,7 +26,8 @@ class ShelfSelectionFormField extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final shelvesDao = getIt<ShelvesDao>();
-    final shelvesSnapshot = useStream(shelvesDao.getAllShelves().watch());
+    final shelvesStream = useMemoized(() => shelvesDao.getAllShelves().watch());
+    final shelvesSnapshot = useStream(shelvesStream);
     final selectedIds = useState<List<String>>(initialSelectedShelfIds);
 
     final selectedShelves = useMemoized(
