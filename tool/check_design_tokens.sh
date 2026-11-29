@@ -25,7 +25,7 @@ check() {
 status=0
 check "use .alphaPercent instead of withValues/withOpacity/withAlpha" 'withValues|withOpacity|withAlpha' || status=1
 check "use scheme colours, not Colors.*" '(?<![A-Za-z])Colors\.(?!transparent)' || status=1
-check "use M3E widgets, not classic Material" '\bAppBar\(|\bTextButton\b|\bElevatedButton\b|\bIconButton\(|\bTextField\(|showDatePicker|showModalBottomSheet|\bDivider\(|circularWavy|linearWavy' || status=1
+check "use M3E widgets, not classic Material" '\bAppBar\(|\bTextButton\b|\bElevatedButton\b|\bIconButton\(|\bTextField\(|showDatePicker|showModalBottomSheet|\bDivider\(|(?<!M3EProgressIndicator\.)(?:circularWavy|linearWavy)' || status=1
 check "use M3EIcons, not Icons" '(?<![A-Za-z])Icons\.' || status=1
 check "use AppSpacing/AppRadius tokens, not raw numbers" '\b(top|bottom|left|right|horizontal|vertical|spacing|runSpacing|mainAxisSpacing|crossAxisSpacing): [1-9]|SizedBox\((height|width): [1-9]|\.circular\([1-9]|\.all\([1-9]|fromLTRB\([^)]*(?<![\w.])[1-9]|\b(paddingAll|paddingOnly|paddingSymmetric|paddingLTRB|paddingHorizontal|paddingVertical)\([^)]*(?<![\w.])[1-9]' || status=1
 check "use AppIconSize for icon sizes" '\bIcon\([^)]*size: [0-9]' || status=1
