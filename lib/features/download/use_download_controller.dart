@@ -91,7 +91,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
         message: errorMessage,
       );
     } finally {
-      isWorking.value = false;
+      if (context.mounted) isWorking.value = false;
     }
   }
 

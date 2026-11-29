@@ -91,7 +91,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
         getIt<ErrorReporter>().handle(e, st, context: context.mounted ? context : null);
         if (context.mounted) AppHaptics.error();
       } finally {
-        isLoading.value = false;
+        if (context.mounted) isLoading.value = false;
       }
     }
 

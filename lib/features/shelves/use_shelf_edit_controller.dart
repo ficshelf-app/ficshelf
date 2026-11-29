@@ -95,7 +95,7 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
         message: "Couldn't save shelf. Try again",
       );
     } finally {
-      isWorking.value = false;
+      if (context.mounted) isWorking.value = false;
     }
   }
 
@@ -120,7 +120,7 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
             Navigator.of(context).pop<Shelf>();
           }
         } finally {
-          isWorking.value = false;
+          if (context.mounted) isWorking.value = false;
         }
       },
     );
