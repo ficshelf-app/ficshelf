@@ -14,6 +14,7 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/fake_metadata_service.dart';
 import '../support/test_harness.dart';
 
 class _FakeFicfetch extends FicfetchClient {
@@ -171,7 +172,11 @@ void main() {
       await tester.pumpWidget(
         createTestApp(
           builder: (context) => ElevatedButton(
-            onPressed: () => showAo3SessionSettingsSheet(context, settings),
+            onPressed: () => showAo3SessionSettingsSheet(
+              context,
+              settings,
+              metadataService: MetadataService(settings, FakeFicfetchClient()),
+            ),
             child: const Text('Open'),
           ),
         ),

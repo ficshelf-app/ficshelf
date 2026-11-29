@@ -61,9 +61,6 @@ class _Ao3SessionSettingsSheet extends HookWidget {
     final isConfigured = settings.hasAo3SessionToken.value;
     final inEditMode = !isConfigured || isEditing.value;
     final hasCredentials = settings.hasAo3Credentials.value;
-    final resolvedMetadataService =
-        metadataService ??
-        (getIt.isRegistered<MetadataService>() ? getIt<MetadataService>() : null);
 
     Future<void> saveAccount() async {
       if (!accountFormKey.currentState!.validate()) {
@@ -75,31 +72,20 @@ class _Ao3SessionSettingsSheet extends HookWidget {
 
       isLoading.value = true;
       try {
-        if (resolvedMetadataService != null) {
-          final session = await resolvedMetadataService.loginAo3(
-            username: username,
-            password: password,
+        final session = await (metadataService ?? getIt<MetadataService>()).loginAo3(
+          username: username,
+          password: password,
+        );
+        if (context.mounted) {
+          TextInput.finishAutofillContext();
+          AppHaptics.confirm();
+          Navigator.pop(context);
+          AppNotifications.showSuccess(
+            context,
+            session.username != null
+                ? 'Connected to AO3 as @${session.username}'
+                : 'Connected to AO3',
           );
-          if (context.mounted) {
-            TextInput.finishAutofillContext();
-            AppHaptics.confirm();
-            Navigator.pop(context);
-            AppNotifications.showSuccess(
-              context,
-              session.username != null
-                  ? 'Connected to AO3 as @${session.username}'
-                  : 'Connected to AO3',
-            );
-          }
-        } else {
-          await settings.saveAo3Credentials(username: username, password: password);
-          await settings.saveAo3Session('token-$username', username);
-          if (context.mounted) {
-            TextInput.finishAutofillContext();
-            AppHaptics.confirm();
-            Navigator.pop(context);
-            AppNotifications.showSuccess(context, 'AO3 credentials saved');
-          }
         }
       } catch (e, st) {
         getIt<ErrorReporter>().handle(e, st, context: context.mounted ? context : null);
