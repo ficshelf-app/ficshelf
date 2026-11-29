@@ -32,7 +32,7 @@ class LibraryScrollToTopFab extends HookWidget {
               size: .small,
             )
             // Positioned 6px above the shell's regular FAB (56dp) in ShellBottomBar:
-            // The shell bar is 64dp high with CrossAxisAlignment.center, so the 56dp
+            // The shell bar is 64dp high with centered children, so the 56dp
             // main FAB sits 4dp above the bar's bottom.
             // mainFabHeight (56) + gap (6) + shellBottomPadding (AppSpacing.md = 12)
             // + shellRowOffset (4) - endFloatMargin (kFloatingActionButtonMargin = 16) = 62dp.

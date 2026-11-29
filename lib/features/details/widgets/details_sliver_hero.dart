@@ -181,9 +181,9 @@ class _HeroExpanded extends StatelessWidget {
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: .start,
+                mainAxisAlignment: .center,
+                mainAxisSize: .min,
                 children: [
                   if (isLoading) ...[
                     const CustomShimmer(height: 24, width: 160, radius: AppRadius.sm),
@@ -203,7 +203,7 @@ class _HeroExpanded extends StatelessWidget {
                         height: 1.15,
                       ),
                       maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
+                      overflow: .ellipsis,
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     M3ETappable(
@@ -215,7 +215,7 @@ class _HeroExpanded extends StatelessWidget {
                             ? scheme.primary
                             : scheme.onSurfaceVariant;
                         return Row(
-                          mainAxisSize: MainAxisSize.min,
+                          mainAxisSize: .min,
                           children: [
                             Flexible(
                               child: Text(
@@ -225,7 +225,7 @@ class _HeroExpanded extends StatelessWidget {
                                   fontWeight: FontWeight.w500,
                                 ),
                                 maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                overflow: .ellipsis,
                               ),
                             ),
                             Icon(
@@ -281,14 +281,14 @@ class _HeroCollapsedBar extends StatelessWidget {
             child: Opacity(
               opacity: titleOpacity,
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: .center,
+                crossAxisAlignment: .start,
                 children: [
                   Text(
                     fic?.title ?? '',
                     style: theme.typography.emphasized.titleMedium,
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    overflow: .ellipsis,
                   ),
                   if (fic != null && fic.author.isNotEmpty)
                     Text(
@@ -297,7 +297,7 @@ class _HeroCollapsedBar extends StatelessWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      overflow: .ellipsis,
                     ),
                 ],
               ),
@@ -335,7 +335,7 @@ class _ShelvesSummary extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           for (final shelf in shelves) ...[
             M3EChip(

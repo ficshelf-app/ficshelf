@@ -26,7 +26,7 @@ class ShelfPreview extends StatelessWidget {
         ),
         alignment: Alignment.center,
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
           children: [
             Icon(
               M3EIcons.auto_stories_outlined,
@@ -73,7 +73,7 @@ class ShelfPreview extends StatelessWidget {
           final targetHeight = FicCover.heightFor(targetWidth);
 
           return Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: .center,
             children: [
               for (int i = 0; i < visibleFics.length; i++) ...[
                 if (i > 0) const SizedBox(width: gap),
@@ -90,7 +90,7 @@ class ShelfPreview extends StatelessWidget {
                     border: Border.all(color: scheme.outlineVariant.alphaPercent(35)),
                   ),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisAlignment: .center,
                     children: [
                       Text(
                         '+$moreCount',

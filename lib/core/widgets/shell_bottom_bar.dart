@@ -22,7 +22,7 @@ class ShellBottomBar extends StatelessWidget {
       child: Align(
         alignment: .bottomCenter,
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
+          mainAxisAlignment: .end,
           children: [
             const Spacer(),
             // Active state is app-managed (not toolbar selection mode) so

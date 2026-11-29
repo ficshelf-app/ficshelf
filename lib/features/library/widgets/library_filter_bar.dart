@@ -21,11 +21,11 @@ class LibraryFilterBar extends StatelessWidget implements PreferredSizeWidget {
     return Container(
       padding: const .only(left: AppSpacing.sm, right: AppSpacing.sm, bottom: AppSpacing.sm),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: .end,
         children: [
           Row(
             spacing: AppSpacing.sm,
-            crossAxisAlignment: CrossAxisAlignment.end,
+            crossAxisAlignment: .end,
             children: AnimateList(
               interval: 50.ms,
               effects: [

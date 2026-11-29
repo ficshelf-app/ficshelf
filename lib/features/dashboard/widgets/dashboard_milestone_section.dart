@@ -193,7 +193,7 @@ class _DeckFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
+      crossAxisAlignment: .baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
         Text(

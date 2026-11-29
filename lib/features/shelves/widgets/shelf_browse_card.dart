@@ -32,20 +32,16 @@ class ShelfBrowseCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       onPressed: onTap,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         children: [
           Row(
-            crossAxisAlignment: hasDescription
-                ? CrossAxisAlignment.start
-                : CrossAxisAlignment.center,
+            crossAxisAlignment: hasDescription ? .start : .center,
             children: [
               ShelfIconTile(icon: shelf.icon, color: shelf.color),
               const SizedBox(width: AppSpacing.md),
               Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: hasDescription
-                    ? MainAxisAlignment.start
-                    : MainAxisAlignment.center,
+                crossAxisAlignment: .start,
+                mainAxisAlignment: hasDescription ? .start : .center,
                 children: [
                   Text(
                     shelf.name,
@@ -61,7 +57,7 @@ class ShelfBrowseCard extends StatelessWidget {
                         height: 1.3,
                       ),
                       maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      overflow: .ellipsis,
                     ).paddingOnly(top: AppSpacing.xxs),
                 ],
               ).expanded(),

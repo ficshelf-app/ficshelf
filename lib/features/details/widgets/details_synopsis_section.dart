@@ -58,7 +58,7 @@ class DetailsSynopsisSection extends HookWidget {
           child: Text(
             description,
             maxLines: isExpanded.value ? null : 4,
-            overflow: isExpanded.value ? TextOverflow.visible : TextOverflow.ellipsis,
+            overflow: isExpanded.value ? .visible : .ellipsis,
             style: textStyle,
           ),
         );
