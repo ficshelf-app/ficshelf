@@ -8,25 +8,12 @@ import 'package:ficshelf/features/settings/widgets/ffn_settings_sheet.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_metadata_service.dart';
 import '../support/test_harness.dart';
-
-class _FakeFicfetch extends FicfetchClient {
-  new([this.loginError]) : super(MockClient((_) async => http.Response('', 500)));
-  final Exception? loginError;
-
-  @override
-  Future<String> loginFfn({required String email, required String password}) async {
-    if (loginError != null) throw loginError!;
-    return 'tok-$email';
-  }
-}
 
 void main() {
   late Settings settings;
@@ -272,7 +259,7 @@ void main() {
 
   group('FanFiction.net Settings Sheet', () {
     Future<void> openSheet(WidgetTester tester, [Exception? loginError]) async {
-      final service = MetadataService(settings, _FakeFicfetch(loginError));
+      final service = MetadataService(settings, FakeFicfetchClient()..ffnLoginError = loginError);
       await tester.pumpWidget(
         createTestApp(
           builder: (context) => ElevatedButton(
@@ -303,7 +290,7 @@ void main() {
       expect(settings.hasFfnSession.value, isTrue);
       expect(settings.ffnAccount.value, 'me@example.com');
       expect(find.text('Connected to FanFiction.net as me@example.com'), findsOneWidget);
-      expect(await settings.readFfnSession(), 'tok-me@example.com');
+      expect(await settings.readFfnSession(), 'ffn-token-me@example.com');
       expect(await settings.readFfnCredentials(), (email: 'me@example.com', password: ' hunter2 '));
     });
 
