@@ -106,6 +106,7 @@ class ShellDrawer extends StatelessWidget {
                   padding: const .only(bottom: AppSpacing.sm),
                   child: Column(
                     mainAxisSize: .min,
+                    spacing: AppSpacing.xs,
                     children: [
                       _RailAction(
                         icon: M3EIcons.casino,
