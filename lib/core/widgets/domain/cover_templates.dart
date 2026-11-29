@@ -306,16 +306,6 @@ void _fillBackground(Canvas canvas, Color color) {
   canvas.drawRect(_coverRect, Paint()..color = color);
 }
 
-void _drawOuterRim(Canvas canvas, bool isDark) {
-  final rimColor = isDark
-      ? const Color(0xFFFFFFFF).alphaPercent(10)
-      : const Color(0xFF000000).alphaPercent(9);
-  canvas.drawRect(
-    const .fromLTWH(0.75, 0.75, coverCanvasWidth - 1.5, coverCanvasHeight - 1.5),
-    _stroke(rimColor, 1.5),
-  );
-}
-
 const String _coverFontFamily = 'EBGaramond';
 
 String _initial(String text) =>
@@ -538,7 +528,6 @@ abstract final class ClassicFramedCover {
         StackText(author, _garamondAuthor(pal.foil.alphaPercent(94), 228), role: .author),
       ],
     );
-    _drawOuterRim(canvas, isDark);
   }
 }
 
@@ -614,7 +603,6 @@ abstract final class QuarterBoundCover {
         StackText(author, _garamondAuthor(pal.foil.alphaPercent(94), 228), role: .author),
       ],
     );
-    _drawOuterRim(canvas, isDark);
   }
 }
 
@@ -720,7 +708,6 @@ abstract final class FolioMedallionCover {
         StackText(author, _garamondAuthor(pal.foil.alphaPercent(94), 228), role: .author),
       ],
     );
-    _drawOuterRim(canvas, isDark);
   }
 }
 
@@ -780,7 +767,6 @@ abstract final class ArchBookplateCover {
         _swelledStackRule(pal.paperInk, widthFactor: 0.40, minWidth: 32),
       ],
     );
-    _drawOuterRim(canvas, isDark);
   }
 }
 
@@ -842,7 +828,6 @@ abstract final class BookclothPlaqueCover {
 
     final markY = ((plaqueRect.bottom + 434) / 2).clamp(376.0, 400.0);
     _drawDiamondMark(canvas, Offset(150, markY), 5.5, pal.foil.alphaPercent(85));
-    _drawOuterRim(canvas, isDark);
   }
 }
 
@@ -921,6 +906,5 @@ abstract final class BandedMeridianCover {
       zone: const .fromLTRB(22, bandBottom + 12, 278, 438),
       items: [StackText(author, _garamondAuthor(pal.foil, 252, baseSize: 32), role: .author)],
     );
-    _drawOuterRim(canvas, isDark);
   }
 }
