@@ -5,6 +5,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_icon.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
@@ -179,6 +180,7 @@ class ShelfSelectionSheet extends HookWidget {
             selectedIds: selectedIds.value,
             allowMultiple: allowMultiple,
             isLoading: shelvesSnapshot.isLoading,
+            error: shelvesSnapshot.error,
             searchQuery: searchQuery.value,
             totalShelvesCount: allShelves.length,
             onToggleShelf: toggleShelf,
@@ -229,6 +231,7 @@ class _ShelvesListContent extends StatelessWidget {
     required this.selectedIds,
     required this.allowMultiple,
     required this.isLoading,
+    required this.error,
     required this.searchQuery,
     required this.totalShelvesCount,
     required this.onToggleShelf,
@@ -239,6 +242,7 @@ class _ShelvesListContent extends StatelessWidget {
   final Set<String> selectedIds;
   final bool allowMultiple;
   final bool isLoading;
+  final Object? error;
   final String searchQuery;
   final int totalShelvesCount;
   final void Function(String id) onToggleShelf;
@@ -247,6 +251,14 @@ class _ShelvesListContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (error != null) {
+      return AppStateView.error(
+        title: "Couldn't load your shelves",
+        message: userMessage(error),
+        compact: true,
+      ).paddingAll(AppSpacing.xl);
+    }
+
     if (isLoading) {
       return const Center(
         child: Padding(padding: .all(AppSpacing.xl), child: M3ELoadingIndicator()),
