@@ -49,6 +49,15 @@ class _FailingFicsDao extends FicsDao {
       Future.error(StateError('write failed'));
 }
 
+class _RecordingErrorReporter extends ErrorReporter {
+  final messages = <String?>[];
+
+  @override
+  void handle(dynamic error, StackTrace? stackTrace, {BuildContext? context, String? message}) {
+    messages.add(message);
+  }
+}
+
 void main() {
   late Database db;
 
@@ -139,10 +148,18 @@ void main() {
     final fic = await createFic(tester);
     await getIt.unregister<FicsDao>();
     getIt.registerSingleton<FicsDao>(_FailingFicsDao(db));
+    await getIt.unregister<ErrorReporter>();
+    final errorReporter = _RecordingErrorReporter();
+    getIt.registerSingleton<ErrorReporter>(errorReporter);
     final controller = await pumpController(tester, fic.id);
 
     expect(await tester.runAsync(() => controller.onReviewSaved('Loved it')), isFalse);
     await tester.runAsync(() => controller.onFinishedDateChanged(DateTime.utc(2025)));
+
+    expect(errorReporter.messages, [
+      "Couldn't save review. Try again",
+      "Couldn't update finished date. Try again",
+    ]);
 
     final stored = await readFic(tester, fic.id);
     expect(stored.review, isNull);
