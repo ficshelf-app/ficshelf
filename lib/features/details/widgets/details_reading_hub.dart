@@ -1,12 +1,9 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:drift/drift.dart' as drift;
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/domain/reading_actions.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/utils/button_colors.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/discard_guard.dart';
@@ -14,17 +11,25 @@ import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:ficshelf/features/details/widgets/details_chapter_progress.dart';
-import 'package:ficshelf/injector.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DetailsReadingHub extends StatelessWidget {
-  const new({required this.isLoading, required this.fic, required this.onRatingChanged, super.key});
+  const new({
+    required this.isLoading,
+    required this.fic,
+    required this.onRatingChanged,
+    required this.onFinishedDateChanged,
+    required this.onReviewSaved,
+    super.key,
+  });
   final bool isLoading;
   final Fic? fic;
   final Future<void> Function(int rating) onRatingChanged;
+  final Future<void> Function(DateTime finishedAt) onFinishedDateChanged;
+  final Future<bool> Function(String review) onReviewSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -177,52 +182,42 @@ class DetailsReadingHub extends StatelessWidget {
       firstDate: DateTime(2000),
       lastDate: now,
     );
-    if (picked != null) await getIt<FicsDao>().updateFinishedAt(fic.id, picked.toUtc());
+    if (picked != null) await onFinishedDateChanged(picked);
   }
 
   Future<void> _openReviewEditor(BuildContext context, Fic fic) {
     return showM3EModalBottomSheet<void>(
       context: context,
       enableDrag: false,
-      builder: (_) => _ReviewSheet(fic: fic),
+      builder: (_) => _ReviewSheet(review: fic.review ?? '', onSave: onReviewSaved),
     );
   }
 }
 
 class _ReviewSheet extends HookWidget {
-  const new({required this.fic});
-  final Fic fic;
+  const new({required this.review, required this.onSave});
+  final String review;
+  final Future<bool> Function(String review) onSave;
 
   @override
   Widget build(BuildContext context) {
-    final textController = useTextEditingController(text: fic.review ?? '');
+    final textController = useTextEditingController(text: review);
     useListenable(textController);
     final isSaving = useState(false);
 
     Future<void> save() async {
-      final updatedText = textController.text.trim();
       isSaving.value = true;
+      var saved = false;
       try {
-        await getIt<FicsDao>().updateFic(
-          FicsCompanion(
-            id: drift.Value(fic.id),
-            review: drift.Value(updatedText.isEmpty ? null : updatedText),
-          ),
-        );
-        if (context.mounted) Navigator.of(context).pop();
-      } catch (e, st) {
-        getIt<ErrorReporter>().handle(
-          e,
-          st,
-          context: context.mounted ? context : null,
-          message: "Couldn't save review. Try again",
-        );
-        if (context.mounted) isSaving.value = false;
+        saved = await onSave(textController.text);
+        if (saved && context.mounted) Navigator.of(context).pop();
+      } finally {
+        if (!saved && context.mounted) isSaving.value = false;
       }
     }
 
     return DiscardGuard(
-      isDirty: textController.text.trim() != (fic.review ?? '').trim(),
+      isDirty: textController.text.trim() != review.trim(),
       child: Column(
         mainAxisSize: .min,
         crossAxisAlignment: .stretch,

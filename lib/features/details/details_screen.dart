@@ -62,6 +62,8 @@ class DetailsScreen extends HookWidget {
                         isLoading: controller.isLoading,
                         fic: controller.fic,
                         onRatingChanged: controller.onRatingChanged,
+                        onFinishedDateChanged: controller.onFinishedDateChanged,
+                        onReviewSaved: controller.onReviewSaved,
                       ).paddingHorizontal(AppSpacing.lg),
                       DetailsSynopsisSection(isLoading: controller.isLoading, fic: controller.fic),
                       DetailsTagCloud(

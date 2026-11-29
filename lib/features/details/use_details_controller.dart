@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
@@ -28,6 +29,8 @@ typedef DetailsControllerState = ({
   List<String> tags,
   VoidCallback onManageShelves,
   Future<void> Function(int rating) onRatingChanged,
+  Future<void> Function(DateTime finishedAt) onFinishedDateChanged,
+  Future<bool> Function(String review) onReviewSaved,
   void Function(String tag) onTagTapped,
   Future<void> Function(String url) onOpenSource,
   VoidCallback onEditFic,
@@ -99,6 +102,37 @@ DetailsControllerState useDetailsController({required String ficId, Fic? initial
     }
   }, [context, db, ficId]);
 
+  final onFinishedDateChanged = useCallback((DateTime finishedAt) async {
+    try {
+      await db.updateFinishedAt(ficId, finishedAt);
+    } catch (e, stackTrace) {
+      errorReporter.handle(
+        e,
+        stackTrace,
+        context: context.mounted ? context : null,
+        message: "Couldn't update finished date. Try again",
+      );
+    }
+  }, [context, db, ficId]);
+
+  final onReviewSaved = useCallback((String review) async {
+    final trimmed = review.trim();
+    try {
+      await db.updateFic(
+        FicsCompanion(id: Value(ficId), review: Value(trimmed.isEmpty ? null : trimmed)),
+      );
+      return true;
+    } catch (e, stackTrace) {
+      errorReporter.handle(
+        e,
+        stackTrace,
+        context: context.mounted ? context : null,
+        message: "Couldn't save review. Try again",
+      );
+      return false;
+    }
+  }, [context, db, ficId]);
+
   final onTagTapped = useCallback((String tag) {
     context.router.navigate(LibraryRoute(q: tag));
   }, [context]);
@@ -133,6 +167,8 @@ DetailsControllerState useDetailsController({required String ficId, Fic? initial
     tags: tags,
     onManageShelves: onManageShelves,
     onRatingChanged: onRatingChanged,
+    onFinishedDateChanged: onFinishedDateChanged,
+    onReviewSaved: onReviewSaved,
     onTagTapped: onTagTapped,
     onOpenSource: onOpenSource,
     onEditFic: onEditFic,

@@ -25,8 +25,49 @@ class _Probe extends HookWidget {
   }
 }
 
+class _ControllerProbe extends HookWidget {
+  const new(this.ficId, this.onBuild);
+
+  final String ficId;
+  final ValueChanged<DetailsControllerState> onBuild;
+
+  @override
+  Widget build(BuildContext context) {
+    onBuild(useDetailsController(ficId: ficId));
+    return const SizedBox();
+  }
+}
+
+class _FailingFicsDao extends FicsDao {
+  new(super.attachedDatabase);
+
+  @override
+  Future<Fic?> updateFic(FicsCompanion fic) => Future.error(StateError('write failed'));
+
+  @override
+  Future<Fic?> updateFinishedAt(String id, DateTime? finishedAt) =>
+      Future.error(StateError('write failed'));
+}
+
 void main() {
   late Database db;
+
+  Future<DetailsControllerState> pumpController(WidgetTester tester, String ficId) async {
+    late DetailsControllerState state;
+    await tester.pumpWidget(_ControllerProbe(ficId, (s) => state = s));
+    return state;
+  }
+
+  Future<Fic> createFic(WidgetTester tester) async =>
+      (await tester.runAsync(() => db.ficsDao.createFic(createTestFicsCompanion())))!;
+
+  Future<Fic> readFic(WidgetTester tester, String id) async =>
+      (await tester.runAsync(() => db.ficsDao.queryFic(id).getSingle()))!;
+
+  Future<void> unmount(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+  }
 
   setUp(() {
     db = createInMemoryDatabase();
@@ -69,5 +110,43 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+  });
+
+  testWidgets('onFinishedDateChanged stores the finished date', (tester) async {
+    final fic = await createFic(tester);
+    final controller = await pumpController(tester, fic.id);
+    final finishedAt = DateTime.utc(2025, 3, 14);
+
+    await tester.runAsync(() => controller.onFinishedDateChanged(finishedAt));
+
+    expect((await readFic(tester, fic.id)).finishedAt?.toUtc(), finishedAt);
+    await unmount(tester);
+  });
+
+  testWidgets('onReviewSaved trims and stores the review, clearing it when blank', (tester) async {
+    final fic = await createFic(tester);
+    final controller = await pumpController(tester, fic.id);
+
+    expect(await tester.runAsync(() => controller.onReviewSaved('  Loved it  ')), isTrue);
+    expect((await readFic(tester, fic.id)).review, 'Loved it');
+
+    expect(await tester.runAsync(() => controller.onReviewSaved('   ')), isTrue);
+    expect((await readFic(tester, fic.id)).review, isNull);
+    await unmount(tester);
+  });
+
+  testWidgets('write failures are reported and onReviewSaved returns false', (tester) async {
+    final fic = await createFic(tester);
+    await getIt.unregister<FicsDao>();
+    getIt.registerSingleton<FicsDao>(_FailingFicsDao(db));
+    final controller = await pumpController(tester, fic.id);
+
+    expect(await tester.runAsync(() => controller.onReviewSaved('Loved it')), isFalse);
+    await tester.runAsync(() => controller.onFinishedDateChanged(DateTime.utc(2025)));
+
+    final stored = await readFic(tester, fic.id);
+    expect(stored.review, isNull);
+    expect(stored.finishedAt, isNull);
+    await unmount(tester);
   });
 }
