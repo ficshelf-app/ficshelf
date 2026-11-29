@@ -1,7 +1,9 @@
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
+import 'package:ficshelf/features/milestones/widgets/milestone_detail_sheet.dart';
 import 'package:ficshelf/features/milestones/widgets/milestone_sections.dart';
+import 'package:ficshelf/features/milestones/widgets/milestones_progress.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -90,4 +92,76 @@ void main() {
       expect([...titles]..sort((a, b) => top(a).compareTo(top(b))), titles);
     },
   );
+
+  testWidgets('tapping a milestone opens detail sheet with morphing seal and exact progress', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 20000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final unlockedAt = DateTime.utc(2024, 3, 20, 14, 30);
+
+    await tester.pumpWidget(
+      M3ETheme(
+        data: Themes.m3e,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  const MilestonesProgress(unlockedCount: 1, totalCount: 25, newCount: 1),
+                  MilestoneSections(
+                    unlocks: {
+                      'fics_1': MilestoneUnlock(
+                        milestoneId: 'fics_1',
+                        unlockedAt: unlockedAt,
+                        modifiedAt: unlockedAt,
+                      ),
+                    },
+                    stats: MilestoneStats({MilestoneMetric.totalFicCount.key: 10}),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('1'), findsOneWidget);
+
+    await tester.tap(find.text('Respectable Shelf'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MilestoneDetailSheet), findsOneWidget);
+    expect(find.text('10 / 25'), findsAtLeastNWidgets(1));
+    expect(
+      find.descendant(
+        of: find.byType(MilestoneDetailSheet),
+        matching: find.byType(M3EProgressIndicator),
+      ),
+      findsOneWidget,
+    );
+
+    Navigator.of(tester.element(find.byType(MilestoneDetailSheet))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('First Fiction'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(MilestoneDetailSheet), findsOneWidget);
+    expect(find.text('Unlocked'), findsAtLeastNWidgets(1));
+    expect(find.text(DateFormat.yMMMd().add_jm().format(unlockedAt.toLocal())), findsOneWidget);
+
+    Navigator.of(tester.element(find.byType(MilestoneDetailSheet))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('secret milestone'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MilestoneDetailSheet), findsNothing);
+  });
 }

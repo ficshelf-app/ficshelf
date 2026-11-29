@@ -21,9 +21,15 @@ class MilestonesProgress extends StatelessWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     final surface = scheme.warningSurface;
     final onSeal = scheme.onWarningSeal;
+    final countStyle = typeScale.displayLarge.copyWith(
+      fontWeight: .w700,
+      height: 1,
+      color: scheme.onSurface,
+    );
 
     return SealedHeader(
       color: surface,
@@ -43,14 +49,15 @@ class MilestonesProgress extends StatelessWidget {
             textBaseline: .alphabetic,
             spacing: AppSpacing.sm,
             children: [
-              Text(
-                '$unlockedCount',
-                style: typeScale.displayLarge.copyWith(
-                  fontWeight: .w700,
-                  height: 1,
-                  color: scheme.onSurface,
+              if (reduceMotion)
+                Text('$unlockedCount', style: countStyle)
+              else
+                TweenAnimationBuilder<int>(
+                  tween: IntTween(begin: 0, end: unlockedCount),
+                  duration: M3EMotion.long2,
+                  curve: AppMotion.curve,
+                  builder: (context, count, _) => Text('$count', style: countStyle),
                 ),
-              ),
               Text(
                 'of $totalCount unlocked',
                 style: typeScale.bodyLarge.copyWith(color: scheme.onSurface.alphaPercent(75)),
