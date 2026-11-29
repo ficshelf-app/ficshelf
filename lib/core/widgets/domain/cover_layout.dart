@@ -65,12 +65,17 @@ abstract final class CoverStack {
     required Rect zone,
     required List<StackItem> items,
     StackAnchor anchor = .center,
+    TextAlign align = .center,
     bool recordDebug = true,
   }) {
-    final x = zone.center.dx;
+    final x = switch (align) {
+      .left => zone.left,
+      .right => zone.right,
+      _ => zone.center.dx,
+    };
     final configs = <int, TextPlacementConfig>{
       for (final (i, item) in items.indexed)
-        if (item is StackText) i: item.config,
+        if (item is StackText) i: item.config.copyWith(align: align),
     };
     TextFitResult fit(int i) =>
         CoverTextEngine.fitText(rawText: (items[i] as StackText).text, config: configs[i]!);
@@ -138,7 +143,7 @@ abstract final class CoverStack {
           final config = configs[i]!;
           final dy = y - res.top;
           if (res.lines.isNotEmpty) {
-            rects.add(res.bounds(x, .center).shift(Offset(0, dy)));
+            rects.add(res.bounds(x, align).shift(Offset(0, dy)));
           }
           painters.add((canvas) {
             canvas
@@ -149,7 +154,12 @@ abstract final class CoverStack {
           });
         case final StackRule rule:
           final w = (rule.widthFactor * titleWidth).clamp(rule.minWidth, zone.width);
-          final rect = Rect.fromLTWH(x - w / 2, y, w, h);
+          final left = switch (align) {
+            .left => zone.left,
+            .right => zone.right - w,
+            _ => x - w / 2,
+          };
+          final rect = Rect.fromLTWH(left, y, w, h);
           rects.add(rect);
           painters.add((canvas) => rule.paint(canvas, rect));
         case StackGap():
@@ -175,8 +185,9 @@ abstract final class CoverStack {
     required Rect zone,
     required List<StackItem> items,
     StackAnchor anchor = .center,
+    TextAlign align = .center,
   }) {
-    final l = layout(zone: zone, items: items, anchor: anchor);
+    final l = layout(zone: zone, items: items, anchor: anchor, align: align);
     l.paint(canvas);
     return l;
   }

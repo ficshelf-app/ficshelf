@@ -22,6 +22,21 @@ class CoverRandom {
 
   T pick<T>(List<T> list) => list[nextInt(list.length)];
 
+  int pickWeightedIndex(List<int> weights) {
+    var total = 0;
+    for (final w in weights) {
+      assert(w >= 0, 'Weight must be non-negative');
+      total += w;
+    }
+    assert(total > 0, 'Total weight must be positive');
+    var target = nextDouble() * total;
+    for (var i = 0; i < weights.length - 1; i++) {
+      target -= weights[i];
+      if (target < 0) return i;
+    }
+    return weights.length - 1;
+  }
+
   static int _imul(int a, int b) => ((a & 0xFFFFFFFF) * (b & 0xFFFFFFFF)) & 0xFFFFFFFF;
 
   /// 32-bit FNV-1a hash.
@@ -63,20 +78,21 @@ class TextPlacementConfig {
   final Color color;
   final bool perLineScale;
 
-  TextPlacementConfig copyWith({double? baseSize, int? maxLines}) => TextPlacementConfig(
-    width: width,
-    maxLines: maxLines ?? this.maxLines,
-    baseSize: baseSize ?? this.baseSize,
-    minSize: minSize,
-    lineHeight: lineHeight,
-    centerY: centerY,
-    style: style,
-    color: color,
-    letterSpacing: letterSpacing,
-    uppercase: uppercase,
-    align: align,
-    perLineScale: perLineScale,
-  );
+  TextPlacementConfig copyWith({double? baseSize, int? maxLines, TextAlign? align}) =>
+      TextPlacementConfig(
+        width: width,
+        maxLines: maxLines ?? this.maxLines,
+        baseSize: baseSize ?? this.baseSize,
+        minSize: minSize,
+        lineHeight: lineHeight,
+        centerY: centerY,
+        style: style,
+        color: color,
+        letterSpacing: letterSpacing,
+        uppercase: uppercase,
+        align: align ?? this.align,
+        perLineScale: perLineScale,
+      );
 }
 
 class TextFitResult {
