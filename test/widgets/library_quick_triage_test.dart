@@ -325,7 +325,9 @@ void main() {
 
     await tester.longPress(find.text('Top fic'));
     await tester.pumpAndSettle();
+    expect(tester.getTopLeft(previewCard).dx, closeTo(16, 1));
     expect(tester.getTopLeft(previewCard).dy, closeTo(40, 1));
+    expect(tester.getSize(previewCard).width, closeTo(tester.getSize(find.byKey(topKey)).width, 1));
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

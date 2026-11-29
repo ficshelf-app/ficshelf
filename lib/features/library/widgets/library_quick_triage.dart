@@ -304,11 +304,7 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
                               progress: widget.disableAnimations ? 1 : t,
                               dragOffsetY: _dragOffsetY,
                             ),
-                            child: Transform.scale(
-                              alignment: .topCenter,
-                              scale: widget.disableAnimations ? 1.0 : lerpDouble(0.95, 1.0, t)!,
-                              child: FadeTransition(opacity: _exitCurve, child: child),
-                            ),
+                            child: FadeTransition(opacity: _exitCurve, child: child),
                           );
                         },
                         child: RepaintBoundary(
@@ -385,7 +381,11 @@ class _AnchorTriageLayoutDelegate extends SingleChildLayoutDelegate {
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    final maxW = (constraints.maxWidth - AppSpacing.lg * 2).clamp(0.0, maxCardWidth);
+    final fallbackW = (constraints.maxWidth - AppSpacing.sm * 2).clamp(0.0, maxCardWidth);
+    final maxW = switch (sourceRect) {
+      final rect? => rect.width.clamp(0.0, constraints.maxWidth - AppSpacing.sm * 2),
+      null => fallbackW,
+    };
     final maxH = (constraints.maxHeight - AppSpacing.sm * 2).clamp(0.0, constraints.maxHeight);
     return BoxConstraints(minWidth: maxW, maxWidth: maxW, maxHeight: maxH);
   }
@@ -397,9 +397,9 @@ class _AnchorTriageLayoutDelegate extends SingleChildLayoutDelegate {
     final maxAllowedTop = (maxBottom - childSize.height).clamp(minTop, maxBottom);
 
     final dx = switch (sourceRect) {
-      final rect? => ((rect.center.dx - safePadding.left) - childSize.width / 2).clamp(
-        AppSpacing.lg,
-        (size.width - childSize.width - AppSpacing.lg).clamp(AppSpacing.lg, size.width),
+      final rect? => (rect.left - safePadding.left).clamp(
+        AppSpacing.sm,
+        (size.width - childSize.width - AppSpacing.sm).clamp(AppSpacing.sm, size.width),
       ),
       null => (size.width - childSize.width) / 2,
     };
@@ -436,7 +436,6 @@ class _EditorialPreviewCard extends StatelessWidget {
     this.update,
   });
 
-  static const double _coverWidth = 64;
   static final _wordCountFormat = NumberFormat.compact();
 
   final Fic fic;
@@ -478,7 +477,7 @@ class _EditorialPreviewCard extends StatelessWidget {
       variant: .filled,
       color: scheme.surfaceContainerHigh,
       borderRadius: .circular(AppRadius.xl),
-      padding: const .all(AppSpacing.lg),
+      padding: const .all(AppSpacing.md),
       onPressed: onPressed,
       child: Column(
         mainAxisSize: .min,
@@ -489,11 +488,10 @@ class _EditorialPreviewCard extends StatelessWidget {
             crossAxisAlignment: .start,
             spacing: AppSpacing.md,
             children: [
-              FicCover(fic: fic, width: _coverWidth),
+              FicCover(fic: fic),
               Expanded(
                 child: Column(
                   crossAxisAlignment: .start,
-                  spacing: AppSpacing.xs,
                   children: [
                     Text(
                       fic.title,
@@ -509,6 +507,7 @@ class _EditorialPreviewCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: .ellipsis,
                     ),
+                    const SizedBox(height: AppSpacing.xs),
                     Wrap(
                       spacing: AppSpacing.xs,
                       runSpacing: AppSpacing.xs,
