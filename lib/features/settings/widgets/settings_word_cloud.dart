@@ -17,8 +17,8 @@ class SettingsWordCloud extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tagsFuture = useState(useMemoized(loadTags));
-    final snapshot = useFuture(tagsFuture.value);
+    final attempt = useState(0);
+    final snapshot = useFuture(useMemoized(loadTags, [loadTags, attempt.value]));
 
     return Scaffold(
       appBar: const M3EAppBar.top(leading: AppBackButton(), title: Text("Your library's tags")),
@@ -34,7 +34,7 @@ class SettingsWordCloud extends HookWidget {
             AppStateView.error(
               title: "Couldn't load tags",
               message: userMessage(snapshot.error),
-              onRetry: () => tagsFuture.value = loadTags(),
+              onRetry: () => attempt.value++,
             ).expanded()
           else if (!snapshot.hasData || snapshot.data!.isEmpty)
             const AppStateView(
