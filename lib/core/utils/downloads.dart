@@ -23,7 +23,8 @@ Future<String?> platformFileSave({
   required String name,
   required Uint8List bytes,
   required String fileExtension,
+  MimeType mimeType = .epub,
 }) {
   final save = kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs;
-  return save(name: name, bytes: bytes, fileExtension: fileExtension, mimeType: .epub);
+  return save(name: name, bytes: bytes, fileExtension: fileExtension, mimeType: mimeType);
 }

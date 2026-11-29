@@ -12,7 +12,6 @@ import 'package:ficshelf/services/background_refresh.dart';
 import 'package:ficshelf/services/fic_refresh_service.dart';
 import 'package:ficshelf/services/refresh_notifications.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
@@ -54,7 +53,7 @@ DataControllerState useDataController() {
         'ficshelf_export_${DateTime.now().toIso8601String().split('.').first}',
       );
 
-      final path = await (kIsWeb ? FileSaver.instance.saveFile : FileSaver.instance.saveAs)(
+      final path = await platformFileSave(
         name: fileName,
         bytes: utf8.encode(jsonString),
         fileExtension: 'json',
