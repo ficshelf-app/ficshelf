@@ -1,4 +1,3 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/features/settings/use_data_controller.dart';
 import 'package:ficshelf/features/settings/widgets/settings_list.dart';
@@ -16,7 +15,6 @@ class SettingsDataSection extends HookWidget {
     final progress = controller.refreshProgress;
     return SettingsList(
       title: 'Data',
-      status: _RefreshStatusLine(text: controller.refreshStatus),
       rows: [
         SettingsRow(
           icon: M3EIcons.update,
@@ -35,6 +33,15 @@ class SettingsDataSection extends HookWidget {
           enabled: progress == null,
           onTap: controller.onCheckUpdates,
         ),
+        if (controller.refreshStatus case final status?)
+          SettingsRow(
+            icon: M3EIcons.history,
+            headline: 'Last check',
+            supportingText: status,
+            trailing: const SizedBox.shrink(),
+            enabled: false,
+            onTap: () {},
+          ),
         SettingsRow(
           icon: M3EIcons.autorenew,
           headline: 'Check ongoing fics for updates',
@@ -73,47 +80,6 @@ class SettingsDataSection extends HookWidget {
           onTap: controller.onImportData,
         ),
       ],
-    );
-  }
-}
-
-class _RefreshStatusLine extends StatelessWidget {
-  const new({required this.text});
-  final String? text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final color = theme.colorScheme.onSurfaceVariant;
-    final text = this.text;
-
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 400),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      layoutBuilder: (current, previous) =>
-          Stack(alignment: .topLeft, children: [...previous, ?current]),
-      transitionBuilder: (child, animation) => SizeTransition(
-        sizeFactor: animation,
-        alignment: .topCenter,
-        child: FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween(begin: const Offset(0, -0.4), end: Offset.zero).animate(animation),
-            child: child,
-          ),
-        ),
-      ),
-      child: text == null
-          ? const SizedBox(width: .infinity)
-          : Row(
-              key: ValueKey(text),
-              spacing: AppSpacing.sm,
-              children: [
-                Icon(M3EIcons.history, size: AppIconSize.sm, color: color),
-                Text(text, style: theme.typeScale.bodySmall.copyWith(color: color)).expanded(),
-              ],
-            ).paddingLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
     );
   }
 }
