@@ -39,7 +39,7 @@ DashboardStatsState useDashboardStats({DateTime? start, DateTime? end, String? p
     () => datePreset == 'custom'
         ? '${DateFormat.yMd().format(startDate)} - ${DateFormat.yMd().format(endDate)}'
         : labelForPreset(datePreset),
-    [datePreset],
+    [datePreset, startDate, endDate],
   );
 
   final onOpenDateFilter = useCallback(() async {
