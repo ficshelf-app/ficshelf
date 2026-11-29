@@ -50,9 +50,7 @@ AccountControllerState useAccountController() {
     if (tapCount.value < 5) return;
     tapCount.value = 0;
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (dialogContext) => SettingsWordCloud(tagsFuture: ficsDao.getTagWordCloud()),
-      ),
+      MaterialPageRoute<void>(builder: (_) => SettingsWordCloud(loadTags: ficsDao.getTagWordCloud)),
     );
   }, [context, ficsDao, tapCount]);
 
