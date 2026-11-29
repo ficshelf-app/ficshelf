@@ -62,6 +62,26 @@ class TextPlacementConfig {
   final TextStyle style;
   final Color color;
   final bool perLineScale;
+
+  TextPlacementConfig copyWith({
+    double? baseSize,
+    int? maxLines,
+    double? centerY,
+    TextAlign? align,
+  }) => TextPlacementConfig(
+    width: width,
+    maxLines: maxLines ?? this.maxLines,
+    baseSize: baseSize ?? this.baseSize,
+    minSize: minSize,
+    lineHeight: lineHeight,
+    centerY: centerY ?? this.centerY,
+    style: style,
+    color: color,
+    letterSpacing: letterSpacing,
+    uppercase: uppercase,
+    align: align ?? this.align,
+    perLineScale: perLineScale,
+  );
 }
 
 class TextFitResult {
@@ -72,6 +92,7 @@ class TextFitResult {
     required this.lineHeight,
     required this.totalHeight,
     this.fontSizes = const [],
+    this.lineWidths = const [],
   });
   final double fontSize;
   final List<String> lines;
@@ -79,8 +100,25 @@ class TextFitResult {
   final double lineHeight;
   final double totalHeight;
   final List<double> fontSizes;
+  final List<double> lineWidths;
 
   double get lastLineCenterY => lineYs.isNotEmpty ? lineYs.last : 0.0;
+
+  double get top => lines.isEmpty ? 0 : lineYs.first - fontSizes.first * lineHeight / 2;
+
+  double get bottom => lines.isEmpty ? 0 : lineYs.last + fontSizes.last * lineHeight / 2;
+
+  double get maxLineWidth => lineWidths.fold(0.0, math.max);
+
+  Rect bounds(double x, TextAlign align) {
+    final w = maxLineWidth;
+    final left = switch (align) {
+      .center => x - w / 2,
+      .right => x - w,
+      _ => x,
+    };
+    return Rect.fromLTRB(left, top, left + w, bottom);
+  }
 }
 
 /// Downscaling, wrapping, and ellipsis truncation for cover text, measured
@@ -95,7 +133,7 @@ abstract final class CoverTextEngine {
 
   static TextFitResult fitText({required String rawText, required TextPlacementConfig config}) {
     final cacheKey =
-        '${config.width}_${config.maxLines}_${config.baseSize}_${config.minSize}_${config.centerY}_${config.letterSpacing}_${config.lineHeight}_${config.uppercase}_${config.perLineScale}_$rawText';
+        '${config.width}_${config.maxLines}_${config.baseSize}_${config.minSize}_${config.centerY}_${config.letterSpacing}_${config.lineHeight}_${config.uppercase}_${config.perLineScale}_${config.style.fontFamily}_${config.style.fontWeight}_${config.style.fontStyle}_$rawText';
     final cached = _textFitCache.remove(cacheKey);
     if (cached != null) {
       _textFitCache[cacheKey] = cached;
@@ -156,6 +194,32 @@ abstract final class CoverTextEngine {
     }
     if (current.isNotEmpty) lines.add(current);
     return lines;
+  }
+
+  static List<String> _hyphenateOverlong(
+    List<String> tokens,
+    double size,
+    TextPlacementConfig config,
+  ) {
+    const minPiece = 4;
+    const minSplittableLength = 12;
+    final out = <String>[];
+    for (final token in tokens) {
+      var rest = token;
+      while (token.length >= minSplittableLength &&
+          _measureWidth(rest, size, config) > config.width &&
+          rest.length >= minPiece * 2) {
+        var cut = rest.length - minPiece;
+        while (cut > minPiece &&
+            _measureWidth('${rest.substring(0, cut)}-', size, config) > config.width) {
+          cut--;
+        }
+        out.add('${rest.substring(0, cut)}-');
+        rest = rest.substring(cut);
+      }
+      out.add(rest);
+    }
+    return out;
   }
 
   static List<String> _balanceLines(List<String> lines, double size, TextPlacementConfig config) {
@@ -224,7 +288,13 @@ abstract final class CoverTextEngine {
     }
 
     final fontSize = bestSize.toDouble();
-    var fittedLines = _wrapTokens(tokens, fontSize, config);
+    var fittedLines = _wrapTokens(
+      fitsAt(fontSize) || config.maxLines == 1
+          ? tokens
+          : _hyphenateOverlong(tokens, fontSize, config),
+      fontSize,
+      config,
+    );
     fittedLines = _balanceLines(fittedLines, fontSize, config);
 
     if (fittedLines.length > config.maxLines) {
@@ -233,10 +303,19 @@ abstract final class CoverTextEngine {
       while (last.isNotEmpty && _measureWidth('$last…', fontSize, config) > config.width) {
         last = last.substring(0, last.length - 1).trimRight();
       }
-      fittedLines[fittedLines.length - 1] = '$last…';
+      last = _backToWordBoundary(fittedLines.last, last);
+      fittedLines[fittedLines.length - 1] = '${last.replaceFirst(RegExp(r'[\-_—:/]+$'), '')}…';
     }
 
-    fittedLines = [for (final line in fittedLines) _truncateToFit(line, fontSize, config)];
+    final firstOverflow = fittedLines.indexWhere(
+      (line) => _measureWidth(line, fontSize, config) > config.width,
+    );
+    if (firstOverflow != -1) {
+      fittedLines = [
+        ...fittedLines.take(firstOverflow),
+        _truncateToFit(fittedLines[firstOverflow], fontSize, config),
+      ];
+    }
 
     final fontSizes = <double>[];
     if (!config.perLineScale) {
@@ -282,22 +361,26 @@ abstract final class CoverTextEngine {
       lineHeight: config.lineHeight,
       totalHeight: totalHeight,
       fontSizes: fontSizes,
+      lineWidths: [
+        for (final (i, line) in fittedLines.indexed) _measureWidth(line, fontSizes[i], config),
+      ],
     );
   }
 
-  /// Returns [line] unchanged if it fits `config.width` at [fontSize];
-  /// otherwise hard-trims it and appends an ellipsis.
   static String _truncateToFit(String line, double fontSize, TextPlacementConfig config) {
-    final slackWidth = config.width + math.max(3.0, config.width * 0.015);
-    if (_measureWidth(line, fontSize, config) <= slackWidth) return line;
-    var truncated = line;
+    if (_measureWidth(line, fontSize, config) <= config.width) return line;
+    var truncated = line.endsWith('…') ? line.substring(0, line.length - 1) : line;
     while (truncated.isNotEmpty && _measureWidth('$truncated…', fontSize, config) > config.width) {
       truncated = truncated.substring(0, truncated.length - 1).trimRight();
     }
-    if (truncated.length >= line.length - 1) {
-      return line;
-    }
-    return '$truncated…';
+    return '${_backToWordBoundary(line, truncated)}…';
+  }
+
+  static String _backToWordBoundary(String original, String cut) {
+    final cutMidWord = cut.length < original.length && original[cut.length] != ' ';
+    final lastSpace = cut.lastIndexOf(' ');
+    if (!cutMidWord || lastSpace <= 0) return cut;
+    return cut.substring(0, lastSpace).trimRight();
   }
 
   static double _measureWidth(String text, double fontSize, TextPlacementConfig config) {
