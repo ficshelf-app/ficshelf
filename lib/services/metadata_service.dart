@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:ficfetch/ficfetch.dart';
+import 'package:ficshelf/core/app_info.dart';
 import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
@@ -8,7 +9,7 @@ import 'package:ficshelf/core/utils/settings.dart';
 import 'package:injectable/injectable.dart';
 import 'package:legalize/legalize.dart';
 
-const ficshelfFichubUserAgent = 'FicShelf/1.0.0 (contact@ficshelf.app)';
+const ficshelfFichubUserAgent = 'FicShelf/$appVersion (contact@ficshelf.app)';
 
 @singleton
 class MetadataService {

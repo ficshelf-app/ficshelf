@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:ficshelf/core/app_info.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/settings.dart';
@@ -195,7 +196,7 @@ class BookFusionService {
     final credentials = base64Encode(utf8.encode('$apiKey:'));
     return {
       'Authorization': 'Basic $credentials',
-      'User-Agent': 'FicShelf/1.0.0 +admin@ficshelf.app',
+      'User-Agent': 'FicShelf/$appVersion +admin@ficshelf.app',
     };
   }
 

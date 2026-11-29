@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/app_info.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_back_button.dart';
 import 'package:ficshelf/core/widgets/branding_header.dart';
@@ -30,7 +31,7 @@ class AboutScreen extends StatelessWidget {
               itemCount: 2,
               itemBuilder: (context, index) {
                 if (index == 0) {
-                  return const M3EListItem(headline: 'Version', trailing: Text('1.0.0'));
+                  return const M3EListItem(headline: 'Version', trailing: Text(appVersion));
                 }
                 return M3EListItem(
                   headline: 'Source code',

@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/core/app_info.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/biometric_lock_switch.dart';
 import 'package:ficshelf/features/settings/widgets/settings_list.dart';
@@ -37,7 +38,7 @@ class SettingsSecuritySection extends HookWidget {
         SettingsRow(
           icon: M3EIcons.info_outline,
           headline: 'About',
-          supportingText: 'Version 1.0.0',
+          supportingText: 'Version $appVersion',
           onTap: () => context.navigateTo(const AboutRoute()),
         ),
       ],
