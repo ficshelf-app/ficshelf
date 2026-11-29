@@ -36,7 +36,8 @@ AccountControllerState useAccountController() {
   final ficsDao = getIt<FicsDao>();
   final syncService = getIt<SyncService>();
   final errorReporter = getIt<ErrorReporter>();
-  final user = useValueListenable(getIt<UserService>().currentUser);
+  final userService = getIt<UserService>();
+  final user = useValueListenable(userService.currentUser);
   final isConnected = useValueListenable(getIt<ConnectionService>().isConnected);
   final isSyncing = useValueListenable(syncService.isSyncing);
   final lastSyncAt = useValueListenable(syncService.lastSyncAt);
@@ -79,8 +80,8 @@ AccountControllerState useAccountController() {
   }, [context, errorReporter, isSyncing, syncService, user]);
 
   final onChangePassword = useCallback(() {
-    unawaited(ChangePasswordSheet.show(context));
-  }, [context]);
+    unawaited(ChangePasswordSheet.show(context, onSave: userService.updatePassword));
+  }, [context, userService]);
 
   final onLogout = useCallback(() async {
     await confirmLogoutAndLeave(context, isOffline: user?.isOffline == true);

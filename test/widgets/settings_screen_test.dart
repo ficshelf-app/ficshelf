@@ -27,7 +27,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show UserAttributes, UserResponse;
 
 import '../support/test_harness.dart';
 
@@ -49,20 +48,11 @@ class FakeConnectionService extends Fake implements ConnectionService {
 
 class FakeTrashService extends Fake implements TrashService;
 
-class FakeAuth extends Fake implements Auth {
-  final updatedPasswords = <String?>[];
+class PasswordUserService extends FakeUserService {
+  final updatedPasswords = <String>[];
 
   @override
-  Future<UserResponse> updateUser(UserAttributes attributes, {String? emailRedirectTo}) async {
-    updatedPasswords.add(attributes.password);
-    return UserResponse.fromJson({
-      'id': 'online-user-123',
-      'aud': 'authenticated',
-      'created_at': '2025-01-15T00:00:00Z',
-      'app_metadata': <String, dynamic>{},
-      'user_metadata': <String, dynamic>{},
-    });
-  }
+  Future<void> updatePassword(String password) async => updatedPasswords.add(password);
 }
 
 class FakeMetadataService extends Fake implements MetadataService;
@@ -72,10 +62,9 @@ void main() {
   late FakeSyncService syncService;
   late FakeConnectionService connectionService;
   late FakeAutoSyncService autoSyncService;
-  late FakeUserService userService;
+  late PasswordUserService userService;
   late Settings settings;
   late ErrorReporter errorReporter;
-  late FakeAuth auth;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -84,9 +73,8 @@ void main() {
     syncService = FakeSyncService();
     connectionService = FakeConnectionService();
     autoSyncService = FakeAutoSyncService();
-    userService = FakeUserService();
+    userService = PasswordUserService();
     errorReporter = ErrorReporter();
-    auth = FakeAuth();
     settings = Settings(
       localAuth: TestLocalAuthentication(true),
       secureStore: TestSecureSettingsStore(),
@@ -100,7 +88,6 @@ void main() {
       ..registerSingleton<AutoSyncService>(autoSyncService)
       ..registerSingleton<UserService>(userService)
       ..registerSingleton<TrashService>(FakeTrashService())
-      ..registerSingleton<Auth>(auth)
       ..registerSingleton<Settings>(settings)
       ..registerSingleton<ErrorReporter>(errorReporter)
       ..registerSingleton<RefreshNotifications>(RefreshNotifications(database.refreshDao))
@@ -219,13 +206,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Passwords do not match'), findsOneWidget);
-    expect(auth.updatedPasswords, isEmpty);
+    expect(userService.updatedPasswords, isEmpty);
 
     await tester.enterText(fields.at(1), 'hunter22');
     await tester.tap(find.widgetWithText(M3EButton, 'Update password'));
     await tester.pumpAndSettle();
 
-    expect(auth.updatedPasswords, ['hunter22']);
+    expect(userService.updatedPasswords, ['hunter22']);
     expect(find.text('Password updated'), findsOneWidget);
   });
 

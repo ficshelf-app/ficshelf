@@ -121,6 +121,10 @@ class UserService {
     await _wipeLocalState();
   }
 
+  Future<void> updatePassword(String password) async {
+    await _supabase.auth.updateUser(UserAttributes(password: password));
+  }
+
   Future<void> deleteAccount() async {
     await _supabase.rpc<void>('delete_user');
     await logout();

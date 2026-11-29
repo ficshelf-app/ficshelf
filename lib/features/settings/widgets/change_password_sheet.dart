@@ -8,15 +8,19 @@ import 'package:ficshelf/injector.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show UserAttributes;
 
 class ChangePasswordSheet extends HookWidget {
-  const new({super.key});
+  const new({required this.onSave, super.key});
 
-  static Future<void> show(BuildContext context) => showM3EModalBottomSheet<void>(
+  final Future<void> Function(String password) onSave;
+
+  static Future<void> show(
+    BuildContext context, {
+    required Future<void> Function(String password) onSave,
+  }) => showM3EModalBottomSheet<void>(
     context: context,
     enableDrag: false,
-    builder: (_) => const ChangePasswordSheet(),
+    builder: (_) => ChangePasswordSheet(onSave: onSave),
   );
 
   @override
@@ -33,7 +37,7 @@ class ChangePasswordSheet extends HookWidget {
       if (!formKey.currentState!.validate()) return;
       saving.value = true;
       try {
-        await getIt<Auth>().updateUser(UserAttributes(password: newPassword.text));
+        await onSave(newPassword.text);
         if (context.mounted) {
           Navigator.pop(context);
           AppNotifications.showSuccess(context, 'Password updated');
