@@ -1,6 +1,7 @@
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/widgets/busy_icon.dart';
 import 'package:ficshelf/core/widgets/discard_guard.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
@@ -56,9 +57,11 @@ class ChangePasswordSheet extends HookWidget {
         primary: M3EButton.icon(
           size: .md,
           onPressed: saving.value ? null : save,
-          icon: saving.value
-              ? M3ELoadingIndicator(size: 24, color: scheme.primary)
-              : const Icon(M3EIcons.check, size: AppIconSize.md),
+          icon: BusyIcon(
+            busy: saving.value,
+            color: scheme.primary,
+            icon: const Icon(M3EIcons.check, size: AppIconSize.md),
+          ),
           label: const Text('Update password'),
         ),
         children: [

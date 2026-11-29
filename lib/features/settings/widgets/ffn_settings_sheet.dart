@@ -4,6 +4,7 @@ import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
+import 'package:ficshelf/core/widgets/busy_icon.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/features/settings/widgets/integration_sheet.dart';
 import 'package:ficshelf/injector.dart';
@@ -100,9 +101,11 @@ class _FfnSessionSettingsSheet extends HookWidget {
           : M3EButton.icon(
               size: .md,
               onPressed: isLoading.value ? null : logIn,
-              icon: isLoading.value
-                  ? M3ELoadingIndicator(size: 24, color: scheme.primary)
-                  : const Icon(M3EIcons.check, size: AppIconSize.md),
+              icon: BusyIcon(
+                busy: isLoading.value,
+                color: scheme.primary,
+                icon: const Icon(M3EIcons.check, size: AppIconSize.md),
+              ),
               label: const Text('Log in'),
             ),
       body: !inEditMode
