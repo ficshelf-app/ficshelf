@@ -69,8 +69,8 @@ class EditSourceSection extends StatelessWidget {
             ),
           ),
           AnimatedSize(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic,
+            duration: AppMotion.short,
+            curve: AppMotion.curve,
             child: switch (fetchError) {
               final message? => _FetchErrorBanner(message),
               null => const SizedBox(width: double.infinity),
@@ -79,8 +79,8 @@ class EditSourceSection extends StatelessWidget {
           ListenableBuilder(
             listenable: form.sourceController,
             builder: (context, _) => AnimatedSize(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutCubic,
+              duration: AppMotion.short,
+              curve: AppMotion.curve,
               child: isNew && !form.hasSource
                   ? const SizedBox(width: double.infinity)
                   : Row(

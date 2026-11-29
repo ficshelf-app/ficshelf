@@ -8,8 +8,8 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 const Curve _emphasized = Curves.easeInOutCubicEmphasized;
-const _throwDuration = Duration(milliseconds: 300);
-const _snapBackDuration = Duration(milliseconds: 250);
+const Duration _throwDuration = AppMotion.medium;
+const Duration _snapBackDuration = AppMotion.medium;
 const _layerFan = 10.0;
 const _layerShrink = 0.06;
 const _layerTilt = 0.006;

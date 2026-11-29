@@ -1,4 +1,5 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -17,10 +18,10 @@ class LibraryScrollToTopFab extends HookWidget {
     final safeBottom = mediaBottom > 0 ? mediaBottom : viewBottom;
 
     return AnimatedSlide(
-      duration: const Duration(milliseconds: 300),
+      duration: AppMotion.medium,
       offset: isVisible ? Offset.zero : const Offset(0, 0.5),
       child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 300),
+        duration: AppMotion.medium,
         opacity: isVisible ? 1 : 0,
         child:
             M3EFab(

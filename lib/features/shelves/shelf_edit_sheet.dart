@@ -194,8 +194,8 @@ class _ColorSwatch extends StatelessWidget {
       child: InkResponse(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
+          duration: AppMotion.short,
+          curve: AppMotion.curve,
           padding: const .all(AppSpacing.xs),
           decoration: BoxDecoration(
             shape: .circle,
@@ -243,8 +243,8 @@ class _IconTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: .circular(AppRadius.md),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
+          duration: AppMotion.short,
+          curve: AppMotion.curve,
           decoration: BoxDecoration(
             color: isSelected ? color.alphaPercent(12) : Colors.transparent,
             borderRadius: .circular(AppRadius.md),

@@ -29,8 +29,8 @@ class ShelfIconTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = M3ETheme.of(context).colorScheme;
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOutCubic,
+      duration: AppMotion.short,
+      curve: AppMotion.curve,
       width: 44,
       height: 44,
       decoration: BoxDecoration(

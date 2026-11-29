@@ -52,7 +52,7 @@ class DetailsSynopsisSection extends HookWidget {
         final isOverflowing = textPainter.didExceedMaxLines;
 
         final textWidget = AnimatedSize(
-          duration: const Duration(milliseconds: 250),
+          duration: AppMotion.medium,
           curve: Curves.easeInOut,
           alignment: Alignment.topCenter,
           child: Text(

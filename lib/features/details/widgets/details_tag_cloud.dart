@@ -47,7 +47,7 @@ class DetailsTagCloud extends HookWidget {
       children: [
         AppSectionHeader(title: 'Tags', count: tags.length),
         AnimatedSize(
-          duration: const Duration(milliseconds: 250),
+          duration: AppMotion.medium,
           curve: Curves.easeInOut,
           alignment: Alignment.topLeft,
           child: Wrap(

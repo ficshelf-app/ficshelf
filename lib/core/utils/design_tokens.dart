@@ -1,5 +1,11 @@
 import 'package:flutter/widgets.dart';
 
+abstract final class AppMotion {
+  static const short = Duration(milliseconds: 200);
+  static const medium = Duration(milliseconds: 300);
+  static const Curve curve = Curves.easeOutCubic;
+}
+
 class AppSpacing {
   static const double xxs = 2;
   static const double xs = 4;

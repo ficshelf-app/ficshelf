@@ -172,7 +172,7 @@ class _ReadyView extends StatelessWidget {
             onPressed: controller.isWorking ? null : controller.onUploadToBookFusion,
             icon: BusyIcon(busy: stage != null, icon: const Icon(M3EIcons.cloud_upload_rounded)),
             label: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
+              duration: AppMotion.short,
               child: Text(stage ?? 'Upload to BookFusion', key: ValueKey(stage)),
             ),
           ),

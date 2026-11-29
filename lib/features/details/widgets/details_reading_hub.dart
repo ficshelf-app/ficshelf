@@ -48,13 +48,13 @@ class DetailsReadingHub extends StatelessWidget {
     final foreground = scheme.readStatusForeground(status);
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOutCubic,
+      duration: AppMotion.medium,
+      curve: AppMotion.curve,
       decoration: BoxDecoration(color: surface, borderRadius: .circular(AppRadius.xl)),
       padding: .all(isBare ? 0 : AppSpacing.lg),
       child: AnimatedSize(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
+        duration: AppMotion.medium,
+        curve: AppMotion.curve,
         alignment: .topCenter,
         child: Column(
           crossAxisAlignment: .stretch,

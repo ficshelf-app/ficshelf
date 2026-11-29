@@ -26,13 +26,13 @@ class EditProgressSection extends StatelessWidget {
     return AppSection.titled(
       title: 'Reading progress',
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
+        duration: AppMotion.medium,
+        curve: AppMotion.curve,
         decoration: BoxDecoration(color: surface, borderRadius: .circular(AppRadius.xl)),
         padding: const .all(AppSpacing.lg),
         child: AnimatedSize(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOutCubic,
+          duration: AppMotion.medium,
+          curve: AppMotion.curve,
           alignment: .topCenter,
           child: Column(
             crossAxisAlignment: .stretch,
