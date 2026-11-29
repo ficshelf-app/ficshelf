@@ -6,12 +6,10 @@ import 'package:ficshelf/core/utils/button_colors.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
-import 'package:ficshelf/core/widgets/discard_guard.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
-import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:ficshelf/features/details/widgets/details_chapter_progress.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:ficshelf/features/details/widgets/review_sheet.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,10 +31,6 @@ class DetailsReadingHub extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-    final typeScale = theme.typeScale;
-
     if (isLoading) {
       return const CustomShimmer(height: 160, width: .infinity, radius: AppRadius.xl);
     }
@@ -44,43 +38,14 @@ class DetailsReadingHub extends StatelessWidget {
     final fic = this.fic;
     if (fic == null) return const SizedBox.shrink();
 
+    final scheme = M3ETheme.of(context).colorScheme;
     final status = fic.readStatus;
     final isFinished = status == ReadStatus.finished;
-    final inProgress = status == ReadStatus.reading || status == ReadStatus.abandoned;
     final hasTake = (fic.rating ?? 0) > 0 || (fic.review?.trim().isNotEmpty ?? false);
-
     final isBare = status == ReadStatus.unread && !hasTake;
 
     final surface = isBare ? Colors.transparent : scheme.readStatusSurface(status);
     final foreground = scheme.readStatusForeground(status);
-
-    final statusMenu = _StatusMenu(fic: fic, color: foreground);
-
-    M3EButton pill({
-      required IconData icon,
-      required String label,
-      required VoidCallback onPressed,
-      required Color color,
-      required Color onColor,
-    }) => M3EButton.icon(
-      onPressed: onPressed,
-      icon: Icon(icon),
-      label: Text(label),
-      decoration: buttonColors(color, onColor),
-    );
-
-    Widget headline(String text, List<Widget> actions) => Row(
-      spacing: AppSpacing.sm,
-      children: [
-        Text(
-          text,
-          maxLines: 1,
-          overflow: .ellipsis,
-          style: typeScale.headlineMedium.copyWith(fontWeight: .w700, color: foreground),
-        ).expanded(),
-        ...actions,
-      ],
-    );
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
@@ -95,66 +60,16 @@ class DetailsReadingHub extends StatelessWidget {
           crossAxisAlignment: .stretch,
           spacing: AppSpacing.lg,
           children: [
-            if (inProgress)
-              DetailsChapterProgress(
+            switch (status) {
+              ReadStatus.reading ||
+              ReadStatus.abandoned => _InProgressBody(fic: fic, foreground: foreground),
+              ReadStatus.finished => _FinishedBody(
                 fic: fic,
                 foreground: foreground,
-                trailing: Row(
-                  spacing: AppSpacing.sm,
-                  children: [
-                    if (status == ReadStatus.reading)
-                      M3ESplitButton<ReadStatus>(
-                        items: null,
-                        label: 'Mark finished',
-                        leadingIcon: M3EIcons.check_rounded,
-                        trailingTooltip: 'Change reading status',
-                        onPressed: () => changeReadStatus(context, fic, ReadStatus.finished),
-                        m3eMenuBuilder: (_) => _StatusMenu.entriesExcept(const {
-                          ReadStatus.reading,
-                          ReadStatus.finished,
-                        }),
-                        onSelected: (status) => changeReadStatus(context, fic, status),
-                      )
-                    else ...[
-                      pill(
-                        icon: M3EIcons.play_arrow_rounded,
-                        label: 'Continue reading',
-                        onPressed: () => changeReadStatus(context, fic, ReadStatus.reading),
-                        color: scheme.primary,
-                        onColor: scheme.onPrimary,
-                      ),
-                      statusMenu,
-                    ],
-                  ],
-                ),
-              )
-            else if (isFinished)
-              headline('Finished', [
-                pill(
-                  icon: M3EIcons.calendar_today,
-                  label: fic.finishedAt == null
-                      ? 'Set date'
-                      : DateFormat.yMMMd().format(fic.finishedAt!.toLocal()),
-                  onPressed: () => _pickFinishedDate(context, fic),
-                  color: scheme.success.alphaPercent(26),
-                  onColor: foreground,
-                ),
-                statusMenu,
-              ])
-            else
-              Row(
-                spacing: AppSpacing.sm,
-                children: [
-                  pill(
-                    icon: M3EIcons.play_arrow_rounded,
-                    label: 'Start reading',
-                    onPressed: () => changeReadStatus(context, fic, ReadStatus.reading),
-                    color: scheme.primary,
-                    onColor: scheme.onPrimary,
-                  ).expanded(),
-                  statusMenu,
-                ],
+                onDateChanged: onFinishedDateChanged,
               ),
+              _ => _UnreadBody(fic: fic, foreground: foreground),
+            },
             if (isFinished || hasTake)
               Column(
                 crossAxisAlignment: .start,
@@ -174,7 +89,91 @@ class DetailsReadingHub extends StatelessWidget {
     );
   }
 
-  Future<void> _pickFinishedDate(BuildContext context, Fic fic) async {
+  Future<void> _openReviewEditor(BuildContext context, Fic fic) {
+    return showM3EModalBottomSheet<void>(
+      context: context,
+      enableDrag: false,
+      builder: (_) => ReviewSheet(review: fic.review ?? '', onSave: onReviewSaved),
+    );
+  }
+}
+
+class _InProgressBody extends StatelessWidget {
+  const new({required this.fic, required this.foreground});
+  final Fic fic;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = M3ETheme.of(context).colorScheme;
+
+    return DetailsChapterProgress(
+      fic: fic,
+      foreground: foreground,
+      trailing: Row(
+        spacing: AppSpacing.sm,
+        children: [
+          if (fic.readStatus == ReadStatus.reading)
+            M3ESplitButton<ReadStatus>(
+              items: null,
+              label: 'Mark finished',
+              leadingIcon: M3EIcons.check_rounded,
+              trailingTooltip: 'Change reading status',
+              onPressed: () => changeReadStatus(context, fic, ReadStatus.finished),
+              m3eMenuBuilder: (_) =>
+                  _StatusMenu.entriesExcept(const {ReadStatus.reading, ReadStatus.finished}),
+              onSelected: (status) => changeReadStatus(context, fic, status),
+            )
+          else ...[
+            _Pill(
+              icon: M3EIcons.play_arrow_rounded,
+              label: 'Continue reading',
+              onPressed: () => changeReadStatus(context, fic, ReadStatus.reading),
+              color: scheme.primary,
+              onColor: scheme.onPrimary,
+            ),
+            _StatusMenu(fic: fic, color: foreground),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _FinishedBody extends StatelessWidget {
+  const new({required this.fic, required this.foreground, required this.onDateChanged});
+  final Fic fic;
+  final Color foreground;
+  final Future<void> Function(DateTime finishedAt) onDateChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+    final finishedAt = fic.finishedAt;
+
+    return Row(
+      spacing: AppSpacing.sm,
+      children: [
+        Text(
+          'Finished',
+          maxLines: 1,
+          overflow: .ellipsis,
+          style: theme.typeScale.headlineMedium.copyWith(fontWeight: .w700, color: foreground),
+        ).expanded(),
+        _Pill(
+          icon: M3EIcons.calendar_today,
+          label: finishedAt == null ? 'Set date' : DateFormat.yMMMd().format(finishedAt.toLocal()),
+          onPressed: () => _pickFinishedDate(context),
+          color: scheme.success.alphaPercent(26),
+          onColor: foreground,
+        ),
+        _StatusMenu(fic: fic, color: foreground),
+      ],
+    );
+  }
+
+  Future<void> _pickFinishedDate(BuildContext context) async {
     final now = DateTime.now();
     final picked = await M3EDatePicker.show(
       context,
@@ -182,70 +181,56 @@ class DetailsReadingHub extends StatelessWidget {
       firstDate: DateTime(2000),
       lastDate: now,
     );
-    if (picked != null) await onFinishedDateChanged(picked);
+    if (picked != null) await onDateChanged(picked);
   }
+}
 
-  Future<void> _openReviewEditor(BuildContext context, Fic fic) {
-    return showM3EModalBottomSheet<void>(
-      context: context,
-      enableDrag: false,
-      builder: (_) => _ReviewSheet(review: fic.review ?? '', onSave: onReviewSaved),
+class _UnreadBody extends StatelessWidget {
+  const new({required this.fic, required this.foreground});
+  final Fic fic;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = M3ETheme.of(context).colorScheme;
+
+    return Row(
+      spacing: AppSpacing.sm,
+      children: [
+        _Pill(
+          icon: M3EIcons.play_arrow_rounded,
+          label: 'Start reading',
+          onPressed: () => changeReadStatus(context, fic, ReadStatus.reading),
+          color: scheme.primary,
+          onColor: scheme.onPrimary,
+        ).expanded(),
+        _StatusMenu(fic: fic, color: foreground),
+      ],
     );
   }
 }
 
-class _ReviewSheet extends HookWidget {
-  const new({required this.review, required this.onSave});
-  final String review;
-  final Future<bool> Function(String review) onSave;
+class _Pill extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    required this.color,
+    required this.onColor,
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  final Color color;
+  final Color onColor;
 
   @override
   Widget build(BuildContext context) {
-    final textController = useTextEditingController(text: review);
-    useListenable(textController);
-    final isSaving = useState(false);
-
-    Future<void> save() async {
-      isSaving.value = true;
-      var saved = false;
-      try {
-        saved = await onSave(textController.text);
-        if (saved && context.mounted) Navigator.of(context).pop();
-      } finally {
-        if (!saved && context.mounted) isSaving.value = false;
-      }
-    }
-
-    return DiscardGuard(
-      isDirty: textController.text.trim() != review.trim(),
-      child: Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .stretch,
-        children: [
-          const SheetTitle('Review & notes'),
-          M3ETextFormField(
-            controller: textController,
-            label: 'Review',
-            placeholder: 'What did you think of this fic?',
-            minLines: 3,
-            maxLines: 5,
-            autofocus: true,
-          ).paddingLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
-          SheetActionBar(
-            secondary: M3EButton(
-              style: .text,
-              size: .md,
-              onPressed: isSaving.value ? null : () => Navigator.of(context).maybePop(),
-              child: const Text('Cancel'),
-            ),
-            primary: M3EButton(
-              size: .md,
-              onPressed: isSaving.value ? null : save,
-              child: const Text('Save note'),
-            ),
-          ),
-        ],
-      ),
+    return M3EButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon),
+      label: Text(label),
+      decoration: buttonColors(color, onColor),
     );
   }
 }
