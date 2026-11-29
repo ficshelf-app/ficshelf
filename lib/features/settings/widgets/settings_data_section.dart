@@ -21,7 +21,7 @@ class SettingsDataSection extends HookWidget {
           headline: 'Check for updates now',
           supportingText: switch (progress) {
             (:final checked, :final total) => 'Checked $checked of $total',
-            null => 'Look for new chapters in ongoing fics',
+            null => controller.refreshStatus ?? 'Look for new chapters in ongoing fics',
           },
           trailing: switch (progress) {
             (:final checked, :final total) => M3EProgressIndicator.circular(
@@ -33,15 +33,6 @@ class SettingsDataSection extends HookWidget {
           enabled: progress == null,
           onTap: controller.onCheckUpdates,
         ),
-        if (controller.refreshStatus case final status?)
-          SettingsRow(
-            icon: M3EIcons.history,
-            headline: 'Last check',
-            supportingText: status,
-            trailing: const SizedBox.shrink(),
-            enabled: false,
-            onTap: () {},
-          ),
         SettingsRow(
           icon: M3EIcons.autorenew,
           headline: 'Check ongoing fics for updates',

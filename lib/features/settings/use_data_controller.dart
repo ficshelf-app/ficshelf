@@ -166,7 +166,7 @@ String _describeRefresh(RefreshReport report) => switch (report) {
 String? _describeStatus(RefreshStatus status, DateTime now) {
   final parts = [
     if (status.lastSweepAt case final at?) ...[
-      'Checked ${_ago(now.difference(at))}',
+      'Last checked ${_ago(now.difference(at))}',
       '${status.lastUpdates} ${status.lastUpdates == 1 ? 'update' : 'updates'}',
     ],
     for (final MapEntry(key: site, value: until) in status.pausedUntil.entries)
