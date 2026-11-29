@@ -17,7 +17,7 @@ class MetadataSourceCard extends StatelessWidget {
 
     return M3ECard(
       variant: .outlined,
-      borderRadius: BorderRadius.circular(M3EShapes.full),
+      borderRadius: BorderRadius.circular(AppRadius.round),
       border: BorderSide(color: scheme.outlineVariant),
       onPressed: isHttp
           ? () {
@@ -30,7 +30,7 @@ class MetadataSourceCard extends StatelessWidget {
             padding: const .all(AppSpacing.xs + AppSpacing.xxs),
             decoration: BoxDecoration(
               color: scheme.tertiaryContainer.alphaPercent(40),
-              borderRadius: BorderRadius.circular(M3EShapes.full),
+              borderRadius: BorderRadius.circular(AppRadius.round),
             ),
             child: Icon(M3EIcons.link_rounded, size: AppIconSize.sm, color: scheme.tertiary),
           ),

@@ -99,6 +99,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                   opacity: progress,
                   child: Container(
                     decoration: BoxDecoration(
+                      // design-ok: tonal fade into the collapsed bar, not decoration
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
@@ -131,11 +132,11 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             if (isLoading) ...[
-                              const CustomShimmer(height: 24, width: 160, radius: 6),
+                              const CustomShimmer(height: 24, width: 160, radius: AppRadius.sm),
                               const SizedBox(height: AppSpacing.sm),
-                              const CustomShimmer(height: 16, width: 100, radius: 6),
+                              const CustomShimmer(height: 16, width: 100, radius: AppRadius.sm),
                               const SizedBox(height: AppSpacing.md),
-                              const CustomShimmer(height: 28, width: 120, radius: 14),
+                              const CustomShimmer(height: 28, width: 120, radius: AppRadius.round),
                             ] else if (fic != null) ...[
                               if (update case final update?) ...[
                                 RefreshUpdateBadge(update),

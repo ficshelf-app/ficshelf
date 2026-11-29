@@ -33,7 +33,7 @@ class _DatePill extends StatelessWidget {
     return M3ECard(
       variant: .filled,
       color: scheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(M3EShapes.full),
+      borderRadius: BorderRadius.circular(AppRadius.round),
       child: Column(
         crossAxisAlignment: .start,
         children: [
