@@ -14,7 +14,38 @@ const double coverCanvasHeight = 450;
 
 const Rect _coverRect = .fromLTWH(0, 0, coverCanvasWidth, coverCanvasHeight);
 
-/// Picks and paints one of the six Modern Fine Press cover templates for
+typedef _CoverPainter = void Function(
+  Canvas canvas,
+  CoverRandom rand,
+  String title,
+  String author,
+  bool isDark,
+);
+
+const _templates = <({int weight, _CoverPainter draw})>[
+  (weight: 3, draw: ClassicFramedCover.draw),
+  (weight: 3, draw: QuarterBoundCover.draw),
+  (weight: 3, draw: FolioMedallionCover.draw),
+  (weight: 1, draw: ArchBookplateCover.draw),
+  (weight: 3, draw: BookclothPlaqueCover.draw),
+  (weight: 3, draw: BandedMeridianCover.draw),
+  (weight: 3, draw: FaberEditorialCover.draw),
+  (weight: 3, draw: SteppedDecoCover.draw),
+  (weight: 1, draw: DiptychWatermarkCover.draw),
+  (weight: 3, draw: BookmarkRibbonCover.draw),
+  (weight: 3, draw: OxfordCornerboundCover.draw),
+];
+
+@visibleForTesting
+int get coverTemplateCount => _templates.length;
+
+@visibleForTesting
+final List<int> coverTemplateWeights = List.unmodifiable([for (final t in _templates) t.weight]);
+
+@visibleForTesting
+int pickCoverTemplateIndex(CoverRandom rand) => rand.pickWeightedIndex(coverTemplateWeights);
+
+/// Picks and paints one of the weighted Modern Fine Press cover templates for
 /// [title]/[author].
 void drawCoverTemplate(
   Canvas canvas,
@@ -24,20 +55,8 @@ void drawCoverTemplate(
   bool isDark, {
   @visibleForTesting int? templateIndex,
 }) {
-  switch (templateIndex ?? rand.nextInt(6)) {
-    case 0:
-      ClassicFramedCover.draw(canvas, rand, title, author, isDark);
-    case 1:
-      QuarterBoundCover.draw(canvas, rand, title, author, isDark);
-    case 2:
-      FolioMedallionCover.draw(canvas, rand, title, author, isDark);
-    case 3:
-      ArchBookplateCover.draw(canvas, rand, title, author, isDark);
-    case 4:
-      BookclothPlaqueCover.draw(canvas, rand, title, author, isDark);
-    case 5:
-      BandedMeridianCover.draw(canvas, rand, title, author, isDark);
-  }
+  final index = templateIndex ?? pickCoverTemplateIndex(rand);
+  _templates[index].draw(canvas, rand, title, author, isDark);
 }
 
 typedef _PressPalette = ({
@@ -308,15 +327,28 @@ void _fillBackground(Canvas canvas, Color color) {
 
 const String _coverFontFamily = 'EBGaramond';
 
-String _initial(String text) =>
-    text.trim().isNotEmpty ? text.trim().substring(0, 1).toUpperCase() : '?';
+String _initial(String text) {
+  final trimmed = text.trim();
+  if (trimmed.isEmpty) return '?';
+  final match = RegExp(r'[\p{L}\p{N}]', unicode: true).firstMatch(trimmed);
+  return (match?.group(0) ?? trimmed.substring(0, 1)).toUpperCase();
+}
+
+double _contrastRatio(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+}
+
+Color _inkOnSpine(_PressPalette pal) =>
+    _contrastRatio(pal.foil, pal.spine) >= 3.2 ? pal.foil : pal.paper;
 
 Paint _stroke(Color color, double strokeWidth, {double opacityPercent = 100}) => Paint()
   ..color = color.alphaPercent(opacityPercent)
   ..style = .stroke
   ..strokeWidth = strokeWidth;
 
-void _drawSwelledRule(Canvas canvas, Rect rect, Color color) {
+void _drawSwelledRule(Canvas canvas, Rect rect, Color color, {double opacityPercent = 78}) {
   final cx = rect.center.dx;
   final cy = rect.center.dy;
   final hw = rect.width / 2;
@@ -328,8 +360,26 @@ void _drawSwelledRule(Canvas canvas, Rect rect, Color color) {
     ..quadraticBezierTo(cx + hw * 0.45, cy + hh, cx, cy + hh * 1.3)
     ..quadraticBezierTo(cx - hw * 0.45, cy + hh, cx - hw, cy)
     ..close();
+  canvas.drawPath(path, Paint()..color = color.alphaPercent(opacityPercent));
+  _drawDiamondMark(canvas, rect.center, 3.4, color.alphaPercent(math.min(95, opacityPercent + 12)));
+}
+
+void _drawLeftTaperRule(Canvas canvas, Rect rect, Color color) {
+  final y = rect.center.dy;
+  final path = Path()
+    ..moveTo(rect.left, y - 1.0)
+    ..lineTo(rect.right - 4, y - 0.15)
+    ..lineTo(rect.right, y)
+    ..lineTo(rect.right - 4, y + 0.15)
+    ..lineTo(rect.left, y + 1.0)
+    ..close();
   canvas.drawPath(path, Paint()..color = color.alphaPercent(78));
-  _drawDiamondMark(canvas, rect.center, 3.4, color.alphaPercent(90));
+  _drawDiamondMark(
+    canvas,
+    Offset(rect.left + math.min(20, rect.width * 0.28), y),
+    2.8,
+    color.alphaPercent(90),
+  );
 }
 
 void _drawDiamondMark(Canvas canvas, Offset c, double r, Color color) {
@@ -388,6 +438,14 @@ StackRule _swelledStackRule(Color color, {double widthFactor = 0.44, double minW
       widthFactor: widthFactor,
       minWidth: minWidth,
       paint: (canvas, rect) => _drawSwelledRule(canvas, rect, color),
+    );
+
+StackRule _leftStackRule(Color color, {double widthFactor = 0.42, double minWidth = 36}) =>
+    StackRule(
+      height: 8,
+      widthFactor: widthFactor,
+      minWidth: minWidth,
+      paint: (canvas, rect) => _drawLeftTaperRule(canvas, rect, color),
     );
 
 void _drawCrest(Canvas canvas, int variant, Offset c, Color foil) {
@@ -897,6 +955,431 @@ abstract final class BandedMeridianCover {
       canvas,
       zone: const .fromLTRB(22, bandBottom + 12, 278, 438),
       items: [StackText(author, _garamondAuthor(pal.foil, 252, baseSize: 32), role: .author)],
+    );
+  }
+}
+
+/// Template 6 — Faber Editorial: thin spine strip, top-right monogram seal,
+/// and flush-left typography separated by a terminal diamond divider.
+abstract final class FaberEditorialCover {
+  static void draw(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
+    final pal = rand.pick(isDark ? _palettesDark : _palettesLight);
+
+    _fillBackground(canvas, pal.cloth);
+    CoverTextures.drawLaidRib(canvas, pal.texture);
+
+    canvas
+      ..drawRect(const .fromLTWH(0, 0, 14, coverCanvasHeight), Paint()..color = pal.spine)
+      ..drawLine(
+        const Offset(14, 0),
+        const Offset(14, coverCanvasHeight),
+        _stroke(pal.foil, 1.2, opacityPercent: 75),
+      );
+
+    const box = Rect.fromLTWH(244, 20, 26, 26);
+    final spineInk = _inkOnSpine(pal);
+    canvas
+      ..drawLine(
+        const Offset(32, 33),
+        Offset(box.left, 33),
+        _stroke(pal.foil, 1.0, opacityPercent: 72),
+      )
+      ..drawRect(box, Paint()..color = pal.spine)
+      ..drawRect(box, _stroke(pal.foil, 1.25, opacityPercent: 92));
+
+    final monoPainter = TextPainter(
+      text: TextSpan(
+        text: _initial(title),
+        style: TextStyle(
+          fontFamily: _coverFontFamily,
+          fontWeight: .w600,
+          fontSize: 16,
+          height: 1.0,
+          color: spineInk,
+        ),
+      ),
+      textDirection: .ltr,
+    )..layout();
+    monoPainter.paint(
+      canvas,
+      Offset(box.center.dx - monoPainter.width / 2, box.center.dy - monoPainter.height / 2),
+    );
+
+    CoverStack.draw(
+      canvas,
+      zone: const .fromLTRB(32, 62, 270, 340),
+      anchor: .top,
+      align: .left,
+      items: [
+        StackText(
+          title,
+          _garamondTitle(pal.foil, 238, baseSize: _isShortTitle(title) ? 48 : 44, maxLines: 5),
+          role: .title,
+        ),
+      ],
+    );
+
+    canvas.drawLine(
+      const Offset(32, 358),
+      const Offset(266, 358),
+      _stroke(pal.foil, 1.05, opacityPercent: 78),
+    );
+    _drawDiamondMark(canvas, const Offset(266, 358), 3.4, pal.foil.alphaPercent(90));
+
+    CoverStack.draw(
+      canvas,
+      zone: const .fromLTRB(32, 365, 270, 429),
+      align: .left,
+      items: [
+        StackText(
+          author,
+          _garamondAuthor(pal.foil.alphaPercent(92), 238, baseSize: 28),
+          role: .author,
+        ),
+      ],
+    );
+
+    canvas.drawLine(
+      const Offset(32, 434),
+      const Offset(268, 434),
+      _stroke(pal.foil, 0.75, opacityPercent: 34),
+    );
+  }
+}
+
+/// Template 7 — Stepped Deco: rectilinear stepped inward double corners and a
+/// nested geometric Art Deco header ornament over diamond buckram.
+abstract final class SteppedDecoCover {
+  static void draw(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
+    final pal = rand.pick(isDark ? _palettesDark : _palettesLight);
+
+    _fillBackground(canvas, pal.cloth);
+    CoverTextures.drawDiamondBuckram(canvas, pal.texture);
+
+    Path steppedRect(double out, double step, double arm) {
+      final l = out;
+      final t = out;
+      final r = coverCanvasWidth - out;
+      final b = coverCanvasHeight - out;
+      final li = out + step;
+      final ti = out + step;
+      final ri = r - step;
+      final bi = b - step;
+      return Path()
+        ..moveTo(l + arm, t)
+        ..lineTo(r - arm, t)
+        ..lineTo(r - arm, ti)
+        ..lineTo(ri, ti)
+        ..lineTo(ri, t + arm)
+        ..lineTo(r, t + arm)
+        ..lineTo(r, b - arm)
+        ..lineTo(ri, b - arm)
+        ..lineTo(ri, bi)
+        ..lineTo(r - arm, bi)
+        ..lineTo(r - arm, b)
+        ..lineTo(l + arm, b)
+        ..lineTo(l + arm, bi)
+        ..lineTo(li, bi)
+        ..lineTo(li, b - arm)
+        ..lineTo(l, b - arm)
+        ..lineTo(l, t + arm)
+        ..lineTo(li, t + arm)
+        ..lineTo(li, ti)
+        ..lineTo(l + arm, ti)
+        ..close();
+    }
+
+    canvas
+      ..drawPath(steppedRect(12, 8, 22), _stroke(pal.foil, 1.4, opacityPercent: 88))
+      ..drawPath(steppedRect(17, 7, 17), _stroke(pal.foil, 0.8, opacityPercent: 48));
+
+    const cx = 150.0;
+    const cy = 62.0;
+    canvas
+      ..drawLine(
+        const Offset(84, cy),
+        const Offset(216, cy),
+        _stroke(pal.foil, 0.85, opacityPercent: 72),
+      )
+      ..drawRect(
+        .fromCenter(center: const Offset(cx, cy), width: 42, height: 14),
+        Paint()..color = pal.cloth,
+      )
+      ..drawRect(
+        .fromCenter(center: const Offset(cx, cy), width: 40, height: 14),
+        _stroke(pal.foil, 1.15, opacityPercent: 88),
+      )
+      ..drawRect(
+        .fromCenter(center: const Offset(cx, cy), width: 16, height: 22),
+        Paint()..color = pal.cloth,
+      )
+      ..drawRect(
+        .fromCenter(center: const Offset(cx, cy), width: 16, height: 22),
+        _stroke(pal.foil, 1.15, opacityPercent: 92),
+      );
+    _drawDiamondMark(canvas, const Offset(cx, cy), 4.0, pal.foil);
+
+    CoverStack.draw(
+      canvas,
+      zone: const .fromLTRB(28, 92, 272, 424),
+      items: [
+        StackText(
+          title,
+          _garamondTitle(pal.foil, 236, baseSize: _isShortTitle(title) ? 48 : 42, maxLines: 5),
+          role: .title,
+        ),
+        const StackGap(0.55),
+        _swelledStackRule(pal.foil, minWidth: 36),
+        const StackGap(0.55),
+        StackText(
+          author,
+          _garamondAuthor(pal.foil.alphaPercent(90), 238, baseSize: 28),
+          role: .author,
+        ),
+      ],
+    );
+  }
+}
+
+/// Template 8 — Diptych Watermark: horizontal cloth/paper split with a giant
+/// cropped EB Garamond initial watermark in the upper field and an anchored
+/// cloth foot strip at the bottom.
+abstract final class DiptychWatermarkCover {
+  static void draw(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
+    final pal = rand.pick(isDark ? _palettesDark : _palettesLight);
+
+    const splitY = 162.0;
+    const footTop = 432.0;
+
+    canvas
+      ..save()
+      ..clipRect(const .fromLTRB(0, 0, coverCanvasWidth, splitY))
+      ..drawRect(const .fromLTRB(0, 0, coverCanvasWidth, splitY), Paint()..color = pal.cloth);
+    CoverTextures.drawLinenWeave(canvas, pal.texture);
+
+    final markColor = pal.cloth.computeLuminance() > 0.35
+        ? pal.spine.alphaPercent(28)
+        : pal.foil.alphaPercent(28);
+    final wmPainter = TextPainter(
+      text: TextSpan(
+        text: _initial(title),
+        style: TextStyle(
+          fontFamily: _coverFontFamily,
+          fontWeight: .w600,
+          fontSize: 215,
+          height: 1.0,
+          color: markColor,
+        ),
+      ),
+      textDirection: .ltr,
+      textAlign: .center,
+    )..layout();
+    wmPainter.paint(
+      canvas,
+      Offset((coverCanvasWidth - wmPainter.width) / 2, splitY - wmPainter.height * 0.80),
+    );
+
+    canvas
+      ..drawLine(
+        const Offset(24, splitY - 12),
+        const Offset(94, splitY - 12),
+        _stroke(pal.foil, 0.9, opacityPercent: 52),
+      )
+      ..drawLine(
+        const Offset(206, splitY - 12),
+        const Offset(276, splitY - 12),
+        _stroke(pal.foil, 0.9, opacityPercent: 52),
+      )
+      ..restore()
+      ..drawRect(const .fromLTRB(0, splitY, coverCanvasWidth, footTop), Paint()..color = pal.paper)
+      ..drawRect(
+        const .fromLTRB(0, footTop, coverCanvasWidth, coverCanvasHeight),
+        Paint()..color = pal.cloth,
+      )
+      ..drawLine(
+        const Offset(0, splitY),
+        const Offset(coverCanvasWidth, splitY),
+        _stroke(pal.paperBorder, 2.2, opacityPercent: 92),
+      )
+      ..drawLine(
+        const Offset(24, splitY + 5),
+        const Offset(276, splitY + 5),
+        _stroke(pal.paperInk, 0.7, opacityPercent: 35),
+      )
+      ..drawLine(
+        const Offset(0, footTop),
+        const Offset(coverCanvasWidth, footTop),
+        _stroke(pal.paperBorder, 1.5, opacityPercent: 85),
+      );
+
+    CoverStack.draw(
+      canvas,
+      zone: const .fromLTRB(26, 174, 274, 424),
+      items: [
+        StackText(
+          title,
+          _garamondTitle(pal.paperInk, 244, baseSize: _isShortTitle(title) ? 44 : 40),
+          role: .title,
+        ),
+        const StackGap(0.55),
+        _swelledStackRule(pal.paperInk, widthFactor: 0.42),
+        const StackGap(0.55),
+        StackText(
+          author,
+          _garamondAuthor(pal.paperInk.alphaPercent(88), 236, baseSize: 28),
+          role: .author,
+        ),
+      ],
+    );
+  }
+}
+
+/// Template 9 — Bookmark Ribbon: single hairline cloth frame with an asymmetric
+/// top-right swallowtail bookmark tab and flush-left typography below.
+abstract final class BookmarkRibbonCover {
+  static void draw(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
+    final pal = rand.pick(isDark ? _palettesDark : _palettesLight);
+
+    _fillBackground(canvas, pal.cloth);
+    CoverTextures.drawDiamondBuckram(canvas, pal.texture);
+
+    canvas.drawRect(
+      const .fromLTWH(14, 14, coverCanvasWidth - 28, coverCanvasHeight - 28),
+      _stroke(pal.foil, 1.1, opacityPercent: 72),
+    );
+
+    const rl = 224.0;
+    const rr = 264.0;
+    const rb = 110.0;
+    const notch = 92.0;
+    const rcx = (rl + rr) / 2;
+
+    final shadow = Path()
+      ..moveTo(rl - 2, 0)
+      ..lineTo(rr + 2, 0)
+      ..lineTo(rr + 2, rb + 3)
+      ..lineTo(rcx, notch + 3)
+      ..lineTo(rl - 2, rb + 3)
+      ..close();
+    final ribbon = Path()
+      ..moveTo(rl, 0)
+      ..lineTo(rr, 0)
+      ..lineTo(rr, rb)
+      ..lineTo(rcx, notch)
+      ..lineTo(rl, rb)
+      ..close();
+    final ribbonInk = _inkOnSpine(pal);
+    final inner = Path()
+      ..moveTo(rl + 4.5, 0)
+      ..lineTo(rl + 4.5, rb - 8)
+      ..lineTo(rcx, notch - 5.5)
+      ..lineTo(rr - 4.5, rb - 8)
+      ..lineTo(rr - 4.5, 0);
+
+    canvas
+      ..drawPath(shadow, Paint()..color = const Color(0xFF000000).alphaPercent(20))
+      ..drawPath(ribbon, Paint()..color = pal.spine)
+      ..drawPath(inner, _stroke(ribbonInk, 1.05, opacityPercent: 90));
+    _drawDiamondMark(canvas, const Offset(rcx, 55.5), 5.5, ribbonInk);
+
+    CoverStack.draw(
+      canvas,
+      zone: const .fromLTRB(32, 124, 268, 422),
+      align: .left,
+      items: [
+        StackText(
+          title,
+          _garamondTitle(pal.foil, 236, baseSize: _isShortTitle(title) ? 48 : 44, maxLines: 5),
+          role: .title,
+        ),
+        const StackGap(0.55),
+        _leftStackRule(pal.foil),
+        const StackGap(0.55),
+        StackText(
+          author,
+          _garamondAuthor(pal.foil.alphaPercent(90), 232, baseSize: 28),
+          role: .author,
+        ),
+      ],
+    );
+  }
+}
+
+/// Template 10 — Oxford Cornerbound: full archival paper board framed by four
+/// diagonal cloth/leather corner pockets with double foil tooling.
+abstract final class OxfordCornerboundCover {
+  static void draw(Canvas canvas, CoverRandom rand, String title, String author, bool isDark) {
+    final pal = rand.pick(isDark ? _palettesDark : _palettesLight);
+
+    _fillBackground(canvas, pal.paper);
+    canvas.drawPath(CoverTextures._laidRibPath, _stroke(pal.paperInk, 0.75, opacityPercent: 10));
+
+    final cornerFill = pal.cloth.computeLuminance() > 0.35 ? pal.spine : pal.cloth;
+    final cornerTool = _contrastRatio(pal.foil, cornerFill) >= 3.2 ? pal.foil : pal.paper;
+
+    const cLeg = 66.0;
+    const fInset = 16.0;
+    const chamf = 57.0;
+
+    final octagon = Path()
+      ..moveTo(chamf, fInset)
+      ..lineTo(coverCanvasWidth - chamf, fInset)
+      ..lineTo(coverCanvasWidth - fInset, chamf)
+      ..lineTo(coverCanvasWidth - fInset, coverCanvasHeight - chamf)
+      ..lineTo(coverCanvasWidth - chamf, coverCanvasHeight - fInset)
+      ..lineTo(chamf, coverCanvasHeight - fInset)
+      ..lineTo(fInset, coverCanvasHeight - chamf)
+      ..lineTo(fInset, chamf)
+      ..close();
+    canvas.drawPath(octagon, _stroke(pal.paperInk, 1.15, opacityPercent: 60));
+
+    void drawCorner(double ox, double oy, double sx, double sy) {
+      final pocket = Path()
+        ..moveTo(ox, oy)
+        ..lineTo(ox + sx * cLeg, oy)
+        ..lineTo(ox, oy + sy * cLeg)
+        ..close();
+      canvas
+        ..drawPath(pocket, Paint()..color = cornerFill)
+        ..drawLine(
+          Offset(ox + sx * (cLeg - 7), oy),
+          Offset(ox, oy + sy * (cLeg - 7)),
+          _stroke(cornerTool, 1.45, opacityPercent: 92),
+        )
+        ..drawLine(
+          Offset(ox + sx * (cLeg - 12), oy),
+          Offset(ox, oy + sy * (cLeg - 12)),
+          _stroke(cornerTool, 0.75, opacityPercent: 55),
+        );
+    }
+
+    drawCorner(0, 0, 1, 1);
+    drawCorner(coverCanvasWidth, 0, -1, 1);
+    drawCorner(0, coverCanvasHeight, 1, -1);
+    drawCorner(coverCanvasWidth, coverCanvasHeight, -1, -1);
+
+    for (final y in const [44.0, coverCanvasHeight - 44.0]) {
+      _drawSwelledRule(canvas, Rect.fromLTWH(124, y - 4, 52, 8), pal.paperInk, opacityPercent: 58);
+    }
+
+    CoverStack.draw(
+      canvas,
+      zone: const .fromLTRB(28, 68, 272, 382),
+      items: [
+        StackText(
+          title,
+          _garamondTitle(pal.paperInk, 236, baseSize: _isShortTitle(title) ? 48 : 44, maxLines: 5),
+          role: .title,
+        ),
+        const StackGap(0.55),
+        _swelledStackRule(pal.paperInk, minWidth: 36),
+        const StackGap(0.55),
+        StackText(
+          author,
+          _garamondAuthor(pal.paperInk.alphaPercent(90), 238, baseSize: 28),
+          role: .author,
+        ),
+      ],
     );
   }
 }

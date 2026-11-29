@@ -10,8 +10,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-int _imul(int a, int b) => (a * b) & 0xFFFFFFFF;
-
 void main() {
   Fic buildFic(String title, {String author = 'Author Name'}) => Fic(
     id: 'fic-$title',
@@ -26,24 +24,13 @@ void main() {
     isDeleted: false,
   );
 
-  int templateIndexFor(String title, String author) {
-    var h = 0x811C9DC5;
-    for (final unit in '${title.trim()}::${author.trim()}'.codeUnits) {
-      h ^= unit;
-      h = (h * 0x01000193) & 0xFFFFFFFF;
-    }
-    var a = h & 0xFFFFFFFF;
-    a = (a + 0x6D2B79F5) & 0xFFFFFFFF;
-    var t = a;
-    t = _imul(t ^ (t >>> 15), t | 1);
-    t = ((t + _imul(t ^ (t >>> 7), t | 61)) & 0xFFFFFFFF) ^ t;
-    final first = ((t ^ (t >>> 14)) & 0xFFFFFFFF) / 4294967296;
-    return (first * 6).floor();
-  }
+  int templateIndexFor(String title, String author) => pickCoverTemplateIndex(
+    CoverRandom(CoverRandom.hashString('${title.trim()}::${author.trim()}')),
+  );
 
   Map<int, String> titlesPerTemplate(String author) {
     final found = <int, String>{};
-    for (var i = 0; i < 1000 && found.length < 6; i++) {
+    for (var i = 0; i < 5000 && found.length < coverTemplateCount; i++) {
       final title = 'Title $i';
       found.putIfAbsent(templateIndexFor(title, author), () => title);
     }
@@ -127,7 +114,7 @@ void main() {
     expect(bytes!.length, greaterThan(0));
   });
 
-  test('all six templates stay within zones without element overlap', () {
+  test('all templates stay within zones without element overlap', () {
     const cases = [
       ('Hope', 'Lin'),
       (
@@ -139,7 +126,7 @@ void main() {
       ('', ''),
     ];
 
-    for (var templateIndex = 0; templateIndex < 6; templateIndex++) {
+    for (var templateIndex = 0; templateIndex < coverTemplateCount; templateIndex++) {
       for (final isDark in [false, true]) {
         for (final (title, author) in cases) {
           final stacks = <CoverStackLayout>[];
@@ -177,6 +164,31 @@ void main() {
         }
       }
     }
+  });
+
+  test('arch and watermark templates are weighted less common than standard templates', () {
+    const archIndex = 3;
+    const watermarkIndex = 8;
+    expect(coverTemplateWeights[archIndex], lessThan(coverTemplateWeights.first));
+    expect(coverTemplateWeights[watermarkIndex], lessThan(coverTemplateWeights.first));
+
+    final counts = List<int>.filled(coverTemplateCount, 0);
+    for (var i = 0; i < 2900; i++) {
+      final idx = templateIndexFor('Sample Fic $i', 'Author ${i % 17}');
+      counts[idx]++;
+    }
+
+    for (var i = 0; i < coverTemplateCount; i++) {
+      expect(counts[i], greaterThan(0), reason: 'template $i was never picked');
+    }
+
+    final standardCounts = [
+      for (var i = 0; i < coverTemplateCount; i++)
+        if (i != archIndex && i != watermarkIndex) counts[i],
+    ];
+    final meanStandard = standardCounts.reduce((a, b) => a + b) / standardCounts.length;
+    expect(counts[archIndex], lessThan(meanStandard * 0.6));
+    expect(counts[watermarkIndex], lessThan(meanStandard * 0.6));
   });
 
   test('does not truncate with ellipsis when downscaling fits the full text', () {
