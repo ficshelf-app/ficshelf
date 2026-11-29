@@ -10,13 +10,11 @@ Future<void> saveReadChapter(BuildContext context, Fic fic, int chapter) async {
     await getIt<FicsDao>().updateReadChapter(fic.id, chapter);
     await HapticFeedback.lightImpact();
   } catch (e, st) {
-    if (context.mounted) {
-      getIt<ErrorReporter>().handle(
-        e,
-        st,
-        context: context,
-        message: "Couldn't update chapter. Try again",
-      );
-    }
+    getIt<ErrorReporter>().handle(
+      e,
+      st,
+      context: context.mounted ? context : null,
+      message: "Couldn't update chapter. Try again",
+    );
   }
 }

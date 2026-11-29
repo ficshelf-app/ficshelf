@@ -29,13 +29,11 @@ Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatu
       AppHaptics.confirm();
     }
   } catch (e, stackTrace) {
-    if (context.mounted) {
-      errorReporter.handle(
-        e,
-        stackTrace,
-        context: context,
-        message: "Couldn't update status. Try again",
-      );
-    }
+    errorReporter.handle(
+      e,
+      stackTrace,
+      context: context.mounted ? context : null,
+      message: "Couldn't update status. Try again",
+    );
   }
 }

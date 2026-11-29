@@ -88,14 +88,12 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
         }
       }
     } catch (e, st) {
-      if (context.mounted) {
-        getIt<ErrorReporter>().handle(
-          e,
-          st,
-          context: context,
-          message: "Couldn't save shelf. Try again",
-        );
-      }
+      getIt<ErrorReporter>().handle(
+        e,
+        st,
+        context: context.mounted ? context : null,
+        message: "Couldn't save shelf. Try again",
+      );
     } finally {
       isWorking.value = false;
     }

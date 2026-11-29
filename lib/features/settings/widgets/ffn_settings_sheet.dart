@@ -2,8 +2,8 @@ import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
-import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/features/settings/widgets/integration_sheet.dart';
 import 'package:ficshelf/injector.dart';
@@ -53,12 +53,6 @@ class _FfnSessionSettingsSheet extends HookWidget {
         AppHaptics.error();
         return;
       }
-      void fail(String message) {
-        if (!context.mounted) return;
-        AppHaptics.error();
-        AppNotifications.showError(context, message);
-      }
-
       isLoading.value = true;
       try {
         final email = emailController.text.trim();
@@ -72,8 +66,9 @@ class _FfnSessionSettingsSheet extends HookWidget {
           Navigator.pop(context);
           AppNotifications.showSuccess(context, 'Connected to FanFiction.net as $email');
         }
-      } catch (e) {
-        fail(userMessage(e));
+      } catch (e, st) {
+        getIt<ErrorReporter>().handle(e, st, context: context.mounted ? context : null);
+        if (context.mounted) AppHaptics.error();
       } finally {
         if (context.mounted) isLoading.value = false;
       }

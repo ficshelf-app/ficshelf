@@ -211,9 +211,13 @@ class _ReviewSheet extends HookWidget {
         );
         if (context.mounted) Navigator.of(context).pop();
       } catch (e, st) {
-        if (!context.mounted) return;
-        isSaving.value = false;
-        getIt<ErrorReporter>().handle(e, st, context: context, message: 'Could not save review');
+        getIt<ErrorReporter>().handle(
+          e,
+          st,
+          context: context.mounted ? context : null,
+          message: 'Could not save review',
+        );
+        if (context.mounted) isSaving.value = false;
       }
     }
 

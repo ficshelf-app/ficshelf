@@ -69,9 +69,12 @@ AccountControllerState useAccountController() {
         }
       }
     } catch (e, stackTrace) {
-      if (context.mounted) {
-        errorReporter.handle(e, stackTrace, context: context, message: "Couldn't sync. Try again");
-      }
+      errorReporter.handle(
+        e,
+        stackTrace,
+        context: context.mounted ? context : null,
+        message: "Couldn't sync. Try again",
+      );
     }
   }, [context, errorReporter, isSyncing, syncService, user]);
 

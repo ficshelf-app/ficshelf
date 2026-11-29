@@ -84,9 +84,12 @@ DownloadControllerState useDownloadController({required String ficId, required S
     try {
       await work();
     } catch (e, stackTrace) {
-      if (context.mounted) {
-        errorReporter.handle(e, stackTrace, context: context, message: errorMessage);
-      }
+      errorReporter.handle(
+        e,
+        stackTrace,
+        context: context.mounted ? context : null,
+        message: errorMessage,
+      );
     } finally {
       isWorking.value = false;
     }

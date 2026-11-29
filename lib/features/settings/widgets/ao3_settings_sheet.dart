@@ -1,8 +1,8 @@
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
-import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/features/settings/widgets/integration_sheet.dart';
 import 'package:ficshelf/injector.dart';
@@ -101,11 +101,9 @@ class _Ao3SessionSettingsSheet extends HookWidget {
             AppNotifications.showSuccess(context, 'AO3 credentials saved');
           }
         }
-      } catch (e) {
-        if (context.mounted) {
-          AppHaptics.error();
-          AppNotifications.showError(context, userMessage(e));
-        }
+      } catch (e, st) {
+        getIt<ErrorReporter>().handle(e, st, context: context.mounted ? context : null);
+        if (context.mounted) AppHaptics.error();
       } finally {
         isLoading.value = false;
       }

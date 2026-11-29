@@ -86,14 +86,12 @@ DetailsControllerState useDetailsController({required String ficId, Fic? initial
     try {
       await db.updateRating(ficId, rating == 0 ? null : rating);
     } catch (e, stackTrace) {
-      if (context.mounted) {
-        errorReporter.handle(
-          e,
-          stackTrace,
-          context: context,
-          message: "Couldn't update rating. Try again",
-        );
-      }
+      errorReporter.handle(
+        e,
+        stackTrace,
+        context: context.mounted ? context : null,
+        message: "Couldn't update rating. Try again",
+      );
     }
   }, [context, db, ficId]);
 

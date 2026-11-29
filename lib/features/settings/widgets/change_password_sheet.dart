@@ -1,6 +1,6 @@
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/utils/user_message.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/widgets/discard_guard.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
@@ -38,8 +38,8 @@ class ChangePasswordSheet extends HookWidget {
           Navigator.pop(context);
           AppNotifications.showSuccess(context, 'Password updated');
         }
-      } catch (e) {
-        if (context.mounted) AppNotifications.showError(context, userMessage(e));
+      } catch (e, st) {
+        getIt<ErrorReporter>().handle(e, st, context: context.mounted ? context : null);
       } finally {
         if (context.mounted) saving.value = false;
       }
