@@ -8,6 +8,8 @@ import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
+final _compactFormat = NumberFormat.compact();
+
 class ShelfBrowseCard extends StatelessWidget {
   const new({required this.shelfData, required this.onEdit, super.key, this.onTap});
   final ShelfBrowseData shelfData;
@@ -22,7 +24,6 @@ class ShelfBrowseCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
     final stats = shelfData.stats;
-    final numberFormat = NumberFormat.compact();
 
     return M3ECard(
       variant: M3ECardVariant.filled,
@@ -84,18 +85,18 @@ class ShelfBrowseCard extends StatelessWidget {
                 children: [
                   ShelfMetaStat(
                     label: 'fics',
-                    value: numberFormat.format(stats.ficCount),
+                    value: _compactFormat.format(stats.ficCount),
                     icon: M3EIcons.auto_stories_rounded,
                   ),
                   ShelfMetaStat(
                     label: 'words',
-                    value: numberFormat.format(stats.totalWords),
+                    value: _compactFormat.format(stats.totalWords),
                     icon: M3EIcons.notes_rounded,
                   ),
                   if (stats.readingCount > 0)
                     ShelfMetaStat(
                       label: 'reading',
-                      value: numberFormat.format(stats.readingCount),
+                      value: _compactFormat.format(stats.readingCount),
                       icon: M3EIcons.bookmark_rounded,
                       color: scheme.emphasis,
                     ),

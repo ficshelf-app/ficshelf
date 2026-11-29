@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
+final _wordCountFormat = NumberFormat.compact();
+
 class DetailsQuickStats extends StatelessWidget {
   const new({required this.isLoading, required this.fic, super.key});
   final bool isLoading;
@@ -28,7 +30,7 @@ class DetailsQuickStats extends StatelessWidget {
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
 
-    final wordCount = NumberFormat.compact().format(fic!.words);
+    final wordCount = _wordCountFormat.format(fic!.words);
     final chapterCount = fic!.chapters?.toString() ?? '?';
     final isComplete = fic!.status == FicStatus.complete;
     final statusLabel = fic!.status.label;
