@@ -47,7 +47,12 @@ class AppRouter extends RootStackRouter {
       enablePredictiveBackGesture: true,
       predictiveBackPageTransitionsBuilder: slideUpTransition,
     ),
-    AutoRoute(path: '/library/:ficId', page: DetailsRoute.page, guards: [AuthGuard()]),
+    AutoRoute(
+      path: '/library/:ficId',
+      page: DetailsRoute.page,
+      guards: [AuthGuard()],
+      allowSnapshotting: false,
+    ),
     AutoRoute(path: '/library/:ficId/download', page: DownloadRoute.page, guards: [AuthGuard()]),
     CustomRoute<void>(
       path: '/library/:ficId/edit',
@@ -58,8 +63,8 @@ class AppRouter extends RootStackRouter {
       predictiveBackPageTransitionsBuilder: slideUpTransition,
     ),
     AutoRoute(path: '/settings/about', page: AboutRoute.page, allowSnapshotting: false),
-    AutoRoute(path: '/login', page: LoginRoute.page),
-    AutoRoute(path: '/register', page: RegisterRoute.page),
+    AutoRoute(path: '/login', page: LoginRoute.page, allowSnapshotting: false),
+    AutoRoute(path: '/register', page: RegisterRoute.page, allowSnapshotting: false),
     AutoRoute(path: '/logout', page: LogoutRoute.page),
   ];
 }
