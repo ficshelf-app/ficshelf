@@ -1,21 +1,11 @@
-import 'dart:async';
-
-import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:drift/drift.dart' show Selectable;
-import 'package:ficshelf/core/database/fics_dao.dart';
-import 'package:ficshelf/core/utils/date_preset.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
-import 'package:ficshelf/core/widgets/domain/date_filter_sheet.dart';
+import 'package:ficshelf/features/dashboard/use_dashboard_stats.dart';
 import 'package:ficshelf/features/dashboard/widgets/stats/stat_card.dart';
 import 'package:ficshelf/features/dashboard/widgets/stats/stat_tile.dart';
-import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,70 +17,7 @@ class DashboardStatsSection extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final db = getIt<FicsDao>();
-
-    final datePreset = preset ?? 'month';
-    final startDate = start ?? startDateForPreset(datePreset);
-    final endDate = end ?? endDateForPreset(datePreset);
-    final previousStartDate = useMemoized(() => previousStartDateForPreset(datePreset), [
-      datePreset,
-    ]);
-    final previousEndDate = useMemoized(() => previousEndDateForPreset(datePreset), [datePreset]);
-
-    final dateFilterLabel = useMemoized(
-      () => datePreset == 'custom'
-          ? '${DateFormat.yMd().format(startDate)} - ${DateFormat.yMd().format(endDate)}'
-          : labelForPreset(datePreset),
-      [datePreset],
-    );
-    final periodDescription = labelForPresetPrevious(datePreset);
-
-    final openDateFilter = useCallback(() async {
-      final result = await DateFilterSheet.show(
-        context: context,
-        initialStartDate: startDate,
-        initialEndDate: endDate,
-        initialPreset: datePreset,
-      );
-
-      if (result == null || !context.mounted) return;
-
-      final (:preset, startDate: newStart, endDate: newEnd) = result;
-
-      unawaited(
-        context.router.navigate(
-          preset == 'month'
-              ? DashboardRoute()
-              : DashboardRoute(start: newStart, end: newEnd, preset: preset),
-        ),
-      );
-    }, [startDate, endDate, datePreset]);
-
-    AsyncSnapshot<int?> useStat(
-      Selectable<int> Function({DateTime? startDate, DateTime? endDate}) query,
-      DateTime? from,
-      DateTime? to,
-    ) => useStream(
-      useMemoized(() => query(startDate: from, endDate: to).watchSingleOrNull(), [from, to]),
-    );
-
-    final ficsReadSnapshot = useStat(db.queryReadCount, startDate, endDate);
-    final ficsReadPreviousSnapshot = useStat(db.queryReadCount, previousStartDate, previousEndDate);
-    final authorsReadSnapshot = useStat(db.queryUniqueAuthorCount, startDate, endDate);
-    final authorsReadPreviousSnapshot = useStat(
-      db.queryUniqueAuthorCount,
-      previousStartDate,
-      previousEndDate,
-    );
-    final wordsReadSnapshot = useStat(db.queryWordsRead, startDate, endDate);
-    final wordsReadPreviousSnapshot = useStat(
-      db.queryWordsRead,
-      previousStartDate,
-      previousEndDate,
-    );
-
-    final settings = useMemoized(() => getIt<Settings>());
-    final isUnlocked = useValueListenable(settings.isUnlocked);
+    final stats = useDashboardStats(start: start, end: end, preset: preset);
 
     return AppSection(
       header: AppSectionHeader(
@@ -98,9 +25,9 @@ class DashboardStatsSection extends HookWidget {
         action: M3EChip(
           type: .filter,
           elevated: true,
-          label: dateFilterLabel,
+          label: stats.dateFilterLabel,
           leading: const Icon(M3EIcons.calendar_today),
-          onPressed: openDateFilter,
+          onPressed: stats.onOpenDateFilter,
         ),
       ),
       child: Column(
@@ -109,10 +36,10 @@ class DashboardStatsSection extends HookWidget {
           StatCard(
             title: 'Words read',
             icon: M3EIcons.font_download,
-            snapshot: wordsReadSnapshot,
-            previousSnapshot: wordsReadPreviousSnapshot,
-            periodDescription: periodDescription,
-            isUnlocked: isUnlocked,
+            snapshot: stats.wordsRead,
+            previousSnapshot: stats.wordsReadPrevious,
+            periodDescription: stats.periodDescription,
+            isUnlocked: stats.isUnlocked,
             tone: .primary,
             lead: true,
             corners: const StatCorners(bottom: false),
@@ -126,10 +53,10 @@ class DashboardStatsSection extends HookWidget {
                   child: StatCard(
                     title: 'Fics read',
                     icon: M3EIcons.menu_book,
-                    snapshot: ficsReadSnapshot,
-                    previousSnapshot: ficsReadPreviousSnapshot,
-                    periodDescription: periodDescription,
-                    isUnlocked: isUnlocked,
+                    snapshot: stats.ficsRead,
+                    previousSnapshot: stats.ficsReadPrevious,
+                    periodDescription: stats.periodDescription,
+                    isUnlocked: stats.isUnlocked,
                     corners: const StatCorners(top: false, right: false),
                   ),
                 ),
@@ -137,10 +64,10 @@ class DashboardStatsSection extends HookWidget {
                   child: StatCard(
                     title: 'Authors read',
                     icon: M3EIcons.people,
-                    snapshot: authorsReadSnapshot,
-                    previousSnapshot: authorsReadPreviousSnapshot,
-                    periodDescription: periodDescription,
-                    isUnlocked: isUnlocked,
+                    snapshot: stats.authorsRead,
+                    previousSnapshot: stats.authorsReadPrevious,
+                    periodDescription: stats.periodDescription,
+                    isUnlocked: stats.isUnlocked,
                     corners: const StatCorners(top: false, left: false),
                   ),
                 ),
