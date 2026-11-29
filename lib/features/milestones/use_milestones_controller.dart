@@ -49,7 +49,9 @@ MilestonesControllerState useMilestonesController() {
     for (final unlock in unlocks.values)
       if (unlock.seenAt == null) unlock.milestoneId,
   ];
-  final latestUnseenIds = useRef(unseenIds)..value = unseenIds;
+  final isLoading = !unlocksSnapshot.hasData || !statsSnapshot.hasData;
+  final latestUnseenIds = useRef(const <String>[])
+    ..value = error == null && !isLoading ? unseenIds : const [];
 
   useEffect(
     () => () {
@@ -65,7 +67,7 @@ MilestonesControllerState useMilestonesController() {
   final onRefresh = useCallback(() => pullToSync(context), [context]);
 
   return (
-    isLoading: !unlocksSnapshot.hasData || !statsSnapshot.hasData,
+    isLoading: isLoading,
     hasError: error != null,
     error: error,
     unlocks: unlocks,

@@ -62,9 +62,8 @@ void main() {
       await tester.pump();
     }
 
-    await tester.runAsync(
-      () => db.customStatement('ALTER TABLE milestone_unlocks RENAME TO hidden'),
-    );
+    await tester.runAsync(() => db.milestonesDao.insertUnlocks(['fics_1'], DateTime.utc(2024)));
+    await tester.runAsync(() => db.customStatement('ALTER TABLE fics RENAME TO hidden'));
     await tester.pumpWidget(_Probe(onState: (s) => state = s));
     await settle();
 
@@ -72,9 +71,14 @@ void main() {
     expect(state.error, isNotNull);
     expect(state.isLoading, isTrue);
 
-    await tester.runAsync(
-      () => db.customStatement('ALTER TABLE hidden RENAME TO milestone_unlocks'),
-    );
+    await tester.pumpWidget(const SizedBox());
+    await settle();
+    final afterError = await tester.runAsync(() => db.milestonesDao.queryUnlocks().get());
+    expect(afterError!.single.seenAt, isNull);
+
+    await tester.pumpWidget(_Probe(onState: (s) => state = s));
+    await settle();
+    await tester.runAsync(() => db.customStatement('ALTER TABLE hidden RENAME TO fics'));
     state.onRetry();
     await tester.pump();
     await settle();
