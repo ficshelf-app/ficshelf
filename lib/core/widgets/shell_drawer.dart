@@ -1,8 +1,6 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/core/navigation/library_memory.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/router.gr.dart';
 import 'package:material_3_expressive/components/navigation_rail/components/m3e_rail_item_button.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,22 +43,6 @@ class ShellDrawer extends StatelessWidget {
 
   final VoidCallback onLucky;
 
-  static final List<String> _destinations = [
-    DashboardRoute.name,
-    LibraryRoute.name,
-    ShelvesRoute.name,
-    MilestonesRoute.name,
-    TrashRoute.name,
-  ];
-
-  PageRouteInfo _routeFor(int index) => switch (index) {
-    1 => libraryMemory.query.toRoute(),
-    2 => const ShelvesRoute(),
-    3 => const MilestonesRoute(),
-    4 => const TrashRoute(),
-    _ => DashboardRoute(),
-  };
-
   Future<void> _leaveDrawer(BuildContext context, Future<void> Function() run) async {
     Navigator.of(context).pop();
     await Future<void>.delayed(.zero);
@@ -69,13 +51,9 @@ class ShellDrawer extends StatelessWidget {
     }
   }
 
-  void _onDestinationSelected(BuildContext context, int index) {
-    if (index == 5) {
-      _leaveDrawer(context, () async => onLucky());
-      return;
-    }
+  void _goTo(BuildContext context, ShellDestination destination) {
     final router = context.router;
-    _leaveDrawer(context, () async => router.goToShellDestination(_routeFor(index)));
+    _leaveDrawer(context, () async => router.goToShellDestination(destination.route()));
   }
 
   @override
@@ -122,49 +100,36 @@ class ShellDrawer extends StatelessWidget {
               child: M3ENavigationRail(
                 scrollable: false,
                 type: M3ENavigationRailType.alwaysExpand,
-                selectedIndex: _destinations.indexOf(activeRoute),
-                onDestinationSelected: (index) => _onDestinationSelected(context, index),
+                selectedIndex: ShellDestinations.drawer.indexWhere((d) => d.name == activeRoute),
+                onDestinationSelected: (index) => _goTo(context, ShellDestinations.drawer[index]),
                 trailing: Padding(
                   padding: const .only(bottom: AppSpacing.sm),
-                  child: M3ERailItemButton(
-                    icon: const Icon(M3EIcons.settings),
-                    label: 'Settings',
-                    expanded: true,
-                    labelBehavior: M3ENavigationRailLabelBehavior.alwaysShow,
-                    isSelected: activeRoute == SettingsRoute.name,
-                    onPressed: () => _leaveDrawer(
-                      context,
-                      () async => context.router.goToShellDestination(const SettingsRoute()),
-                    ),
+                  child: Column(
+                    mainAxisSize: .min,
+                    children: [
+                      _RailAction(
+                        icon: M3EIcons.casino,
+                        label: 'Feeling lucky',
+                        isSelected: false,
+                        onPressed: () => _leaveDrawer(context, () async => onLucky()),
+                      ),
+                      _RailAction(
+                        icon: ShellDestinations.settings.icon,
+                        label: ShellDestinations.settings.label,
+                        isSelected: activeRoute == ShellDestinations.settings.name,
+                        onPressed: () => _goTo(context, ShellDestinations.settings),
+                      ),
+                    ],
                   ),
                 ),
-                sections: const [
+                sections: [
                   M3ENavigationRailSection(
                     destinations: [
-                      M3ENavigationRailDestination(
-                        icon: Icon(M3EIcons.dashboard),
-                        label: 'Dashboard',
-                      ),
-                      M3ENavigationRailDestination(
-                        icon: Icon(M3EIcons.collections_bookmark),
-                        label: 'Library',
-                      ),
-                      M3ENavigationRailDestination(
-                        icon: Icon(M3EIcons.bookmarks),
-                        label: 'Shelves',
-                      ),
-                      M3ENavigationRailDestination(
-                        icon: Icon(M3EIcons.emoji_events),
-                        label: 'Milestones',
-                      ),
-                      M3ENavigationRailDestination(
-                        icon: Icon(M3EIcons.delete_sweep),
-                        label: 'Trash',
-                      ),
-                      M3ENavigationRailDestination(
-                        icon: Icon(M3EIcons.casino),
-                        label: 'Feeling lucky',
-                      ),
+                      for (final destination in ShellDestinations.drawer)
+                        M3ENavigationRailDestination(
+                          icon: Icon(destination.icon),
+                          label: destination.label,
+                        ),
                     ],
                   ),
                 ],
@@ -173,6 +138,32 @@ class ShellDrawer extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _RailAction extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return M3ERailItemButton(
+      icon: Icon(icon),
+      label: label,
+      expanded: true,
+      labelBehavior: M3ENavigationRailLabelBehavior.alwaysShow,
+      isSelected: isSelected,
+      onPressed: onPressed,
     );
   }
 }

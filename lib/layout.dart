@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
-import 'package:ficshelf/core/navigation/library_memory.dart';
 import 'package:ficshelf/core/navigation/library_search_focus.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:ficshelf/core/navigation/shell_transitions.dart';
@@ -17,9 +16,6 @@ import 'package:material_ui/material_ui.dart';
 @RoutePage()
 class LayoutScreen extends HookWidget {
   const new({super.key});
-  static const dashboardIndex = 0;
-  static const libraryIndex = 1;
-  static const settingsIndex = 2;
 
   static final _shellScaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -69,22 +65,17 @@ class LayoutScreen extends HookWidget {
             body: ShellCoverScope(covered: ModalRoute.isCurrentOf(context) != true, child: content),
             drawer: ShellDrawer(onLucky: () => _showLucky(context)),
             bottomNavigationBar: ShellBottomBar(
-              currentIndex: switch (router.topRoute.name) {
-                final name when name == DashboardRoute.name => dashboardIndex,
-                final name when name == LibraryRoute.name => libraryIndex,
-                final name when name == SettingsRoute.name => settingsIndex,
-                _ => -1,
-              },
+              currentIndex: ShellDestinations.bottomBar.indexWhere(
+                (d) => d.name == router.topRoute.name,
+              ),
               onSelect: (index) {
-                if (index == libraryIndex && router.topRoute.name == LibraryRoute.name) {
+                final destination = ShellDestinations.bottomBar[index];
+                if (destination == ShellDestinations.library &&
+                    router.topRoute.name == LibraryRoute.name) {
                   requestLibrarySearchFocus();
                   return;
                 }
-                router.goToShellDestination(switch (index) {
-                  libraryIndex => libraryMemory.query.toRoute(),
-                  settingsIndex => const SettingsRoute(),
-                  _ => DashboardRoute(),
-                });
+                router.goToShellDestination(destination.route());
               },
               onAdd: () => _openAdd(context),
             ),
