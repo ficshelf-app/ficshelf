@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/navigation/use_route_arrived.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/floating_toolbar.dart';
 import 'package:ficshelf/features/details/use_details_controller.dart';
@@ -16,9 +15,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _routeArrivedProgress = 0.8;
-const _routeArrivedFallback = Duration(milliseconds: 700);
-
 @RoutePage()
 class DetailsScreen extends HookWidget {
   const new({@PathParam() required this.ficId, this.initialFic, super.key});
@@ -28,7 +24,7 @@ class DetailsScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final controller = useDetailsController(ficId: ficId, initialFic: initialFic);
-    final hasRouteArrived = _useRouteArrived();
+    final hasRouteArrived = useRouteArrived();
 
     return Scaffold(
       extendBody: true,
@@ -104,23 +100,4 @@ class DetailsScreen extends HookWidget {
       ),
     );
   }
-}
-
-bool _useRouteArrived() {
-  final animation = ModalRoute.of(useContext())?.animation;
-  final hasArrived = useState(animation == null);
-  useEffect(() {
-    if (animation == null) return null;
-    void onTick() {
-      if (animation.value >= _routeArrivedProgress) hasArrived.value = true;
-    }
-
-    animation.addListener(onTick);
-    final fallback = Timer(_routeArrivedFallback, () => hasArrived.value = true);
-    return () {
-      animation.removeListener(onTick);
-      fallback.cancel();
-    };
-  }, [animation]);
-  return hasArrived.value;
 }
