@@ -33,12 +33,6 @@ class _Ao3SessionSettingsSheet extends HookWidget {
   final Settings settings;
   final MetadataService? metadataService;
 
-  static const _instructions = [
-    'Log in at archiveofourown.org in your browser',
-    'Open DevTools (F12) → Storage/Application → Cookies',
-    'Copy the cookie value for _otwarchive_session and paste below',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final usernameController = useTextEditingController(text: settings.ao3Username.value ?? '');
@@ -182,58 +176,99 @@ class _Ao3SessionSettingsSheet extends HookWidget {
                   },
                 ),
                 if (isAccountMode)
-                  Form(
-                    key: accountFormKey,
-                    child: AutofillGroup(
-                      child: Column(
-                        crossAxisAlignment: .stretch,
-                        spacing: AppSpacing.md,
-                        children: [
-                          M3ETextFormField(
-                            controller: usernameController,
-                            label: 'Username or email',
-                            leading: const Icon(M3EIcons.person),
-                            autofillHints: const [AutofillHints.username],
-                            validator: (value) =>
-                                (value?.trim().isEmpty ?? true) ? 'Enter your AO3 username' : null,
-                          ),
-                          M3ETextFormField(
-                            controller: passwordController,
-                            label: 'Password',
-                            obscureText: true,
-                            showPasswordToggle: true,
-                            supportingText: keychainNote,
-                            leading: const Icon(M3EIcons.lock),
-                            autofillHints: const [AutofillHints.password],
-                            validator: (value) =>
-                                (value?.isEmpty ?? true) ? 'Enter your AO3 password' : null,
-                          ),
-                        ],
-                      ),
-                    ),
+                  _Ao3AccountForm(
+                    formKey: accountFormKey,
+                    usernameController: usernameController,
+                    passwordController: passwordController,
                   )
                 else
-                  Form(
-                    key: tokenFormKey,
-                    child: Column(
-                      crossAxisAlignment: .stretch,
-                      spacing: AppSpacing.md,
-                      children: [
-                        InstructionDisclosure(
-                          title: 'Where do I find my token?',
-                          steps: _instructions,
-                          initiallyExpanded: !isConfigured,
-                        ),
-                        SecretField(
-                          controller: tokenController,
-                          label: isConfigured ? 'New session token' : 'Session token',
-                          emptyError: 'Enter an AO3 session token',
-                        ),
-                      ],
-                    ),
+                  _Ao3TokenForm(
+                    formKey: tokenFormKey,
+                    tokenController: tokenController,
+                    isConfigured: isConfigured,
                   ),
               ],
             ),
+    );
+  }
+}
+
+class _Ao3AccountForm extends StatelessWidget {
+  const new({
+    required this.formKey,
+    required this.usernameController,
+    required this.passwordController,
+  });
+  final GlobalKey<FormState> formKey;
+  final TextEditingController usernameController;
+  final TextEditingController passwordController;
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: formKey,
+      child: AutofillGroup(
+        child: Column(
+          crossAxisAlignment: .stretch,
+          spacing: AppSpacing.md,
+          children: [
+            M3ETextFormField(
+              controller: usernameController,
+              label: 'Username or email',
+              leading: const Icon(M3EIcons.person),
+              autofillHints: const [AutofillHints.username],
+              validator: (value) =>
+                  (value?.trim().isEmpty ?? true) ? 'Enter your AO3 username' : null,
+            ),
+            M3ETextFormField(
+              controller: passwordController,
+              label: 'Password',
+              obscureText: true,
+              showPasswordToggle: true,
+              supportingText: keychainNote,
+              leading: const Icon(M3EIcons.lock),
+              autofillHints: const [AutofillHints.password],
+              validator: (value) => (value?.isEmpty ?? true) ? 'Enter your AO3 password' : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Ao3TokenForm extends StatelessWidget {
+  const new({required this.formKey, required this.tokenController, required this.isConfigured});
+  final GlobalKey<FormState> formKey;
+  final TextEditingController tokenController;
+  final bool isConfigured;
+
+  static const _instructions = [
+    'Log in at archiveofourown.org in your browser',
+    'Open DevTools (F12) → Storage/Application → Cookies',
+    'Copy the cookie value for _otwarchive_session and paste below',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: formKey,
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: AppSpacing.md,
+        children: [
+          InstructionDisclosure(
+            title: 'Where do I find my token?',
+            steps: _instructions,
+            initiallyExpanded: !isConfigured,
+          ),
+          SecretField(
+            controller: tokenController,
+            label: isConfigured ? 'New session token' : 'Session token',
+            emptyError: 'Enter an AO3 session token',
+          ),
+        ],
+      ),
     );
   }
 }
