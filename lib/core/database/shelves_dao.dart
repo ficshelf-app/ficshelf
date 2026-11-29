@@ -13,18 +13,12 @@ class ShelfWithStats {
     required this.shelf,
     required this.ficCount,
     this.totalWords = 0,
-    this.unreadCount = 0,
     this.readingCount = 0,
-    this.finishedCount = 0,
-    this.abandonedCount = 0,
   });
   final Shelf shelf;
   final int ficCount;
   final int totalWords;
-  final int unreadCount;
   final int readingCount;
-  final int finishedCount;
-  final int abandonedCount;
 }
 
 typedef ShelfBrowseData = ({ShelfWithStats stats, List<Fic> previewFics});
@@ -164,10 +158,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
         s.modified_at,
         COUNT(f.id) AS fic_count,
         COALESCE(SUM(f.words), 0) AS total_words,
-        COALESCE(SUM(CASE WHEN f.read_status = 'unread' THEN 1 ELSE 0 END), 0) AS unread_count,
-        COALESCE(SUM(CASE WHEN f.read_status = 'reading' THEN 1 ELSE 0 END), 0) AS reading_count,
-        COALESCE(SUM(CASE WHEN f.read_status = 'finished' THEN 1 ELSE 0 END), 0) AS finished_count,
-        COALESCE(SUM(CASE WHEN f.read_status = 'abandoned' THEN 1 ELSE 0 END), 0) AS abandoned_count
+        COALESCE(SUM(CASE WHEN f.read_status = 'reading' THEN 1 ELSE 0 END), 0) AS reading_count
       FROM shelves s
       LEFT JOIN fic_shelves fs ON fs.shelf_id = s.id AND fs.is_deleted = 0
       LEFT JOIN fics f ON f.id = fs.fic_id AND f.is_deleted = 0
@@ -193,10 +184,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
         shelf: shelf,
         ficCount: row.read<int>('fic_count'),
         totalWords: row.read<int>('total_words'),
-        unreadCount: row.read<int>('unread_count'),
         readingCount: row.read<int>('reading_count'),
-        finishedCount: row.read<int>('finished_count'),
-        abandonedCount: row.read<int>('abandoned_count'),
       );
     });
   }

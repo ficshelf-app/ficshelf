@@ -6,8 +6,7 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ShelfPreview extends StatelessWidget {
-  const new({required this.shelfColor, required this.previewFics, super.key, this.totalFics = 0});
-  final Color shelfColor;
+  const new({required this.previewFics, super.key, this.totalFics = 0});
   final List<Fic> previewFics;
   final int totalFics;
 

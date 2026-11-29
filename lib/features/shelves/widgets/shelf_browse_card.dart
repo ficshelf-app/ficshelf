@@ -1,7 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/utils/shelf_colors.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_icon.dart';
 import 'package:ficshelf/features/shelves/widgets/shelf_meta_stat.dart';
 import 'package:ficshelf/features/shelves/widgets/shelf_preview.dart';
@@ -22,7 +21,6 @@ class ShelfBrowseCard extends StatelessWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
-    final shelfColor = ShelfColors.of(scheme, shelf.color);
     final stats = shelfData.stats;
     final numberFormat = NumberFormat.compact();
 
@@ -75,11 +73,7 @@ class ShelfBrowseCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          ShelfPreview(
-            shelfColor: shelfColor,
-            previewFics: shelfData.previewFics,
-            totalFics: stats.ficCount,
-          ),
+          ShelfPreview(previewFics: shelfData.previewFics, totalFics: stats.ficCount),
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [

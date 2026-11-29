@@ -148,10 +148,7 @@ void main() {
       final browseStats = stats.single;
       expect(browseStats.ficCount, 3);
       expect(browseStats.totalWords, 600);
-      expect(browseStats.unreadCount, 1);
       expect(browseStats.readingCount, 1);
-      expect(browseStats.finishedCount, 1);
-      expect(browseStats.abandonedCount, 0);
 
       final preview = await dao.queryShelfPreviewFics(shelf.id).get();
       expect(preview.map((fic) => fic.id).toList(), ['reading-fic', 'finished-fic', 'unread-fic']);
