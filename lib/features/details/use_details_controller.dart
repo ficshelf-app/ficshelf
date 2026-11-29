@@ -103,7 +103,7 @@ DetailsControllerState useDetailsController({required String ficId, Fic? initial
     final uri = Uri.parse(url);
     if (!await launchUrl(uri)) {
       if (context.mounted) {
-        AppNotifications.showError(context, 'Could not launch $url');
+        AppNotifications.showError(context, "Couldn't open link. Try again");
       }
     }
   }, [context]);

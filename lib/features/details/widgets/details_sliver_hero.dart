@@ -233,7 +233,7 @@ class _DetailsHeroDelegate extends SliverPersistentHeaderDelegate {
                   if (fic?.source != null)
                     M3EIconButton(
                       icon: const Icon(M3EIcons.open_in_browser_rounded),
-                      tooltip: 'Open in Browser',
+                      tooltip: 'Open in browser',
                       onPressed: () => onOpenSource(fic!.source!),
                       variant: .standard,
                     ),

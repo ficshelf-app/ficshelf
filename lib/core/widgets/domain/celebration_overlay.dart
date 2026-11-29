@@ -140,7 +140,7 @@ class _FinishedLabel extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
             child: Text(
-              'Finished!',
+              'Finished',
               style: theme.typography.emphasized.titleMedium.copyWith(
                 color: scheme.onSecondaryContainer,
               ),

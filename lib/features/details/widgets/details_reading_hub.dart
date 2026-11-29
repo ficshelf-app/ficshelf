@@ -215,7 +215,7 @@ class _ReviewSheet extends HookWidget {
           e,
           st,
           context: context.mounted ? context : null,
-          message: 'Could not save review',
+          message: "Couldn't save review. Try again",
         );
         if (context.mounted) isSaving.value = false;
       }
