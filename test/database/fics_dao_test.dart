@@ -546,6 +546,7 @@ void main() {
           'chapters_50',
           'early_bird',
           'epic_100k',
+          'epic_in_a_day',
           'fics_1',
           'first_rating',
           'first_review',
