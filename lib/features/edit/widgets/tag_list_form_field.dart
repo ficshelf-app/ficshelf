@@ -1,3 +1,4 @@
+import 'package:awesome_extensions/awesome_extensions.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
@@ -11,8 +12,10 @@ class TagListFormField extends HookWidget {
     required this.onChanged,
     required this.labelText,
     required this.initialTags,
+    this.noun = 'tag',
     super.key,
   });
+  final String noun;
   final TextEditingController inputController;
   final ValueChanged<List<String>> onChanged;
   final List<String> initialTags;
@@ -27,7 +30,7 @@ class TagListFormField extends HookWidget {
       inputController.clear();
       if (newTags.length == tags.value.length) {
         if (raw.replaceAll(',', '').trim().isNotEmpty) {
-          AppNotifications.showInfo(context, 'Tag already added');
+          AppNotifications.showInfo(context, '${noun.capitalize} already added');
         }
         return;
       }
@@ -65,7 +68,7 @@ class TagListFormField extends HookWidget {
       controller: inputController,
       focusNode: focusNode,
       label: labelText,
-      placeholder: hasTags ? 'Add another tag...' : null,
+      placeholder: hasTags ? 'Add another $noun...' : null,
       iconAlignment: .firstLine,
       onSubmitted: addTag,
       onChanged: (text) {
@@ -75,7 +78,7 @@ class TagListFormField extends HookWidget {
       },
       trailing: M3EIconButton(
         icon: const Icon(M3EIcons.add_rounded),
-        tooltip: 'Add tag',
+        tooltip: 'Add $noun',
         variant: .standard,
         size: M3EIconButtonSize.xs,
         onPressed: hasInput ? () => addTag(inputController.text) : null,

@@ -31,6 +31,7 @@ class FicFormController {
     required this.wordsController,
     required this.reviewController,
     required this.tagInputController,
+    required this.pairingInputController,
     required this.wordsFocusNode,
     required this.createdDate,
     required this.updatedDate,
@@ -54,6 +55,7 @@ class FicFormController {
   final TextEditingController wordsController;
   final TextEditingController reviewController;
   final TextEditingController tagInputController;
+  final TextEditingController pairingInputController;
   final FocusNode wordsFocusNode;
   final ValueNotifier<DateTime?> createdDate;
   final ValueNotifier<DateTime?> updatedDate;
@@ -78,11 +80,13 @@ class FicFormController {
     wordsController,
     reviewController,
     tagInputController,
+    pairingInputController,
     finishedDate,
     status,
     readStatus,
     rating,
     tags,
+    pairings,
     selectedShelfIds,
     readChapter,
   ]);
@@ -92,6 +96,11 @@ class FicFormController {
   void commitTagInput() {
     tags.value = mergeTags(tags.value, tagInputController.text);
     tagInputController.clear();
+  }
+
+  void commitPairingInput() {
+    pairings.value = mergeTags(pairings.value, pairingInputController.text);
+    pairingInputController.clear();
   }
 
   FicsCompanion toCompanion() {
@@ -178,6 +187,7 @@ FicFormController useFicFormController() {
   final wordsController = useTextEditingController();
   final reviewController = useTextEditingController();
   final tagInputController = useTextEditingController();
+  final pairingInputController = useTextEditingController();
   final wordsFocusNode = useFocusNode();
 
   useListenable(sourceController);
@@ -222,6 +232,7 @@ FicFormController useFicFormController() {
     wordsController: wordsController,
     reviewController: reviewController,
     tagInputController: tagInputController,
+    pairingInputController: pairingInputController,
     wordsFocusNode: wordsFocusNode,
     createdDate: createdDate,
     updatedDate: updatedDate,

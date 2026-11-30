@@ -20,6 +20,7 @@ FicFormController createForm() => FicFormController(
   wordsController: TextEditingController(),
   reviewController: TextEditingController(),
   tagInputController: TextEditingController(),
+  pairingInputController: TextEditingController(),
   wordsFocusNode: FocusNode(),
   createdDate: ValueNotifier(null),
   updatedDate: ValueNotifier(null),

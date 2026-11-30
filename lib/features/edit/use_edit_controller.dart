@@ -85,7 +85,9 @@ EditControllerState useEditController({String? ficId, String? url}) {
       return;
     }
 
-    form.commitTagInput();
+    form
+      ..commitTagInput()
+      ..commitPairingInput();
     isLoading.value = true;
     isSaving.value = true;
     try {
