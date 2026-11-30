@@ -41,14 +41,15 @@ dependencies:
   legalize: ^1.2.2
   local_auth: ^3.0.1
   marionette_flutter: ^0.7.0
-  # Local checkout (~/Development/material_3_expressive) — upstream 1.1.6
+  # Forked repository (ficshelf-app/material_3_expressive) — upstream 1.1.6
   # merged, carrying FicShelf contributions that are not upstream:
   # M3ETextFormField (form wrapper with cursor-safe controller mutex),
   # onTap for read-only fields that show only `content` (no EditableText),
   # toolbar label modes + per-action color/destructive, and range-calendar
   # month anchoring. Re-apply them on every upstream merge.
   material_3_expressive:
-    path: ../material_3_expressive
+    git:
+      url: https://github.com/ficshelf-app/material_3_expressive
   material_ui: ^1.4.0
   path_provider: ^2.1.6
   share_plus: ^13.2.0
