@@ -192,6 +192,68 @@ void main() {
     expect(counts[watermarkIndex], lessThan(meanStandard * 0.6));
   });
 
+  test('folio medallion initial is visually centered vertically and horizontally', () async {
+    const center = Offset(150, 102);
+    for (final title in const ['Echoes', 'Harbor', 'Oceans', 'Meridian', 'Winter']) {
+      final rec = ui.PictureRecorder();
+      drawCoverTemplate(
+        ui.Canvas(rec),
+        CoverRandom(CoverRandom.hashString('$title::Author')),
+        title,
+        'Author',
+        false,
+        templateIndex: 2,
+      );
+      final pic = rec.endRecording();
+      final img = await pic.toImage(coverCanvasWidth.toInt(), coverCanvasHeight.toInt());
+      final bd = await img.toByteData();
+      final bytes = bd!.buffer.asUint8List();
+      final w = coverCanvasWidth.toInt();
+
+      int pixelDiff(int x, int y, int r0, int g0, int b0) {
+        final i = (y * w + x) * 4;
+        return (bytes[i] - r0).abs() + (bytes[i + 1] - g0).abs() + (bytes[i + 2] - b0).abs();
+      }
+
+      // Sample solid medallion fill just above the glyph, inside all 3 shapes.
+      final fillIdx = (66 * w + 150) * 4;
+      final r0 = bytes[fillIdx];
+      final g0 = bytes[fillIdx + 1];
+      final b0 = bytes[fillIdx + 2];
+
+      var minX = w;
+      var maxX = -1;
+      var minY = coverCanvasHeight.toInt();
+      var maxY = -1;
+      for (var y = 70; y <= 134; y++) {
+        for (var x = 115; x <= 185; x++) {
+          final dx = (x - center.dx).abs();
+          final dy = (y - center.dy).abs();
+          if (dx + dy <= 48 && dx * dx + dy * dy <= 42 * 42 && pixelDiff(x, y, r0, g0, b0) > 40) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      pic.dispose();
+      img.dispose();
+
+      final inkCenter = Offset((minX + maxX) / 2.0, (minY + maxY) / 2.0);
+      expect(
+        (inkCenter.dy - center.dy).abs(),
+        lessThanOrEqualTo(1.5),
+        reason: '$title vertical center ${inkCenter.dy} vs ${center.dy}',
+      );
+      expect(
+        (inkCenter.dx - center.dx).abs(),
+        lessThanOrEqualTo(1.5),
+        reason: '$title horizontal center ${inkCenter.dx} vs ${center.dx}',
+      );
+    }
+  });
+
   test('does not truncate with ellipsis when downscaling fits the full text', () {
     const config = TextPlacementConfig(
       width: 236,

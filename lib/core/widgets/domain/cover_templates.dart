@@ -326,6 +326,33 @@ void _fillBackground(Canvas canvas, Color color) {
 }
 
 const String _coverFontFamily = 'EBGaramond';
+// EBGaramond OS/2 sCapHeight (650 / 1000 upm).
+const double _garamondCapHeightRatio = 0.65;
+
+void _drawCenteredInitial(
+  Canvas canvas,
+  String initial,
+  Offset center,
+  double fontSize,
+  Color color,
+) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: initial,
+      style: TextStyle(
+        fontFamily: _coverFontFamily,
+        fontWeight: .w600,
+        fontSize: fontSize,
+        height: 1.0,
+        color: color,
+      ),
+    ),
+    textDirection: .ltr,
+  )..layout();
+  final baseline = painter.computeDistanceToActualBaseline(.alphabetic);
+  final capCenterY = baseline - (fontSize * _garamondCapHeightRatio) / 2;
+  painter.paint(canvas, Offset(center.dx - painter.width / 2, center.dy - capCenterY));
+}
 
 String _initial(String text) {
   final trimmed = text.trim();
@@ -723,25 +750,9 @@ abstract final class FolioMedallionCover {
       );
 
     final ch = _initial(title);
-    final isWide = ch == 'W' || ch == 'M';
-    final glyphSize = shape == 1 ? (isWide ? 44.0 : 50.0) : (isWide ? 50.0 : 58.0);
-    final initialPainter = TextPainter(
-      text: TextSpan(
-        text: ch,
-        style: TextStyle(
-          fontFamily: _coverFontFamily,
-          fontWeight: .w600,
-          fontSize: glyphSize,
-          height: 1.0,
-          color: pal.cloth,
-        ),
-      ),
-      textDirection: .ltr,
-    )..layout();
-    initialPainter.paint(
-      canvas,
-      Offset(center.dx - initialPainter.width / 2, center.dy - initialPainter.height / 2 - 2),
-    );
+    final isCompact = ch == 'W' || ch == 'M' || (shape == 1 && ch == 'Q');
+    final glyphSize = shape == 1 ? (isCompact ? 44.0 : 50.0) : (isCompact ? 50.0 : 58.0);
+    _drawCenteredInitial(canvas, ch, center, glyphSize, pal.cloth);
 
     CoverStack.draw(
       canvas,
@@ -987,23 +998,7 @@ abstract final class FaberEditorialCover {
       ..drawRect(box, Paint()..color = pal.spine)
       ..drawRect(box, _stroke(pal.foil, 1.25, opacityPercent: 92));
 
-    final monoPainter = TextPainter(
-      text: TextSpan(
-        text: _initial(title),
-        style: TextStyle(
-          fontFamily: _coverFontFamily,
-          fontWeight: .w600,
-          fontSize: 16,
-          height: 1.0,
-          color: spineInk,
-        ),
-      ),
-      textDirection: .ltr,
-    )..layout();
-    monoPainter.paint(
-      canvas,
-      Offset(box.center.dx - monoPainter.width / 2, box.center.dy - monoPainter.height / 2),
-    );
+    _drawCenteredInitial(canvas, _initial(title), box.center, 16, spineInk);
 
     CoverStack.draw(
       canvas,
