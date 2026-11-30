@@ -8,7 +8,7 @@ class Themes {
   // screenOffset is set to 0 because FicShelf slots already manage their own
   // outer padding and placement.
   static final M3EThemeData m3e = M3EThemeData.light(seedColor: seedColor).copyWith(
-    toolbarTheme: const M3EToolbarTheme(screenOffset: 0),
+    toolbarTheme: const M3EToolbarTheme(screenOffset: 0, containerSize: 60, floatingPadding: 6),
     navigationRailTheme: const M3ENavigationRailTheme(
       itemExpandedHeight: 48,
       expandedIndicatorHeight: 48,
