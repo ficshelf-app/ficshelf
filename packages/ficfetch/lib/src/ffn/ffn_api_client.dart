@@ -42,11 +42,22 @@ Map<String, dynamic>? _envelope(Uint8List body) {
   }
 }
 
+/// Carries one app API request and returns the response headers and body.
+typedef FfnSend =
+    Future<(Map<String, String>, Uint8List)> Function(
+      String path, {
+      Map<String, String>? fields,
+      String? token,
+    });
+
 /// Client for FanFiction.net's official Android app API.
 ///
-/// Every call opens its own encrypted tunnel and closes it afterwards.
+/// By default every call opens its own encrypted tunnel and closes it
+/// afterwards; pass [send] to carry requests some other way.
 class FfnApiClient {
-  const FfnApiClient();
+  const FfnApiClient({FfnSend send = sendViaFfnTransport}) : _send = send;
+
+  final FfnSend _send;
 
   /// Returns the session token to pass as `sessionToken` on later calls.
   Future<String> login(String email, String password) async {
@@ -111,56 +122,53 @@ class FfnApiClient {
     throwIfFfnError(headers, body);
     return parseFfnDownload(body, source: canonicalUrl);
   }
+}
 
-  /// POSTs [fields] as multipart form data, or GETs when there are none.
-  Future<(Map<String, String>, Uint8List)> _send(
-    String path, {
-    Map<String, String>? fields,
-    String? token,
-  }) async {
-    final transport = await FfnTransport.connect();
-    try {
-      final boundary = '----Ficfetch${_hex(randomBytes(8))}';
-      final stream = transport.connection.makeRequest([
-        Header.ascii(':method', fields == null ? 'GET' : 'POST'),
-        Header.ascii(':scheme', 'https'),
-        Header.ascii(':path', path),
-        if (fields != null)
-          Header.ascii(
-            'content-type',
-            'multipart/form-data; boundary=$boundary',
-          ),
-        if (token != null) Header.ascii('x-tokenv1', token),
-      ], endStream: fields == null);
-      if (fields != null) {
-        stream.sendData(
-          utf8.encode(_multipart(boundary, fields)),
-          endStream: true,
-        );
-      }
-
-      final headers = <String, String>{};
-      final body = BytesBuilder(copy: false);
-      await for (final message in stream.incomingMessages.timeout(
-        _requestTimeout,
-      )) {
-        switch (message) {
-          case HeadersStreamMessage():
-            for (final h in message.headers) {
-              headers[utf8.decode(h.name)] = utf8.decode(h.value);
-            }
-          case DataStreamMessage():
-            body.add(message.bytes);
-        }
-      }
-      return (headers, body.takeBytes());
-    } on TimeoutException {
-      throw const FetchException('FanFiction.net app API request timed out');
-    } on Object catch (e) {
-      throw FetchException('FanFiction.net app API request failed: $e');
-    } finally {
-      await transport.close();
+/// POSTs [fields] as multipart form data, or GETs when there are none.
+Future<(Map<String, String>, Uint8List)> sendViaFfnTransport(
+  String path, {
+  Map<String, String>? fields,
+  String? token,
+}) async {
+  final transport = await FfnTransport.connect();
+  try {
+    final boundary = '----Ficfetch${_hex(randomBytes(8))}';
+    final stream = transport.connection.makeRequest([
+      Header.ascii(':method', fields == null ? 'GET' : 'POST'),
+      Header.ascii(':scheme', 'https'),
+      Header.ascii(':path', path),
+      if (fields != null)
+        Header.ascii('content-type', 'multipart/form-data; boundary=$boundary'),
+      if (token != null) Header.ascii('x-tokenv1', token),
+    ], endStream: fields == null);
+    if (fields != null) {
+      stream.sendData(
+        utf8.encode(_multipart(boundary, fields)),
+        endStream: true,
+      );
     }
+
+    final headers = <String, String>{};
+    final body = BytesBuilder(copy: false);
+    await for (final message in stream.incomingMessages.timeout(
+      _requestTimeout,
+    )) {
+      switch (message) {
+        case HeadersStreamMessage():
+          for (final h in message.headers) {
+            headers[utf8.decode(h.name)] = utf8.decode(h.value);
+          }
+        case DataStreamMessage():
+          body.add(message.bytes);
+      }
+    }
+    return (headers, body.takeBytes());
+  } on TimeoutException {
+    throw const FetchException('FanFiction.net app API request timed out');
+  } on Object catch (e) {
+    throw FetchException('FanFiction.net app API request failed: $e');
+  } finally {
+    await transport.close();
   }
 }
 
