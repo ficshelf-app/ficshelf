@@ -1,11 +1,12 @@
 {
-    "name": "FicShelf",
+    "name": "FicShelf: Fanfiction Library Tracker",
     "short_name": "FicShelf",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#111318",
     "theme_color": "#111318",
-    "description": "A shelf for your favorite fics.",
+    "description": "An offline-first fanfiction library tracker and personal archive organizer. Import fics from AO3, FanFiction.net and SIYE, sort them into shelves, track reading progress, and export EPUBs.",
+    "categories": ["books", "entertainment", "lifestyle"],
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
