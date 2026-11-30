@@ -1,166 +1,126 @@
-# 📚 FicShelf
-
-[![Flutter Build](https://img.shields.io/badge/Flutter-^3.10.3-blue.svg?logo=flutter)](https://flutter.dev)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-
-> A beautiful, offline-first Flutter application to track, organize, and manage your fanfiction library across devices.
-
----
-
-## ✨ Features
-
-- **📖 Unified Tracking:** Keep all your favorite fanfictions in one easily accessible library.
-- **⚡ Quick URL Adding:** Paste a URL to instantly add a fiction to your shelf, or populate details manually via our modern modal interface.
-- **🗂️ Shelf Organization:** Sort and filter your fictions into completely custom shelves.
-- **💾 Offline-First Architecture:** Built on top of `drift` (SQLite), your app works blazing fast, entirely offline.
-- **☁️ Cloud Sync (Supabase):** Automatically sync your library across devices securely.
-- **🎨 Modern, Aesthetic UI:** Experience smooth animations, dynamic theming (`system_theme`), and a clean layout powered by `flutter_hooks`.
+<div align="center">
+  <img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" alt="FicShelf icon" />
+  <h1>FicShelf</h1>
+  <p><strong>An offline-first fanfiction library tracker and personal archive organizer.</strong></p>
+  <p>
+    <a href="https://github.com/ficshelf-app/ficshelf/releases/latest">Download Android APK</a> •
+    <a href="#pwa-web-vs-native-app">PWA vs. Native App</a> •
+    <a href="docs/DEVELOPMENT.md">Developer Guide</a> •
+    <a href="mailto:contact@ficshelf.app">Contact</a>
+  </p>
+</div>
 
 ---
 
-## 🛠️ Tech Stack
+FicShelf tracks what you're reading, organizes fics into shelves, checks ongoing works for new chapters, and exports EPUBs. It works offline.
 
-FicShelf is built utilizing modern Flutter architecture principles perfectly suited for 2025:
+> [!NOTE]
+> **Personal Project Disclaimer**: FicShelf is a personal hobby project built and maintained in spare time. No support, SLAs, or uptime are guaranteed, and hosted services (such as cloud sync or the web proxy) may change or go offline without notice. You can always use **Guest / Offline mode** or export your library to JSON in Settings to keep full local control of your data.
 
-- **Framework:** [Flutter](https://flutter.dev/) (SDK ^3.10.3)
-- **Metadata Scraping:** [`ficfetch`](packages/ficfetch) (internal monorepo package) for AO3, FanFiction.net, and SIYE
-- **State Management & Lifecycle:** `flutter_hooks`
-- **Database (Local):** `drift` (Type-safe SQLite)
-- **Backend Sync & Auth:** `supabase_flutter`, `local_auth`
-- **Routing:** `auto_route`
-- **Dependency Injection:** `get_it`, `injectable`
-- **Networking:** `http`
-- **UI & Animations:** `awesome_extensions`, `flutter_animate`, `google_fonts`
+## Screenshots
 
----
-
-## 🚀 Getting Started
-
-Follow these steps to build and run FicShelf locally.
-
-### Prerequisites
-
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (`^3.10.3`)
-- A [Supabase](https://supabase.com/) project (for sync functionality)
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/ficshelf.git
-   cd ficshelf
-   ```
-
-2. **Install dependencies and configure git hooks**
-   ```bash
-   flutter pub get
-   ./tool/setup_hooks.sh
-   ```
-
-3. **Generate required files**
-   FicShelf uses code generation for routing, dependency injection, and the local database.
-   ```bash
-   dart run build_runner build --delete-conflicting-outputs
-   ```
-
-4. **Environment Setup**
-   Create a `.env` file in the root directory and add your Supabase credentials:
-   ```env
-   SUPABASE_URL=your_supabase_project_url
-   SUPABASE_ANON_KEY=your_supabase_anon_key
-   ```
-   *(Ensure `.env` is listed in your `.gitignore` to prevent leaking secrets).*
-
-5. **Run the app**
-   ```bash
-   flutter run --dart-define-from-file=.env
-   ```
-   Pass the same flag to `flutter build`. Without it the app fails at startup with `Missing required environment value: SUPABASE_URL`.
-
-### Running Tests
-
-FicShelf is managed as a unified Dart Pub Workspace. Tests can be run directly from the repository root:
-
-```bash
-# Run FicShelf Flutter app tests
-flutter test
-
-# Run FicFetch scraping engine tests
-dart test packages/ficfetch/test
-```
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/01-dashboard.png" width="180" alt="Dashboard" /><br />
+      <sub><strong>Dashboard</strong><br />Reading progress, stats &amp; discovery</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/02-library.png" width="180" alt="Library" /><br />
+      <sub><strong>Library</strong><br />Search &amp; shelves</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/03-details.png" width="180" alt="Fic Details" /><br />
+      <sub><strong>Fic Details</strong><br />Synopsis, pairings, tags &amp; EPUBs</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/05-library-scrolled.png" width="180" alt="Generated Covers" /><br />
+      <sub><strong>Cover Art</strong><br />Generated covers</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/04-settings.png" width="180" alt="Settings" /><br />
+      <sub><strong>Settings</strong><br />Integrations &amp; offline mode</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## ☁️ Deploying Web To Cloudflare Pages
+## Features
 
-FicShelf's web build is a static Flutter bundle, so the cleanest Cloudflare setup is a **Direct Upload** deployment of `build/web`.
-
-### Prerequisites
-
-- [Wrangler](https://developers.cloudflare.com/pages/get-started/direct-upload/)
-- A Cloudflare Pages project
-- Cloudflare credentials available through `wrangler login` or:
-  ```bash
-  export CLOUDFLARE_ACCOUNT_ID=your_account_id
-  export CLOUDFLARE_API_TOKEN=your_pages_api_token
-  ```
-
-### Build and deploy
-
-1. Build the web app:
-   ```bash
-   flutter build web --release
-   ```
-
-2. Deploy the generated bundle:
-   ```bash
-   npx wrangler pages deploy build/web --project-name your-pages-project
-   ```
-
-3. Or use the included helper script to build and deploy in one step:
-   ```bash
-   ./tool/deploy_cloudflare_pages.sh your-pages-project
-   ```
-
-To create a preview deployment for a branch alias instead of production:
-
-```bash
-./tool/deploy_cloudflare_pages.sh your-pages-project preview-branch
-```
-
-The repo also includes [`web/_redirects`](web/_redirects) so Cloudflare Pages rewrites unknown paths back to `index.html`, which keeps Flutter routes like `/library/123` working after refreshes and direct visits.
-
-### Web environment note
-
-The values in `.env` are compiled into the app binary with `--dart-define-from-file=.env`. They are readable by anyone who has the build, and on web they are client-visible. Only put public browser-safe values there, such as your Supabase URL and anon key. Never place server secrets in the web build.
+- **Quick Link Import**: Paste a story URL—or share straight from your mobile browser on Android/iOS—to pull title, author, synopsis, word count, chapter count, pairings, tags, and dates.
+  - Supports **Archive of Our Own (AO3)**, **FanFiction.net (FFN)**, and **Sink Into Your Eyes (SIYE)**, with optional **[FicHub](https://fichub.net)** fallback.
+  - Also supports manual entry and editing for any story.
+- **Organize Your Shelf**:
+  - Group fics into **custom shelves** with custom colors and icons.
+  - Search, filter by status (`Unread`, `Reading`, `Finished`), shelf, or tags, and sort your collection.
+  - Every fic gets a generated cover based on its title and author, rendered locally.
+- **Track Progress, Stats & Milestones**:
+  - Step chapters directly from the **Currently reading** cards on your Dashboard.
+  - View reading stats (words read, fics read, authors read) across time periods.
+  - Unlock **Milestones** for reading habits, library growth, and seasonal reading.
+- **Offline-First with Optional Cloud Sync**:
+  - The library lives on your device, so browsing, searching, and updating progress work offline.
+  - Use **Offline / Guest mode** with zero account setup, or sign in to **sync your fics, shelves, and milestones** across devices.
+  - Recover accidentally removed fics from **Trash**, or back up and restore your library as JSON anytime.
+- **EPUB Downloads & BookFusion**:
+  - Save **EPUB 3** files with the generated cover.
+  - Connect your **BookFusion** API key to upload EPUBs (and update metadata) directly to your e-reader library.
+- **Archive Accounts & Chapter Checks**:
+  - **AO3**: Connect your account to access archive-locked / restricted works with automatic session renewal.
+  - **FanFiction.net**: Sign in with your FFN email & password to download stories over 15 chapters directly via FFN's app API.
+  - **Ongoing Fic Updates**: Check for new chapters on demand or turn on automatic checks to spot newly posted chapters and completed works.
+- **Privacy & Security**:
+  - Optional **Biometric Lock** (fingerprint / Face ID on native mobile) to protect your library on startup.
 
 ---
 
-## 📁 Project Structure
+## Supported Archives
 
-FicShelf is a monorepo containing the Flutter client application and the `ficfetch` scraping engine:
-
-```text
-ficshelf/
-├── lib/               # FicShelf Flutter client application
-│   ├── core/          # Database (Drift), network, theme, and shared widgets
-│   ├── features/      # UI features (library, details, download, edit, auth, settings)
-│   └── services/      # Application services (metadata, auto-sync, backup)
-├── packages/
-│   └── ficfetch/      # Fanfiction metadata extraction library & proxy server (AO3, FFN, SIYE)
-│       ├── lib/       # Scraping clients and parsing models
-│       ├── test/      # Scraper test suite & offline fixtures
-│       └── bin/       # CLI scraper & standalone proxy server (server.dart)
-└── test/              # FicShelf integration and widget tests
-```
+| Site | Capabilities | Notes |
+| --- | --- | --- |
+| **Archive of Our Own (AO3)** | Metadata, EPUB generation, restricted works | Sign in via Settings for locked works |
+| **FanFiction.net (FFN)** | Metadata, EPUB generation | Anonymous web scraping is capped at 15 chapters unless served via FicHub or an FFN email/password login |
+| **Sink Into Your Eyes (SIYE)** | Metadata, EPUB generation | Full story & author metadata extraction |
+| **FicHub** *(optional fallback)* | Metadata & EPUB downloads | Toggleable in Settings; can race all sources at once or act as fallback only |
 
 ---
 
-## 🤝 Contributing
+## PWA (Web) vs. Native App
 
-Contributions, issues, and feature requests are welcome!  
-Feel free to check out the [issues page](https://github.com/yourusername/ficshelf/issues).
+FicShelf runs both as an installable **Progressive Web App (PWA)** in your browser and as a **native mobile app** (with signed Android APKs published on GitHub Releases, and iOS/desktop builds available from source).
 
-## 📄 License
+Both versions share the same UI, local SQLite database, cloud sync, EPUB generator, and integrations—but browser restrictions cause some differences:
 
-This project is licensed under the MIT License.
+| Capability | Native App (Android / iOS) | Web / PWA |
+| --- | --- | --- |
+| **Installation** | Install APK from [GitHub Releases](https://github.com/ficshelf-app/ficshelf/releases/latest) (or build from source) | Open in a modern browser &amp; optionally *Add to Home Screen* |
+| **How archives are fetched** | Connects directly to AO3, FFN (`v3.geolb.com` app API), and SIYE from your device, racing the proxy/FicHub if enabled | Browsers block cross-origin requests and raw TCP sockets, so archive fetches and AO3/FFN logins are relayed through the FicShelf proxy (`api.ficshelf.app`) |
+| **Share-to-Add from browser** | Supported—share any fic link directly into FicShelf | Not supported; copy and paste links manually |
+| **Background chapter checks** | Scheduled automatically in the background (waiting for charging &amp; idle on Android, with optional Wi-Fi-only; OS-scheduled charging task on iOS) with a summary notification | Runs only while the app is open (pull to refresh or tap *Check for updates now* in Settings) |
+| **Biometric lock** | Supported (fingerprint / Face ID on app open) | Not available |
+| **Credential storage** | Stored in your device's secure keystore / keychain | Stored in browser storage (`localStorage` / `SharedPreferences`) |
+| **Local database** | Native SQLite file in app storage | SQLite compiled to WebAssembly (`sqlite3.wasm`), cleared if you wipe browser site data |
+| **App updates** | Android checks GitHub Releases every 24h and surfaces an in-app update banner | Updates automatically when you reload the web app |
+
+> [!TIP]
+> On Android, use the **native APK** for Share-to-Add, background update notifications, biometric lock, and direct archive connections. Use the **PWA** on desktop or iOS.
+
+*(Note: FicShelf is designed for a mobile-sized viewport—on wide desktop screens, narrowing your browser window gives the best layout.)*
+
+---
+
+## Getting Started (Users)
+
+1. **Android**: Download the latest `.apk` from [GitHub Releases](https://github.com/ficshelf-app/ficshelf/releases/latest), install it, and choose either **Guest / Offline mode** or create an account to sync across devices.
+2. **Add your first fic**: Tap the **Add** button, paste an AO3, FanFiction.net, or SIYE link (or share a page from your browser on mobile), and FicShelf fills in the details automatically.
+3. **Optional integrations**: Open **Settings → Integrations** to connect your **BookFusion** API key, **AO3** account (for restricted works), or **FanFiction.net** account (for 15+ chapter stories).
+
+---
+
+## Development & Contributing
+
+To build from source, self-host the web app or CORS proxy, run tests, or contribute, see the **[Developer Guide](docs/DEVELOPMENT.md)**.
+
+- **Scraper Engine & CLI**: [`packages/ficfetch/README.md`](packages/ficfetch/README.md)
+- **Contact**: [contact@ficshelf.app](mailto:contact@ficshelf.app)
