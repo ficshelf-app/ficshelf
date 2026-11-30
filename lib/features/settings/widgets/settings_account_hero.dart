@@ -81,19 +81,12 @@ class SettingsAccountHero extends HookWidget {
                 _statusText(controller, isOnline),
                 style: typeScale.bodyMedium.copyWith(color: onSurface),
               ),
-              InkWell(
+              GestureDetector(
+                behavior: .opaque,
                 onTap: controller.onOpenWordCloud,
-                borderRadius: .circular(AppRadius.sm),
-                child: Row(
-                  mainAxisSize: .min,
-                  spacing: AppSpacing.xs,
-                  children: [
-                    Text(
-                      controller.ficCount.hasData ? '${controller.ficCount.data} fics' : '... fics',
-                      style: typeScale.bodyMedium.copyWith(color: onSurface),
-                    ),
-                    Icon(M3EIcons.chevron_right, size: AppIconSize.md, color: onSurface),
-                  ],
+                child: Text(
+                  controller.ficCount.hasData ? '${controller.ficCount.data} fics' : '... fics',
+                  style: typeScale.bodyMedium.copyWith(color: onSurface),
                 ),
               ),
             ],

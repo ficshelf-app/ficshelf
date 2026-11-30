@@ -5,6 +5,7 @@ import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
+import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/features/settings/settings_screen.dart';
 import 'package:ficshelf/features/settings/widgets/settings_account_hero.dart';
 import 'package:ficshelf/features/settings/widgets/settings_danger_zone_section.dart';
@@ -444,5 +445,33 @@ void main() {
     );
     expect(find.descendant(of: integrations, matching: find.text('Connected')), findsNothing);
     expect(find.descendant(of: integrations, matching: find.text('Not set')), findsNothing);
+  });
+
+  testWidgets('fic count hides chevron tell and still opens word cloud after 5 taps', (
+    tester,
+  ) async {
+    CustomShimmer.disableShimmer = true;
+    addTearDown(() => CustomShimmer.disableShimmer = false);
+    setupViewport(tester);
+    await database.ficsDao.createFic(createTestFicsCompanion(tags: '["Slow Burn"]'));
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    final hero = find.byType(SettingsAccountHero);
+    expect(find.descendant(of: hero, matching: find.byIcon(M3EIcons.chevron_right)), findsNothing);
+
+    final ficCount = find.text('1 fics');
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(ficCount);
+      await tester.pump();
+      expect(find.text("Your library's tags"), findsNothing);
+    }
+
+    await tester.tap(ficCount);
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(find.text("Your library's tags"), findsOneWidget);
   });
 }
