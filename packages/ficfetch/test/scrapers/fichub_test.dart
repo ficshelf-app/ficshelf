@@ -52,14 +52,19 @@ void main() {
       expect(meta.source, 'https://archiveofourown.org/works/16957743');
     });
 
+    test('takes relationships as pairings', () {
+      expect(meta.pairings, [
+        'Hermione Granger/Harry Potter/Ron Weasley',
+        'Harry Potter/Ginny Weasley',
+        'Angelina Johnson/George Weasley',
+      ]);
+    });
+
     test('collects tags in work-page order', () {
       expect(meta.tags, [
         'F/M',
         'Multi',
         'Harry Potter - J. K. Rowling',
-        'Hermione Granger/Harry Potter/Ron Weasley',
-        'Harry Potter/Ginny Weasley',
-        'Angelina Johnson/George Weasley',
         'Harry Potter',
         'Ron Weasley',
         'Hermione Granger',

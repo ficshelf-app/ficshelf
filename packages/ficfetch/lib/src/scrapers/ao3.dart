@@ -101,7 +101,14 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
     }
   }
 
-  final tags = doc.querySelectorAll('a.tag').map((a) => a.text.trim()).toList();
+  final relationshipLinks = doc
+      .querySelectorAll('dd.relationship a.tag, li.relationships a.tag')
+      .toSet();
+  final pairings = [for (final a in relationshipLinks) a.text.trim()];
+  final tags = [
+    for (final a in doc.querySelectorAll('a.tag'))
+      if (!relationshipLinks.contains(a)) a.text.trim(),
+  ];
 
   // Try the full-work-page selector first, then the blurb selector.
   final descEl =
@@ -116,6 +123,7 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
     wordCount: wordCount,
     chapterCount: chapterCount,
     tags: tags,
+    pairings: pairings,
     createdDate: created,
     updatedDate: updated,
     site: Site.ao3,

@@ -40,6 +40,7 @@ FicMetadata ffnStoryToMetadata(
             in story['CharacterNames'] as List<dynamic>? ?? const [])
           '$name',
       ],
+      pairings: _pairings(story),
       createdDate: isoDate('DateSubmit'),
       updatedDate: isoDate('DateUpdate'),
       site: Site.ffn,
@@ -49,6 +50,30 @@ FicMetadata ffnStoryToMetadata(
   } on TypeError catch (e) {
     throw ParseException('Unexpected FFN story metadata: $e');
   }
+}
+
+/// Pairings from `Pairs`, a JSON string of character-id groups (`[[1,3],[8,7]]`).
+///
+/// `CharacterNames` lists the names of the non-zero `CharacterId1-4`, in order.
+/// A group with an id that has no name is dropped rather than guessed at.
+List<String> _pairings(Map<String, dynamic> story) {
+  final pairs = story['Pairs'];
+  if (pairs is! String || pairs.isEmpty) return const [];
+
+  final ids = [
+    for (var i = 1; i <= 4; i++)
+      if (story['CharacterId$i'] case final int id when id != 0) id,
+  ];
+  final names = story['CharacterNames'] as List<dynamic>? ?? const [];
+  if (ids.length != names.length) return const [];
+  final nameById = {for (final (i, id) in ids.indexed) id: '${names[i]}'};
+
+  return [
+    for (final group in jsonDecode(pairs) as List<dynamic>)
+      if ([for (final id in group as List<dynamic>) nameById[id]]
+          case final members when !members.contains(null) && members.length > 1)
+        members.join('/'),
+  ];
 }
 
 /// Decodes a `POST /api/story/download/v2` response.

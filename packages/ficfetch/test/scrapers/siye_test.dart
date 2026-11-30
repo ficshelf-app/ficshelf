@@ -6,6 +6,7 @@ import 'package:test/test.dart';
 
 import 'package:ficfetch/src/models.dart';
 import 'package:ficfetch/src/scrapers/siye.dart';
+
 import '../test_helper.dart';
 
 String _fixture(String name) => fixture(name);
@@ -29,6 +30,8 @@ void main() {
     expect(meta.site, Site.siye);
     expect(meta.status, 'Completed');
     expect(meta.tags, contains('Romance'));
+    expect(meta.pairings, ['Harry/Ginny']);
+    expect(meta.tags, isNot(contains('Harry/Ginny')));
   });
 
   test('keeps every summary paragraph, separated by blank lines', () {

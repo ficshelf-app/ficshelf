@@ -8,6 +8,7 @@ import 'package:ficfetch/src/exceptions.dart';
 import 'package:ficfetch/src/models.dart';
 import 'package:ficfetch/src/proxy_client.dart';
 import 'package:ficfetch/src/scrapers/ao3.dart';
+
 import '../test_helper.dart';
 
 String _fixture(String name) => fixture(name);
@@ -27,10 +28,8 @@ void main() {
     expect(meta.updatedDate, '2018-12-12');
     expect(meta.site, Site.ao3);
     expect(meta.status, 'Completed');
-    expect(
-      meta.tags.any((t) => t.contains('Harry Potter/Ginny Weasley')),
-      isTrue,
-    );
+    expect(meta.pairings, contains('Harry Potter/Ginny Weasley'));
+    expect(meta.tags, isNot(contains('Harry Potter/Ginny Weasley')));
     expect(meta.description, contains('It\u2019s always been the three of us'));
   });
 
@@ -71,10 +70,7 @@ void main() {
     expect(meta.createdDate, '2018-11-12');
     expect(meta.site, Site.ao3);
     expect(meta.status, 'Completed');
-    expect(
-      meta.tags.any((t) => t.contains('Sirius Black/Remus Lupin')),
-      isTrue,
-    );
+    expect(meta.pairings, contains('Sirius Black/Remus Lupin'));
     expect(meta.tags.any((t) => t.contains('Marauders')), isTrue);
     expect(meta.description, contains('LONG fic charting the marauders'));
   });

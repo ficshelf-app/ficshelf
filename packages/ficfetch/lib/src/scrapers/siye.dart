@@ -183,7 +183,8 @@ FicMetadata parseSiye(
       warnings.split(',').map((w) => w.trim()).where((w) => w.isNotEmpty),
     );
   }
-  if (characters.isNotEmpty) tags.add(characters);
+  final pairings = characters.contains('/') ? [characters] : const <String>[];
+  if (characters.isNotEmpty && pairings.isEmpty) tags.add(characters);
 
   return FicMetadata(
     title: title.isNotEmpty ? title : titleA?.text.trim() ?? '',
@@ -192,6 +193,7 @@ FicMetadata parseSiye(
     wordCount: wordCount,
     chapterCount: chapterCount,
     tags: tags,
+    pairings: pairings,
     createdDate: created,
     updatedDate: updated,
     site: Site.siye,

@@ -6,6 +6,7 @@ import 'package:http/http.dart';
 import '../exceptions.dart';
 import '../models.dart';
 import 'common.dart';
+import 'ffn.dart' show splitFfnCharacters;
 import 'internal.dart';
 
 /// FicHub's v0 metadata endpoint. See <https://fichub.net/api>.
@@ -262,6 +263,9 @@ FicMetadata parseFichub(
     wordCount: _asInt(json['words']),
     chapterCount: _asInt(json['chapters']),
     tags: site == Site.ffn ? _ffnTags(ext) : _ao3Tags(ext),
+    pairings: site == Site.ffn
+        ? _ffnCharacters(ext).pairings
+        : _stringList(ext, 'relationship'),
     createdDate: _asDate(json['created']),
     updatedDate: _asDate(json['updated']),
     site: site,
@@ -316,13 +320,12 @@ List<String> _stringList(Map<String, dynamic> ext, String key) {
 }
 
 /// AO3 tags, in the order the work page renders them: category, fandom,
-/// relationship, character, freeform, rating. This is exactly the set
-/// `parseAo3` collects from its `a.tag` anchors.
+/// character, freeform, rating. This is exactly the set `parseAo3` collects
+/// from its `a.tag` anchors, less the relationships, which are pairings.
 List<String> _ao3Tags(Map<String, dynamic> ext) => [
   for (final key in const [
     'category',
     'fandom',
-    'relationship',
     'character',
     'freeform',
     'rating',
@@ -340,10 +343,11 @@ List<String> _ffnTags(Map<String, dynamic> ext) {
       ? null
       : (ext['raw_fandom']?.toString().trim()).nullIfEmpty;
 
-  final characters = (ext['characters']?.toString() ?? '')
-      .split(',')
-      .map((e) => e.trim())
-      .where((e) => e.isNotEmpty);
-
-  return [?fandom, ...characters];
+  return [?fandom, ..._ffnCharacters(ext).characters];
 }
+
+/// FicHub's `characters` has been seen without FFN's pairing brackets, in which
+/// case there are no pairings to find.
+({List<String> characters, List<String> pairings}) _ffnCharacters(
+  Map<String, dynamic> ext,
+) => splitFfnCharacters(ext['characters']?.toString() ?? '');

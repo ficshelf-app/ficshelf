@@ -8,6 +8,7 @@ import 'package:ficfetch/src/exceptions.dart';
 import 'package:ficfetch/src/models.dart';
 import 'package:ficfetch/src/scrapers/common.dart';
 import 'package:ficfetch/src/scrapers/ffn.dart';
+
 import '../test_helper.dart';
 
 String _fixture(String name) => fixture(name);
@@ -28,7 +29,7 @@ void main() {
     expect(meta.tags, ['Harry Potter', 'Harry P.', 'Hermione G.']);
   });
 
-  test('flattens bracketed pairings into the character list', () {
+  test('reads bracketed pairings and keeps their members as characters', () {
     final html = _fixture('ffn_5782108.html').replaceFirst(
       'Drama/Humor -  Harry P., Hermione G. -',
       'Drama/Humor -  [Harry P., Hermione G.] Ron W., Ginny W. -',
@@ -42,6 +43,7 @@ void main() {
       'Ron W.',
       'Ginny W.',
     ]);
+    expect(meta.pairings, ['Harry P./Hermione G.']);
   });
 
   // --- Anti-bot challenge handling -------------------------------------

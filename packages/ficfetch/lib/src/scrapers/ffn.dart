@@ -170,13 +170,7 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     charsShips.add(token.trim());
   }
 
-  final characters = charsShips
-      .join(' - ')
-      .replaceAll('[', '')
-      .replaceAll(']', ',')
-      .split(',')
-      .map((c) => c.trim())
-      .where((c) => c.isNotEmpty);
+  final (:characters, :pairings) = splitFfnCharacters(charsShips.join(' - '));
 
   final tags = [..._fandoms(doc), ...characters];
 
@@ -190,6 +184,7 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     wordCount: wordCount,
     chapterCount: chapterCount,
     tags: tags,
+    pairings: pairings,
     createdDate: created,
     updatedDate: updated,
     site: Site.ffn,
@@ -197,6 +192,28 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     description: description.nullIfEmpty,
   );
 }
+
+final _bracketedPairing = RegExp(r'\[([^\]]*)\]');
+
+List<String> _commaNames(String text) => [
+  for (final name in text.split(','))
+    if (name.trim().isNotEmpty) name.trim(),
+];
+
+/// Splits FFN's character line (`[Harry P., Ginny W.] Ron W.`) into the flat
+/// character list and the pairings, where FFN marks a pairing with brackets.
+///
+/// Members of a pairing are also characters, as in the app API.
+({List<String> characters, List<String> pairings}) splitFfnCharacters(
+  String text,
+) => (
+  characters: _commaNames(text.replaceAll(RegExp(r'[\[\]]'), ',')),
+  pairings: [
+    for (final group in _bracketedPairing.allMatches(text))
+      if (_commaNames(group[1]!) case final names when names.length > 1)
+        names.join('/'),
+  ],
+);
 
 /// The fandom named by the breadcrumb (`Books > Harry Potter`), which is what
 /// the app API reports as `Category1`.

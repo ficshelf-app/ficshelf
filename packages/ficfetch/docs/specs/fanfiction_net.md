@@ -96,7 +96,9 @@ change with whichever source answered a refresh:
   (`Books > Harry Potter`). A crossover's breadcrumb joins both fandoms in one
   link, so it contributes none.
 - Characters from the metadata line, as FFN abbreviates them (`Harry P.`).
-  Pairings written `[A, B]` are flattened into the same list, brackets dropped.
+  Pairings written `[A, B]` are also reported as `FicMetadata.pairings`
+  (`A/B`); their members stay in the character list. FicHub's `characters`
+  carries no brackets, so FicHub yields no FFN pairings.
 
 Genres are recognised only so they are not mistaken for characters; they are
 not tags, as the app API does not report them.

@@ -9,6 +9,10 @@ class FicMetadata {
   final int? wordCount;
   final int? chapterCount;
   final List<String> tags;
+
+  /// Romantic or platonic pairings, each as `A/B` (AO3: as the site writes it).
+  /// Never repeated in [tags].
+  final List<String> pairings;
   final String? createdDate;
   final String? updatedDate;
   final Site site;
@@ -22,6 +26,7 @@ class FicMetadata {
     this.wordCount,
     this.chapterCount,
     required this.tags,
+    this.pairings = const [],
     this.createdDate,
     this.updatedDate,
     required this.site,
@@ -38,6 +43,11 @@ class FicMetadata {
     tags:
         (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
         const [],
+    pairings:
+        (json['pairings'] as List<dynamic>?)
+            ?.map((e) => e as String)
+            .toList() ??
+        const [],
     createdDate: json['createdDate'] as String?,
     updatedDate: json['updatedDate'] as String?,
     site: Site.values.byName(json['site'] as String),
@@ -52,6 +62,7 @@ class FicMetadata {
     'wordCount': wordCount,
     'chapterCount': chapterCount,
     'tags': tags,
+    'pairings': pairings,
     'createdDate': createdDate,
     'updatedDate': updatedDate,
     'site': site.name,
