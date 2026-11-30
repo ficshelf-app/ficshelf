@@ -12,9 +12,11 @@ import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/refresh/pull_to_sync.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
+import 'package:ficshelf/services/update_service.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 typedef DashboardControllerState = ({
   List<Fic> currentlyReading,
@@ -33,8 +35,14 @@ DashboardControllerState useDashboardController() {
   final milestonesDao = getIt<MilestonesDao>();
   final refreshDao = getIt<RefreshDao>();
   final settings = getIt<Settings>();
+  final updateService = getIt.isRegistered<UpdateService>() ? getIt<UpdateService>() : null;
+  final fallbackUpdateNotifier = useMemoized(() => ValueNotifier<AvailableUpdate?>(null));
+  useEffect(() => fallbackUpdateNotifier.dispose, [fallbackUpdateNotifier]);
 
   final showPersonalProjectNotice = !useValueListenable(settings.personalProjectNoticeDismissed);
+  final availableUpdate = useValueListenable(
+    updateService?.availableUpdate ?? fallbackUpdateNotifier,
+  );
 
   final currentlyReadingSnapshot = useStream(
     useMemoized(() => db.queryCurrentlyReading(6).watch()),
@@ -62,6 +70,17 @@ DashboardControllerState useDashboardController() {
           shape: M3EShapeKind.clover4Leaf,
           onDismiss: () => settings.personalProjectNoticeDismissed.value = true,
         ),
+      if (availableUpdate != null)
+        DashboardBannerItem(
+          id: 'update_${availableUpdate.version}',
+          title: 'Update available (${availableUpdate.version})',
+          description: 'Tap to open the latest release on GitHub.',
+          icon: M3EIcons.download,
+          onTap: () => unawaited(
+            launchUrl(Uri.parse(availableUpdate.url), mode: LaunchMode.externalApplication),
+          ),
+          onDismiss: () => unawaited(updateService?.dismiss()),
+        ),
       for (final milestone in milestones)
         DashboardBannerItem(
           id: milestone.id,
@@ -72,17 +91,37 @@ DashboardControllerState useDashboardController() {
           onDismiss: () => milestonesDao.markSeen([milestone.id]),
         ),
     ],
-    [showPersonalProjectNotice, settings, milestones, milestonesDao],
+    [
+      showPersonalProjectNotice,
+      settings,
+      availableUpdate,
+      updateService,
+      milestones,
+      milestonesDao,
+    ],
   );
 
-  final onDismissAllBanners = useCallback(() async {
-    if (showPersonalProjectNotice) {
-      settings.personalProjectNoticeDismissed.value = true;
-    }
-    if (milestones.isNotEmpty) {
-      await milestonesDao.markSeen([for (final milestone in milestones) milestone.id]);
-    }
-  }, [showPersonalProjectNotice, settings, milestonesDao, milestones]);
+  final onDismissAllBanners = useCallback(
+    () async {
+      if (showPersonalProjectNotice) {
+        settings.personalProjectNoticeDismissed.value = true;
+      }
+      if (availableUpdate != null) {
+        await updateService?.dismiss();
+      }
+      if (milestones.isNotEmpty) {
+        await milestonesDao.markSeen([for (final milestone in milestones) milestone.id]);
+      }
+    },
+    [
+      showPersonalProjectNotice,
+      settings,
+      availableUpdate,
+      updateService,
+      milestonesDao,
+      milestones,
+    ],
+  );
 
   final ficUpdatesSnapshot = useStream(useMemoized(refreshDao.watchUnseenUpdateFics));
   final ficUpdates = ficUpdatesSnapshot.data ?? const <UnseenUpdateFic>[];

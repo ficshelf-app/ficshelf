@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
@@ -11,8 +13,11 @@ import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/features/dashboard/dashboard_screen.dart';
 import 'package:ficshelf/features/dashboard/widgets/fic_updates_sheet.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/services/update_service.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -244,5 +249,38 @@ void main() {
 
     expect(find.text('Personal project'), findsNothing);
     expect(settings.personalProjectNoticeDismissed.value, isTrue);
+  });
+
+  testWidgets('shows update available banner in deck and dismisses it', (tester) async {
+    setupViewport(tester);
+    settings.personalProjectNoticeDismissed.value = true;
+    final updateService = UpdateService(
+      settings,
+      MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'tag_name': 'v1.2.0',
+            'html_url': 'https://github.com/ficshelf-app/ficshelf/releases/tag/v1.2.0',
+          }),
+          200,
+        ),
+      ),
+      currentVersion: '1.0.5',
+      isAndroidOverride: true,
+    );
+    await updateService.checkIfDue();
+    getIt.registerSingleton<UpdateService>(updateService);
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Update available (1.2.0)'), findsOneWidget);
+    expect(find.text('Tap to open the latest release on GitHub.'), findsOneWidget);
+
+    await tester.tap(find.byIcon(M3EIcons.close));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Update available (1.2.0)'), findsNothing);
+    expect(settings.dismissedUpdateVersion, '1.2.0');
   });
 }

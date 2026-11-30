@@ -14,6 +14,7 @@ import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/background_refresh.dart';
+import 'package:ficshelf/services/update_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
@@ -50,6 +51,10 @@ class FicShelfApp extends HookWidget {
     );
     useRefreshCatchUp();
     useRefreshNotificationTaps();
+    useEffect(() {
+      unawaited(getIt<UpdateService>().checkIfDue());
+      return null;
+    }, const []);
 
     useEffect(() {
       if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return null;

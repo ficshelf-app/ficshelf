@@ -275,6 +275,37 @@ class Settings {
     return true;
   }
 
+  DateTime? get lastUpdateCheckAt {
+    final ms = _settingsPrefs?.getInt(_lastUpdateCheckAtKey);
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+  }
+
+  Future<void> saveLastUpdateCheckAt(DateTime at) async {
+    await _settingsPrefs?.setInt(_lastUpdateCheckAtKey, at.toUtc().millisecondsSinceEpoch);
+  }
+
+  ({String version, String url})? get cachedAvailableRelease {
+    final prefs = _settingsPrefs;
+    if (prefs == null) return null;
+    final version = prefs.getString(_latestReleaseVersionKey);
+    final url = prefs.getString(_latestReleaseUrlKey);
+    if (version == null || url == null || version.isEmpty || url.isEmpty) return null;
+    return (version: version, url: url);
+  }
+
+  Future<void> saveCachedAvailableRelease({required String version, required String url}) async {
+    final prefs = _settingsPrefs;
+    if (prefs == null) return;
+    await prefs.setString(_latestReleaseVersionKey, version);
+    await prefs.setString(_latestReleaseUrlKey, url);
+  }
+
+  String? get dismissedUpdateVersion => _settingsPrefs?.getString(_dismissedUpdateVersionKey);
+
+  Future<void> saveDismissedUpdateVersion(String version) async {
+    await _settingsPrefs?.setString(_dismissedUpdateVersionKey, version);
+  }
+
   void _persist(ValueNotifier<bool> notifier, String key, bool fallback) {
     final prefs = _settingsPrefs;
     if (prefs == null) return;
@@ -318,6 +349,10 @@ class Settings {
 const _keychainMigratedKey = 'keychainFirstUnlockMigrated';
 const _abandonedFicIdsKey = 'previouslyAbandonedFicIds';
 const _lateNightWhisperKey = 'lastLateNightWhisperDate';
+const _lastUpdateCheckAtKey = 'lastUpdateCheckAt';
+const _latestReleaseVersionKey = 'latestReleaseVersion';
+const _latestReleaseUrlKey = 'latestReleaseUrl';
+const _dismissedUpdateVersionKey = 'dismissedUpdateVersion';
 const _bookFusionApiKey = 'bookFusionApiKey';
 const _ao3Session = 'ao3Session';
 const _ao3Username = 'ao3Username';
