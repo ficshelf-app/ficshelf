@@ -27,7 +27,7 @@ class SettingsIntegrationsSection extends HookWidget {
         SettingsRow(
           icon: M3EIcons.vpn_key,
           headline: 'AO3',
-          supportingText: 'Session token for restricted works',
+          supportingText: 'Account for restricted works',
           trailing: _ConfiguredStatus(isSet: controller.hasAo3SessionToken),
           onTap: controller.onOpenAo3Settings,
         ),

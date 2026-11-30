@@ -123,40 +123,7 @@ void main() {
   });
 
   group('AO3 Session Settings Sheet', () {
-    testWidgets('renders bottom sheet when unconfigured and can save session token', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        createTestApp(
-          builder: (context) => ElevatedButton(
-            onPressed: () => showAo3SessionSettingsSheet(context, settings),
-            child: const Text('Open'),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Open'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('AO3 session'), findsOneWidget);
-      expect(find.text('AO3 account'), findsWidgets);
-      expect(find.text('Session token'), findsWidgets);
-
-      // Switch to manual token tab
-      await tester.tap(find.text('Session token').first);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Log in at archiveofourown.org in your browser'), findsOneWidget);
-      await tester.enterText(find.byType(M3ETextFormField), 'session-token-xyz');
-      await tester.tap(find.text('Save token'));
-      await tester.pumpAndSettle();
-
-      expect(settings.hasAo3SessionToken.value, isTrue);
-      expect(await settings.readAo3Session(), 'session-token-xyz');
-    });
-
-    testWidgets('renders account login by default and saves credentials', (tester) async {
+    testWidgets('renders account login only and saves credentials', (tester) async {
       await tester.pumpWidget(
         createTestApp(
           builder: (context) => ElevatedButton(
@@ -174,6 +141,8 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
+      expect(find.text('AO3 session'), findsOneWidget);
+      expect(find.text('Session token'), findsNothing);
       expect(find.byType(AutofillGroup), findsOneWidget);
 
       final textFields = find.byType(M3ETextFormField);
@@ -215,47 +184,42 @@ void main() {
       expect(find.text('Disconnect'), findsOneWidget);
     });
 
-    testWidgets(
-      'renders connected summary when configured with token and can change token or clear',
-      (tester) async {
-        await settings.saveAo3Session('existing-token');
+    testWidgets('renders connected summary when legacy token exists and edits via account login', (
+      tester,
+    ) async {
+      await settings.saveAo3Session('existing-token');
 
-        await tester.pumpWidget(
-          createTestApp(
-            builder: (context) => ElevatedButton(
-              onPressed: () => showAo3SessionSettingsSheet(context, settings),
-              child: const Text('Open'),
+      await tester.pumpWidget(
+        createTestApp(
+          builder: (context) => ElevatedButton(
+            onPressed: () => showAo3SessionSettingsSheet(
+              context,
+              settings,
+              metadataService: MetadataService(settings, FakeFicfetchClient()),
             ),
+            child: const Text('Open'),
           ),
-        );
-        await tester.pumpAndSettle();
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Open'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
 
-        expect(find.text('Connected'), findsOneWidget);
-        expect(
-          find.text('Restricted works access on AO3 is active on this device.'),
-          findsOneWidget,
-        );
-        expect(find.text('Change token'), findsOneWidget);
-        expect(find.text('Disconnect'), findsOneWidget);
-        expect(find.byType(M3ETextFormField), findsNothing);
+      expect(find.text('Connected'), findsOneWidget);
+      expect(find.text('Restricted works access on AO3 is active on this device.'), findsOneWidget);
+      expect(find.text('Change account'), findsOneWidget);
+      expect(find.text('Change token'), findsNothing);
+      expect(find.text('Disconnect'), findsOneWidget);
+      expect(find.byType(M3ETextFormField), findsNothing);
 
-        await tester.tap(find.text('Change token'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('Change account'));
+      await tester.pumpAndSettle();
 
-        expect(find.text('Session token'), findsWidgets);
-        expect(find.text('Back'), findsOneWidget);
-        expect(find.text('Save token'), findsOneWidget);
-
-        await tester.enterText(find.byType(M3ETextFormField), 'new-ao3-token');
-        await tester.tap(find.text('Save token'));
-        await tester.pumpAndSettle();
-
-        expect(await settings.readAo3Session(), 'new-ao3-token');
-      },
-    );
+      expect(find.byType(M3ETextFormField), findsNWidgets(2));
+      expect(find.text('Back'), findsOneWidget);
+      expect(find.text('Log in'), findsOneWidget);
+    });
   });
 
   group('FanFiction.net Settings Sheet', () {

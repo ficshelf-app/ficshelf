@@ -26,8 +26,6 @@ Future<void> showAo3SessionSettingsSheet(
   );
 }
 
-enum _Ao3AuthMode { account, token }
-
 class _Ao3SessionSettingsSheet extends HookWidget {
   const new({required this.settings, this.metadataService});
   final Settings settings;
@@ -37,28 +35,21 @@ class _Ao3SessionSettingsSheet extends HookWidget {
   Widget build(BuildContext context) {
     final usernameController = useTextEditingController(text: settings.ao3Username.value ?? '');
     final passwordController = useTextEditingController();
-    final tokenController = useTextEditingController();
-    final accountFormKey = useMemoized(GlobalKey<FormState>.new);
-    final tokenFormKey = useMemoized(GlobalKey<FormState>.new);
+    final formKey = useMemoized(GlobalKey<FormState>.new);
     final isEditing = useState<bool>(false);
     final isLoading = useState<bool>(false);
-    final authMode = useState<_Ao3AuthMode>(
-      settings.hasAo3Credentials.value || !settings.hasAo3SessionToken.value
-          ? _Ao3AuthMode.account
-          : _Ao3AuthMode.token,
-    );
 
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
 
-    useListenable(Listenable.merge([usernameController, passwordController, tokenController]));
+    useListenable(Listenable.merge([usernameController, passwordController]));
     final isConfigured = settings.hasAo3SessionToken.value;
     final inEditMode = !isConfigured || isEditing.value;
     final hasCredentials = settings.hasAo3Credentials.value;
 
     Future<void> saveAccount() async {
-      if (!accountFormKey.currentState!.validate()) {
+      if (!formKey.currentState!.validate()) {
         AppHaptics.error();
         return;
       }
@@ -90,21 +81,6 @@ class _Ao3SessionSettingsSheet extends HookWidget {
       }
     }
 
-    Future<void> saveToken() async {
-      if (!tokenFormKey.currentState!.validate()) {
-        AppHaptics.error();
-        return;
-      }
-      AppHaptics.confirm();
-      await settings.saveAo3Session(tokenController.text);
-      await settings.clearAo3Credentials();
-      if (context.mounted) {
-        Navigator.pop(context);
-        AppNotifications.showSuccess(context, 'AO3 session token saved');
-      }
-    }
-
-    final isAccountMode = authMode.value == _Ao3AuthMode.account;
     final connectedMessage = hasCredentials && settings.ao3Username.value != null
         ? 'Connected as @${settings.ao3Username.value}. Restricted works are available and your session renews automatically.'
         : 'Restricted works access on AO3 is active on this device.';
@@ -114,7 +90,6 @@ class _Ao3SessionSettingsSheet extends HookWidget {
       isDirty:
           inEditMode &&
           (passwordController.text.isNotEmpty ||
-              tokenController.text.isNotEmpty ||
               usernameController.text != (settings.ao3Username.value ?? '')),
       inEditMode: inEditMode,
       isConfigured: isConfigured,
@@ -133,10 +108,9 @@ class _Ao3SessionSettingsSheet extends HookWidget {
               size: .md,
               onPressed: () => isEditing.value = true,
               icon: const Icon(M3EIcons.edit, size: AppIconSize.md),
-              label: Text(hasCredentials ? 'Change account' : 'Change token'),
+              label: const Text('Change account'),
             )
-          : isAccountMode
-          ? M3EButton.icon(
+          : M3EButton.icon(
               size: .md,
               onPressed: isLoading.value ? null : saveAccount,
               icon: BusyIcon(
@@ -145,130 +119,47 @@ class _Ao3SessionSettingsSheet extends HookWidget {
                 icon: const Icon(M3EIcons.check, size: AppIconSize.md),
               ),
               label: const Text('Log in'),
-            )
-          : M3EButton.icon(
-              size: .md,
-              onPressed: saveToken,
-              icon: const Icon(M3EIcons.check, size: AppIconSize.md),
-              label: const Text('Save token'),
             ),
       body: !inEditMode
           ? Text(
               connectedMessage,
               style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
             )
-          : Column(
-              crossAxisAlignment: .stretch,
-              spacing: AppSpacing.md,
-              children: [
-                M3EButtonGroup(
-                  type: .connected,
-                  size: .xs,
-                  selectionRequired: true,
-                  haptic: .light,
-                  actions: const [
-                    M3EButtonGroupAction(label: Text('AO3 account')),
-                    M3EButtonGroupAction(label: Text('Session token')),
+          : Form(
+              key: formKey,
+              child: AutofillGroup(
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  spacing: AppSpacing.md,
+                  children: [
+                    Text(
+                      'Log in with your AO3 account to access restricted works.',
+                      style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                    M3ETextFormField(
+                      controller: usernameController,
+                      label: 'Username or email',
+                      leading: const Icon(M3EIcons.person),
+                      autofillHints: const [AutofillHints.username],
+                      validator: (value) => (value?.trim().isEmpty ?? true)
+                          ? 'Enter your AO3 username or email'
+                          : null,
+                    ),
+                    M3ETextFormField(
+                      controller: passwordController,
+                      label: 'Password',
+                      obscureText: true,
+                      showPasswordToggle: true,
+                      supportingText: keychainNote,
+                      leading: const Icon(M3EIcons.lock),
+                      autofillHints: const [AutofillHints.password],
+                      validator: (value) =>
+                          (value?.isEmpty ?? true) ? 'Enter your AO3 password' : null,
+                    ),
                   ],
-                  selectedIndex: authMode.value.index,
-                  onSelectedIndexChanged: (index) {
-                    if (index != null) authMode.value = _Ao3AuthMode.values[index];
-                  },
                 ),
-                if (isAccountMode)
-                  _Ao3AccountForm(
-                    formKey: accountFormKey,
-                    usernameController: usernameController,
-                    passwordController: passwordController,
-                  )
-                else
-                  _Ao3TokenForm(
-                    formKey: tokenFormKey,
-                    tokenController: tokenController,
-                    isConfigured: isConfigured,
-                  ),
-              ],
+              ),
             ),
-    );
-  }
-}
-
-class _Ao3AccountForm extends StatelessWidget {
-  const new({
-    required this.formKey,
-    required this.usernameController,
-    required this.passwordController,
-  });
-  final GlobalKey<FormState> formKey;
-  final TextEditingController usernameController;
-  final TextEditingController passwordController;
-
-  @override
-  Widget build(BuildContext context) {
-    return Form(
-      key: formKey,
-      child: AutofillGroup(
-        child: Column(
-          crossAxisAlignment: .stretch,
-          spacing: AppSpacing.md,
-          children: [
-            M3ETextFormField(
-              controller: usernameController,
-              label: 'Username or email',
-              leading: const Icon(M3EIcons.person),
-              autofillHints: const [AutofillHints.username],
-              validator: (value) =>
-                  (value?.trim().isEmpty ?? true) ? 'Enter your AO3 username' : null,
-            ),
-            M3ETextFormField(
-              controller: passwordController,
-              label: 'Password',
-              obscureText: true,
-              showPasswordToggle: true,
-              supportingText: keychainNote,
-              leading: const Icon(M3EIcons.lock),
-              autofillHints: const [AutofillHints.password],
-              validator: (value) => (value?.isEmpty ?? true) ? 'Enter your AO3 password' : null,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Ao3TokenForm extends StatelessWidget {
-  const new({required this.formKey, required this.tokenController, required this.isConfigured});
-  final GlobalKey<FormState> formKey;
-  final TextEditingController tokenController;
-  final bool isConfigured;
-
-  static const _instructions = [
-    'Log in at archiveofourown.org in your browser',
-    'Open DevTools (F12) → Storage/Application → Cookies',
-    'Copy the cookie value for _otwarchive_session and paste below',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Form(
-      key: formKey,
-      child: Column(
-        crossAxisAlignment: .stretch,
-        spacing: AppSpacing.md,
-        children: [
-          InstructionDisclosure(
-            title: 'Where do I find my token?',
-            steps: _instructions,
-            initiallyExpanded: !isConfigured,
-          ),
-          SecretField(
-            controller: tokenController,
-            label: isConfigured ? 'New session token' : 'Session token',
-            emptyError: 'Enter an AO3 session token',
-          ),
-        ],
-      ),
     );
   }
 }
