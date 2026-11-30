@@ -28,17 +28,24 @@ class AboutScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.xl * 2),
             M3EList(
               color: scheme.surfaceContainerLow,
-              itemCount: 2,
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return const M3EListItem(headline: 'Version', trailing: Text(appVersion));
-                }
-                return M3EListItem(
+              itemCount: 3,
+              onTap: (index) => switch (index) {
+                1 => launchUrl(Uri(scheme: 'mailto', path: 'contact@ficshelf.app')),
+                2 => launchUrl(Uri.parse('https://github.com/ficshelf-app/ficshelf')),
+                _ => null,
+              },
+              itemBuilder: (context, index) => switch (index) {
+                0 => const M3EListItem(headline: 'Version', trailing: Text(appVersion)),
+                1 => const M3EListItem(
+                  headline: 'Contact',
+                  supportingText: 'contact@ficshelf.app',
+                  trailing: Icon(M3EIcons.open_in_new, size: AppIconSize.md),
+                ),
+                _ => const M3EListItem(
                   headline: 'Source code',
                   supportingText: 'github.com/ficshelf-app/ficshelf',
-                  trailing: const Icon(M3EIcons.open_in_new, size: AppIconSize.md),
-                  onTap: () => launchUrl(Uri.parse('https://github.com/ficshelf-app/ficshelf')),
-                );
+                  trailing: Icon(M3EIcons.open_in_new, size: AppIconSize.md),
+                ),
               },
             ),
             const SizedBox(height: AppSpacing.xl),
