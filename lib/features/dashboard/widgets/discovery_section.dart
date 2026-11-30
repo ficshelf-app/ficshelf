@@ -27,7 +27,12 @@ class DiscoverySection extends HookWidget {
         Align(
           alignment: .centerLeft,
           child: M3EButtonGroup(
-            actions: [for (final e in options.entries) M3EButtonGroupAction(label: Text(e.value))],
+            actions: [
+              for (final e in options.entries)
+                M3EButtonGroupAction(
+                  label: Text(e.value, style: M3ETheme.of(context).typeScale.bodyMedium),
+                ),
+            ],
             selectedIndex: options.keys.toList().indexOf(category.value),
             onSelectedIndexChanged: (index) {
               if (index != null) category.value = options.keys.elementAt(index);

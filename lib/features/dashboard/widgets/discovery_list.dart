@@ -97,7 +97,7 @@ class DiscoveryList extends HookWidget {
               const SizedBox(width: AppSpacing.xs),
               Icon(M3EIcons.arrow_forward_rounded, size: AppIconSize.sm, color: scheme.primary),
             ],
-          );
+          ).paddingSymmetric(vertical: AppSpacing.md);
         }
 
         return buildFicListItem(fics[index], coverKey: keyFor(fics[index].id));
