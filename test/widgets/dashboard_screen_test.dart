@@ -283,4 +283,27 @@ void main() {
     expect(find.text('Update available (1.2.0)'), findsNothing);
     expect(settings.dismissedUpdateVersion, '1.2.0');
   });
+
+  testWidgets('shows one-time Android app banner on mobile web and hides it once dismissed', (
+    tester,
+  ) async {
+    setupViewport(tester);
+    settings.personalProjectNoticeDismissed.value = true;
+
+    await tester.pumpWidget(
+      M3ETheme(
+        data: Themes.m3e,
+        child: const MaterialApp(home: DashboardScreen(isAndroidWebOverride: true)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Android app available'), findsOneWidget);
+
+    await tester.tap(find.byIcon(M3EIcons.close));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Android app available'), findsNothing);
+    expect(settings.androidAppNoticeDismissed.value, isTrue);
+  });
 }

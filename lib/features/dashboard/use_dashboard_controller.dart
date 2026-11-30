@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/core/app_info.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
@@ -13,6 +14,7 @@ import 'package:ficshelf/features/refresh/pull_to_sync.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/update_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,7 +31,7 @@ typedef DashboardControllerState = ({
   void Function(String ficId) onOpenFic,
 });
 
-DashboardControllerState useDashboardController() {
+DashboardControllerState useDashboardController({bool? isAndroidWebOverride}) {
   final context = useContext();
   final db = getIt<FicsDao>();
   final milestonesDao = getIt<MilestonesDao>();
@@ -40,6 +42,10 @@ DashboardControllerState useDashboardController() {
   useEffect(() => fallbackUpdateNotifier.dispose, [fallbackUpdateNotifier]);
 
   final showPersonalProjectNotice = !useValueListenable(settings.personalProjectNoticeDismissed);
+  final isAndroidWeb =
+      isAndroidWebOverride ?? (kIsWeb && defaultTargetPlatform == TargetPlatform.android);
+  final showAndroidAppNotice =
+      isAndroidWeb && !useValueListenable(settings.androidAppNoticeDismissed);
   final availableUpdate = useValueListenable(
     updateService?.availableUpdate ?? fallbackUpdateNotifier,
   );
@@ -70,6 +76,18 @@ DashboardControllerState useDashboardController() {
           shape: M3EShapeKind.clover4Leaf,
           onDismiss: () => settings.personalProjectNoticeDismissed.value = true,
         ),
+      if (showAndroidAppNotice)
+        DashboardBannerItem(
+          id: 'android_app_notice',
+          title: 'Android app available',
+          description: 'Smoother performance, share-to-add, background checks, and FanFiction.net login on GitHub.',
+          icon: M3EIcons.android,
+          shape: M3EShapeKind.arch,
+          onTap: () => unawaited(
+            launchUrl(Uri.parse(latestReleasePageUrl), mode: LaunchMode.externalApplication),
+          ),
+          onDismiss: () => settings.androidAppNoticeDismissed.value = true,
+        ),
       if (availableUpdate != null)
         DashboardBannerItem(
           id: 'update_${availableUpdate.version}',
@@ -93,6 +111,7 @@ DashboardControllerState useDashboardController() {
     ],
     [
       showPersonalProjectNotice,
+      showAndroidAppNotice,
       settings,
       availableUpdate,
       updateService,
@@ -106,6 +125,9 @@ DashboardControllerState useDashboardController() {
       if (showPersonalProjectNotice) {
         settings.personalProjectNoticeDismissed.value = true;
       }
+      if (showAndroidAppNotice) {
+        settings.androidAppNoticeDismissed.value = true;
+      }
       if (availableUpdate != null) {
         await updateService?.dismiss();
       }
@@ -115,6 +137,7 @@ DashboardControllerState useDashboardController() {
     },
     [
       showPersonalProjectNotice,
+      showAndroidAppNotice,
       settings,
       availableUpdate,
       updateService,

@@ -20,14 +20,16 @@ class DashboardScreen extends HookWidget {
     @QueryParam('start') this.start,
     @QueryParam('end') this.end,
     @QueryParam('preset') this.preset,
+    @visibleForTesting this.isAndroidWebOverride,
   });
   final DateTime? start;
   final DateTime? end;
   final String? preset;
+  final bool? isAndroidWebOverride;
 
   @override
   Widget build(BuildContext context) {
-    final controller = useDashboardController();
+    final controller = useDashboardController(isAndroidWebOverride: isAndroidWebOverride);
 
     return Scaffold(
       appBar: const M3EAppBar.top(leading: ShellDrawerButton(), title: Text('Dashboard')),
