@@ -56,7 +56,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('BookFusion'), findsOneWidget);
-      expect(find.text('Where do I find my key?'), findsOneWidget);
+      expect(find.text('Where do I find my key?'), findsNothing);
       expect(find.text('Log in at bookfusion.com'), findsOneWidget);
       expect(find.text('Navigate to Settings → API & Integrations'), findsOneWidget);
       expect(find.text('Copy your personal API key and paste below'), findsOneWidget);
@@ -98,7 +98,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(M3ETextFormField), findsOneWidget);
-      expect(find.text('Where do I find my key?'), findsOneWidget);
+      expect(find.text('Where do I find my key?'), findsNothing);
+      expect(find.text('Log in at bookfusion.com'), findsOneWidget);
       expect(find.text('Back'), findsOneWidget);
       expect(find.text('Save key'), findsOneWidget);
 

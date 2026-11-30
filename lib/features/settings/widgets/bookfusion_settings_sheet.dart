@@ -87,10 +87,33 @@ class _BookFusionSettingsSheet extends HookWidget {
                 crossAxisAlignment: .stretch,
                 spacing: AppSpacing.md,
                 children: [
-                  InstructionDisclosure(
-                    title: 'Where do I find my key?',
-                    steps: _instructions,
-                    initiallyExpanded: !isConfigured,
+                  Column(
+                    crossAxisAlignment: .start,
+                    spacing: AppSpacing.xs,
+                    children: [
+                      for (final (i, step) in _instructions.indexed)
+                        Row(
+                          crossAxisAlignment: .start,
+                          spacing: AppSpacing.sm,
+                          children: [
+                            Text(
+                              '${i + 1}.',
+                              style: typeScale.bodyMedium.copyWith(
+                                color: scheme.primary,
+                                fontWeight: .w700,
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                step,
+                                style: typeScale.bodyMedium.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
                   ),
                   SecretField(
                     controller: controller,

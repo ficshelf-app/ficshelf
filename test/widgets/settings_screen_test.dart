@@ -305,7 +305,7 @@ void main() {
     await tester.tap(find.text('BookFusion'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Where do I find my key?'), findsOneWidget);
+    expect(find.text('Log in at bookfusion.com'), findsOneWidget);
   });
 
   testWidgets('tapping AO3 card opens settings dialog', (tester) async {
