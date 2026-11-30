@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
@@ -47,11 +48,13 @@ void main() {
       M3ETheme(
         data: Themes.m3e,
         child: MaterialApp(
-          home: Builder(
-            builder: (context) {
-              captured = context;
-              return const SizedBox.shrink();
-            },
+          home: Scaffold(
+            body: Builder(
+              builder: (context) {
+                captured = context;
+                return const SizedBox.shrink();
+              },
+            ),
           ),
         ),
       ),
@@ -75,5 +78,50 @@ void main() {
 
     final unlocks = await db.milestonesDao.queryUnlocks().get();
     expect(unlocks.map((u) => u.milestoneId), contains('redemption_arc'));
+  });
+
+  testWidgets('whispers once per night when stepping forward at chapter 10+ during 00:00-04:30', (
+    tester,
+  ) async {
+    final context = await pumpHost(tester);
+    final fic = await db.ficsDao.createFic(
+      createTestFicsCompanion(readStatus: ReadStatus.reading, chapters: const Value(30)),
+    );
+
+    await saveReadChapter(context, fic, 5, now: DateTime(2026, 11, 29, 2, 15));
+    await tester.pump();
+    expect(find.byType(M3ESnackbar), findsNothing);
+
+    final ficAtCh9 = fic.copyWith(readChapter: const Value(9));
+    await saveReadChapter(context, ficAtCh9, 10, now: DateTime(2026, 11, 29, 14));
+    await tester.pump();
+    expect(find.byType(M3ESnackbar), findsNothing);
+
+    await saveReadChapter(context, ficAtCh9, 10, now: DateTime(2026, 11, 29, 4, 31));
+    await tester.pump();
+    expect(find.byType(M3ESnackbar), findsNothing);
+
+    await saveReadChapter(
+      context,
+      fic.copyWith(readChapter: const Value(12)),
+      11,
+      now: DateTime(2026, 11, 29, 2, 15),
+    );
+    await tester.pump();
+    expect(find.byType(M3ESnackbar), findsNothing);
+
+    await saveReadChapter(context, ficAtCh9, 10, now: DateTime(2026, 11, 29, 4, 30));
+    await tester.pump();
+    expect(find.byType(M3ESnackbar), findsOneWidget);
+
+    await saveReadChapter(
+      context,
+      fic.copyWith(readChapter: const Value(10)),
+      11,
+      now: DateTime(2026, 11, 29, 4, 30),
+    );
+    await tester.pump();
+    expect(await settings.claimLateNightWhisper(DateTime(2026, 11, 29, 4, 30)), isFalse);
+    expect(await settings.claimLateNightWhisper(DateTime(2026, 11, 30)), isTrue);
   });
 }

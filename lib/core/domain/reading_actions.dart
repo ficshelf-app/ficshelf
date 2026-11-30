@@ -3,11 +3,19 @@ import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
+import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/domain/celebration_overlay.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:material_ui/material_ui.dart';
+
+const _lateNightWhispers = [
+  'Just one more chapter, right?',
+  'One more chapter before the bookmark',
+  'Past midnight—just one more chapter',
+  'Sleep can wait one more chapter',
+];
 
 Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatus) async {
   final db = getIt<FicsDao>();
@@ -51,10 +59,21 @@ Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatu
   }
 }
 
-Future<void> saveReadChapter(BuildContext context, Fic fic, int chapter) async {
+Future<void> saveReadChapter(BuildContext context, Fic fic, int chapter, {DateTime? now}) async {
   try {
     await getIt<FicsDao>().updateReadChapter(fic.id, chapter);
     AppHaptics.step();
+    final previousChapter = fic.readChapter ?? 0;
+    if (chapter >= 10 && chapter > previousChapter) {
+      final localNow = (now ?? DateTime.now()).toLocal();
+      final minutes = localNow.hour * 60 + localNow.minute;
+      if (minutes <= 4 * 60 + 30 && getIt.isRegistered<Settings>()) {
+        if (await getIt<Settings>().claimLateNightWhisper(localNow) && context.mounted) {
+          final whisper = _lateNightWhispers[localNow.day % _lateNightWhispers.length];
+          AppNotifications.showInfo(context, whisper);
+        }
+      }
+    }
   } catch (e, st) {
     getIt<ErrorReporter>().handle(
       e,

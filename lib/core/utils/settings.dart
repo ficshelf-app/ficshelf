@@ -264,6 +264,15 @@ class Settings {
     return true;
   }
 
+  Future<bool> claimLateNightWhisper(DateTime localNow) async {
+    final prefs = _settingsPrefs;
+    if (prefs == null) return false;
+    final dayKey = '${localNow.year}-${localNow.month}-${localNow.day}';
+    if (prefs.getString(_lateNightWhisperKey) == dayKey) return false;
+    await prefs.setString(_lateNightWhisperKey, dayKey);
+    return true;
+  }
+
   void _persist(ValueNotifier<bool> notifier, String key, bool fallback) {
     final prefs = _settingsPrefs;
     if (prefs == null) return;
@@ -306,6 +315,7 @@ class Settings {
 
 const _keychainMigratedKey = 'keychainFirstUnlockMigrated';
 const _abandonedFicIdsKey = 'previouslyAbandonedFicIds';
+const _lateNightWhisperKey = 'lastLateNightWhisperDate';
 const _bookFusionApiKey = 'bookFusionApiKey';
 const _ao3Session = 'ao3Session';
 const _ao3Username = 'ao3Username';
