@@ -902,7 +902,7 @@ abstract final class BandedMeridianCover {
     CoverTextures.drawDiamondBuckram(canvas, pal.texture);
 
     const bandTop = 104.0;
-    const bandBottom = 346.0;
+    const bandBottom = 380.0;
 
     canvas.drawRect(
       const .fromLTRB(0, bandTop, coverCanvasWidth, bandBottom),
@@ -959,14 +959,15 @@ abstract final class BandedMeridianCover {
         ),
         const StackGap(0.55),
         _swelledStackRule(pal.paperInk, widthFactor: 0.42),
+        const StackGap(0.45),
+        StackText(
+          author,
+          _garamondAuthor(pal.paperInk.alphaPercent(90), 252, baseSize: 30),
+          role: .author,
+        ),
       ],
     );
-
-    CoverStack.draw(
-      canvas,
-      zone: const .fromLTRB(22, bandBottom + 12, 278, 438),
-      items: [StackText(author, _garamondAuthor(pal.foil, 252, baseSize: 32), role: .author)],
-    );
+    _drawDiamondMark(canvas, const Offset(150, 409), 5.5, pal.foil.alphaPercent(85));
   }
 }
 
