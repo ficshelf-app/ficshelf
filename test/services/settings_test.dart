@@ -177,6 +177,28 @@ void main() {
       second.dispose();
     });
 
+    test('personal project notice defaults to visible and dismissal persists', () async {
+      Future<Settings> open() async {
+        final settings = Settings(
+          localAuth: TestLocalAuthentication(false),
+          secureStore: TestSecureSettingsStore(),
+        );
+        await settings.initialize();
+        return settings;
+      }
+
+      final first = await open();
+      expect(first.personalProjectNoticeDismissed.value, false);
+
+      first.personalProjectNoticeDismissed.value = true;
+      await Future<void>.delayed(.zero);
+      first.dispose();
+
+      final second = await open();
+      expect(second.personalProjectNoticeDismissed.value, true);
+      second.dispose();
+    });
+
     test('shared preferences secure store persists values with secure prefix', () async {
       const secureStore = SharedPreferencesSecureSettingsStore();
 

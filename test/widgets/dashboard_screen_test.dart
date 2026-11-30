@@ -226,4 +226,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Words read'), findsOneWidget);
   });
+
+  testWidgets('shows one-time personal project banner and hides it once dismissed', (tester) async {
+    setupViewport(tester);
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Personal project'), findsOneWidget);
+    expect(
+      find.text('FicShelf is a hobby project, so no support or uptime is guaranteed.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byIcon(M3EIcons.close));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Personal project'), findsNothing);
+    expect(settings.personalProjectNoticeDismissed.value, isTrue);
+  });
 }

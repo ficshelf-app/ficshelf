@@ -104,6 +104,7 @@ class Settings {
   final ValueNotifier<bool> raceSources = ValueNotifier(true);
   final ValueNotifier<bool> checkOngoingFics = ValueNotifier(false);
   final ValueNotifier<bool> refreshWifiOnly = ValueNotifier(true);
+  final ValueNotifier<bool> personalProjectNoticeDismissed = ValueNotifier(false);
   final ValueNotifier<bool> hasFfnSession = ValueNotifier(false);
   final ffnAccount = ValueNotifier<String?>(null);
 
@@ -128,6 +129,7 @@ class Settings {
     _persist(raceSources, 'raceSources', true);
     _persist(checkOngoingFics, 'checkOngoingFics', false);
     _persist(refreshWifiOnly, 'refreshWifiOnly', true);
+    _persist(personalProjectNoticeDismissed, 'personalProjectNoticeDismissed', false);
     biometricsEnabled.addListener(_unlockWhenBiometricsDisabled);
     _disposers.add(() => biometricsEnabled.removeListener(_unlockWhenBiometricsDisabled));
 

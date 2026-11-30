@@ -6,12 +6,14 @@ import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/model/read_status.dart';
+import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_banner_card.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/refresh/pull_to_sync.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef DashboardControllerState = ({
@@ -30,6 +32,9 @@ DashboardControllerState useDashboardController() {
   final db = getIt<FicsDao>();
   final milestonesDao = getIt<MilestonesDao>();
   final refreshDao = getIt<RefreshDao>();
+  final settings = getIt<Settings>();
+
+  final showPersonalProjectNotice = !useValueListenable(settings.personalProjectNoticeDismissed);
 
   final currentlyReadingSnapshot = useStream(
     useMemoized(() => db.queryCurrentlyReading(6).watch()),
@@ -48,6 +53,15 @@ DashboardControllerState useDashboardController() {
 
   final banners = useMemoized(
     () => [
+      if (showPersonalProjectNotice)
+        DashboardBannerItem(
+          id: 'personal_project_notice',
+          title: 'Personal project',
+          description: 'FicShelf is a hobby project, so no support or uptime is guaranteed.',
+          icon: M3EIcons.info_outline,
+          shape: M3EShapeKind.clover4Leaf,
+          onDismiss: () => settings.personalProjectNoticeDismissed.value = true,
+        ),
       for (final milestone in milestones)
         DashboardBannerItem(
           id: milestone.id,
@@ -58,13 +72,17 @@ DashboardControllerState useDashboardController() {
           onDismiss: () => milestonesDao.markSeen([milestone.id]),
         ),
     ],
-    [milestones, milestonesDao],
+    [showPersonalProjectNotice, settings, milestones, milestonesDao],
   );
 
-  final onDismissAllBanners = useCallback(
-    () => milestonesDao.markSeen([for (final milestone in milestones) milestone.id]),
-    [milestonesDao, milestones],
-  );
+  final onDismissAllBanners = useCallback(() async {
+    if (showPersonalProjectNotice) {
+      settings.personalProjectNoticeDismissed.value = true;
+    }
+    if (milestones.isNotEmpty) {
+      await milestonesDao.markSeen([for (final milestone in milestones) milestone.id]);
+    }
+  }, [showPersonalProjectNotice, settings, milestonesDao, milestones]);
 
   final ficUpdatesSnapshot = useStream(useMemoized(refreshDao.watchUnseenUpdateFics));
   final ficUpdates = ficUpdatesSnapshot.data ?? const <UnseenUpdateFic>[];
