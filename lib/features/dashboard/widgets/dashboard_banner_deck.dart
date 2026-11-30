@@ -2,8 +2,7 @@ import 'dart:math';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/features/milestones/milestone.dart';
-import 'package:ficshelf/features/milestones/widgets/milestone_banner.dart';
+import 'package:ficshelf/features/dashboard/widgets/dashboard_banner_card.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,30 +17,25 @@ const _throwTravel = 1.1;
 const _flingVelocity = 700.0;
 const _maxVisibleLayers = 2;
 
-class DashboardMilestoneSection extends StatefulWidget {
-  const new({
-    required this.milestones,
-    required this.onDismiss,
-    required this.onDismissAll,
-    super.key,
-  });
-  final List<Milestone> milestones;
-  final void Function(String id) onDismiss;
+class DashboardBannerDeck extends StatefulWidget {
+  const new({required this.banners, required this.onDismissAll, super.key});
+
+  final List<DashboardBannerItem> banners;
   final VoidCallback onDismissAll;
 
   @override
-  State<DashboardMilestoneSection> createState() => _DashboardMilestoneSectionState();
+  State<DashboardBannerDeck> createState() => _DashboardBannerDeckState();
 }
 
-class _DashboardMilestoneSectionState extends State<DashboardMilestoneSection>
+class _DashboardBannerDeckState extends State<DashboardBannerDeck>
     with SingleTickerProviderStateMixin {
   late final AnimationController progress = AnimationController(vsync: this);
   bool dismissing = false;
 
   @override
-  void didUpdateWidget(DashboardMilestoneSection oldWidget) {
+  void didUpdateWidget(DashboardBannerDeck oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.milestones.firstOrNull?.id != widget.milestones.firstOrNull?.id) {
+    if (oldWidget.banners.firstOrNull?.id != widget.banners.firstOrNull?.id) {
       dismissing = false;
       progress.value = 0;
     }
@@ -61,8 +55,8 @@ class _DashboardMilestoneSectionState extends State<DashboardMilestoneSection>
   }
 
   void dismissFront() {
-    final id = widget.milestones.first.id;
-    throwOut(() => widget.onDismiss(id));
+    final front = widget.banners.first;
+    throwOut(front.onDismiss);
   }
 
   void dismissAll() => throwOut(widget.onDismissAll);
@@ -87,7 +81,7 @@ class _DashboardMilestoneSectionState extends State<DashboardMilestoneSection>
 
   @override
   Widget build(BuildContext context) {
-    final queue = widget.milestones;
+    final queue = widget.banners;
     return AnimatedSize(
       duration: _throwDuration,
       curve: _emphasized,
@@ -109,7 +103,7 @@ class _DashboardMilestoneSectionState extends State<DashboardMilestoneSection>
                       for (var i = min(queue.length - 1, _maxVisibleLayers + 1); i >= 1; i--)
                         _DeckLayer(
                           key: ValueKey(queue[i].id),
-                          milestone: queue[i],
+                          banner: queue[i],
                           index: i,
                           progress: progress,
                         ),
@@ -121,7 +115,7 @@ class _DashboardMilestoneSectionState extends State<DashboardMilestoneSection>
                         onHorizontalDragEnd: onDragEnd,
                         child: AnimatedBuilder(
                           animation: progress,
-                          child: MilestoneBanner(milestone: queue.first, onDismiss: dismissFront),
+                          child: DashboardBannerCard(banner: queue.first, onDismiss: dismissFront),
                           builder: (context, banner) => FractionalTranslation(
                             translation: Offset(-_throwTravel * progress.value, 0),
                             child: Transform.rotate(
@@ -142,8 +136,9 @@ class _DashboardMilestoneSectionState extends State<DashboardMilestoneSection>
 }
 
 class _DeckLayer extends StatelessWidget {
-  const new({required this.milestone, required this.index, required this.progress, super.key});
-  final Milestone milestone;
+  const new({required this.banner, required this.index, required this.progress, super.key});
+
+  final DashboardBannerItem banner;
   final int index;
   final Animation<double> progress;
 
@@ -171,7 +166,7 @@ class _DeckLayer extends StatelessWidget {
                   scaleY: 1 - depth * _layerShrink,
                   child: ExcludeSemantics(
                     child: IgnorePointer(
-                      child: MilestoneBanner(milestone: milestone, onDismiss: () {}),
+                      child: DashboardBannerCard(banner: banner, onDismiss: () {}),
                     ),
                   ),
                 ),
@@ -186,6 +181,7 @@ class _DeckLayer extends StatelessWidget {
 
 class _DeckFooter extends StatelessWidget {
   const new({required this.count, required this.onDismissAll});
+
   final int count;
   final VoidCallback onDismissAll;
 
@@ -197,7 +193,7 @@ class _DeckFooter extends StatelessWidget {
       textBaseline: TextBaseline.alphabetic,
       children: [
         Text(
-          '$count milestones',
+          '$count notices',
           style: theme.typeScale.labelSmall.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ).paddingOnly(left: AppSpacing.lg).expanded(),
         Theme(

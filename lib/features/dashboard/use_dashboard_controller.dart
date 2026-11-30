@@ -6,8 +6,8 @@ import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/model/read_status.dart';
+import 'package:ficshelf/features/dashboard/widgets/dashboard_banner_card.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
-import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/features/refresh/pull_to_sync.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -16,12 +16,11 @@ import 'package:material_ui/material_ui.dart';
 
 typedef DashboardControllerState = ({
   List<Fic> currentlyReading,
-  List<Milestone> milestones,
+  List<DashboardBannerItem> banners,
   List<UnseenUpdateFic> ficUpdates,
   RefreshCallback onRefresh,
   VoidCallback onViewAllReading,
-  Future<void> Function(String id) onDismissMilestone,
-  Future<void> Function() onDismissAllMilestones,
+  Future<void> Function() onDismissAllBanners,
   Future<void> Function(Iterable<String> ficIds) onMarkUpdatesSeen,
   void Function(String ficId) onOpenFic,
 });
@@ -47,11 +46,22 @@ DashboardControllerState useDashboardController() {
     [unlocksSnapshot.data],
   );
 
-  final onDismissMilestone = useCallback((String id) => milestonesDao.markSeen([id]), [
-    milestonesDao,
-  ]);
+  final banners = useMemoized(
+    () => [
+      for (final milestone in milestones)
+        DashboardBannerItem(
+          id: milestone.id,
+          title: milestone.title,
+          description: milestone.description,
+          icon: milestone.icon,
+          tone: .warning,
+          onDismiss: () => milestonesDao.markSeen([milestone.id]),
+        ),
+    ],
+    [milestones, milestonesDao],
+  );
 
-  final onDismissAllMilestones = useCallback(
+  final onDismissAllBanners = useCallback(
     () => milestonesDao.markSeen([for (final milestone in milestones) milestone.id]),
     [milestonesDao, milestones],
   );
@@ -71,12 +81,11 @@ DashboardControllerState useDashboardController() {
 
   return (
     currentlyReading: currentlyReading,
-    milestones: milestones,
+    banners: banners,
     ficUpdates: ficUpdates,
     onRefresh: onRefresh,
     onViewAllReading: onViewAllReading,
-    onDismissMilestone: onDismissMilestone,
-    onDismissAllMilestones: onDismissAllMilestones,
+    onDismissAllBanners: onDismissAllBanners,
     onMarkUpdatesSeen: refreshDao.clearUnseenUpdates,
     onOpenFic: onOpenFic,
   );
