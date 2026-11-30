@@ -27,6 +27,7 @@ typedef DetailsControllerState = ({
   List<Shelf> shelves,
   bool canDownload,
   List<String> tags,
+  List<String> pairings,
   VoidCallback onManageShelves,
   Future<void> Function(int rating) onRatingChanged,
   Future<void> Function(DateTime finishedAt) onFinishedDateChanged,
@@ -73,6 +74,7 @@ DetailsControllerState useDetailsController({required String ficId, Fic? initial
   final source = ficSnapshot.data?.source;
   final canDownload = !isLoading && source != null && source.isNotEmpty;
   final tags = useMemoized(() => fic?.tagList ?? const <String>[], [fic?.tags]);
+  final pairings = useMemoized(() => fic?.pairingList ?? const <String>[], [fic?.pairings]);
 
   final onManageShelves = useCallback(() async {
     final currentShelfIds = shelves.map((s) => s.id).toList();
@@ -165,6 +167,7 @@ DetailsControllerState useDetailsController({required String ficId, Fic? initial
     shelves: shelves,
     canDownload: canDownload,
     tags: tags,
+    pairings: pairings,
     onManageShelves: onManageShelves,
     onRatingChanged: onRatingChanged,
     onFinishedDateChanged: onFinishedDateChanged,

@@ -72,6 +72,10 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
             select(fics.tags.jsonEach(this))
               ..where((tags) => tags.value.cast<String>().contains(criteria.query!)),
           ),
+          existsQuery(
+            select(fics.pairings.jsonEach(this))
+              ..where((pairings) => pairings.value.cast<String>().contains(criteria.query!)),
+          ),
         ]),
       );
     }

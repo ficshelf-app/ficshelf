@@ -97,6 +97,25 @@ void main() {
       expect(paged, hasLength(1));
       expect(paged.single.title, 'Beta Story');
     });
+
+    test('finds a fic by one of its pairings', () async {
+      final paired = await dao.createFic(
+        createTestFicsCompanion(title: 'Paired', pairings: '["Harry P./Hermione G."]'),
+      );
+      await dao.createFic(createTestFicsCompanion(title: 'Unpaired'));
+
+      final found = await dao
+          .searchFics(
+            criteria: const SearchCriteria(query: 'Harry P./Hermione G.'),
+            sortField: 'added_at',
+            sortDirection: 'asc',
+            pageKey: 1,
+            pageSize: 10,
+          )
+          .get();
+
+      expect(found.map((fic) => fic.id), [paired.id]);
+    });
   });
 
   group('FicsDao sort fallback', () {

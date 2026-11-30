@@ -63,6 +63,7 @@ class DetailsScreen extends HookWidget {
                       DetailsTagCloud(
                         isLoading: controller.isLoading,
                         tags: controller.tags,
+                        pairings: controller.pairings,
                         onTagTapped: controller.onTagTapped,
                       ),
                       DetailsMetadataSection(
