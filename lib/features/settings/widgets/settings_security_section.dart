@@ -35,7 +35,7 @@ class SettingsSecuritySection extends HookWidget {
           icon: M3EIcons.info_outline,
           headline: 'About',
           supportingText: 'Version $appVersion',
-          onTap: () => context.navigateTo(const AboutRoute()),
+          onTap: () => context.navigateTo(AboutRoute()),
         ),
       ],
     );
