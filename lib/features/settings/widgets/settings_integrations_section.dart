@@ -3,7 +3,6 @@ import 'package:ficfetch/ficfetch.dart' show ffnScrapeChapterLimit;
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/features/settings/use_integrations_controller.dart';
 import 'package:ficshelf/features/settings/widgets/settings_list.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,14 +30,13 @@ class SettingsIntegrationsSection extends HookWidget {
           trailing: _ConfiguredStatus(isSet: controller.hasAo3SessionToken),
           onTap: controller.onOpenAo3Settings,
         ),
-        if (!kIsWeb)
-          SettingsRow(
-            icon: M3EIcons.menu_book,
-            headline: 'FanFiction.net',
-            supportingText: 'Download stories over $ffnScrapeChapterLimit chapters',
-            trailing: _ConfiguredStatus(isSet: controller.hasFfnSession),
-            onTap: controller.onOpenFfnSettings,
-          ),
+        SettingsRow(
+          icon: M3EIcons.menu_book,
+          headline: 'FanFiction.net',
+          supportingText: 'Download stories over $ffnScrapeChapterLimit chapters',
+          trailing: _ConfiguredStatus(isSet: controller.hasFfnSession),
+          onTap: controller.onOpenFfnSettings,
+        ),
         SettingsRow.toggle(
           icon: M3EIcons.cloud_download,
           headline: 'FicHub',

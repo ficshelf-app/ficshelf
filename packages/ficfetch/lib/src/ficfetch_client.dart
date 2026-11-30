@@ -98,7 +98,7 @@ class FicfetchClient {
   ///
   /// [ffnApi] talks to FanFiction.net's official app API, which is used for
   /// FFN fics whenever an `ffnSessionToken` is supplied (see [loginFfn]). It
-  /// needs raw TCP sockets, so on web it fails and scraping takes over.
+  /// needs raw TCP sockets, so on web use [FfnApiClient.viaProxy].
   ///
   /// [ffnScrapeLimit], if set, is the longest FanFiction.net story, in
   /// chapters, that is scraped; longer ones throw [ChapterLimitError] unless

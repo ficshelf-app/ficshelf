@@ -5,7 +5,6 @@ import 'package:ficshelf/core/network/ficfetch_http_client_web.dart'
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/injector.config.dart';
 import 'package:ficshelf/router.dart';
-import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
@@ -23,7 +22,8 @@ Future<void> configureDependencies({required String environment}) {
       FicfetchClient(
         getIt<http.Client>(),
         proxyClient: createFicfetchProxyClient(),
-        ffnScrapeLimit: kIsWeb ? null : ffnScrapeChapterLimit,
+        ffnApi: createFfnApiClient(),
+        ffnScrapeLimit: ffnScrapeChapterLimit,
       ),
     );
   if (environment == appEnvironment) {

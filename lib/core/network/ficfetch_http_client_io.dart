@@ -7,6 +7,8 @@ http.Client createFicfetchHttpClient() {
   return CurlImpersonateClient(defaultImpersonate: BrowserProfile.firefox);
 }
 
+FfnApiClient createFfnApiClient() => const FfnApiClient();
+
 /// Returns a [FicfetchProxyClient] that races requests through the API proxy.
 ///
 /// Used as the `FicfetchClient.proxyClient` so that proxy-backed fetches

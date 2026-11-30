@@ -7,8 +7,8 @@ Documentation for FicShelf's FanFiction.Net (FFN) download and authentication pi
 ## 1. Architecture
 
 FicShelf retrieves FanFiction.Net fanfiction metadata and EPUB downloads using a tiered strategy:
-* **Primary (Direct App API):** Direct connection to FanFiction.Net's official backend cluster (`v3.geolb.com:443`) via raw TCP, RSA-4096 OAEP key exchange, AES-256-GCM framing, and HTTP/2 multiplexing. This **completely bypasses Cloudflare** and downloads entire multi-chapter stories in a single binary stream.
-* **Fallback (Web Scraping / FicHub):** If no user session token is configured or the app backend is unreachable. The app sets `FicfetchClient.ffnScrapeLimit` to `ffnScrapeChapterLimit` (15) on native platforms, so scraping longer stories throws `ChapterLimitError` unless FicHub can serve them (EPUB downloads only). The library default is no limit, so the CLI, server and web are unaffected:
+* **Primary (Direct App API):** Direct connection to FanFiction.Net's official backend cluster (`v3.geolb.com:443`) via raw TCP, RSA-4096 OAEP key exchange, AES-256-GCM framing, and HTTP/2 multiplexing. This **completely bypasses Cloudflare** and downloads entire multi-chapter stories in a single binary stream. On web, the proxy's `POST /ffn/api` endpoint opens the tunnel instead (see §2.3).
+* **Fallback (Web Scraping / FicHub):** If no user session token is configured or the app backend is unreachable. The app sets `FicfetchClient.ffnScrapeLimit` to `ffnScrapeChapterLimit` (15), so scraping longer stories throws `ChapterLimitError` unless FicHub can serve them (EPUB downloads only). The library default is no limit, so the CLI and server are unaffected:
   * Direct scraping via `IOClient` with browser headers.
   * FicHub API racing contestant.
   * Desktop/native proxy with `curl-impersonate` to pass Cloudflare Turnstile if available.
@@ -49,7 +49,7 @@ Handled in [`Settings`](../../lib/core/utils/settings.dart) and [`MetadataServic
 * User credentials and active `x-tokenV1` are stored securely in `FlutterSecureStorage` (`SecureSettingsStore`).
 * Active session token is attached to all `/api/*` requests in `FfnApiClient`.
 * **Silent Renewal:** If an API request returns `x-error-code: 2` (Auth Error), `MetadataService` automatically triggers re-authentication using stored credentials and retries once. If renewal fails, the call falls back to anonymous scraping/FicHub instead of erroring.
-* **Platforms:** The tunnel needs raw TCP sockets, so it is unavailable on web; the Settings row is hidden there and `FicfetchClient` skips the app API.
+* **Platforms:** The tunnel needs raw TCP sockets, so web cannot open it. There `FfnApiClient.viaProxy` posts `{path, fields, token}` to the proxy's `POST /ffn/api`, which runs the same request through `FfnTransport` and returns the raw body with `x-error-code`. The proxy only relays `/apn/login/v3`, `/api/story/info` and `/api/story/download/v2`, and it sees the FFN password and session token in transit, as it does for AO3 login. Parsing and error mapping stay in `FfnApiClient`.
 * **Account types:** Only email + password accounts can log in. Google/Apple sign-ups must set a password on FanFiction.net first.
 
 ---
