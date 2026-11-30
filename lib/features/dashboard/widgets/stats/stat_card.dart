@@ -19,6 +19,9 @@ class StatCard extends StatelessWidget {
     this.tone = StatTone.secondary,
     this.lead = false,
     this.corners = const StatCorners(),
+    this.formatValue,
+    this.formatDelta,
+    this.onTap,
   });
   final String title;
   final IconData icon;
@@ -29,6 +32,9 @@ class StatCard extends StatelessWidget {
   final StatTone tone;
   final bool lead;
   final StatCorners corners;
+  final String Function(int value)? formatValue;
+  final String Function(int delta)? formatDelta;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +42,7 @@ class StatCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;
     final colors = tone.colorsOf(scheme);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final valueStyle = (lead ? typeScale.displayMedium : typeScale.headlineLarge).copyWith(
       fontWeight: .w700,
       height: 1.1,
@@ -59,25 +66,40 @@ class StatCard extends StatelessWidget {
         style: typeScale.bodySmall.copyWith(color: colors.onContainer),
       );
     } else {
-      value = Animate(
-        key: ValueKey('value_${currentValue}_$title'),
-        target: isUnlocked ? 1 : 0,
-        effects: [
-          CustomEffect(
-            duration: 1500.ms,
-            begin: animationStartValue.toDouble(),
-            end: currentValue.toDouble(),
-            curve: Curves.easeOut,
-            builder: (context, value, child) =>
-                Text(NumberFormat.decimalPattern().format(value.toInt()), style: valueStyle),
-          ),
-        ],
-      );
+      final formatter = formatValue;
+      value = formatter == null
+          ? Animate(
+              key: ValueKey('value_${currentValue}_$title'),
+              target: isUnlocked ? 1 : 0,
+              effects: [
+                CustomEffect(
+                  duration: 1500.ms,
+                  begin: animationStartValue.toDouble(),
+                  end: currentValue.toDouble(),
+                  curve: Curves.easeOut,
+                  builder: (context, value, child) =>
+                      Text(NumberFormat.decimalPattern().format(value.toInt()), style: valueStyle),
+                ),
+              ],
+            )
+          : AnimatedSwitcher(
+              duration: disableAnimations ? Duration.zero : AppMotion.short,
+              switchInCurve: AppMotion.curve,
+              layoutBuilder: (currentChild, previousChildren) =>
+                  Stack(alignment: .centerLeft, children: [...previousChildren, ?currentChild]),
+              child: Text(
+                formatter(currentValue),
+                key: ValueKey('formatted_${title}_$currentValue'),
+                style: valueStyle,
+              ),
+            );
 
       final previousValue = previousSnapshot?.data;
       if (previousValue != null && periodDescription != null) {
         final difference = currentValue - previousValue;
-        final formattedDifference = NumberFormat.decimalPattern().format(difference.abs());
+        final formattedDifference =
+            formatDelta?.call(difference.abs()) ??
+            NumberFormat.decimalPattern().format(difference.abs());
 
         if (difference != 0) {
           subtitleWidget = Row(
@@ -132,6 +154,7 @@ class StatCard extends StatelessWidget {
       tone: tone,
       sealIcon: lead ? shownIcon : null,
       corners: corners,
+      onTap: onTap,
       child: content,
     );
   }

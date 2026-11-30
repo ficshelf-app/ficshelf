@@ -1,5 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/word_equivalents.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/dashboard/use_dashboard_stats.dart';
@@ -18,6 +20,14 @@ class DashboardStatsSection extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final stats = useDashboardStats(start: start, end: end, preset: preset);
+    final unit = useState(WordUnit.words);
+
+    void cycleWordUnit() {
+      AppHaptics.step();
+      unit.value = unit.value.next;
+    }
+
+    final currentUnit = unit.value;
 
     return AppSection(
       header: AppSectionHeader(
@@ -34,7 +44,7 @@ class DashboardStatsSection extends HookWidget {
         spacing: AppSpacing.xxs,
         children: [
           StatCard(
-            title: 'Words read',
+            title: currentUnit.dashboardTitle,
             icon: M3EIcons.font_download,
             snapshot: stats.wordsRead,
             previousSnapshot: stats.wordsReadPrevious,
@@ -43,6 +53,9 @@ class DashboardStatsSection extends HookWidget {
             tone: .primary,
             lead: true,
             corners: const StatCorners(bottom: false),
+            formatValue: currentUnit == .words ? null : currentUnit.formatStatValue,
+            formatDelta: currentUnit == .words ? null : currentUnit.formatStatDelta,
+            onTap: cycleWordUnit,
           ),
           IntrinsicHeight(
             child: Row(

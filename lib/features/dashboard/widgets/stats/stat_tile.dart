@@ -40,11 +40,13 @@ class StatTile extends StatelessWidget {
     required this.child,
     super.key,
     this.sealIcon,
+    this.onTap,
   });
   final StatTone tone;
   final IconData? sealIcon;
   final StatCorners corners;
   final Widget child;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +59,7 @@ class StatTile extends StatelessWidget {
       elevation: 0,
       padding: EdgeInsets.zero,
       color: colors.container,
+      onPressed: onTap,
       borderRadius: BorderRadius.only(
         topLeft: corners.top && corners.left ? outer : joined,
         topRight: corners.top && corners.right ? outer : joined,

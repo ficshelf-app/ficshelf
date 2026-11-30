@@ -185,4 +185,45 @@ void main() {
     expect(find.text('Done And Dusted'), findsOneWidget);
     expect(find.text('Fresh Arrival'), findsNothing);
   });
+
+  testWidgets('tapping Words read card cycles through word equivalents', (tester) async {
+    setupViewport(tester);
+    await database.ficsDao.createFic(
+      createTestFicsCompanion(
+        words: 1084170,
+        readStatus: ReadStatus.finished,
+        finishedAt: Value(DateTime.now().toUtc()),
+      ),
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Words read'), findsOneWidget);
+    expect(find.text('1,084,170'), findsOneWidget);
+
+    await tester.tap(find.text('Words read'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reading time'), findsOneWidget);
+    expect(find.text('72h 17m'), findsOneWidget);
+
+    await tester.tap(find.text('Reading time'));
+    await tester.pumpAndSettle();
+    expect(find.text('Novels (~80k)'), findsOneWidget);
+    expect(find.text('13.6'), findsOneWidget);
+
+    await tester.tap(find.text('Novels (~80k)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lord of the Rings'), findsOneWidget);
+    expect(find.text('2.3×'), findsOneWidget);
+
+    await tester.tap(find.text('Lord of the Rings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Harry Potter series'), findsOneWidget);
+    expect(find.text('1×'), findsOneWidget);
+
+    await tester.tap(find.text('Harry Potter series'));
+    await tester.pumpAndSettle();
+    expect(find.text('Words read'), findsOneWidget);
+  });
 }
