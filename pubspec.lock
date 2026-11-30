@@ -310,7 +310,7 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: "66e08671ab1f2c3da4cddbac379914de0d7c303d"
+      resolved-ref: c943b7271012275adaff367f0602b5efba140e7b
       url: "https://github.com/ficshelf-app/curl_impersonate_dart"
     source: git
     version: "0.2.1"
@@ -971,7 +971,7 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: "22db12b3cd1859e7bfca026129ba9fe4c50db6e6"
+      resolved-ref: "95b2041e47ba93a92d612018fdaea5b187763946"
       url: "https://github.com/ficshelf-app/material_3_expressive"
     source: git
     version: "1.2.3"
