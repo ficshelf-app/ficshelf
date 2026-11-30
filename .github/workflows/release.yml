@@ -115,7 +115,6 @@ jobs:
           EOF
 
           flutter build apk --release \
-            --verbose \
             --no-android-gradle-daemon \
             --build-name="$VERSION_NAME" \
             --build-number="$BUILD_NUMBER" \
