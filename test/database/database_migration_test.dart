@@ -33,6 +33,25 @@ void main() {
     expect(refreshIds, ['kept']);
     expect(ficIds, ['kept']);
     expect(await db.select(db.purgedFics).get(), isEmpty);
-    expect(version.read<int>('user_version'), 6);
+    expect(version.read<int>('user_version'), 7);
+  });
+
+  test('upgrading from v6 gives existing fics empty pairings', () async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    final db = Database(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw
+            ..execute('CREATE TABLE fics (id TEXT NOT NULL PRIMARY KEY)')
+            ..execute("INSERT INTO fics (id) VALUES ('old')")
+            ..execute('PRAGMA user_version = 6');
+        },
+      ),
+    );
+    addTearDown(db.close);
+
+    final row = await db.customSelect('SELECT pairings FROM fics').getSingle();
+
+    expect(row.read<String>('pairings'), '[]');
   });
 }

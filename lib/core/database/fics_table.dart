@@ -19,6 +19,7 @@ class Fics extends Table {
   IntColumn get rating => integer().nullable()();
   TextColumn get review => text().nullable()();
   TextColumn get tags => text().withDefault(const Constant('[]'))();
+  TextColumn get pairings => text().withDefault(const Constant('[]'))();
   @JsonKey('created_at')
   DateTimeColumn get createdAt => dateTime().nullable()();
   @JsonKey('updated_at')

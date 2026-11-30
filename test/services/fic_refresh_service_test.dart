@@ -182,6 +182,7 @@ void main() {
         wordCount: m.wordCount,
         chapterCount: m.chapterCount,
         tags: m.tags,
+        pairings: m.pairings,
         createdDate: m.createdDate,
         updatedDate: m.updatedDate,
         site: m.site,

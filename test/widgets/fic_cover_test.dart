@@ -19,6 +19,7 @@ void main() {
     status: .ongoing,
     readStatus: .unread,
     tags: '[]',
+    pairings: '[]',
     addedAt: DateTime.utc(2026),
     modifiedAt: DateTime.utc(2026),
     isDeleted: false,

@@ -19,11 +19,14 @@ import 'package:uuid/uuid.dart';
 
 part 'database.g.dart';
 
+List<String> _decodeStringList(String json) {
+  final decoded = jsonDecode(json);
+  return decoded is List ? decoded.whereType<String>().toList() : [];
+}
+
 extension FicTags on Fic {
-  List<String> get tagList {
-    final decoded = jsonDecode(tags);
-    return decoded is List ? decoded.whereType<String>().toList() : [];
-  }
+  List<String> get tagList => _decodeStringList(tags);
+  List<String> get pairingList => _decodeStringList(pairings);
 }
 
 @singleton
@@ -38,7 +41,7 @@ class Database extends _$Database {
   static Database create() => Database();
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration {
@@ -66,6 +69,9 @@ class Database extends _$Database {
           );
           await m.createTable(purgedFics);
         }
+        if (from < 7) {
+          await m.addColumn(fics, fics.pairings);
+        }
       },
     );
   }
@@ -83,7 +89,11 @@ class Database extends _$Database {
 
   Future<Map<String, dynamic>> exportLibraryData() async {
     final exportedFics = await select(fics)
-        .map((row) => row.toJson()..['tags'] = jsonDecode(row.tags) as List<dynamic>)
+        .map(
+          (row) => row.toJson()
+            ..['tags'] = row.tagList
+            ..['pairings'] = row.pairingList,
+        )
         .get();
     final exportedShelves = await shelvesDao.exportShelves();
     final exportedAssignments = await shelvesDao.exportFicShelves();

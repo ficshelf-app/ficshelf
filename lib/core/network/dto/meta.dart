@@ -7,6 +7,7 @@ class Meta {
     required this.tags,
     required this.title,
     required this.words,
+    this.pairings = const [],
     this.authorUrl,
     this.chapters,
     this.created,
@@ -20,6 +21,7 @@ class Meta {
     chapters: (json['chapter_count'] as num?)?.toInt(),
     created: _parseDate(json['created_date'] as String?),
     description: json['description'] as String?,
+    pairings: (json['pairings'] as List<dynamic>?)?.cast<String>() ?? const [],
     // FicFetch payloads key the origin as "url"; synced payloads use "source".
     source: (json['source'] ?? json['url']) as String? ?? '',
     status: _normalizeStatus(json['status'] as String?),
@@ -34,6 +36,7 @@ class Meta {
     chapters: m.chapterCount,
     created: _parseDate(m.createdDate),
     description: m.description,
+    pairings: m.pairings,
     source: m.source,
     status: _normalizeStatus(m.status),
     tags: m.tags,
@@ -46,6 +49,7 @@ class Meta {
   final int? chapters;
   final DateTime? created;
   final String? description;
+  final List<String> pairings;
   final String source;
   final String? status;
   final List<String> tags;
@@ -72,6 +76,7 @@ class Meta {
     'chapters': chapters,
     'created': created?.toIso8601String(),
     'description': description,
+    'pairings': pairings,
     'source': source,
     'status': status,
     'tags': tags,

@@ -18,6 +18,7 @@ extension MetaFicsCompanion on Meta {
       createdAt: Value(created),
       updatedAt: Value(updated),
       tags: Value(jsonEncode(tags)),
+      pairings: Value(jsonEncode(pairings)),
     );
   }
 }

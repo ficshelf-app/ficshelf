@@ -316,9 +316,8 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
               final String id => rekeyed[id] ?? id,
               _ => const Uuid().v4(),
             },
-            'tags': map['tags'] is List<dynamic>
-                ? jsonEncode((map['tags'] as List<dynamic>).cast<String>())
-                : '[]',
+            'tags': _encodeStringList(map['tags']),
+            'pairings': _encodeStringList(map['pairings']),
             'added_at': map['added_at'] ?? DateTime.now().toUtc().toIso8601String(),
             'modified_at': DateTime.now().toUtc().toIso8601String(),
             'is_deleted': switch (map['is_deleted']) {
@@ -335,6 +334,9 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     });
     return rekeyed;
   }
+
+  static String _encodeStringList(Object? value) =>
+      value is List<dynamic> ? jsonEncode(value.cast<String>()) : '[]';
 
   Future<void> deleteAllFics() async {
     await transaction(() async {

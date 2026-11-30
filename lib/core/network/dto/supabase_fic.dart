@@ -21,6 +21,7 @@ abstract class SupabaseFic with _$SupabaseFic {
     @JsonKey(name: 'modified_at', fromJson: dateTimeFromJson, toJson: dateTimeToJson)
     required DateTime modifiedAt,
     @JsonKey(name: 'is_deleted') required bool isDeleted,
+    @Default('[]') String pairings,
     String? source,
     String? description,
     int? chapters,
@@ -58,6 +59,7 @@ abstract class SupabaseFic with _$SupabaseFic {
       rating: fic.rating,
       review: fic.review,
       tags: fic.tags,
+      pairings: fic.pairings,
       createdAt: fic.createdAt,
       updatedAt: fic.updatedAt,
       addedAt: fic.addedAt,
@@ -82,6 +84,7 @@ abstract class SupabaseFic with _$SupabaseFic {
       rating: rating,
       review: review,
       tags: tags,
+      pairings: pairings,
       createdAt: createdAt,
       updatedAt: updatedAt,
       addedAt: addedAt,

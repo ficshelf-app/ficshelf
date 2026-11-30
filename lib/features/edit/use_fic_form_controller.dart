@@ -39,6 +39,7 @@ class FicFormController {
     required this.readStatus,
     required this.rating,
     required this.tags,
+    required this.pairings,
     required this.selectedShelfIds,
     required this.readChapter,
     required this.wordsFormatter,
@@ -61,6 +62,7 @@ class FicFormController {
   final ValueNotifier<ReadStatus> readStatus;
   final ValueNotifier<int> rating;
   final ValueNotifier<List<String>> tags;
+  final ValueNotifier<List<String>> pairings;
   final ValueNotifier<List<String>> selectedShelfIds;
   final ValueNotifier<int> readChapter;
   final NumberFormat wordsFormatter;
@@ -116,6 +118,7 @@ class FicFormController {
         _ => const Value.absent(),
       },
       tags: Value(jsonEncode(tags.value)),
+      pairings: Value(jsonEncode(pairings.value)),
     );
   }
 
@@ -132,6 +135,7 @@ class FicFormController {
     updatedDate.value = fetched.updatedAt.value;
     updatedController.text = _dateText(fetched.updatedAt.value);
     tags.value = List<String>.from(jsonDecode(fetched.tags.value) as List);
+    pairings.value = meta.pairings;
     wordsController.text = wordsFormatter.format(fetched.words.value);
   }
 
@@ -147,6 +151,7 @@ class FicFormController {
     updatedDate.value = fic.updatedAt;
     updatedController.text = _dateText(fic.updatedAt);
     tags.value = fic.tagList;
+    pairings.value = fic.pairingList;
     wordsController.text = wordsFormatter.format(fic.words);
     readStatus.value = fic.readStatus;
     finishedDate.value = fic.finishedAt ?? DateTime.now().toUtc();
@@ -185,6 +190,7 @@ FicFormController useFicFormController() {
   final readStatus = useState(ReadStatus.unread);
   final rating = useState(0);
   final tags = useState<List<String>>(const []);
+  final pairings = useState<List<String>>(const []);
   final selectedShelfIds = useState<List<String>>(const []);
   final readChapter = useState(1);
 
@@ -224,6 +230,7 @@ FicFormController useFicFormController() {
     readStatus: readStatus,
     rating: rating,
     tags: tags,
+    pairings: pairings,
     selectedShelfIds: selectedShelfIds,
     readChapter: readChapter,
     wordsFormatter: wordsFormatter,

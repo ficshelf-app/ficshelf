@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' hide isNull;
 import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/model/read_status.dart';
+import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +28,7 @@ FicFormController createForm() => FicFormController(
   readStatus: ValueNotifier(ReadStatus.unread),
   rating: ValueNotifier(0),
   tags: ValueNotifier(const []),
+  pairings: ValueNotifier(const []),
   selectedShelfIds: ValueNotifier(const []),
   readChapter: ValueNotifier(1),
   wordsFormatter: NumberFormat.decimalPattern(),
@@ -80,6 +82,31 @@ void main() {
 
     test('ignores duplicates within the batch', () {
       expect(mergeTags([], 'Angst, angst, ANGST'), ['Angst']);
+    });
+  });
+
+  group('pairings', () {
+    test('survive a save of an edited fic', () {
+      final form = createForm()
+        ..applyFic(createTestFic(pairings: '["Harry/Ginny"]'), shelfIds: const []);
+
+      expect(form.toCompanion().pairings.value, '["Harry/Ginny"]');
+    });
+
+    test('come from fetched metadata', () {
+      final form = createForm()
+        ..applyMeta(
+          Meta(
+            author: 'a',
+            source: '',
+            tags: const [],
+            title: 't',
+            words: 1,
+            pairings: const ['Harry/Ginny'],
+          ),
+        );
+
+      expect(form.toCompanion().pairings.value, '["Harry/Ginny"]');
     });
   });
 
