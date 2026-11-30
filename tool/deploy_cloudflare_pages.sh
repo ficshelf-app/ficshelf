@@ -55,6 +55,10 @@ if [[ -n "${FICFETCH_PROXY_URL:-}" ]]; then
   build_args+=(--dart-define "FICFETCH_PROXY_URL=${FICFETCH_PROXY_URL}")
 fi
 
+if [[ -n "${APP_VERSION:-}" ]]; then
+  build_args+=(--dart-define "APP_VERSION=${APP_VERSION}")
+fi
+
 flutter build "${build_args[@]}"
 
 deploy_args=(pages deploy build/web --project-name "${project_name}")
