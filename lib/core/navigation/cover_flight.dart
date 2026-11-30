@@ -193,7 +193,7 @@ class _CoverFlightOverlayState extends State<_CoverFlightOverlay>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 336));
     _animation = CurvedAnimation(parent: _controller, curve: M3EMotion.emphasized);
     _timeout = Timer(const Duration(milliseconds: 180), () {
       if (!_started && mounted) widget.onComplete();
