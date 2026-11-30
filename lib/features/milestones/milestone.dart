@@ -115,6 +115,36 @@ final class MilestoneMetric {
     'SELECT COUNT(*) $_finishedFics AND finished_at IS NOT NULL '
         "AND strftime('%w', $_localFinishedAt) IN ('0', '6')",
   );
+  static const finishedEpicInADay = MilestoneMetric(
+    'finished_epic_in_a_day',
+    'SELECT COUNT(*) $_finishedFics AND words >= 100000 '
+        'AND finished_at IS NOT NULL AND (finished_at - added_at) BETWEEN 0 AND 86400',
+  );
+  static const maxTagsOnFic = MilestoneMetric(
+    'max_tags_on_fic',
+    'SELECT COALESCE(MAX(json_array_length(tags)), 0) $_liveFics AND json_valid(tags)',
+  );
+  static const backlogResurrection = MilestoneMetric(
+    'backlog_resurrection',
+    'SELECT COUNT(*) $_finishedFics AND finished_at IS NOT NULL '
+        'AND (finished_at - added_at) >= 15552000',
+  );
+  static const abandonedReviewedCount = MilestoneMetric(
+    'abandoned_reviewed_count',
+    "SELECT COUNT(*) $_liveFics AND read_status = 'abandoned' "
+        "AND review IS NOT NULL AND review != ''",
+  );
+  static const fullSpectrum = MilestoneMetric(
+    'full_spectrum',
+    "SELECT (EXISTS (SELECT 1 $_liveFics AND read_status = 'unread')) "
+        "+ (EXISTS (SELECT 1 $_liveFics AND read_status = 'reading')) "
+        "+ (EXISTS (SELECT 1 $_liveFics AND read_status = 'finished')) "
+        "+ (EXISTS (SELECT 1 $_liveFics AND read_status = 'abandoned'))",
+  );
+  static const topRatedEpicCount = MilestoneMetric(
+    'top_rated_epic_count',
+    'SELECT COUNT(*) $_finishedFics AND words >= 250000 AND rating = 10',
+  );
 }
 
 extension type MilestoneStats(Map<String, int> _values) {
@@ -127,19 +157,20 @@ class Milestone {
     required this.title,
     required this.description,
     required this.icon,
-    required this.metric,
     required this.target,
+    this.metric,
     this.isHidden = false,
   });
   final String id;
   final String title;
   final String description;
   final IconData icon;
-  final MilestoneMetric metric;
+  final MilestoneMetric? metric;
   final int target;
   final bool isHidden;
 
-  bool isUnlocked(MilestoneStats stats) => stats[metric] >= target;
+  bool isUnlocked(MilestoneStats stats) => metric != null && stats[metric!] >= target;
 
-  double progress(MilestoneStats stats) => (stats[metric] / target).clamp(0, 1);
+  double progress(MilestoneStats stats) =>
+      metric == null ? 0 : (stats[metric!] / target).clamp(0, 1);
 }

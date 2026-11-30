@@ -121,16 +121,16 @@ class _MilestoneDetailCard extends StatelessWidget {
               label: 'Unlocked',
               value: DateFormat.yMMMd().add_jm().format(unlock.unlockedAt.toLocal()),
             ),
-            if (stats != null && stats[milestone.metric] > 0)
+            if (stats != null && milestone.metric != null && stats[milestone.metric!] > 0)
               _DetailRow(
                 label: 'Current total',
-                value: _decimalFormat.format(stats[milestone.metric]),
+                value: _decimalFormat.format(stats[milestone.metric!]),
               ),
-          ] else if (stats != null) ...[
+          ] else if (stats != null && milestone.metric != null) ...[
             _DetailRow(
               label: 'Progress',
               value:
-                  '${_decimalFormat.format(stats[milestone.metric].clamp(0, milestone.target))} / ${_decimalFormat.format(milestone.target)}',
+                  '${_decimalFormat.format(stats[milestone.metric!].clamp(0, milestone.target))} / ${_decimalFormat.format(milestone.target)}',
             ),
             M3EProgressIndicator.linear(
               value: milestone.progress(stats),

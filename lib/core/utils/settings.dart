@@ -111,7 +111,7 @@ class Settings {
 
   final LocalAuthentication localAuth;
   final SecureSettingsStore _secureStore;
-  late SharedPreferences _settingsPrefs;
+  SharedPreferences? _settingsPrefs;
   final _disposers = <VoidCallback>[];
 
   static Future<Settings> create({bool checkBiometrics = true}) async {
@@ -248,9 +248,27 @@ class Settings {
     await clearFfn();
   }
 
+  Future<void> recordAbandonedFic(String ficId) async {
+    final prefs = _settingsPrefs;
+    if (prefs == null) return;
+    final ids = {...?prefs.getStringList(_abandonedFicIdsKey), ficId};
+    await prefs.setStringList(_abandonedFicIdsKey, ids.toList());
+  }
+
+  Future<bool> consumeAbandonedFic(String ficId) async {
+    final prefs = _settingsPrefs;
+    if (prefs == null) return false;
+    final ids = prefs.getStringList(_abandonedFicIdsKey)?.toSet();
+    if (ids == null || !ids.remove(ficId)) return false;
+    await prefs.setStringList(_abandonedFicIdsKey, ids.toList());
+    return true;
+  }
+
   void _persist(ValueNotifier<bool> notifier, String key, bool fallback) {
-    notifier.value = _settingsPrefs.getBool(key) ?? fallback;
-    void save() => _settingsPrefs.setBool(key, notifier.value);
+    final prefs = _settingsPrefs;
+    if (prefs == null) return;
+    notifier.value = prefs.getBool(key) ?? fallback;
+    void save() => prefs.setBool(key, notifier.value);
     notifier.addListener(save);
     _disposers.add(() => notifier.removeListener(save));
   }
@@ -287,6 +305,7 @@ class Settings {
 }
 
 const _keychainMigratedKey = 'keychainFirstUnlockMigrated';
+const _abandonedFicIdsKey = 'previouslyAbandonedFicIds';
 const _bookFusionApiKey = 'bookFusionApiKey';
 const _ao3Session = 'ao3Session';
 const _ao3Username = 'ao3Username';

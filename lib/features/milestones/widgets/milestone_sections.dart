@@ -70,7 +70,9 @@ class MilestoneSections extends StatelessWidget {
                   m.title,
                   m.description,
                   M3EIcons.lock_outline_rounded,
-                  trailing: stats == null ? null : _MilestoneProgress(milestone: m, stats: stats!),
+                  trailing: stats == null || m.metric == null
+                      ? null
+                      : _MilestoneProgress(milestone: m, stats: stats!),
                   onTap: () => openDetail(m),
                 ),
             ],
@@ -129,7 +131,7 @@ class _MilestoneProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
-    final value = _countFormat.format(stats[milestone.metric].clamp(0, milestone.target));
+    final value = _countFormat.format(stats[milestone.metric!].clamp(0, milestone.target));
     final target = _countFormat.format(milestone.target);
 
     return Column(

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
@@ -70,6 +72,49 @@ void main() {
       final unlocks = await unlocksOnceContaining('words_100k');
 
       expect(unlocks['fics_1']!.unlockedAt.isAtSameMomentAs(original), isTrue);
+    });
+
+    test('evaluates secret SQL milestone metrics', () async {
+      service.start();
+      final now = DateTime.now().toUtc();
+      final tags50 = jsonEncode([for (var i = 0; i < 50; i++) 'tag_$i']);
+
+      await db.ficsDao.createFic(
+        createTestFicsCompanion(
+          words: 120000,
+          readStatus: .finished,
+          addedAt: now.subtract(const Duration(hours: 6)),
+          finishedAt: Value(now),
+          tags: tags50,
+        ),
+      );
+      await db.ficsDao.createFic(
+        createTestFicsCompanion(
+          words: 260000,
+          readStatus: .finished,
+          rating: const Value(10),
+          addedAt: now.subtract(const Duration(days: 200)),
+          finishedAt: Value(now),
+        ),
+      );
+      await db.ficsDao.createFic(createTestFicsCompanion(readStatus: .reading));
+      await db.ficsDao.createFic(
+        createTestFicsCompanion(readStatus: .abandoned, review: const Value('Did not click')),
+      );
+      await db.ficsDao.createFic(createTestFicsCompanion());
+
+      final unlocks = await unlocksOnceContaining('full_spectrum');
+      expect(
+        unlocks.keys,
+        containsAll([
+          'epic_in_a_day',
+          'tag_wall',
+          'backlog_resurrection',
+          'exit_interview',
+          'full_spectrum',
+          'instant_classic',
+        ]),
+      );
     });
   });
 }

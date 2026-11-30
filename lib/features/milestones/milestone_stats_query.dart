@@ -5,7 +5,9 @@ import 'package:ficshelf/features/milestones/milestone.dart';
 
 extension MilestoneStatsQuery on FicsDao {
   Selectable<MilestoneStats> queryMilestoneStats() {
-    final metrics = {for (final m in kAllMilestones) m.metric.key: m.metric}.values;
+    final metrics = {
+      for (final metric in kAllMilestones.map((m) => m.metric).nonNulls) metric.key: metric,
+    }.values;
     final columns = metrics.map((m) => '(${m.sql}) AS ${m.key}').join(', ');
     return customSelect(
       'SELECT $columns',
