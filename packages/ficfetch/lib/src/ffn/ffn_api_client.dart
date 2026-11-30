@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:http/http.dart' show Client;
 import 'package:http2/transport.dart';
 
 import '../exceptions.dart';
 import '../models.dart';
 import 'ffn_crypto.dart';
 import 'ffn_models.dart';
+import 'ffn_proxy.dart';
 import 'ffn_transport.dart';
 
 const _requestTimeout = Duration(seconds: 30);
@@ -56,6 +58,11 @@ typedef FfnSend =
 /// afterwards; pass [send] to carry requests some other way.
 class FfnApiClient {
   const FfnApiClient({FfnSend send = sendViaFfnTransport}) : _send = send;
+
+  /// Relays every call through the proxy at [proxyBase], for clients that
+  /// cannot open raw TCP sockets, such as web.
+  FfnApiClient.viaProxy(Client inner, {required String proxyBase})
+    : _send = sendViaFfnProxy(inner, proxyBase);
 
   final FfnSend _send;
 

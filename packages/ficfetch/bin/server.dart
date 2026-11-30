@@ -38,6 +38,8 @@ Future<void> _run(String host, int port) async {
       await _fetch(req, client);
     } else if (req.method == 'POST' && req.uri.path == '/ao3/login') {
       await _ao3Login(req, client);
+    } else if (req.method == 'POST' && req.uri.path == '/ffn/api') {
+      await _ffnApi(req);
     } else {
       _json(req, 404, {'error': 'Not found'});
     }
@@ -137,6 +139,44 @@ Future<void> _ao3Login(HttpRequest req, CurlImpersonateClient client) async {
   }
 }
 
+Future<void> _ffnApi(HttpRequest req) async {
+  final String path;
+  final Map<String, String>? fields;
+  final String? token;
+  try {
+    final body =
+        jsonDecode(await utf8.decoder.bind(req).join()) as Map<String, dynamic>;
+    path = body['path'] as String;
+    fields = (body['fields'] as Map<String, dynamic>?)?.cast<String, String>();
+    token = body['token'] as String?;
+  } on Object {
+    _json(req, 400, {'error': 'Malformed FFN app API request'});
+    return;
+  }
+  if (!isAllowedFfnProxyPath(path)) {
+    _json(req, 400, {'error': 'Unsupported FFN app API path: $path'});
+    return;
+  }
+
+  try {
+    final (headers, bytes) = await sendViaFfnTransport(
+      path,
+      fields: fields,
+      token: token,
+    );
+    final res = req.response
+      ..statusCode = 200
+      ..headers.contentType = ContentType.binary;
+    final errorCode = headers[ffnProxyErrorCodeHeader];
+    if (errorCode != null) res.headers.set(ffnProxyErrorCodeHeader, errorCode);
+    _cors(req);
+    res.add(bytes);
+    unawaited(res.close());
+  } on FicfetchException catch (e) {
+    _json(req, 502, {'error': e.message});
+  }
+}
+
 void _json(HttpRequest req, int status, Object body) {
   final res = req.response;
   res.statusCode = status;
@@ -170,5 +210,6 @@ void _cors(HttpRequest req) {
       'access-control-allow-headers',
       'Content-Type, Accept, X-AO3-Session, X-AO3-Accepted-TOS',
     )
+    ..set('access-control-expose-headers', ffnProxyErrorCodeHeader)
     ..set('access-control-max-age', '86400');
 }

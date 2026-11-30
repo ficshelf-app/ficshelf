@@ -26,7 +26,9 @@ library;
 export 'src/epub/epub_builder.dart' show buildEpub;
 export 'src/epub/epub_cover.dart' show addEpubCover;
 export 'src/exceptions.dart';
-export 'src/ffn/ffn_api_client.dart' show FfnApiClient;
+export 'src/ffn/ffn_api_client.dart' show FfnApiClient, sendViaFfnTransport;
+export 'src/ffn/ffn_proxy.dart'
+    show allowedFfnProxyPaths, ffnProxyErrorCodeHeader, isAllowedFfnProxyPath;
 export 'src/ficfetch_client.dart';
 export 'src/models.dart';
 export 'src/normalize.dart';
