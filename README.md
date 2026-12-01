@@ -110,6 +110,14 @@ FicShelf runs as a native mobile app (signed Android APKs on GitHub Releases, iO
 
 </details>
 
+## About this project
+
+I'm a professional software developer with nearly ten years of experience, and I built FicShelf partly to learn what it's like to develop with an AI coding agent. The software industry is moving strongly in this direction, and I need to keep up with the tools of the trade.
+
+I wrote a large share of the code with AI assistance. AI was only a development aid, and nothing is trained on fics or user data. I review the code closely and use the app nearly every day to make sure it works.
+
+If you'd rather avoid software built this way, I respect that.
+
 ## Development and contributing
 
 To build from source, self-host the web app or CORS proxy, run tests, or contribute, see the [Developer Guide](docs/DEVELOPMENT.md). The scraper engine and CLI are documented in [`packages/ficfetch/README.md`](packages/ficfetch/README.md).
