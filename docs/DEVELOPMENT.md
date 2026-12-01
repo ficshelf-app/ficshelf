@@ -1,28 +1,36 @@
-# FicShelf Developer Guide
+# FicShelf developer guide
 
 Setup, code generation, tests, repo conventions, and deployment.
 
----
+- [Overview](#overview): tech stack and repository layout
+- [Setup](#setup): prerequisites, install, environment config
+- [Running the app](#running-the-app)
+- [Testing and linting](#testing-and-linting)
+- [Database and Supabase](#database-and-supabase)
+- [Icons and assets](#icons-and-assets)
+- [Building and deployment](#building-and-deployment)
+- [Architecture and subsystem docs](#architecture-and-subsystem-docs)
 
-## Table of Contents
+## Overview
 
-- [Repository Layout](#repository-layout)
-- [Tech Stack](#tech-stack)
-- [Prerequisites](#prerequisites)
-- [Local Setup](#local-setup)
-- [Environment Configuration](#environment-configuration)
-- [Running the App](#running-the-app)
-- [Testing, Linting & Guardrails](#testing-linting--guardrails)
-- [Database & Supabase](#database--supabase)
-- [Icons & Assets](#icons--assets)
-- [Building & Deployment](#building--deployment)
-- [Architecture & Subsystem Docs](#architecture--subsystem-docs)
+FicShelf is a Dart pub workspace containing the Flutter client app and the `ficfetch` scraping library and proxy server.
 
----
+### Tech stack
 
-## Repository Layout
+| Concern | Choice |
+| --- | --- |
+| SDK | Dart `^3.13.1` / Flutter (stable channel) |
+| Local persistence | `drift` + `drift_flutter` (SQLite on native; `sqlite3.wasm` + `drift_worker.dart.js` on web) |
+| Backend sync and auth | `supabase_flutter` |
+| State and lifecycle | `flutter_hooks` |
+| Navigation | `auto_route` |
+| Dependency injection | `get_it` + `injectable` |
+| Design system | [`material_3_expressive`](https://github.com/ficshelf-app/material_3_expressive) (forked) + `material_ui` |
+| Scraping and TLS fingerprinting | `ficfetch` + [`curl_impersonate_dart`](https://github.com/ficshelf-app/curl_impersonate_dart) |
+| Background tasks and security | `workmanager`, `flutter_local_notifications`, `flutter_secure_storage`, `local_auth` |
+| Debug automation | `marionette_flutter` (wired in `kDebugMode` via `MarionetteBinding`) |
 
-FicShelf is a **Dart Pub Workspace** containing the Flutter client application and the `ficfetch` scraping library/proxy server:
+### Repository layout
 
 ```text
 ficshelf/
@@ -57,48 +65,31 @@ ficshelf/
 └── docs/                     # Integration specs, screenshots, and this guide
 ```
 
----
+## Setup
 
-## Tech Stack
+### Prerequisites
 
-- **SDK**: Dart `^3.13.1` / Flutter (stable channel)
-- **Local Persistence**: `drift` + `drift_flutter` (SQLite on native; `sqlite3.wasm` + `drift_worker.dart.js` on web)
-- **Backend Sync & Auth**: `supabase_flutter`
-- **State & Lifecycle**: `flutter_hooks`
-- **Navigation**: `auto_route`
-- **Dependency Injection**: `get_it` + `injectable`
-- **Design System**: [`material_3_expressive`](https://github.com/ficshelf-app/material_3_expressive) (forked) + `material_ui`
-- **Scraping & TLS Fingerprinting**: `ficfetch` + [`curl_impersonate_dart`](https://github.com/ficshelf-app/curl_impersonate_dart)
-- **Background Tasks & Security**: `workmanager`, `flutter_local_notifications`, `flutter_secure_storage`, `local_auth`
-- **Debug Automation**: `marionette_flutter` (wired in `kDebugMode` via `MarionetteBinding`)
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable channel with Dart `^3.13.1`)
+- A [Supabase](https://supabase.com/) project, for auth and cloud sync
+- Optional:
+  - ImageMagick (`magick`), only to regenerate app icons with `tool/generate_icons.sh`
+  - Node.js / `npx`, to deploy web builds with Cloudflare `wrangler`
+  - Docker / Docker Compose, to self-host the `ficfetch-server` proxy
 
----
+### Install
 
-## Prerequisites
-
-- **[Flutter SDK](https://docs.flutter.dev/get-started/install)** (stable channel with Dart `^3.13.1`)
-- A **[Supabase](https://supabase.com/)** project (for auth and cloud sync)
-- **Optional**:
-  - **ImageMagick** (`magick`) — only needed when regenerating app icons via `tool/generate_icons.sh`
-  - **Node.js / `npx`** — for deploying web builds with Cloudflare `wrangler`
-  - **Docker / Docker Compose** — for self-hosting the `ficfetch-server` proxy
-
----
-
-## Local Setup
-
-1. **Clone the repository**
+1. Clone the repository:
    ```bash
    git clone https://github.com/ficshelf-app/ficshelf.git
    cd ficshelf
    ```
 
-2. **Install dependencies**
+2. Install dependencies:
    ```bash
    flutter pub get
    ```
 
-3. **Install Git hooks**
+3. Install the Git hooks:
    ```bash
    ./tool/setup_hooks.sh
    ```
@@ -106,17 +97,14 @@ ficshelf/
    - `pre-commit`: runs `dart format` on staged `.dart` files, `dart analyze`, and `./tool/check_design_tokens.sh`.
    - `commit-msg`: enforces Conventional Commits (`<type>(<scope>): <subject>`) in imperative mood.
 
-4. **Run code generation**
-   FicShelf generates files for Drift (`*.g.dart`), AutoRoute (`router.gr.dart`), Injectable (`injector.config.dart`), Freezed (`*.freezed.dart`), and JSON serialization:
+4. Run code generation. FicShelf generates files for Drift (`*.g.dart`), AutoRoute (`router.gr.dart`), Injectable (`injector.config.dart`), Freezed (`*.freezed.dart`), and JSON serialization:
    ```bash
    dart run build_runner build --delete-conflicting-outputs
    ```
 
----
+### Environment configuration
 
-## Environment Configuration
-
-FicShelf reads compile-time environment values using `String.fromEnvironment`—`.env` is **never** bundled as an asset.
+FicShelf reads compile-time environment values with `String.fromEnvironment`. `.env` is never bundled as an asset.
 
 Create a `.env` file in the repository root (already gitignored):
 
@@ -130,8 +118,8 @@ SUPABASE_ANON_KEY=your_supabase_anon_key
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
-| `SUPABASE_URL` | Yes | — | Supabase project URL (`lib/bootstrap.dart`) |
-| `SUPABASE_ANON_KEY` | Yes | — | Supabase anon/publishable key (`lib/bootstrap.dart`) |
+| `SUPABASE_URL` | Yes | none | Supabase project URL (`lib/bootstrap.dart`) |
+| `SUPABASE_ANON_KEY` | Yes | none | Supabase anon/publishable key (`lib/bootstrap.dart`) |
 | `FICFETCH_PROXY_URL` | No | `https://api.ficshelf.app` | Base URL for `FicfetchProxyClient` and web FFN relay |
 | `APP_VERSION` | No | `1.5.2` | Version string shown in Settings → About and User-Agent headers |
 
@@ -139,33 +127,31 @@ SUPABASE_ANON_KEY=your_supabase_anon_key
 > Always pass `--dart-define-from-file=.env` to `flutter run` and `flutter build`. Without it, app startup throws:
 > `Missing required environment value: SUPABASE_URL`.
 >
-> Because compile-time defines are embedded in client binaries (and are publicly readable in web bundles), **never** place server-side secrets in `.env`.
+> Compile-time defines are embedded in client binaries (and are publicly readable in web bundles), so never put server-side secrets in `.env`.
 
-`.vscode/launch.json` already configures `--dart-define-from-file=.env` for debug and profile launches.
+`.vscode/launch.json` already passes `--dart-define-from-file=.env` for debug and profile launches.
 
----
+## Running the app
 
-## Running the App
-
-### Mobile / Desktop
+Mobile / desktop:
 
 ```bash
 flutter run --dart-define-from-file=.env
 ```
 
-### Web / PWA
+Web / PWA:
 
 ```bash
 flutter run -d chrome --dart-define-from-file=.env
 ```
 
-When serving a production web build, note that `web/_headers` sets:
+When serving a production web build, `web/_headers` sets:
 - `Cross-Origin-Opener-Policy: same-origin`
 - `Cross-Origin-Embedder-Policy: credentialless`
 
 `sqlite3.wasm` and `drift_worker.dart.js` need these headers. `web/_redirects` rewrites unknown paths (`/* /index.html 200`) so deep links keep working on refresh.
 
-### `ficfetch` CLI & Proxy Server
+### ficfetch CLI and proxy server
 
 ```bash
 # Run CLI metadata fetch from workspace root
@@ -178,13 +164,11 @@ docker compose up -d --build
 
 See [`packages/ficfetch/README.md`](../packages/ficfetch/README.md) for full CLI flags, exit codes, and library documentation.
 
----
+## Testing and linting
 
-## Testing, Linting & Guardrails
+### Tests
 
-### Running Tests
-
-`flutter test` does **not** call `bootstrapCore`, so no `.env` is required to run the test suite. Both `dart_test.yaml` and `packages/ficfetch/dart_test.yaml` set short timeouts so hung widget tests fail fast.
+`flutter test` does not call `bootstrapCore`, so the test suite needs no `.env`. Both `dart_test.yaml` and `packages/ficfetch/dart_test.yaml` set short timeouts so hung widget tests fail fast.
 
 ```bash
 # Run FicShelf Flutter app & widget tests
@@ -194,7 +178,7 @@ flutter test
 dart test packages/ficfetch/test
 ```
 
-### Static Analysis & Formatting
+### Static analysis and formatting
 
 Linting builds on `very_good_analysis` (`analysis_options.yaml`) with `strict-casts`, `strict-inference`, `strict-raw-types`, and a 100-character formatter page width:
 
@@ -203,7 +187,7 @@ dart format lib test
 dart analyze
 ```
 
-### Design Token Enforcement
+### Design token enforcement
 
 `./tool/check_design_tokens.sh` runs on every commit and rejects:
 - `.withValues` / `.withOpacity` / `.withAlpha` (use `.alphaPercent`)
@@ -214,28 +198,25 @@ dart analyze
 
 If a genuine exception is needed, append `// design-ok: <reason>` on the same or preceding line.
 
----
+## Database and Supabase
 
-## Database & Supabase
-
-### Local Drift Schema
+### Local Drift schema
 
 Defined in [`lib/core/database/database.dart`](../lib/core/database/database.dart) (currently `schemaVersion => 7`):
 - `Fics`, `Shelves`, `FicShelves`, `MilestoneUnlocks`, `FicRefreshStates`, `PurgedFics`
 - Cover fonts (`EBGaramond`) are bundled in `pubspec.yaml`, so covers render offline and in tests.
 
 If you change any Drift table or DAO, re-run `build_runner`:
+
 ```bash
 dart run build_runner build --delete-conflicting-outputs
 ```
 
-### Supabase Schema Migrations
+### Supabase migrations
 
-SQL migrations live in [`supabase/migrations/`](../supabase/migrations/) and cover `fics`, `shelves`/`fic_shelves`, `milestone_unlocks`, `purged_fics`, and `pairings` backfills. Apply them to your Supabase project using the Supabase CLI (`supabase db push` or via the SQL editor).
+SQL migrations live in [`supabase/migrations/`](../supabase/migrations/) and cover `fics`, `shelves`/`fic_shelves`, `milestone_unlocks`, `purged_fics`, and `pairings` backfills. Apply them to your Supabase project with the Supabase CLI (`supabase db push`) or the SQL editor.
 
----
-
-## Icons & Assets
+## Icons and assets
 
 App icons are generated from [`assets/icon/icon.svg`](../assets/icon/icon.svg):
 
@@ -249,27 +230,26 @@ This requires ImageMagick (`magick`) and regenerates:
 - Android `mipmap-*` rounded launcher PNGs
 
 > [!NOTE]
-> The Android adaptive icon foreground (`android/app/src/main/res/drawable/ic_launcher_foreground.xml`) is hand-authored vector XML—keep it in sync manually when updating `assets/icon/icon.svg`.
+> The Android adaptive icon foreground (`android/app/src/main/res/drawable/ic_launcher_foreground.xml`) is hand-authored vector XML. Keep it in sync manually when updating `assets/icon/icon.svg`.
 
----
+## Building and deployment
 
-## Building & Deployment
-
-### Android APK (Local & Device Updates)
+### Android APK
 
 ```bash
 flutter build apk --release --dart-define-from-file=.env
 ```
 
-When updating an existing install on a physical device, **never** run `flutter install` or `adb uninstall` (which wipe local SQLite app data). Always update in place:
+> [!CAUTION]
+> When updating an install on a physical device, never run `flutter install` or `adb uninstall`: both wipe local SQLite app data. Update in place instead:
+>
+> ```bash
+> adb -s <device> install -r build/app/outputs/flutter-apk/app-release.apk
+> ```
 
-```bash
-adb -s <device> install -r build/app/outputs/flutter-apk/app-release.apk
-```
+### Web (Cloudflare Pages)
 
-### Web Deployment (Cloudflare Pages)
-
-Build with `--wasm` and deploy `build/web` via Wrangler using [`tool/deploy_cloudflare_pages.sh`](../tool/deploy_cloudflare_pages.sh):
+Build with `--wasm` and deploy `build/web` through Wrangler using [`tool/deploy_cloudflare_pages.sh`](../tool/deploy_cloudflare_pages.sh):
 
 ```bash
 # Production deployment (reads .env or SUPABASE_URL / SUPABASE_ANON_KEY env vars)
@@ -279,22 +259,20 @@ Build with `--wasm` and deploy `build/web` via Wrangler using [`tool/deploy_clou
 ./tool/deploy_cloudflare_pages.sh <pages-project-name> <branch-name>
 ```
 
-### CI / Release Pipeline
+### CI and release pipeline
 
 [`.github/workflows/release.yml`](../.github/workflows/release.yml) runs on published GitHub Releases (or manual `workflow_dispatch`):
-1. **`build-apk`**: Builds a signed release APK (`ficshelf-<version>.apk`) using repository secrets (`ANDROID_KEYSTORE_*`, `SUPABASE_*`, optional `FICFETCH_PROXY_URL`) and attaches it to the GitHub Release.
-2. **`deploy-web`**: Builds the release Wasm web bundle and deploys it to Cloudflare Pages.
+1. `build-apk`: builds a signed release APK (`ficshelf-<version>.apk`) using repository secrets (`ANDROID_KEYSTORE_*`, `SUPABASE_*`, optional `FICFETCH_PROXY_URL`) and attaches it to the GitHub Release.
+2. `deploy-web`: builds the release Wasm web bundle and deploys it to Cloudflare Pages.
 
 [`.github/workflows/deploy-proxy.yml`](../.github/workflows/deploy-proxy.yml) builds the `ficfetch` proxy image for `linux/arm64`, pushes it to GHCR, and deploys it to CapRover. It runs on pushes to `main` that touch `packages/ficfetch/` (or manually) and needs the secrets `CAPROVER_SERVER`, `CAPROVER_APP_NAME` and `CAPROVER_APP_TOKEN`.
 
----
+## Architecture and subsystem docs
 
-## Architecture & Subsystem Docs
-
-- **Agent & Repo Standards**: [`AGENTS.md`](../AGENTS.md)
-- **Design Tokens & M3E Guidelines**: [`DESIGN.md`](../DESIGN.md)
-- **Product Overview & Principles**: [`PRODUCT.md`](../PRODUCT.md)
-- **BookFusion API Lifecycle**: [`docs/integrations/bookfusion.md`](integrations/bookfusion.md)
-- **AO3 Auth & Scraping**: [`docs/integrations/ao3.md`](integrations/ao3.md) & [`packages/ficfetch/docs/specs/ao3.md`](../packages/ficfetch/docs/specs/ao3.md)
-- **FFN App API & Tunnel**: [`docs/integrations/ffn.md`](integrations/ffn.md) & [`packages/ficfetch/docs/specs/ffn_app_api.md`](../packages/ficfetch/docs/specs/ffn_app_api.md)
-- **FicFetch Scraper Package**: [`packages/ficfetch/README.md`](../packages/ficfetch/README.md)
+- Agent and repo standards: [`AGENTS.md`](../AGENTS.md)
+- Design tokens and M3E guidelines: [`DESIGN.md`](../DESIGN.md)
+- Product overview and principles: [`PRODUCT.md`](../PRODUCT.md)
+- BookFusion API lifecycle: [`docs/integrations/bookfusion.md`](integrations/bookfusion.md)
+- AO3 auth and scraping: [`docs/integrations/ao3.md`](integrations/ao3.md) and [`packages/ficfetch/docs/specs/ao3.md`](../packages/ficfetch/docs/specs/ao3.md)
+- FFN app API and tunnel: [`docs/integrations/ffn.md`](integrations/ffn.md) and [`packages/ficfetch/docs/specs/ffn_app_api.md`](../packages/ficfetch/docs/specs/ffn_app_api.md)
+- FicFetch scraper package: [`packages/ficfetch/README.md`](../packages/ficfetch/README.md)
