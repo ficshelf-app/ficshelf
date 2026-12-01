@@ -285,6 +285,8 @@ Build with `--wasm` and deploy `build/web` via Wrangler using [`tool/deploy_clou
 1. **`build-apk`**: Builds a signed release APK (`ficshelf-<version>.apk`) using repository secrets (`ANDROID_KEYSTORE_*`, `SUPABASE_*`, optional `FICFETCH_PROXY_URL`) and attaches it to the GitHub Release.
 2. **`deploy-web`**: Builds the release Wasm web bundle and deploys it to Cloudflare Pages.
 
+[`.github/workflows/deploy-proxy.yml`](../.github/workflows/deploy-proxy.yml) builds the `ficfetch` proxy image for `linux/arm64`, pushes it to GHCR, and deploys it to CapRover. It runs on pushes to `main` that touch `packages/ficfetch/` (or manually) and needs the secrets `CAPROVER_SERVER`, `CAPROVER_APP_NAME` and `CAPROVER_APP_TOKEN`.
+
 ---
 
 ## Architecture & Subsystem Docs
