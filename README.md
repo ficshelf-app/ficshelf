@@ -1,7 +1,7 @@
 <div align="center">
   <img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" alt="FicShelf icon" />
   <h1>FicShelf</h1>
-  <p><strong>An offline-first fanfiction library tracker and personal archive organizer.</strong></p>
+  <p><strong>A fanfiction library that lives on your device.</strong></p>
   <p>
     <a href="https://github.com/ficshelf-app/ficshelf/releases/latest"><img src="https://img.shields.io/github/v/release/ficshelf-app/ficshelf?label=release" alt="Latest release" /></a>
   </p>

@@ -10,7 +10,7 @@ adaptive
 Fanfiction readers, collectors, and archivers who consume fics across multiple platforms (Archive of Our Own, FanFiction.net, etc.) and require a dependable, distraction-free personal library tracker.
 
 ## Product Purpose
-FicShelf is an offline-first fanfiction tracker and personal archive organizer. It provides complete local management of reading progress, tags, custom shelves, and downloaded EPUBs via Drift/SQLite, coupled with seamless Supabase synchronization when connected.
+FicShelf is a fanfiction library that lives on your device. It provides complete local management of reading progress, tags, custom shelves, and downloaded EPUBs via Drift/SQLite, coupled with seamless Supabase synchronization when connected.
 
 ## Positioning
 Unlike general-purpose book trackers or fragmented browser bookmarks, FicShelf natively models fanfiction domains (fandoms, relationships, AO3 restricted works, word counts, chapter progress) and enforces full local data ownership.

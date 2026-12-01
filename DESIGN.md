@@ -1,6 +1,6 @@
 ---
 name: FicShelf
-description: Offline-first fanfiction tracker and personal archive organizer
+description: A fanfiction library that lives on your device
 colors:
   primary: "#00306B"
   secondary: "#535f70"
