@@ -53,11 +53,6 @@ typedef PauseRange = ({Duration min, Duration max});
 
 const PauseRange _defaultPause = (min: Duration(seconds: 5), max: Duration(seconds: 8));
 const PauseRange _appPause = (min: Duration(seconds: 1), max: Duration(seconds: 2));
-const _sitePause = <Site, PauseRange>{
-  Site.ao3: _defaultPause,
-  Site.ffn: _defaultPause,
-  Site.siye: _defaultPause,
-};
 
 const _successInterval = Duration(hours: 20);
 const _transientRetry = Duration(hours: 1);
@@ -213,7 +208,7 @@ class FicRefreshService {
         _log('${site.name} lane: cooling down until $until, skipping $remaining');
         return;
       }
-      final pause = index == 0 ? Duration.zero : _pause(site, answeredByApp);
+      final pause = index == 0 ? Duration.zero : _pause(answeredByApp);
       if (!_now().add(pause).isBefore(deadline)) {
         _log('${site.name} lane: out of budget, skipping $remaining');
         return;
@@ -378,8 +373,8 @@ class FicRefreshService {
     return DateTime.fromMillisecondsSinceEpoch(until);
   }
 
-  Duration _pause(Site site, bool answeredByApp) {
-    final (:min, :max) = answeredByApp ? _appPause : _sitePause[site]!;
+  Duration _pause(bool answeredByApp) {
+    final (:min, :max) = answeredByApp ? _appPause : _defaultPause;
     return min + Duration(milliseconds: _random.nextInt((max - min).inMilliseconds + 1));
   }
 }
