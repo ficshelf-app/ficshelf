@@ -3,6 +3,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/domain/reading_actions.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/utils/button_colors.dart';
+import 'package:ficshelf/core/utils/date_formats.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
@@ -11,7 +12,6 @@ import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/features/details/widgets/details_chapter_progress.dart';
 import 'package:ficshelf/features/details/widgets/review_sheet.dart';
-import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -160,7 +160,7 @@ class _FinishedBody extends StatelessWidget {
         ).expanded(),
         _Pill(
           icon: M3EIcons.calendar_today,
-          label: finishedAt == null ? 'Set date' : DateFormat.yMMMd().format(finishedAt.toLocal()),
+          label: finishedAt == null ? 'Set date' : formatDay(finishedAt),
           onPressed: () => _pickFinishedDate(context),
           color: scheme.success.alphaPercent(26),
           onColor: foreground,

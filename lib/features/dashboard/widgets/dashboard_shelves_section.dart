@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/word_equivalents.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_icon.dart';
@@ -36,7 +37,7 @@ class DashboardShelvesSection extends StatelessWidget {
         itemBuilder: (context, index) {
           final item = visible[index];
           final ficLabel = item.ficCount == 1 ? '1 fic' : '${_compact.format(item.ficCount)} fics';
-          final wordsLabel = '${_compact.format(item.totalWords)} words';
+          final wordsLabel = WordUnit.words.formatCompactInline(item.totalWords);
           final readingLabel = item.readingCount > 0 ? ' · ${item.readingCount} reading' : '';
           return M3EListItem(
             leading: ShelfIconTile(icon: item.shelf.icon, color: item.shelf.color),

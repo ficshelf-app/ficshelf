@@ -6,6 +6,7 @@ import 'package:ficshelf/core/domain/meta_fics_companion.dart';
 import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
+import 'package:ficshelf/core/utils/date_formats.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -172,8 +173,7 @@ class FicFormController {
 
   static String? _nullIfEmpty(String? value) => value == null || value.isEmpty ? null : value;
 
-  static String _dateText(DateTime? date) =>
-      date == null ? '' : DateFormat.yMMMd().format(date.toLocal());
+  static String _dateText(DateTime? date) => date == null ? '' : formatDay(date);
 }
 
 FicFormController useFicFormController() {

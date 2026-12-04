@@ -1,11 +1,11 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/utils/date_formats.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/features/details/widgets/metadata_card_cells.dart';
 import 'package:ficshelf/features/details/widgets/metadata_loading.dart';
 import 'package:ficshelf/features/details/widgets/metadata_source_card.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DetailsMetadataSection extends StatelessWidget {
@@ -40,6 +40,6 @@ class DetailsMetadataSection extends StatelessWidget {
 
   String _formatDate(DateTime? value) {
     if (value == null) return 'Unknown';
-    return DateFormat.yMMMd().format(value.toLocal());
+    return formatDay(value);
   }
 }

@@ -2,16 +2,14 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/word_equivalents.dart';
 import 'package:ficshelf/core/widgets/domain/read_status_widgets.dart';
 import 'package:ficshelf/core/widgets/domain/refresh_update_badge.dart';
-import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LibraryItemSummary extends StatelessWidget {
   const new({required this.fic, this.update, this.descriptionMaxLines, super.key});
-
-  static final _wordCountFormat = NumberFormat.compact();
 
   final Fic fic;
   final RefreshUpdate? update;
@@ -58,7 +56,7 @@ class LibraryItemSummary extends StatelessWidget {
             Icon(M3EIcons.library_books, size: AppIconSize.sm, color: scheme.onSurfaceVariant),
             const SizedBox(width: AppSpacing.xs),
             Text(
-              '${_wordCountFormat.format(fic.words)} words',
+              WordUnit.words.formatCompactInline(fic.words),
               style: theme.typeScale.bodySmall.copyWith(
                 color: scheme.onSurfaceVariant,
                 fontSize: AppTypeScale.caption,

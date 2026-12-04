@@ -1,5 +1,6 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/utils/date_formats.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
@@ -117,10 +118,7 @@ class _MilestoneDetailCard extends StatelessWidget {
         spacing: AppSpacing.sm,
         children: [
           if (unlock != null) ...[
-            _DetailRow(
-              label: 'Unlocked',
-              value: DateFormat.yMMMd().add_jm().format(unlock.unlockedAt.toLocal()),
-            ),
+            _DetailRow(label: 'Unlocked', value: formatDayTime(unlock.unlockedAt)),
             if (stats != null && milestone.metric != null && stats[milestone.metric!] > 0)
               _DetailRow(
                 label: 'Current total',

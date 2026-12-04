@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
+import 'package:ficshelf/core/utils/date_formats.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
@@ -40,7 +41,7 @@ class MilestoneSections extends StatelessWidget {
       m.title,
       m.description,
       m.icon,
-      trailingText: DateFormat.yMMMd().format(unlocks[m.id]!.unlockedAt.toLocal()),
+      trailingText: formatDay(unlocks[m.id]!.unlockedAt),
       onTap: () => openDetail(m),
     );
 

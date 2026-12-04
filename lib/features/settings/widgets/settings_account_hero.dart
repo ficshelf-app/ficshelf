@@ -1,11 +1,11 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/button_colors.dart';
+import 'package:ficshelf/core/utils/date_formats.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/busy_icon.dart';
 import 'package:ficshelf/core/widgets/sealed_header.dart';
 import 'package:ficshelf/features/settings/use_account_controller.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -140,7 +140,7 @@ class SettingsAccountHero extends HookWidget {
     if (controller.isSyncing) return 'Syncing...';
     final lastSyncAt = controller.lastSyncAt;
     if (lastSyncAt != null) {
-      return 'Last synced ${DateFormat.yMMMd().add_jm().format(lastSyncAt.toLocal())}';
+      return 'Last synced ${formatDayTime(lastSyncAt)}';
     }
     return 'Never synced';
   }

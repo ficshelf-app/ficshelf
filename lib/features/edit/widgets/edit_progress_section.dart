@@ -1,6 +1,7 @@
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/utils/button_colors.dart';
+import 'package:ficshelf/core/utils/date_formats.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
@@ -9,7 +10,6 @@ import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
 import 'package:ficshelf/core/widgets/domain/read_status_widgets.dart';
 import 'package:ficshelf/core/widgets/fields/single_select_button.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
-import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -118,7 +118,7 @@ class _FinishedDate extends StatelessWidget {
           if (picked != null) form.finishedDate.value = picked.toUtc();
         },
         icon: const Icon(M3EIcons.calendar_today),
-        label: Text('Finished ${DateFormat.yMMMd().format(date.toLocal())}'),
+        label: Text('Finished ${formatDay(date)}'),
         decoration: buttonColors(
           M3ETheme.of(context).colorScheme.success.alphaPercent(26),
           foreground,
