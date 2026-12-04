@@ -47,7 +47,7 @@ class DashboardColumns extends StatelessWidget {
               ],
             ).paddingSymmetric(horizontal: AppSpacing.xs),
           );
-    final shelvesSection = DashboardShelvesSection(shelves);
+    final shelvesSection = shelves.isEmpty ? null : DashboardShelvesSection(shelves);
     final milestonesCard = switch (milestoneProgress) {
       final progress? => DashboardMilestonesCard(progress),
       null => null,
@@ -76,7 +76,7 @@ class DashboardColumns extends StatelessWidget {
                         child: scroll([
                           ?readingColumn,
                           if (!threeCols) ...[stats, ?milestonesCard],
-                          shelvesSection,
+                          ?shelvesSection,
                         ]),
                       ),
                       if (threeCols) Expanded(child: scroll([stats, ?milestonesCard])),

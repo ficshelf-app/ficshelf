@@ -18,8 +18,6 @@ class DashboardShelvesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (shelves.isEmpty) return const SizedBox.shrink();
-
     final visible = shelves.take(4).toList(growable: false);
     final scheme = M3ETheme.of(context).colorScheme;
 
