@@ -13,7 +13,7 @@ import 'scrapers/ao3.dart';
 import 'scrapers/ao3.dart' as ao3;
 import 'scrapers/ffn.dart';
 import 'scrapers/fichub.dart';
-import 'scrapers/internal.dart';
+import 'scrapers/common.dart';
 import 'scrapers/siye.dart';
 
 typedef _Sourced<T> = ({T value, FicSource source});

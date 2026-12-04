@@ -6,7 +6,6 @@ import '../exceptions.dart';
 import '../models.dart';
 import '../proxy_client.dart';
 import 'common.dart';
-import 'internal.dart';
 
 const _tosCookie = 'accepted_tos=20241119';
 

@@ -35,9 +35,7 @@ class FicfetchProxyClient extends BaseClient {
   /// `https://api.ficshelf.app`.
   FicfetchProxyClient({required Client inner, required String proxyBase})
     : _inner = inner,
-      _proxyBase = proxyBase.endsWith('/')
-          ? proxyBase.substring(0, proxyBase.length - 1)
-          : proxyBase;
+      _proxyBase = withoutTrailingSlash(proxyBase);
 
   /// Authenticates with AO3 via the proxy server's `/ao3/login` endpoint.
   Future<Ao3AuthSession> loginAo3({

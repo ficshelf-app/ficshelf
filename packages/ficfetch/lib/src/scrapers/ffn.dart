@@ -5,7 +5,6 @@ import 'package:http/http.dart';
 import '../exceptions.dart';
 import '../models.dart';
 import 'common.dart';
-import 'internal.dart';
 
 /// The longest story, in chapters, that is scraped without a FanFiction.net
 /// login. Longer ones need the app API, which fetches every chapter at once.

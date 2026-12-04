@@ -338,7 +338,7 @@ A `FetchException` carries optional detail so callers need not parse its message
 
 ## Summary text
 
-Every parser turns a site's HTML summary into plain text the same way: markup and styling are dropped, `<br>` becomes a newline, and `<p>` and other block elements become paragraphs separated by a blank line. Source-code whitespace is ignored. The shared helper is `htmlToText` in `lib/src/scrapers/internal.dart`; the exported `plainText(String)` applies it to a string, keeping the string's own line breaks.
+Every parser turns a site's HTML summary into plain text the same way: markup and styling are dropped, `<br>` becomes a newline, and `<p>` and other block elements become paragraphs separated by a blank line. Source-code whitespace is ignored. The shared helper is `htmlToText` in `lib/src/scrapers/common.dart`; the exported `plainText(String)` applies it to a string, keeping the string's own line breaks.
 
 ## Testing
 

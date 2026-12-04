@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart';
 
 import '../exceptions.dart';
+import '../scrapers/common.dart';
 import 'ffn_api_client.dart';
 
 const ffnProxyErrorCodeHeader = 'x-error-code';
@@ -20,9 +21,7 @@ bool isAllowedFfnProxyPath(String path) =>
 
 /// Relays app API requests through the proxy's `POST /ffn/api` endpoint.
 FfnSend sendViaFfnProxy(Client inner, String proxyBase) {
-  final endpoint = Uri.parse(
-    '${proxyBase.endsWith('/') ? proxyBase.substring(0, proxyBase.length - 1) : proxyBase}/ffn/api',
-  );
+  final endpoint = Uri.parse('${withoutTrailingSlash(proxyBase)}/ffn/api');
   return (path, {fields, token}) async {
     final Response response;
     try {

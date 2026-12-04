@@ -36,4 +36,4 @@ export 'src/proxy_client.dart' show FicfetchProxyClient;
 export 'src/scrapers/ao3.dart' show parseAo3, loginAo3;
 export 'src/scrapers/ffn.dart' show parseFfn, ffnScrapeChapterLimit;
 export 'src/scrapers/fichub.dart' show parseFichub;
-export 'src/scrapers/internal.dart' show plainText;
+export 'src/scrapers/common.dart' show plainText;

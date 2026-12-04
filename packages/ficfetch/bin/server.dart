@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:curl_impersonate_dart/curl_impersonate_dart.dart';
 import 'package:ficfetch/ficfetch.dart';
+import 'package:ficfetch/src/scrapers/common.dart' show htmlAccept;
 
 void main(List<String> args) {
   final port = int.tryParse(args.elementAtOrNull(0) ?? '') ?? 8080;
@@ -69,8 +70,7 @@ Future<void> _fetch(HttpRequest req, CurlImpersonateClient client) async {
   // must reconstruct them based on the target domain.
   final origin = '${target.scheme}://${target.host}';
   final headers = <String, String>{
-    'Accept':
-        'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+    'Accept': htmlAccept,
     'Accept-Language': 'en-US,en;q=0.9',
     'Origin': origin,
     'Referer': '$origin/',

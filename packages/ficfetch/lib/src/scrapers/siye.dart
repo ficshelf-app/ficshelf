@@ -6,7 +6,6 @@ import '../exceptions.dart';
 import '../models.dart';
 import '../normalize.dart';
 import 'common.dart';
-import 'internal.dart';
 
 /// Extracts label/value pairs from a SIYE metadata table.
 ///
