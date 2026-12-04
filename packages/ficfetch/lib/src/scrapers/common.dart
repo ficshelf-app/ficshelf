@@ -2,9 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:html/dom.dart';
+import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart';
 
 import '../exceptions.dart';
+import '../models.dart';
 
 /// Default per-attempt timeout for a single HTTP request.
 const defaultRequestTimeout = Duration(seconds: 20);
@@ -112,7 +115,7 @@ const _challengeMarkers = <String>[
 /// This is deliberately body-based rather than status-based, because a
 /// challenge served with HTTP 200 is indistinguishable from a real page if
 /// you only look at the status code. Scrapers use this to report a block as
-/// a [FetchError] instead of mislabelling it as a missing story.
+/// a [FetchException] instead of mislabelling it as a missing story.
 ///
 /// A genuine 403 (for example the AO3 login wall) contains none of these
 /// markers, so real errors remain distinguishable from blocks.
@@ -123,34 +126,15 @@ bool looksLikeChallenge(String body) {
   return false;
 }
 
-/// Detects Cloudflare interstitial / challenge pages by status *and* body.
-///
-/// Restricted to 403/503 so that [isRetryableResponse] keeps its current
-/// retry semantics; [looksLikeChallenge] covers status codes such as 200 for
-/// the purpose of *classifying* a response. Retry policy for challenges is a
-/// separate concern — replaying a JS challenge does not clear it.
-bool isCloudflareBlock(Response response) {
-  if (response.statusCode != 403 && response.statusCode != 503) return false;
-  return looksLikeChallenge(decodeBody(response));
-}
-
-/// Returns true if [response] is an HTTP 429 rate-limit response.
+/// Returns true if [response] is an HTTP 429 rate-limit response, the only
+/// response worth retrying.
 ///
 /// Unlike a Cloudflare challenge, this genuinely improves on retry: backing
-/// off and asking again is the correct response to rate limiting.
-bool isRateLimited(Response response) => response.statusCode == 429;
-
-/// Returns true if [response] is worth retrying.
-///
-/// Only HTTP 429 qualifies. Cloudflare JS challenges are deliberately **not**
-/// retried: replaying an identical request does not clear a challenge, so a
-/// retry loop just burns several seconds and hammers the origin, which can
-/// deepen the block. Callers that have a fallback client should fail fast so
+/// off and asking again is the correct response to rate limiting. Replaying
+/// a JS challenge does not clear it, so a retry would only hammer the origin
+/// and deepen the block; callers with a fallback client should fail fast so
 /// the fallback can win instead.
-///
-/// Use [isCloudflareBlock] / [looksLikeChallenge] to *classify* a challenge
-/// for error reporting.
-bool isRetryableResponse(Response response) => isRateLimited(response);
+bool isRateLimited(Response response) => response.statusCode == 429;
 
 /// Parses the `Retry-After` header value into a [Duration].
 ///
@@ -171,14 +155,13 @@ Duration? _parseRetryAfter(Response response) {
 
 /// Retries a fetch with exponential backoff + jitter on retryable responses.
 ///
-/// By default the only retryable response is HTTP 429 (see
-/// [isRetryableResponse]); pass [shouldRetry] to override that policy. For
-/// 429s the `Retry-After` header is honoured if present, otherwise
+/// The only retryable response is HTTP 429 (see [isRateLimited]). The
+/// `Retry-After` header is honoured if present, otherwise
 /// exponential backoff applies. Every delay is capped at [maxDelay] so a
 /// hostile `Retry-After: 3600` cannot stall a caller for an hour.
 ///
 /// Each attempt is bounded by [timeout] (default
-/// [defaultRequestTimeout]); exceeding it throws a [FetchError] rather than
+/// [defaultRequestTimeout]); exceeding it throws a [FetchException] rather than
 /// hanging forever.
 ///
 /// [maxRetries] defaults to 3 (4 total attempts). [baseDelay] defaults to
@@ -189,18 +172,16 @@ Future<Response> retryWithBackoff(
   Duration baseDelay = const Duration(seconds: 1),
   Duration maxDelay = const Duration(seconds: 30),
   Duration timeout = defaultRequestTimeout,
-  bool Function(Response response)? shouldRetry,
 }) async {
-  final retryTest = shouldRetry ?? isRetryableResponse;
   final rng = Random();
   Response? lastResponse;
   for (var attempt = 0; attempt <= maxRetries; attempt++) {
     try {
       lastResponse = await fetchFn().timeout(timeout);
     } on TimeoutException {
-      throw FetchError('Request timed out after ${timeout.inSeconds}s');
+      throw FetchException('Request timed out after ${timeout.inSeconds}s');
     }
-    if (!retryTest(lastResponse)) return lastResponse;
+    if (!isRateLimited(lastResponse)) return lastResponse;
     if (attempt < maxRetries) {
       // Honour Retry-After header if present, otherwise use exponential backoff.
       final retryAfter = _parseRetryAfter(lastResponse);
@@ -227,4 +208,98 @@ String sanitizeFilename(String input) {
       .replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
+}
+
+String withoutTrailingSlash(String url) =>
+    url.endsWith('/') ? url.substring(0, url.length - 1) : url;
+
+const _blockTags = {'p', 'div', 'blockquote', 'ul', 'ol', 'li'};
+
+final _whitespaceRun = RegExp(r'\s+');
+final _spacesAroundNewline = RegExp(r' *\n *');
+final _blankLineRun = RegExp(r'\n{3,}');
+
+/// Plain text of [node] with markup dropped and line breaks kept: `<br>`
+/// becomes a newline and block elements become paragraphs.
+String? htmlToText(Node? node) {
+  if (node == null) return null;
+  final out = StringBuffer();
+  void walk(Node n) {
+    switch (n) {
+      case Text(:final data):
+        out.write(data.replaceAll(_whitespaceRun, ' '));
+      case Element(localName: 'br'):
+        out.write('\n');
+      case Element(:final localName) when _blockTags.contains(localName):
+        out.write('\n\n');
+        n.nodes.forEach(walk);
+        out.write('\n\n');
+      default:
+        n.nodes.forEach(walk);
+    }
+  }
+
+  walk(node);
+  return out
+      .toString()
+      .replaceAll(_spacesAroundNewline, '\n')
+      .replaceAll(_blankLineRun, '\n\n')
+      .trim();
+}
+
+/// Plain text of [text], which may hold HTML: markup is dropped, entities
+/// are decoded, and its own line breaks are kept.
+String plainText(String text) =>
+    htmlToText(html_parser.parseFragment(text.replaceAll('\n', '<br>')))!;
+
+const htmlAccept =
+    'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8';
+
+const navigationHeaders = <String, String>{
+  'Sec-Fetch-Dest': 'document',
+  'Sec-Fetch-Mode': 'navigate',
+  'Sec-Fetch-Site': 'none',
+  'Sec-Fetch-User': '?1',
+};
+
+bool neverCancelled() => false;
+
+extension NullIfEmpty on String? {
+  String? get nullIfEmpty => this?.isNotEmpty == true ? this : null;
+}
+
+/// GETs [uri] with retry and throws a [FetchException] naming who refused on any
+/// non-200 response: [site], or FicHub when there is none.
+Future<Response> getOrThrow(
+  Client client,
+  Uri uri, {
+  Site? site,
+  Map<String, String>? headers,
+  Duration timeout = defaultRequestTimeout,
+}) async {
+  final response = await retryWithBackoff(
+    () => client.get(uri, headers: headers),
+    timeout: timeout,
+  );
+  final status = response.statusCode;
+  if (status == 200) return response;
+
+  final who = switch (site) {
+    Site.ao3 => 'AO3',
+    Site.ffn => 'FanFiction.net',
+    Site.siye => 'SIYE',
+    null => 'FicHub',
+  };
+  throw FetchException(
+    looksLikeChallenge(decodeBody(response))
+        ? '$who blocked the request with an anti-bot challenge '
+              '(HTTP $status). Retry, or use a client that impersonates a '
+              'browser TLS fingerprint.'
+        : isRateLimited(response)
+        ? '$who rate limited the request (HTTP 429). Retry later.'
+        : '$who returned status $status',
+    statusCode: status,
+    site: site,
+    fichub: site == null,
+  );
 }

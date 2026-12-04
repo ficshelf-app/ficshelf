@@ -6,7 +6,6 @@ import '../exceptions.dart';
 import '../models.dart';
 import '../proxy_client.dart';
 import 'common.dart';
-import 'internal.dart';
 
 const _tosCookie = 'accepted_tos=20241119';
 
@@ -27,11 +26,11 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
   if (text.contains(
     'This work is only available to registered users of the Archive.',
   )) {
-    throw AuthRequiredError('AO3 work requires authentication');
+    throw AuthRequiredException('AO3 work requires authentication');
   }
   final loginForm = doc.querySelector('form#new_user_session');
   if (loginForm != null && text.toLowerCase().contains('restricted')) {
-    throw AuthRequiredError('AO3 work requires authentication');
+    throw AuthRequiredException('AO3 work requires authentication');
   }
 
   // When AO3 shows the "proceed to adult content" interstitial, the full
@@ -54,10 +53,10 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
   if (!isAdultWarning &&
       title.isEmpty &&
       doc.querySelector('dl.stats') == null) {
-    throw StoryNotFoundError('AO3 work not found');
+    throw StoryNotFoundException('AO3 work not found');
   }
   if (title.isEmpty) {
-    throw ParseError('AO3 title missing');
+    throw ParseException('AO3 title missing');
   }
 
   int? wordCount;
@@ -142,7 +141,7 @@ Future<String> _fetchAo3Html(
   final response = await getOrThrow(
     client,
     Uri.parse('$url?$query'),
-    'AO3',
+    site: Site.ao3,
     headers: {
       'Accept': htmlAccept,
       'Accept-Language': 'en-US,en;q=0.9',
@@ -218,7 +217,7 @@ FicContent parseAo3Content(String html, String canonicalUrl) {
         ];
 
   if (chapters.every((c) => c.html.trim().isEmpty)) {
-    throw ParseError('AO3 work text not found');
+    throw ParseException('AO3 work text not found');
   }
   return FicContent(metadata: metadata, chapters: chapters);
 }
@@ -258,9 +257,9 @@ String? extractAo3CsrfToken(String html) {
 /// If [client] is a [FicfetchProxyClient], the login request is routed through
 /// the proxy server to avoid CORS restrictions on web.
 ///
-/// Throws [AuthFailedError] if credentials are invalid or login fails.
-/// Throws [FetchError] on network, rate limiting, or server errors.
-/// Throws [ParseError] if the login page markup cannot be parsed.
+/// Throws [AuthFailedException] if credentials are invalid or login fails.
+/// Throws [FetchException] on network, rate limiting, or server errors.
+/// Throws [ParseException] if the login page markup cannot be parsed.
 Future<Ao3AuthSession> loginAo3(
   Client client, {
   required String username,
@@ -278,7 +277,7 @@ Future<Ao3AuthSession> loginAo3(
   final getResponse = await getOrThrow(
     client,
     Uri.parse('https://archiveofourown.org/users/login'),
-    'AO3 login page',
+    site: Site.ao3,
     headers: {
       'Accept': htmlAccept,
       'Accept-Language': 'en-US,en;q=0.9',
@@ -290,7 +289,7 @@ Future<Ao3AuthSession> loginAo3(
   final getHtml = decodeBody(getResponse);
   final authenticityToken = extractAo3CsrfToken(getHtml);
   if (authenticityToken == null || authenticityToken.isEmpty) {
-    throw ParseError('Unable to find AO3 login authenticity token');
+    throw ParseException('Unable to find AO3 login authenticity token');
   }
 
   final doc = html_parser.parse(getHtml);
@@ -356,10 +355,10 @@ Future<Ao3AuthSession> loginAo3(
   }
 
   if (response.statusCode == 429) {
-    throw FetchError('AO3 rate limited login attempt (429)');
+    throw FetchException('AO3 rate limited login attempt (429)');
   }
   if (response.statusCode == 403) {
-    throw FetchError('AO3 login request blocked (403)');
+    throw FetchException('AO3 login request blocked (403)');
   }
 
   final body = decodeBody(response);
@@ -369,19 +368,19 @@ Future<Ao3AuthSession> loginAo3(
   );
   final flashText = flash?.text.trim();
   if (flashText != null && flashText.isNotEmpty) {
-    throw AuthFailedError(flashText);
+    throw AuthFailedException(flashText);
   }
 
   final bodyText = errorDoc.body?.text ?? '';
   if (bodyText.contains("doesn't match our records") ||
       bodyText.contains('The password or user name you entered')) {
-    throw AuthFailedError(
+    throw AuthFailedException(
       "The password or user name you entered doesn't match our records",
     );
   }
 
   final location = response.headers['location'];
-  throw AuthFailedError(
+  throw AuthFailedException(
     'AO3 login failed: no session cookie returned '
     '(status ${response.statusCode}'
     '${location == null ? '' : ', redirect to $location'})',

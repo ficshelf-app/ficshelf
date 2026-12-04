@@ -7,7 +7,6 @@ import '../exceptions.dart';
 import '../models.dart';
 import 'common.dart';
 import 'ffn.dart' show splitFfnCharacters;
-import 'internal.dart';
 
 /// FicHub's v0 metadata endpoint. See <https://fichub.net/api>.
 const fichubMetaEndpoint = 'https://fichub.net/api/v0/meta';
@@ -26,22 +25,6 @@ const fichubBaseUrl = 'https://fichub.net';
 /// rather than leaving this generic package default in place.
 const defaultFichubUserAgent = 'ficfetch (+https://pub.dev/packages/ficfetch)';
 
-/// The sites FicHub is able to resolve.
-///
-/// FicHub indexes far more sources than ficfetch has adapters for, so this is
-/// deliberately **not** a gate. ficfetch's [normalizeUrl] is the only thing
-/// that decides which URLs reach here; whatever it accepts, FicHub is asked
-/// about.
-///
-/// An earlier version of this file excluded SIYE on the basis of a single
-/// probe that returned `err: -1, ret: 1`, read as "FicHub has no SIYE
-/// adapter". That was wrong: the same story probed as
-/// `https://www.siye.co.uk/...` returns `ret: 2`, which is the code for
-/// "understood the source, could not produce the fic" — not "no such source".
-/// One sample cannot establish the absence of a source, especially from a
-/// field whose success case is the *absence* of a key.
-List<Site> get fichubKnownSites => const [Site.ao3, Site.ffn, Site.siye];
-
 /// Fetches metadata for [url] from FicHub and maps it onto [FicMetadata].
 ///
 /// [canonicalUrl] is the ficfetch-normalised URL and is what lands in
@@ -52,7 +35,7 @@ List<Site> get fichubKnownSites => const [Site.ao3, Site.ffn, Site.siye];
 /// [site] is likewise taken from the caller's normalised URL rather than from
 /// FicHub, so a mislabelled response cannot silently relabel the story.
 ///
-/// Throws [FetchError] for every failure *except* a confirmed "this fic does
+/// Throws [FetchException] for every failure *except* a confirmed "this fic does
 /// not exist", which is the one case FicHub can answer definitively. See
 /// [parseFichub] for the details of that split.
 Future<FicMetadata> fetchFichub(
@@ -75,7 +58,7 @@ Future<void> _fichubQueue = Future.value();
 
 Future<Response> _get(Client client, Uri uri, Map<String, String> headers) {
   final response = _fichubQueue.then(
-    (_) => retryWithBackoff(() => client.get(uri, headers: headers)),
+    (_) => getOrThrow(client, uri, headers: headers),
   );
   _fichubQueue = response.then<void>((_) {}, onError: (_) {});
   return response;
@@ -96,40 +79,29 @@ Future<Map<String, dynamic>> _getJson(
     },
   );
 
-  final body = decodeBody(response);
-  if (response.statusCode != 200) {
-    throw FetchError(
-      isRateLimited(response)
-          ? 'FicHub rate limited the request (HTTP 429). Retry later.'
-          : 'FicHub returned status ${response.statusCode}',
-      statusCode: response.statusCode,
-      site: 'FicHub',
-    );
-  }
-
   final Object? decoded;
   try {
-    decoded = jsonDecode(body);
+    decoded = jsonDecode(decodeBody(response));
   } on FormatException {
     // A non-JSON body is an upstream fault, not a statement about the story.
-    throw FetchError('FicHub returned a non-JSON body');
+    throw FetchException('FicHub returned a non-JSON body');
   }
   if (decoded is! Map<String, dynamic>) {
-    throw FetchError(
+    throw FetchException(
       'FicHub returned a JSON ${decoded.runtimeType}, not an object',
     );
   }
   return decoded;
 }
 
-/// Never a [StoryNotFoundError] — see the error-mapping notes on [parseFichub].
+/// Never a [StoryNotFoundException] — see the error-mapping notes on [parseFichub].
 void _throwIfErr(Map<String, dynamic> json) {
   final err = json['err'];
   if (err != null && err != 0) {
-    throw FetchError(
+    throw FetchException(
       'FicHub could not produce this fic '
       '(err $err, ret ${json['ret']}): ${json['msg'] ?? 'no message'}',
-      site: 'FicHub',
+      fichub: true,
       declined: err == _fichubExportsUnavailable,
     );
   }
@@ -155,14 +127,6 @@ Future<FicEpub> fetchFichubEpub(
     'User-Agent': userAgent ?? defaultFichubUserAgent,
   });
 
-  if (fileResponse.statusCode != 200) {
-    throw FetchError(
-      isRateLimited(fileResponse)
-          ? 'FicHub rate limited the EPUB download (HTTP 429). Retry later.'
-          : 'FicHub returned status ${fileResponse.statusCode} downloading EPUB',
-    );
-  }
-
   return FicEpub(
     bytes: fileResponse.bodyBytes,
     fileName: parsed.fileName,
@@ -182,7 +146,7 @@ Future<FicEpub> fetchFichubEpub(
       json['epub_url']?.toString() ??
       (json['urls'] is Map ? json['urls']['epub']?.toString() : null);
   if (epubUrl == null || epubUrl.isEmpty) {
-    throw FetchError('FicHub response missing epub_url');
+    throw FetchException('FicHub response missing epub_url');
   }
 
   FicMetadata? metadata;
@@ -224,7 +188,7 @@ Future<FicEpub> fetchFichubEpub(
 /// FicHub reports *every* failure as HTTP 200 with an `err` field, so the
 /// status code alone proves nothing.
 ///
-/// Every failure becomes a [FetchError], including the `ret: 2` case that
+/// Every failure becomes a [FetchException], including the `ret: 2` case that
 /// reads most like a not-found. That restraint is deliberate and evidence
 /// based: on 2026-10-03 a **live** SIYE story (`sid=130812`, HTTP 200 served
 /// in 375 ms) came back from FicHub as `err: -1, ret: 2, msg: "unable to
@@ -232,11 +196,11 @@ Future<FicEpub> fetchFichubEpub(
 /// does for AO3 and FFN, so `ret: 2` means "I could not produce this fic",
 /// not "this fic does not exist".
 ///
-/// Reporting that as a [StoryNotFoundError] would tell a caller to cache
+/// Reporting that as a [StoryNotFoundException] would tell a caller to cache
 /// away a story that is still up — the exact failure this library was built
 /// to avoid. Being unable to produce a fic is a fetch failure, and a
-/// [FetchError] also sorts below a definitive answer in the race, so a real
-/// [StoryNotFoundError] from a first-party parser still wins.
+/// [FetchException] also sorts below a definitive answer in the race, so a real
+/// [StoryNotFoundException] from a first-party parser still wins.
 FicMetadata parseFichub(
   Map<String, dynamic> json, {
   required String canonicalUrl,
@@ -245,7 +209,7 @@ FicMetadata parseFichub(
   _throwIfErr(json);
 
   final title = json['title']?.toString().trim() ?? '';
-  if (title.isEmpty) throw FetchError('FicHub response has no title');
+  if (title.isEmpty) throw FetchException('FicHub response has no title');
 
   final author = json['author']?.toString().trim() ?? '';
   // Normalised with Map.from rather than an `is Map<String, dynamic>` test:

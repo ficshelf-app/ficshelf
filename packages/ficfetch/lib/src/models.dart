@@ -34,27 +34,6 @@ class FicMetadata {
     this.description,
   });
 
-  factory FicMetadata.fromJson(Map<String, dynamic> json) => FicMetadata(
-    title: json['title'] as String,
-    author: json['author'] as String,
-    source: json['source'] as String,
-    wordCount: (json['wordCount'] as num?)?.toInt(),
-    chapterCount: (json['chapterCount'] as num?)?.toInt(),
-    tags:
-        (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-        const [],
-    pairings:
-        (json['pairings'] as List<dynamic>?)
-            ?.map((e) => e as String)
-            .toList() ??
-        const [],
-    createdDate: json['createdDate'] as String?,
-    updatedDate: json['updatedDate'] as String?,
-    site: Site.values.byName(json['site'] as String),
-    status: json['status'] as String,
-    description: json['description'] as String?,
-  );
-
   Map<String, dynamic> toJson() => {
     'title': title,
     'author': author,
@@ -72,17 +51,7 @@ class FicMetadata {
 }
 
 /// Where a fetch was answered from.
-enum FicSource {
-  ffnApp('the FanFiction.net app'),
-  direct('the original site'),
-  proxy('the original site'),
-  fichub('FicHub');
-
-  const FicSource(this.label);
-
-  /// Reads naturally after "from": "Fetched from the original site."
-  final String label;
-}
+enum FicSource { ffnApp, direct, proxy, fichub }
 
 /// One chapter of a fic. [html] is the chapter body as raw site HTML.
 class Chapter {

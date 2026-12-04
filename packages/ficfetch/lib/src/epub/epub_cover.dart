@@ -27,10 +27,10 @@ Uint8List addEpubCover(Uint8List epub, Uint8List coverPng) {
     if (container == null) return epub;
 
     final opfPath = XmlDocument.parse(
-      String.fromCharCodes(container.content),
+      utf8.decode(container.content),
     ).findAllElements('rootfile').first.getAttribute('full-path')!;
     final opfFile = archive.findFile(opfPath)!;
-    final opf = XmlDocument.parse(String.fromCharCodes(opfFile.content));
+    final opf = XmlDocument.parse(utf8.decode(opfFile.content));
 
     final package = opf.rootElement;
     final metadata = package.getElement('metadata')!;

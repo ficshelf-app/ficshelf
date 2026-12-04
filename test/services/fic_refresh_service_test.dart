@@ -453,7 +453,7 @@ void main() {
     final refused = await seed('${_ao3}1');
     await seed('${_ao3}2');
     metadata
-      ..errors['${_ao3}1'] = const FetchException('busy', statusCode: 429, site: 'FicHub')
+      ..errors['${_ao3}1'] = const FetchException('busy', statusCode: 429, fichub: true)
       ..metas['${_ao3}2'] = _meta('${_ao3}2');
 
     final report = await runOnce();

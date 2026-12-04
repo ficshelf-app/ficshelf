@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('names who refused and the status for blocks and maintenance', () {
     final message = fetchFailureMessage(
-      const FetchError('AO3 returned status 503', statusCode: 503, site: 'AO3'),
+      const FetchException('AO3 returned status 503', statusCode: 503, site: Site.ao3),
     );
 
     expect(message, startsWith('AO3 is refusing requests (503).'));
@@ -14,7 +14,7 @@ void main() {
 
   test('says the link is fine when AO3 itself is down', () {
     final message = fetchFailureMessage(
-      const FetchError('AO3 returned status 418', statusCode: 418, site: 'AO3'),
+      const FetchException('AO3 returned status 418', statusCode: 418, site: Site.ao3),
     );
 
     expect(message, startsWith('AO3 is down or blocking requests (418).'));
@@ -23,9 +23,9 @@ void main() {
 
   test('explains when FicHub declines a fic', () {
     final message = fetchFailureMessage(
-      const FetchError(
+      const FetchException(
         'FicHub could not produce this fic (err -7, ret 5)',
-        site: 'FicHub',
+        fichub: true,
         declined: true,
       ),
     );
@@ -35,7 +35,7 @@ void main() {
 
   test('keeps the generic refusal text for other sites at 418', () {
     final message = fetchFailureMessage(
-      const FetchError('FicHub returned status 418', statusCode: 418, site: 'FicHub'),
+      const FetchException('FicHub returned status 418', statusCode: 418, fichub: true),
     );
 
     expect(message, startsWith('FicHub is refusing requests (418).'));
@@ -43,25 +43,25 @@ void main() {
 
   test('tells the user to wait when rate limited', () {
     final message = fetchFailureMessage(
-      const FetchError('FicHub returned status 429', statusCode: 429, site: 'FicHub'),
+      const FetchException('FicHub returned status 429', statusCode: 429, fichub: true),
     );
 
     expect(message, startsWith('FicHub is rate limiting requests (429).'));
   });
 
   test('falls back to a connection hint without a status', () {
-    final message = fetchFailureMessage(const FetchError('Request timed out after 20s'));
+    final message = fetchFailureMessage(const FetchException('Request timed out after 20s'));
 
     expect(message, startsWith("Couldn't fetch details."));
   });
 
   test('drops the fill-in-by-hand advice when manual entry is not an option', () {
     const errors = [
-      FetchError('timed out'),
-      FetchError('blocked', statusCode: 503, site: 'AO3'),
-      FetchError('teapot', statusCode: 418, site: 'AO3'),
-      FetchError('odd', statusCode: 404, site: 'FicHub'),
-      FetchError('declined', site: 'FicHub', declined: true),
+      FetchException('timed out'),
+      FetchException('blocked', statusCode: 503, site: Site.ao3),
+      FetchException('teapot', statusCode: 418, site: Site.ao3),
+      FetchException('odd', statusCode: 404, fichub: true),
+      FetchException('declined', fichub: true, declined: true),
     ];
 
     for (final error in errors) {

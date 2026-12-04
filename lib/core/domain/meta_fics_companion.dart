@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/meta.dart';
 
@@ -23,4 +24,4 @@ extension MetaFicsCompanion on Meta {
   }
 }
 
-String plainTextDescription(String? text) => text?.replaceAll(RegExp('<[^>]*>|&[^;]+;'), '') ?? '';
+String plainTextDescription(String? text) => text == null ? '' : plainText(text);

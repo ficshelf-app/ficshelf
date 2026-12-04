@@ -23,7 +23,7 @@ When the cookie is missing or invalid, AO3 returns HTML containing:
 This work is only available to registered users of the Archive.
 ```
 
-The API must return an `AuthRequiredError` in that case.
+The API must return an `AuthRequiredException` in that case.
 
 ### Programmatic Authentication (`loginAo3`)
 
@@ -39,7 +39,7 @@ To avoid requiring users to manually copy session cookies via DevTools,
    - `user[remember_me]`: `1` (ensuring 14-day persistent cookie)
    - `commit`: `Log In`
 4. On HTTP 302 redirect, captures `_otwarchive_session` from the `Set-Cookie` header and resolves the user's canonical username from the redirect `Location` header.
-5. On HTTP 200 or invalid credentials, inspects flash messages for error text and throws `AuthFailedError`.
+5. On HTTP 200 or invalid credentials, inspects flash messages for error text and throws `AuthFailedException`.
 
 For web clients subject to CORS, `FicfetchProxyClient` routes login through the proxy's `POST /ao3/login` endpoint.
 
@@ -130,7 +130,7 @@ runs paragraphs together ("shoulder.“We’ve dealt").
 
 ## Error cases
 
-- AO3 down or blocking: a non-200 page response is a `FetchError` carrying
+- AO3 down or blocking: a non-200 page response is a `FetchException` carrying
   `statusCode` and `site: 'AO3'`. During its outage from 2026-10-29 (over by
   2026-11-15) AO3 answered **418**, which also appears under maintenance or
   bot-block mode. Since the breach AO3 is less tolerant of bots than before.

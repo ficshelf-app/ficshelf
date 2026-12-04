@@ -152,10 +152,12 @@ EditControllerState useEditController({String? ficId, String? url}) {
         fetchedVia.value = fetchSourceLabel(s, normalizeUrl(url).site);
       }
     } catch (e, stackTrace) {
-      if (e is! AuthRequiredError) errorReporter.log(e, stackTrace);
+      if (e is! AuthRequiredException) errorReporter.log(e, stackTrace);
       fetchError.value = switch (e) {
-        FetchError() => fetchFailureMessage(e),
-        UnsupportedUrlError() || AuthRequiredError() || StoryNotFoundError() => userMessage(e),
+        FetchException() => fetchFailureMessage(e),
+        UnsupportedUrlException() ||
+        AuthRequiredException() ||
+        StoryNotFoundException() => userMessage(e),
         _ => "Couldn't fetch fic details. Try again or enter them manually.",
       };
     } finally {
@@ -167,7 +169,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
     final Site site;
     try {
       site = normalizeUrl(url).site;
-    } on UnsupportedUrlError {
+    } on UnsupportedUrlException {
       return await loadFieldsFromUrl(url);
     }
     AppHaptics.select();

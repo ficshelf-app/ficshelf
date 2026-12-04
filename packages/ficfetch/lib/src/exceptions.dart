@@ -1,3 +1,5 @@
+import 'models.dart';
+
 /// Base class for all exceptions thrown by `ficfetch`.
 sealed class FicfetchException implements Exception {
   final String message;
@@ -34,6 +36,7 @@ final class FetchException extends FicfetchException {
     super.message, {
     this.statusCode,
     this.site,
+    this.fichub = false,
     this.declined = false,
   });
 
@@ -44,8 +47,11 @@ final class FetchException extends FicfetchException {
   /// HTTP status of the refusing response, when there was one.
   final int? statusCode;
 
-  /// Who refused the request, for example `AO3` or `FicHub`.
-  final String? site;
+  /// The site that refused the request, when it was the fic's own site.
+  final Site? site;
+
+  /// FicHub refused the request.
+  final bool fichub;
 }
 
 /// An authentication attempt failed (e.g. invalid username or password).
@@ -57,11 +63,3 @@ final class AuthFailedException extends FicfetchException {
 final class ChapterLimitException extends FicfetchException {
   const ChapterLimitException(super.message);
 }
-
-typedef UnsupportedUrlError = UnsupportedUrlException;
-typedef AuthRequiredError = AuthRequiredException;
-typedef StoryNotFoundError = StoryNotFoundException;
-typedef ParseError = ParseException;
-typedef FetchError = FetchException;
-typedef AuthFailedError = AuthFailedException;
-typedef ChapterLimitError = ChapterLimitException;

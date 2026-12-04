@@ -9,6 +9,7 @@ import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
+import 'package:ficshelf/features/edit/fetch_source_label.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';
 import 'package:ficshelf/services/metadata_service.dart';
@@ -65,7 +66,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
         if (cancelled) return;
         download.value = result;
         if (fetchedFrom case final s? when context.mounted) {
-          AppNotifications.showInfo(context, 'Downloaded from ${s.label}');
+          AppNotifications.showInfo(context, 'Downloaded from ${fetchedFromLabel(s)}');
         }
       } catch (e, stackTrace) {
         if (cancelled) return;

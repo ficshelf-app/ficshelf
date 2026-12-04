@@ -136,6 +136,6 @@ FFN has no full-story view, so text is fetched one chapter at a time.
   (default 1s) to stay under Cloudflare's radar, and the crawl can be
   cancelled between chapters.
 - Any failing chapter, including a Cloudflare challenge served with HTTP 200,
-  aborts the whole fetch with a `FetchError`; a partial story is never built.
+  aborts the whole fetch with a `FetchException`; a partial story is never built.
 
 Fixture: `test/fixtures/ffn_5782108_ch2.html` (chapter 2 of the same story).

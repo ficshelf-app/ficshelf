@@ -10,7 +10,7 @@
   its headers. Stock `curl` is challenged; `dart:io` is not.
 - Cloudflare serves the **same challenge page with HTTP 403, 503, and 200**.
   Detecting blocks by status code alone is therefore unsound.
-- Challenges must be reported as `FetchError`, never `StoryNotFoundError`.
+- Challenges must be reported as `FetchException`, never `StoryNotFoundException`.
   A caller that trusts "not found" will cache away a story that still exists.
 - **`curl_impersonate_dart` does not impersonate anything on desktop.** It
   silently falls back to plain `package:http`. See the warning below.
@@ -60,7 +60,7 @@ impersonation.
 ## What Cloudflare actually blocks
 
 `www.fanfiction.net` sits behind Cloudflare. A blocked request returns the
-`Just a moment...` interstitial (~5.7 KB, see `test/fixtures/ffn_cloudflare_*.html`).
+`Just a moment...` interstitial (~5.7 KB, see `test/fixtures/ffn_cloudflare.html`).
 
 Measured on 2026-10-03 against `/s/13361948/1/Genius-Fratris`, varying only the
 HTTP client and headers:
@@ -91,7 +91,7 @@ if (response.statusCode != 403 && response.statusCode != 503) return false;
 
 So a 200-status challenge was not recognised as a block, was not retried, and
 fell through to the parser — which threw
-`StoryNotFoundError: profile_top not found`, **byte-identical to the error for
+`StoryNotFoundException: profile_top not found`, **byte-identical to the error for
 a genuinely deleted story**. Detection is now body-based via
 `looksLikeChallenge(body)` in `lib/src/scrapers/common.dart`.
 
@@ -120,13 +120,12 @@ Classification and retry are kept separate on purpose:
 
 | Concern | Function | Behaviour |
 |---|---|---|
-| Classify a challenge | `looksLikeChallenge`, `isCloudflareBlock` | status **and** body |
-| Decide to retry | `isRetryableResponse`, `isRateLimited` | 429 only |
+| Classify a challenge | `looksLikeChallenge` | body |
+| Decide to retry | `isRateLimited` | 429 only |
 
 Every attempt is bounded by `defaultRequestTimeout` (20s) and every delay is
 capped by `maxDelay` (30s), so neither a hung connection nor a hostile
-`Retry-After: 3600` can stall a caller. `shouldRetry` lets a caller override
-the policy if a site needs different behaviour.
+`Retry-After: 3600` can stall a caller.
 
 ## Error typing
 
@@ -135,12 +134,12 @@ markup:
 
 | Body | Thrown | Meaning |
 |---|---|---|
-| Cloudflare challenge | `FetchError` | blocked; the story exists |
-| FFN page shell, no `#profile_top` | `StoryNotFoundError` | deleted / unknown id |
-| Anything else | `ParseError` | unrecognised page |
+| Cloudflare challenge | `FetchException` | blocked; the story exists |
+| FFN page shell, no `#profile_top` | `StoryNotFoundException` | deleted / unknown id |
+| Anything else | `ParseException` | unrecognised page |
 
 FFN serves its standard page shell (title `FanFiction`, ~19 KB) with **HTTP
-200** for unknown story ids, so `StoryNotFoundError` is a real, distinct
+200** for unknown story ids, so `StoryNotFoundException` is a real, distinct
 outcome — not a catch-all.
 
 The CLI maps these to exit codes 1 (`fetch_error`), 3 (`not_found`), and
@@ -159,25 +158,11 @@ pair, which is itself a strong bot signal. Do not set it.
 
 **When impersonation is inactive** (desktop — see the fallback section above),
 nothing supplies a User-Agent and requests go out as `Dart/x.y (dart:io)`,
-which advertises automation. This is exactly when to opt in, via
-`ffnDesktopUserAgent` (matching the `chromeAndroid` profile the CLI and server
-use) passed through the `headers` argument of `fetchMetadata`.
+which advertises automation. A plain `IOClient` is in the same position.
+ficfetch offers no header override for this; a caller that needs a browser
+User-Agent there sets it on its own `http.Client`.
 
-```dart
-final curl = CurlImpersonateClient(
-  defaultImpersonate: BrowserProfile.chromeAndroid,
-);
-final client = FicfetchClient(
-  curl,
-  // Only when the native library is unavailable; omit on iOS/Android.
-  headers: curl.isNative ? null : {'user-agent': ffnDesktopUserAgent},
-);
-```
-
-A plain `IOClient` is in the same position as the desktop fallback — it never
-sets a browser User-Agent — so it should always pass one.
-
-On web the escape hatch is a no-op, correctly so: browsers forbid
+On web this is moot, correctly so: browsers forbid
 JavaScript from setting `User-Agent`, so `FicfetchProxyClient` forwards only
 `accept` and `accept-language` and lets the proxy server generate the rest
 from its impersonation profile.
@@ -186,19 +171,15 @@ from its impersonation profile.
 
 When a proxy client is supplied, the direct client and the proxy race. If
 both fail, the error reported is the **most specific** one rather than
-whichever arrived first: `StoryNotFoundError` / `ParseError` /
-`AuthRequiredError` outrank a transient `FetchError`. Otherwise a fast,
+whichever arrived first: `StoryNotFoundException` / `ParseException` /
+`AuthRequiredException` outrank a transient `FetchException`. Otherwise a fast,
 unhelpful "blocked" error would mask the real reason a fetch failed and send
 callers into a pointless retry loop.
 
 ## Still open
 
-- **No `site`-aware header defaults for AO3/SIYE.** The `headers` escape
-  hatch is deliberately plumbed to FFN only; passing headers for an AO3 or
-  SIYE URL is currently ignored. AO3 was left alone because merging caller
-  headers there could clobber the computed `_otwarchive_session` cookie.
 - **`_siteShellMarker`** is FFN's site tagline. If FFN changes it, deleted
-  stories degrade from `StoryNotFoundError` to `ParseError` — the safe
+  stories degrade from `StoryNotFoundException` to `ParseException` — the safe
   direction, but still a string dependency.
 
 ## Reproducing

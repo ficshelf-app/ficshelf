@@ -59,7 +59,7 @@ class MetadataService {
   }) async {
     try {
       return await action(await readToken());
-    } on AuthRequiredError {
+    } on AuthRequiredException {
       final newToken = await renewToken();
       if (newToken == null) rethrow;
       return await action(newToken);
@@ -84,7 +84,7 @@ class MetadataService {
     if (creds == null) return null;
     try {
       return await loginFfn(email: creds.email, password: creds.password);
-    } on AuthFailedError {
+    } on AuthFailedException {
       await _settings.clearFfn();
       return null;
     } catch (_) {
@@ -110,7 +110,7 @@ class MetadataService {
         renewToken: _renewFfnToken,
         action: (token) => call(ffnToken: token),
       );
-    } on AuthRequiredError {
+    } on AuthRequiredException {
       return await call();
     }
   }

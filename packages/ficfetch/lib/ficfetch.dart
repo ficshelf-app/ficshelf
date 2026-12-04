@@ -28,7 +28,7 @@ export 'src/epub/epub_cover.dart' show addEpubCover;
 export 'src/exceptions.dart';
 export 'src/ffn/ffn_api_client.dart' show FfnApiClient, sendViaFfnTransport;
 export 'src/ffn/ffn_proxy.dart'
-    show allowedFfnProxyPaths, ffnProxyErrorCodeHeader, isAllowedFfnProxyPath;
+    show ffnProxyErrorCodeHeader, isAllowedFfnProxyPath;
 export 'src/ficfetch_client.dart';
 export 'src/models.dart';
 export 'src/normalize.dart';
@@ -36,3 +36,4 @@ export 'src/proxy_client.dart' show FicfetchProxyClient;
 export 'src/scrapers/ao3.dart' show parseAo3, loginAo3;
 export 'src/scrapers/ffn.dart' show parseFfn, ffnScrapeChapterLimit;
 export 'src/scrapers/fichub.dart' show parseFichub;
+export 'src/scrapers/common.dart' show plainText;

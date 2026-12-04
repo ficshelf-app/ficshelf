@@ -1,7 +1,10 @@
+import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart';
+import 'package:http/testing.dart';
 import 'package:test/test.dart';
 
 import 'package:ficfetch/src/exceptions.dart';
+import 'package:ficfetch/src/models.dart';
 import 'package:ficfetch/src/scrapers/common.dart';
 
 /// Builds a fetch closure that replays a scripted sequence of responses,
@@ -26,7 +29,6 @@ Response _resp(int status, {Map<String, String>? headers, String body = ''}) =>
 void main() {
   group('retry policy', () {
     test('429 is retryable', () {
-      expect(isRetryableResponse(_resp(429)), isTrue);
       expect(isRateLimited(_resp(429)), isTrue);
     });
 
@@ -35,12 +37,12 @@ void main() {
       // retrying only burns time and hammers the origin.
       final challenge = _resp(403, body: 'Just a moment...');
       expect(
-        isCloudflareBlock(challenge),
+        looksLikeChallenge(challenge.body),
         isTrue,
         reason: 'should still be classified as a block',
       );
       expect(
-        isRetryableResponse(challenge),
+        isRateLimited(challenge),
         isFalse,
         reason: 'but must not be retried',
       );
@@ -82,20 +84,6 @@ void main() {
       );
     });
 
-    test('shouldRetry overrides the default policy', () async {
-      final script = _scripted([_resp(403, body: 'Just a moment...')]);
-
-      await retryWithBackoff(
-        script.fetch,
-        shouldRetry: (_) => true,
-        maxRetries: 2,
-        baseDelay: Duration.zero,
-        maxDelay: Duration.zero,
-      );
-
-      expect(script.calls(), 3, reason: 'caller opted into retrying');
-    });
-
     test('caps a hostile Retry-After header at maxDelay', () async {
       final script = _scripted([
         _resp(429, headers: {'retry-after': '3600'}),
@@ -115,38 +103,113 @@ void main() {
   });
 
   group('timeout', () {
-    test('a hanging request throws FetchError instead of blocking', () async {
-      await expectLater(
-        retryWithBackoff(
-          () => Future.delayed(
-            const Duration(seconds: 30),
-            () => _resp(200, body: 'too late'),
+    test(
+      'a hanging request throws FetchException instead of blocking',
+      () async {
+        await expectLater(
+          retryWithBackoff(
+            () => Future.delayed(
+              const Duration(seconds: 30),
+              () => _resp(200, body: 'too late'),
+            ),
+            timeout: const Duration(milliseconds: 50),
           ),
-          timeout: const Duration(milliseconds: 50),
-        ),
-        throwsA(
-          isA<FetchError>().having(
-            (e) => e.message,
-            'message',
-            contains('timed out'),
+          throwsA(
+            isA<FetchException>().having(
+              (e) => e.message,
+              'message',
+              contains('timed out'),
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   });
 
   group('challenge classification is independent of retry', () {
     test('a 200 challenge is classified but not retried', () {
       final challenge = _resp(200, body: 'Just a moment...');
       expect(looksLikeChallenge(challenge.body), isTrue);
-      expect(isRetryableResponse(challenge), isFalse);
+      expect(isRateLimited(challenge), isFalse);
     });
 
     test('a genuine 403 stays a genuine 403', () {
       final forbidden = _resp(403, body: '<html>Forbidden</html>');
       expect(looksLikeChallenge(forbidden.body), isFalse);
-      expect(isCloudflareBlock(forbidden), isFalse);
-      expect(isRetryableResponse(forbidden), isFalse);
+      expect(isRateLimited(forbidden), isFalse);
+    });
+  });
+
+  group('htmlToText', () {
+    String? text(String html) => htmlToText(html_parser.parseFragment(html));
+
+    test('turns <br> into newlines and drops styling', () {
+      expect(
+        text('Line one.<br><br><i>Line</i> <b>two</b>.<br />Line three.'),
+        'Line one.\n\nLine two.\nLine three.',
+      );
+    });
+
+    test(
+      'separates paragraphs with a blank line and ignores source layout',
+      () {
+        expect(
+          text('\n   <p>First\n   half.</p>\n   <p>Second.</p>\n'),
+          'First half.\n\nSecond.',
+        );
+      },
+    );
+
+    test('is null for a missing node', () {
+      expect(htmlToText(null), isNull);
+    });
+  });
+
+  group('getOrThrow', () {
+    Future<Response> get(int status, {String body = '', Site? site}) =>
+        getOrThrow(
+          MockClient((_) async => Response(body, status)),
+          Uri.parse('https://example.org'),
+          site: site,
+        );
+
+    test('reports the status code and which site refused', () {
+      expect(
+        get(418, site: Site.ao3),
+        throwsA(
+          isA<FetchException>()
+              .having((e) => e.statusCode, 'statusCode', 418)
+              .having((e) => e.site, 'site', Site.ao3)
+              .having((e) => e.fichub, 'fichub', isFalse)
+              .having((e) => e.message, 'message', 'AO3 returned status 418'),
+        ),
+      );
+    });
+
+    test('blames FicHub without a site', () {
+      expect(
+        get(500),
+        throwsA(
+          isA<FetchException>()
+              .having((e) => e.site, 'site', isNull)
+              .having((e) => e.fichub, 'fichub', isTrue),
+        ),
+      );
+    });
+
+    test('names an anti-bot challenge', () {
+      expect(
+        get(403, body: 'Just a moment...', site: Site.ffn),
+        throwsA(
+          isA<FetchException>().having(
+            (e) => e.message,
+            'message',
+            startsWith(
+              'FanFiction.net blocked the request with an anti-bot challenge',
+            ),
+          ),
+        ),
+      );
     });
   });
 }

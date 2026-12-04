@@ -390,7 +390,7 @@ void main() {
     });
 
     test(
-      'fetchFicMetadata automatically re-authenticates and retries on AuthRequiredError',
+      'fetchFicMetadata automatically re-authenticates and retries on AuthRequiredException',
       () async {
         final fakeSettings = _FakeSettings()
           ..session = 'stale-token'
@@ -409,7 +409,7 @@ void main() {
         );
 
         final fakeClient = FakeFicfetchClient(fakeResult)
-          ..nextFetchError = const AuthRequiredError('Session expired');
+          ..nextFetchError = const AuthRequiredException('Session expired');
 
         final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
 
@@ -425,7 +425,7 @@ void main() {
       },
     );
 
-    test('fetchFicMetadata rethrows AuthRequiredError when no credentials exist', () async {
+    test('fetchFicMetadata rethrows AuthRequiredException when no credentials exist', () async {
       final fakeSettings = _FakeSettings()..session = 'expired-token';
 
       const fakeResult = FicMetadata(
@@ -438,39 +438,44 @@ void main() {
       );
 
       final fakeClient = FakeFicfetchClient(fakeResult)
-        ..nextFetchError = const AuthRequiredError('Session expired');
+        ..nextFetchError = const AuthRequiredException('Session expired');
 
       final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
 
       await expectLater(
         service.fetchFicMetadata(Uri.parse('https://archiveofourown.org/works/99')),
-        throwsA(isA<AuthRequiredError>()),
+        throwsA(isA<AuthRequiredException>()),
       );
       expect(fakeClient.fetchCalls, 1);
       expect(fakeClient.loginCalls, 0);
     });
 
-    test('downloadFic automatically re-authenticates and retries on AuthRequiredError', () async {
-      final fakeSettings = _FakeSettings()
-        ..session = 'stale-token'
-        ..credentials = (username: 'myuser', password: 'mypassword');
+    test(
+      'downloadFic automatically re-authenticates and retries on AuthRequiredException',
+      () async {
+        final fakeSettings = _FakeSettings()
+          ..session = 'stale-token'
+          ..credentials = (username: 'myuser', password: 'mypassword');
 
-      final fakeClient = FakeFicfetchClient()
-        ..nextDownloadError = const AuthRequiredError('Session expired')
-        ..nextEpubResult = FicEpub(
-          bytes: Uint8List.fromList([1, 2, 3]),
-          fileName: 'Secret Fic.epub',
+        final fakeClient = FakeFicfetchClient()
+          ..nextDownloadError = const AuthRequiredException('Session expired')
+          ..nextEpubResult = FicEpub(
+            bytes: Uint8List.fromList([1, 2, 3]),
+            fileName: 'Secret Fic.epub',
+          );
+
+        final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
+
+        final download = await service.downloadFic(
+          Uri.parse('https://archiveofourown.org/works/55'),
         );
 
-      final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
-
-      final download = await service.downloadFic(Uri.parse('https://archiveofourown.org/works/55'));
-
-      expect(download.fileName, 'Secret Fic.epub');
-      expect(fakeClient.downloadCalls, 2);
-      expect(fakeClient.loginCalls, 1);
-      expect(fakeSettings.session, 'token-myuser');
-    });
+        expect(download.fileName, 'Secret Fic.epub');
+        expect(fakeClient.downloadCalls, 2);
+        expect(fakeClient.loginCalls, 1);
+        expect(fakeSettings.session, 'token-myuser');
+      },
+    );
 
     group('FanFiction.net', () {
       final ffnUri = Uri.parse('https://www.fanfiction.net/s/5782108/1/Story');
@@ -498,12 +503,12 @@ void main() {
 
       test('loginFfn does not persist anything when the login fails', () async {
         final fakeSettings = _FakeSettings();
-        final fakeClient = FakeFicfetchClient()..ffnLoginError = const AuthFailedError('nope');
+        final fakeClient = FakeFicfetchClient()..ffnLoginError = const AuthFailedException('nope');
         final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
 
         await expectLater(
           service.loginFfn(email: 'me@example.com', password: 'bad'),
-          throwsA(isA<AuthFailedError>()),
+          throwsA(isA<AuthFailedException>()),
         );
         expect(fakeSettings.ffnSession, isNull);
         expect(fakeSettings.ffnCredentials, isNull);
@@ -527,7 +532,7 @@ void main() {
           ..ffnSession = 'stale'
           ..ffnCredentials = (email: 'me@example.com', password: 'pw');
         final fakeClient = FakeFicfetchClient(ffnResult)
-          ..nextFetchError = const AuthRequiredError('expired');
+          ..nextFetchError = const AuthRequiredException('expired');
         final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
 
         await service.fetchFicMetadata(ffnUri);
@@ -545,8 +550,8 @@ void main() {
             ..ffnSession = 'stale'
             ..ffnCredentials = (email: 'me@example.com', password: 'pw');
           final fakeClient = FakeFicfetchClient(ffnResult)
-            ..nextFetchError = const AuthRequiredError('expired')
-            ..ffnLoginError = const FetchError('offline');
+            ..nextFetchError = const AuthRequiredException('expired')
+            ..ffnLoginError = const FetchException('offline');
           final service = MetadataService(
             fakeSettings,
             fakeClient,
@@ -568,8 +573,8 @@ void main() {
           ..ffnSession = 'stale'
           ..ffnCredentials = (email: 'me@example.com', password: 'old-pw');
         final fakeClient = FakeFicfetchClient(ffnResult)
-          ..nextFetchError = const AuthRequiredError('expired')
-          ..ffnLoginError = const AuthFailedError('Login failed: Login error');
+          ..nextFetchError = const AuthRequiredException('expired')
+          ..ffnLoginError = const AuthFailedException('Login failed: Login error');
         final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
 
         final meta = await service.fetchFicMetadata(ffnUri);

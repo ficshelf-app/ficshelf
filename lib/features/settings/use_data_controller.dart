@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:ficfetch/ficfetch.dart' show Site;
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/model/site_label.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
@@ -154,7 +154,7 @@ String _describeRefresh(RefreshReport report) => switch (report) {
     'Checked $checked ${checked == 1 ? 'fic' : 'fics'}',
     '${updates.length} updated',
     if (failed > 0) '$failed failed',
-    if (cooledDown.isNotEmpty) '${cooledDown.map(_siteLabel).join(', ')} paused',
+    if (cooledDown.isNotEmpty) '${cooledDown.map((site) => site.label).join(', ')} paused',
   ].join(' · '),
 };
 
@@ -165,7 +165,7 @@ String? _describeStatus(RefreshStatus status, DateTime now) {
       '${status.lastUpdates} ${status.lastUpdates == 1 ? 'update' : 'updates'}',
     ],
     for (final MapEntry(key: site, value: until) in status.pausedUntil.entries)
-      '${_siteLabel(site)} paused until ${DateFormat.jm().format(until)}',
+      '${site.label} paused until ${DateFormat.jm().format(until)}',
   ];
   return parts.isEmpty ? null : parts.join(' · ');
 }
@@ -175,10 +175,4 @@ String _ago(Duration elapsed) => switch (elapsed) {
   Duration(inHours: < 1, :final inMinutes) => '${inMinutes}m ago',
   Duration(inDays: < 1, :final inHours) => '${inHours}h ago',
   Duration(:final inDays) => '${inDays}d ago',
-};
-
-String _siteLabel(Site site) => switch (site) {
-  .ao3 => 'AO3',
-  .ffn => 'FanFiction.net',
-  .siye => 'SIYE',
 };

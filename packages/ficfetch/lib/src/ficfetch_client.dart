@@ -13,7 +13,7 @@ import 'scrapers/ao3.dart';
 import 'scrapers/ao3.dart' as ao3;
 import 'scrapers/ffn.dart';
 import 'scrapers/fichub.dart';
-import 'scrapers/internal.dart';
+import 'scrapers/common.dart';
 import 'scrapers/siye.dart';
 
 typedef _Sourced<T> = ({T value, FicSource source});
@@ -53,7 +53,7 @@ Future<_Sourced<T>> _from<T>(FicSource source, Future<T> pending) async =>
 /// native library actually loads (iOS/Android) — on desktop it silently
 /// degrades to a plain `package:http` client, so check `isNative` before
 /// assuming a browser fingerprint is in play. A block is reported as a
-/// [FetchError], never as [StoryNotFoundError], so a live story is never
+/// [FetchException], never as [StoryNotFoundException], so a live story is never
 /// mistaken for a deleted one.
 ///
 /// See `docs/research/bot_bypass.md` for the measurements.
@@ -101,7 +101,7 @@ class FicfetchClient {
   /// needs raw TCP sockets, so on web use [FfnApiClient.viaProxy].
   ///
   /// [ffnScrapeLimit], if set, is the longest FanFiction.net story, in
-  /// chapters, that is scraped; longer ones throw [ChapterLimitError] unless
+  /// chapters, that is scraped; longer ones throw [ChapterLimitException] unless
   /// the app API serves them. See [ffnScrapeChapterLimit] for the app's value.
   FicfetchClient(
     this._httpClient, {
@@ -136,28 +136,21 @@ class FicfetchClient {
   /// With a [source], only that source is asked.
   ///
   /// Optionally accepts an [ao3SessionToken] for accessing restricted AO3
-  /// works. The token is sent as `_otwarchive_session=<token>` cookie.  ///
-  /// [headers] is merged over the per-site defaults, and currently applies
-  /// to FanFiction.net only — it exists so a caller on a plain
-  /// (non-impersonating) client can set a browser `User-Agent`. See
-  /// [ffnDesktopUserAgent]. Do not pass one when the client impersonates a
-  /// browser: its own User-Agent is matched to its TLS fingerprint, and
-  /// overriding it invites a block. Headers passed for AO3 or SIYE URLs are
-  /// ignored.  ///
-  /// Throws [UnsupportedUrlError] if the URL host is not recognized.
-  /// Throws [AuthRequiredError] if the story requires authentication.
-  /// Throws [StoryNotFoundError] if the story does not exist.
-  /// Throws [ParseError] if the page is not a recognisable story page.
-  /// Throws [FetchError] if the fetch failed — including a Cloudflare
+  /// works. The token is sent as `_otwarchive_session=<token>` cookie.
+  ///
+  /// Throws [UnsupportedUrlException] if the URL host is not recognized.
+  /// Throws [AuthRequiredException] if the story requires authentication.
+  /// Throws [StoryNotFoundException] if the story does not exist.
+  /// Throws [ParseException] if the page is not a recognisable story page.
+  /// Throws [FetchException] if the fetch failed — including a Cloudflare
   /// anti-bot challenge, which is deliberately *not* reported as
-  /// [StoryNotFoundError] so that a blocked request is never mistaken for a
+  /// [StoryNotFoundException] so that a blocked request is never mistaken for a
   /// deleted story.
-  /// Throws [FetchError] if both clients fail to fetch the story.
+  /// Throws [FetchException] if both clients fail to fetch the story.
   Future<FicMetadata> fetchMetadata(
     String url, {
     String? ao3SessionToken,
     String? ffnSessionToken,
-    Map<String, String>? headers,
     String? fichubUserAgent,
     bool useFichub = true,
     void Function(FicSource source)? onSource,
@@ -181,7 +174,7 @@ class FicfetchClient {
         ),
       ..._transportContestants(
         normalized.site,
-        (client) => _dispatch(client, url, ao3SessionToken, headers),
+        (client) => _dispatch(client, url, ao3SessionToken),
         asks: asks,
       ),
     ];
@@ -228,17 +221,16 @@ class FicfetchClient {
   /// crawl between chapters.
   ///
   /// FicHub is not involved: it only returns finished EPUBs, never text.
-  /// See [fetchMetadata] for the errors thrown and the meaning of [headers].
+  /// See [fetchMetadata] for the errors thrown.
   ///
   /// With an [ffnSessionToken], FanFiction.net stories come from the app API
   /// and fall back to scraping on any failure except a rejected token, which
-  /// throws [AuthRequiredError]. Scraping a story longer than the client's
-  /// `ffnScrapeLimit` throws [ChapterLimitError].
+  /// throws [AuthRequiredException]. Scraping a story longer than the client's
+  /// `ffnScrapeLimit` throws [ChapterLimitException].
   Future<FicContent> fetchContent(
     String url, {
     String? ao3SessionToken,
     String? ffnSessionToken,
-    Map<String, String>? headers,
     Duration chapterDelay = const Duration(seconds: 1),
     bool Function() isCancelled = neverCancelled,
     void Function(FicSource source)? onSource,
@@ -248,7 +240,6 @@ class FicfetchClient {
       url,
       ao3SessionToken: ao3SessionToken,
       ffnSessionToken: ffnSessionToken,
-      headers: headers,
       chapterDelay: chapterDelay,
       isCancelled: isCancelled,
       raceSources: raceSources,
@@ -261,12 +252,11 @@ class FicfetchClient {
     String url, {
     required String? ao3SessionToken,
     required String? ffnSessionToken,
-    required Map<String, String>? headers,
     required Duration chapterDelay,
     required bool Function() isCancelled,
     required bool raceSources,
   }) async {
-    final (:canonicalUrl, :site) = normalizeUrl(url);
+    final (:canonicalUrl, :site, id: _) = normalizeUrl(url);
     _validateAo3Token(site, ao3SessionToken);
 
     Future<_Sourced<T>> race<T>(Future<T> Function(Client) run) =>
@@ -297,7 +287,7 @@ class FicfetchClient {
                 sessionToken: ffnSessionToken!,
               ),
             );
-          } on AuthRequiredError {
+          } on AuthRequiredException {
             rethrow;
           } on FicfetchException catch (e) {
             debugLog?.call(
@@ -306,10 +296,8 @@ class FicfetchClient {
           }
         }
         final firstPage = await race(
-          (client) async => (
-            client: client,
-            html: await fetchFfnPage(client, canonicalUrl, headers: headers),
-          ),
+          (client) async =>
+              (client: client, html: await fetchFfnPage(client, canonicalUrl)),
         );
         final first = firstPage.value;
         _throwIfOverScrapeLimit(first.html, canonicalUrl, ffnSessionToken);
@@ -319,7 +307,6 @@ class FicfetchClient {
             first.client,
             canonicalUrl,
             first.html,
-            headers: headers,
             chapterDelay: chapterDelay,
             isCancelled: isCancelled,
           ),
@@ -337,14 +324,13 @@ class FicfetchClient {
   /// its own. When FicHub wins, a still-running
   /// FanFiction.net crawl is cancelled before its next chapter request.
   ///
-  /// Throws [UnsupportedUrlError] if the URL host is not recognized.
-  /// Throws [FetchError] if the fetch or EPUB download fails, and
-  /// [ChapterLimitError] or [AuthRequiredError] as described on [fetchContent].
+  /// Throws [UnsupportedUrlException] if the URL host is not recognized.
+  /// Throws [FetchException] if the fetch or EPUB download fails, and
+  /// [ChapterLimitException] or [AuthRequiredException] as described on [fetchContent].
   Future<FicEpub> downloadEpub(
     String url, {
     String? ao3SessionToken,
     String? ffnSessionToken,
-    Map<String, String>? headers,
     String? fichubUserAgent,
     bool useFichub = true,
     Duration chapterDelay = const Duration(seconds: 1),
@@ -352,7 +338,7 @@ class FicfetchClient {
     void Function(FicSource source)? onSource,
     bool raceSources = true,
   }) async {
-    final (:canonicalUrl, :site) = normalizeUrl(url);
+    final (:canonicalUrl, :site, id: _) = normalizeUrl(url);
     _validateAo3Token(site, ao3SessionToken);
 
     final settled = Completer<void>();
@@ -366,7 +352,6 @@ class FicfetchClient {
               canonicalUrl,
               ao3SessionToken: ao3SessionToken,
               ffnSessionToken: ffnSessionToken,
-              headers: headers,
               chapterDelay: chapterDelay,
               isCancelled: () => settled.isCompleted,
               raceSources: raceSources,
@@ -412,11 +397,11 @@ class FicfetchClient {
 
   /// Authenticates with AO3 using credentials and returns the active [Ao3AuthSession].
   ///
-  /// Tries the direct client first. If that fails with a [FetchError] (such as
+  /// Tries the direct client first. If that fails with a [FetchException] (such as
   /// a Cloudflare challenge) and a proxy client was provided, retries once
   /// through the proxy. The attempts run in sequence rather than racing, so the
   /// credentials are never sent to two endpoints at once, and an
-  /// [AuthFailedError] is never retried.
+  /// [AuthFailedException] is never retried.
   Future<Ao3AuthSession> loginAo3({
     required String username,
     required String password,
@@ -432,7 +417,7 @@ class FicfetchClient {
     final proxy = _proxyClient;
     try {
       return await login(_httpClient);
-    } on FetchError catch (e) {
+    } on FetchException catch (e) {
       if (proxy == null) rethrow;
       debugLog?.call(
         '[ficfetch] AO3 direct login failed ($e); retrying via proxy',
@@ -444,7 +429,7 @@ class FicfetchClient {
   /// Authenticates with FanFiction.net's app API and returns the
   /// `ffnSessionToken` for later calls.
   ///
-  /// Throws [AuthFailedError] for bad credentials and [FetchError] when the
+  /// Throws [AuthFailedException] for bad credentials and [FetchException] when the
   /// app servers cannot be reached.
   Future<String> loginFfn({required String email, required String password}) =>
       _ffnApi.login(email, password);
@@ -467,8 +452,8 @@ class FicfetchClient {
   ///
   /// If every future fails, the error thrown is the most *specific* one
   /// rather than whichever happened to arrive first: a definitive answer
-  /// (`StoryNotFoundError`, `ParseError`, `AuthRequiredError`) is preferred
-  /// over a transient [FetchError]. Otherwise a fast, unhelpful "blocked"
+  /// (`StoryNotFoundException`, `ParseException`, `AuthRequiredException`) is preferred
+  /// over a transient [FetchException]. Otherwise a fast, unhelpful "blocked"
   /// error from one client would mask the real reason the story could not
   /// be fetched.
   ///
@@ -581,13 +566,13 @@ class FicfetchClient {
     return best;
   }
 
-  /// Lower rank wins. Non-[FetchError] failures are definitive, so they
-  /// outrank a generic fetch failure. A [FetchError.declined] answer ranks
+  /// Lower rank wins. Non-[FetchException] failures are definitive, so they
+  /// outrank a generic fetch failure. A [FetchException.declined] answer ranks
   /// last: it says nothing about why the story's own site failed, which is
   /// the reason a caller can act on.
   static int _rank(Object error) => switch (error) {
-    FetchError(declined: true) => 2,
-    FetchError() => 1,
+    FetchException(declined: true) => 2,
+    FetchException() => 1,
     _ => 0,
   };
 
@@ -628,7 +613,7 @@ class FicfetchClient {
     final chapters = parseFfn(firstPageHtml, canonicalUrl).chapterCount ?? 1;
     if (chapters <= limit) return;
     final story = 'This FanFiction.net story has $chapters chapters';
-    throw ChapterLimitError(
+    throw ChapterLimitException(
       ffnSessionToken == null
           ? '$story. Stories longer than $limit chapters need a FanFiction.net '
                 'login.'
@@ -642,7 +627,7 @@ class FicfetchClient {
 
   static void _validateAo3Token(Site site, String? token) {
     if (site == Site.ao3 && token != null && !validateSessionToken(token)) {
-      throw UnsupportedUrlError('Invalid AO3 session token');
+      throw AuthRequiredException('Invalid AO3 session token');
     }
   }
 
@@ -651,15 +636,14 @@ class FicfetchClient {
     Client client,
     String url,
     String? sessionToken,
-    Map<String, String>? headers,
   ) async {
-    final (:canonicalUrl, :site) = normalizeUrl(url);
+    final (:canonicalUrl, :site, id: _) = normalizeUrl(url);
 
     _validateAo3Token(site, sessionToken);
 
     return switch (site) {
       Site.ao3 => fetchAo3(client, canonicalUrl, sessionToken: sessionToken),
-      Site.ffn => fetchFfn(client, canonicalUrl, headers: headers),
+      Site.ffn => fetchFfn(client, canonicalUrl),
       Site.siye => fetchSiye(client, canonicalUrl),
     };
   }

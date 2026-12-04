@@ -20,9 +20,9 @@ void main() {
 
   test('maps fetch failures without the manual entry advice', () {
     final withStatus = userMessage(
-      const FetchError('AO3 returned status 503', statusCode: 503, site: 'AO3'),
+      const FetchException('AO3 returned status 503', statusCode: 503, site: Site.ao3),
     );
-    final withoutStatus = userMessage(const FetchError('Request timed out after 20s'));
+    final withoutStatus = userMessage(const FetchException('Request timed out after 20s'));
 
     expect(withStatus, startsWith('AO3 is refusing requests (503).'));
     expect(withoutStatus, startsWith("Couldn't fetch details."));
@@ -32,20 +32,20 @@ void main() {
 
   test('maps the other ficfetch failures', () {
     expect(
-      userMessage(const UnsupportedUrlError('Unsupported URL host: x')),
+      userMessage(const UnsupportedUrlException('Unsupported URL host: x')),
       contains('supported'),
     );
-    expect(userMessage(const StoryNotFoundError('missing')), startsWith('Story not found'));
-    expect(userMessage(const ParseError('no title')), startsWith("Couldn't read that page"));
+    expect(userMessage(const StoryNotFoundException('missing')), startsWith('Story not found'));
+    expect(userMessage(const ParseException('no title')), startsWith("Couldn't read that page"));
   });
 
   test('keeps readable login failures and hides technical ones', () {
     expect(
-      userMessage(const AuthFailedError("The password or user name you entered doesn't match")),
+      userMessage(const AuthFailedException("The password or user name you entered doesn't match")),
       "The password or user name you entered doesn't match",
     );
     final technical = userMessage(
-      const AuthFailedError('AO3 login failed: no session cookie returned (status 302)'),
+      const AuthFailedException('AO3 login failed: no session cookie returned (status 302)'),
     );
     expect(technical, isNot(contains('302')));
   });

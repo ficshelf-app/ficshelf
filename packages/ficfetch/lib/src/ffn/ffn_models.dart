@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import '../exceptions.dart';
 import '../models.dart';
 import '../scrapers/common.dart';
-import '../scrapers/internal.dart';
 
 const _completeStatusId = 2;
 const _contentHashLength = 8;

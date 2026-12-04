@@ -23,8 +23,8 @@ are verbatim live responses.
   the first success wins. With `raceSources: false` it is tried **last**, only
   after the FFN app and the site have failed.
 - A win is reported as `FicSource.fichub` through `onSource`.
-- It is not gated by site. Whatever `normalizeUrl` accepts is offered to FicHub
-  (`fichubKnownSites` lists AO3, FFN and SIYE, but is informational).
+- It is not gated by site. Whatever `normalizeUrl` accepts is offered to
+  FicHub.
 - **Privacy:** every URL asked about is disclosed to FicHub, a third party.
 - On web, `fichub.net` serves no CORS headers, so requests ride the proxy
   client (`fichub.net` is in `allowedProxyHosts`).
@@ -68,15 +68,15 @@ code proves nothing on its own.
 
 | Condition | Result |
 | --- | --- |
-| HTTP 429 | `FetchError`. Retried up to 3 times with backoff, honouring `Retry-After`. |
-| Any other non-200 | `FetchError('FicHub returned status N')`. |
-| Body is not JSON, or not a JSON object | `FetchError`. An upstream fault, not a statement about the story. |
-| `err` present and not `0` | `FetchError('FicHub could not produce this fic …')`, with `site: 'FicHub'`. |
-| `err: -7` | The same `FetchError`, also flagged `declined: true`. |
-| No `title` in meta | `FetchError`. |
-| No `epub_url` | `FetchError`. |
+| HTTP 429 | `FetchException`. Retried up to 3 times with backoff, honouring `Retry-After`. |
+| Any other non-200, including the EPUB file download | `FetchException('FicHub returned status N')`, with `statusCode` and `fichub: true`. |
+| Body is not JSON, or not a JSON object | `FetchException`. An upstream fault, not a statement about the story. |
+| `err` present and not `0` | `FetchException('FicHub could not produce this fic …')`, with `fichub: true`. |
+| `err: -7` | The same `FetchException`, also flagged `declined: true`. |
+| No `title` in meta | `FetchException`. |
+| No `epub_url` | `FetchException`. |
 
-**FicHub never produces `StoryNotFoundError`.** This is deliberate.
+**FicHub never produces `StoryNotFoundException`.** This is deliberate.
 
 - `err: -1, ret: 1` is "unknown source or ident format".
 - `err: -1, ret: 2` is "understood the source, could not produce the fic".
@@ -85,13 +85,13 @@ code proves nothing on its own.
   find fic"`, because FicHub does not fetch SIYE on demand the way it does AO3
   and FFN.
 - Reporting that as not-found would make a caller discard a story that is still
-  up. A `FetchError` also ranks below a definitive error in the failure
-  selection, so a real `StoryNotFoundError` from a first-party parser wins.
+  up. A `FetchException` also ranks below a definitive error in the failure
+  selection, so a real `StoryNotFoundException` from a first-party parser wins.
 
 `err: -7` means exports are disabled for the fic ("possibly due to author
-request"). It is a `FetchError` with `declined: true`: the source answered and
+request"). It is a `FetchException` with `declined: true`: the source answered and
 will not serve this fic, so retrying cannot help. In the failure selection a
-declined answer ranks **below** every other `FetchError`, so a real refusal
+declined answer ranks **below** every other `FetchException`, so a real refusal
 from the story's own site (AO3's 418 during an outage, say) is what the caller
 sees, not FicHub's faster and less relevant "no".
 
@@ -132,10 +132,10 @@ Tags:
 - **AO3.** FicHub reportedly stopped serving AO3 around 2026-11-02, when AO3
   itself was offline. What `/api/v0/epub` now returns for an AO3 URL
   (`err -7`, another error, or a timeout) has not been confirmed. Any such
-  response becomes a `FetchError`, so the other sources still apply, and
+  response becomes a `FetchException`, so the other sources still apply, and
   `err -7` is additionally flagged `declined`.
 - **Concurrency.** FicHub asks callers not to make concurrent requests. A
   racing client does run FicHub alongside other sources, but never issues two
   FicHub requests for one call.
-- **Unstable API.** A shape change shows up as a `FetchError` or a missing
+- **Unstable API.** A shape change shows up as a `FetchException` or a missing
   field, not a crash.

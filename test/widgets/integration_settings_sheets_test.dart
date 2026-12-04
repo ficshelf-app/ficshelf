@@ -255,7 +255,7 @@ void main() {
     });
 
     testWidgets('stores nothing and stays open when the login is rejected', (tester) async {
-      await openSheet(tester, const AuthFailedError('Login failed: Login error'));
+      await openSheet(tester, const AuthFailedException('Login failed: Login error'));
 
       final fields = find.byType(M3ETextFormField);
       await tester.enterText(fields.at(0), 'me@example.com');

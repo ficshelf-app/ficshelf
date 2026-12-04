@@ -4,16 +4,8 @@ import 'package:http/http.dart';
 
 import '../exceptions.dart';
 import '../models.dart';
+import '../normalize.dart';
 import 'common.dart';
-import 'internal.dart';
-
-String _extractSid(String canonicalUrl) {
-  final m = RegExp(r'sid=(\d+)').firstMatch(canonicalUrl);
-  if (m == null) {
-    throw StoryNotFoundError('SIYE canonical URL missing sid');
-  }
-  return m.group(1)!;
-}
 
 /// Extracts label/value pairs from a SIYE metadata table.
 ///
@@ -79,7 +71,7 @@ FicMetadata parseSiye(
   final storyDoc = html_parser.parse(storyHtml);
   final metatable = storyDoc.querySelector('table[width="95%"]');
   if (metatable == null) {
-    throw StoryNotFoundError('SIYE metadata table not found');
+    throw StoryNotFoundException('SIYE metadata table not found');
   }
 
   final titleEl = metatable.querySelector('h3');
@@ -104,7 +96,7 @@ FicMetadata parseSiye(
   final warnings = labels['Warnings'] ?? '';
   final description = _storySummary(metatable);
 
-  final sid = _extractSid(canonicalUrl);
+  final sid = normalizeUrl(canonicalUrl).id;
   final authorDoc = html_parser.parse(authorHtml);
   final titleA = authorDoc.querySelector('a[href="viewstory.php?sid=$sid"]');
 
@@ -206,19 +198,19 @@ FicMetadata parseSiye(
 /// the combined metadata.
 Future<FicMetadata> fetchSiye(Client client, String url) async {
   // Fetch story page
-  final storyResp = await getOrThrow(client, Uri.parse(url), 'SIYE');
+  final storyResp = await getOrThrow(client, Uri.parse(url), site: Site.siye);
   final storyHtml = decodeBody(storyResp);
 
   // Extract author link from story page
   final storyDoc = html_parser.parse(storyHtml);
   final authorA = storyDoc.querySelector('a[href^="viewuser.php?uid="]');
   if (authorA == null) {
-    throw StoryNotFoundError('SIYE author link not found');
+    throw StoryNotFoundException('SIYE author link not found');
   }
   final authorUrl = Uri.parse(url).resolve(authorA.attributes['href']!);
 
   // Fetch author page
-  final authorResp = await getOrThrow(client, authorUrl, 'SIYE author page');
+  final authorResp = await getOrThrow(client, authorUrl, site: Site.siye);
 
   return parseSiye(storyHtml, decodeBody(authorResp), url);
 }
@@ -271,12 +263,12 @@ Future<FicContent> fetchSiyeContent(Client client, String url) async {
   final printUrl = Uri.parse(url).replace(
     queryParameters: {
       'action': 'printable',
-      'sid': _extractSid(url),
+      'sid': normalizeUrl(url).id,
       'textsize': '0',
       'chapter': 'all',
     },
   );
-  final response = await getOrThrow(client, printUrl, 'SIYE print view');
+  final response = await getOrThrow(client, printUrl, site: Site.siye);
   return FicContent(
     metadata: metadata,
     chapters: parseSiyeChapters(decodeBody(response)),

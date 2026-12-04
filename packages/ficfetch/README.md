@@ -72,12 +72,11 @@ Key options on `FicfetchClient` and its fetch methods:
 
 - `proxyClient`: optional secondary `http.Client` raced against the primary client.
 - `ffnApi`: `FfnApiClient` instance used when `ffnSessionToken` is supplied (defaults to direct TCP via `FfnApiClient()`; pass `FfnApiClient.viaProxy(...)` on web).
-- `ffnScrapeLimit`: optional max chapter count for unauthenticated FFN web scraping (e.g. `ffnScrapeChapterLimit = 15`); longer stories throw `ChapterLimitError`.
+- `ffnScrapeLimit`: optional max chapter count for unauthenticated FFN web scraping (e.g. `ffnScrapeChapterLimit = 15`); longer stories throw `ChapterLimitException`.
 - `useFichub`: set `false` per call on `fetchMetadata` or `downloadEpub` to keep the URL off FicHub entirely (defaults to `true`).
 - `raceSources`: set `false` to try sources one at a time in priority order instead of racing them concurrently (defaults to `true`).
 - `source` (`fetchMetadata` only): restrict the request to a single `FicSource` (`ffnApp`, `direct`, `proxy`, or `fichub`).
 - `onSource`: callback receiving the `FicSource` that answered the request.
-- `headers`: extra headers merged onto FFN scrape requests (for example `ffnDesktopUserAgent` on non-impersonating `IOClient` setups; ignored for AO3/SIYE).
 
 ## Command line
 
@@ -136,8 +135,8 @@ The CLI and `ficfetch-server` wrap requests in `CurlImpersonateClient` (Chrome A
 
 - `loginAo3({required String username, required String password, bool rememberMe = true})`
   returns an `Ao3AuthSession` (`sessionToken` + `username`). It tries the
-  direct client first and falls back once to `proxyClient` on `FetchError`
-  (never racing credentials or retrying `AuthFailedError`). Standalone
+  direct client first and falls back once to `proxyClient` on `FetchException`
+  (never racing credentials or retrying `AuthFailedException`). Standalone
   `loginAo3(client, ...)` is also exported.
 - `loginFfn({required String email, required String password})` authenticates
   with FanFiction.net's official Android app API and returns an
@@ -203,8 +202,8 @@ By default, `fetchMetadata` races the FFN app API (when `ffnSessionToken` is set
 Caveats:
 
 - A winner is not a better answer. FicHub's data is their parse of someone else's site and can be staler than a fresh direct scrape. A race returns whichever finished first, not whichever is most accurate.
-- FicHub never reports "not found". When it cannot produce a fic it returns `err: -1`, which ficfetch surfaces as a `FetchError`: a transient failure, not a deletion. This is deliberate. A live SIYE story returns exactly that response, because FicHub does not fetch SIYE on demand the way it does for AO3 and FFN, and treating that as "gone" would tell callers to cache away a story that is still up. A real `StoryNotFoundError` from ficfetch's own parser still wins the race.
-- A declined answer ranks last. FicHub's `err: -7` ("exports are unavailable for this fic, possibly due to author request") becomes a `FetchError` with `declined: true`. When every contestant fails, a declined answer loses to any other `FetchError`, so a real refusal from the story's own site (such as AO3's 418 while it is down) is the one reported.
+- FicHub never reports "not found". When it cannot produce a fic it returns `err: -1`, which ficfetch surfaces as a `FetchException`: a transient failure, not a deletion. This is deliberate. A live SIYE story returns exactly that response, because FicHub does not fetch SIYE on demand the way it does for AO3 and FFN, and treating that as "gone" would tell callers to cache away a story that is still up. A real `StoryNotFoundException` from ficfetch's own parser still wins the race.
+- A declined answer ranks last. FicHub's `err: -7` ("exports are unavailable for this fic, possibly due to author request") becomes a `FetchException` with `declined: true`. When every contestant fails, a declined answer loses to any other `FetchException`, so a real refusal from the story's own site (such as AO3's 418 while it is down) is the one reported.
 
 All sites ficfetch parses are offered to FicHub, including SIYE. FicHub indexes far more sources than ficfetch has adapters for. Requests to FicHub are serialized per isolate.
 
@@ -233,17 +232,17 @@ final client = FicfetchClient(
 ```
 [ficfetch] direct starting
 [ficfetch] FicHub starting
-[ficfetch] direct failed after 2103ms: FetchError: FanFiction.net returned
+[ficfetch] direct failed after 2103ms: FetchException: FanFiction.net returned
            an anti-bot challenge...
-[ficfetch] FicHub failed after 940ms: FetchError: FicHub could not produce
+[ficfetch] FicHub failed after 940ms: FetchException: FicHub could not produce
            this fic (err -1, ret 2): unable to find fic
-[ficfetch]   direct -> FetchError: ...
+[ficfetch]   direct -> FetchException: ...
       #0      fetchFfn (package:ficfetch/src/scrapers/ffn.dart:247:10)
       #1      ...
-[ficfetch]   FicHub -> FetchError: ...
+[ficfetch]   FicHub -> FetchException: ...
       #0      fetchFichub (package:ficfetch/src/scrapers/fichub.dart:57:26)
       #1      ...
-[ficfetch] all 2 contestants failed; rethrowing FetchError from "direct"
+[ficfetch] all 2 contestants failed; rethrowing FetchException from "direct"
 ```
 
 Contestants are also named when one wins, and when a loser fails *after* the race was decided, which is otherwise silently swallowed. Nothing is logged when `debugLog` is null.
@@ -260,7 +259,7 @@ $ dart run ficfetch:ficfetch-server [port] [host]   # defaults: 8080, 0.0.0.0
 |----------|---------|
 | `GET /fetch?url=<encoded>` | Fetches pages from `allowedProxyHosts` (AO3, FFN, SIYE, and `fichub.net`), reconstructing AO3 cookies from `X-AO3-Session` and `X-AO3-Accepted-TOS` |
 | `POST /ao3/login` | Authenticates `{username, password, remember_me?}` against AO3 and returns an `Ao3AuthSession` JSON object |
-| `POST /ffn/api` | Relays `{path, fields?, token?}` for `allowedFfnProxyPaths` (`/apn/login/v3`, `/api/story/info`, `/api/story/download/v2`) over FFN's encrypted app tunnel |
+| `POST /ffn/api` | Relays `{path, fields?, token?}` for the app API paths `isAllowedFfnProxyPath` accepts (`/apn/login/v3`, `/api/story/info`, `/api/story/download/v2`) over FFN's encrypted app tunnel |
 
 CORS headers are emitted for `localhost`, `127.0.0.1`, `ficshelf.app`, and `*.ficshelf.app`. A Docker Compose + Caddy setup lives under `deploy/`.
 
@@ -285,7 +284,6 @@ class FicMetadata {
   final String status;         // "Completed" | "Ongoing"
   final String? description;
 
-  factory FicMetadata.fromJson(Map<String, dynamic> json);
   Map<String, dynamic> toJson();  // JSON-serializable
 }
 
@@ -317,29 +315,30 @@ class Ao3AuthSession {
 
 ## Exceptions
 
-All exceptions extend the sealed `FicfetchException` class. Each `*Exception` also has a `*Error` typedef (for example `FetchError` for `FetchException`):
+All exceptions extend the sealed `FicfetchException` class:
 
 | Exception | Meaning |
 |-----------|---------|
-| `UnsupportedUrlError` (`UnsupportedUrlException`) | URL host not recognized, missing required identifiers, or invalid AO3 token format |
-| `AuthRequiredError` (`AuthRequiredException`) | Story requires authentication (restricted AO3 work or rejected FFN session token) |
-| `AuthFailedError` (`AuthFailedException`) | Login failed (e.g. invalid username/email or password) |
-| `StoryNotFoundError` (`StoryNotFoundException`) | Story not found on the target site |
-| `ChapterLimitError` (`ChapterLimitException`) | FFN story exceeds `ffnScrapeLimit` chapters when scraped without a working FFN app login |
-| `ParseError` (`ParseException`) | Page or API payload received but could not be parsed |
-| `FetchError` (`FetchException`) | Upstream fetch failed (timeout, block, transport error, or declined FicHub response) |
+| `UnsupportedUrlException` | URL host not recognized or missing required identifiers |
+| `AuthRequiredException` | Story requires authentication (restricted AO3 work, malformed AO3 session token, or rejected FFN session token) |
+| `AuthFailedException` | Login failed (e.g. invalid username/email or password) |
+| `StoryNotFoundException` | Story not found on the target site |
+| `ChapterLimitException` | FFN story exceeds `ffnScrapeLimit` chapters when scraped without a working FFN app login |
+| `ParseException` | Page or API payload received but could not be parsed |
+| `FetchException` | Upstream fetch failed (timeout, block, transport error, or declined FicHub response) |
 
-A `FetchError` carries optional detail so callers need not parse its message:
+A `FetchException` carries optional detail so callers need not parse its message:
 
 | Field | Meaning |
 |-------|---------|
 | `statusCode` | HTTP status of the refusing response, when there was one |
-| `site` | Who refused: `AO3`, `FanFiction.net`, `SIYE` or `FicHub` |
+| `site` | The `Site` that refused, when it was the fic's own site |
+| `fichub` | FicHub refused |
 | `declined` | The source answered but deliberately won't serve this fic (author opt-out, takedown, delisting). Retrying cannot help |
 
 ## Summary text
 
-Every parser turns a site's HTML summary into plain text the same way: markup and styling are dropped, `<br>` becomes a newline, and `<p>` and other block elements become paragraphs separated by a blank line. Source-code whitespace is ignored. The shared helper is `htmlToText` in `lib/src/scrapers/internal.dart`.
+Every parser turns a site's HTML summary into plain text the same way: markup and styling are dropped, `<br>` becomes a newline, and `<p>` and other block elements become paragraphs separated by a blank line. Source-code whitespace is ignored. The shared helper is `htmlToText` in `lib/src/scrapers/common.dart`; the exported `plainText(String)` applies it to a string, keeping the string's own line breaks.
 
 ## Testing
 

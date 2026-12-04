@@ -136,15 +136,15 @@ Future<void> main(List<String> args) async {
         : const JsonEncoder();
     stdout.writeln(encoder.convert(meta.toJson()));
     exit(_ok);
-  } on UnsupportedUrlError catch (e) {
+  } on UnsupportedUrlException catch (e) {
     _fail(_badUsage, 'unsupported_url', e.message);
-  } on StoryNotFoundError catch (e) {
+  } on StoryNotFoundException catch (e) {
     _fail(_notFound, 'not_found', e.message);
-  } on AuthRequiredError catch (e) {
+  } on AuthRequiredException catch (e) {
     _fail(_authRequired, 'auth_required', e.message);
-  } on ParseError catch (e) {
+  } on ParseException catch (e) {
     _fail(_parseFailed, 'parse_error', e.message);
-  } on FetchError catch (e) {
+  } on FetchException catch (e) {
     _fail(_fetchFailed, 'fetch_error', e.message);
   } on Exception catch (e) {
     _fail(_fetchFailed, 'error', '$e');

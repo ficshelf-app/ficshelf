@@ -24,13 +24,21 @@ void main() {
     expect(fic.author.value, 'Author');
     expect(fic.words.value, 1200);
     expect(fic.source.value, 'https://archiveofourown.org/works/1');
-    expect(fic.description.value, 'A  B');
+    expect(fic.description.value, 'A & B');
     expect(fic.chapters.value, 3);
     expect(fic.status.value, FicStatus.ongoing);
     expect(fic.createdAt.value, created);
     expect(fic.updatedAt.value, updated);
     expect(fic.tags.value, '["Fluff","Angst"]');
     expect(fic.readStatus.present, isFalse);
+  });
+
+  test('plainTextDescription keeps real text and converts legacy HTML', () {
+    expect(plainTextDescription('A & B; C'), 'A & B; C');
+    expect(plainTextDescription('&amp;'), '&');
+    expect(plainTextDescription('<p>x</p>'), 'x');
+    expect(plainTextDescription('One\n\nTwo'), 'One\n\nTwo');
+    expect(plainTextDescription(null), '');
   });
 
   test('falls back to form defaults for missing metadata', () {
