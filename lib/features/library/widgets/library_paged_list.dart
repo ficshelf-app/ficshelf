@@ -37,58 +37,61 @@ class LibraryPagedList extends StatelessWidget {
 
     return PagingListener(
       controller: pagingController,
-      builder: (context, state, fetchNextPage) => PagedSliverList<int, Fic>(
-        state: state,
-        fetchNextPage: fetchNextPage,
-        builderDelegate: PagedChildBuilderDelegate<Fic>(
-          itemBuilder: (context, item, index) {
-            final child = LibraryItem(
-              fic: item,
-              position: calculateCardPosition(index, pagingController.items!.length),
-              update: unseenUpdates[item.id],
-            );
+      builder: (context, state, fetchNextPage) {
+        final itemCount = state.pages?.fold(0, (count, page) => count + page.length) ?? 0;
+        return PagedSliverList<int, Fic>(
+          state: state,
+          fetchNextPage: fetchNextPage,
+          builderDelegate: PagedChildBuilderDelegate<Fic>(
+            itemBuilder: (context, item, index) {
+              final child = LibraryItem(
+                fic: item,
+                position: calculateCardPosition(index, itemCount),
+                update: unseenUpdates[item.id],
+              );
 
-            if (index >= 10 || !shouldAnimateItems.value) return child;
+              if (index >= 10 || !shouldAnimateItems.value) return child;
 
-            return child
-                .animate(key: ValueKey(item.id))
-                .fadeIn(duration: 400.ms, delay: (index % 10 * 50).ms)
-                .slideY(
-                  begin: 0.1,
-                  duration: 400.ms,
-                  delay: (index % 10 * 50).ms,
-                  curve: Curves.easeOut,
-                );
-          },
-          firstPageErrorIndicatorBuilder: (context) => errorView(pagingController.refresh),
-          newPageErrorIndicatorBuilder: (context) => errorView(fetchNextPage),
-          noItemsFoundIndicatorBuilder: (context) => isDefault
-              ? const AppStateView(
-                  icon: M3EIcons.bookmark_add_outlined,
-                  title: 'Your library awaits',
-                  message: 'No fics in your list yet. Start by adding your favorite stories.',
-                )
-              : AppStateView(
-                  icon: M3EIcons.filter_alt_off,
-                  title: 'No matching fics',
-                  message: 'Try adjusting your filters or clearing them to see more stories.',
-                  action: M3EButton.icon(
-                    icon: const Icon(M3EIcons.clear),
-                    label: const Text('Clear filters'),
-                    onPressed: onClearFilters,
+              return child
+                  .animate(key: ValueKey(item.id))
+                  .fadeIn(duration: 400.ms, delay: (index % 10 * 50).ms)
+                  .slideY(
+                    begin: 0.1,
+                    duration: 400.ms,
+                    delay: (index % 10 * 50).ms,
+                    curve: Curves.easeOut,
+                  );
+            },
+            firstPageErrorIndicatorBuilder: (context) => errorView(pagingController.refresh),
+            newPageErrorIndicatorBuilder: (context) => errorView(fetchNextPage),
+            noItemsFoundIndicatorBuilder: (context) => isDefault
+                ? const AppStateView(
+                    icon: M3EIcons.bookmark_add_outlined,
+                    title: 'Your library awaits',
+                    message: 'No fics in your list yet. Start by adding your favorite stories.',
+                  )
+                : AppStateView(
+                    icon: M3EIcons.filter_alt_off,
+                    title: 'No matching fics',
+                    message: 'Try adjusting your filters or clearing them to see more stories.',
+                    action: M3EButton.icon(
+                      icon: const Icon(M3EIcons.clear),
+                      label: const Text('Clear filters'),
+                      onPressed: onClearFilters,
+                    ),
                   ),
-                ),
-          noMoreItemsIndicatorBuilder: (context) =>
-              SizedBox(height: AppChrome.shellScrollClearance(context)),
-          firstPageProgressIndicatorBuilder: (context) => Column(
-            children: [
-              for (var i = 0; i < _skeletonCount; i++)
-                LibraryItemShimmer(position: calculateCardPosition(i, _skeletonCount)),
-            ],
+            noMoreItemsIndicatorBuilder: (context) =>
+                SizedBox(height: AppChrome.shellScrollClearance(context)),
+            firstPageProgressIndicatorBuilder: (context) => Column(
+              children: [
+                for (var i = 0; i < _skeletonCount; i++)
+                  LibraryItemShimmer(position: calculateCardPosition(i, _skeletonCount)),
+              ],
+            ),
+            newPageProgressIndicatorBuilder: (context) => const LibraryItemShimmer(position: .last),
           ),
-          newPageProgressIndicatorBuilder: (context) => const LibraryItemShimmer(position: .last),
-        ),
-      ),
+        );
+      },
     );
   }
 }
