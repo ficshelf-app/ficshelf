@@ -87,11 +87,7 @@ class LayoutScreen extends HookWidget {
             bottomNavigationBar: rail
                 ? null
                 : ShellBottomBar(
-                    currentIndex: ShellDestinations.bottomBar.indexWhere(
-                      (d) => d.name == router.topRoute.name,
-                    ),
-                    onSelect: (index) =>
-                        router.selectShellDestination(ShellDestinations.bottomBar[index]),
+                    onSelect: router.selectShellDestination,
                     onAdd: () => _openAdd(context),
                   ),
           ),

@@ -1,14 +1,5 @@
-import 'package:ficshelf/router.gr.dart';
+import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:material_ui/material_ui.dart';
-
-const List<String> _destinationOrder = [
-  DashboardRoute.name,
-  LibraryRoute.name,
-  ShelvesRoute.name,
-  MilestonesRoute.name,
-  TrashRoute.name,
-  SettingsRoute.name,
-];
 
 const _slideFraction = 0.2;
 
@@ -17,7 +8,8 @@ int _pendingDirection = 1;
 int _activeDirection = 1;
 
 void prepareShellTransition({required String from, required String to}) {
-  final delta = _destinationOrder.indexOf(to) - _destinationOrder.indexOf(from);
+  int order(String name) => ShellDestinations.all.indexWhere((d) => d.name == name);
+  final delta = order(to) - order(from);
   _pendingDirection = delta < 0 ? -1 : 1;
 }
 
