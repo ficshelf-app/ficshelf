@@ -80,12 +80,7 @@ Future<bool> runConfirmedAction(
     }
     return true;
   } catch (e, stackTrace) {
-    getIt<ErrorReporter>().handle(
-      e,
-      stackTrace,
-      context: context.mounted ? context : null,
-      message: errorMessage,
-    );
+    getIt<ErrorReporter>().handle(e, stackTrace, context: context, message: errorMessage);
     return false;
   }
 }

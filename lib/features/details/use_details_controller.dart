@@ -107,7 +107,7 @@ DetailsControllerState useDetailsController({
       errorReporter.handle(
         e,
         stackTrace,
-        context: context.mounted ? context : null,
+        context: context,
         message: "Couldn't update finished date. Try again",
       );
     }
@@ -124,7 +124,7 @@ DetailsControllerState useDetailsController({
       errorReporter.handle(
         e,
         stackTrace,
-        context: context.mounted ? context : null,
+        context: context,
         message: "Couldn't save review. Try again",
       );
       return false;

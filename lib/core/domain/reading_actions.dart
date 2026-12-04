@@ -55,7 +55,7 @@ Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatu
     errorReporter.handle(
       e,
       stackTrace,
-      context: context.mounted ? context : null,
+      context: context,
       message: "Couldn't update status. Try again",
     );
   }
@@ -68,7 +68,7 @@ Future<void> saveRating(BuildContext context, String ficId, int rating) async {
     getIt<ErrorReporter>().handle(
       e,
       stackTrace,
-      context: context.mounted ? context : null,
+      context: context,
       message: "Couldn't update rating. Try again",
     );
   }
@@ -112,7 +112,7 @@ Future<void> saveReadChapter(BuildContext context, Fic fic, int chapter, {DateTi
     getIt<ErrorReporter>().handle(
       e,
       st,
-      context: context.mounted ? context : null,
+      context: context,
       message: "Couldn't update chapter. Try again",
     );
   }

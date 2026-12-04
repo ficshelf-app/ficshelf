@@ -13,12 +13,7 @@ Future<bool> runWorking(
     await work();
     return true;
   } catch (e, stackTrace) {
-    getIt<ErrorReporter>().handle(
-      e,
-      stackTrace,
-      context: context.mounted ? context : null,
-      message: errorMessage,
-    );
+    getIt<ErrorReporter>().handle(e, stackTrace, context: context, message: errorMessage);
     return false;
   } finally {
     if (context.mounted) busy.value = false;

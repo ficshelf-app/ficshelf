@@ -71,7 +71,7 @@ DataControllerState useDataController() {
         }
       }
     } catch (e, stackTrace) {
-      errorReporter.handle(e, stackTrace, context: context.mounted ? context : null);
+      errorReporter.handle(e, stackTrace, context: context);
     }
   }, [context, database, errorReporter]);
 
@@ -95,7 +95,7 @@ DataControllerState useDataController() {
         }
       }
     } catch (e, stackTrace) {
-      errorReporter.handle(e, stackTrace, context: context.mounted ? context : null);
+      errorReporter.handle(e, stackTrace, context: context);
     }
   }, [context, database, errorReporter]);
 
