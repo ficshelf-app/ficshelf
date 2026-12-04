@@ -8,11 +8,10 @@ import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
+import 'package:ficshelf/core/domain/reading_actions.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
-import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
-import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
-import 'package:ficshelf/features/shelves/shelf_edit_sheet.dart';
+import 'package:ficshelf/features/shelves/edit_fic_shelves.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -90,33 +89,16 @@ DetailsControllerState useDetailsController({
   final tags = useMemoized(() => fic?.tagList ?? const <String>[], [fic?.tags]);
   final pairings = useMemoized(() => fic?.pairingList ?? const <String>[], [fic?.pairings]);
 
-  final onManageShelves = useCallback(() async {
-    final currentShelfIds = shelves.map((s) => s.id).toList();
-    final result = await showM3EModalBottomSheet<List<String>>(
-      context: context,
-      builder: (sheetContext) => ShelfSelectionSheet(
-        initialSelectedShelfIds: currentShelfIds,
-        onCreateShelf: ShelfEditSheet.show,
-      ),
-    );
+  final onManageShelves = useCallback(() => editFicShelves(context, ficId, shelves), [
+    context,
+    ficId,
+    shelves,
+  ]);
 
-    if (result != null) {
-      await shelvesDao.setFicShelves(ficId, result);
-    }
-  }, [context, ficId, shelves]);
-
-  final onRatingChanged = useCallback((int? rating) async {
-    try {
-      await db.updateRating(ficId, rating == 0 ? null : rating);
-    } catch (e, stackTrace) {
-      errorReporter.handle(
-        e,
-        stackTrace,
-        context: context.mounted ? context : null,
-        message: "Couldn't update rating. Try again",
-      );
-    }
-  }, [context, db, ficId]);
+  final onRatingChanged = useCallback((int rating) => saveRating(context, ficId, rating), [
+    context,
+    ficId,
+  ]);
 
   final onFinishedDateChanged = useCallback((DateTime finishedAt) async {
     try {

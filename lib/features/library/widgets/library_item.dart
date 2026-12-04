@@ -5,7 +5,6 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
-import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/navigation/cover_flight.dart';
 import 'package:ficshelf/core/navigation/fic_pane_scope.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
@@ -13,11 +12,9 @@ import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/core/widgets/domain/refresh_update_badge.dart';
-import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
-import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/widgets/status_pill.dart';
 import 'package:ficshelf/features/library/widgets/library_quick_triage.dart';
-import 'package:ficshelf/features/shelves/shelf_edit_sheet.dart';
+import 'package:ficshelf/features/shelves/edit_fic_shelves.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -60,21 +57,6 @@ class LibraryItem extends HookWidget {
       }
     }
 
-    Future<void> manageShelves(Fic activeFic, List<Shelf> currentShelves) async {
-      if (!context.mounted) return;
-      final shelvesDao = getIt<ShelvesDao>();
-      final selected = await showM3EModalBottomSheet<List<String>>(
-        context: context,
-        builder: (_) => ShelfSelectionSheet(
-          initialSelectedShelfIds: currentShelves.map((s) => s.id).toList(),
-          onCreateShelf: ShelfEditSheet.show,
-        ),
-      );
-      if (selected != null) {
-        await shelvesDao.setFicShelves(activeFic.id, selected);
-      }
-    }
-
     void moveToTrash(Fic activeFic) {
       final ficsDao = getIt<FicsDao>();
       unawaited(ficsDao.deleteFic(activeFic.id));
@@ -94,7 +76,9 @@ class LibraryItem extends HookWidget {
       final canDownload = source != null && source.isNotEmpty;
 
       return QuickTriageActions(
-        onManageShelves: manageShelves,
+        onManageShelves: (activeFic, shelves) async {
+          if (context.mounted) await editFicShelves(context, activeFic.id, shelves);
+        },
         onDownload: canDownload
             ? (activeFic) {
                 if (context.mounted) {

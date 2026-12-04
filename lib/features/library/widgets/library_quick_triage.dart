@@ -11,7 +11,6 @@ import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/button_colors.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_count.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
@@ -191,19 +190,6 @@ class _LibraryQuickTriageOverlay extends HookWidget {
       await changeReadStatus(context, activeFic, newStatus);
     }
 
-    Future<void> onRatingChanged(int rating) async {
-      try {
-        await getIt<FicsDao>().updateRating(activeFic.id, rating == 0 ? null : rating);
-      } catch (e, stackTrace) {
-        getIt<ErrorReporter>().handle(
-          e,
-          stackTrace,
-          context: context.mounted ? context : null,
-          message: "Couldn't update rating. Try again",
-        );
-      }
-    }
-
     return Material(
       type: .transparency,
       child: Stack(
@@ -250,7 +236,7 @@ class _LibraryQuickTriageOverlay extends HookWidget {
                             onPressed: () => dismissAndRun(onOpenDetails),
                             onStatusChanged: (s) => unawaited(onStatusChanged(s)),
                             onStepChapter: (c) => unawaited(saveReadChapter(context, activeFic, c)),
-                            onRatingChanged: (r) => unawaited(onRatingChanged(r)),
+                            onRatingChanged: (r) => unawaited(saveRating(context, activeFic.id, r)),
                           ),
                           FadeTransition(
                             opacity: dockCurve,

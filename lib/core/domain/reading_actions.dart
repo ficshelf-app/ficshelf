@@ -59,6 +59,19 @@ Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatu
   }
 }
 
+Future<void> saveRating(BuildContext context, String ficId, int rating) async {
+  try {
+    await getIt<FicsDao>().updateRating(ficId, rating == 0 ? null : rating);
+  } catch (e, stackTrace) {
+    getIt<ErrorReporter>().handle(
+      e,
+      stackTrace,
+      context: context.mounted ? context : null,
+      message: "Couldn't update rating. Try again",
+    );
+  }
+}
+
 Future<void> saveReadChapter(BuildContext context, Fic fic, int chapter, {DateTime? now}) async {
   try {
     await getIt<FicsDao>().updateReadChapter(fic.id, chapter);
