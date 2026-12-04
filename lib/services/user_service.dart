@@ -1,6 +1,7 @@
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/environments.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
@@ -12,7 +13,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 @Environment(appEnvironment)
 @singleton
 class UserService {
-  new(this._db, this._syncService, this._supabase, this._settings, this._metadata);
+  new(
+    this._db,
+    this._syncService,
+    this._supabase,
+    this._settings,
+    this._metadata,
+    this._errorReporter,
+  );
   static const String _userTypeKey = 'user_type';
   static const String _userIdKey = 'user_id';
   static const String _userEmailKey = 'user_email';
@@ -24,6 +32,7 @@ class UserService {
   final SupabaseClient _supabase;
   final Settings _settings;
   final MetadataService _metadata;
+  final ErrorReporter _errorReporter;
 
   final currentUser = ValueNotifier<AppUser?>(null);
 
@@ -41,8 +50,9 @@ class UserService {
     SupabaseClient supabase,
     Settings settings,
     MetadataService metadata,
+    ErrorReporter errorReporter,
   ) async {
-    final instance = UserService(db, syncService, supabase, settings, metadata);
+    final instance = UserService(db, syncService, supabase, settings, metadata, errorReporter);
     await instance.initialize();
     return instance;
   }
@@ -110,8 +120,8 @@ class UserService {
     if (currentUser.value?.isOnline == true) {
       try {
         await _supabase.auth.signOut();
-      } catch (e) {
-        debugPrint('Sign out failed, continuing with local logout: $e');
+      } catch (e, stackTrace) {
+        _errorReporter.log(e, stackTrace);
       }
     }
 
