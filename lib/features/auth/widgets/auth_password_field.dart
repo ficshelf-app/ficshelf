@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 class AuthPasswordField extends StatelessWidget {
   const new({
-    required this.fieldKey,
     required this.controller,
+    this.fieldKey,
     super.key,
     this.label = 'Password',
     this.validator = _validateLength,
@@ -15,7 +15,7 @@ class AuthPasswordField extends StatelessWidget {
     this.onSubmitted,
     this.animate = false,
   });
-  final Key fieldKey;
+  final Key? fieldKey;
   final TextEditingController controller;
   final String label;
   final FormFieldValidator<String> validator;

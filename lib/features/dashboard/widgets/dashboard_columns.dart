@@ -5,11 +5,11 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/reading_column.dart';
-import 'package:ficshelf/features/dashboard/use_dashboard_controller.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_milestones_card.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_shelves_section.dart';
 import 'package:ficshelf/features/dashboard/widgets/discovery_section.dart';
 import 'package:ficshelf/features/dashboard/widgets/quick_update_section.dart';
+import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DashboardColumns extends StatelessWidget {

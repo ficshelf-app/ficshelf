@@ -1,4 +1,6 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
+import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/book_add_icon.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -7,15 +9,14 @@ import 'package:material_ui/material_ui.dart';
 /// Shell bottom chrome: an expressive floating [M3EToolbar] with the three
 /// primary destinations next to an inline [M3EFab] for adding a fic.
 class ShellBottomBar extends StatelessWidget {
-  const new({required this.currentIndex, required this.onSelect, required this.onAdd, super.key});
+  const new({required this.onSelect, required this.onAdd, super.key});
 
-  final int currentIndex;
-  final ValueChanged<int> onSelect;
+  final ValueChanged<ShellDestination> onSelect;
   final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
-    final activeIndex = currentIndex >= 0 ? currentIndex : null;
+    final activeRoute = context.router.topRoute.name;
 
     return SizedBox(
       height: AppChrome.toolbarHeight,
@@ -31,26 +32,14 @@ class ShellBottomBar extends StatelessWidget {
             M3EToolbar(
               elevation: M3EElevation.level2,
               labelMode: .selectedIcon,
-              screenOffset: 0,
               actions: [
-                M3EToolbarAction(
-                  icon: M3EIcons.dashboard,
-                  label: 'Dashboard',
-                  active: activeIndex == 0,
-                  onPressed: () => onSelect(0),
-                ),
-                M3EToolbarAction(
-                  icon: M3EIcons.collections_bookmark,
-                  label: 'Library',
-                  active: activeIndex == 1,
-                  onPressed: () => onSelect(1),
-                ),
-                M3EToolbarAction(
-                  icon: M3EIcons.settings,
-                  label: 'Settings',
-                  active: activeIndex == 2,
-                  onPressed: () => onSelect(2),
-                ),
+                for (final destination in ShellDestinations.bottomBar)
+                  M3EToolbarAction(
+                    icon: destination.icon,
+                    label: destination.label,
+                    active: destination.name == activeRoute,
+                    onPressed: () => onSelect(destination),
+                  ),
               ],
             ),
             const Spacer(),

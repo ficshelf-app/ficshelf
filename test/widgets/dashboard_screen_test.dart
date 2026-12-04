@@ -325,4 +325,36 @@ void main() {
     expect(find.text('Update available (1.2.0)'), findsNothing);
     expect(settings.dismissedUpdateVersion, '1.2.0');
   });
+
+  testWidgets('dismiss all dismisses every banner in the deck', (tester) async {
+    setupViewport(tester);
+    final updateService = UpdateService(
+      settings,
+      MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'tag_name': 'v1.2.0',
+            'html_url': 'https://github.com/ficshelf-app/ficshelf/releases/tag/v1.2.0',
+          }),
+          200,
+        ),
+      ),
+      currentVersion: '1.0.5',
+      isAndroidOverride: true,
+    );
+    await updateService.checkIfDue();
+    await getIt.unregister<UpdateService>();
+    getIt.registerSingleton<UpdateService>(updateService);
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dismiss all'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Personal project'), findsNothing);
+    expect(find.text('Update available (1.2.0)'), findsNothing);
+    expect(settings.personalProjectNoticeDismissed.value, isTrue);
+    expect(settings.dismissedUpdateVersion, '1.2.0');
+  });
 }

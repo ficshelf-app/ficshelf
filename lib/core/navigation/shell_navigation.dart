@@ -53,6 +53,7 @@ abstract final class ShellDestinations {
 
   static const drawer = <ShellDestination>[dashboard, library, shelves, milestones, trash];
   static const bottomBar = <ShellDestination>[dashboard, library, settings];
+  static const all = <ShellDestination>[...drawer, settings];
 
   static PageRouteInfo _libraryRoute() => libraryMemory.query.toRoute();
 }

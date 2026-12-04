@@ -11,6 +11,8 @@ import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_banner_card.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
+import 'package:ficshelf/features/milestones/milestone.dart';
+import 'package:ficshelf/features/milestones/milestone_stats_query.dart';
 import 'package:ficshelf/features/refresh/pull_to_sync.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -21,8 +23,6 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-typedef MilestoneProgress = ({int unlocked, int total, int unseen});
-
 typedef DashboardControllerState = ({
   List<Fic> currentlyReading,
   List<ShelfWithStats> shelves,
@@ -31,7 +31,6 @@ typedef DashboardControllerState = ({
   List<UnseenUpdateFic> ficUpdates,
   RefreshCallback onRefresh,
   VoidCallback onViewAllReading,
-  Future<void> Function() onDismissAllBanners,
   Future<void> Function(Iterable<String> ficIds) onMarkUpdatesSeen,
   void Function(String ficId) onOpenFic,
 });
@@ -60,13 +59,7 @@ DashboardControllerState useDashboardController() {
   final shelvesSnapshot = useStream(useMemoized(() => shelvesDao.queryShelfStats().watch()));
   final shelves = shelvesSnapshot.data ?? const <ShelfWithStats>[];
 
-  final unlocksSnapshot = useStream(useMemoized(() => milestonesDao.queryUnlocks().watch()));
-  final knownUnlocks = useMemoized(
-    () => unlocksSnapshot.data
-        ?.where((unlock) => kMilestonesById.containsKey(unlock.milestoneId))
-        .toList(),
-    [unlocksSnapshot.data],
-  );
+  final knownUnlocks = useStream(useMemoized(() => milestonesDao.queryKnownUnlocks().watch())).data;
   final milestones = useMemoized(
     () => [
       for (final unlock in knownUnlocks ?? <MilestoneUnlock>[])
@@ -138,32 +131,6 @@ DashboardControllerState useDashboardController() {
     ],
   );
 
-  final onDismissAllBanners = useCallback(
-    () async {
-      if (showPersonalProjectNotice) {
-        settings.personalProjectNoticeDismissed.value = true;
-      }
-      if (showAndroidAppNotice) {
-        settings.androidAppNoticeDismissed.value = true;
-      }
-      if (availableUpdate != null) {
-        await updateService.dismiss();
-      }
-      if (milestones.isNotEmpty) {
-        await milestonesDao.markSeen([for (final milestone in milestones) milestone.id]);
-      }
-    },
-    [
-      showPersonalProjectNotice,
-      showAndroidAppNotice,
-      settings,
-      availableUpdate,
-      updateService,
-      milestonesDao,
-      milestones,
-    ],
-  );
-
   final ficUpdatesSnapshot = useStream(useMemoized(refreshDao.watchUnseenUpdateFics));
   final ficUpdates = ficUpdatesSnapshot.data ?? const <UnseenUpdateFic>[];
 
@@ -185,7 +152,6 @@ DashboardControllerState useDashboardController() {
     ficUpdates: ficUpdates,
     onRefresh: onRefresh,
     onViewAllReading: onViewAllReading,
-    onDismissAllBanners: onDismissAllBanners,
     onMarkUpdatesSeen: refreshDao.clearUnseenUpdates,
     onOpenFic: onOpenFic,
   );

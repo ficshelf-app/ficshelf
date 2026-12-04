@@ -11,7 +11,7 @@ part 'milestones_dao.g.dart';
 class MilestonesDao extends DatabaseAccessor<Database> with _$MilestonesDaoMixin {
   new(super.attachedDatabase);
 
-  Selectable<MilestoneUnlock> queryUnlocks() {
+  SimpleSelectStatement<$MilestoneUnlocksTable, MilestoneUnlock> queryUnlocks() {
     return select(milestoneUnlocks)
       ..orderBy([(t) => OrderingTerm.asc(t.unlockedAt), (t) => OrderingTerm.asc(t.milestoneId)]);
   }

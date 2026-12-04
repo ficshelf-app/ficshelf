@@ -1,6 +1,6 @@
 import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/model/read_status.dart';
-import 'package:ficshelf/core/widgets/filter_section.dart';
+import 'package:ficshelf/core/widgets/selection_chip_group.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FilterStatusGrid extends StatelessWidget {
