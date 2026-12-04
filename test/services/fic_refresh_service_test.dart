@@ -6,10 +6,9 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
-import 'package:ficshelf/core/domain/meta_fics_companion.dart';
+import 'package:ficshelf/core/domain/fic_metadata_companion.dart';
 import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/model/read_status.dart';
-import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/services/fic_refresh_service.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,7 +19,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import '../support/test_harness.dart';
 
 class _FakeMetadata extends Fake implements MetadataService {
-  final metas = <String, Meta>{};
+  final metas = <String, FicMetadata>{};
   final errors = <String, Exception>{};
   final fetched = <String>[];
   final sources = <String, FicSource>{};
@@ -31,7 +30,7 @@ class _FakeMetadata extends Fake implements MetadataService {
   void Function()? onFetch;
 
   @override
-  Future<Meta> fetchFicMetadata(
+  Future<FicMetadata> fetchFicMetadata(
     Uri uri, {
     void Function(FicSource source)? onSource,
     bool? raceSources,
@@ -56,23 +55,24 @@ class _FakeMetadata extends Fake implements MetadataService {
 const _ao3 = 'https://archiveofourown.org/works/';
 const _ffn = 'https://www.fanfiction.net/s/';
 
-Meta _meta(
+FicMetadata _meta(
   String source, {
   int chapters = 3,
-  String? status = 'ongoing',
+  String status = 'Ongoing',
   int words = 1000,
   DateTime? updated,
-}) => Meta(
+}) => FicMetadata(
   author: 'Author',
   source: source,
   tags: const ['Tag'],
   title: 'Title',
-  words: words,
-  chapters: chapters,
+  wordCount: words,
+  chapterCount: chapters,
+  site: .ao3,
   status: status,
   description: '<p>Summary</p>',
-  created: DateTime.utc(2025, 1, 1, 8),
-  updated: updated ?? DateTime.utc(2026, 5, 1, 10),
+  createdDate: DateTime.utc(2025, 1, 1, 8).toIso8601String(),
+  updatedDate: (updated ?? DateTime.utc(2026, 5, 1, 10)).toIso8601String(),
 );
 
 void main() {
@@ -97,7 +97,7 @@ void main() {
   Future<RefreshFinished> runOnce({Duration budget = const Duration(minutes: 5)}) async =>
       await createService().run(budget: budget) as RefreshFinished;
 
-  Future<Fic> seed(String source, {Meta? meta}) => db.ficsDao.createFic(
+  Future<Fic> seed(String source, {FicMetadata? meta}) => db.ficsDao.createFic(
     (meta ?? _meta(source)).toFicsCompanion().copyWith(
       readStatus: const Value(.unread),
       modifiedAt: Value(DateTime.utc(2020)),
@@ -124,7 +124,7 @@ void main() {
     final completed = await seed('${_ffn}2');
     metadata
       ..metas['${_ao3}1'] = _meta('${_ao3}1/chapters/9', chapters: 5)
-      ..metas['${_ffn}2'] = _meta('${_ffn}2', chapters: 4, status: 'complete');
+      ..metas['${_ffn}2'] = _meta('${_ffn}2', chapters: 4, status: 'Completed');
 
     final report = await runOnce();
 
@@ -174,24 +174,22 @@ void main() {
   group('a fic imported from another source', () {
     const fixtures = 'packages/ficfetch/test/fixtures';
 
-    Meta ongoing(FicMetadata m) => Meta.fromFicMetadata(
-      FicMetadata(
-        title: m.title,
-        author: m.author,
-        source: m.source,
-        wordCount: m.wordCount,
-        chapterCount: m.chapterCount,
-        tags: m.tags,
-        pairings: m.pairings,
-        createdDate: m.createdDate,
-        updatedDate: m.updatedDate,
-        site: m.site,
-        status: 'Ongoing',
-        description: m.description,
-      ),
+    FicMetadata ongoing(FicMetadata m) => FicMetadata(
+      title: m.title,
+      author: m.author,
+      source: m.source,
+      wordCount: m.wordCount,
+      chapterCount: m.chapterCount,
+      tags: m.tags,
+      pairings: m.pairings,
+      createdDate: m.createdDate,
+      updatedDate: m.updatedDate,
+      site: m.site,
+      status: 'Ongoing',
+      description: m.description,
     );
 
-    Meta fichub(String file, String url, Site site) => ongoing(
+    FicMetadata fichub(String file, String url, Site site) => ongoing(
       parseFichub(
         jsonDecode(File('$fixtures/$file').readAsStringSync()) as Map<String, dynamic>,
         canonicalUrl: url,
@@ -268,7 +266,7 @@ void main() {
     final missing = await seed('${_ao3}1');
     final unknown = await seed('${_ffn}2');
     metadata
-      ..metas['${_ao3}1'] = _meta('${_ao3}1', status: null)
+      ..metas['${_ao3}1'] = _meta('${_ao3}1', status: '')
       ..metas['${_ffn}2'] = _meta('${_ffn}2', status: 'hiatus');
 
     final report = await runOnce();
@@ -290,7 +288,7 @@ void main() {
       );
     }
     metadata
-      ..metas['${_ao3}1'] = _meta('${_ao3}1', chapters: 4, status: 'complete')
+      ..metas['${_ao3}1'] = _meta('${_ao3}1', chapters: 4, status: 'Completed')
       ..metas['${_ffn}2'] = _meta('${_ffn}2');
 
     await runOnce();
@@ -306,7 +304,7 @@ void main() {
 
   test('fewer chapters is treated as stale and not written', () async {
     final fic = await seed('${_ao3}1');
-    metadata.metas['${_ao3}1'] = _meta('${_ao3}1', chapters: 2, status: 'complete');
+    metadata.metas['${_ao3}1'] = _meta('${_ao3}1', chapters: 2, status: 'Completed');
 
     final report = await runOnce();
 

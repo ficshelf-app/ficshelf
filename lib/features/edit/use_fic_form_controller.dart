@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart' hide Column;
+import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/domain/meta_fics_companion.dart';
+import 'package:ficshelf/core/domain/fic_metadata_companion.dart';
 import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/model/read_status.dart';
-import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/core/utils/date_formats.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
@@ -132,7 +132,7 @@ class FicFormController {
     );
   }
 
-  void applyMeta(Meta meta) {
+  void applyMeta(FicMetadata meta) {
     final fetched = meta.toFicsCompanion();
     titleController.text = fetched.title.value;
     authorController.text = fetched.author.value;

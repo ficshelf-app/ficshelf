@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart' hide isNull;
+import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/model/read_status.dart';
-import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -97,13 +97,15 @@ void main() {
     test('come from fetched metadata', () {
       final form = createForm()
         ..applyMeta(
-          Meta(
+          const FicMetadata(
             author: 'a',
             source: '',
-            tags: const [],
+            tags: [],
             title: 't',
-            words: 1,
-            pairings: const ['Harry/Ginny'],
+            wordCount: 1,
+            pairings: ['Harry/Ginny'],
+            site: .ao3,
+            status: 'Ongoing',
           ),
         );
 

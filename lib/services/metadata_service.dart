@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/app_info.dart';
 import 'package:ficshelf/core/database/refresh_dao.dart';
-import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:injectable/injectable.dart';
@@ -115,14 +114,15 @@ class MetadataService {
     }
   }
 
-  Future<Meta> fetchFicMetadata(
+  Future<FicMetadata> fetchFicMetadata(
     Uri uri, {
     void Function(FicSource source)? onSource,
     bool? raceSources,
     FicSource? source,
   }) {
-    return _withSession(uri, ({ao3Token, ffnToken}) async {
-      final metadata = await _ficfetch.fetchMetadata(
+    return _withSession(
+      uri,
+      ({ao3Token, ffnToken}) => _ficfetch.fetchMetadata(
         uri.toString(),
         ao3SessionToken: ao3Token,
         ffnSessionToken: ffnToken,
@@ -131,9 +131,8 @@ class MetadataService {
         fichubUserAgent: ficshelfFichubUserAgent,
         onSource: onSource,
         source: source,
-      );
-      return Meta.fromFicMetadata(metadata);
-    });
+      ),
+    );
   }
 
   void clearCache() {
