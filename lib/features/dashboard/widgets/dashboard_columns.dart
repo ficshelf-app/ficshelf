@@ -8,14 +8,14 @@ import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
-import 'package:ficshelf/core/widgets/domain/shelf_icon.dart';
 import 'package:ficshelf/features/dashboard/use_dashboard_controller.dart';
 import 'package:ficshelf/features/dashboard/use_discovery.dart';
+import 'package:ficshelf/features/dashboard/widgets/dashboard_milestones_card.dart';
+import 'package:ficshelf/features/dashboard/widgets/dashboard_shelves_section.dart';
 import 'package:ficshelf/features/dashboard/widgets/discovery_list.dart';
 import 'package:ficshelf/features/dashboard/widgets/quick_update_section.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,9 +62,9 @@ class DashboardColumns extends StatelessWidget {
               ],
             ).paddingSymmetric(horizontal: AppSpacing.xs),
           );
-    final shelvesSection = _DashboardShelvesSection(shelves);
+    final shelvesSection = DashboardShelvesSection(shelves);
     final milestonesCard = switch (milestoneProgress) {
-      final progress? => _DashboardMilestonesCard(progress),
+      final progress? => DashboardMilestonesCard(progress),
       null => null,
     };
     const discoveryColumns = _DashboardDiscoveryColumns();
@@ -155,139 +155,6 @@ class _DashboardDiscoveryColumns extends HookWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _DashboardShelvesSection extends StatelessWidget {
-  const new(this.shelves);
-  static final _compact = NumberFormat.compact();
-
-  final List<ShelfWithStats> shelves;
-
-  @override
-  Widget build(BuildContext context) {
-    if (shelves.isEmpty) return const SizedBox.shrink();
-
-    final visible = shelves.take(4).toList(growable: false);
-    final scheme = M3ETheme.of(context).colorScheme;
-
-    return AppSection(
-      header: AppSectionHeader(
-        title: 'Shelves',
-        action: M3EChip(
-          type: .filter,
-          elevated: true,
-          label: 'View all',
-          onPressed: () => context.router.navigate(const ShelvesRoute()),
-        ),
-      ),
-      child: M3EList(
-        itemCount: visible.length,
-        color: scheme.surfaceContainerLow,
-        innerRadius: AppRadius.cornerJoin,
-        margin: const .symmetric(horizontal: AppSpacing.sm),
-        padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-        onTap: (index) => context.router.navigate(LibraryRoute(shelf: visible[index].shelf.id)),
-        itemBuilder: (context, index) {
-          final item = visible[index];
-          final ficLabel = item.ficCount == 1 ? '1 fic' : '${_compact.format(item.ficCount)} fics';
-          final wordsLabel = '${_compact.format(item.totalWords)} words';
-          final readingLabel = item.readingCount > 0 ? ' · ${item.readingCount} reading' : '';
-          return M3EListItem(
-            leading: ShelfIconTile(icon: item.shelf.icon, color: item.shelf.color),
-            headline: item.shelf.name,
-            supportingText: '$ficLabel · $wordsLabel$readingLabel',
-            trailing: Icon(
-              M3EIcons.chevron_right,
-              size: AppIconSize.md,
-              color: scheme.onSurfaceVariant.alphaPercent(60),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _DashboardMilestonesCard extends StatelessWidget {
-  const new(this.progress);
-
-  final MilestoneProgress progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final (:unlocked, :total, :unseen) = progress;
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-    final typeScale = theme.typeScale;
-
-    return AppSection(
-      header: AppSectionHeader(
-        title: 'Milestones',
-        action: M3EChip(
-          type: .filter,
-          elevated: true,
-          label: 'View all',
-          onPressed: () => context.router.navigate(const MilestonesRoute()),
-        ),
-      ),
-      child: M3ECard(
-        variant: .filled,
-        color: scheme.surfaceContainerLow,
-        borderRadius: .circular(AppRadius.lg),
-        padding: const .all(AppSpacing.md),
-        onPressed: () => context.router.navigate(const MilestonesRoute()),
-        child: Column(
-          crossAxisAlignment: .stretch,
-          spacing: AppSpacing.sm,
-          children: [
-            Row(
-              spacing: AppSpacing.sm,
-              children: [
-                Icon(M3EIcons.emoji_events, color: scheme.warning, size: AppIconSize.lg),
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: .baseline,
-                    textBaseline: .alphabetic,
-                    spacing: AppSpacing.xs,
-                    children: [
-                      Text(
-                        '$unlocked',
-                        style: typeScale.headlineSmall.copyWith(
-                          fontWeight: .w700,
-                          height: 1,
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                      Text(
-                        'of $total unlocked',
-                        style: typeScale.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
-                ),
-                if (unseen > 0)
-                  Text(
-                    '$unseen new',
-                    style: typeScale.labelMedium.copyWith(color: scheme.warning, fontWeight: .w700),
-                  ),
-                Icon(
-                  M3EIcons.chevron_right,
-                  size: AppIconSize.md,
-                  color: scheme.onSurfaceVariant.alphaPercent(60),
-                ),
-              ],
-            ),
-            M3EProgressIndicator.linear(
-              value: total == 0 ? 0 : unlocked / total,
-              color: scheme.warning,
-              trackColor: scheme.onSurface.alphaPercent(12),
-              semanticsLabel: 'Milestones unlocked',
-            ),
-          ],
-        ),
-      ).paddingSymmetric(horizontal: AppSpacing.sm),
     );
   }
 }
