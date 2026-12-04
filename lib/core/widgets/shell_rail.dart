@@ -24,7 +24,7 @@ class ShellRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final activeRoute = context.router.topRoute.name;
-    final expanded = inDrawer || windowClassOf(context) == .large;
+    final expanded = inDrawer || railExpanded(context);
     final onAdd = this.onAdd;
 
     return M3ENavigationRail(
