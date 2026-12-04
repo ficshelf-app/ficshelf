@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/run_working.dart';
 import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -37,24 +38,16 @@ AuthFlow useAuthFlow() {
     }
   }
 
-  Future<void> loginOffline() async {
-    isOfflineLoading.value = true;
-    try {
+  Future<void> loginOffline() => runWorking(
+    context,
+    isOfflineLoading,
+    errorMessage: "Couldn't start offline mode. Try again",
+    () async {
       await userService.loginAsOfflineUser();
       if (!context.mounted) return;
       unawaited(context.router.replace(DashboardRoute()));
-    } catch (e, stackTrace) {
-      if (!context.mounted) return;
-      errorReporter.handle(
-        e,
-        stackTrace,
-        context: context,
-        message: "Couldn't start offline mode. Try again",
-      );
-    } finally {
-      isOfflineLoading.value = false;
-    }
-  }
+    },
+  );
 
   Future<void> loadSupabaseUser() async {
     try {

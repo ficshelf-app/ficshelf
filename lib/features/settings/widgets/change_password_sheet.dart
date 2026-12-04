@@ -1,12 +1,11 @@
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/run_working.dart';
 import 'package:ficshelf/core/widgets/busy_icon.dart';
 import 'package:ficshelf/core/widgets/discard_guard.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:ficshelf/features/auth/widgets/auth_password_field.dart';
-import 'package:ficshelf/injector.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,18 +36,13 @@ class ChangePasswordSheet extends HookWidget {
 
     Future<void> save() async {
       if (!formKey.currentState!.validate()) return;
-      saving.value = true;
-      try {
+      await runWorking(context, saving, () async {
         await onSave(newPassword.text);
         if (context.mounted) {
           Navigator.pop(context);
           AppNotifications.showSuccess(context, 'Password updated');
         }
-      } catch (e, st) {
-        getIt<ErrorReporter>().handle(e, st, context: context.mounted ? context : null);
-      } finally {
-        if (context.mounted) saving.value = false;
-      }
+      });
     }
 
     return DiscardGuard(
