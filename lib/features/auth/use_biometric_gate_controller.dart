@@ -21,6 +21,7 @@ typedef BiometricGateControllerState = ({
 BiometricGateControllerState useBiometricGateController() {
   final settings = getIt<Settings>();
   final biometricsEnabled = useValueListenable(settings.biometricsEnabled);
+  final isUnlocked = useValueListenable(settings.isUnlocked);
 
   final isAuthenticating = useState(false);
   final errorMessage = useState<String?>(null);
@@ -81,11 +82,11 @@ BiometricGateControllerState useBiometricGateController() {
   }, const []);
 
   useEffect(() {
-    if (biometricsEnabled && !settings.isUnlocked.value) {
+    if (biometricsEnabled && !isUnlocked) {
       authenticate();
     }
     return null;
-  }, [biometricsEnabled, settings.isUnlocked.value]);
+  }, [biometricsEnabled, isUnlocked]);
 
   useOnAppLifecycleStateChange((previous, current) {
     if (current == .resumed) {
@@ -113,7 +114,7 @@ BiometricGateControllerState useBiometricGateController() {
   }
 
   return (
-    isLocked: biometricsEnabled && !settings.isUnlocked.value,
+    isLocked: biometricsEnabled && !isUnlocked,
     isAuthenticating: isAuthenticating.value,
     errorMessage: errorMessage.value,
     onAuthenticate: onAuthenticate,
