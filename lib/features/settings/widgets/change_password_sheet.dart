@@ -5,6 +5,7 @@ import 'package:ficshelf/core/widgets/busy_icon.dart';
 import 'package:ficshelf/core/widgets/discard_guard.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
+import 'package:ficshelf/features/auth/widgets/auth_password_field.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -77,20 +78,10 @@ class ChangePasswordSheet extends HookWidget {
                     "Enter your new password below. Make sure it's at least 6 characters long.",
                     style: M3ETheme.of(context).typeScale.bodyMedium,
                   ),
-                  M3ETextFormField(
-                    controller: newPassword,
-                    label: 'New password',
-                    obscureText: true,
-                    showPasswordToggle: true,
-                    leading: const Icon(M3EIcons.lock_outline, size: AppIconSize.md),
-                    validator: (val) => (val?.length ?? 0) < 6 ? 'Minimum 6 characters' : null,
-                  ),
-                  M3ETextFormField(
+                  AuthPasswordField(controller: newPassword, label: 'New password'),
+                  AuthPasswordField(
                     controller: confirmPassword,
                     label: 'Confirm password',
-                    obscureText: true,
-                    showPasswordToggle: true,
-                    leading: const Icon(M3EIcons.lock_outline, size: AppIconSize.md),
                     validator: (val) => val != newPassword.text ? 'Passwords do not match' : null,
                   ),
                 ],
