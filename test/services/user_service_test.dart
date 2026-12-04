@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/services/sync_service.dart';
@@ -89,7 +90,7 @@ void main() {
   });
 
   UserService makeService([SupabaseClient? client]) =>
-      UserService(db, syncService, client ?? supabase, settings, metadata);
+      UserService(db, syncService, client ?? supabase, settings, metadata, ErrorReporter());
 
   Future<void> seedSupabaseUser([SupabaseClient? client, String? name = 'Supa User']) async {
     final user = User(

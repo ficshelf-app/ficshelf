@@ -40,6 +40,12 @@ jobs:
       - name: Generate code
         run: dart run build_runner build --delete-conflicting-outputs
 
+      - name: Analyze
+        run: dart analyze
+
+      - name: Test
+        run: flutter test
+
       - name: Resolve release version
         id: version
         env:
@@ -164,6 +170,12 @@ jobs:
 
       - name: Generate code
         run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Analyze
+        run: dart analyze
+
+      - name: Test
+        run: flutter test
 
       - name: Resolve release version
         id: version
