@@ -2,7 +2,7 @@ import 'package:drift/drift.dart' hide isNull;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/theme/themes.dart';
-import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
+import 'package:ficshelf/features/shelves/widgets/shelf_selection_sheet.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -37,7 +37,6 @@ void main() {
           home: Scaffold(
             body: ShelfSelectionSheet(
               initialSelectedShelfIds: initialSelected,
-              onCreateShelf: (_) async => null,
               allowMultiple: allowMultiple,
             ),
           ),

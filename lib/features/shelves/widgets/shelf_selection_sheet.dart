@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
@@ -9,20 +8,15 @@ import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_icon.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
+import 'package:ficshelf/features/shelves/shelf_edit_sheet.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ShelfSelectionSheet extends HookWidget {
-  const new({
-    required this.initialSelectedShelfIds,
-    required this.onCreateShelf,
-    super.key,
-    this.allowMultiple = true,
-  });
+  const new({required this.initialSelectedShelfIds, super.key, this.allowMultiple = true});
   final List<String> initialSelectedShelfIds;
-  final Future<Shelf?> Function(BuildContext) onCreateShelf;
   final bool allowMultiple;
 
   @override
@@ -53,7 +47,7 @@ class ShelfSelectionSheet extends HookWidget {
     }, [shelvesSnapshot.data, selection.searchQuery]);
 
     Future<void> createNewShelf() async {
-      final created = await onCreateShelf(context);
+      final created = await ShelfEditSheet.show(context);
       if (created != null && context.mounted) {
         selection.toggle(created.id);
       }

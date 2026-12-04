@@ -3,7 +3,7 @@ import 'package:drift/drift.dart' hide isNull;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/theme/themes.dart';
-import 'package:ficshelf/core/widgets/domain/shelf_selection_form_field.dart';
+import 'package:ficshelf/features/shelves/widgets/shelf_selection_form_field.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -26,25 +26,16 @@ void main() {
     await db.close();
   });
 
-  Future<void> pump(
-    WidgetTester tester,
-    List<String> selected, {
-    ValueChanged<List<String>>? onChanged,
-  }) async {
+  Future<ValueNotifier<List<String>>> pump(WidgetTester tester, List<String> selected) async {
+    final selection = ValueNotifier(selected);
+    addTearDown(selection.dispose);
     await tester.pumpWidget(
       M3ETheme(
         data: Themes.m3e,
         child: MaterialApp(
           home: Scaffold(
             body: Center(
-              child: SizedBox(
-                width: 320,
-                child: ShelfSelectionFormField(
-                  initialSelectedShelfIds: selected,
-                  onChanged: onChanged ?? (_) {},
-                  onCreateShelf: (_) async => null,
-                ),
-              ),
+              child: SizedBox(width: 320, child: ShelfSelectionFormField(selection: selection)),
             ),
           ),
         ),
@@ -54,6 +45,7 @@ void main() {
     // expressive motion. Fixed pumps advance the drift watch stream instead.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
+    return selection;
   }
 
   testWidgets('empty state renders the resting label without overflowing', (tester) async {
@@ -83,7 +75,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tapping delete icon on shelf chip removes it and calls onChanged', (tester) async {
+  testWidgets('tapping delete icon on shelf chip removes it from the selection', (tester) async {
     final shelf1 = await dao.createShelf(
       createTestShelfCompanion(
         name: 'Favorites',
@@ -99,8 +91,7 @@ void main() {
       ),
     );
 
-    List<String>? changedIds;
-    await pump(tester, [shelf1.id, shelf2.id], onChanged: (ids) => changedIds = ids);
+    final selection = await pump(tester, [shelf1.id, shelf2.id]);
 
     expect(find.text('Favorites'), findsOneWidget);
     expect(find.text('Read Later'), findsOneWidget);
@@ -112,7 +103,7 @@ void main() {
     await tester.tap(deleteIcons.first);
     await tester.pump();
 
-    expect(changedIds, [shelf2.id]);
+    expect(selection.value, [shelf2.id]);
     expect(find.text('Favorites'), findsNothing);
     expect(find.text('Read Later'), findsOneWidget);
     expect(find.byType(M3EChip), findsOneWidget);

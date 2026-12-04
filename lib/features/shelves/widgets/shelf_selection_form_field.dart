@@ -1,74 +1,42 @@
-import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_icon.dart';
-import 'package:ficshelf/core/widgets/domain/shelf_selection_sheet.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+import 'package:ficshelf/features/shelves/widgets/shelf_selection_sheet.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ShelfSelectionFormField extends HookWidget {
-  const new({
-    required this.initialSelectedShelfIds,
-    required this.onChanged,
-    required this.onCreateShelf,
-    this.labelText = 'Shelves',
-    this.helperText,
-    this.allowMultiple = true,
-    super.key,
-  });
-  final List<String> initialSelectedShelfIds;
-  final ValueChanged<List<String>> onChanged;
-  final Future<Shelf?> Function(BuildContext) onCreateShelf;
-  final String? labelText;
-  final String? helperText;
-  final bool allowMultiple;
+  const new({required this.selection, this.labelText = 'Shelves', super.key});
+  final ValueNotifier<List<String>> selection;
+  final String labelText;
 
   @override
   Widget build(BuildContext context) {
-    final shelvesDao = getIt<ShelvesDao>();
-    final shelvesStream = useMemoized(() => shelvesDao.getAllShelves().watch());
-    final shelvesSnapshot = useStream(shelvesStream);
-    final selectedIds = useState<List<String>>(initialSelectedShelfIds);
+    final shelvesSnapshot = useStream(
+      useMemoized(() => getIt<ShelvesDao>().getAllShelves().watch()),
+    );
+    final selectedIds = useValueListenable(selection);
 
     final selectedShelves = useMemoized(
-      () => (shelvesSnapshot.data ?? []).where((s) => selectedIds.value.contains(s.id)).toList(),
-      [shelvesSnapshot.data, selectedIds.value],
+      () => (shelvesSnapshot.data ?? []).where((s) => selectedIds.contains(s.id)).toList(),
+      [shelvesSnapshot.data, selectedIds],
     );
-
-    useEffect(() {
-      selectedIds.value = initialSelectedShelfIds;
-      return null;
-    }, [initialSelectedShelfIds]);
 
     Future<void> openShelfSelection() async {
       final result = await showM3EModalBottomSheet<List<String>>(
         context: context,
-        builder: (context) => ShelfSelectionSheet(
-          initialSelectedShelfIds: selectedIds.value,
-          onCreateShelf: onCreateShelf,
-          allowMultiple: allowMultiple,
-        ),
+        builder: (context) => ShelfSelectionSheet(initialSelectedShelfIds: selection.value),
       );
-      if (result != null) {
-        selectedIds.value = result;
-        onChanged(result);
-      }
-    }
-
-    void removeShelf(String id) {
-      final updated = selectedIds.value.where((s) => s != id).toList();
-      selectedIds.value = updated;
-      onChanged(updated);
+      if (result != null) selection.value = result;
     }
 
     final hasShelves = selectedShelves.isNotEmpty;
 
     return M3ETextFormField(
-      label: labelText ?? 'Shelves',
-      supportingText: helperText,
+      label: labelText,
       readOnly: true,
       alwaysFloating: hasShelves,
       onTap: openShelfSelection,
@@ -90,7 +58,10 @@ class ShelfSelectionFormField extends HookWidget {
                         leading: ShelfIcon(icon: shelf.icon, color: shelf.color),
                         label: shelf.name,
                         onPressed: openShelfSelection,
-                        onDeleted: () => removeShelf(shelf.id),
+                        onDeleted: () => selection.value = [
+                          for (final id in selection.value)
+                            if (id != shelf.id) id,
+                        ],
                       ),
                   ],
                 ),
