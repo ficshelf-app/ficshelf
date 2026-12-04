@@ -2,12 +2,9 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/database/fics_dao.dart';
-import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/theme/themes.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
@@ -49,10 +46,7 @@ void main() {
 
   Future<Database> setupDatabaseWithFic(Fic fic, {bool assignShelf = false}) async {
     final db = createInMemoryDatabase();
-    getIt
-      ..registerSingleton<FicsDao>(db.ficsDao)
-      ..registerSingleton<ShelvesDao>(db.shelvesDao)
-      ..registerSingleton<ErrorReporter>(ErrorReporter());
+    registerTestDeps(db);
 
     await db.into(db.fics).insert(fic.toCompanion(false));
     if (assignShelf) {

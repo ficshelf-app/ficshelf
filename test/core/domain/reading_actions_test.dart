@@ -1,17 +1,13 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/database/fics_dao.dart';
-import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/core/domain/reading_actions.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/theme/themes.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -22,19 +18,10 @@ void main() {
   late Settings settings;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     db = createInMemoryDatabase();
-    settings = Settings(
-      localAuth: TestLocalAuthentication(false),
-      secureStore: TestSecureSettingsStore(),
-    );
-    await settings.initialize();
-    getIt
-      ..registerSingleton<FicsDao>(db.ficsDao)
-      ..registerSingleton<MilestonesDao>(db.milestonesDao)
-      ..registerSingleton<Settings>(settings)
-      ..registerSingleton<ErrorReporter>(ErrorReporter());
+    settings = await createTestSettings();
+    registerTestDeps(db, settings: settings);
   });
 
   tearDown(() async {

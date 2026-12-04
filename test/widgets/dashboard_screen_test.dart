@@ -2,13 +2,8 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/database/fics_dao.dart';
-import 'package:ficshelf/core/database/milestones_dao.dart';
-import 'package:ficshelf/core/database/refresh_dao.dart';
-import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/theme/themes.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/features/dashboard/dashboard_screen.dart';
@@ -21,34 +16,19 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_harness.dart';
 
 void main() {
   late Database database;
   late Settings settings;
-  late ErrorReporter errorReporter;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
     CustomShimmer.disableShimmer = true;
     Animate.defaultDuration = .zero;
     database = createInMemoryDatabase();
-    errorReporter = ErrorReporter();
-    settings = Settings(
-      localAuth: TestLocalAuthentication(true),
-      secureStore: TestSecureSettingsStore(),
-    );
-    await settings.initialize();
-    getIt
-      ..registerSingleton<Database>(database)
-      ..registerSingleton<FicsDao>(database.ficsDao)
-      ..registerSingleton<MilestonesDao>(database.milestonesDao)
-      ..registerSingleton<RefreshDao>(database.refreshDao)
-      ..registerSingleton<ShelvesDao>(database.shelvesDao)
-      ..registerSingleton<Settings>(settings)
-      ..registerSingleton<ErrorReporter>(errorReporter);
+    settings = await createTestSettings(biometricsAvailable: true);
+    registerTestDeps(database, settings: settings);
   });
 
   tearDown(() async {

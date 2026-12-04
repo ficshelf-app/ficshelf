@@ -1,21 +1,98 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:ficshelf/core/database/database.dart';
+import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/database/milestones_dao.dart';
+import 'package:ficshelf/core/database/refresh_dao.dart';
+import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic.dart';
+import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
+import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 Database createInMemoryDatabase() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   return Database(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+}
+
+Future<Settings> createTestSettings({bool biometricsAvailable = false}) async {
+  SharedPreferences.setMockInitialValues({});
+  final settings = Settings(
+    localAuth: TestLocalAuthentication(biometricsAvailable),
+    secureStore: TestSecureSettingsStore(),
+  );
+  await settings.initialize();
+  return settings;
+}
+
+void registerTestDeps(Database db, {Settings? settings, ErrorReporter? errorReporter}) {
+  getIt
+    ..registerSingleton<Database>(db)
+    ..registerSingleton<FicsDao>(db.ficsDao)
+    ..registerSingleton<ShelvesDao>(db.shelvesDao)
+    ..registerSingleton<MilestonesDao>(db.milestonesDao)
+    ..registerSingleton<RefreshDao>(db.refreshDao)
+    ..registerSingleton<ErrorReporter>(errorReporter ?? ErrorReporter());
+  if (settings != null) getIt.registerSingleton<Settings>(settings);
+}
+
+class RecordingErrorReporter extends ErrorReporter {
+  int logCalls = 0;
+  final messages = <String?>[];
+
+  @override
+  void handle(dynamic error, StackTrace? stackTrace, {BuildContext? context, String? message}) {
+    messages.add(message);
+    log(error, stackTrace);
+  }
+
+  @override
+  void log(dynamic error, StackTrace? stackTrace) {
+    logCalls++;
+  }
+}
+
+class RecordingSyncService extends Fake implements SyncService {
+  final List<String> syncCalls = [];
+  Exception? error;
+  bool applyingRemoteChanges = false;
+  Completer<void>? gate;
+  int clearSyncStateCalls = 0;
+  int abortCalls = 0;
+
+  @override
+  bool get isApplyingRemoteChanges => applyingRemoteChanges;
+
+  @override
+  Future<int> sync(String userId) async {
+    if (error != null) throw error!;
+    syncCalls.add(userId);
+    await gate?.future;
+    return 0;
+  }
+
+  @override
+  Future<void> clearSyncState() async {
+    clearSyncStateCalls++;
+  }
+
+  @override
+  void abortInFlightSync() {
+    abortCalls++;
+  }
 }
 
 class TestSecureSettingsStore implements SecureSettingsStore {

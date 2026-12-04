@@ -5,7 +5,6 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
 import 'package:ficshelf/core/network/dto/supabase_milestone_unlock.dart';
 import 'package:ficshelf/core/network/dto/supabase_shelf.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' show BaseRequest, Request, StreamedResponse;
@@ -14,15 +13,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../support/test_harness.dart';
-
-class RecordingErrorReporter extends ErrorReporter {
-  int logCalls = 0;
-
-  @override
-  void log(dynamic error, StackTrace? stackTrace) {
-    logCalls++;
-  }
-}
 
 class RowLimitedHttpClient extends MockSupabaseHttpClient {
   static const maxRows = 1000;

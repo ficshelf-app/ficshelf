@@ -1,7 +1,5 @@
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/theme/themes.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/features/details/widgets/details_sliver_hero.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,9 +13,7 @@ void main() {
 
   setUp(() {
     db = createInMemoryDatabase();
-    getIt
-      ..registerSingleton<FicsDao>(db.ficsDao)
-      ..registerSingleton<ErrorReporter>(ErrorReporter());
+    registerTestDeps(db);
   });
 
   tearDown(() async {

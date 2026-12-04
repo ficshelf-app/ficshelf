@@ -17,7 +17,7 @@ void main() {
   setUp(() {
     db = createInMemoryDatabase();
     dao = db.shelvesDao;
-    getIt.registerSingleton<ShelvesDao>(dao);
+    registerTestDeps(db);
   });
 
   tearDown(() async {

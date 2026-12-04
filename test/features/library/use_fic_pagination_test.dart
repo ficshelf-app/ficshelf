@@ -1,7 +1,5 @@
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/model/search_criteria.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/features/library/hooks/use_fic_pagination.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter/widgets.dart';
@@ -16,10 +14,7 @@ void main() {
 
   setUp(() {
     database = createInMemoryDatabase();
-    getIt
-      ..registerSingleton<Database>(database)
-      ..registerSingleton<FicsDao>(database.ficsDao)
-      ..registerSingleton<ErrorReporter>(ErrorReporter());
+    registerTestDeps(database);
   });
 
   tearDown(() async {

@@ -5,7 +5,6 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/services/metadata_service.dart';
-import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,21 +15,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../support/test_harness.dart';
-
-class RecordingSyncService extends Fake implements SyncService {
-  int clearSyncStateCalls = 0;
-  int abortCalls = 0;
-
-  @override
-  Future<void> clearSyncState() async {
-    clearSyncStateCalls++;
-  }
-
-  @override
-  void abortInFlightSync() {
-    abortCalls++;
-  }
-}
 
 class CountingFicfetch extends FicfetchClient {
   new() : super(MockClient((_) async => http.Response('', 500)));

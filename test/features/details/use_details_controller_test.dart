@@ -1,8 +1,6 @@
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
-import 'package:ficshelf/core/database/refresh_dao.dart';
-import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/features/details/use_details_controller.dart';
 import 'package:ficshelf/injector.dart';
@@ -49,15 +47,6 @@ class _FailingFicsDao extends FicsDao {
       Future.error(StateError('write failed'));
 }
 
-class _RecordingErrorReporter extends ErrorReporter {
-  final messages = <String?>[];
-
-  @override
-  void handle(dynamic error, StackTrace? stackTrace, {BuildContext? context, String? message}) {
-    messages.add(message);
-  }
-}
-
 void main() {
   late Database db;
 
@@ -80,11 +69,7 @@ void main() {
 
   setUp(() {
     db = createInMemoryDatabase();
-    getIt
-      ..registerSingleton<FicsDao>(db.ficsDao)
-      ..registerSingleton<ShelvesDao>(db.shelvesDao)
-      ..registerSingleton<RefreshDao>(db.refreshDao)
-      ..registerSingleton<ErrorReporter>(ErrorReporter());
+    registerTestDeps(db);
   });
 
   tearDown(() async {
@@ -149,7 +134,7 @@ void main() {
     await getIt.unregister<FicsDao>();
     getIt.registerSingleton<FicsDao>(_FailingFicsDao(db));
     await getIt.unregister<ErrorReporter>();
-    final errorReporter = _RecordingErrorReporter();
+    final errorReporter = RecordingErrorReporter();
     getIt.registerSingleton<ErrorReporter>(errorReporter);
     final controller = await pumpController(tester, fic.id);
 

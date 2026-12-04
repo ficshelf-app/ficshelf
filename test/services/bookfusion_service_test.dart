@@ -4,12 +4,10 @@ import 'dart:typed_data';
 import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
-import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/services/bookfusion_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_harness.dart';
 
@@ -67,10 +65,6 @@ class RecordingHttpClient extends http.BaseClient {
 }
 
 void main() {
-  setUp(() {
-    SharedPreferences.setMockInitialValues({});
-  });
-
   group('BookFusionService', () {
     test('calculates BookFusion digest from size, null byte, and file bytes', () {
       expect(
@@ -80,11 +74,7 @@ void main() {
     });
 
     test('uploads a missing fic through init, storage upload, and finalize', () async {
-      final settings = Settings(
-        localAuth: TestLocalAuthentication(false),
-        secureStore: TestSecureSettingsStore(),
-      );
-      await settings.initialize();
+      final settings = await createTestSettings();
       await settings.saveBookFusionApiKey('bookfusion-key');
       final client = RecordingHttpClient();
       final service = BookFusionService(client, settings);
@@ -113,11 +103,7 @@ void main() {
     });
 
     test('uploads a missing fic when init and finalize return 201 Created', () async {
-      final settings = Settings(
-        localAuth: TestLocalAuthentication(false),
-        secureStore: TestSecureSettingsStore(),
-      );
-      await settings.initialize();
+      final settings = await createTestSettings();
       await settings.saveBookFusionApiKey('bookfusion-key');
       final client = RecordingHttpClient()
         ..initStatus = 201
@@ -141,11 +127,7 @@ void main() {
     });
 
     test('continues upload when duplicate check returns server error', () async {
-      final settings = Settings(
-        localAuth: TestLocalAuthentication(false),
-        secureStore: TestSecureSettingsStore(),
-      );
-      await settings.initialize();
+      final settings = await createTestSettings();
       await settings.saveBookFusionApiKey('bookfusion-key');
       final client = RecordingHttpClient()..missingUploadStatus = 500;
       final service = BookFusionService(client, settings);
@@ -160,11 +142,7 @@ void main() {
     });
 
     test('updates metadata when upload already exists by digest', () async {
-      final settings = Settings(
-        localAuth: TestLocalAuthentication(false),
-        secureStore: TestSecureSettingsStore(),
-      );
-      await settings.initialize();
+      final settings = await createTestSettings();
       await settings.saveBookFusionApiKey('bookfusion-key');
       final client = RecordingHttpClient()..existingUpload = true;
       final service = BookFusionService(client, settings);
@@ -180,11 +158,7 @@ void main() {
     });
 
     test('reports progress stages and sets accurate contentLength on multipart requests', () async {
-      final settings = Settings(
-        localAuth: TestLocalAuthentication(false),
-        secureStore: TestSecureSettingsStore(),
-      );
-      await settings.initialize();
+      final settings = await createTestSettings();
       await settings.saveBookFusionApiKey('bookfusion-key');
       final client = RecordingHttpClient();
       final service = BookFusionService(client, settings);
@@ -208,11 +182,7 @@ void main() {
     });
 
     test('throws when API key is missing', () async {
-      final settings = Settings(
-        localAuth: TestLocalAuthentication(false),
-        secureStore: TestSecureSettingsStore(),
-      );
-      await settings.initialize();
+      final settings = await createTestSettings();
       final service = BookFusionService(MockClient((_) async => http.Response('', 500)), settings);
 
       await expectLater(

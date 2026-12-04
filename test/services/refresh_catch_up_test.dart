@@ -47,11 +47,8 @@ void main() {
   late DateTime now;
   late RefreshCatchUp catchUp;
 
-  setUp(() {
-    settings = Settings(
-      localAuth: TestLocalAuthentication(false),
-      secureStore: TestSecureSettingsStore(),
-    );
+  setUp(() async {
+    settings = await createTestSettings();
     settings.checkOngoingFics.value = true;
     dao = _FakeRefreshDao();
     service = _FakeRefreshService();

@@ -1,8 +1,6 @@
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/navigation/cover_flight.dart';
 import 'package:ficshelf/core/theme/themes.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/features/details/widgets/details_sliver_hero.dart';
@@ -21,9 +19,7 @@ void main() {
   setUp(() {
     CustomShimmer.disableShimmer = true;
     db = createInMemoryDatabase();
-    getIt
-      ..registerSingleton<FicsDao>(db.ficsDao)
-      ..registerSingleton<ErrorReporter>(ErrorReporter());
+    registerTestDeps(db);
   });
 
   tearDown(() async {

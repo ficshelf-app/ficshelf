@@ -5,7 +5,6 @@ import 'package:ficshelf/services/update_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_harness.dart';
 
@@ -13,12 +12,7 @@ void main() {
   late Settings settings;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    settings = Settings(
-      localAuth: TestLocalAuthentication(false),
-      secureStore: TestSecureSettingsStore(),
-    );
-    await settings.initialize();
+    settings = await createTestSettings();
   });
 
   tearDown(() {
