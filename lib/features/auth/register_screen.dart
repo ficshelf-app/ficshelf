@@ -34,12 +34,14 @@ class RegisterScreen extends HookWidget {
         AuthPasswordField(
           fieldKey: const ValueKey(_passwordFieldKey),
           controller: controller.passwordController,
+          textInputAction: .next,
         ),
         const SizedBox(height: AppSpacing.lg),
         AuthPasswordField(
           fieldKey: const ValueKey(_confirmPasswordFieldKey),
           controller: controller.confirmPasswordController,
           label: 'Confirm password',
+          onSubmitted: controller.isSubmitting ? null : (_) => controller.onRegister(),
           validator: (value) {
             if (value == null || value.isEmpty) {
               return 'Please confirm your password';

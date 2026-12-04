@@ -36,6 +36,7 @@ class LoginScreen extends HookWidget {
         AuthPasswordField(
           fieldKey: const ValueKey(_passwordFieldKey),
           controller: controller.passwordController,
+          onSubmitted: controller.isSubmitting ? null : (_) => controller.onLogin(),
           animate: true,
         ),
         const SizedBox(height: AppSpacing.lg),

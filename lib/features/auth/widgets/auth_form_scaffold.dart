@@ -1,4 +1,3 @@
-import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/branding_header.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,26 +20,33 @@ class AuthFormScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SingleChildScrollView(
-        padding: const .all(AppSpacing.xl),
-        child: Form(
-          key: formKey,
-          child: PageStorage(
-            bucket: PageStorageBucket(),
-            child: AutofillGroup(
-              child: Column(
-                mainAxisAlignment: .center,
-                crossAxisAlignment: .stretch,
-                children: [
-                  BrandingHeader(title: title, subtitle: subtitle),
-                  SizedBox(height: headerGap),
-                  ...children,
-                ],
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const .all(AppSpacing.xl),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Form(
+                key: formKey,
+                child: PageStorage(
+                  bucket: PageStorageBucket(),
+                  child: AutofillGroup(
+                    child: Column(
+                      mainAxisAlignment: .center,
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        BrandingHeader(title: title, subtitle: subtitle),
+                        SizedBox(height: headerGap),
+                        ...children,
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
         ),
-      ).toCenter(),
+      ),
     );
   }
 }

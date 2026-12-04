@@ -11,12 +11,16 @@ class AuthPasswordField extends StatelessWidget {
     super.key,
     this.label = 'Password',
     this.validator = _validateLength,
+    this.textInputAction = .done,
+    this.onSubmitted,
     this.animate = false,
   });
   final Key fieldKey;
   final TextEditingController controller;
   final String label;
   final FormFieldValidator<String> validator;
+  final TextInputAction textInputAction;
+  final ValueChanged<String>? onSubmitted;
   final bool animate;
 
   static String? _validateLength(String? value) =>
@@ -30,6 +34,8 @@ class AuthPasswordField extends StatelessWidget {
       label: label,
       obscureText: true,
       showPasswordToggle: true,
+      textInputAction: textInputAction,
+      onSubmitted: onSubmitted,
       autofillHints: const [AutofillHints.password],
       leading: const Icon(M3EIcons.lock_outline, size: AppIconSize.md),
       validator: validator,

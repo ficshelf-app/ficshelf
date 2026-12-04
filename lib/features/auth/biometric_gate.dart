@@ -24,34 +24,46 @@ class BiometricGate extends HookWidget {
           if (controller.isLocked)
             Positioned.fill(
               child: Scaffold(
-                body: Column(
-                  mainAxisAlignment: .center,
-                  children: [
-                    const BrandingHeader(
-                      title: 'App locked',
-                      subtitle: 'Please authenticate to open FicShelf',
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    if (controller.errorMessage case final message?) ...[
-                      Text(
-                        message,
-                        textAlign: .center,
-                        style: M3ETheme.of(context).typeScale.bodyMedium
-                            .copyWith(color: M3ETheme.of(context).colorScheme.error),
-                      ).paddingSymmetric(horizontal: AppSpacing.xl),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
-                    M3EButton.icon(
-                      onPressed: controller.isAuthenticating ? null : controller.onAuthenticate,
-                      size: M3EButtonSize.md,
-                      icon: BusyIcon(
-                        busy: controller.isAuthenticating,
-                        icon: const Icon(M3EIcons.fingerprint),
+                body: SafeArea(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const .all(AppSpacing.xl),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: Column(
+                          mainAxisAlignment: .center,
+                          children: [
+                            const BrandingHeader(
+                              title: 'App locked',
+                              subtitle: 'Please authenticate to open FicShelf',
+                            ),
+                            const SizedBox(height: AppSpacing.xl),
+                            if (controller.errorMessage case final message?) ...[
+                              Text(
+                                message,
+                                textAlign: .center,
+                                style: M3ETheme.of(context).typeScale.bodyMedium
+                                    .copyWith(color: M3ETheme.of(context).colorScheme.error),
+                              ).paddingSymmetric(horizontal: AppSpacing.xl),
+                              const SizedBox(height: AppSpacing.md),
+                            ],
+                            M3EButton.icon(
+                              onPressed: controller.isAuthenticating
+                                  ? null
+                                  : controller.onAuthenticate,
+                              size: M3EButtonSize.md,
+                              icon: BusyIcon(
+                                busy: controller.isAuthenticating,
+                                icon: const Icon(M3EIcons.fingerprint),
+                              ),
+                              label: const Text('Authenticate'),
+                            ),
+                          ],
+                        ),
                       ),
-                      label: const Text('Authenticate'),
                     ),
-                  ],
-                ).toCenter(),
+                  ),
+                ),
               ),
             ),
         ],

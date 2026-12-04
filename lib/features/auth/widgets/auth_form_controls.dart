@@ -91,16 +91,13 @@ class AuthRouteLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
-    return Row(
-      mainAxisAlignment: .center,
+    return Wrap(
+      alignment: .center,
+      crossAxisAlignment: .center,
+      spacing: AppSpacing.xs,
       children: [
         Text(prompt, style: theme.typeScale.bodyMedium),
-        M3EButton(
-          style: M3EButtonStyle.text,
-          size: M3EButtonSize.xs,
-          onPressed: onPressed,
-          child: Text(label),
-        ),
+        M3EButton(style: M3EButtonStyle.text, onPressed: onPressed, child: Text(label)),
       ],
     ).authEntrance(enabled: animate, delay: 1.seconds, slide: false);
   }
