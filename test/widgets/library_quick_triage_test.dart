@@ -59,11 +59,17 @@ void main() {
     }
   }
 
+  final noopActions = QuickTriageActions(
+    onManageShelves: (_, _) async {},
+    onEdit: (_) {},
+    onMoveToTrash: (_) {},
+  );
+
   Future<void> pumpTriageHost(
     WidgetTester tester, {
     required Fic fic,
     VoidCallback? onOpenDetails,
-    QuickTriageActions actions = const QuickTriageActions(),
+    QuickTriageActions? actions,
     bool disableAnimations = false,
   }) async {
     await tester.pumpWidget(
@@ -86,7 +92,7 @@ void main() {
                           fic: fic,
                           sourceKey: cardKey,
                           onOpenDetails: onOpenDetails,
-                          actions: actions,
+                          actions: actions ?? noopActions,
                         ),
                         child: Text(fic.title),
                       ),
@@ -112,6 +118,7 @@ void main() {
       onOpenDetails: () => openCount++,
       actions: QuickTriageActions(
         onManageShelves: (_, _) async => shelfTapped++,
+        onEdit: (_) {},
         onMoveToTrash: (_) {},
       ),
     );
@@ -240,12 +247,7 @@ void main() {
   testWidgets('reduced motion settles immediately', (tester) async {
     final fic = buildRichFic();
 
-    await pumpTriageHost(
-      tester,
-      fic: fic,
-      disableAnimations: true,
-      actions: QuickTriageActions(onEdit: (_) {}),
-    );
+    await pumpTriageHost(tester, fic: fic, disableAnimations: true);
 
     await tester.longPress(find.text(fic.title));
     await tester.pump();
@@ -281,7 +283,7 @@ void main() {
                           context,
                           fic: fic,
                           sourceKey: topKey,
-                          actions: QuickTriageActions(onEdit: (_) {}),
+                          actions: noopActions,
                         ),
                         child: const Text('Top fic'),
                       ),
@@ -299,7 +301,7 @@ void main() {
                           context,
                           fic: fic,
                           sourceKey: bottomKey,
-                          actions: QuickTriageActions(onEdit: (_) {}),
+                          actions: noopActions,
                         ),
                         child: const Text('Bottom fic'),
                       ),

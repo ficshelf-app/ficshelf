@@ -20,30 +20,32 @@ import 'package:ficshelf/core/widgets/domain/refresh_update_badge.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/core/widgets/status_pill.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class QuickTriageActions {
-  const new({this.onManageShelves, this.onDownload, this.onEdit, this.onMoveToTrash});
+  const new({
+    required this.onManageShelves,
+    required this.onEdit,
+    required this.onMoveToTrash,
+    this.onDownload,
+  });
 
-  final Future<void> Function(Fic fic, List<Shelf> shelves)? onManageShelves;
+  final Future<void> Function(Fic fic, List<Shelf> shelves) onManageShelves;
   final ValueChanged<Fic>? onDownload;
-  final ValueChanged<Fic>? onEdit;
-  final ValueChanged<Fic>? onMoveToTrash;
-
-  bool get isEmpty =>
-      onManageShelves == null && onDownload == null && onEdit == null && onMoveToTrash == null;
+  final ValueChanged<Fic> onEdit;
+  final ValueChanged<Fic> onMoveToTrash;
 }
 
 Future<void> showLibraryQuickTriage(
   BuildContext context, {
   required Fic fic,
+  required QuickTriageActions actions,
   RefreshUpdate? update,
   GlobalKey? sourceKey,
   VoidCallback? onOpenDetails,
-  QuickTriageActions actions = const QuickTriageActions(),
-  bool showQuickControls = true,
 }) {
   final disableAnimations = MediaQuery.disableAnimationsOf(context);
   final sourceRect = _measureGlobalRect(sourceKey?.currentContext);
@@ -65,7 +67,6 @@ Future<void> showLibraryQuickTriage(
         update: update,
         onOpenDetails: onOpenDetails,
         actions: actions,
-        showQuickControls: showQuickControls,
       ),
     ),
   );
@@ -80,7 +81,16 @@ Rect? _measureGlobalRect(BuildContext? context) {
   return renderObject.localToGlobal(Offset.zero) & renderObject.size;
 }
 
-class _LibraryQuickTriageOverlay extends StatefulWidget {
+CurvedAnimation _useCurve(Animation<double> parent, Curve curve, Curve reverseCurve) {
+  final curved = useMemoized(
+    () => CurvedAnimation(parent: parent, curve: curve, reverseCurve: reverseCurve),
+    [parent],
+  );
+  useEffect(() => curved.dispose, [curved]);
+  return curved;
+}
+
+class _LibraryQuickTriageOverlay extends HookWidget {
   const new({
     required this.callerContext,
     required this.animation,
@@ -90,8 +100,11 @@ class _LibraryQuickTriageOverlay extends StatefulWidget {
     required this.update,
     required this.onOpenDetails,
     required this.actions,
-    required this.showQuickControls,
   });
+
+  static const double _maxCardWidth = 420;
+  static const double _dismissDragThreshold = 72;
+  static const double _dismissVelocityThreshold = 500;
 
   final BuildContext callerContext;
   final Animation<double> animation;
@@ -101,162 +114,95 @@ class _LibraryQuickTriageOverlay extends StatefulWidget {
   final RefreshUpdate? update;
   final VoidCallback? onOpenDetails;
   final QuickTriageActions actions;
-  final bool showQuickControls;
-
-  @override
-  State<_LibraryQuickTriageOverlay> createState() => _LibraryQuickTriageOverlayState();
-}
-
-class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
-    with SingleTickerProviderStateMixin {
-  static const double _maxCardWidth = 420;
-  static const double _dismissDragThreshold = 72;
-  static const double _dismissVelocityThreshold = 500;
-  static const double _maxUpwardDrag = -12;
-
-  late final AnimationController _dragResetController;
-  late CurvedAnimation _entranceCurve;
-  late CurvedAnimation _exitCurve;
-  late CurvedAnimation _dockOpacity;
-  late Animation<Offset> _dockSlide;
-
-  late final Stream<Fic?> _ficStream;
-  late final Stream<List<Shelf>> _shelvesStream;
-  double _dragOffsetY = 0;
-  double _dragResetStartY = 0;
-  bool _dismissing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _dragResetController = AnimationController(vsync: this, duration: AppMotion.short)
-      ..addListener(() {
-        final t = AppMotion.curve.transform(_dragResetController.value);
-        setState(() => _dragOffsetY = lerpDouble(_dragResetStartY, 0, t)!);
-      });
-    _initCurves();
-    _ficStream = getIt<FicsDao>().queryFic(widget.fic.id).watchSingleOrNull();
-    _shelvesStream = getIt<ShelvesDao>().queryShelvesForFic(widget.fic.id).watch();
-  }
-
-  void _initCurves() {
-    final curve = widget.disableAnimations ? Curves.linear : M3EMotion.emphasizedDecelerate;
-    final reverseCurve = widget.disableAnimations ? Curves.linear : Curves.easeInOutCubic;
-    _entranceCurve = CurvedAnimation(
-      parent: widget.animation,
-      curve: curve,
-      reverseCurve: reverseCurve,
-    );
-    _exitCurve = CurvedAnimation(
-      parent: widget.animation,
-      curve: widget.disableAnimations ? Curves.linear : Curves.easeOutCubic,
-      reverseCurve: widget.disableAnimations
-          ? Curves.linear
-          : const Interval(0, 0.45, curve: Curves.easeOut),
-    );
-    _dockOpacity = widget.disableAnimations
-        ? _entranceCurve
-        : CurvedAnimation(
-            parent: widget.animation,
-            curve: const Interval(0.18, 1, curve: M3EMotion.emphasizedDecelerate),
-            reverseCurve: const Interval(0.55, 1, curve: Curves.easeIn),
-          );
-    _dockSlide = Tween<Offset>(
-      begin: widget.disableAnimations ? .zero : const Offset(0, -0.35),
-      end: .zero,
-    ).animate(_dockOpacity);
-  }
-
-  @override
-  void didUpdateWidget(covariant _LibraryQuickTriageOverlay oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.animation != widget.animation ||
-        oldWidget.disableAnimations != widget.disableAnimations) {
-      _disposeCurves();
-      _initCurves();
-    }
-  }
-
-  void _disposeCurves() {
-    _entranceCurve.dispose();
-    _exitCurve.dispose();
-    if (!identical(_dockOpacity, _entranceCurve)) {
-      _dockOpacity.dispose();
-    }
-  }
-
-  @override
-  void dispose() {
-    _disposeCurves();
-    _dragResetController.dispose();
-    super.dispose();
-  }
-
-  void _dismiss() {
-    if (_dismissing || !mounted) return;
-    _dismissing = true;
-    Navigator.of(context).pop();
-  }
-
-  void _dismissAndRun(VoidCallback? callback) {
-    _dismiss();
-    callback?.call();
-  }
-
-  void _onVerticalDragUpdate(DragUpdateDetails details) {
-    if (_dragResetController.isAnimating) _dragResetController.stop();
-    setState(() {
-      _dragOffsetY = (_dragOffsetY + details.delta.dy).clamp(_maxUpwardDrag, 220);
-    });
-  }
-
-  void _onVerticalDragEnd(DragEndDetails details) {
-    final velocity = details.primaryVelocity ?? 0;
-    if (_dragOffsetY > _dismissDragThreshold || velocity > _dismissVelocityThreshold) {
-      AppHaptics.select();
-      _dismiss();
-      return;
-    }
-    if (widget.disableAnimations) {
-      setState(() => _dragOffsetY = 0);
-      return;
-    }
-    _dragResetStartY = _dragOffsetY;
-    _dragResetController.forward(from: 0);
-  }
-
-  Future<void> _onStatusChanged(Fic fic, ReadStatus newStatus) async {
-    final isFinishing = newStatus == .finished && fic.readStatus != .finished;
-    if (isFinishing) {
-      _dismiss();
-      final targetContext = widget.callerContext.mounted ? widget.callerContext : context;
-      await changeReadStatus(targetContext, fic, newStatus);
-      return;
-    }
-    await changeReadStatus(context, fic, newStatus);
-  }
-
-  Future<void> _onStepChapter(Fic fic, int chapter) async {
-    await saveReadChapter(context, fic, chapter);
-  }
-
-  Future<void> _onRatingChanged(Fic fic, int rating) async {
-    try {
-      await getIt<FicsDao>().updateRating(fic.id, rating == 0 ? null : rating);
-    } catch (e, stackTrace) {
-      getIt<ErrorReporter>().handle(
-        e,
-        stackTrace,
-        context: mounted ? context : null,
-        message: "Couldn't update rating. Try again",
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     final scheme = M3ETheme.of(context).colorScheme;
     final safePadding = MediaQuery.paddingOf(context);
+
+    final activeFic =
+        useStream(
+          useMemoized(() => getIt<FicsDao>().queryFic(fic.id).watchSingleOrNull()),
+          initialData: fic,
+        ).data ??
+        fic;
+    final shelves =
+        useStream(
+          useMemoized(() => getIt<ShelvesDao>().queryShelvesForFic(fic.id).watch()),
+          initialData: const <Shelf>[],
+        ).data ??
+        const <Shelf>[];
+
+    final entranceCurve = _useCurve(
+      animation,
+      M3EMotion.emphasizedDecelerate,
+      Curves.easeInOutCubic,
+    );
+    final exitCurve = _useCurve(
+      animation,
+      Curves.easeOutCubic,
+      const Interval(0, 0.45, curve: Curves.easeOut),
+    );
+    final dockCurve = _useCurve(
+      animation,
+      const Interval(0.18, 1, curve: M3EMotion.emphasizedDecelerate),
+      const Interval(0.55, 1, curve: Curves.easeIn),
+    );
+    final dockSlide = useMemoized(
+      () => Tween<Offset>(begin: const Offset(0, -0.35), end: .zero).animate(dockCurve),
+      [dockCurve],
+    );
+
+    final drag = useAnimationController(lowerBound: -12, upperBound: 220);
+    final dragOffsetY = useAnimation(drag);
+    final dismissing = useRef(false);
+
+    void dismiss() {
+      if (dismissing.value || !context.mounted) return;
+      dismissing.value = true;
+      Navigator.of(context).pop();
+    }
+
+    void dismissAndRun(VoidCallback? callback) {
+      dismiss();
+      callback?.call();
+    }
+
+    void onVerticalDragEnd(DragEndDetails details) {
+      final velocity = details.primaryVelocity ?? 0;
+      if (drag.value > _dismissDragThreshold || velocity > _dismissVelocityThreshold) {
+        AppHaptics.select();
+        dismiss();
+      } else if (disableAnimations) {
+        drag.value = 0;
+      } else {
+        drag.animateTo(0, duration: AppMotion.short, curve: AppMotion.curve);
+      }
+    }
+
+    Future<void> onStatusChanged(ReadStatus newStatus) async {
+      final isFinishing = newStatus == .finished && activeFic.readStatus != .finished;
+      if (isFinishing) {
+        dismiss();
+        final targetContext = callerContext.mounted ? callerContext : context;
+        await changeReadStatus(targetContext, activeFic, newStatus);
+        return;
+      }
+      await changeReadStatus(context, activeFic, newStatus);
+    }
+
+    Future<void> onRatingChanged(int rating) async {
+      try {
+        await getIt<FicsDao>().updateRating(activeFic.id, rating == 0 ? null : rating);
+      } catch (e, stackTrace) {
+        getIt<ErrorReporter>().handle(
+          e,
+          stackTrace,
+          context: context.mounted ? context : null,
+          message: "Couldn't update rating. Try again",
+        );
+      }
+    }
 
     return Material(
       type: .transparency,
@@ -264,89 +210,68 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
         fit: .expand,
         children: [
           FadeTransition(
-            opacity: _exitCurve,
+            opacity: exitCurve,
             child: GestureDetector(
               behavior: .opaque,
-              onTap: _dismiss,
+              onTap: dismiss,
               child: ColoredBox(color: scheme.scrim.alphaPercent(56)),
             ),
           ),
           SafeArea(
             child: GestureDetector(
               behavior: .translucent,
-              onTap: _dismiss,
-              child: StreamBuilder<Fic?>(
-                stream: _ficStream,
-                initialData: widget.fic,
-                builder: (context, ficSnap) {
-                  final activeFic = ficSnap.data ?? widget.fic;
-                  return StreamBuilder<List<Shelf>>(
-                    stream: _shelvesStream,
-                    initialData: const <Shelf>[],
-                    builder: (context, shelvesSnap) {
-                      final shelves = shelvesSnap.data ?? const <Shelf>[];
-                      return AnimatedBuilder(
-                        animation: _entranceCurve,
-                        builder: (context, child) {
-                          final t = _entranceCurve.value.clamp(0.0, 1.0);
-                          return CustomSingleChildLayout(
-                            delegate: _AnchorTriageLayoutDelegate(
-                              sourceRect: widget.sourceRect,
-                              safePadding: safePadding,
-                              maxCardWidth: _maxCardWidth,
-                              progress: widget.disableAnimations ? 1 : t,
-                              dragOffsetY: _dragOffsetY,
-                            ),
-                            child: FadeTransition(opacity: _exitCurve, child: child),
-                          );
-                        },
-                        child: RepaintBoundary(
-                          child: SingleChildScrollView(
-                            physics: const ClampingScrollPhysics(),
-                            child: GestureDetector(
-                              onVerticalDragUpdate: _onVerticalDragUpdate,
-                              onVerticalDragEnd: _onVerticalDragEnd,
-                              child: Column(
-                                mainAxisSize: .min,
-                                crossAxisAlignment: .stretch,
-                                spacing: AppSpacing.sm,
-                                children: [
-                                  _EditorialPreviewCard(
-                                    fic: activeFic,
-                                    update: widget.update,
-                                    showQuickControls: widget.showQuickControls,
-                                    onPressed: () => _dismissAndRun(widget.onOpenDetails),
-                                    onStatusChanged: (s) =>
-                                        unawaited(_onStatusChanged(activeFic, s)),
-                                    onStepChapter: (c) => unawaited(_onStepChapter(activeFic, c)),
-                                    onRatingChanged: (r) =>
-                                        unawaited(_onRatingChanged(activeFic, r)),
-                                  ),
-                                  if (!widget.actions.isEmpty)
-                                    FadeTransition(
-                                      opacity: _dockOpacity,
-                                      child: SlideTransition(
-                                        position: _dockSlide,
-                                        child: _EditorialActionDock(
-                                          fic: activeFic,
-                                          shelves: shelves,
-                                          actions: widget.actions,
-                                          onSelect: (callback) {
-                                            AppHaptics.select();
-                                            _dismissAndRun(callback);
-                                          },
-                                        ),
-                                      ),
-                                    ),
-                                ],
+              onTap: dismiss,
+              child: AnimatedBuilder(
+                animation: entranceCurve,
+                builder: (context, child) => CustomSingleChildLayout(
+                  delegate: _AnchorTriageLayoutDelegate(
+                    sourceRect: sourceRect,
+                    safePadding: safePadding,
+                    maxCardWidth: _maxCardWidth,
+                    progress: entranceCurve.value.clamp(0.0, 1.0),
+                    dragOffsetY: dragOffsetY,
+                  ),
+                  child: FadeTransition(opacity: exitCurve, child: child),
+                ),
+                child: RepaintBoundary(
+                  child: SingleChildScrollView(
+                    physics: const ClampingScrollPhysics(),
+                    child: GestureDetector(
+                      onVerticalDragUpdate: (details) => drag.value += details.delta.dy,
+                      onVerticalDragEnd: onVerticalDragEnd,
+                      child: Column(
+                        mainAxisSize: .min,
+                        crossAxisAlignment: .stretch,
+                        spacing: AppSpacing.sm,
+                        children: [
+                          _EditorialPreviewCard(
+                            fic: activeFic,
+                            update: update,
+                            onPressed: () => dismissAndRun(onOpenDetails),
+                            onStatusChanged: (s) => unawaited(onStatusChanged(s)),
+                            onStepChapter: (c) => unawaited(saveReadChapter(context, activeFic, c)),
+                            onRatingChanged: (r) => unawaited(onRatingChanged(r)),
+                          ),
+                          FadeTransition(
+                            opacity: dockCurve,
+                            child: SlideTransition(
+                              position: dockSlide,
+                              child: _EditorialActionDock(
+                                fic: activeFic,
+                                shelves: shelves,
+                                actions: actions,
+                                onSelect: (callback) {
+                                  AppHaptics.select();
+                                  dismissAndRun(callback);
+                                },
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    },
-                  );
-                },
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -420,7 +345,6 @@ class _AnchorTriageLayoutDelegate extends SingleChildLayoutDelegate {
 class _EditorialPreviewCard extends StatelessWidget {
   const new({
     required this.fic,
-    required this.showQuickControls,
     required this.onPressed,
     required this.onStatusChanged,
     required this.onStepChapter,
@@ -432,7 +356,6 @@ class _EditorialPreviewCard extends StatelessWidget {
 
   final Fic fic;
   final RefreshUpdate? update;
-  final bool showQuickControls;
   final VoidCallback onPressed;
   final ValueChanged<ReadStatus> onStatusChanged;
   final ValueChanged<int> onStepChapter;
@@ -530,13 +453,12 @@ class _EditorialPreviewCard extends StatelessWidget {
               'No synopsis saved yet.',
               style: theme.typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
             ),
-          if (showQuickControls)
-            _EditorialProgressPill(
-              fic: fic,
-              onStatusChanged: onStatusChanged,
-              onStepChapter: onStepChapter,
-              onRatingChanged: onRatingChanged,
-            ),
+          _EditorialProgressPill(
+            fic: fic,
+            onStatusChanged: onStatusChanged,
+            onStepChapter: onStepChapter,
+            onRatingChanged: onRatingChanged,
+          ),
         ],
       ),
     );
@@ -667,15 +589,12 @@ class _EditorialActionDock extends StatelessWidget {
       child: Row(
         mainAxisAlignment: .spaceBetween,
         children: [
-          if (actions.onManageShelves case final manageShelves?)
-            M3EButton.icon(
-              style: .tonal,
-              onPressed: () => onSelect(() => unawaited(manageShelves(fic, shelves))),
-              icon: const Icon(M3EIcons.library_books),
-              label: Text(shelves.isEmpty ? 'Shelves' : 'Shelves (${shelves.length})'),
-            )
-          else
-            const SizedBox.shrink(),
+          M3EButton.icon(
+            style: .tonal,
+            onPressed: () => onSelect(() => unawaited(actions.onManageShelves(fic, shelves))),
+            icon: const Icon(M3EIcons.library_books),
+            label: Text(shelves.isEmpty ? 'Shelves' : 'Shelves (${shelves.length})'),
+          ),
           Row(
             mainAxisSize: .min,
             spacing: AppSpacing.xs,
@@ -687,20 +606,18 @@ class _EditorialActionDock extends StatelessWidget {
                   icon: const Icon(M3EIcons.download_rounded),
                   onPressed: () => onSelect(() => download(fic)),
                 ),
-              if (actions.onEdit case final edit?)
-                M3EIconButton(
-                  variant: .tonal,
-                  tooltip: 'Edit details',
-                  icon: const Icon(M3EIcons.edit_rounded),
-                  onPressed: () => onSelect(() => edit(fic)),
-                ),
-              if (actions.onMoveToTrash case final trash?)
-                M3EIconButton(
-                  variant: .tonal,
-                  tooltip: 'Move to trash',
-                  icon: Icon(M3EIcons.delete_outline_rounded, color: scheme.error),
-                  onPressed: () => onSelect(() => trash(fic)),
-                ),
+              M3EIconButton(
+                variant: .tonal,
+                tooltip: 'Edit details',
+                icon: const Icon(M3EIcons.edit_rounded),
+                onPressed: () => onSelect(() => actions.onEdit(fic)),
+              ),
+              M3EIconButton(
+                variant: .tonal,
+                tooltip: 'Move to trash',
+                icon: Icon(M3EIcons.delete_outline_rounded, color: scheme.error),
+                onPressed: () => onSelect(() => actions.onMoveToTrash(fic)),
+              ),
             ],
           ),
         ],
