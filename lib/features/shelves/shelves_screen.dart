@@ -31,17 +31,9 @@ class ShelvesScreen extends HookWidget {
         onRetry: controller.onRetry,
       );
     } else if (!snapshot.hasData) {
-      body = isWide(context)
-          ? const ShelvesGrid(
-              children: [_ShelfCardShimmer(), _ShelfCardShimmer(), _ShelfCardShimmer()],
-            )
-          : ListView.separated(
-              physics: const NeverScrollableScrollPhysics(),
-              padding: const .all(AppSpacing.sm),
-              itemCount: 3,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-              itemBuilder: (_, _) => const _ShelfCardShimmer(),
-            );
+      body = const ShelvesGrid(
+        children: [_ShelfCardShimmer(), _ShelfCardShimmer(), _ShelfCardShimmer()],
+      );
     } else if (snapshot.data!.isEmpty) {
       body = AppStateView(
         icon: M3EIcons.shelves,
@@ -53,7 +45,7 @@ class ShelvesScreen extends HookWidget {
           onPressed: controller.onOpenShelfDialog,
         ),
       ).paddingLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, bottomInset);
-    } else if (isWide(context)) {
+    } else {
       body = ShelvesGrid(
         children: [
           for (final shelfData in snapshot.data!)
@@ -64,30 +56,14 @@ class ShelvesScreen extends HookWidget {
             ),
         ],
       );
-    } else {
-      final shelves = snapshot.data!;
-      body = ListView.separated(
-        padding: EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.sm, bottomInset),
-        itemCount: shelves.length,
-        separatorBuilder: (context, index) => const SizedBox(height: AppSpacing.md),
-        itemBuilder: (context, index) {
-          final shelfData = shelves[index];
-          return ShelfBrowseCard(
-            shelfData: shelfData,
-            onTap: () => controller.onOpenShelf(shelfData.stats.shelf),
-            onEdit: () => controller.onOpenShelfDialog(shelfData.stats.shelf),
-          );
-        },
-      );
     }
 
-    final rail = showsRail(context);
     return Scaffold(
       appBar: M3EAppBar.top(
         leading: shellDrawerLeading(context),
         title: const Text('Shelves'),
         actions: [
-          if (rail)
+          if (showsRail(context))
             M3EButton.tonal(
               size: M3EButtonSize.xs,
               icon: const Icon(M3EIcons.add),
