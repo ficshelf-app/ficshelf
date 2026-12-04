@@ -20,8 +20,6 @@ class LayoutScreen extends HookWidget {
 
   static final _shellScaffoldKey = GlobalKey<ScaffoldState>();
 
-  void _openDrawer() => _shellScaffoldKey.currentState?.openDrawer();
-
   Future<void> _showLucky(BuildContext context) async {
     final db = getIt<FicsDao>();
     try {
@@ -63,34 +61,31 @@ class LayoutScreen extends HookWidget {
           covered: ModalRoute.isCurrentOf(context) != true,
           child: content,
         );
-        return ShellDrawerScope(
-          openDrawer: _openDrawer,
-          child: Scaffold(
-            key: _shellScaffoldKey,
-            extendBody: true,
-            body: rail
-                ? Row(
-                    children: [
-                      SafeArea(
-                        right: false,
-                        child: ShellRail(
-                          onSelect: router.selectShellDestination,
-                          onLucky: () => _showLucky(context),
-                          onAdd: () => _openAdd(context),
-                        ),
+        return Scaffold(
+          key: _shellScaffoldKey,
+          extendBody: true,
+          body: rail
+              ? Row(
+                  children: [
+                    SafeArea(
+                      right: false,
+                      child: ShellRail(
+                        onSelect: router.selectShellDestination,
+                        onLucky: () => _showLucky(context),
+                        onAdd: () => _openAdd(context),
                       ),
-                      Expanded(child: page),
-                    ],
-                  )
-                : page,
-            drawer: ShellDrawer(onLucky: () => _showLucky(context)),
-            bottomNavigationBar: rail
-                ? null
-                : ShellBottomBar(
-                    onSelect: router.selectShellDestination,
-                    onAdd: () => _openAdd(context),
-                  ),
-          ),
+                    ),
+                    Expanded(child: page),
+                  ],
+                )
+              : page,
+          drawer: ShellDrawer(onLucky: () => _showLucky(context)),
+          bottomNavigationBar: rail
+              ? null
+              : ShellBottomBar(
+                  onSelect: router.selectShellDestination,
+                  onAdd: () => _openAdd(context),
+                ),
         );
       },
     );

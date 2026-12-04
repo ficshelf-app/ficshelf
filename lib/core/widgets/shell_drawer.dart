@@ -6,31 +6,12 @@ import 'package:ficshelf/core/widgets/shell_rail.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ShellDrawerScope extends InheritedWidget {
-  const new({required this.openDrawer, required super.child, super.key});
-
-  final VoidCallback openDrawer;
-
-  static ShellDrawerScope? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<ShellDrawerScope>();
-
-  static void open(BuildContext context) {
-    final scope = maybeOf(context);
-    if (scope != null) {
-      scope.openDrawer();
-    }
-  }
-
-  @override
-  bool updateShouldNotify(ShellDrawerScope oldWidget) => openDrawer != oldWidget.openDrawer;
-}
-
 Widget? shellDrawerLeading(BuildContext context) => showsRail(context)
     ? null
     : M3EIconButton(
         icon: const Icon(M3EIcons.menu),
         tooltip: 'Navigation menu',
-        onPressed: () => ShellDrawerScope.open(context),
+        onPressed: () => context.findRootAncestorStateOfType<ScaffoldState>()?.openDrawer(),
         variant: .standard,
       );
 
