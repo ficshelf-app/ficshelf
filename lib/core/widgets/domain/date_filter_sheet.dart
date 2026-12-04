@@ -2,6 +2,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/date_preset.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+import 'package:ficshelf/core/widgets/selection_chip_group.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -93,18 +94,10 @@ class DateFilterSheet extends HookWidget {
         child: const Text('Apply range'),
       ),
       children: [
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final p in _presets)
-              M3EChip(
-                type: .filter,
-                label: labelForPreset(p),
-                selected: preset.value == p,
-                onPressed: () => selectPreset(p),
-              ),
-          ],
+        SelectionChipGroup(
+          selected: preset.value,
+          options: _presets.map((p) => SelectionChipOption(value: p, label: labelForPreset(p))),
+          onChanged: selectPreset,
         ).paddingSymmetric(horizontal: AppSpacing.lg),
         SizedBox(
           height: 300,

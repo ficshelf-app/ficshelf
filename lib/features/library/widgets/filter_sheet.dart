@@ -2,8 +2,9 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/model/search_criteria.dart';
 import 'package:ficshelf/core/utils/date_preset.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
-import 'package:ficshelf/core/widgets/filter_section.dart';
+import 'package:ficshelf/core/widgets/selection_chip_group.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
 import 'package:ficshelf/features/library/widgets/filter_chip_grids.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -32,21 +33,21 @@ class FilterSheet extends HookWidget {
         child: const Text('Apply filters'),
       ),
       children: [
-        FilterSection(
+        AppSection.titled(
           title: 'Read status',
           child: FilterStatusGrid(
             selectedStatus: state.value.readStatus,
             onChanged: (status) => state.value = state.value.copyWith(readStatus: status),
           ),
         ),
-        FilterSection(
+        AppSection.titled(
           title: 'Fic status',
           child: FilterFicStatusGrid(
             selectedStatus: state.value.ficStatus,
             onChanged: (ficStatus) => state.value = state.value.copyWith(ficStatus: ficStatus),
           ),
         ),
-        FilterSection(
+        AppSection.titled(
           title: 'Rating',
           child: StarRatingFormField(
             value: state.value.ratingMin ?? 0,
@@ -54,7 +55,7 @@ class FilterSheet extends HookWidget {
             onChanged: (v) => state.value = state.value.copyWith(ratingMin: v == 0 ? null : v),
           ).toCenter(),
         ),
-        FilterSection(
+        AppSection.titled(
           title: 'Word count',
           child: FilterWordCountGrid(
             wordsMin: state.value.wordsMin,
@@ -63,7 +64,7 @@ class FilterSheet extends HookWidget {
                 state.value = state.value.copyWith(wordsMin: min, wordsMax: max),
           ),
         ),
-        FilterSection(
+        AppSection.titled(
           title: 'Date added',
           child: SelectionChipGroup<String>(
             selected: state.value.datePreset ?? 'all',
