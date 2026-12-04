@@ -40,7 +40,9 @@ void main() {
     ),
   );
 
-  testWidgets('shows wavy progress during download and BookFusion upload stages', (tester) async {
+  testWidgets('shows wavy progress while downloading and one spinner while uploading', (
+    tester,
+  ) async {
     await tester.pumpWidget(wrap(makeState()));
     expect(find.byType(M3EProgressIndicator), findsOneWidget);
     expect(find.text('Downloading your eBook…'), findsOneWidget);
@@ -63,7 +65,8 @@ void main() {
     );
     await tester.pump();
     expect(find.text('Uploading...'), findsOneWidget);
-    expect(find.byType(M3EProgressIndicator), findsOneWidget);
+    expect(find.byType(M3ELoadingIndicator), findsOneWidget);
+    expect(find.byType(M3EProgressIndicator), findsNothing);
   });
 
   testWidgets('renders error state with retry callback', (tester) async {

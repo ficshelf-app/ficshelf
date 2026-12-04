@@ -281,21 +281,6 @@ class _ReadyActions extends StatelessWidget {
                 child: Text(stage ?? 'Upload to BookFusion', key: ValueKey(stage)),
               ),
             ),
-            AnimatedSwitcher(
-              duration: reduceMotion ? Duration.zero : AppMotion.short,
-              transitionBuilder: (child, animation) => SizeTransition(
-                sizeFactor: animation,
-                alignment: Alignment.topCenter,
-                child: child,
-              ),
-              child: stage == null
-                  ? const SizedBox.shrink()
-                  : Padding(
-                      key: const ValueKey('bookfusion-progress'),
-                      padding: const .only(top: AppSpacing.xs),
-                      child: M3EProgressIndicator.linearWavy(semanticsLabel: stage),
-                    ),
-            ),
           ],
         ],
       ),
