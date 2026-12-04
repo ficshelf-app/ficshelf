@@ -18,15 +18,19 @@ class EditMetadataSection extends StatelessWidget {
     return AppSection.titled(
       title: 'Content metadata',
       child: Column(
+        crossAxisAlignment: .stretch,
         spacing: AppSpacing.sm,
         children: [
-          SingleSelectButton(
-            selected: form.status.value.value,
-            options: {
-              FicStatus.ongoing.value: FicStatus.ongoing.label,
-              FicStatus.complete.value: FicStatus.complete.label,
-            },
-            onChanged: (value) => form.status.value = .fromValue(value),
+          Align(
+            alignment: .centerLeft,
+            child: SingleSelectButton(
+              selected: form.status.value.value,
+              options: {
+                FicStatus.ongoing.value: FicStatus.ongoing.label,
+                FicStatus.complete.value: FicStatus.complete.label,
+              },
+              onChanged: (value) => form.status.value = .fromValue(value),
+            ),
           ).paddingOnly(bottom: AppSpacing.md),
           Row(
             spacing: AppSpacing.sm,

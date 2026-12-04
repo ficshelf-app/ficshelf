@@ -80,7 +80,7 @@ class SettingsAccountHero extends HookWidget {
               Text(
                 _statusText(controller, isOnline),
                 style: typeScale.bodyMedium.copyWith(color: onSurface),
-              ),
+              ).paddingOnly(right: SealedHeader.sealTextClearance),
               GestureDetector(
                 behavior: .opaque,
                 onTap: controller.onOpenWordCloud,

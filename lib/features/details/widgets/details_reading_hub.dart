@@ -155,11 +155,14 @@ class _FinishedBody extends StatelessWidget {
     return Row(
       spacing: AppSpacing.sm,
       children: [
-        Text(
-          'Finished',
-          maxLines: 1,
-          overflow: .ellipsis,
-          style: theme.typeScale.headlineMedium.copyWith(fontWeight: .w700, color: foreground),
+        FittedBox(
+          fit: .scaleDown,
+          alignment: .centerLeft,
+          child: Text(
+            'Finished',
+            maxLines: 1,
+            style: theme.typeScale.headlineMedium.copyWith(fontWeight: .w700, color: foreground),
+          ),
         ).expanded(),
         _Pill(
           icon: M3EIcons.calendar_today,

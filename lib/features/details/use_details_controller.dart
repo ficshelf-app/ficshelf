@@ -43,16 +43,30 @@ final _openUpdates = <String, Future<RefreshUpdate?>>{};
 Future<RefreshUpdate?> _readUnseenUpdateOnce(String ficId) =>
     _openUpdates[ficId] ??= getIt<RefreshDao>().getUnseenUpdate(ficId);
 
-DetailsControllerState useDetailsController({required String ficId, Fic? initialFic}) {
+DetailsControllerState useDetailsController({
+  required String ficId,
+  Fic? initialFic,
+  VoidCallback? onDeleted,
+}) {
   final context = useContext();
   final db = getIt<FicsDao>();
   final shelvesDao = getIt<ShelvesDao>();
   final errorReporter = getIt<ErrorReporter>();
 
   final ficSnapshot = useStream(
-    useMemoized(() => db.queryFic(ficId).watchSingle(), [ficId]),
+    useMemoized(() => db.queryFic(ficId).watchSingleOrNull(), [ficId]),
     initialData: initialFic,
   );
+  useEffect(() {
+    if (onDeleted == null) return null;
+    if (ficSnapshot.connectionState == .active &&
+        (ficSnapshot.data == null || ficSnapshot.data!.isDeleted)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) onDeleted();
+      });
+    }
+    return null;
+  }, [ficSnapshot.connectionState, ficSnapshot.data, onDeleted]);
   final unseenUpdate = useFuture(useMemoized(() => _readUnseenUpdateOnce(ficId), [ficId])).data;
   useEffect(
     () =>

@@ -10,6 +10,7 @@ class Themes {
   static final M3EThemeData m3e = M3EThemeData.light(seedColor: seedColor).copyWith(
     toolbarTheme: const M3EToolbarTheme(screenOffset: 0, containerSize: 60, floatingPadding: 6),
     navigationRailTheme: const M3ENavigationRailTheme(
+      collapsedHorizontalPadding: 10,
       itemExpandedHeight: 48,
       expandedIndicatorHeight: 48,
       expandedIndicatorRadius: AppRadius.xl,

@@ -3,6 +3,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
+import 'package:ficshelf/core/widgets/reading_column.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/use_milestones_controller.dart';
@@ -21,7 +22,7 @@ class MilestonesScreen extends HookWidget {
     final controller = useMilestonesController();
 
     return Scaffold(
-      appBar: const M3EAppBar.top(leading: ShellDrawerButton(), title: Text('Milestones')),
+      appBar: M3EAppBar.top(leading: shellDrawerLeading(context), title: const Text('Milestones')),
       body: controller.hasError
           ? AppStateView.error(
               title: "Couldn't load milestones",
@@ -33,20 +34,22 @@ class MilestonesScreen extends HookWidget {
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: .only(bottom: AppChrome.shellScrollClearance(context)),
-                child: Column(
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    if (controller.isLoading)
-                      const M3ELoadingIndicator().paddingVertical(AppSpacing.lg).toCenter()
-                    else ...[
-                      MilestonesProgress(
-                        unlockedCount: controller.unlocks.length,
-                        totalCount: kAllMilestones.length,
-                        newCount: controller.newCount,
-                      ),
-                      MilestoneSections(unlocks: controller.unlocks, stats: controller.stats),
+                child: ReadingColumn(
+                  child: Column(
+                    crossAxisAlignment: .stretch,
+                    children: [
+                      if (controller.isLoading)
+                        const M3ELoadingIndicator().paddingVertical(AppSpacing.lg).toCenter()
+                      else ...[
+                        MilestonesProgress(
+                          unlockedCount: controller.unlocks.length,
+                          totalCount: kAllMilestones.length,
+                          newCount: controller.newCount,
+                        ),
+                        MilestoneSections(unlocks: controller.unlocks, stats: controller.stats),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),

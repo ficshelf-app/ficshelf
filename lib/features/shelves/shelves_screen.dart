@@ -1,14 +1,14 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/responsive.dart';
 import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/shelves/use_shelves_controller.dart';
 import 'package:ficshelf/features/shelves/widgets/shelf_browse_card.dart';
-import 'package:ficshelf/prototype/responsive/prototype_pages.dart';
-import 'package:ficshelf/prototype/responsive/responsive.dart';
+import 'package:ficshelf/features/shelves/widgets/shelves_grid.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,13 +31,17 @@ class ShelvesScreen extends HookWidget {
         onRetry: controller.onRetry,
       );
     } else if (!snapshot.hasData) {
-      body = ListView.separated(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const .all(AppSpacing.sm),
-        itemCount: 3,
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-        itemBuilder: (_, _) => const _ShelfCardShimmer(),
-      );
+      body = isWide(context)
+          ? const ShelvesGrid(
+              children: [_ShelfCardShimmer(), _ShelfCardShimmer(), _ShelfCardShimmer()],
+            )
+          : ListView.separated(
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const .all(AppSpacing.sm),
+              itemCount: 3,
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+              itemBuilder: (_, _) => const _ShelfCardShimmer(),
+            );
     } else if (snapshot.data!.isEmpty) {
       body = AppStateView(
         icon: M3EIcons.shelves,
@@ -50,7 +54,7 @@ class ShelvesScreen extends HookWidget {
         ),
       ).paddingLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, bottomInset);
     } else if (isWide(context)) {
-      body = ShelvesWrapGrid(
+      body = ShelvesGrid(
         children: [
           for (final shelfData in snapshot.data!)
             ShelfBrowseCard(
@@ -77,17 +81,26 @@ class ShelvesScreen extends HookWidget {
       );
     }
 
+    final rail = showsRail(context);
     return Scaffold(
       appBar: M3EAppBar.top(
-        leading: const ShellDrawerButton(),
+        leading: shellDrawerLeading(context),
         title: const Text('Shelves'),
         actions: [
-          M3EIconButton(
-            icon: const Icon(M3EIcons.add),
-            tooltip: 'Add shelf',
-            onPressed: controller.onOpenShelfDialog,
-            variant: .standard,
-          ).paddingOnly(right: AppSpacing.md),
+          if (rail)
+            M3EButton.tonal(
+              size: M3EButtonSize.xs,
+              icon: const Icon(M3EIcons.add),
+              label: const Text('Add shelf'),
+              onPressed: controller.onOpenShelfDialog,
+            ).paddingOnly(right: AppSpacing.md)
+          else
+            M3EIconButton(
+              icon: const Icon(M3EIcons.add),
+              tooltip: 'Add shelf',
+              onPressed: controller.onOpenShelfDialog,
+              variant: .standard,
+            ).paddingOnly(right: AppSpacing.md),
         ],
       ),
       body: body,

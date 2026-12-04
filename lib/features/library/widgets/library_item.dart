@@ -7,6 +7,7 @@ import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/navigation/cover_flight.dart';
+import 'package:ficshelf/core/navigation/fic_pane_scope.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
@@ -120,11 +121,14 @@ class LibraryItem extends HookWidget {
       _ => null,
     };
 
+    final isSelected = FicPaneScope.maybeOf(context)?.selectedFicId == fic.id;
+
     return Padding(
       padding: margin,
       child: KeyedSubtree(
         key: cardKey,
         child: M3ECard(
+          color: isSelected ? scheme.secondaryContainer : null,
           borderRadius: radiusFor(position),
           padding: EdgeInsets.zero,
           onPressed: openDetails,

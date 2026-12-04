@@ -1,16 +1,16 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/core/utils/responsive.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/dashboard/use_dashboard_controller.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_banner_deck.dart';
+import 'package:ficshelf/features/dashboard/widgets/dashboard_columns.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_quick_update_carousel.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_stats_section.dart';
 import 'package:ficshelf/features/dashboard/widgets/discovery_section.dart';
 import 'package:ficshelf/features/dashboard/widgets/fic_updates_summary.dart';
-import 'package:ficshelf/prototype/responsive/prototype_pages.dart';
-import 'package:ficshelf/prototype/responsive/responsive.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +32,17 @@ class DashboardScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final controller = useDashboardController(isAndroidWebOverride: isAndroidWebOverride);
+    final isRefreshing = useState(false);
+    Future<void> refresh() async {
+      if (isRefreshing.value) return;
+      isRefreshing.value = true;
+      try {
+        await controller.onRefresh();
+      } finally {
+        if (context.mounted) isRefreshing.value = false;
+      }
+    }
+
     final banners = [
       DashboardBannerDeck(
         banners: controller.banners,
@@ -44,14 +55,32 @@ class DashboardScreen extends HookWidget {
       ),
     ];
     final stats = DashboardStatsSection(start: start, end: end, preset: preset);
-    const appBar = M3EAppBar.top(leading: ShellDrawerButton(), title: Text('Dashboard'));
+    final wide = isWide(context);
+    final appBar = M3EAppBar.top(
+      leading: shellDrawerLeading(context),
+      title: const Text('Dashboard'),
+      actions: wide
+          ? [
+              M3EIconButton(
+                tooltip: 'Refresh library',
+                onPressed: isRefreshing.value ? null : refresh,
+                variant: .standard,
+                icon: isRefreshing.value
+                    ? const M3ELoadingIndicator(size: AppIconSize.lg)
+                    : const Icon(M3EIcons.refresh_rounded),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+            ]
+          : null,
+    );
 
-    if (isWide(context)) {
+    if (wide) {
       return Scaffold(
         appBar: appBar,
         body: DashboardColumns(
           banners: banners,
           reading: controller.currentlyReading,
+          onViewAllReading: controller.onViewAllReading,
           stats: stats,
         ),
       );

@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/prototype/responsive/responsive.dart';
+import 'package:ficshelf/core/utils/responsive.dart';
 import 'package:material_3_expressive/components/navigation_rail/components/m3e_rail_item_button.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +24,9 @@ class ShellDrawerScope extends InheritedWidget {
   @override
   bool updateShouldNotify(ShellDrawerScope oldWidget) => openDrawer != oldWidget.openDrawer;
 }
+
+Widget? shellDrawerLeading(BuildContext context) =>
+    showsRail(context) ? null : const ShellDrawerButton();
 
 class ShellDrawerButton extends StatelessWidget {
   const new({super.key});

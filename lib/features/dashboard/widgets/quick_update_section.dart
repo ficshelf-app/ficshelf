@@ -30,68 +30,76 @@ class QuickUpdateSection extends HookWidget {
       borderRadius: BorderRadius.circular(AppRadius.lg),
       padding: EdgeInsets.zero,
       onPressed: () => pushDetailsWithCover(context, fic: fic, coverKey: coverKey, navigate: true),
-      child: Row(
-        crossAxisAlignment: .stretch,
-        spacing: AppSpacing.md,
-        children: [
-          Align(
-            child: KeyedSubtree(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 158),
+        child: Row(
+          spacing: AppSpacing.md,
+          children: [
+            KeyedSubtree(
               key: coverKey,
               child: FicCover(fic: fic),
             ),
-          ),
-          Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              Text(
-                fic.title,
-                style: theme.typography.emphasized.titleSmall.copyWith(color: scheme.onSurface),
-                maxLines: 1,
-                overflow: .ellipsis,
-              ),
-              Text(
-                fic.author,
-                style: typeScale.bodySmall.copyWith(color: scheme.onSurface.alphaPercent(75)),
-                maxLines: 1,
-                overflow: .ellipsis,
-              ),
-              const Spacer(),
-              ChapterCount(current: chapter, total: total, color: scheme.onSurface, compact: true),
-              M3EProgressIndicator.linear(
-                value: chapter / total,
-                color: scheme.primary,
-                trackColor: scheme.primary.alphaPercent(24),
-              ).paddingOnly(top: AppSpacing.xs, bottom: AppSpacing.md),
-              Row(
-                spacing: AppSpacing.xs,
-                children: [
-                  ChapterStepButtons(
-                    current: chapter,
-                    max: total,
-                    onChanged: (value) => saveReadChapter(context, fic, value),
-                  ),
-                  const Spacer(),
-                  M3ESplitButton<ReadStatus>(
-                    items: null,
-                    label: 'Finish',
-                    leadingIcon: M3EIcons.check_rounded,
-                    trailingTooltip: 'More actions',
-                    onPressed: () => changeReadStatus(context, fic, ReadStatus.finished),
-                    m3eMenuBuilder: (_) => const [
-                      M3EMenuEntry(
-                        label: 'Mark as abandoned',
-                        trailing: Icon(M3EIcons.block_rounded),
-                        value: ReadStatus.abandoned,
-                      ),
-                    ],
-                    onSelected: (status) => changeReadStatus(context, fic, status),
-                  ),
-                ],
-              ),
-            ],
-          ).expanded(),
-        ],
-      ).paddingAll(AppSpacing.md),
+            Column(
+              mainAxisSize: .min,
+              crossAxisAlignment: .stretch,
+              children: [
+                Text(
+                  fic.title,
+                  style: theme.typography.emphasized.titleSmall.copyWith(color: scheme.onSurface),
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                ),
+                Text(
+                  fic.author,
+                  style: typeScale.bodySmall.copyWith(color: scheme.onSurface.alphaPercent(75)),
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                ChapterCount(
+                  current: chapter,
+                  total: total,
+                  color: scheme.onSurface,
+                  compact: true,
+                ),
+                M3EProgressIndicator.linear(
+                  value: chapter / total,
+                  color: scheme.primary,
+                  trackColor: scheme.primary.alphaPercent(24),
+                ).paddingOnly(top: AppSpacing.xs, bottom: AppSpacing.sm),
+                Wrap(
+                  alignment: .spaceBetween,
+                  crossAxisAlignment: .center,
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    ChapterStepButtons(
+                      current: chapter,
+                      max: total,
+                      onChanged: (value) => saveReadChapter(context, fic, value),
+                    ),
+                    M3ESplitButton<ReadStatus>(
+                      items: null,
+                      label: 'Finish',
+                      leadingIcon: M3EIcons.check_rounded,
+                      trailingTooltip: 'More actions',
+                      onPressed: () => changeReadStatus(context, fic, ReadStatus.finished),
+                      m3eMenuBuilder: (_) => const [
+                        M3EMenuEntry(
+                          label: 'Mark as abandoned',
+                          trailing: Icon(M3EIcons.block_rounded),
+                          value: ReadStatus.abandoned,
+                        ),
+                      ],
+                      onSelected: (status) => changeReadStatus(context, fic, status),
+                    ),
+                  ],
+                ),
+              ],
+            ).expanded(),
+          ],
+        ).paddingAll(AppSpacing.md),
+      ),
     ).paddingAll(AppSpacing.xs);
   }
 }

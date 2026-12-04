@@ -49,7 +49,7 @@ class DashboardQuickUpdateCarousel extends StatelessWidget {
                       ),
               ),
               child: SizedBox(
-                height: 174,
+                height: 180,
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final extent =

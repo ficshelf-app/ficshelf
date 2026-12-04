@@ -1,3 +1,4 @@
+import 'package:ficshelf/core/utils/responsive.dart';
 import 'package:flutter/widgets.dart';
 
 abstract final class AppMotion {
@@ -44,6 +45,11 @@ class AppTypeScale {
 class AppChrome {
   static const double toolbarHeight = 64;
 
-  static double shellScrollClearance(BuildContext context) =>
+  static double shellScrollClearance(BuildContext context) {
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    return showsRail(context) ? bottom + AppSpacing.xl : bottom + toolbarHeight + AppSpacing.xl;
+  }
+
+  static double toolbarScrollClearance(BuildContext context) =>
       MediaQuery.paddingOf(context).bottom + toolbarHeight + AppSpacing.xl;
 }

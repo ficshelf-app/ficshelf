@@ -6,11 +6,11 @@ import 'package:ficshelf/core/navigation/library_search_focus.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:ficshelf/core/navigation/shell_transitions.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
+import 'package:ficshelf/core/utils/responsive.dart';
 import 'package:ficshelf/core/widgets/shell_bottom_bar.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
+import 'package:ficshelf/core/widgets/shell_rail.dart';
 import 'package:ficshelf/injector.dart';
-import 'package:ficshelf/prototype/responsive/prototype_shell_rail.dart';
-import 'package:ficshelf/prototype/responsive/responsive.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +20,6 @@ class LayoutScreen extends HookWidget {
   const new({super.key});
 
   static final _shellScaffoldKey = GlobalKey<ScaffoldState>();
-  static const Set<String> _readingColumnRoutes = {MilestonesRoute.name, TrashRoute.name};
 
   void _openDrawer() => _shellScaffoldKey.currentState?.openDrawer();
 
@@ -73,15 +72,8 @@ class LayoutScreen extends HookWidget {
             body: rail
                 ? Row(
                     children: [
-                      PrototypeShellRail(
-                        onAdd: () => _openAdd(context),
-                        onLucky: () => _showLucky(context),
-                      ),
-                      Expanded(
-                        child: _readingColumnRoutes.contains(router.topRoute.name)
-                            ? ReadingColumn(child: page)
-                            : page,
-                      ),
+                      ShellRail(onAdd: () => _openAdd(context), onLucky: () => _showLucky(context)),
+                      Expanded(child: page),
                     ],
                   )
                 : page,
