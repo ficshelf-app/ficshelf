@@ -194,28 +194,27 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
   }
 
   Future<Fic?> findFicForUrl(String url) async {
-    final key = _storyKey(url);
-    final storyId = RegExp(r'(\d+)$').firstMatch(key)?.group(1);
+    final story = _story(url);
     final candidates =
         await (select(fics)..where(
-              (fics) => storyId == null ? fics.source.equals(key) : fics.source.like('%$storyId%'),
+              (fics) => story == null
+                  ? fics.source.equals(url.trim())
+                  : fics.source.like('%${story.id}%'),
             ))
             .get();
-    final matches = candidates.where((fic) => _storyKey(fic.source!) == key).toList()
+    final matches = candidates.where((fic) => _story(fic.source!) == story).toList()
       ..sort((a, b) => a.isDeleted == b.isDeleted ? 0 : (a.isDeleted ? 1 : -1));
     return matches.firstOrNull;
   }
 
-  static String _storyKey(String url) {
+  static ({Site site, String id})? _story(String url) {
     try {
-      final (:canonicalUrl, :site) = normalizeUrl(url);
-      return site == Site.ffn
-          ? canonicalUrl.substring(0, canonicalUrl.indexOf('/1/'))
-          : canonicalUrl;
+      final (canonicalUrl: _, :site, :id) = normalizeUrl(url);
+      return (site: site, id: id);
     } on UnsupportedUrlError {
-      return url.trim();
+      return null;
     } on FormatException {
-      return url.trim();
+      return null;
     }
   }
 

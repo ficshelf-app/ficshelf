@@ -256,7 +256,7 @@ class FicfetchClient {
     required bool Function() isCancelled,
     required bool raceSources,
   }) async {
-    final (:canonicalUrl, :site) = normalizeUrl(url);
+    final (:canonicalUrl, :site, id: _) = normalizeUrl(url);
     _validateAo3Token(site, ao3SessionToken);
 
     Future<_Sourced<T>> race<T>(Future<T> Function(Client) run) =>
@@ -338,7 +338,7 @@ class FicfetchClient {
     void Function(FicSource source)? onSource,
     bool raceSources = true,
   }) async {
-    final (:canonicalUrl, :site) = normalizeUrl(url);
+    final (:canonicalUrl, :site, id: _) = normalizeUrl(url);
     _validateAo3Token(site, ao3SessionToken);
 
     final settled = Completer<void>();
@@ -637,7 +637,7 @@ class FicfetchClient {
     String url,
     String? sessionToken,
   ) async {
-    final (:canonicalUrl, :site) = normalizeUrl(url);
+    final (:canonicalUrl, :site, id: _) = normalizeUrl(url);
 
     _validateAo3Token(site, sessionToken);
 

@@ -7,6 +7,7 @@ import 'package:http2/transport.dart';
 
 import '../exceptions.dart';
 import '../models.dart';
+import '../normalize.dart';
 import 'ffn_crypto.dart';
 import 'ffn_models.dart';
 import 'ffn_proxy.dart';
@@ -100,7 +101,7 @@ class FfnApiClient {
     required String sessionToken,
   }) async {
     final (headers, body) = await _send(
-      '/api/story/info?id=${_storyId(canonicalUrl)}',
+      '/api/story/info?id=${normalizeUrl(canonicalUrl).id}',
       token: sessionToken,
     );
     throwIfFfnError(headers, body);
@@ -121,7 +122,7 @@ class FfnApiClient {
       token: sessionToken,
       fields: {
         'x_json': jsonEncode({
-          'StoryId': _storyId(canonicalUrl),
+          'StoryId': int.parse(normalizeUrl(canonicalUrl).id),
           'ContentHash': <int>[],
         }),
       },
@@ -178,9 +179,6 @@ Future<(Map<String, String>, Uint8List)> sendViaFfnTransport(
     await transport.close();
   }
 }
-
-int _storyId(String canonicalUrl) =>
-    int.parse(Uri.parse(canonicalUrl).pathSegments[1]);
 
 T _parsed<T>(T Function() parse) {
   try {

@@ -4,16 +4,9 @@ import 'package:http/http.dart';
 
 import '../exceptions.dart';
 import '../models.dart';
+import '../normalize.dart';
 import 'common.dart';
 import 'internal.dart';
-
-String _extractSid(String canonicalUrl) {
-  final m = RegExp(r'sid=(\d+)').firstMatch(canonicalUrl);
-  if (m == null) {
-    throw StoryNotFoundError('SIYE canonical URL missing sid');
-  }
-  return m.group(1)!;
-}
 
 /// Extracts label/value pairs from a SIYE metadata table.
 ///
@@ -104,7 +97,7 @@ FicMetadata parseSiye(
   final warnings = labels['Warnings'] ?? '';
   final description = _storySummary(metatable);
 
-  final sid = _extractSid(canonicalUrl);
+  final sid = normalizeUrl(canonicalUrl).id;
   final authorDoc = html_parser.parse(authorHtml);
   final titleA = authorDoc.querySelector('a[href="viewstory.php?sid=$sid"]');
 
@@ -271,7 +264,7 @@ Future<FicContent> fetchSiyeContent(Client client, String url) async {
   final printUrl = Uri.parse(url).replace(
     queryParameters: {
       'action': 'printable',
-      'sid': _extractSid(url),
+      'sid': normalizeUrl(url).id,
       'textsize': '0',
       'chapter': 'all',
     },
