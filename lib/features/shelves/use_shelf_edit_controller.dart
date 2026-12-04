@@ -76,13 +76,13 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
       if (shelfId == null) {
         final created = await shelvesDao.createShelf(shelf);
         if (context.mounted) {
-          AppNotifications.showSuccess(context, 'Shelf created');
+          AppNotifications.show(context, 'Shelf created');
           Navigator.of(context).pop<Shelf>(created);
         }
       } else {
         await shelvesDao.updateShelf(shelf);
         if (context.mounted) {
-          AppNotifications.showSuccess(context, 'Shelf updated');
+          AppNotifications.show(context, 'Shelf updated');
           Navigator.of(context).pop<Shelf>();
         }
       }
@@ -106,7 +106,7 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
         try {
           await shelvesDao.deleteShelf(shelfId);
           if (context.mounted) {
-            AppNotifications.showSuccess(context, 'Shelf deleted');
+            AppNotifications.show(context, 'Shelf deleted');
             Navigator.of(context).pop<Shelf>();
           }
         } finally {

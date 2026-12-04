@@ -67,7 +67,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
         if (cancelled) return;
         download.value = result;
         if (fetchedFrom case final s? when context.mounted) {
-          AppNotifications.showInfo(context, 'Downloaded from ${fetchedFromLabel(s)}');
+          AppNotifications.show(context, 'Downloaded from ${fetchedFromLabel(s)}');
         }
       } catch (e, stackTrace) {
         if (cancelled) return;
@@ -95,9 +95,9 @@ DownloadControllerState useDownloadController({required String ficId, required S
 
         if (path != null && path.isNotEmpty) {
           final location = savedLocation(path, current.fileName);
-          AppNotifications.showSuccess(context, 'Fic saved to $location');
+          AppNotifications.show(context, 'Fic saved to $location');
         } else {
-          AppNotifications.showInfo(context, 'Save cancelled');
+          AppNotifications.show(context, 'Save cancelled');
         }
       },
     );
@@ -154,7 +154,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
 
           final uploadState = result.alreadyExisted ? 'Updated in' : 'Uploaded to';
           final coverState = result.coverUploaded ? '' : ' without cover';
-          AppNotifications.showSuccess(context, '$uploadState BookFusion$coverState');
+          AppNotifications.show(context, '$uploadState BookFusion$coverState');
         } finally {
           if (context.mounted) bookFusionStage.value = null;
         }

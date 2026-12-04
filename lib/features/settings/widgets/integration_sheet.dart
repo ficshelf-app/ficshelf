@@ -39,7 +39,7 @@ Future<void> confirmDisconnect(
     await clear();
     if (context.mounted) {
       Navigator.pop(context);
-      AppNotifications.showInfo(context, clearedMessage);
+      AppNotifications.show(context, clearedMessage);
     }
   },
 );

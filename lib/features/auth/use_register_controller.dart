@@ -36,7 +36,7 @@ RegisterControllerState useRegisterController() {
     await flow.run(() async {
       await auth.signUp(email: emailController.text.trim(), password: passwordController.text);
       if (!context.mounted) return;
-      AppNotifications.showSuccess(context, 'Account created');
+      AppNotifications.show(context, 'Account created');
 
       await flow.loadSupabaseUser();
 

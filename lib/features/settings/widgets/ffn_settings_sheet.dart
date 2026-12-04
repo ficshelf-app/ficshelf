@@ -55,7 +55,7 @@ class _FfnSessionSettingsSheet extends HookWidget {
           TextInput.finishAutofillContext();
           AppHaptics.confirm();
           Navigator.pop(context);
-          AppNotifications.showSuccess(context, 'Connected to FanFiction.net as $email');
+          AppNotifications.show(context, 'Connected to FanFiction.net as $email');
         }
       });
       if (!connected && context.mounted) AppHaptics.error();

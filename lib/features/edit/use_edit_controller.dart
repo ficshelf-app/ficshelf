@@ -99,7 +99,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
       );
 
       if (!context.mounted) return;
-      AppNotifications.showSuccess(context, ficId == null ? 'Fic added' : 'Fic updated');
+      AppNotifications.show(context, ficId == null ? 'Fic added' : 'Fic updated');
       AppHaptics.confirm();
       context.router.pop();
     } catch (e, stackTrace) {
@@ -130,7 +130,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
         return true;
       }
     } else {
-      AppNotifications.showInfo(context, 'Already in your library');
+      AppNotifications.show(context, 'Already in your library');
     }
     unawaited(context.router.replace(EditRoute(ficId: existing.id)));
     return true;

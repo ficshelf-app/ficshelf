@@ -59,7 +59,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
           TextInput.finishAutofillContext();
           AppHaptics.confirm();
           Navigator.pop(context);
-          AppNotifications.showSuccess(
+          AppNotifications.show(
             context,
             session.username != null
                 ? 'Connected to AO3 as @${session.username}'

@@ -44,7 +44,7 @@ DataControllerState useDataController() {
   final refreshStatus = useFuture(statusFuture).data;
 
   final onExportData = useCallback(() async {
-    AppNotifications.showInfo(context, 'Exporting fics and shelves...');
+    AppNotifications.show(context, 'Exporting fics and shelves...');
     try {
       final data = await database.exportLibraryData();
       final jsonString = jsonEncode(data);
@@ -62,12 +62,12 @@ DataControllerState useDataController() {
 
       if (context.mounted) {
         if (path != null && path.isNotEmpty) {
-          AppNotifications.showSuccess(
+          AppNotifications.show(
             context,
             'Library exported to ${savedLocation(path, '$fileName.json')}',
           );
         } else {
-          AppNotifications.showInfo(context, 'Export cancelled');
+          AppNotifications.show(context, 'Export cancelled');
         }
       }
     } catch (e, stackTrace) {
@@ -82,7 +82,7 @@ DataControllerState useDataController() {
       if (files.isNotEmpty) {
         final bytes = await files.single.readAsBytes();
         if (context.mounted) {
-          AppNotifications.showInfo(context, 'Importing fics and shelves...');
+          AppNotifications.show(context, 'Importing fics and shelves...');
         }
 
         final jsonString = utf8.decode(bytes);
@@ -91,7 +91,7 @@ DataControllerState useDataController() {
         await database.importLibraryData(decodedJson);
 
         if (context.mounted) {
-          AppNotifications.showSuccess(context, 'Library imported');
+          AppNotifications.show(context, 'Library imported');
         }
       }
     } catch (e, stackTrace) {

@@ -40,7 +40,7 @@ class ChangePasswordSheet extends HookWidget {
         await onSave(newPassword.text);
         if (context.mounted) {
           Navigator.pop(context);
-          AppNotifications.showSuccess(context, 'Password updated');
+          AppNotifications.show(context, 'Password updated');
         }
       });
     }

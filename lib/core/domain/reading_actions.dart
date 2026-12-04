@@ -104,7 +104,7 @@ Future<void> saveReadChapter(BuildContext context, Fic fic, int chapter, {DateTi
       if (minutes <= 4 * 60 + 30) {
         if (await getIt<Settings>().claimLateNightWhisper(localNow) && context.mounted) {
           final whisper = _lateNightWhispers[localNow.day % _lateNightWhispers.length];
-          AppNotifications.showInfo(context, whisper);
+          AppNotifications.show(context, whisper);
         }
       }
     }
