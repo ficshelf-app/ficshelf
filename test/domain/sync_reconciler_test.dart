@@ -1,6 +1,9 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show DataClass, Value, ValueSerializer;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/domain/sync_reconciler.dart';
-import 'package:ficshelf/core/network/dto/supabase_fic.dart';
+import 'package:ficshelf/services/sync_remote.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_harness.dart';
@@ -19,7 +22,7 @@ void main() {
   final mar = DateTime.utc(2024, 3);
 
   group('synced row equality', () {
-    test('a fic read from drift equals the same fic parsed from the remote', () async {
+    test('every row read from drift equals the same row parsed from the remote', () async {
       final db = createInMemoryDatabase();
       addTearDown(db.close);
       final at = DateTime.utc(2024, 5, 6, 7, 8, 9);
@@ -27,6 +30,7 @@ void main() {
           .into(db.ficsDao.fics)
           .insert(
             createTestFic(
+              id: 'f',
               source: 'https://example.com/1',
               createdAt: at,
               updatedAt: at,
@@ -35,11 +39,29 @@ void main() {
               modifiedAt: at,
             ).toCompanion(true),
           );
+      await db.shelvesDao.createShelf(createTestShelfCompanion(id: const Value('s')));
+      await db.shelvesDao.assignFicToShelf('f', 's');
+      await db.milestonesDao.insertUnlocks(['fics_1'], at);
+      await db
+          .into(db.purgedFics)
+          .insert(PurgedFicCompanion.insert(ficId: 'p', purgedAt: Value(at)));
 
-      final local = (await db.ficsDao.getAllFicsForSync()).single;
-      final remote = SupabaseFic.fromJson(SupabaseFic.fromFic(local, 'user').toJson()).toFic();
+      void roundTrips<T extends DataClass>(
+        List<T> rows,
+        T Function(Map<String, dynamic> json, {ValueSerializer? serializer}) fromJson,
+      ) {
+        expect(rows, isNotEmpty);
+        for (final row in rows) {
+          final json = jsonDecode(jsonEncode(remoteRow(row, 'user'))) as Map<String, dynamic>;
+          expect(fromJson(json, serializer: remoteJson), row);
+        }
+      }
 
-      expect(remote, local);
+      roundTrips(await db.ficsDao.getAllFicsForSync(), Fic.fromJson);
+      roundTrips(await db.shelvesDao.getAllShelvesForSync(), Shelf.fromJson);
+      roundTrips(await db.shelvesDao.getAllFicShelvesForSync(), FicShelf.fromJson);
+      roundTrips(await db.milestonesDao.queryUnlocks().get(), MilestoneUnlock.fromJson);
+      roundTrips(await db.ficsDao.getAllPurgesForSync(), PurgedFic.fromJson);
     });
   });
 

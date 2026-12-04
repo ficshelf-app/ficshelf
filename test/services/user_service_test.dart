@@ -209,6 +209,7 @@ void main() {
 
       final prefs = await SharedPreferences.getInstance();
       expect(service.currentUser.value, isNull);
+      expect(offline.auth.currentUser, isNull);
       expect(prefs.getString('user_type'), isNull);
       expect(await db.select(db.fics).get(), isEmpty);
       expect(secureStore.values, isEmpty);

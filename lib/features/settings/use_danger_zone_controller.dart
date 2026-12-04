@@ -1,14 +1,13 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/features/settings/use_account_controller.dart' show confirmLogoutAndLeave;
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/connection_service.dart';
-import 'package:ficshelf/services/trash_service.dart';
+import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -22,8 +21,7 @@ typedef DangerZoneControllerState = ({
 
 DangerZoneControllerState useDangerZoneController() {
   final context = useContext();
-  final ficsDao = getIt<FicsDao>();
-  final trashService = getIt<TrashService>();
+  final syncService = getIt<SyncService>();
   final userService = getIt<UserService>();
   final user = useValueListenable(userService.currentUser);
   final isConnected = useValueListenable(getIt<ConnectionService>().isConnected);
@@ -62,17 +60,11 @@ DangerZoneControllerState useDangerZoneController() {
       confirmLabel: 'Delete library',
       confirmIcon: M3EIcons.delete_sweep_rounded,
       isDestructive: true,
-      action: () async {
-        if (user?.isOnline == true) {
-          await trashService.deleteAllFics();
-        } else {
-          await ficsDao.deleteAllFics();
-        }
-      },
+      action: () => syncService.deleteLibrary(user?.onlineId),
       successMessage: 'Library deleted',
       errorMessage: "Couldn't delete library. Try again",
     );
-  }, [context, ficsDao, trashService, user]);
+  }, [context, syncService, user]);
 
   return (
     user: user,

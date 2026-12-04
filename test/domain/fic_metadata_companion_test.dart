@@ -1,23 +1,22 @@
-import 'package:ficshelf/core/domain/meta_fics_companion.dart';
+import 'package:ficfetch/ficfetch.dart';
+import 'package:ficshelf/core/domain/fic_metadata_companion.dart';
 import 'package:ficshelf/core/model/fic_status.dart';
-import 'package:ficshelf/core/network/dto/meta.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('maps fetched metadata to the fields the edit form fills', () {
-    final created = DateTime.utc(2020);
-    final updated = DateTime.utc(2021);
-    final fic = Meta(
+    final fic = const FicMetadata(
       author: 'Author',
       source: 'https://archiveofourown.org/works/1',
       tags: ['Fluff', 'Angst'],
       title: 'Title',
-      words: 1200,
-      chapters: 3,
-      created: created,
-      updated: updated,
+      wordCount: 1200,
+      chapterCount: 3,
+      createdDate: '2020-01-01T00:00:00Z',
+      updatedDate: '2021-01-01T00:00:00Z',
       description: '<p>A &amp; B</p>',
-      status: 'ongoing',
+      site: .ao3,
+      status: 'Ongoing',
     ).toFicsCompanion();
 
     expect(fic.title.value, 'Title');
@@ -27,8 +26,8 @@ void main() {
     expect(fic.description.value, 'A & B');
     expect(fic.chapters.value, 3);
     expect(fic.status.value, FicStatus.ongoing);
-    expect(fic.createdAt.value, created);
-    expect(fic.updatedAt.value, updated);
+    expect(fic.createdAt.value, DateTime.utc(2020));
+    expect(fic.updatedAt.value, DateTime.utc(2021));
     expect(fic.tags.value, '["Fluff","Angst"]');
     expect(fic.readStatus.present, isFalse);
   });
@@ -42,14 +41,18 @@ void main() {
   });
 
   test('falls back to form defaults for missing metadata', () {
-    final fic = Meta(
+    const metadata = FicMetadata(
       author: 'A',
       source: '',
-      tags: const [],
+      tags: [],
       title: 'T',
-      words: 0,
-    ).toFicsCompanion();
+      site: .ao3,
+      status: 'hiatus',
+    );
+    final fic = metadata.toFicsCompanion();
 
+    expect(metadata.ficStatus, isNull);
+    expect(fic.words.value, 0);
     expect(fic.source.value, isNull);
     expect(fic.description.value, isNull);
     expect(fic.chapters.value, 1);

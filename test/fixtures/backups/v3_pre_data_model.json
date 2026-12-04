@@ -1,0 +1,58 @@
+{
+  "type": "ficshelf_backup",
+  "version": 3,
+  "exported_at": "2024-01-02T00:00:00.000Z",
+  "fics": [
+    {
+      "id": "08efe2e3-3ddd-42d2-8caa-d2ba33839a74",
+      "title": "Backup Fic",
+      "author": "Author",
+      "words": 1234,
+      "source": "https://archiveofourown.org/works/1",
+      "description": null,
+      "chapters": 3,
+      "status": "ongoing",
+      "read_status": "reading",
+      "read_chapter": 2,
+      "rating": 4,
+      "review": null,
+      "tags": ["mystery"],
+      "pairings": ["A/B"],
+      "created_at": 1704067200000,
+      "updated_at": null,
+      "added_at": 1704067200000,
+      "finished_at": null,
+      "modified_at": 1704067200000,
+      "is_deleted": false
+    }
+  ],
+  "shelves": [
+    {
+      "id": "8f5d2d4e-3b2f-4c48-8ae2-6afdd8ef91e6",
+      "name": "Favorites",
+      "color": null,
+      "description": null,
+      "icon": "favorite",
+      "created_at": 1704067200000,
+      "updated_at": null,
+      "modified_at": 1704067200000,
+      "is_deleted": false
+    }
+  ],
+  "fic_shelves": [
+    {
+      "fic_id": "08efe2e3-3ddd-42d2-8caa-d2ba33839a74",
+      "shelf_id": "8f5d2d4e-3b2f-4c48-8ae2-6afdd8ef91e6",
+      "modified_at": "2024-01-01T08:00:00.000",
+      "is_deleted": false
+    }
+  ],
+  "milestone_unlocks": [
+    {
+      "milestone_id": "fics_1",
+      "unlocked_at": 1704067200000,
+      "seen_at": null,
+      "modified_at": 1704067200000
+    }
+  ]
+}

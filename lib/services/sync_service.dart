@@ -302,4 +302,17 @@ class SyncService {
     lastSyncAt.value = null;
     lastError.value = null;
   }
+
+  /// Remote unlocks are deleted first, on a short leash, so auto-sync cannot
+  /// pull them back; fic deletions reach the remote as purge tombstones.
+  Future<void> deleteLibrary(String? userId) async {
+    if (userId != null) {
+      try {
+        await _remote.deleteMilestoneUnlocks(userId).timeout(const Duration(seconds: 3));
+      } catch (e, stackTrace) {
+        _errorReporter.log(e, stackTrace);
+      }
+    }
+    await _ficsDao.deleteAllFics();
+  }
 }

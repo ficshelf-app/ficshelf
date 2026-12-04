@@ -195,24 +195,17 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
     List<Map<String, dynamic>> json, {
     Map<String, String> ficIdRemap = const {},
   }) async {
-    if (json.isEmpty) {
-      return;
-    }
-
-    final assignments = json
-        .where(
-          (map) => _readAssignmentId(map, 'fic') != null && _readAssignmentId(map, 'shelf') != null,
-        )
-        .map(
-          (map) => FicShelf.fromJson({
+    final assignments = [
+      for (final map in json)
+        if ((map['fic_id'], map['shelf_id']) case (final String ficId, final String shelfId)
+            when ficId.isNotEmpty && shelfId.isNotEmpty)
+          FicShelf.fromJson({
             ...map,
-            'ficId': ficIdRemap[_readAssignmentId(map, 'fic')] ?? _readAssignmentId(map, 'fic'),
-            'shelfId': _readAssignmentId(map, 'shelf'),
+            'fic_id': ficIdRemap[ficId] ?? ficId,
             'modified_at': map['modified_at'] ?? DateTime.now().toUtc().toIso8601String(),
             'is_deleted': map['is_deleted'] ?? false,
           }),
-        )
-        .toList(growable: false);
+    ];
 
     if (assignments.isEmpty) {
       return;
@@ -228,16 +221,7 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
   }
 
   Future<List<Map<String, dynamic>>> exportFicShelves() {
-    return select(ficShelves)
-        .map(
-          (row) => {
-            'fic_id': row.ficId,
-            'shelf_id': row.shelfId,
-            'modified_at': row.modifiedAt.toIso8601String(),
-            'is_deleted': row.isDeleted,
-          },
-        )
-        .get();
+    return select(ficShelves).map((row) => row.toJson()).get();
   }
 
   Future<List<Shelf>> getAllShelvesForSync() {
@@ -246,19 +230,5 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
 
   Future<List<FicShelf>> getAllFicShelvesForSync() {
     return select(ficShelves).get();
-  }
-
-  String? _readAssignmentId(Map<String, dynamic> map, String prefix) {
-    final snakeCase = map['${prefix}_id'];
-    if (snakeCase is String && snakeCase.isNotEmpty) {
-      return snakeCase;
-    }
-
-    final camelCase = map['${prefix}Id'];
-    if (camelCase is String && camelCase.isNotEmpty) {
-      return camelCase;
-    }
-
-    return null;
   }
 }

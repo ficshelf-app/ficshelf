@@ -141,40 +141,6 @@ void main() {
   });
 
   group('MetadataService', () {
-    test('fetchFicMetadata maps FicMetadata payloads to Meta', () async {
-      const fakeResult = FicMetadata(
-        title: 'Example Fic',
-        author: 'Author',
-        source: 'https://archiveofourown.org/works/1',
-        wordCount: 1234,
-        chapterCount: 12,
-        createdDate: '2024-01-01',
-        updatedDate: '2024-01-02',
-        status: 'Completed',
-        tags: ['Fandom', 'Hero'],
-        description: 'Summary',
-        site: Site.ao3,
-      );
-      final fakeClient = FakeFicfetchClient(fakeResult);
-      final service = MetadataService(
-        _NoSessionSettings(),
-        fakeClient,
-        FakeRefreshDao(),
-        fileSaver.call,
-      );
-
-      final meta = await service.fetchFicMetadata(Uri.parse('https://archiveofourown.org/works/1'));
-
-      expect(meta.title, 'Example Fic');
-      expect(meta.author, 'Author');
-      expect(meta.tags, containsAll(['Fandom', 'Hero']));
-      expect(meta.source, 'https://archiveofourown.org/works/1');
-      expect(meta.words, 1234);
-      expect(meta.chapters, 12);
-      expect(meta.status, 'complete');
-      expect(meta.description, 'Summary');
-    });
-
     test('fetchFicMetadata forwards AO3 session token to ficfetch', () async {
       const fakeResult = FicMetadata(
         title: 'Restricted',

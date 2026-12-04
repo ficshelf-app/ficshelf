@@ -2,9 +2,6 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
-import 'package:ficshelf/core/network/dto/supabase_milestone_unlock.dart';
-import 'package:ficshelf/core/network/dto/supabase_shelf.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' show BaseRequest, Request, StreamedResponse;
@@ -82,27 +79,22 @@ void main() {
 
       await supabase
           .from('fics')
-          .insert(
-            createTestSupabaseFic(id: 'remote-fic', userId: 'user-1', title: 'Remote Fic').toJson(),
-          );
+          .insert(remoteRow(createTestFic(id: 'remote-fic', title: 'Remote Fic'), 'user-1'));
       await supabase
           .from('shelves')
-          .insert(
-            SupabaseShelf.fromShelf(
-              createTestShelf(id: 'remote-shelf', name: 'Remote Shelf'),
-              'user-1',
-            ).toJson(),
-          );
+          .insert(remoteRow(createTestShelf(id: 'remote-shelf', name: 'Remote Shelf'), 'user-1'));
       await supabase
           .from('fic_shelves')
           .insert(
-            SupabaseFicShelf(
-              ficId: 'remote-fic',
-              shelfId: 'remote-shelf',
-              userId: 'user-1',
-              modifiedAt: DateTime.now().toUtc(),
-              isDeleted: false,
-            ).toJson(),
+            remoteRow(
+              FicShelf(
+                ficId: 'remote-fic',
+                shelfId: 'remote-shelf',
+                modifiedAt: DateTime.now().toUtc(),
+                isDeleted: false,
+              ),
+              'user-1',
+            ),
           );
 
       final syncedCount = await service.sync('user-1');
@@ -128,10 +120,7 @@ void main() {
       const total = RowLimitedHttpClient.maxRows + 1;
       await supabase.from('fics').insert([
         for (var i = 0; i < total; i++)
-          createTestSupabaseFic(
-            id: 'fic-${i.toString().padLeft(4, '0')}',
-            userId: 'user-1',
-          ).toJson(),
+          remoteRow(createTestFic(id: 'fic-${i.toString().padLeft(4, '0')}'), 'user-1'),
       ]);
 
       await service.sync('user-1');
@@ -211,9 +200,33 @@ void main() {
           .eq('shelf_id', 'local-shelf');
 
       expect(syncedCount, 3);
-      expect(remoteFics.single['title'], 'Local');
-      expect(remoteShelves.single['name'], 'Local Shelf');
-      expect(remoteAssignments.single['is_deleted'], false);
+      expect(
+        remoteFics.single.keys,
+        unorderedEquals([
+          ...['id', 'user_id', 'title', 'author', 'words', 'source', 'description', 'chapters'],
+          ...['status', 'read_status', 'read_chapter', 'rating', 'review', 'tags', 'pairings'],
+          ...['created_at', 'updated_at', 'added_at', 'finished_at', 'modified_at', 'is_deleted'],
+        ]),
+      );
+      expect(remoteFics.single, containsPair('user_id', 'user-1'));
+      expect(remoteFics.single, containsPair('title', 'Local'));
+      expect(remoteFics.single, containsPair('added_at', endsWith('Z')));
+      expect(
+        remoteShelves.single.keys,
+        unorderedEquals([
+          ...['id', 'user_id', 'name', 'color', 'description', 'icon'],
+          ...['created_at', 'updated_at', 'modified_at', 'is_deleted'],
+        ]),
+      );
+      expect(remoteShelves.single, containsPair('name', 'Local Shelf'));
+      expect(remoteShelves.single, containsPair('created_at', endsWith('Z')));
+      expect(remoteAssignments.single, {
+        'fic_id': 'local-fic',
+        'shelf_id': 'local-shelf',
+        'user_id': 'user-1',
+        'modified_at': endsWith('Z'),
+        'is_deleted': false,
+      });
     });
 
     test('returns zero when syncing the same converged state twice', () async {
@@ -254,12 +267,10 @@ void main() {
       await supabase
           .from('fics')
           .insert(
-            createTestSupabaseFic(
-              id: 'fic-1',
-              userId: 'user-1',
-              title: 'Remote Loser',
-              modifiedAt: older,
-            ).toJson(),
+            remoteRow(
+              createTestFic(id: 'fic-1', title: 'Remote Loser', modifiedAt: older),
+              'user-1',
+            ),
           );
 
       final syncedCount = await service.sync('user-1');
@@ -285,12 +296,10 @@ void main() {
       await supabase
           .from('fics')
           .insert(
-            createTestSupabaseFic(
-              id: 'fic-1',
-              userId: 'user-1',
-              title: 'Remote Title',
-              modifiedAt: timestamp,
-            ).toJson(),
+            remoteRow(
+              createTestFic(id: 'fic-1', title: 'Remote Title', modifiedAt: timestamp),
+              'user-1',
+            ),
           );
 
       final syncedCount = await service.sync('user-1');
@@ -351,25 +360,22 @@ void main() {
 
       await supabase
           .from('fics')
-          .insert(createTestSupabaseFic(id: 'fic-1', userId: 'user-1', modifiedAt: older).toJson());
+          .insert(remoteRow(createTestFic(id: 'fic-1', modifiedAt: older), 'user-1'));
       await supabase
           .from('shelves')
           .insert(
-            SupabaseShelf.fromShelf(
+            remoteRow(
               createTestShelf(id: 'shelf-1', name: 'Shelf', modifiedAt: newer, isDeleted: true),
               'user-1',
-            ).toJson(),
+            ),
           );
       await supabase
           .from('fic_shelves')
           .insert(
-            SupabaseFicShelf(
-              ficId: 'fic-1',
-              shelfId: 'shelf-1',
-              userId: 'user-1',
-              modifiedAt: newer,
-              isDeleted: true,
-            ).toJson(),
+            remoteRow(
+              FicShelf(ficId: 'fic-1', shelfId: 'shelf-1', modifiedAt: newer, isDeleted: true),
+              'user-1',
+            ),
           );
 
       final syncedCount = await service.sync('user-1');
@@ -475,13 +481,15 @@ void main() {
       await supabase
           .from('milestone_unlocks')
           .insert(
-            SupabaseMilestoneUnlock(
-              milestoneId: 'fics_1',
-              userId: 'user-1',
-              unlockedAt: DateTime.utc(2024),
-              seenAt: DateTime.utc(2024, 2),
-              modifiedAt: DateTime.utc(2024, 2),
-            ).toJson(),
+            remoteRow(
+              MilestoneUnlock(
+                milestoneId: 'fics_1',
+                unlockedAt: DateTime.utc(2024),
+                seenAt: DateTime.utc(2024, 2),
+                modifiedAt: DateTime.utc(2024, 2),
+              ),
+              'user-1',
+            ),
           );
 
       expect(await service.sync('user-1'), 2);
@@ -548,13 +556,7 @@ void main() {
       await db.ficsDao.createFic(createTestFicsCompanion(id: 'fic-z'));
       await supabase
           .from('fics')
-          .insert(
-            createTestSupabaseFic(
-              id: 'fic-z',
-              userId: 'user-1',
-              modifiedAt: DateTime.utc(2020),
-            ).toJson(),
-          );
+          .insert(remoteRow(createTestFic(id: 'fic-z', modifiedAt: DateTime.utc(2020)), 'user-1'));
       await supabase.from('purged_fics').insert({
         'fic_id': 'fic-z',
         'user_id': 'user-1',
@@ -569,9 +571,7 @@ void main() {
 
     test('a purge made offline reaches the remote on the next sync', () async {
       final service = serviceFor(db);
-      await supabase
-          .from('fics')
-          .insert(createTestSupabaseFic(id: 'fic-y', userId: 'user-1').toJson());
+      await supabase.from('fics').insert(remoteRow(createTestFic(id: 'fic-y'), 'user-1'));
       await service.sync('user-1');
       await db.ficsDao.permanentlyDeleteFic('fic-y');
       expect(await supabase.from('fics').select(), hasLength(1));
@@ -602,6 +602,62 @@ void main() {
     });
   });
 
+  group('SyncService.deleteLibrary', () {
+    SyncService serviceWith(SupabaseClient client) =>
+        SyncService(db.ficsDao, db.shelvesDao, db.milestonesDao, client, errorReporter);
+
+    Map<String, dynamic> remoteUnlock(String userId) => remoteRow(
+      MilestoneUnlock(
+        milestoneId: 'fics_1',
+        unlockedAt: DateTime.utc(2024),
+        modifiedAt: DateTime.utc(2024),
+      ),
+      userId,
+    );
+
+    setUp(() => db.ficsDao.createFic(createTestFicsCompanion(id: 'fic-b', title: 'B')));
+
+    test('clears local fics and unlocks and the users remote unlocks', () async {
+      await db.milestonesDao.insertUnlocks(['fics_1'], DateTime.utc(2024));
+      await supabase.from('milestone_unlocks').insert([
+        remoteUnlock('user-1'),
+        remoteUnlock('user-2'),
+      ]);
+
+      await serviceWith(supabase).deleteLibrary('user-1');
+
+      expect(await db.ficsDao.getAllFicsForSync(), isEmpty);
+      expect(await db.milestonesDao.queryUnlocks().get(), isEmpty);
+      expect(await db.ficsDao.getAllPurgesForSync(), hasLength(1));
+      expect(await supabase.from('milestone_unlocks').select().eq('user_id', 'user-1'), isEmpty);
+      expect(await supabase.from('milestone_unlocks').select().eq('user_id', 'user-2'), isNotEmpty);
+    });
+
+    test('clears the library without an online user', () async {
+      await serviceWith(supabase).deleteLibrary(null);
+
+      expect(await db.ficsDao.getAllFicsForSync(), isEmpty);
+      expect(mockHttpClient.writeRequests, 0);
+    });
+
+    test('clears the library when the remote unlock delete fails', () async {
+      final failing = SupabaseClient(
+        'https://test.supabase.co',
+        'test-anon-key',
+        httpClient: MockSupabaseHttpClient(
+          postgrestExceptionTrigger: (_, _, _, _) =>
+              throw const PostgrestException(message: 'boom', code: '500'),
+        ),
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+      );
+
+      await serviceWith(failing).deleteLibrary('user-1');
+
+      expect(await db.ficsDao.getAllFicsForSync(), isEmpty);
+      expect(errorReporter.logCalls, 1);
+    });
+  });
+
   group('SyncService remote apply guard', () {
     test('isApplyingRemoteChanges is true only while applying, and false after', () async {
       final service = SyncService(
@@ -620,9 +676,7 @@ void main() {
 
       await supabase
           .from('fics')
-          .insert(
-            createTestSupabaseFic(id: 'applied-fic', userId: 'user-1', title: 'Applied').toJson(),
-          );
+          .insert(remoteRow(createTestFic(id: 'applied-fic', title: 'Applied'), 'user-1'));
       await service.sync('user-1');
       await Future<void>.delayed(const Duration(milliseconds: 50));
       await subscription.cancel();
