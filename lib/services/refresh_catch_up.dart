@@ -18,17 +18,8 @@ class RefreshCatchUp {
     this._refreshService,
     this._connection,
     this._errorReporter, {
-    DateTime Function()? now,
+    @ignoreParam DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
-
-  @factoryMethod
-  static RefreshCatchUp create(
-    Settings settings,
-    RefreshDao refreshDao,
-    FicRefreshService refreshService,
-    ConnectionService connection,
-    ErrorReporter errorReporter,
-  ) => RefreshCatchUp(settings, refreshDao, refreshService, connection, errorReporter);
 
   final Settings _settings;
   final RefreshDao _refreshDao;

@@ -36,25 +36,20 @@ typedef DashboardControllerState = ({
   void Function(String ficId) onOpenFic,
 });
 
-DashboardControllerState useDashboardController({bool? isAndroidWebOverride}) {
+DashboardControllerState useDashboardController() {
   final context = useContext();
   final db = getIt<FicsDao>();
   final milestonesDao = getIt<MilestonesDao>();
   final shelvesDao = getIt<ShelvesDao>();
   final refreshDao = getIt<RefreshDao>();
   final settings = getIt<Settings>();
-  final updateService = getIt.isRegistered<UpdateService>() ? getIt<UpdateService>() : null;
-  final fallbackUpdateNotifier = useMemoized(() => ValueNotifier<AvailableUpdate?>(null));
-  useEffect(() => fallbackUpdateNotifier.dispose, [fallbackUpdateNotifier]);
+  final updateService = getIt<UpdateService>();
 
   final showPersonalProjectNotice = !useValueListenable(settings.personalProjectNoticeDismissed);
-  final isAndroidWeb =
-      isAndroidWebOverride ?? (kIsWeb && defaultTargetPlatform == TargetPlatform.android);
+  final isAndroidWeb = kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   final showAndroidAppNotice =
       isAndroidWeb && !useValueListenable(settings.androidAppNoticeDismissed);
-  final availableUpdate = useValueListenable(
-    updateService?.availableUpdate ?? fallbackUpdateNotifier,
-  );
+  final availableUpdate = useValueListenable(updateService.availableUpdate);
 
   final currentlyReadingSnapshot = useStream(
     useMemoized(() => db.queryCurrentlyReading(6).watch()),
@@ -120,7 +115,7 @@ DashboardControllerState useDashboardController({bool? isAndroidWebOverride}) {
           onTap: () => unawaited(
             launchUrl(Uri.parse(availableUpdate.url), mode: LaunchMode.externalApplication),
           ),
-          onDismiss: () => unawaited(updateService?.dismiss()),
+          onDismiss: () => unawaited(updateService.dismiss()),
         ),
       for (final milestone in milestones)
         DashboardBannerItem(
@@ -152,7 +147,7 @@ DashboardControllerState useDashboardController({bool? isAndroidWebOverride}) {
         settings.androidAppNoticeDismissed.value = true;
       }
       if (availableUpdate != null) {
-        await updateService?.dismiss();
+        await updateService.dismiss();
       }
       if (milestones.isNotEmpty) {
         await milestonesDao.markSeen([for (final milestone in milestones) milestone.id]);

@@ -43,20 +43,7 @@ class UserService {
   /// [AppUser.isOnline] from [currentUser].
   String? get onlineUserId => currentUser.value?.onlineId;
 
-  @factoryMethod
-  static Future<UserService> create(
-    Database db,
-    SyncService syncService,
-    SupabaseClient supabase,
-    Settings settings,
-    MetadataService metadata,
-    ErrorReporter errorReporter,
-  ) async {
-    final instance = UserService(db, syncService, supabase, settings, metadata, errorReporter);
-    await instance.initialize();
-    return instance;
-  }
-
+  @postConstruct
   Future<void> initialize() async {
     await _loadPersistedUser();
   }

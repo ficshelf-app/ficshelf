@@ -19,13 +19,10 @@ const notFoundError = 'notFound';
 class RefreshDao extends DatabaseAccessor<Database> with _$RefreshDaoMixin {
   new(super.attachedDatabase);
 
-  Future<List<DueFic>> dueOngoingFics(DateTime now, {int? limit}) {
+  Future<List<DueFic>> dueOngoingFics(DateTime now) {
     final query = select(fics).join([_stateJoin])
       ..where(_isDue(now))
       ..orderBy([OrderingTerm.asc(ficRefreshStates.nextCheckAt, nulls: .first)]);
-    if (limit != null) {
-      query.limit(limit);
-    }
     return query
         .map((row) => (fic: row.readTable(fics), state: row.readTableOrNull(ficRefreshStates)))
         .get();

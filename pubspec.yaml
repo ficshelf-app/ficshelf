@@ -19,7 +19,6 @@ dependencies:
       url: https://github.com/ficshelf-app/curl_impersonate_dart
   drift: ^2.34.0
   drift_flutter: ^0.3.0
-  fade_shimmer: ^2.4.0
   ficfetch:
   file_picker: ^12.0.0-beta.7
   file_saver: ^0.7.0

@@ -24,16 +24,14 @@ class DashboardScreen extends HookWidget {
     @QueryParam('start') this.start,
     @QueryParam('end') this.end,
     @QueryParam('preset') this.preset,
-    @visibleForTesting this.isAndroidWebOverride,
   });
   final DateTime? start;
   final DateTime? end;
   final String? preset;
-  final bool? isAndroidWebOverride;
 
   @override
   Widget build(BuildContext context) {
-    final controller = useDashboardController(isAndroidWebOverride: isAndroidWebOverride);
+    final controller = useDashboardController();
     final isRefreshing = useState(false);
     Future<void> refresh() async {
       if (isRefreshing.value) return;

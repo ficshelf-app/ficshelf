@@ -43,19 +43,7 @@ class SyncService {
 
   bool get isApplyingRemoteChanges => _remoteApplyDepth > 0;
 
-  @factoryMethod
-  static Future<SyncService> create(
-    FicsDao ficsDao,
-    ShelvesDao shelvesDao,
-    MilestonesDao milestonesDao,
-    SupabaseClient supabase,
-    ErrorReporter errorReporter,
-  ) async {
-    final instance = SyncService(ficsDao, shelvesDao, milestonesDao, supabase, errorReporter);
-    await instance.initialize();
-    return instance;
-  }
-
+  @postConstruct
   Future<void> initialize() async {
     lastSyncAt.value = await _getLastSyncAt();
   }

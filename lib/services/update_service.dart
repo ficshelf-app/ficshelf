@@ -16,18 +16,14 @@ class UpdateService {
   new(
     this._settings,
     this._http, {
-    String? currentVersion,
-    DateTime Function()? now,
-    bool? isAndroidOverride,
+    @ignoreParam String? currentVersion,
+    @ignoreParam DateTime Function()? now,
+    @ignoreParam bool? isAndroidOverride,
   }) : _currentVersion = currentVersion ?? appVersion,
        _now = now ?? DateTime.now,
        _isAndroid = isAndroidOverride ?? (!kIsWeb && Platform.isAndroid) {
     _syncFromCache();
   }
-
-  @factoryMethod
-  static UpdateService create(Settings settings, http.Client client) =>
-      UpdateService(settings, client);
 
   static const _checkInterval = Duration(hours: 24);
   static const _requestTimeout = Duration(seconds: 8);

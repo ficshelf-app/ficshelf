@@ -61,7 +61,7 @@ class LibraryItem extends HookWidget {
     }
 
     Future<void> manageShelves(Fic activeFic, List<Shelf> currentShelves) async {
-      if (!context.mounted || !getIt.isRegistered<ShelvesDao>()) return;
+      if (!context.mounted) return;
       final shelvesDao = getIt<ShelvesDao>();
       final selected = await showM3EModalBottomSheet<List<String>>(
         context: context,
@@ -76,7 +76,6 @@ class LibraryItem extends HookWidget {
     }
 
     void moveToTrash(Fic activeFic) {
-      if (!getIt.isRegistered<FicsDao>()) return;
       final ficsDao = getIt<FicsDao>();
       unawaited(ficsDao.deleteFic(activeFic.id));
       if (!context.mounted) return;
@@ -95,7 +94,7 @@ class LibraryItem extends HookWidget {
       final canDownload = source != null && source.isNotEmpty;
 
       return QuickTriageActions(
-        onManageShelves: getIt.isRegistered<ShelvesDao>() ? manageShelves : null,
+        onManageShelves: manageShelves,
         onDownload: canDownload
             ? (activeFic) {
                 if (context.mounted) {
@@ -110,7 +109,7 @@ class LibraryItem extends HookWidget {
             unawaited(context.router.push(EditRoute(ficId: activeFic.id)));
           }
         },
-        onMoveToTrash: getIt.isRegistered<FicsDao>() ? moveToTrash : null,
+        onMoveToTrash: moveToTrash,
       );
     }
 

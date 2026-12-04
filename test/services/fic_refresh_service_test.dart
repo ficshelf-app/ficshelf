@@ -526,15 +526,14 @@ void main() {
 
     test('joins a run in progress and continues with the fics it has not checked', () async {
       await seedScheduled('${_ao3}1');
-      for (final url in ['${_ao3}2', '${_ao3}3']) {
-        await seed(url);
-        metadata.metas[url] = _meta(url);
-      }
+      await seedScheduled('${_ao3}2');
+      await seed('${_ao3}3');
+      metadata.metas['${_ao3}3'] = _meta('${_ao3}3');
       final service = createService();
       final values = <RefreshProgress?>[];
       service.progress.addListener(() => values.add(service.progress.value));
 
-      final catchUp = service.run(budget: const Duration(minutes: 1), maxFics: 1);
+      final catchUp = service.run(budget: const Duration(minutes: 1));
       final forced = await service.run(budget: const Duration(hours: 1), force: true);
 
       expect(await catchUp, isA<RefreshFinished>());

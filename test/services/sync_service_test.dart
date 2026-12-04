@@ -5,7 +5,6 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/network/dto/supabase_fic_shelf.dart';
 import 'package:ficshelf/core/network/dto/supabase_milestone_unlock.dart';
 import 'package:ficshelf/core/network/dto/supabase_shelf.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' show BaseRequest, Request, StreamedResponse;
@@ -14,15 +13,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../support/test_harness.dart';
-
-class RecordingErrorReporter extends ErrorReporter {
-  int logCalls = 0;
-
-  @override
-  void log(dynamic error, StackTrace? stackTrace) {
-    logCalls++;
-  }
-}
 
 class RowLimitedHttpClient extends MockSupabaseHttpClient {
   static const maxRows = 1000;
@@ -82,7 +72,7 @@ void main() {
 
   group('SyncService reconciliation', () {
     test('downloads remote fics, shelves, and assignments into an empty local database', () async {
-      final service = await SyncService.create(
+      final service = SyncService(
         db.ficsDao,
         db.shelvesDao,
         db.milestonesDao,
@@ -128,7 +118,7 @@ void main() {
     });
 
     test('downloads every remote fic past the row limit', () async {
-      final service = await SyncService.create(
+      final service = SyncService(
         db.ficsDao,
         db.shelvesDao,
         db.milestonesDao,
@@ -150,7 +140,7 @@ void main() {
     });
 
     test('uploads large pushes in chunks', () async {
-      final service = await SyncService.create(
+      final service = SyncService(
         db.ficsDao,
         db.shelvesDao,
         db.milestonesDao,
@@ -170,7 +160,7 @@ void main() {
     });
 
     testWidgets('times out a hung request and recovers for the next sync', (tester) async {
-      final service = await SyncService.create(
+      final service = SyncService(
         db.ficsDao,
         db.shelvesDao,
         db.milestonesDao,
@@ -195,7 +185,7 @@ void main() {
     });
 
     test('uploads local fics, shelves, and assignments into an empty remote database', () async {
-      final service = await SyncService.create(
+      final service = SyncService(
         db.ficsDao,
         db.shelvesDao,
         db.milestonesDao,
@@ -227,7 +217,7 @@ void main() {
     });
 
     test('returns zero when syncing the same converged state twice', () async {
-      final service = await SyncService.create(
+      final service = SyncService(
         db.ficsDao,
         db.shelvesDao,
         db.milestonesDao,
@@ -248,7 +238,7 @@ void main() {
     });
 
     test('prefers the newer modifiedAt value when the same fic changed on both sides', () async {
-      final service = await SyncService.create(
+      final service = SyncService(
         db.ficsDao,
         db.shelvesDao,
         db.milestonesDao,
@@ -280,7 +270,7 @@ void main() {
     });
 
     test('prefers the remote record when modifiedAt timestamps are equal', () async {
-      final service = await SyncService.create(
+      final service = SyncService(
         db.ficsDao,
         db.shelvesDao,
         db.milestonesDao,
@@ -311,7 +301,7 @@ void main() {
     });
 
     test('remote shelves without created_at converge after one sync', () async {
-      final service = await SyncService.create(
+      final service = SyncService(
         db.ficsDao,
         db.shelvesDao,
         db.milestonesDao,
@@ -333,7 +323,7 @@ void main() {
     });
 
     test('applies remote shelf and assignment tombstones locally', () async {
-      final service = await SyncService.create(
+      final service = SyncService(
         db.ficsDao,
         db.shelvesDao,
         db.milestonesDao,
@@ -396,7 +386,7 @@ void main() {
     });
 
     test('re-adding a removed assignment revives the tombstoned join row', () async {
-      final service = await SyncService.create(
+      final service = SyncService(
         db.ficsDao,
         db.shelvesDao,
         db.milestonesDao,
@@ -456,7 +446,7 @@ void main() {
         httpClient: errorClient,
         authOptions: const AuthClientOptions(autoRefreshToken: false),
       );
-      final service = await SyncService.create(
+      final service = SyncService(
         db.ficsDao,
         db.shelvesDao,
         db.milestonesDao,
@@ -474,7 +464,7 @@ void main() {
 
   group('SyncService milestone unlocks', () {
     test('merges unlocks by union and converges after one sync', () async {
-      final service = await SyncService.create(
+      final service = SyncService(
         db.ficsDao,
         db.shelvesDao,
         db.milestonesDao,
@@ -512,7 +502,7 @@ void main() {
   group('SyncService purge tombstones', () {
     late Database otherDb;
 
-    Future<SyncService> serviceFor(Database database) => SyncService.create(
+    SyncService serviceFor(Database database) => SyncService(
       database.ficsDao,
       database.shelvesDao,
       database.milestonesDao,
@@ -529,8 +519,8 @@ void main() {
     });
 
     test('a purge on one device removes the fic from the other and stays gone', () async {
-      final deviceA = await serviceFor(db);
-      final deviceB = await serviceFor(otherDb);
+      final deviceA = serviceFor(db);
+      final deviceB = serviceFor(otherDb);
       final shelf = await db.shelvesDao.createShelf(createTestShelfCompanion());
       final fic = await db.ficsDao.createFic(createTestFicsCompanion(title: 'Doomed'));
       await db.shelvesDao.assignFicToShelf(fic.id, shelf.id);
@@ -554,7 +544,7 @@ void main() {
     });
 
     test('a newer local edit does not re-upload a fic purged elsewhere', () async {
-      final service = await serviceFor(db);
+      final service = serviceFor(db);
       await db.ficsDao.createFic(createTestFicsCompanion(id: 'fic-z'));
       await supabase
           .from('fics')
@@ -578,7 +568,7 @@ void main() {
     });
 
     test('a purge made offline reaches the remote on the next sync', () async {
-      final service = await serviceFor(db);
+      final service = serviceFor(db);
       await supabase
           .from('fics')
           .insert(createTestSupabaseFic(id: 'fic-y', userId: 'user-1').toJson());
@@ -595,7 +585,7 @@ void main() {
 
   group('SyncService destructive helpers', () {
     test('clearSyncState resets the stored sync timestamp', () async {
-      final service = await SyncService.create(
+      final service = SyncService(
         db.ficsDao,
         db.shelvesDao,
         db.milestonesDao,
@@ -614,7 +604,7 @@ void main() {
 
   group('SyncService remote apply guard', () {
     test('isApplyingRemoteChanges is true only while applying, and false after', () async {
-      final service = await SyncService.create(
+      final service = SyncService(
         db.ficsDao,
         db.shelvesDao,
         db.milestonesDao,

@@ -1,6 +1,5 @@
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/theme/themes.dart';
-import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/features/library/widgets/library_indicators.dart';
 import 'package:ficshelf/features/library/widgets/library_paged_list.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,9 +10,6 @@ import 'package:material_ui/material_ui.dart';
 import '../support/test_harness.dart';
 
 void main() {
-  setUp(() => CustomShimmer.disableShimmer = true);
-  tearDown(() => CustomShimmer.disableShimmer = false);
-
   Future<void> pump(
     WidgetTester tester,
     PagingController<int, Fic> controller, {

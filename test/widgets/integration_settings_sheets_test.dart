@@ -18,13 +18,17 @@ import '../support/test_harness.dart';
 void main() {
   late Settings settings;
   late TestSecureSettingsStore secureStore;
+  late FakeFicfetchClient ficfetch;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     secureStore = TestSecureSettingsStore();
     settings = Settings(localAuth: TestLocalAuthentication(true), secureStore: secureStore);
     await settings.initialize();
-    getIt.registerSingleton<ErrorReporter>(ErrorReporter());
+    ficfetch = FakeFicfetchClient();
+    getIt
+      ..registerSingleton<ErrorReporter>(ErrorReporter())
+      ..registerSingleton<MetadataService>(MetadataService(settings, ficfetch, FakeRefreshDao()));
   });
 
   tearDown(() async {
@@ -127,11 +131,7 @@ void main() {
       await tester.pumpWidget(
         createTestApp(
           builder: (context) => ElevatedButton(
-            onPressed: () => showAo3SessionSettingsSheet(
-              context,
-              settings,
-              metadataService: MetadataService(settings, FakeFicfetchClient()),
-            ),
+            onPressed: () => showAo3SessionSettingsSheet(context, settings),
             child: const Text('Open'),
           ),
         ),
@@ -192,11 +192,7 @@ void main() {
       await tester.pumpWidget(
         createTestApp(
           builder: (context) => ElevatedButton(
-            onPressed: () => showAo3SessionSettingsSheet(
-              context,
-              settings,
-              metadataService: MetadataService(settings, FakeFicfetchClient()),
-            ),
+            onPressed: () => showAo3SessionSettingsSheet(context, settings),
             child: const Text('Open'),
           ),
         ),
@@ -224,12 +220,11 @@ void main() {
 
   group('FanFiction.net Settings Sheet', () {
     Future<void> openSheet(WidgetTester tester, [Exception? loginError]) async {
-      final service = MetadataService(settings, FakeFicfetchClient()..ffnLoginError = loginError);
+      ficfetch.ffnLoginError = loginError;
       await tester.pumpWidget(
         createTestApp(
           builder: (context) => ElevatedButton(
-            onPressed: () =>
-                showFfnSessionSettingsSheet(context, settings, metadataService: service),
+            onPressed: () => showFfnSessionSettingsSheet(context, settings),
             child: const Text('Open'),
           ),
         ),

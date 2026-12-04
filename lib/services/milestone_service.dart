@@ -19,13 +19,7 @@ class MilestoneService {
   final ErrorReporter _errorReporter;
   StreamSubscription<void>? _subscription;
 
-  @factoryMethod
-  static MilestoneService create(
-    FicsDao fics,
-    MilestonesDao milestones,
-    ErrorReporter errorReporter,
-  ) => MilestoneService(fics, milestones, errorReporter)..start();
-
+  @postConstruct
   void start() {
     _subscription ??= _fics
         .queryMilestoneStats()

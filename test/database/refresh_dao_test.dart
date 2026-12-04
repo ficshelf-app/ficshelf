@@ -73,7 +73,7 @@ void main() {
       expect(await db.refreshDao.countDue(now), 3);
     });
 
-    test('dueOngoingFics orders by nextCheckAt with nulls first and honours limit', () async {
+    test('dueOngoingFics orders by nextCheckAt with nulls first', () async {
       final later = await seedFic();
       final earlier = await seedFic();
       final unchecked = await seedFic();
@@ -81,10 +81,8 @@ void main() {
       await scheduleAt(earlier, now.subtract(const Duration(days: 2)));
 
       final due = await db.refreshDao.dueOngoingFics(now);
-      final limited = await db.refreshDao.dueOngoingFics(now, limit: 2);
 
       expect(due.map((d) => d.fic.id), [unchecked, earlier, later]);
-      expect(limited.map((d) => d.fic.id), [unchecked, earlier]);
     });
 
     test('recordCheck upserts and keeps an unseen update across quiet checks', () async {

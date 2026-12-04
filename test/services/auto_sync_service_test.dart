@@ -1,40 +1,10 @@
 import 'dart:async';
 
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
-import 'package:ficshelf/services/sync_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_harness.dart';
-
-class RecordingSyncService extends Fake implements SyncService {
-  final List<String> syncCalls = [];
-  Exception? error;
-  bool applyingRemoteChanges = false;
-
-  @override
-  bool get isApplyingRemoteChanges => applyingRemoteChanges;
-
-  Completer<void>? gate;
-
-  @override
-  Future<int> sync(String userId) async {
-    if (error != null) throw error!;
-    syncCalls.add(userId);
-    await gate?.future;
-    return 0;
-  }
-}
-
-class RecordingErrorReporter extends ErrorReporter {
-  int logCalls = 0;
-
-  @override
-  void log(dynamic error, StackTrace? stackTrace) {
-    logCalls++;
-  }
-}
 
 void main() {
   late Database db;

@@ -1,11 +1,8 @@
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
-import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/features/settings/settings_screen.dart';
 import 'package:ficshelf/features/settings/widgets/settings_account_hero.dart';
 import 'package:ficshelf/features/settings/widgets/settings_danger_zone_section.dart';
@@ -25,7 +22,6 @@ import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -65,32 +61,22 @@ void main() {
   late FakeAutoSyncService autoSyncService;
   late PasswordUserService userService;
   late Settings settings;
-  late ErrorReporter errorReporter;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     database = createInMemoryDatabase();
     syncService = FakeSyncService();
     connectionService = FakeConnectionService();
     autoSyncService = FakeAutoSyncService();
     userService = PasswordUserService();
-    errorReporter = ErrorReporter();
-    settings = Settings(
-      localAuth: TestLocalAuthentication(true),
-      secureStore: TestSecureSettingsStore(),
-    );
-    await settings.initialize();
+    settings = await createTestSettings(biometricsAvailable: true);
+    registerTestDeps(database, settings: settings);
     getIt
-      ..registerSingleton<Database>(database)
-      ..registerSingleton<FicsDao>(database.ficsDao)
       ..registerSingleton<SyncService>(syncService)
       ..registerSingleton<ConnectionService>(connectionService)
       ..registerSingleton<AutoSyncService>(autoSyncService)
       ..registerSingleton<UserService>(userService)
       ..registerSingleton<TrashService>(FakeTrashService())
-      ..registerSingleton<Settings>(settings)
-      ..registerSingleton<ErrorReporter>(errorReporter)
       ..registerSingleton<RefreshNotifications>(RefreshNotifications(database.refreshDao))
       ..registerSingleton<SweepScheduler>(SweepScheduler(settings))
       ..registerSingleton<FicRefreshService>(
@@ -450,8 +436,6 @@ void main() {
   testWidgets('fic count hides chevron tell and still opens word cloud after 5 taps', (
     tester,
   ) async {
-    CustomShimmer.disableShimmer = true;
-    addTearDown(() => CustomShimmer.disableShimmer = false);
     setupViewport(tester);
     await database.ficsDao.createFic(createTestFicsCompanion(tags: '["Slow Burn"]'));
 

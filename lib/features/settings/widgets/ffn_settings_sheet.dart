@@ -14,23 +14,17 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-Future<void> showFfnSessionSettingsSheet(
-  BuildContext context,
-  Settings settings, {
-  MetadataService? metadataService,
-}) async {
+Future<void> showFfnSessionSettingsSheet(BuildContext context, Settings settings) async {
   await showM3EModalBottomSheet<void>(
     context: context,
     enableDrag: false,
-    builder: (context) =>
-        _FfnSessionSettingsSheet(settings: settings, metadataService: metadataService),
+    builder: (context) => _FfnSessionSettingsSheet(settings: settings),
   );
 }
 
 class _FfnSessionSettingsSheet extends HookWidget {
-  const new({required this.settings, this.metadataService});
+  const new({required this.settings});
   final Settings settings;
-  final MetadataService? metadataService;
 
   @override
   Widget build(BuildContext context) {
@@ -57,10 +51,7 @@ class _FfnSessionSettingsSheet extends HookWidget {
       isLoading.value = true;
       try {
         final email = emailController.text.trim();
-        await (metadataService ?? getIt<MetadataService>()).loginFfn(
-          email: email,
-          password: passwordController.text,
-        );
+        await getIt<MetadataService>().loginFfn(email: email, password: passwordController.text);
         if (context.mounted) {
           TextInput.finishAutofillContext();
           AppHaptics.confirm();

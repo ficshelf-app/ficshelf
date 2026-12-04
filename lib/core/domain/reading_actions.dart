@@ -20,7 +20,7 @@ const _lateNightWhispers = [
 Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatus) async {
   final db = getIt<FicsDao>();
   final errorReporter = getIt<ErrorReporter>();
-  final settings = getIt.isRegistered<Settings>() ? getIt<Settings>() : null;
+  final settings = getIt<Settings>();
   final isFinished = newStatus == .finished;
   final isFinishing = isFinished && fic.readStatus != .finished;
 
@@ -33,11 +33,11 @@ Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatu
     );
 
     if (newStatus == .abandoned || (fic.readStatus == .abandoned && newStatus == .reading)) {
-      await settings?.recordAbandonedFic(fic.id);
+      await settings.recordAbandonedFic(fic.id);
     } else if (isFinishing) {
       final wasAbandoned =
-          fic.readStatus == .abandoned || (await settings?.consumeAbandonedFic(fic.id) ?? false);
-      if (wasAbandoned && getIt.isRegistered<MilestonesDao>()) {
+          fic.readStatus == .abandoned || await settings.consumeAbandonedFic(fic.id);
+      if (wasAbandoned) {
         await getIt<MilestonesDao>().insertUnlocks(['redemption_arc'], DateTime.now().toUtc());
       }
     }
@@ -67,7 +67,7 @@ Future<void> saveReadChapter(BuildContext context, Fic fic, int chapter, {DateTi
     if (chapter >= 10 && chapter > previousChapter) {
       final localNow = (now ?? DateTime.now()).toLocal();
       final minutes = localNow.hour * 60 + localNow.minute;
-      if (minutes <= 4 * 60 + 30 && getIt.isRegistered<Settings>()) {
+      if (minutes <= 4 * 60 + 30) {
         if (await getIt<Settings>().claimLateNightWhisper(localNow) && context.mounted) {
           final whisper = _lateNightWhispers[localNow.day % _lateNightWhispers.length];
           AppNotifications.showInfo(context, whisper);

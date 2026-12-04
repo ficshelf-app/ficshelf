@@ -2,15 +2,9 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/database/fics_dao.dart';
-import 'package:ficshelf/core/database/milestones_dao.dart';
-import 'package:ficshelf/core/database/refresh_dao.dart';
-import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/theme/themes.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
-import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/features/dashboard/dashboard_screen.dart';
 import 'package:ficshelf/features/dashboard/widgets/fic_updates_sheet.dart';
 import 'package:ficshelf/injector.dart';
@@ -21,38 +15,24 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_harness.dart';
 
 void main() {
   late Database database;
   late Settings settings;
-  late ErrorReporter errorReporter;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    CustomShimmer.disableShimmer = true;
     Animate.defaultDuration = .zero;
     database = createInMemoryDatabase();
-    errorReporter = ErrorReporter();
-    settings = Settings(
-      localAuth: TestLocalAuthentication(true),
-      secureStore: TestSecureSettingsStore(),
+    settings = await createTestSettings(biometricsAvailable: true);
+    registerTestDeps(database, settings: settings);
+    getIt.registerSingleton<UpdateService>(
+      UpdateService(settings, MockClient((_) async => http.Response('', 404))),
     );
-    await settings.initialize();
-    getIt
-      ..registerSingleton<Database>(database)
-      ..registerSingleton<FicsDao>(database.ficsDao)
-      ..registerSingleton<MilestonesDao>(database.milestonesDao)
-      ..registerSingleton<RefreshDao>(database.refreshDao)
-      ..registerSingleton<ShelvesDao>(database.shelvesDao)
-      ..registerSingleton<Settings>(settings)
-      ..registerSingleton<ErrorReporter>(errorReporter);
   });
 
   tearDown(() async {
-    CustomShimmer.disableShimmer = false;
     Animate.defaultDuration = const Duration(milliseconds: 300);
     await getIt.reset();
     await database.close();
@@ -330,6 +310,7 @@ void main() {
       isAndroidOverride: true,
     );
     await updateService.checkIfDue();
+    await getIt.unregister<UpdateService>();
     getIt.registerSingleton<UpdateService>(updateService);
 
     await tester.pumpWidget(createTestWidget());
@@ -343,28 +324,5 @@ void main() {
 
     expect(find.text('Update available (1.2.0)'), findsNothing);
     expect(settings.dismissedUpdateVersion, '1.2.0');
-  });
-
-  testWidgets('shows one-time Android app banner on mobile web and hides it once dismissed', (
-    tester,
-  ) async {
-    setupViewport(tester);
-    settings.personalProjectNoticeDismissed.value = true;
-
-    await tester.pumpWidget(
-      M3ETheme(
-        data: Themes.m3e,
-        child: const MaterialApp(home: DashboardScreen(isAndroidWebOverride: true)),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Android app available'), findsOneWidget);
-
-    await tester.tap(find.byIcon(M3EIcons.close));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Android app available'), findsNothing);
-    expect(settings.androidAppNoticeDismissed.value, isTrue);
   });
 }

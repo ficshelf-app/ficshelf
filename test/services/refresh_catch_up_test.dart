@@ -21,7 +21,7 @@ class _FakeRefreshService extends Fake implements FicRefreshService {
   final budgets = <Duration>[];
 
   @override
-  Future<RefreshReport> run({required Duration budget, int? maxFics, bool force = false}) async {
+  Future<RefreshReport> run({required Duration budget, bool force = false}) async {
     budgets.add(budget);
     return const RefreshFinished(
       updates: [
@@ -47,11 +47,8 @@ void main() {
   late DateTime now;
   late RefreshCatchUp catchUp;
 
-  setUp(() {
-    settings = Settings(
-      localAuth: TestLocalAuthentication(false),
-      secureStore: TestSecureSettingsStore(),
-    );
+  setUp(() async {
+    settings = await createTestSettings();
     settings.checkOngoingFics.value = true;
     dao = _FakeRefreshDao();
     service = _FakeRefreshService();
