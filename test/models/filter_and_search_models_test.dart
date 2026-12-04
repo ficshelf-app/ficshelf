@@ -41,7 +41,7 @@ void main() {
       expect(cleared.isActive, false);
     });
 
-    test('copyWith allows setting values to null with sentinel pattern', () {
+    test('copyWith allows setting values to null', () {
       const criteria = SearchCriteria(
         query: 'search',
         ratingMin: 4,
