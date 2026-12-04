@@ -36,10 +36,7 @@ typedef DashboardControllerState = ({
   void Function(String ficId) onOpenFic,
 });
 
-DashboardControllerState useDashboardController({
-  bool? isAndroidWebOverride,
-  bool watchShelves = false,
-}) {
+DashboardControllerState useDashboardController({bool? isAndroidWebOverride}) {
   final context = useContext();
   final db = getIt<FicsDao>();
   final milestonesDao = getIt<MilestonesDao>();
@@ -65,9 +62,7 @@ DashboardControllerState useDashboardController({
   );
   final currentlyReading = currentlyReadingSnapshot.data ?? const <Fic>[];
 
-  final shelvesSnapshot = useStream(
-    useMemoized(() => watchShelves ? shelvesDao.queryShelfStats().watch() : null, [watchShelves]),
-  );
+  final shelvesSnapshot = useStream(useMemoized(() => shelvesDao.queryShelfStats().watch()));
   final shelves = shelvesSnapshot.data ?? const <ShelfWithStats>[];
 
   final unlocksSnapshot = useStream(useMemoized(() => milestonesDao.queryUnlocks().watch()));

@@ -7,7 +7,9 @@ import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/dashboard/use_dashboard_controller.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_banner_deck.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_columns.dart';
+import 'package:ficshelf/features/dashboard/widgets/dashboard_milestones_card.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_quick_update_carousel.dart';
+import 'package:ficshelf/features/dashboard/widgets/dashboard_shelves_section.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_stats_section.dart';
 import 'package:ficshelf/features/dashboard/widgets/discovery_section.dart';
 import 'package:ficshelf/features/dashboard/widgets/fic_updates_summary.dart';
@@ -32,10 +34,7 @@ class DashboardScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final wide = isWide(context);
-    final controller = useDashboardController(
-      isAndroidWebOverride: isAndroidWebOverride,
-      watchShelves: wide,
-    );
+    final controller = useDashboardController(isAndroidWebOverride: isAndroidWebOverride);
     final isRefreshing = useState(false);
     Future<void> refresh() async {
       if (isRefreshing.value) return;
@@ -115,10 +114,18 @@ class DashboardScreen extends HookWidget {
               const SizedBox(height: AppSpacing.md),
               DashboardStatsSection(start: start, end: end, preset: preset),
               const SizedBox(height: AppSpacing.md),
+              if (controller.milestoneProgress case final progress?) ...[
+                DashboardMilestonesCard(progress),
+                const SizedBox(height: AppSpacing.md),
+              ],
               const AppSection(
                 header: AppSectionHeader(title: 'Discovery'),
                 child: DiscoverySection(),
               ),
+              if (controller.shelves.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.md),
+                DashboardShelvesSection(controller.shelves),
+              ],
               SizedBox(height: AppChrome.shellScrollClearance(context)),
             ],
           ),

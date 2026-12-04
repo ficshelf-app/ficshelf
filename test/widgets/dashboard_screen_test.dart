@@ -226,6 +226,21 @@ void main() {
     expect(find.byIcon(M3EIcons.refresh_rounded), findsOneWidget);
   });
 
+  testWidgets('compact layout shows milestones progress and shelves', (tester) async {
+    setupViewport(tester);
+    final fic = await database.ficsDao.createFic(createTestFicsCompanion(title: 'Shelved Fic'));
+    final shelf = await database.shelvesDao.createShelf(createTestShelfCompanion(name: 'Comfort'));
+    await database.shelvesDao.setFicShelves(fic.id, [shelf.id]);
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Milestones'), findsOneWidget);
+    expect(find.textContaining('unlocked'), findsOneWidget);
+    expect(find.text('Shelves'), findsOneWidget);
+    expect(find.text('Comfort'), findsOneWidget);
+  });
+
   testWidgets('tapping Words read card cycles through word equivalents', (tester) async {
     setupViewport(tester);
     await database.ficsDao.createFic(
