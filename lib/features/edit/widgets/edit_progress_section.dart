@@ -6,6 +6,7 @@ import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_count.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
+import 'package:ficshelf/core/widgets/domain/read_status_widgets.dart';
 import 'package:ficshelf/core/widgets/fields/single_select_button.dart';
 import 'package:ficshelf/features/edit/use_fic_form_controller.dart';
 import 'package:intl/intl.dart';
@@ -19,46 +20,36 @@ class EditProgressSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final status = form.readStatus.value;
-    final scheme = M3ETheme.of(context).colorScheme;
-    final surface = scheme.readStatusSurface(status);
-    final foreground = scheme.readStatusForeground(status);
+    final foreground = M3ETheme.of(context).colorScheme.readStatusForeground(status);
 
     return AppSection.titled(
       title: 'Reading progress',
-      child: AnimatedContainer(
-        duration: AppMotion.medium,
-        curve: AppMotion.curve,
-        decoration: BoxDecoration(color: surface, borderRadius: .circular(AppRadius.xl)),
-        padding: const .all(AppSpacing.lg),
-        child: AnimatedSize(
-          duration: AppMotion.medium,
-          curve: AppMotion.curve,
-          alignment: .topCenter,
-          child: Column(
-            crossAxisAlignment: .stretch,
-            spacing: AppSpacing.lg,
-            children: [
-              SingleSelectButton(
-                selected: status.value,
-                options: {
-                  for (final option in ReadStatus.values)
-                    if (option != .all) option.value: option.label,
-                },
-                onChanged: (value) => form.readStatus.value = .fromValue(value),
-              ),
-              if (status == .reading || status == .abandoned)
-                ListenableBuilder(
-                  listenable: form.chaptersController,
-                  builder: (context, _) => _ChapterProgress(
-                    chapter: form.readChapter.value,
-                    foreground: foreground,
-                    total: int.tryParse(form.chaptersController.text),
-                    onChanged: (value) => form.readChapter.value = value,
-                  ),
+      child: ReadStatusPanel(
+        status: status,
+        child: Column(
+          crossAxisAlignment: .stretch,
+          spacing: AppSpacing.lg,
+          children: [
+            SingleSelectButton(
+              selected: status.value,
+              options: {
+                for (final option in ReadStatus.values)
+                  if (option != .all) option.value: option.label,
+              },
+              onChanged: (value) => form.readStatus.value = .fromValue(value),
+            ),
+            if (status == .reading || status == .abandoned)
+              ListenableBuilder(
+                listenable: form.chaptersController,
+                builder: (context, _) => _ChapterProgress(
+                  chapter: form.readChapter.value,
+                  foreground: foreground,
+                  total: int.tryParse(form.chaptersController.text),
+                  onChanged: (value) => form.readChapter.value = value,
                 ),
-              if (status == .finished) _FinishedDate(form: form, foreground: foreground),
-            ],
-          ),
+              ),
+            if (status == .finished) _FinishedDate(form: form, foreground: foreground),
+          ],
         ),
       ),
     );

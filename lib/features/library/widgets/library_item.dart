@@ -10,8 +10,8 @@ import 'package:ficshelf/core/navigation/fic_pane_scope.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
+import 'package:ficshelf/core/widgets/domain/read_status_widgets.dart';
 import 'package:ficshelf/core/widgets/domain/refresh_update_badge.dart';
-import 'package:ficshelf/core/widgets/status_pill.dart';
 import 'package:ficshelf/features/library/widgets/library_quick_triage.dart';
 import 'package:ficshelf/features/shelves/edit_fic_shelves.dart';
 import 'package:ficshelf/router.gr.dart';
@@ -91,13 +91,6 @@ class LibraryItem extends HookWidget {
         },
       );
     }
-
-    final statusTone = switch (fic.readStatus) {
-      .reading => scheme.emphasis,
-      .finished => scheme.success,
-      .abandoned => scheme.danger,
-      _ => null,
-    };
 
     final isSelected = FicPaneScope.maybeOf(context)?.selectedFicId == fic.id;
 
@@ -184,11 +177,7 @@ class LibraryItem extends HookWidget {
                           RefreshUpdateBadge(update),
                           const SizedBox(width: AppSpacing.xs),
                         ],
-                        StatusPill(
-                          label: fic.readStatus.label,
-                          color: statusTone ?? scheme.onSurface,
-                          background: statusTone == null ? scheme.onSurface.alphaPercent(5) : null,
-                        ),
+                        ReadStatusPill(fic.readStatus),
                       ],
                     ),
                   ],

@@ -15,9 +15,9 @@ import 'package:ficshelf/core/utils/scheme_colors.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_count.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
+import 'package:ficshelf/core/widgets/domain/read_status_widgets.dart';
 import 'package:ficshelf/core/widgets/domain/refresh_update_badge.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
-import 'package:ficshelf/core/widgets/status_pill.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
@@ -366,12 +366,6 @@ class _EditorialPreviewCard extends StatelessWidget {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final description = fic.description?.trim();
-    final statusTone = switch (fic.readStatus) {
-      .reading => scheme.emphasis,
-      .finished => scheme.success,
-      .abandoned => scheme.danger,
-      _ => null,
-    };
 
     return M3ECard(
       key: const ValueKey('library_quick_triage_preview'),
@@ -414,11 +408,7 @@ class _EditorialPreviewCard extends StatelessWidget {
                       runSpacing: AppSpacing.xs,
                       crossAxisAlignment: .center,
                       children: [
-                        StatusPill(
-                          label: fic.readStatus.label,
-                          color: statusTone ?? scheme.onSurface,
-                          background: statusTone == null ? scheme.onSurface.alphaPercent(5) : null,
-                        ),
+                        ReadStatusPill(fic.readStatus),
                         if (update case final activeUpdate?) RefreshUpdateBadge(activeUpdate),
                       ],
                     ),
@@ -473,79 +463,69 @@ class _EditorialProgressPill extends StatelessWidget {
     final total = fic.chapters ?? 1;
     final current = (fic.readChapter ?? 1).clamp(1, total);
 
-    return AnimatedContainer(
-      duration: AppMotion.medium,
-      curve: AppMotion.curve,
+    return ReadStatusPanel(
+      status: fic.readStatus,
+      color: fic.readStatus == .unread ? scheme.surfaceContainerHighest : null,
       padding: const .symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: fic.readStatus == .unread
-            ? scheme.surfaceContainerHighest
-            : scheme.readStatusSurface(fic.readStatus),
-        borderRadius: .circular(AppRadius.lg),
-      ),
-      child: AnimatedSize(
-        duration: AppMotion.medium,
-        curve: AppMotion.curve,
-        alignment: .topCenter,
-        child: switch (fic.readStatus) {
-          .reading || .abandoned when total > 1 => Row(
-            spacing: AppSpacing.sm,
-            children: [
-              ChapterCount(
-                current: current,
-                total: total,
-                compact: true,
-                color: foreground,
-              ).expanded(),
-              ChapterStepButtons(current: current, max: total, onChanged: onStepChapter),
-            ],
-          ),
-          .finished => Row(
-            spacing: AppSpacing.sm,
-            children: [
-              StarRatingFormField(
-                value: fic.rating ?? 0,
-                size: _starSize,
-                onChanged: onRatingChanged,
-              ),
-              const Spacer(),
-              M3EButton.icon(
-                onPressed: () => onStatusChanged(.reading),
-                icon: const Icon(M3EIcons.autorenew_rounded),
-                label: const Text('Re-read'),
-                decoration: buttonColors(scheme.success.alphaPercent(22), foreground),
-              ),
-            ],
-          ),
-          .reading => Row(
-            children: [
-              M3EButton.icon(
-                onPressed: () => onStatusChanged(.finished),
-                icon: const Icon(M3EIcons.check_rounded),
-                label: const Text('Mark finished'),
-                decoration: buttonColors(scheme.primary, scheme.onPrimary),
-              ).expanded(),
-            ],
-          ),
-          _ => Row(
-            spacing: AppSpacing.sm,
-            children: [
-              M3EButton.icon(
-                onPressed: () => onStatusChanged(.reading),
-                icon: const Icon(M3EIcons.play_arrow_rounded),
-                label: const Text('Start reading'),
-                decoration: buttonColors(scheme.primary, scheme.onPrimary),
-              ).expanded(),
-              M3EIconButton(
-                icon: const Icon(M3EIcons.check_rounded),
-                tooltip: 'Mark finished',
-                variant: .tonal,
-                onPressed: () => onStatusChanged(.finished),
-              ),
-            ],
-          ),
-        },
-      ),
+      radius: AppRadius.lg,
+      child: switch (fic.readStatus) {
+        .reading || .abandoned when total > 1 => Row(
+          spacing: AppSpacing.sm,
+          children: [
+            ChapterCount(
+              current: current,
+              total: total,
+              compact: true,
+              color: foreground,
+            ).expanded(),
+            ChapterStepButtons(current: current, max: total, onChanged: onStepChapter),
+          ],
+        ),
+        .finished => Row(
+          spacing: AppSpacing.sm,
+          children: [
+            StarRatingFormField(
+              value: fic.rating ?? 0,
+              size: _starSize,
+              onChanged: onRatingChanged,
+            ),
+            const Spacer(),
+            M3EButton.icon(
+              onPressed: () => onStatusChanged(.reading),
+              icon: const Icon(M3EIcons.autorenew_rounded),
+              label: const Text('Re-read'),
+              decoration: buttonColors(scheme.success.alphaPercent(22), foreground),
+            ),
+          ],
+        ),
+        .reading => Row(
+          children: [
+            M3EButton.icon(
+              onPressed: () => onStatusChanged(.finished),
+              icon: const Icon(M3EIcons.check_rounded),
+              label: const Text('Mark finished'),
+              decoration: buttonColors(scheme.primary, scheme.onPrimary),
+            ).expanded(),
+          ],
+        ),
+        _ => Row(
+          spacing: AppSpacing.sm,
+          children: [
+            M3EButton.icon(
+              onPressed: () => onStatusChanged(.reading),
+              icon: const Icon(M3EIcons.play_arrow_rounded),
+              label: const Text('Start reading'),
+              decoration: buttonColors(scheme.primary, scheme.onPrimary),
+            ).expanded(),
+            M3EIconButton(
+              icon: const Icon(M3EIcons.check_rounded),
+              tooltip: 'Mark finished',
+              variant: .tonal,
+              onPressed: () => onStatusChanged(.finished),
+            ),
+          ],
+        ),
+      },
     );
   }
 }
