@@ -2,7 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/responsive.dart';
-import 'package:material_3_expressive/components/navigation_rail/components/m3e_rail_item_button.dart';
+import 'package:ficshelf/core/widgets/shell_rail.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -66,7 +66,6 @@ class ShellDrawer extends StatelessWidget {
     final theme = M3ETheme.of(context);
     final sheetTheme = theme.sideSheetTheme;
     final scheme = theme.colorScheme;
-    final activeRoute = context.router.topRoute.name;
 
     return Container(
       width: sheetTheme.width,
@@ -102,74 +101,15 @@ class ShellDrawer extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: M3ENavigationRail(
-                scrollable: false,
-                type: M3ENavigationRailType.alwaysExpand,
-                selectedIndex: ShellDestinations.drawer.indexWhere((d) => d.name == activeRoute),
-                onDestinationSelected: (index) => _goTo(context, ShellDestinations.drawer[index]),
-                trailing: Padding(
-                  padding: const .only(bottom: AppSpacing.sm),
-                  child: Column(
-                    mainAxisSize: .min,
-                    spacing: AppSpacing.xs,
-                    children: [
-                      _RailAction(
-                        icon: M3EIcons.casino,
-                        label: 'Feeling lucky',
-                        isSelected: false,
-                        onPressed: () => _leaveDrawer(context, () async => onLucky()),
-                      ),
-                      _RailAction(
-                        icon: ShellDestinations.settings.icon,
-                        label: ShellDestinations.settings.label,
-                        isSelected: activeRoute == ShellDestinations.settings.name,
-                        onPressed: () => _goTo(context, ShellDestinations.settings),
-                      ),
-                    ],
-                  ),
-                ),
-                sections: [
-                  M3ENavigationRailSection(
-                    destinations: [
-                      for (final destination in ShellDestinations.drawer)
-                        M3ENavigationRailDestination(
-                          icon: Icon(destination.icon),
-                          label: destination.label,
-                        ),
-                    ],
-                  ),
-                ],
+              child: ShellRail(
+                inDrawer: true,
+                onSelect: (destination) => _goTo(context, destination),
+                onLucky: () => _leaveDrawer(context, () async => onLucky()),
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _RailAction extends StatelessWidget {
-  const new({
-    required this.icon,
-    required this.label,
-    required this.isSelected,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return M3ERailItemButton(
-      icon: Icon(icon),
-      label: label,
-      expanded: true,
-      labelBehavior: M3ENavigationRailLabelBehavior.alwaysShow,
-      isSelected: isSelected,
-      onPressed: onPressed,
     );
   }
 }

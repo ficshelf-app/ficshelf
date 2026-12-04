@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
-import 'package:ficshelf/core/navigation/library_search_focus.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:ficshelf/core/navigation/shell_transitions.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
@@ -72,7 +71,14 @@ class LayoutScreen extends HookWidget {
             body: rail
                 ? Row(
                     children: [
-                      ShellRail(onAdd: () => _openAdd(context), onLucky: () => _showLucky(context)),
+                      SafeArea(
+                        right: false,
+                        child: ShellRail(
+                          onSelect: router.selectShellDestination,
+                          onLucky: () => _showLucky(context),
+                          onAdd: () => _openAdd(context),
+                        ),
+                      ),
                       Expanded(child: page),
                     ],
                   )
@@ -84,15 +90,8 @@ class LayoutScreen extends HookWidget {
                     currentIndex: ShellDestinations.bottomBar.indexWhere(
                       (d) => d.name == router.topRoute.name,
                     ),
-                    onSelect: (index) {
-                      final destination = ShellDestinations.bottomBar[index];
-                      if (destination == ShellDestinations.library &&
-                          router.topRoute.name == LibraryRoute.name) {
-                        requestLibrarySearchFocus();
-                        return;
-                      }
-                      router.goToShellDestination(destination.route());
-                    },
+                    onSelect: (index) =>
+                        router.selectShellDestination(ShellDestinations.bottomBar[index]),
                     onAdd: () => _openAdd(context),
                   ),
           ),

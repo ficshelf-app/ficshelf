@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/navigation/library_memory.dart';
+import 'package:ficshelf/core/navigation/library_search_focus.dart';
 import 'package:ficshelf/core/navigation/shell_transitions.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -57,6 +58,14 @@ abstract final class ShellDestinations {
 }
 
 extension ShellNavigation on StackRouter {
+  void selectShellDestination(ShellDestination destination) {
+    if (destination == ShellDestinations.library && topRoute.name == LibraryRoute.name) {
+      requestLibrarySearchFocus();
+    } else {
+      goToShellDestination(destination.route());
+    }
+  }
+
   void goToShellDestination(PageRouteInfo target) {
     if (topRoute.name == target.routeName) return;
     if (target.routeName == DashboardRoute.name) {
