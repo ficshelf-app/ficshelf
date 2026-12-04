@@ -44,10 +44,7 @@ class DashboardScreen extends HookWidget {
     }
 
     final banners = [
-      DashboardBannerDeck(
-        banners: controller.banners,
-        onDismissAll: controller.onDismissAllBanners,
-      ),
+      DashboardBannerDeck(banners: controller.banners),
       FicUpdatesSummary(
         updates: controller.ficUpdates,
         onMarkSeen: controller.onMarkUpdatesSeen,

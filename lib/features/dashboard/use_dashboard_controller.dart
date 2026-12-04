@@ -31,7 +31,6 @@ typedef DashboardControllerState = ({
   List<UnseenUpdateFic> ficUpdates,
   RefreshCallback onRefresh,
   VoidCallback onViewAllReading,
-  Future<void> Function() onDismissAllBanners,
   Future<void> Function(Iterable<String> ficIds) onMarkUpdatesSeen,
   void Function(String ficId) onOpenFic,
 });
@@ -132,32 +131,6 @@ DashboardControllerState useDashboardController() {
     ],
   );
 
-  final onDismissAllBanners = useCallback(
-    () async {
-      if (showPersonalProjectNotice) {
-        settings.personalProjectNoticeDismissed.value = true;
-      }
-      if (showAndroidAppNotice) {
-        settings.androidAppNoticeDismissed.value = true;
-      }
-      if (availableUpdate != null) {
-        await updateService.dismiss();
-      }
-      if (milestones.isNotEmpty) {
-        await milestonesDao.markSeen([for (final milestone in milestones) milestone.id]);
-      }
-    },
-    [
-      showPersonalProjectNotice,
-      showAndroidAppNotice,
-      settings,
-      availableUpdate,
-      updateService,
-      milestonesDao,
-      milestones,
-    ],
-  );
-
   final ficUpdatesSnapshot = useStream(useMemoized(refreshDao.watchUnseenUpdateFics));
   final ficUpdates = ficUpdatesSnapshot.data ?? const <UnseenUpdateFic>[];
 
@@ -179,7 +152,6 @@ DashboardControllerState useDashboardController() {
     ficUpdates: ficUpdates,
     onRefresh: onRefresh,
     onViewAllReading: onViewAllReading,
-    onDismissAllBanners: onDismissAllBanners,
     onMarkUpdatesSeen: refreshDao.clearUnseenUpdates,
     onOpenFic: onOpenFic,
   );

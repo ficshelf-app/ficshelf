@@ -18,10 +18,9 @@ const _flingVelocity = 700.0;
 const _maxVisibleLayers = 2;
 
 class DashboardBannerDeck extends StatefulWidget {
-  const new({required this.banners, required this.onDismissAll, super.key});
+  const new({required this.banners, super.key});
 
   final List<DashboardBannerItem> banners;
-  final VoidCallback onDismissAll;
 
   @override
   State<DashboardBannerDeck> createState() => _DashboardBannerDeckState();
@@ -59,7 +58,11 @@ class _DashboardBannerDeckState extends State<DashboardBannerDeck>
     throwOut(front.onDismiss);
   }
 
-  void dismissAll() => throwOut(widget.onDismissAll);
+  void dismissAll() => throwOut(() {
+    for (final banner in widget.banners) {
+      banner.onDismiss();
+    }
+  });
 
   void onDragStart(DragStartDetails details) {
     if (!dismissing) progress.stop();
