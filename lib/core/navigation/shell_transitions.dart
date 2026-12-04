@@ -103,13 +103,11 @@ class _SlideFadeState extends State<_SlideFade> {
         final effective = _effectiveValue(gestureInProgress);
         final progress = Curves.easeInOutCubic.transform(effective);
         final displacement = widget.isPrimary ? 1 - progress : progress;
-        return Opacity(
-          opacity: widget.isPrimary ? progress : 1 - progress,
-          child: FractionalTranslation(
-            translation: (popping ? widget.exitOffset : widget.enterOffset) * displacement,
-            child: child,
-          ),
+        final slid = FractionalTranslation(
+          translation: (popping ? widget.exitOffset : widget.enterOffset) * displacement,
+          child: child,
         );
+        return widget.isPrimary ? Opacity(opacity: progress, child: slid) : slid;
       },
     );
   }
