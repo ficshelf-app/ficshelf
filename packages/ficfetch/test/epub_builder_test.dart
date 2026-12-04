@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -141,6 +142,31 @@ void main() {
         () => XmlDocument.parse(read(archive, 'OEBPS/content.opf')),
         returnsNormally,
       );
+    });
+
+    test('addEpubCover keeps a non-ASCII title intact', () {
+      const title = 'Café – 東京';
+      final plain = buildEpub(
+        const FicContent(
+          metadata: FicMetadata(
+            title: title,
+            author: 'Zoë',
+            source: 'https://archiveofourown.org/works/1',
+            tags: [],
+            site: Site.ao3,
+            status: 'Completed',
+          ),
+          chapters: [Chapter(index: 1, title: 'One', html: '<p>x</p>')],
+        ),
+      ).bytes;
+
+      final archive = ZipDecoder().decodeBytes(addEpubCover(plain, png));
+      final opf = XmlDocument.parse(
+        utf8.decode(archive.findFile('OEBPS/content.opf')!.content),
+      );
+
+      expect(opf.findAllElements('dc:title').single.innerText, title);
+      expect(opf.findAllElements('dc:creator').single.innerText, 'Zoë');
     });
 
     test('addEpubCover keeps an existing cover and ignores non-EPUBs', () {
