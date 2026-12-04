@@ -3,6 +3,7 @@ import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart';
 
 import '../exceptions.dart';
+import '../models.dart';
 import 'common.dart';
 
 const _blockTags = {'p', 'div', 'blockquote', 'ul', 'ol', 'li'};
@@ -60,12 +61,12 @@ extension NullIfEmpty on String? {
   String? get nullIfEmpty => this?.isNotEmpty == true ? this : null;
 }
 
-/// GETs [uri] with retry and throws `FetchError('<what> returned status N')`
-/// on any non-200 response.
+/// GETs [uri] with retry and throws a [FetchError] naming who refused on any
+/// non-200 response: [site], or FicHub when there is none.
 Future<Response> getOrThrow(
   Client client,
-  Uri uri,
-  String what, {
+  Uri uri, {
+  Site? site,
   Map<String, String>? headers,
   Duration timeout = defaultRequestTimeout,
 }) async {
@@ -73,12 +74,25 @@ Future<Response> getOrThrow(
     () => client.get(uri, headers: headers),
     timeout: timeout,
   );
-  if (response.statusCode != 200) {
-    throw FetchError(
-      '$what returned status ${response.statusCode}',
-      statusCode: response.statusCode,
-      site: what,
-    );
-  }
-  return response;
+  final status = response.statusCode;
+  if (status == 200) return response;
+
+  final who = switch (site) {
+    Site.ao3 => 'AO3',
+    Site.ffn => 'FanFiction.net',
+    Site.siye => 'SIYE',
+    null => 'FicHub',
+  };
+  throw FetchError(
+    looksLikeChallenge(decodeBody(response))
+        ? '$who blocked the request with an anti-bot challenge '
+              '(HTTP $status). Retry, or use a client that impersonates a '
+              'browser TLS fingerprint.'
+        : isRateLimited(response)
+        ? '$who rate limited the request (HTTP 429). Retry later.'
+        : '$who returned status $status',
+    statusCode: status,
+    site: site,
+    fichub: site == null,
+  );
 }

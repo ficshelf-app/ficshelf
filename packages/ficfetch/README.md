@@ -332,7 +332,8 @@ A `FetchError` carries optional detail so callers need not parse its message:
 | Field | Meaning |
 |-------|---------|
 | `statusCode` | HTTP status of the refusing response, when there was one |
-| `site` | Who refused: `AO3`, `FanFiction.net`, `SIYE` or `FicHub` |
+| `site` | The `Site` that refused, when it was the fic's own site |
+| `fichub` | FicHub refused |
 | `declined` | The source answered but deliberately won't serve this fic (author opt-out, takedown, delisting). Retrying cannot help |
 
 ## Summary text

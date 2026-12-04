@@ -206,7 +206,7 @@ FicMetadata parseSiye(
 /// the combined metadata.
 Future<FicMetadata> fetchSiye(Client client, String url) async {
   // Fetch story page
-  final storyResp = await getOrThrow(client, Uri.parse(url), 'SIYE');
+  final storyResp = await getOrThrow(client, Uri.parse(url), site: Site.siye);
   final storyHtml = decodeBody(storyResp);
 
   // Extract author link from story page
@@ -218,7 +218,7 @@ Future<FicMetadata> fetchSiye(Client client, String url) async {
   final authorUrl = Uri.parse(url).resolve(authorA.attributes['href']!);
 
   // Fetch author page
-  final authorResp = await getOrThrow(client, authorUrl, 'SIYE author page');
+  final authorResp = await getOrThrow(client, authorUrl, site: Site.siye);
 
   return parseSiye(storyHtml, decodeBody(authorResp), url);
 }
@@ -276,7 +276,7 @@ Future<FicContent> fetchSiyeContent(Client client, String url) async {
       'chapter': 'all',
     },
   );
-  final response = await getOrThrow(client, printUrl, 'SIYE print view');
+  final response = await getOrThrow(client, printUrl, site: Site.siye);
   return FicContent(
     metadata: metadata,
     chapters: parseSiyeChapters(decodeBody(response)),

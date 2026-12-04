@@ -142,7 +142,7 @@ Future<String> _fetchAo3Html(
   final response = await getOrThrow(
     client,
     Uri.parse('$url?$query'),
-    'AO3',
+    site: Site.ao3,
     headers: {
       'Accept': htmlAccept,
       'Accept-Language': 'en-US,en;q=0.9',
@@ -278,7 +278,7 @@ Future<Ao3AuthSession> loginAo3(
   final getResponse = await getOrThrow(
     client,
     Uri.parse('https://archiveofourown.org/users/login'),
-    'AO3 login page',
+    site: Site.ao3,
     headers: {
       'Accept': htmlAccept,
       'Accept-Language': 'en-US,en;q=0.9',

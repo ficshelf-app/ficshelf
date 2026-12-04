@@ -185,7 +185,7 @@ void main() {
       }
 
       expect(thrownFor(-7).declined, isTrue);
-      expect(thrownFor(-7).site, 'FicHub');
+      expect(thrownFor(-7).fichub, isTrue);
       expect(thrownFor(-1).declined, isFalse);
     });
 
@@ -379,7 +379,11 @@ void main() {
           canonicalUrl: 'https://archiveofourown.org/works/123',
           site: Site.ao3,
         ),
-        throwsA(isA<FetchError>()),
+        throwsA(
+          isA<FetchError>()
+              .having((e) => e.statusCode, 'statusCode', 500)
+              .having((e) => e.fichub, 'fichub', isTrue),
+        ),
       );
     });
   });

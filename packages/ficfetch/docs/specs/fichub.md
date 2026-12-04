@@ -69,9 +69,9 @@ code proves nothing on its own.
 | Condition | Result |
 | --- | --- |
 | HTTP 429 | `FetchError`. Retried up to 3 times with backoff, honouring `Retry-After`. |
-| Any other non-200 | `FetchError('FicHub returned status N')`. |
+| Any other non-200, including the EPUB file download | `FetchError('FicHub returned status N')`, with `statusCode` and `fichub: true`. |
 | Body is not JSON, or not a JSON object | `FetchError`. An upstream fault, not a statement about the story. |
-| `err` present and not `0` | `FetchError('FicHub could not produce this fic …')`, with `site: 'FicHub'`. |
+| `err` present and not `0` | `FetchError('FicHub could not produce this fic …')`, with `fichub: true`. |
 | `err: -7` | The same `FetchError`, also flagged `declined: true`. |
 | No `title` in meta | `FetchError`. |
 | No `epub_url` | `FetchError`. |

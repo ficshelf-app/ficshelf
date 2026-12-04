@@ -59,7 +59,7 @@ Future<void> _fichubQueue = Future.value();
 
 Future<Response> _get(Client client, Uri uri, Map<String, String> headers) {
   final response = _fichubQueue.then(
-    (_) => retryWithBackoff(() => client.get(uri, headers: headers)),
+    (_) => getOrThrow(client, uri, headers: headers),
   );
   _fichubQueue = response.then<void>((_) {}, onError: (_) {});
   return response;
@@ -80,20 +80,9 @@ Future<Map<String, dynamic>> _getJson(
     },
   );
 
-  final body = decodeBody(response);
-  if (response.statusCode != 200) {
-    throw FetchError(
-      isRateLimited(response)
-          ? 'FicHub rate limited the request (HTTP 429). Retry later.'
-          : 'FicHub returned status ${response.statusCode}',
-      statusCode: response.statusCode,
-      site: 'FicHub',
-    );
-  }
-
   final Object? decoded;
   try {
-    decoded = jsonDecode(body);
+    decoded = jsonDecode(decodeBody(response));
   } on FormatException {
     // A non-JSON body is an upstream fault, not a statement about the story.
     throw FetchError('FicHub returned a non-JSON body');
@@ -113,7 +102,7 @@ void _throwIfErr(Map<String, dynamic> json) {
     throw FetchError(
       'FicHub could not produce this fic '
       '(err $err, ret ${json['ret']}): ${json['msg'] ?? 'no message'}',
-      site: 'FicHub',
+      fichub: true,
       declined: err == _fichubExportsUnavailable,
     );
   }
@@ -138,14 +127,6 @@ Future<FicEpub> fetchFichubEpub(
   final fileResponse = await _get(client, downloadUri, {
     'User-Agent': userAgent ?? defaultFichubUserAgent,
   });
-
-  if (fileResponse.statusCode != 200) {
-    throw FetchError(
-      isRateLimited(fileResponse)
-          ? 'FicHub rate limited the EPUB download (HTTP 429). Retry later.'
-          : 'FicHub returned status ${fileResponse.statusCode} downloading EPUB',
-    );
-  }
 
   return FicEpub(
     bytes: fileResponse.bodyBytes,

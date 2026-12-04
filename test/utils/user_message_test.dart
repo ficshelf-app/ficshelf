@@ -20,7 +20,7 @@ void main() {
 
   test('maps fetch failures without the manual entry advice', () {
     final withStatus = userMessage(
-      const FetchError('AO3 returned status 503', statusCode: 503, site: 'AO3'),
+      const FetchError('AO3 returned status 503', statusCode: 503, site: Site.ao3),
     );
     final withoutStatus = userMessage(const FetchError('Request timed out after 20s'));
 

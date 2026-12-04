@@ -282,7 +282,7 @@ void main() {
         throwsA(
           isA<FetchError>()
               .having((e) => e.statusCode, 'statusCode', 418)
-              .having((e) => e.site, 'site', 'AO3')
+              .having((e) => e.site, 'site', Site.ao3)
               .having((e) => e.declined, 'declined', isFalse),
         ),
       );

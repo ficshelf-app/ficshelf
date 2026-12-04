@@ -215,25 +215,9 @@ List<String> _fandoms(Document doc) {
 ///
 /// Throws [FetchError] if the site returns an error status or an anti-bot
 /// challenge, or the request times out.
-Future<String> fetchFfnPage(Client client, String url) async {
-  final response = await retryWithBackoff(
-    () => client.get(Uri.parse(url), headers: _headers),
-  );
-  final body = decodeBody(response);
-
-  if (response.statusCode != 200) {
-    throw FetchError(
-      looksLikeChallenge(body)
-          ? 'FanFiction.net blocked the request with an anti-bot challenge '
-                '(HTTP ${response.statusCode}). Retry, or use a client that '
-                'impersonates a browser TLS fingerprint.'
-          : 'FanFiction.net returned status ${response.statusCode}',
-      statusCode: response.statusCode,
-      site: 'FanFiction.net',
-    );
-  }
-  return body;
-}
+Future<String> fetchFfnPage(Client client, String url) async => decodeBody(
+  await getOrThrow(client, Uri.parse(url), site: Site.ffn, headers: _headers),
+);
 
 /// Fetches a FanFiction.net story page via [client] and parses it.
 ///

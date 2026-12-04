@@ -1,4 +1,5 @@
 import 'package:ficfetch/src/exceptions.dart';
+import 'package:ficfetch/src/models.dart';
 import 'package:ficfetch/src/scrapers/internal.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart' as http;
@@ -31,16 +32,51 @@ void main() {
     });
   });
 
-  test('getOrThrow reports the status code and who refused', () {
-    final client = MockClient((_) async => http.Response('', 418));
+  group('getOrThrow', () {
+    Future<http.Response> get(int status, {String body = '', Site? site}) =>
+        getOrThrow(
+          MockClient((_) async => http.Response(body, status)),
+          Uri.parse('https://example.org'),
+          site: site,
+        );
 
-    expect(
-      () => getOrThrow(client, Uri.parse('https://example.org'), 'AO3'),
-      throwsA(
-        isA<FetchError>()
-            .having((e) => e.statusCode, 'statusCode', 418)
-            .having((e) => e.site, 'site', 'AO3'),
-      ),
-    );
+    test('reports the status code and which site refused', () {
+      expect(
+        get(418, site: Site.ao3),
+        throwsA(
+          isA<FetchError>()
+              .having((e) => e.statusCode, 'statusCode', 418)
+              .having((e) => e.site, 'site', Site.ao3)
+              .having((e) => e.fichub, 'fichub', isFalse)
+              .having((e) => e.message, 'message', 'AO3 returned status 418'),
+        ),
+      );
+    });
+
+    test('blames FicHub without a site', () {
+      expect(
+        get(500),
+        throwsA(
+          isA<FetchError>()
+              .having((e) => e.site, 'site', isNull)
+              .having((e) => e.fichub, 'fichub', isTrue),
+        ),
+      );
+    });
+
+    test('names an anti-bot challenge', () {
+      expect(
+        get(403, body: 'Just a moment...', site: Site.ffn),
+        throwsA(
+          isA<FetchError>().having(
+            (e) => e.message,
+            'message',
+            startsWith(
+              'FanFiction.net blocked the request with an anti-bot challenge',
+            ),
+          ),
+        ),
+      );
+    });
   });
 }
