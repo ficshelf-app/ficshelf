@@ -98,7 +98,6 @@ class ShelfSelectionSheet extends HookWidget {
             showClearButton: true,
             margin: 0,
             focusedMargin: 0,
-            onChanged: selection.onSearchChanged,
           ),
         ),
 
@@ -164,7 +163,6 @@ class _ShelfSelection {
     required this.selectedIds,
     required this.searchQuery,
     required this.searchController,
-    required this.onSearchChanged,
     required this.clearSearch,
     required this.toggle,
     required this.selectAll,
@@ -173,7 +171,6 @@ class _ShelfSelection {
   final Set<String> selectedIds;
   final String searchQuery;
   final TextEditingController searchController;
-  final ValueChanged<String> onSearchChanged;
   final VoidCallback clearSearch;
   final void Function(String id) toggle;
   final void Function(Iterable<String> ids) selectAll;
@@ -185,32 +182,14 @@ _ShelfSelection _useShelfSelection({
   required bool allowMultiple,
 }) {
   final selectedIds = useState<Set<String>>(initialSelectedShelfIds.toSet());
-  final searchQuery = useState('');
   final searchController = useTextEditingController();
-  final debounceTimer = useRef<Timer?>(null);
-
-  useEffect(() {
-    return () => debounceTimer.value?.cancel();
-  }, const []);
+  useListenable(searchController);
 
   return _ShelfSelection(
     selectedIds: selectedIds.value,
-    searchQuery: searchQuery.value,
+    searchQuery: searchController.text,
     searchController: searchController,
-    onSearchChanged: (value) {
-      debounceTimer.value?.cancel();
-      if (value.isEmpty) {
-        searchQuery.value = '';
-      } else {
-        debounceTimer.value = Timer(const Duration(milliseconds: 200), () {
-          searchQuery.value = value;
-        });
-      }
-    },
-    clearSearch: () {
-      searchController.clear();
-      searchQuery.value = '';
-    },
+    clearSearch: searchController.clear,
     toggle: (id) {
       AppHaptics.select();
       final newSet = Set<String>.from(selectedIds.value);
