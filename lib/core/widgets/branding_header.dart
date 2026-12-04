@@ -23,7 +23,7 @@ class BrandingHeader extends StatelessWidget {
               padding: .all(iconSize / 4),
               decoration: BoxDecoration(
                 color: scheme.primaryContainer.alphaPercent(20),
-                shape: .circle,
+                borderRadius: .circular(AppRadius.xl),
               ),
               child: FicshelfMark(color: scheme.primary, size: iconSize),
             )
