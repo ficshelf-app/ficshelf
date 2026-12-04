@@ -43,13 +43,6 @@ const ffnGenres = {
 // supplies a User-Agent from its impersonation profile, and that value has
 // to agree with the TLS fingerprint or the mismatch is itself a bot signal.
 // Hardcoding one here would override the impersonated value.
-//
-// That reasoning only holds when impersonation is actually running.
-// CurlImpersonateClient silently degrades to a plain package:http client on
-// desktop (check `isNative`), and then supplies nothing, so requests go out
-// as `Dart/x.y (dart:io)`. A plain IOClient is in the same position. Those
-// callers should pass ffnDesktopUserAgent via the `headers` argument to
-// [fetchFfn]; impersonating callers should not.
 const _headers = <String, String>{
   'Accept': htmlAccept,
   'Accept-Language': 'en-US,en;q=0.9',
@@ -57,17 +50,6 @@ const _headers = <String, String>{
   'Origin': 'https://www.fanfiction.net',
   ...navigationHeaders,
 };
-
-/// A browser `User-Agent` matching the `chromeAndroid` impersonation profile
-/// used by `bin/server.dart` and the CLI.
-///
-/// Pass this only when the underlying client does *not* impersonate: either a
-/// plain `IOClient`, or a `CurlImpersonateClient` whose `isNative` is false
-/// (desktop). Pairing it with an active impersonation would override that
-/// client's own, correctly matched, User-Agent.
-const ffnDesktopUserAgent =
-    'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 '
-    '(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 
 /// Site tagline, present on every FanFiction.net page shell.
 ///
@@ -230,19 +212,12 @@ List<String> _fandoms(Document doc) {
 /// Fetches the raw HTML of a FanFiction.net page via [client].
 ///
 /// Sends browser-like headers to help bypass Cloudflare and rate-limiting.
-/// [headers] is merged over the defaults, so a caller on a non-impersonating
-/// client can add a `User-Agent` — see [ffnDesktopUserAgent].
 ///
 /// Throws [FetchError] if the site returns an error status or an anti-bot
 /// challenge, or the request times out.
-Future<String> fetchFfnPage(
-  Client client,
-  String url, {
-  Map<String, String>? headers,
-}) async {
-  final merged = {..._headers, ...?headers};
+Future<String> fetchFfnPage(Client client, String url) async {
   final response = await retryWithBackoff(
-    () => client.get(Uri.parse(url), headers: merged),
+    () => client.get(Uri.parse(url), headers: _headers),
   );
   final body = decodeBody(response);
 
@@ -265,11 +240,8 @@ Future<String> fetchFfnPage(
 /// Throws [FetchError] if the site returns an error status, an anti-bot
 /// challenge, or the request times out; and [StoryNotFoundError] only when
 /// FFN confirms the story id is unknown or deleted.
-Future<FicMetadata> fetchFfn(
-  Client client,
-  String url, {
-  Map<String, String>? headers,
-}) async => parseFfn(await fetchFfnPage(client, url, headers: headers), url);
+Future<FicMetadata> fetchFfn(Client client, String url) async =>
+    parseFfn(await fetchFfnPage(client, url), url);
 
 final _chapterNumberPrefix = RegExp(r'^\d+\.\s*');
 
@@ -322,7 +294,6 @@ Future<FicContent> fetchFfnContentFrom(
   Client client,
   String url,
   String firstPageHtml, {
-  Map<String, String>? headers,
   Duration chapterDelay = const Duration(seconds: 1),
   bool Function() isCancelled = neverCancelled,
 }) async {
@@ -334,11 +305,7 @@ Future<FicContent> fetchFfnContentFrom(
     if (isCancelled()) throw FetchError('FanFiction.net fetch cancelled');
     await Future<void>.delayed(chapterDelay);
     if (isCancelled()) throw FetchError('FanFiction.net fetch cancelled');
-    final page = await fetchFfnPage(
-      client,
-      ffnChapterUrl(url, n),
-      headers: headers,
-    );
+    final page = await fetchFfnPage(client, ffnChapterUrl(url, n));
     chapters.add(parseFfnChapter(page, n, fallbackTitle: 'Chapter $n'));
   }
   return FicContent(metadata: metadata, chapters: chapters);

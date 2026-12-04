@@ -136,14 +136,8 @@ class FicfetchClient {
   /// With a [source], only that source is asked.
   ///
   /// Optionally accepts an [ao3SessionToken] for accessing restricted AO3
-  /// works. The token is sent as `_otwarchive_session=<token>` cookie.  ///
-  /// [headers] is merged over the per-site defaults, and currently applies
-  /// to FanFiction.net only — it exists so a caller on a plain
-  /// (non-impersonating) client can set a browser `User-Agent`. See
-  /// [ffnDesktopUserAgent]. Do not pass one when the client impersonates a
-  /// browser: its own User-Agent is matched to its TLS fingerprint, and
-  /// overriding it invites a block. Headers passed for AO3 or SIYE URLs are
-  /// ignored.  ///
+  /// works. The token is sent as `_otwarchive_session=<token>` cookie.
+  ///
   /// Throws [UnsupportedUrlError] if the URL host is not recognized.
   /// Throws [AuthRequiredError] if the story requires authentication.
   /// Throws [StoryNotFoundError] if the story does not exist.
@@ -157,7 +151,6 @@ class FicfetchClient {
     String url, {
     String? ao3SessionToken,
     String? ffnSessionToken,
-    Map<String, String>? headers,
     String? fichubUserAgent,
     bool useFichub = true,
     void Function(FicSource source)? onSource,
@@ -181,7 +174,7 @@ class FicfetchClient {
         ),
       ..._transportContestants(
         normalized.site,
-        (client) => _dispatch(client, url, ao3SessionToken, headers),
+        (client) => _dispatch(client, url, ao3SessionToken),
         asks: asks,
       ),
     ];
@@ -228,7 +221,7 @@ class FicfetchClient {
   /// crawl between chapters.
   ///
   /// FicHub is not involved: it only returns finished EPUBs, never text.
-  /// See [fetchMetadata] for the errors thrown and the meaning of [headers].
+  /// See [fetchMetadata] for the errors thrown.
   ///
   /// With an [ffnSessionToken], FanFiction.net stories come from the app API
   /// and fall back to scraping on any failure except a rejected token, which
@@ -238,7 +231,6 @@ class FicfetchClient {
     String url, {
     String? ao3SessionToken,
     String? ffnSessionToken,
-    Map<String, String>? headers,
     Duration chapterDelay = const Duration(seconds: 1),
     bool Function() isCancelled = neverCancelled,
     void Function(FicSource source)? onSource,
@@ -248,7 +240,6 @@ class FicfetchClient {
       url,
       ao3SessionToken: ao3SessionToken,
       ffnSessionToken: ffnSessionToken,
-      headers: headers,
       chapterDelay: chapterDelay,
       isCancelled: isCancelled,
       raceSources: raceSources,
@@ -261,7 +252,6 @@ class FicfetchClient {
     String url, {
     required String? ao3SessionToken,
     required String? ffnSessionToken,
-    required Map<String, String>? headers,
     required Duration chapterDelay,
     required bool Function() isCancelled,
     required bool raceSources,
@@ -306,10 +296,8 @@ class FicfetchClient {
           }
         }
         final firstPage = await race(
-          (client) async => (
-            client: client,
-            html: await fetchFfnPage(client, canonicalUrl, headers: headers),
-          ),
+          (client) async =>
+              (client: client, html: await fetchFfnPage(client, canonicalUrl)),
         );
         final first = firstPage.value;
         _throwIfOverScrapeLimit(first.html, canonicalUrl, ffnSessionToken);
@@ -319,7 +307,6 @@ class FicfetchClient {
             first.client,
             canonicalUrl,
             first.html,
-            headers: headers,
             chapterDelay: chapterDelay,
             isCancelled: isCancelled,
           ),
@@ -344,7 +331,6 @@ class FicfetchClient {
     String url, {
     String? ao3SessionToken,
     String? ffnSessionToken,
-    Map<String, String>? headers,
     String? fichubUserAgent,
     bool useFichub = true,
     Duration chapterDelay = const Duration(seconds: 1),
@@ -366,7 +352,6 @@ class FicfetchClient {
               canonicalUrl,
               ao3SessionToken: ao3SessionToken,
               ffnSessionToken: ffnSessionToken,
-              headers: headers,
               chapterDelay: chapterDelay,
               isCancelled: () => settled.isCompleted,
               raceSources: raceSources,
@@ -651,7 +636,6 @@ class FicfetchClient {
     Client client,
     String url,
     String? sessionToken,
-    Map<String, String>? headers,
   ) async {
     final (:canonicalUrl, :site) = normalizeUrl(url);
 
@@ -659,7 +643,7 @@ class FicfetchClient {
 
     return switch (site) {
       Site.ao3 => fetchAo3(client, canonicalUrl, sessionToken: sessionToken),
-      Site.ffn => fetchFfn(client, canonicalUrl, headers: headers),
+      Site.ffn => fetchFfn(client, canonicalUrl),
       Site.siye => fetchSiye(client, canonicalUrl),
     };
   }

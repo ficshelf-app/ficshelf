@@ -34,27 +34,6 @@ class FicMetadata {
     this.description,
   });
 
-  factory FicMetadata.fromJson(Map<String, dynamic> json) => FicMetadata(
-    title: json['title'] as String,
-    author: json['author'] as String,
-    source: json['source'] as String,
-    wordCount: (json['wordCount'] as num?)?.toInt(),
-    chapterCount: (json['chapterCount'] as num?)?.toInt(),
-    tags:
-        (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-        const [],
-    pairings:
-        (json['pairings'] as List<dynamic>?)
-            ?.map((e) => e as String)
-            .toList() ??
-        const [],
-    createdDate: json['createdDate'] as String?,
-    updatedDate: json['updatedDate'] as String?,
-    site: Site.values.byName(json['site'] as String),
-    status: json['status'] as String,
-    description: json['description'] as String?,
-  );
-
   Map<String, dynamic> toJson() => {
     'title': title,
     'author': author,

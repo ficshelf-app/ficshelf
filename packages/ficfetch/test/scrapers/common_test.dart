@@ -26,7 +26,6 @@ Response _resp(int status, {Map<String, String>? headers, String body = ''}) =>
 void main() {
   group('retry policy', () {
     test('429 is retryable', () {
-      expect(isRetryableResponse(_resp(429)), isTrue);
       expect(isRateLimited(_resp(429)), isTrue);
     });
 
@@ -35,12 +34,12 @@ void main() {
       // retrying only burns time and hammers the origin.
       final challenge = _resp(403, body: 'Just a moment...');
       expect(
-        isCloudflareBlock(challenge),
+        looksLikeChallenge(challenge.body),
         isTrue,
         reason: 'should still be classified as a block',
       );
       expect(
-        isRetryableResponse(challenge),
+        isRateLimited(challenge),
         isFalse,
         reason: 'but must not be retried',
       );
@@ -80,20 +79,6 @@ void main() {
         lessThan(1000),
         reason: 'must fail fast instead of backing off',
       );
-    });
-
-    test('shouldRetry overrides the default policy', () async {
-      final script = _scripted([_resp(403, body: 'Just a moment...')]);
-
-      await retryWithBackoff(
-        script.fetch,
-        shouldRetry: (_) => true,
-        maxRetries: 2,
-        baseDelay: Duration.zero,
-        maxDelay: Duration.zero,
-      );
-
-      expect(script.calls(), 3, reason: 'caller opted into retrying');
     });
 
     test('caps a hostile Retry-After header at maxDelay', () async {
@@ -139,14 +124,13 @@ void main() {
     test('a 200 challenge is classified but not retried', () {
       final challenge = _resp(200, body: 'Just a moment...');
       expect(looksLikeChallenge(challenge.body), isTrue);
-      expect(isRetryableResponse(challenge), isFalse);
+      expect(isRateLimited(challenge), isFalse);
     });
 
     test('a genuine 403 stays a genuine 403', () {
       final forbidden = _resp(403, body: '<html>Forbidden</html>');
       expect(looksLikeChallenge(forbidden.body), isFalse);
-      expect(isCloudflareBlock(forbidden), isFalse);
-      expect(isRetryableResponse(forbidden), isFalse);
+      expect(isRateLimited(forbidden), isFalse);
     });
   });
 }

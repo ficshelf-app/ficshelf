@@ -26,22 +26,6 @@ const fichubBaseUrl = 'https://fichub.net';
 /// rather than leaving this generic package default in place.
 const defaultFichubUserAgent = 'ficfetch (+https://pub.dev/packages/ficfetch)';
 
-/// The sites FicHub is able to resolve.
-///
-/// FicHub indexes far more sources than ficfetch has adapters for, so this is
-/// deliberately **not** a gate. ficfetch's [normalizeUrl] is the only thing
-/// that decides which URLs reach here; whatever it accepts, FicHub is asked
-/// about.
-///
-/// An earlier version of this file excluded SIYE on the basis of a single
-/// probe that returned `err: -1, ret: 1`, read as "FicHub has no SIYE
-/// adapter". That was wrong: the same story probed as
-/// `https://www.siye.co.uk/...` returns `ret: 2`, which is the code for
-/// "understood the source, could not produce the fic" — not "no such source".
-/// One sample cannot establish the absence of a source, especially from a
-/// field whose success case is the *absence* of a key.
-List<Site> get fichubKnownSites => const [Site.ao3, Site.ffn, Site.siye];
-
 /// Fetches metadata for [url] from FicHub and maps it onto [FicMetadata].
 ///
 /// [canonicalUrl] is the ficfetch-normalised URL and is what lands in

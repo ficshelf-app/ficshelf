@@ -123,34 +123,15 @@ bool looksLikeChallenge(String body) {
   return false;
 }
 
-/// Detects Cloudflare interstitial / challenge pages by status *and* body.
-///
-/// Restricted to 403/503 so that [isRetryableResponse] keeps its current
-/// retry semantics; [looksLikeChallenge] covers status codes such as 200 for
-/// the purpose of *classifying* a response. Retry policy for challenges is a
-/// separate concern — replaying a JS challenge does not clear it.
-bool isCloudflareBlock(Response response) {
-  if (response.statusCode != 403 && response.statusCode != 503) return false;
-  return looksLikeChallenge(decodeBody(response));
-}
-
-/// Returns true if [response] is an HTTP 429 rate-limit response.
+/// Returns true if [response] is an HTTP 429 rate-limit response, the only
+/// response worth retrying.
 ///
 /// Unlike a Cloudflare challenge, this genuinely improves on retry: backing
-/// off and asking again is the correct response to rate limiting.
-bool isRateLimited(Response response) => response.statusCode == 429;
-
-/// Returns true if [response] is worth retrying.
-///
-/// Only HTTP 429 qualifies. Cloudflare JS challenges are deliberately **not**
-/// retried: replaying an identical request does not clear a challenge, so a
-/// retry loop just burns several seconds and hammers the origin, which can
-/// deepen the block. Callers that have a fallback client should fail fast so
+/// off and asking again is the correct response to rate limiting. Replaying
+/// a JS challenge does not clear it, so a retry would only hammer the origin
+/// and deepen the block; callers with a fallback client should fail fast so
 /// the fallback can win instead.
-///
-/// Use [isCloudflareBlock] / [looksLikeChallenge] to *classify* a challenge
-/// for error reporting.
-bool isRetryableResponse(Response response) => isRateLimited(response);
+bool isRateLimited(Response response) => response.statusCode == 429;
 
 /// Parses the `Retry-After` header value into a [Duration].
 ///
@@ -171,9 +152,8 @@ Duration? _parseRetryAfter(Response response) {
 
 /// Retries a fetch with exponential backoff + jitter on retryable responses.
 ///
-/// By default the only retryable response is HTTP 429 (see
-/// [isRetryableResponse]); pass [shouldRetry] to override that policy. For
-/// 429s the `Retry-After` header is honoured if present, otherwise
+/// The only retryable response is HTTP 429 (see [isRateLimited]). The
+/// `Retry-After` header is honoured if present, otherwise
 /// exponential backoff applies. Every delay is capped at [maxDelay] so a
 /// hostile `Retry-After: 3600` cannot stall a caller for an hour.
 ///
@@ -189,9 +169,7 @@ Future<Response> retryWithBackoff(
   Duration baseDelay = const Duration(seconds: 1),
   Duration maxDelay = const Duration(seconds: 30),
   Duration timeout = defaultRequestTimeout,
-  bool Function(Response response)? shouldRetry,
 }) async {
-  final retryTest = shouldRetry ?? isRetryableResponse;
   final rng = Random();
   Response? lastResponse;
   for (var attempt = 0; attempt <= maxRetries; attempt++) {
@@ -200,7 +178,7 @@ Future<Response> retryWithBackoff(
     } on TimeoutException {
       throw FetchError('Request timed out after ${timeout.inSeconds}s');
     }
-    if (!retryTest(lastResponse)) return lastResponse;
+    if (!isRateLimited(lastResponse)) return lastResponse;
     if (attempt < maxRetries) {
       // Honour Retry-After header if present, otherwise use exponential backoff.
       final retryAfter = _parseRetryAfter(lastResponse);

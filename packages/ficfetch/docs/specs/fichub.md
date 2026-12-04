@@ -23,8 +23,8 @@ are verbatim live responses.
   the first success wins. With `raceSources: false` it is tried **last**, only
   after the FFN app and the site have failed.
 - A win is reported as `FicSource.fichub` through `onSource`.
-- It is not gated by site. Whatever `normalizeUrl` accepts is offered to FicHub
-  (`fichubKnownSites` lists AO3, FFN and SIYE, but is informational).
+- It is not gated by site. Whatever `normalizeUrl` accepts is offered to
+  FicHub.
 - **Privacy:** every URL asked about is disclosed to FicHub, a third party.
 - On web, `fichub.net` serves no CORS headers, so requests ride the proxy
   client (`fichub.net` is in `allowedProxyHosts`).

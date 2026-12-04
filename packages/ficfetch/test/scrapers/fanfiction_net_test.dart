@@ -142,36 +142,6 @@ void main() {
     });
   });
 
-  // --- Block classification --------------------------------------------
-
-  group('isCloudflareBlock', () {
-    Response withBody(String body, int status) =>
-        Response(body, status, headers: {'content-type': 'text/html'});
-
-    test('detects a 403 challenge', () {
-      expect(
-        isCloudflareBlock(withBody(_fixture('ffn_cloudflare_403.html'), 403)),
-        isTrue,
-      );
-    });
-
-    test('detects a 503 challenge', () {
-      expect(
-        isCloudflareBlock(withBody(_fixture('ffn_cloudflare_403.html'), 503)),
-        isTrue,
-      );
-    });
-
-    test('does not flag a genuine 403 that is not a challenge', () {
-      // An AO3-style permission error must stay distinguishable from a
-      // block, otherwise real errors get reported as Cloudflare trouble.
-      expect(
-        isCloudflareBlock(withBody('<html>Forbidden</html>', 403)),
-        isFalse,
-      );
-    });
-  });
-
   group('chapter content', () {
     const url = 'https://www.fanfiction.net/s/5782108/1/Harry-Potter';
 

@@ -222,15 +222,6 @@ void main() {
     });
   });
 
-  group('fichubKnownSites', () {
-    test('is not a gate — every site ficfetch parses is offered to FicHub', () {
-      // Regression guard for a mistake: an early version excluded SIYE based
-      // on one probe, which wrongly read `ret: 1` as "no adapter".
-      expect(fichubKnownSites, contains(Site.siye));
-      expect(fichubKnownSites, containsAll(Site.values));
-    });
-  });
-
   group('parseFichubEpub', () {
     test('extracts epubUrl and builds fileName from metadata', () {
       final parsed = parseFichubEpub(

@@ -120,13 +120,12 @@ Classification and retry are kept separate on purpose:
 
 | Concern | Function | Behaviour |
 |---|---|---|
-| Classify a challenge | `looksLikeChallenge`, `isCloudflareBlock` | status **and** body |
-| Decide to retry | `isRetryableResponse`, `isRateLimited` | 429 only |
+| Classify a challenge | `looksLikeChallenge` | body |
+| Decide to retry | `isRateLimited` | 429 only |
 
 Every attempt is bounded by `defaultRequestTimeout` (20s) and every delay is
 capped by `maxDelay` (30s), so neither a hung connection nor a hostile
-`Retry-After: 3600` can stall a caller. `shouldRetry` lets a caller override
-the policy if a site needs different behaviour.
+`Retry-After: 3600` can stall a caller.
 
 ## Error typing
 
@@ -159,25 +158,11 @@ pair, which is itself a strong bot signal. Do not set it.
 
 **When impersonation is inactive** (desktop — see the fallback section above),
 nothing supplies a User-Agent and requests go out as `Dart/x.y (dart:io)`,
-which advertises automation. This is exactly when to opt in, via
-`ffnDesktopUserAgent` (matching the `chromeAndroid` profile the CLI and server
-use) passed through the `headers` argument of `fetchMetadata`.
+which advertises automation. A plain `IOClient` is in the same position.
+ficfetch offers no header override for this; a caller that needs a browser
+User-Agent there sets it on its own `http.Client`.
 
-```dart
-final curl = CurlImpersonateClient(
-  defaultImpersonate: BrowserProfile.chromeAndroid,
-);
-final client = FicfetchClient(
-  curl,
-  // Only when the native library is unavailable; omit on iOS/Android.
-  headers: curl.isNative ? null : {'user-agent': ffnDesktopUserAgent},
-);
-```
-
-A plain `IOClient` is in the same position as the desktop fallback — it never
-sets a browser User-Agent — so it should always pass one.
-
-On web the escape hatch is a no-op, correctly so: browsers forbid
+On web this is moot, correctly so: browsers forbid
 JavaScript from setting `User-Agent`, so `FicfetchProxyClient` forwards only
 `accept` and `accept-language` and lets the proxy server generate the rest
 from its impersonation profile.
@@ -193,10 +178,6 @@ callers into a pointless retry loop.
 
 ## Still open
 
-- **No `site`-aware header defaults for AO3/SIYE.** The `headers` escape
-  hatch is deliberately plumbed to FFN only; passing headers for an AO3 or
-  SIYE URL is currently ignored. AO3 was left alone because merging caller
-  headers there could clobber the computed `_otwarchive_session` cookie.
 - **`_siteShellMarker`** is FFN's site tagline. If FFN changes it, deleted
   stories degrade from `StoryNotFoundError` to `ParseError` — the safe
   direction, but still a string dependency.

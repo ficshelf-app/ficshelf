@@ -77,7 +77,6 @@ Key options on `FicfetchClient` and its fetch methods:
 - `raceSources`: set `false` to try sources one at a time in priority order instead of racing them concurrently (defaults to `true`).
 - `source` (`fetchMetadata` only): restrict the request to a single `FicSource` (`ffnApp`, `direct`, `proxy`, or `fichub`).
 - `onSource`: callback receiving the `FicSource` that answered the request.
-- `headers`: extra headers merged onto FFN scrape requests (for example `ffnDesktopUserAgent` on non-impersonating `IOClient` setups; ignored for AO3/SIYE).
 
 ## Command line
 
@@ -260,7 +259,7 @@ $ dart run ficfetch:ficfetch-server [port] [host]   # defaults: 8080, 0.0.0.0
 |----------|---------|
 | `GET /fetch?url=<encoded>` | Fetches pages from `allowedProxyHosts` (AO3, FFN, SIYE, and `fichub.net`), reconstructing AO3 cookies from `X-AO3-Session` and `X-AO3-Accepted-TOS` |
 | `POST /ao3/login` | Authenticates `{username, password, remember_me?}` against AO3 and returns an `Ao3AuthSession` JSON object |
-| `POST /ffn/api` | Relays `{path, fields?, token?}` for `allowedFfnProxyPaths` (`/apn/login/v3`, `/api/story/info`, `/api/story/download/v2`) over FFN's encrypted app tunnel |
+| `POST /ffn/api` | Relays `{path, fields?, token?}` for the app API paths `isAllowedFfnProxyPath` accepts (`/apn/login/v3`, `/api/story/info`, `/api/story/download/v2`) over FFN's encrypted app tunnel |
 
 CORS headers are emitted for `localhost`, `127.0.0.1`, `ficshelf.app`, and `*.ficshelf.app`. A Docker Compose + Caddy setup lives under `deploy/`.
 
@@ -285,7 +284,6 @@ class FicMetadata {
   final String status;         // "Completed" | "Ongoing"
   final String? description;
 
-  factory FicMetadata.fromJson(Map<String, dynamic> json);
   Map<String, dynamic> toJson();  // JSON-serializable
 }
 
