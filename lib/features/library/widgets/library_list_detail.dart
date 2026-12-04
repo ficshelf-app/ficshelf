@@ -7,7 +7,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// List pane on the left, the selected fic's Details on the right.
 class LibraryListDetail extends HookWidget {
   const new({required this.list, super.key});
 

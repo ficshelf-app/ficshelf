@@ -4,7 +4,6 @@ import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/reading_column.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Shelf cards flow into 1–3 balanced columns.
 class ShelvesGrid extends StatelessWidget {
   const new({required this.children, super.key});
 
