@@ -64,34 +64,36 @@ class TrashScreen extends HookWidget {
               AppSpacing.xl,
               AppChrome.shellScrollClearance(context),
             )
-          : ReadingColumn(
-              child: CustomScrollView(
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: TrashSummary(
-                      count: controller.fics.length,
-                      onRestoreAll: controller.onRestoreAll,
-                      onClearAll: controller.onClearAll,
+          : CustomScrollView(
+              slivers: [
+                SliverReadingColumn(
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: TrashSummary(
+                        count: controller.fics.length,
+                        onRestoreAll: controller.onRestoreAll,
+                        onClearAll: controller.onClearAll,
+                      ),
                     ),
-                  ),
-                  M3EList.sliver(
-                    itemCount: controller.fics.length,
-                    colorBuilder: (_) => M3ETheme.of(context).colorScheme.surfaceContainerLow,
-                    innerRadius: AppRadius.cornerJoin,
-                    margin: .fromLTRB(
-                      AppSpacing.sm,
-                      0,
-                      AppSpacing.sm,
-                      AppChrome.shellScrollClearance(context),
+                    M3EList.sliver(
+                      itemCount: controller.fics.length,
+                      colorBuilder: (_) => M3ETheme.of(context).colorScheme.surfaceContainerLow,
+                      innerRadius: AppRadius.cornerJoin,
+                      margin: .fromLTRB(
+                        AppSpacing.sm,
+                        0,
+                        AppSpacing.sm,
+                        AppChrome.shellScrollClearance(context),
+                      ),
+                      padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+                      onTap: (index) => controller.onOpenFic(controller.fics[index]),
+                      semanticLabelBuilder: (index) => controller.fics[index].title,
+                      itemBuilder: (context, index) =>
+                          _item(context, controller, controller.fics[index]),
                     ),
-                    padding: const .symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
-                    onTap: (index) => controller.onOpenFic(controller.fics[index]),
-                    semanticLabelBuilder: (index) => controller.fics[index].title,
-                    itemBuilder: (context, index) =>
-                        _item(context, controller, controller.fics[index]),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ),
     );
   }

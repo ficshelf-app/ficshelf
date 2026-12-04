@@ -5,6 +5,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/core/database/refresh_dao.dart';
+import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
@@ -45,6 +46,7 @@ void main() {
       ..registerSingleton<FicsDao>(database.ficsDao)
       ..registerSingleton<MilestonesDao>(database.milestonesDao)
       ..registerSingleton<RefreshDao>(database.refreshDao)
+      ..registerSingleton<ShelvesDao>(database.shelvesDao)
       ..registerSingleton<Settings>(settings)
       ..registerSingleton<ErrorReporter>(errorReporter);
   });
@@ -63,8 +65,8 @@ void main() {
     );
   }
 
-  void setupViewport(WidgetTester tester) {
-    tester.view.physicalSize = const Size(1000, 1600);
+  void setupViewport(WidgetTester tester, {Size size = const Size(800, 1600)}) {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
       tester.view.resetPhysicalSize();
@@ -189,6 +191,39 @@ void main() {
 
     expect(find.text('Done And Dusted'), findsOneWidget);
     expect(find.text('Fresh Arrival'), findsNothing);
+  });
+
+  testWidgets('wide layout shows reading, shelves, milestones and both discovery lists', (
+    tester,
+  ) async {
+    setupViewport(tester, size: const Size(1400, 1000));
+    final reading = await database.ficsDao.createFic(
+      createTestFicsCompanion(
+        title: 'Midway Through',
+        readStatus: ReadStatus.reading,
+        chapters: const Value(10),
+        readChapter: const Value(4),
+      ),
+    );
+    await database.ficsDao.createFic(
+      createTestFicsCompanion(title: 'Fresh Arrival', readStatus: ReadStatus.unread),
+    );
+    await database.ficsDao.createFic(
+      createTestFicsCompanion(title: 'Done And Dusted', readStatus: ReadStatus.finished),
+    );
+    final shelf = await database.shelvesDao.createShelf(createTestShelfCompanion(name: 'Comfort'));
+    await database.shelvesDao.setFicShelves(reading.id, [shelf.id]);
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Currently reading'), findsOneWidget);
+    expect(find.text('Midway Through'), findsOneWidget);
+    expect(find.text('Comfort'), findsOneWidget);
+    expect(find.text('Milestones'), findsOneWidget);
+    expect(find.text('Fresh Arrival'), findsOneWidget);
+    expect(find.text('Done And Dusted'), findsOneWidget);
+    expect(find.byIcon(M3EIcons.refresh_rounded), findsOneWidget);
   });
 
   testWidgets('tapping Words read card cycles through word equivalents', (tester) async {

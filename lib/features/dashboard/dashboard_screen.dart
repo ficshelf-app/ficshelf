@@ -31,6 +31,7 @@ class DashboardScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final wide = isWide(context);
     final controller = useDashboardController(isAndroidWebOverride: isAndroidWebOverride);
     final isRefreshing = useState(false);
     Future<void> refresh() async {
@@ -55,11 +56,10 @@ class DashboardScreen extends HookWidget {
       ),
     ];
     final stats = DashboardStatsSection(start: start, end: end, preset: preset);
-    final wide = isWide(context);
     final appBar = M3EAppBar.top(
       leading: shellDrawerLeading(context),
       title: const Text('Dashboard'),
-      actions: wide
+      actions: showsRail(context)
           ? [
               M3EIconButton(
                 tooltip: 'Refresh library',
