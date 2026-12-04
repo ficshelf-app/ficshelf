@@ -16,7 +16,6 @@ import 'package:ficshelf/features/dashboard/widgets/discovery_list.dart';
 import 'package:ficshelf/features/dashboard/widgets/quick_update_section.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Reading + Shelves / Statistics + Milestones / dual Discovery columns.
@@ -45,14 +44,7 @@ class DashboardColumns extends StatelessWidget {
         : AppSection(
             header: AppSectionHeader(
               title: 'Currently reading',
-              action: reading.length <= 5 || onViewAllReading == null
-                  ? null
-                  : M3EChip(
-                      type: .filter,
-                      elevated: true,
-                      label: 'View all',
-                      onPressed: onViewAllReading,
-                    ),
+              onViewAll: reading.length <= 5 ? null : onViewAllReading,
             ),
             child: Column(
               spacing: AppSpacing.xs,

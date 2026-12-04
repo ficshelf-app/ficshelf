@@ -4,10 +4,11 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppSectionHeader extends StatelessWidget {
-  const new({required this.title, super.key, this.count, this.action});
+  const new({required this.title, super.key, this.count, this.action, this.onViewAll});
   final String title;
   final int? count;
   final Widget? action;
+  final VoidCallback? onViewAll;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +37,8 @@ class AppSectionHeader extends StatelessWidget {
           ],
         ).expanded(),
         ?action,
+        if (onViewAll case final onViewAll?)
+          M3EChip(type: .filter, elevated: true, label: 'View all', onPressed: onViewAll),
       ],
     ).paddingLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.sm, AppSpacing.sm);
   }

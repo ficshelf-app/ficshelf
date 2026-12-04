@@ -26,12 +26,7 @@ class DashboardShelvesSection extends StatelessWidget {
     return AppSection(
       header: AppSectionHeader(
         title: 'Shelves',
-        action: M3EChip(
-          type: .filter,
-          elevated: true,
-          label: 'View all',
-          onPressed: () => context.router.navigate(const ShelvesRoute()),
-        ),
+        onViewAll: () => context.router.navigate(const ShelvesRoute()),
       ),
       child: M3EList(
         itemCount: visible.length,

@@ -23,12 +23,7 @@ class DashboardMilestonesCard extends StatelessWidget {
     return AppSection(
       header: AppSectionHeader(
         title: 'Milestones',
-        action: M3EChip(
-          type: .filter,
-          elevated: true,
-          label: 'View all',
-          onPressed: () => context.router.navigate(const MilestonesRoute()),
-        ),
+        onViewAll: () => context.router.navigate(const MilestonesRoute()),
       ),
       child: M3ECard(
         variant: .filled,
