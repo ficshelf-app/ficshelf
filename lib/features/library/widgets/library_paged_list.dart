@@ -2,7 +2,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/user_message.dart';
-import 'package:ficshelf/features/library/widgets/library_indicators.dart';
+import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/features/library/widgets/library_item.dart';
 import 'package:ficshelf/features/library/widgets/library_item_shimmer.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -29,6 +29,12 @@ class LibraryPagedList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Widget errorView(VoidCallback onRetry) => AppStateView.error(
+      title: "Couldn't load your library",
+      message: userMessage(pagingController.error),
+      onRetry: onRetry,
+    );
+
     return PagingListener(
       controller: pagingController,
       builder: (context, state, fetchNextPage) => PagedSliverList<int, Fic>(
@@ -54,20 +60,24 @@ class LibraryPagedList extends StatelessWidget {
                   curve: Curves.easeOut,
                 );
           },
-          firstPageErrorIndicatorBuilder: (context) => LibraryErrorIndicator(
-            error: userMessage(pagingController.error),
-            onRetry: pagingController.refresh,
-          ),
-          newPageErrorIndicatorBuilder: (context) => LibraryErrorIndicator(
-            error: userMessage(pagingController.error),
-            onRetry: fetchNextPage,
-          ),
-          noItemsFoundIndicatorBuilder: (context) {
-            if (!isDefault) {
-              return LibraryNoResultsIndicator(onClearFilters: onClearFilters);
-            }
-            return const LibraryEmptyIndicator();
-          },
+          firstPageErrorIndicatorBuilder: (context) => errorView(pagingController.refresh),
+          newPageErrorIndicatorBuilder: (context) => errorView(fetchNextPage),
+          noItemsFoundIndicatorBuilder: (context) => isDefault
+              ? const AppStateView(
+                  icon: M3EIcons.bookmark_add_outlined,
+                  title: 'Your library awaits',
+                  message: 'No fics in your list yet. Start by adding your favorite stories.',
+                )
+              : AppStateView(
+                  icon: M3EIcons.filter_alt_off,
+                  title: 'No matching fics',
+                  message: 'Try adjusting your filters or clearing them to see more stories.',
+                  action: M3EButton.icon(
+                    icon: const Icon(M3EIcons.clear),
+                    label: const Text('Clear filters'),
+                    onPressed: onClearFilters,
+                  ),
+                ),
           noMoreItemsIndicatorBuilder: (context) =>
               SizedBox(height: AppChrome.shellScrollClearance(context)),
           firstPageProgressIndicatorBuilder: (context) => Column(

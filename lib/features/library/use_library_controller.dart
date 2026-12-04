@@ -46,14 +46,12 @@ LibraryControllerState useLibraryController({required LibraryQuery query}) {
   final restored = useMemoized(() => libraryMemory.snapshotFor(query));
 
   final criteria = query.searchCriteria;
-  final pagination = useFicPagination(
+  final (:pagingController, :shouldAnimateItems) = useFicPagination(
     initialState: restored?.paging,
     criteria: criteria,
     sortField: query.sortField,
     sortDirection: query.sortDirection,
   );
-  final pagingController = pagination.pagingController;
-  final shouldAnimateItems = pagination.shouldAnimateItems;
 
   final searchController = useTextEditingController(text: query.q);
   final searchFocusNode = useFocusNode();
