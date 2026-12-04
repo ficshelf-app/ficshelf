@@ -89,7 +89,7 @@ void main() {
       final api = _FakeFfnApi();
       await expectLater(
         clientWith(api).fetchMetadata(_ffnUrl),
-        throwsA(isA<FetchError>()),
+        throwsA(isA<FetchException>()),
       );
       expect(api.calls, isEmpty);
     });
@@ -101,7 +101,7 @@ void main() {
           'https://archiveofourown.org/works/16957743',
           ffnSessionToken: 'tok',
         ),
-        throwsA(isA<FetchError>()),
+        throwsA(isA<FetchException>()),
       );
       expect(api.calls, isEmpty);
     });
@@ -120,20 +120,20 @@ void main() {
     });
 
     test('falls back to scraping when the app API is unreachable', () async {
-      final api = _FakeFfnApi(error: const FetchError('tunnel down'));
+      final api = _FakeFfnApi(error: const FetchException('tunnel down'));
       await expectLater(
         clientWith(api).fetchContent(_ffnUrl, ffnSessionToken: 'tok'),
-        throwsA(isA<FetchError>()),
+        throwsA(isA<FetchException>()),
       );
       expect(api.calls, ['download:$_ffnUrl:tok']);
       expect(httpRequests, isNotEmpty);
     });
 
     test('surfaces a rejected token instead of scraping', () async {
-      final api = _FakeFfnApi(error: const AuthRequiredError('rejected'));
+      final api = _FakeFfnApi(error: const AuthRequiredException('rejected'));
       await expectLater(
         clientWith(api).fetchContent(_ffnUrl, ffnSessionToken: 'tok'),
-        throwsA(isA<AuthRequiredError>()),
+        throwsA(isA<AuthRequiredException>()),
       );
       expect(httpRequests, isEmpty);
     });
@@ -175,7 +175,7 @@ void main() {
           ffnScrapeChapterLimit + 1,
         ).fetchContent(_ffnUrl, chapterDelay: Duration.zero),
         throwsA(
-          isA<ChapterLimitError>().having(
+          isA<ChapterLimitException>().having(
             (e) => e.message,
             'message',
             allOf(contains('16 chapters'), contains('login')),
@@ -186,7 +186,7 @@ void main() {
     });
 
     test('blames the app connection when a logged-in user hits it', () async {
-      final api = _FakeFfnApi(error: const FetchError('tunnel down'));
+      final api = _FakeFfnApi(error: const FetchException('tunnel down'));
       await expectLater(
         scraperFor(ffnScrapeChapterLimit + 1, api: api).fetchContent(
           _ffnUrl,
@@ -194,7 +194,7 @@ void main() {
           chapterDelay: Duration.zero,
         ),
         throwsA(
-          isA<ChapterLimitError>().having(
+          isA<ChapterLimitException>().having(
             (e) => e.message,
             'message',
             contains('app connection'),
@@ -245,13 +245,13 @@ void main() {
     });
 
     test('tries the site before FicHub when the app is down', () async {
-      final api = _FakeFfnApi(error: const FetchError('tunnel down'));
+      final api = _FakeFfnApi(error: const FetchException('tunnel down'));
 
       await expectLater(
         clientWith(
           api,
         ).fetchMetadata(_ffnUrl, ffnSessionToken: 'tok', raceSources: false),
-        throwsA(isA<FetchError>()),
+        throwsA(isA<FetchException>()),
       );
 
       final hosts = httpRequests.map((u) => u.host).toList();
@@ -269,7 +269,7 @@ void main() {
         ffnSessionToken: 'tok',
         source: FicSource.fichub,
       ),
-      throwsA(isA<FetchError>()),
+      throwsA(isA<FetchException>()),
     );
 
     expect(api.calls, isEmpty);
@@ -308,7 +308,7 @@ void main() {
               ? Response(ffnStoryWithChapters(1), 200)
               : Response('nope', 404),
         ),
-        ffnApi: _FakeFfnApi(error: const FetchError('tunnel down')),
+        ffnApi: _FakeFfnApi(error: const FetchException('tunnel down')),
       );
 
       await client.fetchContent(

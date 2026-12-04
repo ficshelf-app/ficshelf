@@ -141,11 +141,11 @@ void main() {
   });
 
   group('error mapping', () {
-    test('ret 2 is a FetchError, never a StoryNotFoundError', () {
+    test('ret 2 is a FetchException, never a StoryNotFoundException', () {
       // The load-bearing case. `ret: 2` reads like a definitive not-found, but
       // a live SIYE story (sid 130812, HTTP 200) came back with exactly this
       // response — FicHub does not fetch SIYE on demand. Reporting
-      // StoryNotFoundError would tell callers to cache away a live fic.
+      // StoryNotFoundException would tell callers to cache away a live fic.
       final payload = _fixture('fichub_not_found.json');
       expect(payload['ret'], 2);
 
@@ -156,17 +156,17 @@ void main() {
           site: Site.siye,
         ),
         throwsA(
-          isA<FetchError>().having(
+          isA<FetchException>().having(
             (e) => e,
-            'is not a StoryNotFoundError',
-            isNot(isA<StoryNotFoundError>()),
+            'is not a StoryNotFoundException',
+            isNot(isA<StoryNotFoundException>()),
           ),
         ),
       );
     });
 
-    test('err -7 is a declined FetchError, other errs are not', () {
-      FetchError thrownFor(int err) {
+    test('err -7 is a declined FetchException, other errs are not', () {
+      FetchException thrownFor(int err) {
         try {
           parseFichub(
             {
@@ -178,10 +178,10 @@ void main() {
             canonicalUrl: 'https://archiveofourown.org/works/1',
             site: Site.ao3,
           );
-        } on FetchError catch (e) {
+        } on FetchException catch (e) {
           return e;
         }
-        fail('expected a FetchError');
+        fail('expected a FetchException');
       }
 
       expect(thrownFor(-7).declined, isTrue);
@@ -189,7 +189,7 @@ void main() {
       expect(thrownFor(-1).declined, isFalse);
     });
 
-    test('ret 1 is a FetchError too', () {
+    test('ret 1 is a FetchException too', () {
       // FicHub could not parse the URL at all. Says nothing about the fic.
       final payload = _fixture('fichub_unsupported_source.json');
       expect(payload['ret'], 1);
@@ -201,23 +201,23 @@ void main() {
           site: Site.ao3,
         ),
         throwsA(
-          isA<FetchError>().having(
+          isA<FetchException>().having(
             (e) => e,
-            'is not a StoryNotFoundError',
-            isNot(isA<StoryNotFoundError>()),
+            'is not a StoryNotFoundException',
+            isNot(isA<StoryNotFoundException>()),
           ),
         ),
       );
     });
 
-    test('a 200 response with no title is a FetchError', () {
+    test('a 200 response with no title is a FetchException', () {
       expect(
         () => parseFichub(
           {'author': 'nobody'},
           canonicalUrl: 'https://archiveofourown.org/works/16957743',
           site: Site.ao3,
         ),
-        throwsA(isA<FetchError>()),
+        throwsA(isA<FetchException>()),
       );
     });
   });
@@ -269,7 +269,7 @@ void main() {
       expect(parsed.fileName, 'story_slug.epub');
     });
 
-    test('throws FetchError when err is non-zero', () {
+    test('throws FetchException when err is non-zero', () {
       expect(
         () => parseFichubEpub(
           {'err': -1, 'ret': 2, 'msg': 'unable to find fic'},
@@ -277,7 +277,7 @@ void main() {
           site: Site.ao3,
         ),
         throwsA(
-          isA<FetchError>().having(
+          isA<FetchException>().having(
             (e) => e.message,
             'message',
             contains('unable to find fic'),
@@ -286,14 +286,14 @@ void main() {
       );
     });
 
-    test('throws FetchError when epub_url is missing', () {
+    test('throws FetchException when epub_url is missing', () {
       expect(
         () => parseFichubEpub(
           {'err': 0},
           canonicalUrl: 'https://archiveofourown.org/works/1',
           site: Site.ao3,
         ),
-        throwsA(isA<FetchError>()),
+        throwsA(isA<FetchException>()),
       );
     });
   });
@@ -338,7 +338,7 @@ void main() {
       expect(epub.metadata?.title, 'Test Story');
     });
 
-    test('throws FetchError on rate limit 429', () async {
+    test('throws FetchException on rate limit 429', () async {
       final mockClient = MockClient((request) async {
         return http.Response('Too Many Requests', 429);
       });
@@ -351,7 +351,7 @@ void main() {
           site: Site.ao3,
         ),
         throwsA(
-          isA<FetchError>().having(
+          isA<FetchException>().having(
             (e) => e.message,
             'message',
             contains('rate limited'),
@@ -360,7 +360,7 @@ void main() {
       );
     });
 
-    test('throws FetchError when binary download fails', () async {
+    test('throws FetchException when binary download fails', () async {
       final mockClient = MockClient((request) async {
         if (request.url.path == '/api/v0/epub') {
           return http.Response(
@@ -380,7 +380,7 @@ void main() {
           site: Site.ao3,
         ),
         throwsA(
-          isA<FetchError>()
+          isA<FetchException>()
               .having((e) => e.statusCode, 'statusCode', 500)
               .having((e) => e.fichub, 'fichub', isTrue),
         ),

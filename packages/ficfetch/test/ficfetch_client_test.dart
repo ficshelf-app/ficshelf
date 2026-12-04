@@ -183,14 +183,14 @@ void main() {
     test('$name rejects unsupported URL', () {
       expect(
         call(client, 'https://example.com/story/1', null),
-        throwsA(isA<UnsupportedUrlError>()),
+        throwsA(isA<UnsupportedUrlException>()),
       );
     });
 
     test('$name rejects invalid AO3 session token format', () {
       expect(
         call(client, 'https://archiveofourown.org/works/12345', 'bad;token'),
-        throwsA(isA<AuthRequiredError>()),
+        throwsA(isA<AuthRequiredException>()),
       );
     });
   }
@@ -204,7 +204,7 @@ void main() {
     expect(meta.site, Site.ffn);
   });
 
-  test('reports a challenge as FetchError, never StoryNotFound', () async {
+  test('reports a challenge as FetchException, never StoryNotFound', () async {
     // The contract that matters to callers: a Cloudflare challenge must not
     // be reported as a missing story, or callers will cache away a live fic.
     // The CLI maps this to exit code 1 (fetch_error), not 3 (not_found).
@@ -212,11 +212,11 @@ void main() {
 
     await expectLater(
       challenged.fetchMetadata('https://www.fanfiction.net/s/13361948/1/'),
-      throwsA(isA<FetchError>()),
+      throwsA(isA<FetchException>()),
     );
     await expectLater(
       challenged.fetchMetadata('https://www.fanfiction.net/s/13361948/1/'),
-      throwsA(isNot(isA<StoryNotFoundError>())),
+      throwsA(isNot(isA<StoryNotFoundException>())),
     );
   });
 
@@ -225,7 +225,7 @@ void main() {
 
     await expectLater(
       deleted.fetchMetadata('https://www.fanfiction.net/s/13676003/1/'),
-      throwsA(isA<StoryNotFoundError>()),
+      throwsA(isA<StoryNotFoundException>()),
     );
   });
 
@@ -249,15 +249,15 @@ void main() {
   });
 
   group('racing clients', () {
-    test('prefers a definitive error over a transient FetchError', () async {
-      // The direct client is blocked (FetchError); the proxy knows the story
+    test('prefers a definitive error over a transient FetchException', () async {
+      // The direct client is blocked (FetchException); the proxy knows the story
       // is gone. Reporting "blocked" would send the caller down the retry
       // path forever instead of telling them the story does not exist.
       final raced = FicfetchClient(_challenged(), proxyClient: _deletedStory());
 
       await expectLater(
         raced.fetchMetadata('https://www.fanfiction.net/s/13361948/1/'),
-        throwsA(isA<StoryNotFoundError>()),
+        throwsA(isA<StoryNotFoundException>()),
       );
     });
 
@@ -280,7 +280,7 @@ void main() {
           ),
         ).fetchMetadata('https://archiveofourown.org/works/16957743'),
         throwsA(
-          isA<FetchError>()
+          isA<FetchException>()
               .having((e) => e.statusCode, 'statusCode', 418)
               .having((e) => e.site, 'site', Site.ao3)
               .having((e) => e.declined, 'declined', isFalse),
@@ -388,10 +388,10 @@ void main() {
             blocked,
           ).fetchMetadata('https://www.fanfiction.net/s/13676003/1/'),
           throwsA(
-            isA<FetchError>().having(
+            isA<FetchException>().having(
               (e) => e,
-              'is not a StoryNotFoundError',
-              isNot(isA<StoryNotFoundError>()),
+              'is not a StoryNotFoundException',
+              isNot(isA<StoryNotFoundException>()),
             ),
           ),
         );
@@ -403,7 +403,7 @@ void main() {
       'still lets a first-party result win over FicHub saying "gone"',
       () async {
         // The point of ranking FicHub last: the direct parse succeeds while
-        // FicHub reports the fic as unproducible. A StoryNotFoundError must not
+        // FicHub reports the fic as unproducible. A StoryNotFoundException must not
         // escape just because the third party doubted it.
         final stub = _Stub(fichub: _fichub(meta: 'fichub_not_found.json'));
 
@@ -453,7 +453,7 @@ void main() {
           'https://archiveofourown.org/works/16957743',
           useFichub: false,
         ),
-        throwsA(isA<FetchError>()),
+        throwsA(isA<FetchException>()),
       );
       expect(stub.fichubRequests, isEmpty);
     });
@@ -527,7 +527,7 @@ void main() {
           proxyClient: _blocked(),
           debugLog: log.add,
         ).fetchMetadata('https://www.fanfiction.net/s/13361948/1/'),
-        throwsA(isA<FetchError>()),
+        throwsA(isA<FetchException>()),
       );
 
       final text = log.join('\n');
@@ -673,7 +673,7 @@ void main() {
         FicfetchClient(
           _allDown(),
         ).downloadEpub('https://archiveofourown.org/works/16957743'),
-        throwsA(isA<FetchError>()),
+        throwsA(isA<FetchException>()),
       );
     });
 

@@ -112,7 +112,7 @@ const _challengeMarkers = <String>[
 /// This is deliberately body-based rather than status-based, because a
 /// challenge served with HTTP 200 is indistinguishable from a real page if
 /// you only look at the status code. Scrapers use this to report a block as
-/// a [FetchError] instead of mislabelling it as a missing story.
+/// a [FetchException] instead of mislabelling it as a missing story.
 ///
 /// A genuine 403 (for example the AO3 login wall) contains none of these
 /// markers, so real errors remain distinguishable from blocks.
@@ -158,7 +158,7 @@ Duration? _parseRetryAfter(Response response) {
 /// hostile `Retry-After: 3600` cannot stall a caller for an hour.
 ///
 /// Each attempt is bounded by [timeout] (default
-/// [defaultRequestTimeout]); exceeding it throws a [FetchError] rather than
+/// [defaultRequestTimeout]); exceeding it throws a [FetchException] rather than
 /// hanging forever.
 ///
 /// [maxRetries] defaults to 3 (4 total attempts). [baseDelay] defaults to
@@ -176,7 +176,7 @@ Future<Response> retryWithBackoff(
     try {
       lastResponse = await fetchFn().timeout(timeout);
     } on TimeoutException {
-      throw FetchError('Request timed out after ${timeout.inSeconds}s');
+      throw FetchException('Request timed out after ${timeout.inSeconds}s');
     }
     if (!isRateLimited(lastResponse)) return lastResponse;
     if (attempt < maxRetries) {

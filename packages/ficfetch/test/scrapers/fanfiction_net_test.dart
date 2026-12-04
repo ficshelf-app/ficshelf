@@ -53,13 +53,13 @@ void main() {
   // a caller that trusts "not found" will cache away a live story.
 
   group('Cloudflare challenge is not a missing story', () {
-    test('challenge body throws FetchError', () {
+    test('challenge body throws FetchException', () {
       final html = _fixture('ffn_cloudflare.html');
 
       expect(
         () => parseFfn(html, 'https://www.fanfiction.net/s/13361948/1/'),
         throwsA(
-          isA<FetchError>().having(
+          isA<FetchException>().having(
             (e) => e.message,
             'message',
             contains('anti-bot challenge'),
@@ -68,12 +68,12 @@ void main() {
       );
     });
 
-    test('challenge is never reported as StoryNotFoundError', () {
+    test('challenge is never reported as StoryNotFoundException', () {
       final html = _fixture('ffn_cloudflare.html');
 
       expect(
         () => parseFfn(html, 'https://www.fanfiction.net/s/13361948/1/'),
-        throwsA(isNot(isA<StoryNotFoundError>())),
+        throwsA(isNot(isA<StoryNotFoundException>())),
       );
     });
 
@@ -107,30 +107,33 @@ void main() {
   // --- Genuinely missing stories ---------------------------------------
 
   group('missing stories', () {
-    test('FFN shell page with no story throws StoryNotFoundError', () {
+    test('FFN shell page with no story throws StoryNotFoundException', () {
       final html = _fixture('ffn_missing_story.html');
 
       expect(
         () => parseFfn(html, 'https://www.fanfiction.net/s/1/1/'),
-        throwsA(isA<StoryNotFoundError>()),
+        throwsA(isA<StoryNotFoundException>()),
       );
     });
 
-    test('unrecognisable page throws ParseError, not StoryNotFoundError', () {
-      expect(
-        () => parseFfn(
-          '<html><body><p>Something else entirely.</p></body></html>',
-          'https://www.fanfiction.net/s/1/1/',
-        ),
-        throwsA(
-          isA<ParseError>().having(
-            (e) => e.message,
-            'message',
-            contains('did not contain story metadata'),
+    test(
+      'unrecognisable page throws ParseException, not StoryNotFoundException',
+      () {
+        expect(
+          () => parseFfn(
+            '<html><body><p>Something else entirely.</p></body></html>',
+            'https://www.fanfiction.net/s/1/1/',
           ),
-        ),
-      );
-    });
+          throwsA(
+            isA<ParseException>().having(
+              (e) => e.message,
+              'message',
+              contains('did not contain story metadata'),
+            ),
+          ),
+        );
+      },
+    );
   });
 
   group('chapter content', () {
@@ -178,7 +181,7 @@ void main() {
           firstPage(4),
           chapterDelay: Duration.zero,
         ),
-        throwsA(isA<FetchError>()),
+        throwsA(isA<FetchException>()),
       );
     });
 
@@ -193,7 +196,7 @@ void main() {
           chapterDelay: Duration.zero,
           isCancelled: () => requests.isNotEmpty,
         ),
-        throwsA(isA<FetchError>()),
+        throwsA(isA<FetchException>()),
       );
       expect(requests, hasLength(1));
     });
@@ -216,14 +219,14 @@ void main() {
       expect(chapter.html, '<p>x</p>');
     });
 
-    test('reports a challenge page as a FetchError', () {
+    test('reports a challenge page as a FetchException', () {
       expect(
         () => parseFfnChapter(
           _fixture('ffn_cloudflare.html'),
           2,
           fallbackTitle: 'x',
         ),
-        throwsA(isA<FetchError>()),
+        throwsA(isA<FetchException>()),
       );
     });
   });

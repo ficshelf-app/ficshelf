@@ -100,24 +100,27 @@ void main() {
   });
 
   group('timeout', () {
-    test('a hanging request throws FetchError instead of blocking', () async {
-      await expectLater(
-        retryWithBackoff(
-          () => Future.delayed(
-            const Duration(seconds: 30),
-            () => _resp(200, body: 'too late'),
+    test(
+      'a hanging request throws FetchException instead of blocking',
+      () async {
+        await expectLater(
+          retryWithBackoff(
+            () => Future.delayed(
+              const Duration(seconds: 30),
+              () => _resp(200, body: 'too late'),
+            ),
+            timeout: const Duration(milliseconds: 50),
           ),
-          timeout: const Duration(milliseconds: 50),
-        ),
-        throwsA(
-          isA<FetchError>().having(
-            (e) => e.message,
-            'message',
-            contains('timed out'),
+          throwsA(
+            isA<FetchException>().having(
+              (e) => e.message,
+              'message',
+              contains('timed out'),
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   });
 
   group('challenge classification is independent of retry', () {

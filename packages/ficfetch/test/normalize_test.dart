@@ -63,7 +63,7 @@ void main() {
     test('rejects unknown hosts', () {
       expect(
         () => normalizeUrl('https://example.com/story/123'),
-        throwsA(isA<UnsupportedUrlError>()),
+        throwsA(isA<UnsupportedUrlException>()),
       );
     });
   });

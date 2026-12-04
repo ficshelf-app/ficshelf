@@ -66,12 +66,12 @@ class FicfetchProxyClient extends BaseClient {
 
     if (response.statusCode == 401) {
       final json = jsonDecode(response.body) as Map<String, dynamic>;
-      throw AuthFailedError(
+      throw AuthFailedException(
         json['error'] as String? ?? 'Invalid AO3 credentials',
       );
     }
 
-    throw FetchError(
+    throw FetchException(
       'AO3 login proxy failed with status ${response.statusCode}',
     );
   }

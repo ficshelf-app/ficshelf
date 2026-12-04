@@ -22,7 +22,7 @@ const allowedProxyHosts = {...supportedHosts, 'fichub.net'};
 ///
 /// Returns a record with the canonical URL, the detected [Site] and the
 /// site's story id.
-/// Throws [UnsupportedUrlError] if the URL host is not recognized or
+/// Throws [UnsupportedUrlException] if the URL host is not recognized or
 /// required identifiers are missing.
 ({String canonicalUrl, Site site, String id}) normalizeUrl(String url) {
   final uri = Uri.parse(url.trim());
@@ -32,7 +32,7 @@ const allowedProxyHosts = {...supportedHosts, 'fichub.net'};
   if (ao3Hosts.contains(host)) {
     final id = RegExp(r'/works/(\d+)').firstMatch(uri.path)?.group(1);
     if (id == null) {
-      throw UnsupportedUrlError('Invalid AO3 URL: missing work id');
+      throw UnsupportedUrlException('Invalid AO3 URL: missing work id');
     }
     return (
       canonicalUrl: 'https://archiveofourown.org/works/$id',
@@ -44,7 +44,9 @@ const allowedProxyHosts = {...supportedHosts, 'fichub.net'};
   if (ffnHosts.contains(host)) {
     final id = RegExp(r'/s/(\d+)').firstMatch(uri.path)?.group(1);
     if (id == null) {
-      throw UnsupportedUrlError('Invalid FanFiction.net URL: missing story id');
+      throw UnsupportedUrlException(
+        'Invalid FanFiction.net URL: missing story id',
+      );
     }
     final parts = uri.pathSegments.where((s) => s.isNotEmpty).toList();
     final slug = parts.length > 3 ? parts[3] : '';
@@ -58,7 +60,7 @@ const allowedProxyHosts = {...supportedHosts, 'fichub.net'};
   if (siyeHosts.contains(host)) {
     final id = uri.queryParameters['sid'];
     if (id == null || id.isEmpty) {
-      throw UnsupportedUrlError('Invalid SIYE URL: missing sid');
+      throw UnsupportedUrlException('Invalid SIYE URL: missing sid');
     }
     return (
       canonicalUrl: 'https://siye.co.uk/viewstory.php?sid=$id',
@@ -67,5 +69,5 @@ const allowedProxyHosts = {...supportedHosts, 'fichub.net'};
     );
   }
 
-  throw UnsupportedUrlError('Unsupported URL host: $host');
+  throw UnsupportedUrlException('Unsupported URL host: $host');
 }

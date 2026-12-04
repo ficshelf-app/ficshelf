@@ -61,7 +61,7 @@ extension NullIfEmpty on String? {
   String? get nullIfEmpty => this?.isNotEmpty == true ? this : null;
 }
 
-/// GETs [uri] with retry and throws a [FetchError] naming who refused on any
+/// GETs [uri] with retry and throws a [FetchException] naming who refused on any
 /// non-200 response: [site], or FicHub when there is none.
 Future<Response> getOrThrow(
   Client client,
@@ -83,7 +83,7 @@ Future<Response> getOrThrow(
     Site.siye => 'SIYE',
     null => 'FicHub',
   };
-  throw FetchError(
+  throw FetchException(
     looksLikeChallenge(decodeBody(response))
         ? '$who blocked the request with an anti-bot challenge '
               '(HTTP $status). Retry, or use a client that impersonates a '

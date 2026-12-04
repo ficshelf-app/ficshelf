@@ -55,7 +55,7 @@ const _headers = <String, String>{
 ///
 /// Used to confirm that a response really is an FFN page before reporting a
 /// story as missing. If FFN ever changes this string, deleted stories fall
-/// back to [ParseError] rather than being wrongly reported as found.
+/// back to [ParseException] rather than being wrongly reported as found.
 const _siteShellMarker = 'unleash your imagination';
 
 /// Parses FanFiction.net HTML into [FicMetadata].
@@ -64,14 +64,14 @@ const _siteShellMarker = 'unleash your imagination';
 ///
 /// Distinguishes three failure modes, which are otherwise indistinguishable
 /// because all three produce a page with no story markup:
-///  * a Cloudflare challenge  -> [FetchError] (blocked, story exists)
-///  * a deleted/missing story -> [StoryNotFoundError]
-///  * anything else           -> [ParseError]
+///  * a Cloudflare challenge  -> [FetchException] (blocked, story exists)
+///  * a deleted/missing story -> [StoryNotFoundException]
+///  * anything else           -> [ParseException]
 FicMetadata parseFfn(String html, String canonicalUrl) {
   // A challenge body carries no story markup. Checking it first is what stops
   // a live story from being reported as "not found" — see [looksLikeChallenge].
   if (looksLikeChallenge(html)) {
-    throw FetchError(
+    throw FetchException(
       'FanFiction.net returned an anti-bot challenge instead of the story. '
       'Retry, or use a client that impersonates a browser TLS fingerprint.',
     );
@@ -83,9 +83,9 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     // FFN serves its standard page shell with HTTP 200 for unknown or
     // deleted story ids, so this shape genuinely means "no such story".
     if (html.contains(_siteShellMarker)) {
-      throw StoryNotFoundError('FanFiction.net story not found');
+      throw StoryNotFoundException('FanFiction.net story not found');
     }
-    throw ParseError(
+    throw ParseException(
       'FanFiction.net page did not contain story metadata '
       '(no #profile_top, and the page is not an FFN shell)',
     );
@@ -213,7 +213,7 @@ List<String> _fandoms(Document doc) {
 ///
 /// Sends browser-like headers to help bypass Cloudflare and rate-limiting.
 ///
-/// Throws [FetchError] if the site returns an error status or an anti-bot
+/// Throws [FetchException] if the site returns an error status or an anti-bot
 /// challenge, or the request times out.
 Future<String> fetchFfnPage(Client client, String url) async => decodeBody(
   await getOrThrow(client, Uri.parse(url), site: Site.ffn, headers: _headers),
@@ -221,8 +221,8 @@ Future<String> fetchFfnPage(Client client, String url) async => decodeBody(
 
 /// Fetches a FanFiction.net story page via [client] and parses it.
 ///
-/// Throws [FetchError] if the site returns an error status, an anti-bot
-/// challenge, or the request times out; and [StoryNotFoundError] only when
+/// Throws [FetchException] if the site returns an error status, an anti-bot
+/// challenge, or the request times out; and [StoryNotFoundException] only when
 /// FFN confirms the story id is unknown or deleted.
 Future<FicMetadata> fetchFfn(Client client, String url) async =>
     parseFfn(await fetchFfnPage(client, url), url);
@@ -246,7 +246,7 @@ Chapter parseFfnChapter(
   required String fallbackTitle,
 }) {
   if (looksLikeChallenge(html)) {
-    throw FetchError(
+    throw FetchException(
       'FanFiction.net returned an anti-bot challenge instead of chapter '
       '$index. Retry, or use a client that impersonates a browser TLS '
       'fingerprint.',
@@ -255,7 +255,7 @@ Chapter parseFfnChapter(
   final doc = html_parser.parse(html);
   final text = doc.querySelector('div#storytext');
   if (text == null) {
-    throw ParseError('FanFiction.net chapter $index has no story text');
+    throw ParseException('FanFiction.net chapter $index has no story text');
   }
   final selected = doc.querySelector('select[name="chapter"] option[selected]');
   return Chapter(
@@ -271,7 +271,7 @@ Chapter parseFfnChapter(
 /// chapters 2..n one at a time, waiting [chapterDelay] between requests.
 ///
 /// [isCancelled] is checked before every delay and request; once it returns
-/// true the crawl stops with a [FetchError], so a caller whose answer is no
+/// true the crawl stops with a [FetchException], so a caller whose answer is no
 /// longer needed does not keep hitting FanFiction.net. Any failing chapter
 /// aborts the whole fetch rather than yielding a partial story.
 Future<FicContent> fetchFfnContentFrom(
@@ -286,9 +286,9 @@ Future<FicContent> fetchFfnContentFrom(
     parseFfnChapter(firstPageHtml, 1, fallbackTitle: metadata.title),
   ];
   for (var n = 2; n <= (metadata.chapterCount ?? 1); n++) {
-    if (isCancelled()) throw FetchError('FanFiction.net fetch cancelled');
+    if (isCancelled()) throw FetchException('FanFiction.net fetch cancelled');
     await Future<void>.delayed(chapterDelay);
-    if (isCancelled()) throw FetchError('FanFiction.net fetch cancelled');
+    if (isCancelled()) throw FetchException('FanFiction.net fetch cancelled');
     final page = await fetchFfnPage(client, ffnChapterUrl(url, n));
     chapters.add(parseFfnChapter(page, n, fallbackTitle: 'Chapter $n'));
   }

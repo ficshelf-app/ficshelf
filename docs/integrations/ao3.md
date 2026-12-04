@@ -34,17 +34,17 @@ Detailed in [`packages/ficfetch/docs/specs/ao3.md`](../../packages/ficfetch/docs
   - Extract the authenticated `_otwarchive_session` cookie from `Set-Cookie`.
   - Extract canonical username from redirect `Location` header (`/users/<username>`).
 - **Error Handling:**
-  - If response is `200 OK` (re-rendered login form) or invalid credentials, inspect flash error messages (`div.flash.error`) and throw `AuthFailedError`.
+  - If response is `200 OK` (re-rendered login form) or invalid credentials, inspect flash error messages (`div.flash.error`) and throw `AuthFailedException`.
 
 ### 3. Token Storage & Silent Renewal
 - Handled in [`Settings`](../../lib/core/utils/settings.dart) and [`MetadataService`](../../lib/services/metadata_service.dart):
   - Password and username stored securely in `FlutterSecureStorage` (`SecureSettingsStore`).
   - Active session token cached in memory/storage for immediate request reuse.
-  - If a restricted work fetch throws `AuthRequiredError` (indicating expired session or remote invalidation), `MetadataService.renewAo3Session()` automatically logs in using stored credentials, caches the fresh token, and retries the fetch transparently.
+  - If a restricted work fetch throws `AuthRequiredException` (indicating expired session or remote invalidation), `MetadataService.renewAo3Session()` automatically logs in using stored credentials, caches the fresh token, and retries the fetch transparently.
 
 ## Outages and Refusals (HTTP 418)
 
-When AO3 is down or blocking automated clients, a page fetch fails with a `FetchError` carrying `statusCode` and `site` (see [`packages/ficfetch/README.md`](../../packages/ficfetch/README.md#exceptions)). AO3 answered **418** throughout its outage from 2026-10-29. The outage had ended by 2026-11-15, but since the breach AO3 tolerates automated access even less than before. Keep automated requests few and serial, and treat a 418 as a signal to stop rather than retry.
+When AO3 is down or blocking automated clients, a page fetch fails with a `FetchException` carrying `statusCode` and `site` (see [`packages/ficfetch/README.md`](../../packages/ficfetch/README.md#exceptions)). AO3 answered **418** throughout its outage from 2026-10-29. The outage had ended by 2026-11-15, but since the breach AO3 tolerates automated access even less than before. Keep automated requests few and serial, and treat a 418 as a signal to stop rather than retry.
 
 The Add Fic screen ([`fetch_failure_message.dart`](../../lib/core/utils/fetch_failure_message.dart)) turns this into an inline message under the URL field instead of a snackbar:
 

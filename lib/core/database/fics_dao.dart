@@ -211,7 +211,7 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     try {
       final (canonicalUrl: _, :site, :id) = normalizeUrl(url);
       return (site: site, id: id);
-    } on UnsupportedUrlError {
+    } on UnsupportedUrlException {
       return null;
     } on FormatException {
       return null;

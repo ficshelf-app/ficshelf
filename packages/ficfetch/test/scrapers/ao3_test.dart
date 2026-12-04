@@ -47,7 +47,7 @@ void main() {
     final html = _fixture('ao3_restricted.html');
     expect(
       () => parseAo3(html, 'https://archiveofourown.org/works/12345'),
-      throwsA(isA<AuthRequiredError>()),
+      throwsA(isA<AuthRequiredException>()),
     );
   });
 
@@ -55,7 +55,7 @@ void main() {
     final html = '<html><body><p>Something went wrong</p></body></html>';
     expect(
       () => parseAo3(html, 'https://archiveofourown.org/works/99999999'),
-      throwsA(isA<StoryNotFoundError>()),
+      throwsA(isA<StoryNotFoundException>()),
     );
   });
 
@@ -156,7 +156,7 @@ void main() {
     );
 
     test(
-      'loginAo3 throws AuthFailedError when credentials are invalid',
+      'loginAo3 throws AuthFailedException when credentials are invalid',
       () async {
         final mockClient = MockClient((request) async {
           if (request.method == 'GET') {
@@ -185,7 +185,7 @@ void main() {
             password: 'wrongpassword',
           ),
           throwsA(
-            isA<AuthFailedError>().having(
+            isA<AuthFailedException>().having(
               (e) => e.message,
               'message',
               contains("doesn't match our records"),
@@ -196,7 +196,7 @@ void main() {
     );
 
     test(
-      'loginAo3 throws ParseError when CSRF token cannot be found',
+      'loginAo3 throws ParseException when CSRF token cannot be found',
       () async {
         final mockClient = MockClient((request) async {
           return http.Response(
@@ -207,7 +207,7 @@ void main() {
 
         expect(
           () => loginAo3(mockClient, username: 'u', password: 'p'),
-          throwsA(isA<ParseError>()),
+          throwsA(isA<ParseException>()),
         );
       },
     );
@@ -234,7 +234,7 @@ void main() {
       expect(
         () => loginAo3(mockClient, username: 'u', password: 'p'),
         throwsA(
-          isA<AuthFailedError>().having(
+          isA<AuthFailedException>().having(
             (e) => e.message,
             'message',
             allOf(contains('302'), contains('https://archiveofourown.org/tos')),
@@ -243,7 +243,7 @@ void main() {
       );
     });
 
-    test('loginAo3 throws FetchError on HTTP 429', () async {
+    test('loginAo3 throws FetchException on HTTP 429', () async {
       final mockClient = MockClient((request) async {
         if (request.method == 'GET') {
           return http.Response(
@@ -256,7 +256,7 @@ void main() {
 
       expect(
         () => loginAo3(mockClient, username: 'u', password: 'p'),
-        throwsA(isA<FetchError>()),
+        throwsA(isA<FetchException>()),
       );
     });
 
@@ -313,10 +313,10 @@ void main() {
       expect(content.chapters.single.html, isNotEmpty);
     });
 
-    test('still reports restricted works as AuthRequiredError', () {
+    test('still reports restricted works as AuthRequiredException', () {
       expect(
         () => parseAo3Content(_fixture('ao3_restricted.html'), url),
-        throwsA(isA<AuthRequiredError>()),
+        throwsA(isA<AuthRequiredException>()),
       );
     });
   });

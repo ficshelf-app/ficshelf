@@ -1,7 +1,7 @@
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/model/site_label.dart';
 
-String fetchFailureMessage(FetchError error, {bool manualEntry = true}) {
+String fetchFailureMessage(FetchException error, {bool manualEntry = true}) {
   final site = error.fichub ? 'FicHub' : error.site?.label ?? 'The site';
   final byHand = manualEntry ? ', or fill the details in by hand' : '';
   if (error.declined) {

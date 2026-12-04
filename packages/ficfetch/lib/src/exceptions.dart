@@ -63,11 +63,3 @@ final class AuthFailedException extends FicfetchException {
 final class ChapterLimitException extends FicfetchException {
   const ChapterLimitException(super.message);
 }
-
-typedef UnsupportedUrlError = UnsupportedUrlException;
-typedef AuthRequiredError = AuthRequiredException;
-typedef StoryNotFoundError = StoryNotFoundException;
-typedef ParseError = ParseException;
-typedef FetchError = FetchException;
-typedef AuthFailedError = AuthFailedException;
-typedef ChapterLimitError = ChapterLimitException;

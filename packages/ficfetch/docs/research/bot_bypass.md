@@ -10,7 +10,7 @@
   its headers. Stock `curl` is challenged; `dart:io` is not.
 - Cloudflare serves the **same challenge page with HTTP 403, 503, and 200**.
   Detecting blocks by status code alone is therefore unsound.
-- Challenges must be reported as `FetchError`, never `StoryNotFoundError`.
+- Challenges must be reported as `FetchException`, never `StoryNotFoundException`.
   A caller that trusts "not found" will cache away a story that still exists.
 - **`curl_impersonate_dart` does not impersonate anything on desktop.** It
   silently falls back to plain `package:http`. See the warning below.
@@ -91,7 +91,7 @@ if (response.statusCode != 403 && response.statusCode != 503) return false;
 
 So a 200-status challenge was not recognised as a block, was not retried, and
 fell through to the parser — which threw
-`StoryNotFoundError: profile_top not found`, **byte-identical to the error for
+`StoryNotFoundException: profile_top not found`, **byte-identical to the error for
 a genuinely deleted story**. Detection is now body-based via
 `looksLikeChallenge(body)` in `lib/src/scrapers/common.dart`.
 
@@ -134,12 +134,12 @@ markup:
 
 | Body | Thrown | Meaning |
 |---|---|---|
-| Cloudflare challenge | `FetchError` | blocked; the story exists |
-| FFN page shell, no `#profile_top` | `StoryNotFoundError` | deleted / unknown id |
-| Anything else | `ParseError` | unrecognised page |
+| Cloudflare challenge | `FetchException` | blocked; the story exists |
+| FFN page shell, no `#profile_top` | `StoryNotFoundException` | deleted / unknown id |
+| Anything else | `ParseException` | unrecognised page |
 
 FFN serves its standard page shell (title `FanFiction`, ~19 KB) with **HTTP
-200** for unknown story ids, so `StoryNotFoundError` is a real, distinct
+200** for unknown story ids, so `StoryNotFoundException` is a real, distinct
 outcome — not a catch-all.
 
 The CLI maps these to exit codes 1 (`fetch_error`), 3 (`not_found`), and
@@ -171,15 +171,15 @@ from its impersonation profile.
 
 When a proxy client is supplied, the direct client and the proxy race. If
 both fail, the error reported is the **most specific** one rather than
-whichever arrived first: `StoryNotFoundError` / `ParseError` /
-`AuthRequiredError` outrank a transient `FetchError`. Otherwise a fast,
+whichever arrived first: `StoryNotFoundException` / `ParseException` /
+`AuthRequiredException` outrank a transient `FetchException`. Otherwise a fast,
 unhelpful "blocked" error would mask the real reason a fetch failed and send
 callers into a pointless retry loop.
 
 ## Still open
 
 - **`_siteShellMarker`** is FFN's site tagline. If FFN changes it, deleted
-  stories degrade from `StoryNotFoundError` to `ParseError` — the safe
+  stories degrade from `StoryNotFoundException` to `ParseException` — the safe
   direction, but still a string dependency.
 
 ## Reproducing

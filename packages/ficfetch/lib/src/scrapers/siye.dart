@@ -72,7 +72,7 @@ FicMetadata parseSiye(
   final storyDoc = html_parser.parse(storyHtml);
   final metatable = storyDoc.querySelector('table[width="95%"]');
   if (metatable == null) {
-    throw StoryNotFoundError('SIYE metadata table not found');
+    throw StoryNotFoundException('SIYE metadata table not found');
   }
 
   final titleEl = metatable.querySelector('h3');
@@ -206,7 +206,7 @@ Future<FicMetadata> fetchSiye(Client client, String url) async {
   final storyDoc = html_parser.parse(storyHtml);
   final authorA = storyDoc.querySelector('a[href^="viewuser.php?uid="]');
   if (authorA == null) {
-    throw StoryNotFoundError('SIYE author link not found');
+    throw StoryNotFoundException('SIYE author link not found');
   }
   final authorUrl = Uri.parse(url).resolve(authorA.attributes['href']!);
 

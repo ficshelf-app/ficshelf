@@ -8,7 +8,7 @@ Documentation for FicShelf's FanFiction.Net (FFN) download and authentication pi
 
 FicShelf retrieves FanFiction.Net fanfiction metadata and EPUB downloads using a tiered strategy:
 * **Primary (Direct App API):** Direct connection to FanFiction.Net's official backend cluster (`v3.geolb.com:443`) via raw TCP, RSA-4096 OAEP key exchange, AES-256-GCM framing, and HTTP/2 multiplexing. This **completely bypasses Cloudflare** and downloads entire multi-chapter stories in a single binary stream. On web, the proxy's `POST /ffn/api` endpoint opens the tunnel instead (see §2.3).
-* **Fallback (Web Scraping / FicHub):** If no user session token is configured or the app backend is unreachable. The app sets `FicfetchClient.ffnScrapeLimit` to `ffnScrapeChapterLimit` (15), so scraping longer stories throws `ChapterLimitError` unless FicHub can serve them (EPUB downloads only). The library default is no limit, so the CLI and server are unaffected:
+* **Fallback (Web Scraping / FicHub):** If no user session token is configured or the app backend is unreachable. The app sets `FicfetchClient.ffnScrapeLimit` to `ffnScrapeChapterLimit` (15), so scraping longer stories throws `ChapterLimitException` unless FicHub can serve them (EPUB downloads only). The library default is no limit, so the CLI and server are unaffected:
   * Direct scraping via `IOClient` with browser headers.
   * FicHub API racing contestant.
   * Desktop/native proxy with `curl-impersonate` to pass Cloudflare Turnstile if available.

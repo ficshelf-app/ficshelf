@@ -44,7 +44,7 @@ void main() {
       expect(
         get(418, site: Site.ao3),
         throwsA(
-          isA<FetchError>()
+          isA<FetchException>()
               .having((e) => e.statusCode, 'statusCode', 418)
               .having((e) => e.site, 'site', Site.ao3)
               .having((e) => e.fichub, 'fichub', isFalse)
@@ -57,7 +57,7 @@ void main() {
       expect(
         get(500),
         throwsA(
-          isA<FetchError>()
+          isA<FetchException>()
               .having((e) => e.site, 'site', isNull)
               .having((e) => e.fichub, 'fichub', isTrue),
         ),
@@ -68,7 +68,7 @@ void main() {
       expect(
         get(403, body: 'Just a moment...', site: Site.ffn),
         throwsA(
-          isA<FetchError>().having(
+          isA<FetchException>().having(
             (e) => e.message,
             'message',
             startsWith(

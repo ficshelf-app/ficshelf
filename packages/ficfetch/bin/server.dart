@@ -132,7 +132,7 @@ Future<void> _ao3Login(HttpRequest req, CurlImpersonateClient client) async {
     );
 
     _json(req, 200, session.toJson());
-  } on AuthFailedError catch (e) {
+  } on AuthFailedException catch (e) {
     _json(req, 401, {'error': e.message});
   } on Exception catch (e) {
     _json(req, 502, {'error': 'Upstream AO3 login failed: $e'});
