@@ -46,30 +46,91 @@ class DownloadBody extends StatelessWidget {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final switchDuration = reduceMotion ? Duration.zero : AppMotion.medium;
 
-    return Center(
-      child: SingleChildScrollView(
-        padding: const .symmetric(horizontal: AppSpacing.xl),
-        child: download == null && error != null
-            ? _ErrorView(message: error, onRetry: controller.onRetry)
-            : Column(
-                mainAxisSize: .min,
-                crossAxisAlignment: .stretch,
-                children: [
-                  _FicHeader(controller: controller, ficId: ficId),
-                  AnimatedSwitcher(
-                    duration: switchDuration,
-                    switchInCurve: AppMotion.curve,
-                    switchOutCurve: Curves.easeIn,
-                    child: download == null
-                        ? const _DownloadingStatus(key: ValueKey('downloading'))
-                        : _ReadyActions(
-                            key: const ValueKey('ready'),
-                            controller: controller,
-                            formatBytes: _formatBytes,
-                          ),
+    return SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const .all(AppSpacing.xl),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (download == null && error != null) {
+                return ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: _ErrorView(message: error, onRetry: controller.onRetry),
+                );
+              }
+
+              final wide = constraints.maxWidth >= 680;
+              final status = AnimatedSwitcher(
+                duration: switchDuration,
+                switchInCurve: AppMotion.curve,
+                switchOutCurve: Curves.easeIn,
+                child: download == null
+                    ? _DownloadingStatus(key: const ValueKey('downloading'), centered: !wide)
+                    : _ReadyActions(
+                        key: const ValueKey('ready'),
+                        controller: controller,
+                        formatBytes: _formatBytes,
+                        topPadding: wide ? AppSpacing.md : AppSpacing.xl,
+                      ),
+              );
+
+              if (wide) {
+                final fic = controller.fic;
+                final theme = M3ETheme.of(context);
+                return ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: Row(
+                    spacing: AppSpacing.xxl,
+                    children: [
+                      _FicHeader(controller: controller, ficId: ficId),
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: .min,
+                          crossAxisAlignment: .stretch,
+                          children: [
+                            if (fic != null) ...[
+                              Text(
+                                fic.title,
+                                style: theme.typeScale.headlineSmall.copyWith(
+                                  fontWeight: .w700,
+                                  color: theme.colorScheme.onSurface,
+                                ),
+                                maxLines: 2,
+                                overflow: .ellipsis,
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                fic.author,
+                                style: theme.typeScale.bodyMedium.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                                maxLines: 1,
+                                overflow: .ellipsis,
+                              ),
+                            ],
+                            status,
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              }
+
+              return ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Column(
+                  mainAxisSize: .min,
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    _FicHeader(controller: controller, ficId: ficId),
+                    status,
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -97,7 +158,8 @@ class _FicHeader extends StatelessWidget {
 }
 
 class _DownloadingStatus extends StatelessWidget {
-  const new({super.key});
+  const new({this.centered = true, super.key});
+  final bool centered;
 
   @override
   Widget build(BuildContext context) {
@@ -105,13 +167,14 @@ class _DownloadingStatus extends StatelessWidget {
     final typeScale = M3ETheme.of(context).typeScale;
 
     return Padding(
-      padding: const .only(top: AppSpacing.xxl),
+      padding: .only(top: centered ? AppSpacing.xxl : AppSpacing.lg),
       child: Column(
         mainAxisSize: .min,
+        crossAxisAlignment: centered ? .center : .stretch,
         children: [
-          const SizedBox(
-            width: 200,
-            child: M3EProgressIndicator.linearWavy(semanticsLabel: 'Downloading your eBook'),
+          SizedBox(
+            width: centered ? 200 : double.infinity,
+            child: const M3EProgressIndicator.linearWavy(semanticsLabel: 'Downloading your eBook'),
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(
@@ -141,9 +204,15 @@ class _ErrorView extends StatelessWidget {
 }
 
 class _ReadyActions extends StatelessWidget {
-  const new({required this.controller, required this.formatBytes, super.key});
+  const new({
+    required this.controller,
+    required this.formatBytes,
+    this.topPadding = AppSpacing.xl,
+    super.key,
+  });
   final DownloadControllerState controller;
   final String Function(int bytes) formatBytes;
+  final double topPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -154,7 +223,7 @@ class _ReadyActions extends StatelessWidget {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Padding(
-      padding: const .only(top: AppSpacing.xl),
+      padding: .only(top: topPadding),
       child: Column(
         mainAxisSize: .min,
         crossAxisAlignment: .stretch,
