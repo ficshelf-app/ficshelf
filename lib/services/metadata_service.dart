@@ -13,7 +13,12 @@ const ficshelfFichubUserAgent = 'FicShelf/$appVersion (contact@ficshelf.app)';
 
 @singleton
 class MetadataService {
-  new(this._settings, this._ficfetch, this._refreshDao, [this._fileSaver = platformFileSave]);
+  new(
+    this._settings,
+    this._ficfetch,
+    this._refreshDao, [
+    @ignoreParam this._fileSaver = platformFileSave,
+  ]);
   final FicfetchClient _ficfetch;
   final FicFileSaver _fileSaver;
   final Settings _settings;
@@ -21,13 +26,6 @@ class MetadataService {
 
   DownloadedFic? _cachedDownload;
   Uri? _cachedUri;
-
-  @factoryMethod
-  static MetadataService create(
-    Settings settings,
-    FicfetchClient ficfetch,
-    RefreshDao refreshDao,
-  ) => MetadataService(settings, ficfetch, refreshDao);
 
   Future<Ao3AuthSession> loginAo3({required String username, required String password}) async {
     final session = await _ficfetch.loginAo3(username: username, password: password);

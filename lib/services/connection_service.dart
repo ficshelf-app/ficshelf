@@ -11,7 +11,7 @@ import 'package:internet_connection_checker_plus/internet_connection_checker_plu
 @Environment(appEnvironment)
 @singleton
 class ConnectionService {
-  new(this._autoSyncService, this._userService, [InternetConnection? connection])
+  new(this._autoSyncService, this._userService, [@ignoreParam InternetConnection? connection])
     : _connection =
           connection ??
           InternetConnection.createInstance(
@@ -35,16 +35,7 @@ class ConnectionService {
   final InternetConnection _connection;
   final ValueNotifier<bool> isConnected = ValueNotifier(false);
 
-  @factoryMethod
-  static Future<ConnectionService> create(
-    AutoSyncService autoSyncService,
-    UserService userService,
-  ) async {
-    final service = ConnectionService(autoSyncService, userService);
-    await service.initialize();
-    return service;
-  }
-
+  @postConstruct
   Future<void> initialize() async {
     _subscription = _connection.onStatusChange.listen((status) {
       isConnected.value = status == .connected;

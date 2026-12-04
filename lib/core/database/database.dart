@@ -35,10 +35,7 @@ extension FicTags on Fic {
   daos: [FicsDao, ShelvesDao, MilestonesDao, RefreshDao],
 )
 class Database extends _$Database {
-  new([QueryExecutor? e]) : super(e ?? _openConnection());
-
-  @factoryMethod
-  static Database create() => Database();
+  new([@ignoreParam QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
   int get schemaVersion => 7;

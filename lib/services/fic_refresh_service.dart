@@ -75,19 +75,12 @@ class FicRefreshService {
     this._ficsDao,
     this._refreshDao,
     this._metadata, {
-    DateTime Function()? now,
-    Future<void> Function(Duration)? sleep,
-    Random? random,
+    @ignoreParam DateTime Function()? now,
+    @ignoreParam Future<void> Function(Duration)? sleep,
+    @ignoreParam Random? random,
   }) : _now = now ?? DateTime.now,
        _sleep = sleep ?? Future<void>.delayed,
        _random = random ?? Random();
-
-  @factoryMethod
-  static FicRefreshService create(
-    FicsDao ficsDao,
-    RefreshDao refreshDao,
-    MetadataService metadata,
-  ) => FicRefreshService(ficsDao, refreshDao, metadata);
 
   final FicsDao _ficsDao;
   final RefreshDao _refreshDao;
