@@ -241,6 +241,17 @@ void main() {
     expect(find.text('Comfort'), findsOneWidget);
   });
 
+  testWidgets('milestones card ignores unlocks for retired milestones', (tester) async {
+    setupViewport(tester);
+    await database.milestonesDao.insertUnlocks(['tracking_ongoing'], DateTime(2026));
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('unlocked'), findsOneWidget);
+    expect(find.text('1 new'), findsNothing);
+  });
+
   testWidgets('tapping Words read card cycles through word equivalents', (tester) async {
     setupViewport(tester);
     await database.ficsDao.createFic(

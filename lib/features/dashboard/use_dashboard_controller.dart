@@ -66,21 +66,27 @@ DashboardControllerState useDashboardController({bool? isAndroidWebOverride}) {
   final shelves = shelvesSnapshot.data ?? const <ShelfWithStats>[];
 
   final unlocksSnapshot = useStream(useMemoized(() => milestonesDao.queryUnlocks().watch()));
-  final milestoneProgress = switch (unlocksSnapshot.data) {
+  final knownUnlocks = useMemoized(
+    () => unlocksSnapshot.data
+        ?.where((unlock) => kMilestonesById.containsKey(unlock.milestoneId))
+        .toList(),
+    [unlocksSnapshot.data],
+  );
+  final milestones = useMemoized(
+    () => [
+      for (final unlock in knownUnlocks ?? <MilestoneUnlock>[])
+        if (unlock.seenAt == null) kMilestonesById[unlock.milestoneId]!,
+    ],
+    [knownUnlocks],
+  );
+  final milestoneProgress = switch (knownUnlocks) {
     final unlocks? => (
       unlocked: unlocks.length,
       total: kAllMilestones.length,
-      unseen: unlocks.where((u) => u.seenAt == null).length,
+      unseen: milestones.length,
     ),
     null => null,
   };
-  final milestones = useMemoized(
-    () => [
-      for (final unlock in unlocksSnapshot.data ?? <MilestoneUnlock>[])
-        if (unlock.seenAt == null) ?kMilestonesById[unlock.milestoneId],
-    ],
-    [unlocksSnapshot.data],
-  );
 
   final banners = useMemoized(
     () => [
