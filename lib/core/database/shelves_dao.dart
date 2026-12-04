@@ -8,18 +8,7 @@ import 'package:uuid/uuid.dart';
 
 part 'shelves_dao.g.dart';
 
-class ShelfWithStats {
-  const new({
-    required this.shelf,
-    required this.ficCount,
-    this.totalWords = 0,
-    this.readingCount = 0,
-  });
-  final Shelf shelf;
-  final int ficCount;
-  final int totalWords;
-  final int readingCount;
-}
+typedef ShelfWithStats = ({Shelf shelf, int ficCount, int totalWords, int readingCount});
 
 typedef ShelfBrowseData = ({ShelfWithStats stats, List<Fic> previewFics});
 
@@ -120,8 +109,10 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
     return query.map((row) => row.readTable(shelves));
   }
 
-  Selectable<ShelfWithStats> getAllShelvesWithFicCount() {
-    final countColumn = db.fics.id.count();
+  Selectable<ShelfWithStats> queryShelfStats() {
+    final ficCount = db.fics.id.count();
+    final totalWords = db.fics.words.sum();
+    final readingCount = db.fics.id.count(filter: db.fics.readStatus.equalsValue(.reading));
 
     final query =
         select(shelves).join([
@@ -134,59 +125,19 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
               db.fics.id.equalsExp(ficShelves.ficId) & db.fics.isDeleted.equals(false),
             ),
           ])
-          ..addColumns([countColumn])
+          ..addColumns([ficCount, totalWords, readingCount])
           ..where(shelves.isDeleted.equals(false))
-          ..groupBy([shelves.id]);
+          ..groupBy([shelves.id])
+          ..orderBy([OrderingTerm.asc(shelves.name.collate(.noCase))]);
 
-    return query.map((row) {
-      final count = row.read(countColumn) ?? 0;
-      return ShelfWithStats(shelf: row.readTable(shelves), ficCount: count);
-    });
-  }
-
-  Selectable<ShelfWithStats> queryShelfStats() {
-    return customSelect(
-      '''
-      SELECT
-        s.id,
-        s.name,
-        s.color,
-        s.description,
-        s.icon,
-        s.created_at,
-        s.updated_at,
-        s.modified_at,
-        COUNT(f.id) AS fic_count,
-        COALESCE(SUM(f.words), 0) AS total_words,
-        COALESCE(SUM(CASE WHEN f.read_status = 'reading' THEN 1 ELSE 0 END), 0) AS reading_count
-      FROM shelves s
-      LEFT JOIN fic_shelves fs ON fs.shelf_id = s.id AND fs.is_deleted = 0
-      LEFT JOIN fics f ON f.id = fs.fic_id AND f.is_deleted = 0
-      WHERE s.is_deleted = 0
-      GROUP BY s.id
-      ORDER BY s.name COLLATE NOCASE
-      ''',
-      readsFrom: {shelves, ficShelves, db.fics},
-    ).map((row) {
-      final shelf = Shelf(
-        id: row.read<String>('id'),
-        name: row.read<String>('name'),
-        color: row.readNullable<String>('color'),
-        description: row.readNullable<String>('description'),
-        icon: row.readNullable<String>('icon'),
-        createdAt: row.read<DateTime>('created_at'),
-        updatedAt: row.readNullable<DateTime>('updated_at'),
-        modifiedAt: row.read<DateTime>('modified_at'),
-        isDeleted: false,
-      );
-
-      return ShelfWithStats(
-        shelf: shelf,
-        ficCount: row.read<int>('fic_count'),
-        totalWords: row.read<int>('total_words'),
-        readingCount: row.read<int>('reading_count'),
-      );
-    });
+    return query.map(
+      (row) => (
+        shelf: row.readTable(shelves),
+        ficCount: row.read(ficCount) ?? 0,
+        totalWords: row.read(totalWords) ?? 0,
+        readingCount: row.read(readingCount) ?? 0,
+      ),
+    );
   }
 
   Selectable<Fic> queryShelfPreviewFics(String shelfId, {int limit = 3}) {

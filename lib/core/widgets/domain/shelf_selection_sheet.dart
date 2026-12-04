@@ -31,7 +31,7 @@ class ShelfSelectionSheet extends HookWidget {
     final scheme = theme.colorScheme;
 
     final shelfDao = getIt<ShelvesDao>();
-    final shelvesStream = useMemoized(() => shelfDao.getAllShelvesWithFicCount().watch());
+    final shelvesStream = useMemoized(() => shelfDao.queryShelfStats().watch());
     final shelvesSnapshot = useStream(shelvesStream);
     final searchFocusNode = useFocusNode();
     final selection = _useShelfSelection(
