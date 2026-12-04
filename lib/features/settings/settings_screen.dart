@@ -18,29 +18,24 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appBar = M3EAppBar.top(
-      leading: shellDrawerLeading(context),
-      title: const Text('Settings'),
-    );
-    if (isWide(context)) {
-      return Scaffold(appBar: appBar, body: const SettingsTwoColumn());
-    }
     return Scaffold(
-      appBar: appBar,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: .stretch,
-          spacing: AppSpacing.md,
-          children: [
-            const SettingsAccountHero().paddingSymmetric(horizontal: AppSpacing.sm),
-            const SettingsIntegrationsSection(),
-            const SettingsDataSection(),
-            const SettingsSecuritySection(),
-            const SettingsDangerZoneSection(),
-            SizedBox(height: AppChrome.shellScrollClearance(context)),
-          ],
-        ),
-      ),
+      appBar: M3EAppBar.top(leading: shellDrawerLeading(context), title: const Text('Settings')),
+      body: isWide(context)
+          ? const SettingsTwoColumn()
+          : SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: .stretch,
+                spacing: AppSpacing.md,
+                children: [
+                  const SettingsAccountHero().paddingSymmetric(horizontal: AppSpacing.sm),
+                  const SettingsIntegrationsSection(),
+                  const SettingsDataSection(),
+                  const SettingsSecuritySection(),
+                  const SettingsDangerZoneSection(),
+                  SizedBox(height: AppChrome.shellScrollClearance(context)),
+                ],
+              ),
+            ),
     );
   }
 }
