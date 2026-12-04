@@ -5,9 +5,11 @@ import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/domain/celebration_overlay.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _lateNightWhispers = [
@@ -58,6 +60,38 @@ Future<void> changeReadStatus(BuildContext context, Fic fic, ReadStatus newStatu
     );
   }
 }
+
+Future<void> saveRating(BuildContext context, String ficId, int rating) async {
+  try {
+    await getIt<FicsDao>().updateRating(ficId, rating == 0 ? null : rating);
+  } catch (e, stackTrace) {
+    getIt<ErrorReporter>().handle(
+      e,
+      stackTrace,
+      context: context.mounted ? context : null,
+      message: "Couldn't update rating. Try again",
+    );
+  }
+}
+
+Future<bool> confirmMoveToTrash(
+  BuildContext context, {
+  required String ficId,
+  required String title,
+  required String author,
+}) => runConfirmedAction(
+  context,
+  icon: M3EIcons.delete_outline_rounded,
+  title: 'Delete fic?',
+  body:
+      'Are you sure you want to delete "$title" by $author?\n\nYou can restore it later from Trash.',
+  confirmLabel: 'Move to trash',
+  confirmIcon: M3EIcons.delete_sweep_outlined,
+  isDestructive: true,
+  action: () => getIt<FicsDao>().deleteFic(ficId),
+  successMessage: 'Moved to trash',
+  errorMessage: "Couldn't delete fic. Try again",
+);
 
 Future<void> saveReadChapter(BuildContext context, Fic fic, int chapter, {DateTime? now}) async {
   try {

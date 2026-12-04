@@ -1,6 +1,5 @@
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/theme/themes.dart';
-import 'package:ficshelf/features/library/widgets/library_indicators.dart';
 import 'package:ficshelf/features/library/widgets/library_paged_list.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
@@ -68,7 +67,7 @@ void main() {
 
     expect(fetchCount, 2);
     expect(clearFiltersCount, 0);
-    expect(find.byType(LibraryNoResultsIndicator), findsOneWidget);
+    expect(find.text('No matching fics'), findsOneWidget);
 
     await tester.tap(find.text('Clear filters'));
     await tester.pump();

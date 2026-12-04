@@ -12,13 +12,8 @@ import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 
 const _pageSize = 20;
 
-class FicPaginationResult {
-  const new({required this.pagingController, required this.shouldAnimateItems});
-  final PagingController<int, Fic> pagingController;
-  final ValueNotifier<bool> shouldAnimateItems;
-}
-
-FicPaginationResult useFicPagination({
+({PagingController<int, Fic> pagingController, ValueNotifier<bool> shouldAnimateItems})
+useFicPagination({
   required SearchCriteria criteria,
   required String sortField,
   required String sortDirection,
@@ -154,8 +149,5 @@ FicPaginationResult useFicPagination({
     };
   }, [pagingController]);
 
-  return FicPaginationResult(
-    pagingController: pagingController,
-    shouldAnimateItems: shouldAnimateItems,
-  );
+  return (pagingController: pagingController, shouldAnimateItems: shouldAnimateItems);
 }

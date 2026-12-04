@@ -35,7 +35,7 @@ void main() {
       );
       expect(updated?.name, 'Updated Favorites');
 
-      final withCount = await dao.getAllShelvesWithFicCount().get();
+      final withCount = await dao.queryShelfStats().get();
       expect(withCount.single.ficCount, 1);
 
       final deleted = await dao.deleteShelf(shelf.id);

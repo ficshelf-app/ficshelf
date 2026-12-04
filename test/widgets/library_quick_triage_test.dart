@@ -59,11 +59,17 @@ void main() {
     }
   }
 
+  final noopActions = QuickTriageActions(
+    onManageShelves: (_, _) async {},
+    onEdit: (_) {},
+    onMoveToTrash: (_) {},
+  );
+
   Future<void> pumpTriageHost(
     WidgetTester tester, {
     required Fic fic,
     VoidCallback? onOpenDetails,
-    QuickTriageActions actions = const QuickTriageActions(),
+    QuickTriageActions? actions,
     bool disableAnimations = false,
   }) async {
     await tester.pumpWidget(
@@ -86,7 +92,7 @@ void main() {
                           fic: fic,
                           sourceKey: cardKey,
                           onOpenDetails: onOpenDetails,
-                          actions: actions,
+                          actions: actions ?? noopActions,
                         ),
                         child: Text(fic.title),
                       ),
@@ -112,6 +118,7 @@ void main() {
       onOpenDetails: () => openCount++,
       actions: QuickTriageActions(
         onManageShelves: (_, _) async => shelfTapped++,
+        onEdit: (_) {},
         onMoveToTrash: (_) {},
       ),
     );
@@ -121,8 +128,9 @@ void main() {
 
     final previewCard = find.byKey(const ValueKey('library_quick_triage_preview'));
     expect(previewCard, findsOneWidget);
-    expect(find.textContaining('42K words'), findsOneWidget);
-    expect(find.textContaining('left'), findsOneWidget);
+    expect(find.text('42K words'), findsOneWidget);
+    expect(find.text(fic.description!), findsOneWidget);
+    expect(tester.widget<Text>(find.text(fic.description!)).maxLines, isNull);
     expect(find.text('Shelves'), findsOneWidget);
     expect(find.bySemanticsLabel('Move to trash'), findsOneWidget);
 
@@ -199,7 +207,7 @@ void main() {
     expect(saved.readChapter, 2);
   });
 
-  testWidgets('finished fic exposes rating controls and LibraryItem trash supports Undo', (
+  testWidgets('finished fic exposes rating controls and LibraryItem trash asks to confirm', (
     tester,
   ) async {
     final fic = buildRichFic(readStatus: ReadStatus.finished, readChapter: 12, rating: 8);
@@ -226,26 +234,21 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Move to trash'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Delete fic?'), findsOneWidget);
     var row = await db.ficsDao.queryFic(fic.id).getSingle();
-    expect(row.isDeleted, isTrue);
-    expect(find.text('Undo'), findsOneWidget);
+    expect(row.isDeleted, isFalse);
 
-    await tester.tap(find.text('Undo'));
+    await tester.tap(find.text('Move to trash'));
     await tester.pumpAndSettle();
 
     row = await db.ficsDao.queryFic(fic.id).getSingle();
-    expect(row.isDeleted, isFalse);
+    expect(row.isDeleted, isTrue);
   });
 
   testWidgets('reduced motion settles immediately', (tester) async {
     final fic = buildRichFic();
 
-    await pumpTriageHost(
-      tester,
-      fic: fic,
-      disableAnimations: true,
-      actions: QuickTriageActions(onEdit: (_) {}),
-    );
+    await pumpTriageHost(tester, fic: fic, disableAnimations: true);
 
     await tester.longPress(find.text(fic.title));
     await tester.pump();
@@ -281,7 +284,7 @@ void main() {
                           context,
                           fic: fic,
                           sourceKey: topKey,
-                          actions: QuickTriageActions(onEdit: (_) {}),
+                          actions: noopActions,
                         ),
                         child: const Text('Top fic'),
                       ),
@@ -299,7 +302,7 @@ void main() {
                           context,
                           fic: fic,
                           sourceKey: bottomKey,
-                          actions: QuickTriageActions(onEdit: (_) {}),
+                          actions: noopActions,
                         ),
                         child: const Text('Bottom fic'),
                       ),

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
-import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
@@ -9,20 +8,15 @@ import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_icon.dart';
 import 'package:ficshelf/core/widgets/sheet_chrome.dart';
+import 'package:ficshelf/features/shelves/shelf_edit_sheet.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ShelfSelectionSheet extends HookWidget {
-  const new({
-    required this.initialSelectedShelfIds,
-    required this.onCreateShelf,
-    super.key,
-    this.allowMultiple = true,
-  });
+  const new({required this.initialSelectedShelfIds, super.key, this.allowMultiple = true});
   final List<String> initialSelectedShelfIds;
-  final Future<Shelf?> Function(BuildContext) onCreateShelf;
   final bool allowMultiple;
 
   @override
@@ -31,7 +25,7 @@ class ShelfSelectionSheet extends HookWidget {
     final scheme = theme.colorScheme;
 
     final shelfDao = getIt<ShelvesDao>();
-    final shelvesStream = useMemoized(() => shelfDao.getAllShelvesWithFicCount().watch());
+    final shelvesStream = useMemoized(() => shelfDao.queryShelfStats().watch());
     final shelvesSnapshot = useStream(shelvesStream);
     final searchFocusNode = useFocusNode();
     final selection = _useShelfSelection(
@@ -53,7 +47,7 @@ class ShelfSelectionSheet extends HookWidget {
     }, [shelvesSnapshot.data, selection.searchQuery]);
 
     Future<void> createNewShelf() async {
-      final created = await onCreateShelf(context);
+      final created = await ShelfEditSheet.show(context);
       if (created != null && context.mounted) {
         selection.toggle(created.id);
       }
@@ -104,7 +98,6 @@ class ShelfSelectionSheet extends HookWidget {
             showClearButton: true,
             margin: 0,
             focusedMargin: 0,
-            onChanged: selection.onSearchChanged,
           ),
         ),
 
@@ -170,7 +163,6 @@ class _ShelfSelection {
     required this.selectedIds,
     required this.searchQuery,
     required this.searchController,
-    required this.onSearchChanged,
     required this.clearSearch,
     required this.toggle,
     required this.selectAll,
@@ -179,7 +171,6 @@ class _ShelfSelection {
   final Set<String> selectedIds;
   final String searchQuery;
   final TextEditingController searchController;
-  final ValueChanged<String> onSearchChanged;
   final VoidCallback clearSearch;
   final void Function(String id) toggle;
   final void Function(Iterable<String> ids) selectAll;
@@ -191,32 +182,14 @@ _ShelfSelection _useShelfSelection({
   required bool allowMultiple,
 }) {
   final selectedIds = useState<Set<String>>(initialSelectedShelfIds.toSet());
-  final searchQuery = useState('');
   final searchController = useTextEditingController();
-  final debounceTimer = useRef<Timer?>(null);
-
-  useEffect(() {
-    return () => debounceTimer.value?.cancel();
-  }, const []);
+  useListenable(searchController);
 
   return _ShelfSelection(
     selectedIds: selectedIds.value,
-    searchQuery: searchQuery.value,
+    searchQuery: searchController.text,
     searchController: searchController,
-    onSearchChanged: (value) {
-      debounceTimer.value?.cancel();
-      if (value.isEmpty) {
-        searchQuery.value = '';
-      } else {
-        debounceTimer.value = Timer(const Duration(milliseconds: 200), () {
-          searchQuery.value = value;
-        });
-      }
-    },
-    clearSearch: () {
-      searchController.clear();
-      searchQuery.value = '';
-    },
+    clearSearch: searchController.clear,
     toggle: (id) {
       AppHaptics.select();
       final newSet = Set<String>.from(selectedIds.value);

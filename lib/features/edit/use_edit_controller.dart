@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:ficfetch/ficfetch.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
+import 'package:ficshelf/core/domain/reading_actions.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
@@ -232,18 +233,11 @@ EditControllerState useEditController({String? ficId, String? url}) {
   final onLoadFromUrl = useCallback(loadFieldsFromUrl, [ficHub, form]);
 
   final onDelete = useCallback(() async {
-    final didDelete = await runConfirmedAction(
+    final didDelete = await confirmMoveToTrash(
       context,
-      icon: M3EIcons.delete_outline_rounded,
-      title: 'Delete fic?',
-      body:
-          'Are you sure you want to delete "${form.titleController.text}" by ${form.authorController.text}?\n\nYou can restore it later from Trash.',
-      confirmLabel: 'Move to trash',
-      confirmIcon: M3EIcons.delete_sweep_outlined,
-      isDestructive: true,
-      action: () => db.deleteFic(ficId!),
-      successMessage: 'Moved to trash',
-      errorMessage: "Couldn't delete fic. Try again",
+      ficId: ficId!,
+      title: form.titleController.text,
+      author: form.authorController.text,
     );
 
     if (!didDelete || !context.mounted) return;
