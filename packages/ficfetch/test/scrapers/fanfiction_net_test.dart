@@ -53,8 +53,8 @@ void main() {
   // a caller that trusts "not found" will cache away a live story.
 
   group('Cloudflare challenge is not a missing story', () {
-    test('challenge body served with HTTP 200 throws FetchError', () {
-      final html = _fixture('ffn_cloudflare_200.html');
+    test('challenge body throws FetchError', () {
+      final html = _fixture('ffn_cloudflare.html');
 
       expect(
         () => parseFfn(html, 'https://www.fanfiction.net/s/13361948/1/'),
@@ -68,17 +68,8 @@ void main() {
       );
     });
 
-    test('challenge body served with HTTP 403 throws FetchError', () {
-      final html = _fixture('ffn_cloudflare_403.html');
-
-      expect(
-        () => parseFfn(html, 'https://www.fanfiction.net/s/13361948/1/'),
-        throwsA(isA<FetchError>()),
-      );
-    });
-
     test('challenge is never reported as StoryNotFoundError', () {
-      final html = _fixture('ffn_cloudflare_200.html');
+      final html = _fixture('ffn_cloudflare.html');
 
       expect(
         () => parseFfn(html, 'https://www.fanfiction.net/s/13361948/1/'),
@@ -87,7 +78,7 @@ void main() {
     });
 
     test('looksLikeChallenge matches challenge bodies', () {
-      expect(looksLikeChallenge(_fixture('ffn_cloudflare_200.html')), isTrue);
+      expect(looksLikeChallenge(_fixture('ffn_cloudflare.html')), isTrue);
       expect(looksLikeChallenge(_fixture('ffn_5782108.html')), isFalse);
       expect(looksLikeChallenge(_fixture('ffn_missing_story.html')), isFalse);
     });
@@ -228,7 +219,7 @@ void main() {
     test('reports a challenge page as a FetchError', () {
       expect(
         () => parseFfnChapter(
-          _fixture('ffn_cloudflare_200.html'),
+          _fixture('ffn_cloudflare.html'),
           2,
           fallbackTitle: 'x',
         ),

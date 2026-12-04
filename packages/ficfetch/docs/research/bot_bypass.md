@@ -60,7 +60,7 @@ impersonation.
 ## What Cloudflare actually blocks
 
 `www.fanfiction.net` sits behind Cloudflare. A blocked request returns the
-`Just a moment...` interstitial (~5.7 KB, see `test/fixtures/ffn_cloudflare_*.html`).
+`Just a moment...` interstitial (~5.7 KB, see `test/fixtures/ffn_cloudflare.html`).
 
 Measured on 2026-10-03 against `/s/13361948/1/Genius-Fratris`, varying only the
 HTTP client and headers:

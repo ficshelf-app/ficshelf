@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:http/http.dart';
+import 'package:http/testing.dart';
 import 'package:test/test.dart';
 
 import 'package:ficfetch/src/ficfetch_client.dart';
@@ -11,126 +12,94 @@ import 'package:ficfetch/src/models.dart';
 import 'package:ficfetch/src/scrapers/fichub.dart';
 import 'test_helper.dart';
 
-String _fixture(String name) => fixture(name);
+typedef _Handler = Response Function(Request request);
 
-/// A stub HTTP client that returns fixture HTML based on the request URL.
-class _StubClient extends BaseClient {
-  /// Forces which captured FicHub payload is served, instead of matching on
-  /// the queried URL. Used to make the FicHub leg disagree with the direct one.
-  final String? forceFichubFixture;
+/// A [MockClient] that answers `fichub.net` with [fichub] and every other host
+/// with [site], recording each request.
+///
+/// Dispatching on the host is load-bearing: the FicHub URL carries the fic's
+/// own URL in its `q` parameter, so matching on the whole URL would answer the
+/// FicHub call with the site's fixture.
+class _Stub extends MockClient {
+  _Stub._(this.requests, super.fn);
 
-  /// Overrides the FanFiction.net page served, instead of the full fixture.
-  final String? ffnHtml;
+  factory _Stub({_Handler? site, _Handler? fichub}) {
+    final requests = <Request>[];
+    final siteHandler = site ?? _sites();
+    final fichubHandler = fichub ?? _fichub();
+    return _Stub._(requests, (request) async {
+      requests.add(request);
+      return (_isFichub(request) ? fichubHandler : siteHandler)(request);
+    });
+  }
 
-  _StubClient({this.forceFichubFixture, this.ffnHtml});
+  final List<Request> requests;
+  int closed = 0;
 
-  /// Every URL this client was asked for, in order.
-  final requests = <Uri>[];
+  List<Uri> get siteRequests => [
+    for (final r in requests)
+      if (!_isFichub(r)) r.url,
+  ];
 
-  /// [requests] without the FicHub calls, which now accompany every fetch.
-  List<Uri> get siteRequests =>
-      requests.where((u) => u.host != 'fichub.net').toList();
+  /// The FicHub API calls, without the EPUB file download that follows one.
+  List<Request> get _fichubQueries => [
+    for (final r in requests)
+      if (_isFichub(r) && r.url.queryParameters.containsKey('q')) r,
+  ];
 
-  /// Every `fichub.net` query this client was asked, in order.
-  final fichubRequests = <Uri>[];
+  /// The fic URL of every FicHub query, in order.
+  List<Uri> get fichubRequests => [
+    for (final r in _fichubQueries) Uri.parse(r.url.queryParameters['q']!),
+  ];
 
-  /// The `User-Agent` on each `fichub.net` request, in order.
-  final fichubUserAgents = <String?>[];
+  List<String?> get fichubUserAgents => [
+    for (final r in _fichubQueries) r.headers['user-agent'],
+  ];
 
   @override
-  Future<StreamedResponse> send(BaseRequest request) async {
-    requests.add(request.url);
-    final url = request.url.toString();
-    String body;
-    int statusCode = 200;
-
-    // Host is checked first, and that ordering is load-bearing. The FicHub
-    // URL carries the fic's own URL in its `q` parameter, and percent-encoding
-    // leaves the host name itself intact — so matching on the whole URL first
-    // would answer the FicHub call with the site's HTML fixture.
-    if (request.url.host == 'fichub.net') {
-      if (request.url.path.contains('.epub') ||
-          request.url.path.contains('/cache/')) {
-        final bytes = [1, 2, 3, 4];
-        return StreamedResponse(
-          Stream.value(bytes),
-          200,
-          headers: {'content-type': 'application/epub+zip'},
-          contentLength: bytes.length,
-          request: request,
-        );
-      }
-      final q = request.url.queryParameters['q'] ?? '';
-      fichubRequests.add(Uri.parse(q));
-      fichubUserAgents.add(request.headers['user-agent']);
-      if (request.url.path == '/api/v0/epub') {
-        return _jsonResponse(request, _fixture('fichub_epub.json'));
-      }
-      final name = forceFichubFixture ?? _fichubFixtureName(q);
-      return _jsonResponse(request, _fixture(name));
-    }
-
-    if (url.contains('archiveofourown.org')) {
-      body = _fixture('ao3_16957743.html');
-    } else if (url.contains('fanfiction.net')) {
-      body = ffnHtml ?? _fixture('ffn_5782108.html');
-    } else if (url.contains('viewuser.php')) {
-      body = _fixture('siye_author_130812.html');
-    } else if (url.contains('siye.co.uk')) {
-      body = _fixture('siye_130812.html');
-    } else {
-      statusCode = 404;
-      body = 'Not Found';
-    }
-
-    return StreamedResponse(
-      Stream.value(body.codeUnits),
-      statusCode,
-      contentLength: body.length,
-      request: request,
-    );
-  }
+  void close() => closed++;
 }
 
-/// Cloudflare blocks the fanfiction site, but FicHub — a different host — is
-/// answered normally. This is what a genuinely blocked-but-recoverable fetch
-/// looks like once FicHub is in the race, and it is the only way to prove the
-/// contestant rescues the caller rather than merely running alongside it.
-class _BlockedDirectClient extends _StubClient {
-  @override
-  Future<StreamedResponse> send(BaseRequest request) async {
-    final url = request.url.toString();
-    if (url.contains('fichub.net')) return super.send(request);
+bool _isFichub(Request request) => request.url.host == 'fichub.net';
 
-    final body = _fixture('ffn_cloudflare_200.html');
-    return StreamedResponse(
-      Stream.value(body.codeUnits),
-      200,
-      contentLength: body.length,
-      request: request,
-    );
-  }
-}
+Response _utf8(String body, [int status = 200]) =>
+    Response.bytes(utf8.encode(body), status);
 
-/// Every fanfiction site answers 503 while FicHub is served normally, so the
-/// first-party leg of a download loses and FicHub is the only way to win.
-class _FichubOnlyClient extends _StubClient {
-  @override
-  Future<StreamedResponse> send(BaseRequest request) {
-    if (request.url.host == 'fichub.net') return super.send(request);
-    requests.add(request.url);
-    return Future.value(StreamedResponse(const Stream.empty(), 503));
-  }
-}
+_Handler _status(int code) =>
+    (_) => Response('', code);
 
-/// The reverse: FicHub is down, so only the first-party scrape can win.
-class _FirstPartyOnlyClient extends _StubClient {
-  @override
-  Future<StreamedResponse> send(BaseRequest request) {
-    if (request.url.host != 'fichub.net') return super.send(request);
-    return Future.value(StreamedResponse(const Stream.empty(), 500));
+_Handler _page(String name) =>
+    (_) => _utf8(fixture(name));
+
+/// A Cloudflare interstitial served with HTTP 200.
+final _challenge = _page('ffn_cloudflare.html');
+
+_Handler _sites({String? ffnHtml}) => (request) {
+  final url = request.url.toString();
+  if (url.contains('archiveofourown.org')) {
+    return _utf8(fixture('ao3_16957743.html'));
   }
-}
+  if (url.contains('fanfiction.net')) {
+    return _utf8(ffnHtml ?? fixture('ffn_5782108.html'));
+  }
+  if (url.contains('viewuser.php')) {
+    return _utf8(fixture('siye_author_130812.html'));
+  }
+  if (url.contains('siye.co.uk')) return _utf8(fixture('siye_130812.html'));
+  return _utf8('Not Found', 404);
+};
+
+/// FicHub's API, answering metadata with [meta] instead of the captured
+/// payload matching the queried fic.
+_Handler _fichub({String? meta}) => (request) {
+  final path = request.url.path;
+  if (path.contains('.epub') || path.contains('/cache/')) {
+    return Response.bytes([1, 2, 3, 4], 200);
+  }
+  if (path == '/api/v0/epub') return _utf8(fixture('fichub_epub.json'));
+  final query = request.url.queryParameters['q'] ?? '';
+  return _utf8(fixture(meta ?? _fichubFixtureName(query)));
+};
 
 /// Picks the captured FicHub payload that matches the fic being looked up.
 ///
@@ -146,59 +115,85 @@ String _fichubFixtureName(String query) {
   return 'fichub_not_found.json';
 }
 
-/// Serves JSON as UTF-8.
-///
-/// `codeUnits` would encode the fixtures as UTF-16 and mangle the non-ASCII
-/// characters in the AO3 blurb, which is exactly the text these tests assert
-/// on.
-StreamedResponse _jsonResponse(BaseRequest request, String body) {
-  final bytes = utf8.encode(body);
-  return StreamedResponse(
-    Stream.value(bytes),
-    200,
-    headers: {'content-type': 'application/json; charset=utf-8'},
-    contentLength: bytes.length,
-    request: request,
-  );
+/// Cloudflare blocks the fanfiction site, but FicHub — a different host — is
+/// answered normally, so FicHub is the only contestant that can rescue it.
+_Stub _blocked() => _Stub(site: _challenge);
+
+/// Every fanfiction site answers 503 while FicHub is served normally.
+_Stub _fichubOnly() => _Stub(site: _status(503));
+
+/// FicHub is down, so only the first-party scrape can win.
+_Stub _firstPartyOnly() => _Stub(fichub: _status(500));
+
+_Stub _allDown() => _Stub(site: _status(503), fichub: _status(503));
+
+/// Every host, FicHub included, serves a Cloudflare challenge.
+_Stub _challenged() => _Stub(site: _challenge, fichub: _challenge);
+
+/// Every host serves the page shell FFN returns for an unknown story id.
+_Stub _deletedStory() {
+  final shell = _page('ffn_missing_story.html');
+  return _Stub(site: shell, fichub: shell);
 }
+
+typedef _Call =
+    Future<Object> Function(FicfetchClient client, String url, String? token);
 
 void main() {
   late FicfetchClient client;
 
   setUp(() {
-    client = FicfetchClient(_StubClient());
+    client = FicfetchClient(_Stub());
   });
 
-  test('fetches AO3 metadata', () async {
-    final meta = await client.fetchMetadata(
+  for (final (url, title, site) in const [
+    (
       'https://archiveofourown.org/works/16957743',
-    );
-    expect(meta.title, 'for as long as you need us');
-    expect(meta.site, Site.ao3);
-  });
-
-  test('fetches FFN metadata', () async {
-    final meta = await client.fetchMetadata(
+      'for as long as you need us',
+      Site.ao3,
+    ),
+    (
       'https://www.fanfiction.net/s/5782108/1/',
-    );
-    expect(meta.title, 'Harry Potter and the Methods of Rationality');
-    expect(meta.site, Site.ffn);
-  });
-
-  test('fetches SIYE metadata', () async {
-    final meta = await client.fetchMetadata(
+      'Harry Potter and the Methods of Rationality',
+      Site.ffn,
+    ),
+    (
       'https://siye.co.uk/viewstory.php?sid=130812',
-    );
-    expect(meta.title, 'What the Room Required');
-    expect(meta.site, Site.siye);
-  });
+      'What the Room Required',
+      Site.siye,
+    ),
+  ]) {
+    test('fetches ${site.name} metadata', () async {
+      final meta = await client.fetchMetadata(url);
+      expect(meta.title, title);
+      expect(meta.site, site);
+    });
+  }
 
-  test('rejects unsupported URL', () async {
-    expect(
-      () => client.fetchMetadata('https://example.com/story/123'),
-      throwsA(isA<UnsupportedUrlError>()),
-    );
-  });
+  for (final (name, call) in <(String, _Call)>[
+    (
+      'fetchMetadata',
+      (client, url, token) => client.fetchMetadata(url, ao3SessionToken: token),
+    ),
+    (
+      'downloadEpub',
+      (client, url, token) => client.downloadEpub(url, ao3SessionToken: token),
+    ),
+  ]) {
+    test('$name rejects unsupported URL', () {
+      expect(
+        call(client, 'https://example.com/story/1', null),
+        throwsA(isA<UnsupportedUrlError>()),
+      );
+    });
+
+    test('$name rejects invalid AO3 session token format', () {
+      expect(
+        call(client, 'https://archiveofourown.org/works/12345', 'bad;token'),
+        throwsA(isA<AuthRequiredError>()),
+      );
+    });
+  }
 
   test('ignores AO3 session token on non-AO3 URL', () async {
     // Session tokens are silently ignored for non-AO3 sites.
@@ -209,21 +204,11 @@ void main() {
     expect(meta.site, Site.ffn);
   });
 
-  test('rejects invalid AO3 session token format', () async {
-    expect(
-      () => client.fetchMetadata(
-        'https://archiveofourown.org/works/12345',
-        ao3SessionToken: 'bad token!',
-      ),
-      throwsA(isA<AuthRequiredError>()),
-    );
-  });
-
   test('reports a challenge as FetchError, never StoryNotFound', () async {
     // The contract that matters to callers: a Cloudflare challenge must not
     // be reported as a missing story, or callers will cache away a live fic.
     // The CLI maps this to exit code 1 (fetch_error), not 3 (not_found).
-    final challenged = FicfetchClient(_ChallengeClient());
+    final challenged = FicfetchClient(_challenged());
 
     await expectLater(
       challenged.fetchMetadata('https://www.fanfiction.net/s/13361948/1/'),
@@ -236,7 +221,7 @@ void main() {
   });
 
   test('reports a genuinely deleted FFN story as not found', () async {
-    final deleted = FicfetchClient(_DeletedStoryClient());
+    final deleted = FicfetchClient(_deletedStory());
 
     await expectLater(
       deleted.fetchMetadata('https://www.fanfiction.net/s/13676003/1/'),
@@ -246,8 +231,8 @@ void main() {
 
   group('close()', () {
     test('closes both the primary and proxy clients', () {
-      final primary = _CloseTrackingClient();
-      final proxy = _CloseTrackingClient();
+      final primary = _Stub();
+      final proxy = _Stub();
       FicfetchClient(primary, proxyClient: proxy).close();
 
       expect(primary.closed, 1);
@@ -255,7 +240,7 @@ void main() {
     });
 
     test('is safe to call twice', () {
-      final primary = _CloseTrackingClient();
+      final primary = _Stub();
       final owned = FicfetchClient(primary);
       owned.close();
       owned.close();
@@ -268,10 +253,7 @@ void main() {
       // The direct client is blocked (FetchError); the proxy knows the story
       // is gone. Reporting "blocked" would send the caller down the retry
       // path forever instead of telling them the story does not exist.
-      final raced = FicfetchClient(
-        _ChallengeClient(),
-        proxyClient: _DeletedStoryClient(),
-      );
+      final raced = FicfetchClient(_challenged(), proxyClient: _deletedStory());
 
       await expectLater(
         raced.fetchMetadata('https://www.fanfiction.net/s/13361948/1/'),
@@ -284,7 +266,18 @@ void main() {
       // won't serve AO3 works. The caller can act on the first, not the second.
       await expectLater(
         FicfetchClient(
-          _Ao3DownClient(),
+          _Stub(
+            site: _status(418),
+            fichub: (_) => _utf8(
+              jsonEncode({
+                'err': -7,
+                'ret': 5,
+                'msg':
+                    'exports are unavailable for this fic, possibly due to '
+                    'author request',
+              }),
+            ),
+          ),
         ).fetchMetadata('https://archiveofourown.org/works/16957743'),
         throwsA(
           isA<FetchError>()
@@ -296,10 +289,7 @@ void main() {
     });
 
     test('a blocked direct client does not mask the proxy', () async {
-      final raced = FicfetchClient(
-        _ChallengeClient(),
-        proxyClient: _StubClient(),
-      );
+      final raced = FicfetchClient(_challenged(), proxyClient: _Stub());
 
       final meta = await raced.fetchMetadata(
         'https://www.fanfiction.net/s/5782108/1/',
@@ -312,8 +302,8 @@ void main() {
       // anti-bot protection, which is a good reason not to *race* direct
       // against proxy — but not a reason to ignore the proxy entirely, which
       // made SIYE unreachable in every browser.
-      final direct = _StubClient();
-      final proxy = _StubClient();
+      final direct = _Stub();
+      final proxy = _Stub();
 
       final meta = await FicfetchClient(
         direct,
@@ -336,7 +326,7 @@ void main() {
     test(
       'still uses the direct client for SIYE when there is no proxy',
       () async {
-        final direct = _StubClient();
+        final direct = _Stub();
 
         final meta = await FicfetchClient(
           direct,
@@ -353,7 +343,7 @@ void main() {
       // The whole point of the contestant: Cloudflare wins the direct fetch,
       // and FicHub — a different host, with the problem already solved —
       // answers anyway.
-      final blocked = _BlockedDirectClient();
+      final blocked = _blocked();
 
       final meta = await FicfetchClient(
         blocked,
@@ -371,7 +361,7 @@ void main() {
     });
 
     test('is asked for AO3 too, and its answer is normalised', () async {
-      final blocked = _BlockedDirectClient();
+      final blocked = _blocked();
 
       final meta = await FicfetchClient(
         blocked,
@@ -391,7 +381,7 @@ void main() {
         // must surface as a transient failure, not a deletion: a live SIYE
         // story returns exactly that response, because FicHub does not fetch
         // SIYE on demand.
-        final blocked = _BlockedDirectClient();
+        final blocked = _blocked();
 
         await expectLater(
           FicfetchClient(
@@ -415,7 +405,7 @@ void main() {
         // The point of ranking FicHub last: the direct parse succeeds while
         // FicHub reports the fic as unproducible. A StoryNotFoundError must not
         // escape just because the third party doubted it.
-        final stub = _StubClient(forceFichubFixture: 'fichub_not_found.json');
+        final stub = _Stub(fichub: _fichub(meta: 'fichub_not_found.json'));
 
         final meta = await FicfetchClient(
           stub,
@@ -429,7 +419,7 @@ void main() {
     test('is asked about SIYE too, which an earlier version excluded', () async {
       // The exclusion was based on one probe reading `ret: 1` as "no adapter".
       // It was a live source all along — only that fic was uncached.
-      final stub = _StubClient();
+      final stub = _Stub();
 
       final meta = await FicfetchClient(
         stub,
@@ -444,7 +434,7 @@ void main() {
     });
 
     test('is never asked for metadata when disabled', () async {
-      final stub = _StubClient();
+      final stub = _Stub();
 
       final meta = await FicfetchClient(stub).fetchMetadata(
         'https://www.fanfiction.net/s/5782108/1/',
@@ -456,7 +446,7 @@ void main() {
     });
 
     test('cannot rescue an EPUB download when disabled', () async {
-      final stub = _FichubOnlyClient();
+      final stub = _fichubOnly();
 
       await expectLater(
         FicfetchClient(stub).downloadEpub(
@@ -469,7 +459,7 @@ void main() {
     });
 
     test('still builds the EPUB itself when disabled', () async {
-      final stub = _FirstPartyOnlyClient();
+      final stub = _firstPartyOnly();
 
       final epub = await FicfetchClient(stub).downloadEpub(
         'https://archiveofourown.org/works/16957743',
@@ -483,7 +473,7 @@ void main() {
     test('sends an identifying User-Agent, overridable per call', () async {
       // FicHub's docs ask for this; a default they cannot change is not
       // really an option.
-      final stub = _StubClient();
+      final stub = _Stub();
 
       await FicfetchClient(
         stub,
@@ -505,8 +495,8 @@ void main() {
       final log = <String>[];
 
       await FicfetchClient(
-        _StubClient(),
-        proxyClient: _StubClient(),
+        _Stub(),
+        proxyClient: _Stub(),
         debugLog: log.add,
       ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
 
@@ -533,8 +523,8 @@ void main() {
 
       await expectLater(
         FicfetchClient(
-          _BlockedDirectClient(),
-          proxyClient: _BlockedDirectClient(),
+          _blocked(),
+          proxyClient: _blocked(),
           debugLog: log.add,
         ).fetchMetadata('https://www.fanfiction.net/s/13361948/1/'),
         throwsA(isA<FetchError>()),
@@ -560,7 +550,7 @@ void main() {
         final log = <String>[];
 
         final meta = await FicfetchClient(
-          _BlockedDirectClient(),
+          _blocked(),
           debugLog: log.add,
         ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
 
@@ -581,7 +571,7 @@ void main() {
     test('is optional and silent when null', () async {
       // Must not throw or allocate when the caller does not care.
       final meta = await FicfetchClient(
-        _StubClient(),
+        _Stub(),
       ).fetchMetadata('https://www.fanfiction.net/s/5782108/1/');
       expect(meta.title, 'Harry Potter and the Methods of Rationality');
     });
@@ -589,7 +579,7 @@ void main() {
 
   group('fetchContent', () {
     test('fetches AO3 as one full-work request', () async {
-      final stub = _StubClient();
+      final stub = _Stub();
 
       final content = await FicfetchClient(
         stub,
@@ -603,8 +593,8 @@ void main() {
     });
 
     test('sends SIYE only through the proxy', () async {
-      final direct = _StubClient();
-      final proxy = _StubClient();
+      final direct = _Stub();
+      final proxy = _Stub();
 
       await FicfetchClient(
         direct,
@@ -620,8 +610,8 @@ void main() {
 
     test('continues FFN on the client that won the first page', () async {
       final html = ffnStoryWithChapters(5);
-      final direct = _StubClient(ffnHtml: html);
-      final proxy = _StubClient(ffnHtml: html);
+      final direct = _Stub(site: _sites(ffnHtml: html));
+      final proxy = _Stub(site: _sites(ffnHtml: html));
 
       final content = await FicfetchClient(direct, proxyClient: proxy)
           .fetchContent(
@@ -638,7 +628,7 @@ void main() {
 
   group('downloadEpub', () {
     test('downloads EPUB bytes and metadata via FicHub', () async {
-      final stub = _FichubOnlyClient();
+      final stub = _fichubOnly();
       final client = FicfetchClient(stub);
 
       final epub = await client.downloadEpub(
@@ -653,7 +643,7 @@ void main() {
 
     test('builds the EPUB itself when FicHub is unavailable', () async {
       final epub = await FicfetchClient(
-        _FirstPartyOnlyClient(),
+        _firstPartyOnly(),
       ).downloadEpub('https://archiveofourown.org/works/16957743');
 
       final archive = ZipDecoder().decodeBytes(epub.bytes);
@@ -669,7 +659,7 @@ void main() {
     test('puts the supplied cover on the first-party EPUB', () async {
       final png = Uint8List.fromList([1, 2, 3]);
 
-      final epub = await FicfetchClient(_FirstPartyOnlyClient()).downloadEpub(
+      final epub = await FicfetchClient(_firstPartyOnly()).downloadEpub(
         'https://archiveofourown.org/works/16957743',
         coverImage: png,
       );
@@ -679,18 +669,16 @@ void main() {
     });
 
     test('fails when both the scrape and FicHub fail', () {
-      final down = _FichubOnlyClient();
       expect(
         FicfetchClient(
-          _AllDownClient(),
+          _allDown(),
         ).downloadEpub('https://archiveofourown.org/works/16957743'),
         throwsA(isA<FetchError>()),
       );
-      expect(down.requests, isEmpty);
     });
 
     test('cancels the FFN crawl once FicHub has won', () async {
-      final stub = _FichubOnlyFfnClient();
+      final stub = _Stub(site: _page('ffn_5782108.html'));
 
       final epub = await FicfetchClient(stub).downloadEpub(
         'https://www.fanfiction.net/s/5782108/1/',
@@ -706,27 +694,8 @@ void main() {
       );
     });
 
-    test('rejects unsupported URL', () async {
-      final client = FicfetchClient(_StubClient());
-      expect(
-        () => client.downloadEpub('https://example.com/story/1'),
-        throwsA(isA<UnsupportedUrlError>()),
-      );
-    });
-
-    test('rejects invalid AO3 session token format', () async {
-      final client = FicfetchClient(_StubClient());
-      expect(
-        () => client.downloadEpub(
-          'https://archiveofourown.org/works/16957743',
-          ao3SessionToken: 'bad;token',
-        ),
-        throwsA(isA<AuthRequiredError>()),
-      );
-    });
-
     test('forwards custom fichubUserAgent', () async {
-      final stub = _StubClient();
+      final stub = _Stub();
       final client = FicfetchClient(stub);
 
       await client.downloadEpub(
@@ -741,8 +710,8 @@ void main() {
     });
 
     test('routes through proxy client when provided', () async {
-      final primary = _FichubOnlyClient();
-      final proxy = _FichubOnlyClient();
+      final primary = _fichubOnly();
+      final proxy = _fichubOnly();
       final client = FicfetchClient(primary, proxyClient: proxy);
 
       final epub = await client.downloadEpub(
@@ -759,7 +728,7 @@ void main() {
     const ao3Url = 'https://archiveofourown.org/works/16957743';
 
     test('does not ask FicHub when the site answers', () async {
-      final stub = _StubClient();
+      final stub = _Stub();
 
       final meta = await FicfetchClient(
         stub,
@@ -773,17 +742,17 @@ void main() {
       final sources = <FicSource>[];
 
       await FicfetchClient(
-        _FichubOnlyClient(),
+        _fichubOnly(),
       ).fetchMetadata(ao3Url, raceSources: false, onSource: sources.add);
 
       expect(sources, [FicSource.fichub]);
     });
 
     test('does not ask the proxy when the direct client answers', () async {
-      final proxy = _StubClient();
+      final proxy = _Stub();
 
       await FicfetchClient(
-        _StubClient(),
+        _Stub(),
         proxyClient: proxy,
       ).fetchMetadata(ao3Url, raceSources: false, useFichub: false);
 
@@ -791,10 +760,10 @@ void main() {
     });
 
     test('tries the proxy when the direct client fails', () async {
-      final proxy = _StubClient();
+      final proxy = _Stub();
 
       await FicfetchClient(
-        _AllDownClient(),
+        _allDown(),
         proxyClient: proxy,
       ).fetchMetadata(ao3Url, raceSources: false, useFichub: false);
 
@@ -802,7 +771,7 @@ void main() {
     });
 
     test('downloadEpub does not ask FicHub when the site answers', () async {
-      final stub = _StubClient();
+      final stub = _Stub();
 
       await FicfetchClient(stub).downloadEpub(ao3Url, raceSources: false);
 
@@ -811,17 +780,17 @@ void main() {
 
     test('downloadEpub falls back to FicHub when the site fails', () async {
       final epub = await FicfetchClient(
-        _FichubOnlyClient(),
+        _fichubOnly(),
       ).downloadEpub(ao3Url, raceSources: false);
 
       expect(epub.bytes, [1, 2, 3, 4]);
     });
 
     test('fetchContent tries the proxy only after the direct client', () async {
-      final proxy = _StubClient();
+      final proxy = _Stub();
 
       await FicfetchClient(
-        _StubClient(),
+        _Stub(),
         proxyClient: proxy,
       ).fetchContent(ao3Url, raceSources: false);
 
@@ -834,7 +803,7 @@ void main() {
 
     test('names FicHub when only FicHub answers', () async {
       final sources = <FicSource>[];
-      final fichubOnly = FicfetchClient(_FichubOnlyClient());
+      final fichubOnly = FicfetchClient(_fichubOnly());
 
       await fichubOnly.fetchMetadata(ao3Url, onSource: sources.add);
       await fichubOnly.downloadEpub(ao3Url, onSource: sources.add);
@@ -844,7 +813,7 @@ void main() {
 
     test('names the site when only the site answers', () async {
       final sources = <FicSource>[];
-      final siteOnly = FicfetchClient(_FirstPartyOnlyClient());
+      final siteOnly = FicfetchClient(_firstPartyOnly());
 
       await siteOnly.fetchMetadata(ao3Url, onSource: sources.add);
       await siteOnly.fetchContent(ao3Url, onSource: sources.add);
@@ -855,10 +824,7 @@ void main() {
 
     test('names the proxy when the direct client is blocked', () async {
       final sources = <FicSource>[];
-      final raced = FicfetchClient(
-        _ChallengeClient(),
-        proxyClient: _StubClient(),
-      );
+      final raced = FicfetchClient(_challenged(), proxyClient: _Stub());
 
       await raced.fetchMetadata(
         'https://www.fanfiction.net/s/5782108/1/',
@@ -869,86 +835,4 @@ void main() {
       expect(sources, [FicSource.proxy]);
     });
   });
-}
-
-/// A FanFiction.net client that fails every site request and answers FicHub.
-class _FichubOnlyFfnClient extends _StubClient {
-  @override
-  Future<StreamedResponse> send(BaseRequest request) {
-    if (request.url.host == 'fichub.net') return super.send(request);
-    requests.add(request.url);
-    return Future.value(
-      StreamedResponse(
-        Stream.value(utf8.encode(_fixture('ffn_5782108.html'))),
-        200,
-      ),
-    );
-  }
-}
-
-/// Fails every request outright.
-class _AllDownClient extends BaseClient {
-  @override
-  Future<StreamedResponse> send(BaseRequest request) =>
-      Future.value(StreamedResponse(const Stream.empty(), 503));
-}
-
-/// Records how many times [close] was called.
-class _CloseTrackingClient extends _StubClient {
-  int closed = 0;
-
-  @override
-  void close() => closed++;
-}
-
-/// Serves a Cloudflare interstitial with HTTP 200 — the status code that
-/// previously slipped past `isCloudflareBlock` and produced a false
-/// "story not found".
-class _ChallengeClient extends BaseClient {
-  @override
-  Future<StreamedResponse> send(BaseRequest request) async {
-    final body = _fixture('ffn_cloudflare_200.html');
-    return StreamedResponse(
-      Stream.value(body.codeUnits),
-      200,
-      contentLength: body.length,
-      request: request,
-    );
-  }
-}
-
-/// AO3 refuses with a 418 while FicHub declines AO3 works with its `err -7`.
-class _Ao3DownClient extends BaseClient {
-  @override
-  Future<StreamedResponse> send(BaseRequest request) async {
-    final isFichub = request.url.host == 'fichub.net';
-    final body = isFichub
-        ? jsonEncode({
-            'err': -7,
-            'ret': 5,
-            'msg':
-                'exports are unavailable for this fic, possibly due to author request',
-          })
-        : '';
-    return StreamedResponse(
-      Stream.value(utf8.encode(body)),
-      isFichub ? 200 : 418,
-      contentLength: utf8.encode(body).length,
-      request: request,
-    );
-  }
-}
-
-/// Serves the FFN page shell FFN returns for an unknown story id.
-class _DeletedStoryClient extends BaseClient {
-  @override
-  Future<StreamedResponse> send(BaseRequest request) async {
-    final body = _fixture('ffn_missing_story.html');
-    return StreamedResponse(
-      Stream.value(body.codeUnits),
-      200,
-      contentLength: body.length,
-      request: request,
-    );
-  }
 }
