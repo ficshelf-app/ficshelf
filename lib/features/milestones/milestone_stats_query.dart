@@ -1,7 +1,14 @@
 import 'package:drift/drift.dart';
+import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
+
+extension KnownUnlocksQuery on MilestonesDao {
+  Selectable<MilestoneUnlock> queryKnownUnlocks() =>
+      queryUnlocks()..where((t) => t.milestoneId.isIn(kMilestonesById.keys));
+}
 
 extension MilestoneStatsQuery on FicsDao {
   Selectable<MilestoneStats> queryMilestoneStats() {

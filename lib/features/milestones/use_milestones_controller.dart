@@ -4,7 +4,6 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
-import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/features/milestones/milestone_stats_query.dart';
 import 'package:ficshelf/features/refresh/pull_to_sync.dart';
@@ -30,7 +29,7 @@ MilestonesControllerState useMilestonesController() {
 
   final attempt = useState(0);
   final unlocksSnapshot = useStream(
-    useMemoized(() => milestonesDao.queryUnlocks().watch(), [attempt.value]),
+    useMemoized(() => milestonesDao.queryKnownUnlocks().watch(), [attempt.value]),
   );
   final statsSnapshot = useStream(
     useMemoized(() => db.queryMilestoneStats().watchSingleOrNull(), [attempt.value]),
@@ -40,8 +39,7 @@ MilestonesControllerState useMilestonesController() {
 
   final unlocks = useMemoized(
     () => {
-      for (final unlock in unlocksSnapshot.data ?? <MilestoneUnlock>[])
-        if (kMilestonesById.containsKey(unlock.milestoneId)) unlock.milestoneId: unlock,
+      for (final unlock in unlocksSnapshot.data ?? <MilestoneUnlock>[]) unlock.milestoneId: unlock,
     },
     [unlocksSnapshot.data],
   );

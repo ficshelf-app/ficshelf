@@ -3,7 +3,7 @@ import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
-import 'package:ficshelf/features/dashboard/use_dashboard_controller.dart';
+import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';

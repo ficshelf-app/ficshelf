@@ -147,6 +147,8 @@ final class MilestoneMetric {
   );
 }
 
+typedef MilestoneProgress = ({int unlocked, int total, int unseen});
+
 extension type MilestoneStats(Map<String, int> _values) {
   int operator [](MilestoneMetric metric) => _values[metric.key] ?? 0;
 }
