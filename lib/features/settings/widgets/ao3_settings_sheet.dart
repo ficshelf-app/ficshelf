@@ -13,23 +13,17 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-Future<void> showAo3SessionSettingsSheet(
-  BuildContext context,
-  Settings settings, {
-  MetadataService? metadataService,
-}) async {
+Future<void> showAo3SessionSettingsSheet(BuildContext context, Settings settings) async {
   await showM3EModalBottomSheet<void>(
     context: context,
     enableDrag: false,
-    builder: (context) =>
-        _Ao3SessionSettingsSheet(settings: settings, metadataService: metadataService),
+    builder: (context) => _Ao3SessionSettingsSheet(settings: settings),
   );
 }
 
 class _Ao3SessionSettingsSheet extends HookWidget {
-  const new({required this.settings, this.metadataService});
+  const new({required this.settings});
   final Settings settings;
-  final MetadataService? metadataService;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +52,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
 
       isLoading.value = true;
       try {
-        final session = await (metadataService ?? getIt<MetadataService>()).loginAo3(
+        final session = await getIt<MetadataService>().loginAo3(
           username: username,
           password: password,
         );

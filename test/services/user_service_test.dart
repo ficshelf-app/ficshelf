@@ -65,7 +65,7 @@ void main() {
     settings = Settings(localAuth: TestLocalAuthentication(false), secureStore: secureStore);
     await settings.initialize();
     ficfetch = CountingFicfetch();
-    metadata = MetadataService(settings, ficfetch);
+    metadata = MetadataService(settings, ficfetch, db.refreshDao);
   });
 
   tearDown(() async {

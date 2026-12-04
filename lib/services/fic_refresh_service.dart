@@ -111,11 +111,11 @@ class FicRefreshService {
     );
   }
 
-  Future<RefreshReport> run({required Duration budget, int? maxFics, bool force = false}) async {
+  Future<RefreshReport> run({required Duration budget, bool force = false}) async {
     final joined = force && _active != null ? await _joinActive() : null;
     if (_active != null) return _skipped();
     final start = _now();
-    final report = _lockedRun(start, budget, maxFics, force, joined);
+    final report = _lockedRun(start, budget, force, joined);
     _active = (start: start, report: report);
     return await report;
   }
@@ -138,7 +138,6 @@ class FicRefreshService {
   Future<RefreshReport> _lockedRun(
     DateTime start,
     Duration budget,
-    int? maxFics,
     bool force,
     _Joined? joined,
   ) async {
@@ -148,7 +147,7 @@ class FicRefreshService {
 
       await _prefs.setInt(_leaseKey, start.add(budget + _leaseSlack).millisecondsSinceEpoch);
       try {
-        return await _sweep(start.add(budget), maxFics, force, joined);
+        return await _sweep(start.add(budget), force, joined);
       } finally {
         await _prefs.remove(_leaseKey);
       }
@@ -163,10 +162,10 @@ class FicRefreshService {
     return const RefreshSkipped();
   }
 
-  Future<RefreshReport> _sweep(DateTime deadline, int? maxFics, bool force, _Joined? joined) async {
+  Future<RefreshReport> _sweep(DateTime deadline, bool force, _Joined? joined) async {
     final due = force
         ? await _refreshDao.checkableOngoingFics(checkedBefore: joined?.since)
-        : await _refreshDao.dueOngoingFics(_now(), limit: maxFics);
+        : await _refreshDao.dueOngoingFics(_now());
     final tally = _Tally(_progress, due.length, joined?.report);
     final lanes = <Site, List<DueFic>>{};
     for (final entry in due) {

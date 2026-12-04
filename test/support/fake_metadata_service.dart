@@ -1,7 +1,14 @@
 import 'package:ficfetch/ficfetch.dart';
+import 'package:ficshelf/core/database/refresh_dao.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+
+class FakeRefreshDao extends Fake implements RefreshDao {
+  @override
+  Future<void> resumeAuthRequired() async {}
+}
 
 /// A [FicfetchClient] that returns a fixed [FicMetadata] response.
 class FakeFicfetchClient extends FicfetchClient {

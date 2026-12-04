@@ -156,7 +156,12 @@ void main() {
         site: Site.ao3,
       );
       final fakeClient = FakeFicfetchClient(fakeResult);
-      final service = MetadataService(_NoSessionSettings(), fakeClient, fileSaver.call);
+      final service = MetadataService(
+        _NoSessionSettings(),
+        fakeClient,
+        FakeRefreshDao(),
+        fileSaver.call,
+      );
 
       final meta = await service.fetchFicMetadata(Uri.parse('https://archiveofourown.org/works/1'));
 
@@ -185,6 +190,7 @@ void main() {
       final service = MetadataService(
         _StaticSessionSettings('my-session'),
         fakeClient,
+        FakeRefreshDao(),
         fileSaver.call,
       );
 
@@ -205,7 +211,7 @@ void main() {
           site: Site.ao3,
         ),
       );
-      final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+      final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
       final uri = Uri.parse('https://archiveofourown.org/works/3');
 
       await service.fetchFicMetadata(uri);
@@ -231,7 +237,7 @@ void main() {
           site: Site.ao3,
         ),
       );
-      final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+      final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
       final uri = Uri.parse('https://archiveofourown.org/works/3');
 
       await service.fetchFicMetadata(uri);
@@ -256,7 +262,12 @@ void main() {
           site: Site.ao3,
         ),
       )..source = FicSource.fichub;
-      final service = MetadataService(_FakeSettings(), fakeClient, fileSaver.call);
+      final service = MetadataService(
+        _FakeSettings(),
+        fakeClient,
+        FakeRefreshDao(),
+        fileSaver.call,
+      );
       final uri = Uri.parse('https://archiveofourown.org/works/3');
       final sources = <FicSource>[];
 
@@ -282,7 +293,12 @@ void main() {
         site: Site.ao3,
       );
       final fakeClient = FakeFicfetchClient(fakeResult);
-      final service = MetadataService(_NoSessionSettings(), fakeClient, fileSaver.call);
+      final service = MetadataService(
+        _NoSessionSettings(),
+        fakeClient,
+        FakeRefreshDao(),
+        fileSaver.call,
+      );
 
       await service.fetchFicMetadata(Uri.parse('https://archiveofourown.org/works/7'));
 
@@ -304,7 +320,12 @@ void main() {
         return http.Response.bytes(Uint8List.fromList([1, 2, 3, 4]), 200);
       });
 
-      final service = MetadataService(getIt<Settings>(), FicfetchClient(mockHttp), fileSaver.call);
+      final service = MetadataService(
+        getIt<Settings>(),
+        FicfetchClient(mockHttp),
+        FakeRefreshDao(),
+        fileSaver.call,
+      );
 
       final downloaded = await service.downloadFic(
         Uri.parse('https://archiveofourown.org/works/2'),
@@ -322,6 +343,7 @@ void main() {
       final service = MetadataService(
         getIt<Settings>(),
         FicfetchClient(dummyClient),
+        FakeRefreshDao(),
         fileSaver.call,
       );
       fileSaver.result = '/tmp/downloaded.epub';
@@ -340,6 +362,7 @@ void main() {
       final service = MetadataService(
         getIt<Settings>(),
         FicfetchClient(dummyClient),
+        FakeRefreshDao(),
         fileSaver.call,
       );
 
@@ -355,7 +378,7 @@ void main() {
     test('loginAo3 authenticates with ficfetch and persists credentials and session', () async {
       final fakeSettings = _FakeSettings();
       final fakeClient = FakeFicfetchClient();
-      final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+      final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
 
       final session = await service.loginAo3(username: 'myuser', password: 'mypassword');
 
@@ -388,7 +411,7 @@ void main() {
         final fakeClient = FakeFicfetchClient(fakeResult)
           ..nextFetchError = const AuthRequiredError('Session expired');
 
-        final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+        final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
 
         final meta = await service.fetchFicMetadata(
           Uri.parse('https://archiveofourown.org/works/99'),
@@ -417,7 +440,7 @@ void main() {
       final fakeClient = FakeFicfetchClient(fakeResult)
         ..nextFetchError = const AuthRequiredError('Session expired');
 
-      final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+      final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
 
       await expectLater(
         service.fetchFicMetadata(Uri.parse('https://archiveofourown.org/works/99')),
@@ -439,7 +462,7 @@ void main() {
           fileName: 'Secret Fic.epub',
         );
 
-      final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+      final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
 
       final download = await service.downloadFic(Uri.parse('https://archiveofourown.org/works/55'));
 
@@ -463,7 +486,7 @@ void main() {
       test('loginFfn authenticates and persists credentials, session and login email', () async {
         final fakeSettings = _FakeSettings();
         final fakeClient = FakeFicfetchClient();
-        final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+        final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
 
         final session = await service.loginFfn(email: 'me@example.com', password: 'pw');
 
@@ -476,7 +499,7 @@ void main() {
       test('loginFfn does not persist anything when the login fails', () async {
         final fakeSettings = _FakeSettings();
         final fakeClient = FakeFicfetchClient()..ffnLoginError = const AuthFailedError('nope');
-        final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+        final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
 
         await expectLater(
           service.loginFfn(email: 'me@example.com', password: 'bad'),
@@ -491,7 +514,7 @@ void main() {
           ..session = 'ao3-token'
           ..ffnSession = 'ffn-token';
         final fakeClient = FakeFicfetchClient(ffnResult);
-        final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+        final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
 
         await service.fetchFicMetadata(ffnUri);
 
@@ -505,7 +528,7 @@ void main() {
           ..ffnCredentials = (email: 'me@example.com', password: 'pw');
         final fakeClient = FakeFicfetchClient(ffnResult)
           ..nextFetchError = const AuthRequiredError('expired');
-        final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+        final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
 
         await service.fetchFicMetadata(ffnUri);
 
@@ -524,7 +547,12 @@ void main() {
           final fakeClient = FakeFicfetchClient(ffnResult)
             ..nextFetchError = const AuthRequiredError('expired')
             ..ffnLoginError = const FetchError('offline');
-          final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+          final service = MetadataService(
+            fakeSettings,
+            fakeClient,
+            FakeRefreshDao(),
+            fileSaver.call,
+          );
 
           final meta = await service.fetchFicMetadata(ffnUri);
 
@@ -542,7 +570,7 @@ void main() {
         final fakeClient = FakeFicfetchClient(ffnResult)
           ..nextFetchError = const AuthRequiredError('expired')
           ..ffnLoginError = const AuthFailedError('Login failed: Login error');
-        final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+        final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
 
         final meta = await service.fetchFicMetadata(ffnUri);
 
@@ -555,7 +583,7 @@ void main() {
       test('downloadFic forwards the FFN session token', () async {
         final fakeSettings = _FakeSettings()..ffnSession = 'ffn-token';
         final fakeClient = FakeFicfetchClient();
-        final service = MetadataService(fakeSettings, fakeClient, fileSaver.call);
+        final service = MetadataService(fakeSettings, fakeClient, FakeRefreshDao(), fileSaver.call);
 
         await service.downloadFic(ffnUri);
 

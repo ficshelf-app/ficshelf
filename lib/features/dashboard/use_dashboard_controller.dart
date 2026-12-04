@@ -36,7 +36,7 @@ typedef DashboardControllerState = ({
   void Function(String ficId) onOpenFic,
 });
 
-DashboardControllerState useDashboardController({bool? isAndroidWebOverride}) {
+DashboardControllerState useDashboardController() {
   final context = useContext();
   final db = getIt<FicsDao>();
   final milestonesDao = getIt<MilestonesDao>();
@@ -46,8 +46,7 @@ DashboardControllerState useDashboardController({bool? isAndroidWebOverride}) {
   final updateService = getIt<UpdateService>();
 
   final showPersonalProjectNotice = !useValueListenable(settings.personalProjectNoticeDismissed);
-  final isAndroidWeb =
-      isAndroidWebOverride ?? (kIsWeb && defaultTargetPlatform == TargetPlatform.android);
+  final isAndroidWeb = kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   final showAndroidAppNotice =
       isAndroidWeb && !useValueListenable(settings.androidAppNoticeDismissed);
   final availableUpdate = useValueListenable(updateService.availableUpdate);
