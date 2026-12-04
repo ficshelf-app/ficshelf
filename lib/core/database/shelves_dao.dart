@@ -206,8 +206,8 @@ class ShelvesDao extends DatabaseAccessor<Database> with _$ShelvesDaoMixin {
         .map(
           (map) => FicShelf.fromJson({
             ...map,
-            'ficId': ficIdRemap[_readAssignmentId(map, 'fic')] ?? _readAssignmentId(map, 'fic'),
-            'shelfId': _readAssignmentId(map, 'shelf'),
+            'fic_id': ficIdRemap[_readAssignmentId(map, 'fic')] ?? _readAssignmentId(map, 'fic'),
+            'shelf_id': _readAssignmentId(map, 'shelf'),
             'modified_at': map['modified_at'] ?? DateTime.now().toUtc().toIso8601String(),
             'is_deleted': map['is_deleted'] ?? false,
           }),

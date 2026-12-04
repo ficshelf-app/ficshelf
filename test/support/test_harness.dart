@@ -10,11 +10,11 @@ import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
-import 'package:ficshelf/core/network/dto/supabase_fic.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/services/auto_sync_service.dart';
+import 'package:ficshelf/services/sync_remote.dart';
 import 'package:ficshelf/services/sync_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter/widgets.dart';
@@ -311,49 +311,7 @@ AppUser createTestAppUser({
   );
 }
 
-SupabaseFic createTestSupabaseFic({
-  String? id,
-  String? userId,
-  String? title,
-  String? author,
-  int? words,
-  String? source,
-  String? description,
-  int? chapters,
-  String? status,
-  String? readStatus,
-  int? readChapter,
-  int? rating,
-  String? review,
-  String? tags,
-  DateTime? createdAt,
-  DateTime? updatedAt,
-  DateTime? addedAt,
-  DateTime? finishedAt,
-  DateTime? modifiedAt,
-  bool? isDeleted,
-}) {
-  final now = DateTime.now().toUtc();
-  return SupabaseFic(
-    id: id ?? const Uuid().v4(),
-    userId: userId ?? 'test-user-id',
-    title: title ?? 'Test Fic',
-    author: author ?? 'Test Author',
-    words: words ?? 10000,
-    source: source,
-    description: description ?? 'A test description',
-    chapters: chapters ?? 10,
-    status: status ?? FicStatus.complete.value,
-    readStatus: readStatus ?? ReadStatus.unread.value,
-    readChapter: readChapter ?? 0,
-    rating: rating,
-    review: review,
-    tags: tags ?? '[]',
-    createdAt: createdAt,
-    updatedAt: updatedAt,
-    addedAt: addedAt ?? now,
-    finishedAt: finishedAt,
-    modifiedAt: modifiedAt ?? now,
-    isDeleted: isDeleted ?? false,
-  );
-}
+Map<String, dynamic> remoteRow(DataClass row, String userId) => {
+  ...row.toJson(serializer: remoteJson),
+  'user_id': userId,
+};

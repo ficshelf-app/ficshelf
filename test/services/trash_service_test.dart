@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/network/dto/supabase_milestone_unlock.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/services/trash_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,11 +30,13 @@ Future<void> seedAuthUser(SupabaseClient supabase, String userId) async {
   );
 }
 
-SupabaseMilestoneUnlock remoteUnlock(String userId) => SupabaseMilestoneUnlock(
-  milestoneId: 'fics_1',
-  userId: userId,
-  unlockedAt: DateTime.utc(2024),
-  modifiedAt: DateTime.utc(2024),
+Map<String, dynamic> remoteUnlock(String userId) => remoteRow(
+  MilestoneUnlock(
+    milestoneId: 'fics_1',
+    unlockedAt: DateTime.utc(2024),
+    modifiedAt: DateTime.utc(2024),
+  ),
+  userId,
 );
 
 void main() {
@@ -73,8 +74,8 @@ void main() {
       await db.ficsDao.createFic(createTestFicsCompanion(id: 'fic-b', title: 'B'));
       await db.milestonesDao.insertUnlocks(['fics_1'], DateTime.utc(2024));
       await supabase.from('milestone_unlocks').insert([
-        remoteUnlock('user-1').toJson(),
-        remoteUnlock('user-2').toJson(),
+        remoteUnlock('user-1'),
+        remoteUnlock('user-2'),
       ]);
 
       await service.deleteAllFics();

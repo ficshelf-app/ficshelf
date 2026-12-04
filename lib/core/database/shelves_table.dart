@@ -23,7 +23,9 @@ class Shelves extends Table {
 
 @DataClassName('FicShelf', companion: 'FicShelfCompanion')
 class FicShelves extends Table {
+  @JsonKey('fic_id')
   TextColumn get ficId => text()();
+  @JsonKey('shelf_id')
   TextColumn get shelfId => text()();
   @JsonKey('modified_at')
   DateTimeColumn get modifiedAt => dateTime().clientDefault(() => DateTime.now().toUtc())();
