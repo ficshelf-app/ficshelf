@@ -4,7 +4,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/features/auth/logout_screen.dart' show LogoutScreen;
 import 'package:ficshelf/features/settings/widgets/change_password_sheet.dart';
@@ -35,7 +34,6 @@ AccountControllerState useAccountController() {
   final context = useContext();
   final ficsDao = getIt<FicsDao>();
   final syncService = getIt<SyncService>();
-  final errorReporter = getIt<ErrorReporter>();
   final userService = getIt<UserService>();
   final user = useValueListenable(userService.currentUser);
   final isConnected = useValueListenable(getIt<ConnectionService>().isConnected);
@@ -57,25 +55,17 @@ AccountControllerState useAccountController() {
   final onSyncNow = useCallback(() async {
     if (isSyncing || user?.isOnline != true) return;
 
-    try {
-      final result = await syncService.sync(user!.id);
+    final result = await syncService.sync(user!.id);
+    if (!context.mounted) return;
 
-      if (context.mounted) {
-        if (result > 0) {
-          AppNotifications.showSuccess(context, 'Successfully synced $result items');
-        } else {
-          AppNotifications.showInfo(context, 'Nothing to sync');
-        }
-      }
-    } catch (e, stackTrace) {
-      errorReporter.handle(
-        e,
-        stackTrace,
-        context: context.mounted ? context : null,
-        message: "Couldn't sync. Try again",
-      );
+    if (syncService.lastError.value != null) {
+      AppNotifications.showError(context, "Couldn't sync. Try again");
+    } else if (result > 0) {
+      AppNotifications.showSuccess(context, 'Successfully synced $result items');
+    } else {
+      AppNotifications.showInfo(context, 'Nothing to sync');
     }
-  }, [context, errorReporter, isSyncing, syncService, user]);
+  }, [context, isSyncing, syncService, user]);
 
   final onChangePassword = useCallback(() {
     unawaited(ChangePasswordSheet.show(context, onSave: userService.updatePassword));
