@@ -32,7 +32,10 @@ class DashboardScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final wide = isWide(context);
-    final controller = useDashboardController(isAndroidWebOverride: isAndroidWebOverride);
+    final controller = useDashboardController(
+      isAndroidWebOverride: isAndroidWebOverride,
+      watchShelves: wide,
+    );
     final isRefreshing = useState(false);
     Future<void> refresh() async {
       if (isRefreshing.value) return;
@@ -82,6 +85,8 @@ class DashboardScreen extends HookWidget {
           reading: controller.currentlyReading,
           onViewAllReading: controller.onViewAllReading,
           stats: stats,
+          shelves: controller.shelves,
+          milestoneProgress: controller.milestoneProgress,
         ),
       );
     }

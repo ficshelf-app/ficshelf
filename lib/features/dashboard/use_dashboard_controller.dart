@@ -6,6 +6,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/core/database/refresh_dao.dart';
+import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/features/dashboard/widgets/dashboard_banner_card.dart';
@@ -20,8 +21,12 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+typedef MilestoneProgress = ({int unlocked, int total, int unseen});
+
 typedef DashboardControllerState = ({
   List<Fic> currentlyReading,
+  List<ShelfWithStats> shelves,
+  MilestoneProgress? milestoneProgress,
   List<DashboardBannerItem> banners,
   List<UnseenUpdateFic> ficUpdates,
   RefreshCallback onRefresh,
@@ -31,10 +36,14 @@ typedef DashboardControllerState = ({
   void Function(String ficId) onOpenFic,
 });
 
-DashboardControllerState useDashboardController({bool? isAndroidWebOverride}) {
+DashboardControllerState useDashboardController({
+  bool? isAndroidWebOverride,
+  bool watchShelves = false,
+}) {
   final context = useContext();
   final db = getIt<FicsDao>();
   final milestonesDao = getIt<MilestonesDao>();
+  final shelvesDao = getIt<ShelvesDao>();
   final refreshDao = getIt<RefreshDao>();
   final settings = getIt<Settings>();
   final updateService = getIt.isRegistered<UpdateService>() ? getIt<UpdateService>() : null;
@@ -56,7 +65,20 @@ DashboardControllerState useDashboardController({bool? isAndroidWebOverride}) {
   );
   final currentlyReading = currentlyReadingSnapshot.data ?? const <Fic>[];
 
+  final shelvesSnapshot = useStream(
+    useMemoized(() => watchShelves ? shelvesDao.queryShelfStats().watch() : null, [watchShelves]),
+  );
+  final shelves = shelvesSnapshot.data ?? const <ShelfWithStats>[];
+
   final unlocksSnapshot = useStream(useMemoized(() => milestonesDao.queryUnlocks().watch()));
+  final milestoneProgress = switch (unlocksSnapshot.data) {
+    final unlocks? => (
+      unlocked: unlocks.length,
+      total: kAllMilestones.length,
+      unseen: unlocks.where((u) => u.seenAt == null).length,
+    ),
+    null => null,
+  };
   final milestones = useMemoized(
     () => [
       for (final unlock in unlocksSnapshot.data ?? <MilestoneUnlock>[])
@@ -161,6 +183,8 @@ DashboardControllerState useDashboardController({bool? isAndroidWebOverride}) {
 
   return (
     currentlyReading: currentlyReading,
+    shelves: shelves,
+    milestoneProgress: milestoneProgress,
     banners: banners,
     ficUpdates: ficUpdates,
     onRefresh: onRefresh,

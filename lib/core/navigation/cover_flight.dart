@@ -106,7 +106,7 @@ void pushDetailsWithCover(
   GlobalKey? coverKey,
   bool navigate = false,
 }) {
-  if (FicPaneScope.maybeOf(context) case final pane?) {
+  if (context.getInheritedWidgetOfExactType<FicPaneScope>() case final pane?) {
     pane.onSelect(fic);
     return;
   }

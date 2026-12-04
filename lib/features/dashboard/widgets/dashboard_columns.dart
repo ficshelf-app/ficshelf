@@ -1,7 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
-import 'package:ficshelf/core/database/milestones_dao.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
@@ -10,11 +9,10 @@ import 'package:ficshelf/core/widgets/app_section.dart';
 import 'package:ficshelf/core/widgets/app_section_header.dart';
 import 'package:ficshelf/core/widgets/app_state_view.dart';
 import 'package:ficshelf/core/widgets/domain/shelf_icon.dart';
+import 'package:ficshelf/features/dashboard/use_dashboard_controller.dart';
 import 'package:ficshelf/features/dashboard/use_discovery.dart';
 import 'package:ficshelf/features/dashboard/widgets/discovery_list.dart';
 import 'package:ficshelf/features/dashboard/widgets/quick_update_section.dart';
-import 'package:ficshelf/features/milestones/catalog/catalog.dart';
-import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
@@ -27,6 +25,8 @@ class DashboardColumns extends StatelessWidget {
     required this.banners,
     required this.reading,
     required this.stats,
+    required this.shelves,
+    required this.milestoneProgress,
     this.onViewAllReading,
     super.key,
   });
@@ -34,6 +34,8 @@ class DashboardColumns extends StatelessWidget {
   final List<Widget> banners;
   final List<Fic> reading;
   final Widget stats;
+  final List<ShelfWithStats> shelves;
+  final MilestoneProgress? milestoneProgress;
   final VoidCallback? onViewAllReading;
 
   @override
@@ -60,8 +62,11 @@ class DashboardColumns extends StatelessWidget {
               ],
             ).paddingSymmetric(horizontal: AppSpacing.xs),
           );
-    const shelvesSection = _DashboardShelvesSection();
-    const milestonesCard = _DashboardMilestonesCard();
+    final shelvesSection = _DashboardShelvesSection(shelves);
+    final milestonesCard = switch (milestoneProgress) {
+      final progress? => _DashboardMilestonesCard(progress),
+      null => null,
+    };
     const discoveryColumns = _DashboardDiscoveryColumns();
     Widget scroll(List<Widget> children) => SingleChildScrollView(
       padding: .only(bottom: AppChrome.shellScrollClearance(context)),
@@ -89,14 +94,13 @@ class DashboardColumns extends StatelessWidget {
                           Expanded(
                             child: scroll([
                               readingColumn,
-                              if (!threeCols) stats,
-                              if (!threeCols) milestonesCard,
+                              if (!threeCols) ...[stats, ?milestonesCard],
                               shelvesSection,
                             ]),
                           )
                         else
-                          Expanded(child: scroll([stats, milestonesCard, shelvesSection])),
-                        if (threeCols) Expanded(child: scroll([stats, milestonesCard])),
+                          Expanded(child: scroll([stats, ?milestonesCard, shelvesSection])),
+                        if (threeCols) Expanded(child: scroll([stats, ?milestonesCard])),
                         Expanded(child: scroll([discoveryColumns])),
                       ],
                     );
@@ -155,16 +159,14 @@ class _DashboardDiscoveryColumns extends HookWidget {
   }
 }
 
-class _DashboardShelvesSection extends HookWidget {
-  const new();
+class _DashboardShelvesSection extends StatelessWidget {
+  const new(this.shelves);
   static final _compact = NumberFormat.compact();
+
+  final List<ShelfWithStats> shelves;
 
   @override
   Widget build(BuildContext context) {
-    if (!getIt.isRegistered<ShelvesDao>()) return const SizedBox.shrink();
-    final shelvesDao = getIt<ShelvesDao>();
-    final snapshot = useStream(useMemoized(() => shelvesDao.queryShelfStats().watch()));
-    final shelves = snapshot.data ?? const <ShelfWithStats>[];
     if (shelves.isEmpty) return const SizedBox.shrink();
 
     final visible = shelves.take(4).toList(growable: false);
@@ -208,20 +210,14 @@ class _DashboardShelvesSection extends HookWidget {
   }
 }
 
-class _DashboardMilestonesCard extends HookWidget {
-  const new();
+class _DashboardMilestonesCard extends StatelessWidget {
+  const new(this.progress);
+
+  final MilestoneProgress progress;
 
   @override
   Widget build(BuildContext context) {
-    if (!getIt.isRegistered<MilestonesDao>()) return const SizedBox.shrink();
-    final milestonesDao = getIt<MilestonesDao>();
-    final snapshot = useStream(useMemoized(() => milestonesDao.queryUnlocks().watch()));
-    if (!snapshot.hasData) return const SizedBox.shrink();
-
-    final unlocks = snapshot.data!;
-    final unlocked = unlocks.length;
-    final total = kAllMilestones.length;
-    final unseen = unlocks.where((u) => u.seenAt == null).length;
+    final (:unlocked, :total, :unseen) = progress;
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
     final typeScale = theme.typeScale;

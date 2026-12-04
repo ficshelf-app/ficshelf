@@ -16,6 +16,8 @@ class LibraryListDetail extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final selected = useState<Fic?>(null);
+    final onSelect = useCallback((Fic fic) => selected.value = fic, [selected]);
+    final onClose = useCallback(() => selected.value = null, [selected]);
     final scheme = M3ETheme.of(context).colorScheme;
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -26,7 +28,7 @@ class LibraryListDetail extends HookWidget {
               width: listWidth,
               child: FicPaneScope(
                 selectedFicId: selected.value?.id,
-                onSelect: (fic) => selected.value = fic,
+                onSelect: onSelect,
                 child: list,
               ),
             ),
@@ -39,7 +41,7 @@ class LibraryListDetail extends HookWidget {
                     key: ValueKey(fic.id),
                     ficId: fic.id,
                     initialFic: fic,
-                    onClose: () => selected.value = null,
+                    onClose: onClose,
                   ),
                   null => const AppStateView(
                     icon: M3EIcons.menu_book,
