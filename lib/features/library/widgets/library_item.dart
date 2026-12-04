@@ -4,18 +4,16 @@ import 'package:auto_route/auto_route.dart';
 import 'package:awesome_extensions/awesome_extensions_flutter.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fic_refresh_table.dart';
-import 'package:ficshelf/core/database/fics_dao.dart';
+import 'package:ficshelf/core/domain/reading_actions.dart';
 import 'package:ficshelf/core/navigation/cover_flight.dart';
 import 'package:ficshelf/core/navigation/fic_pane_scope.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
-import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/core/widgets/domain/refresh_update_badge.dart';
 import 'package:ficshelf/core/widgets/status_pill.dart';
 import 'package:ficshelf/features/library/widgets/library_quick_triage.dart';
 import 'package:ficshelf/features/shelves/edit_fic_shelves.dart';
-import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
@@ -57,20 +55,6 @@ class LibraryItem extends HookWidget {
       }
     }
 
-    void moveToTrash(Fic activeFic) {
-      final ficsDao = getIt<FicsDao>();
-      unawaited(ficsDao.deleteFic(activeFic.id));
-      if (!context.mounted) return;
-      AppNotifications.showInfo(
-        context,
-        'Moved "${activeFic.title}" to trash',
-        action: AppNotificationAction(
-          label: 'Undo',
-          onPressed: () => unawaited(ficsDao.restoreFic(activeFic.id)),
-        ),
-      );
-    }
-
     QuickTriageActions buildTriageActions() {
       final source = fic.source?.trim();
       final canDownload = source != null && source.isNotEmpty;
@@ -93,7 +77,18 @@ class LibraryItem extends HookWidget {
             unawaited(context.router.push(EditRoute(ficId: activeFic.id)));
           }
         },
-        onMoveToTrash: moveToTrash,
+        onMoveToTrash: (activeFic) {
+          if (context.mounted) {
+            unawaited(
+              confirmMoveToTrash(
+                context,
+                ficId: activeFic.id,
+                title: activeFic.title,
+                author: activeFic.author,
+              ),
+            );
+          }
+        },
       );
     }
 

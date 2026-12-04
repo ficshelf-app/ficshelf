@@ -206,7 +206,7 @@ void main() {
     expect(saved.readChapter, 2);
   });
 
-  testWidgets('finished fic exposes rating controls and LibraryItem trash supports Undo', (
+  testWidgets('finished fic exposes rating controls and LibraryItem trash asks to confirm', (
     tester,
   ) async {
     final fic = buildRichFic(readStatus: ReadStatus.finished, readChapter: 12, rating: 8);
@@ -233,15 +233,15 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Move to trash'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Delete fic?'), findsOneWidget);
     var row = await db.ficsDao.queryFic(fic.id).getSingle();
-    expect(row.isDeleted, isTrue);
-    expect(find.text('Undo'), findsOneWidget);
+    expect(row.isDeleted, isFalse);
 
-    await tester.tap(find.text('Undo'));
+    await tester.tap(find.text('Move to trash'));
     await tester.pumpAndSettle();
 
     row = await db.ficsDao.queryFic(fic.id).getSingle();
-    expect(row.isDeleted, isFalse);
+    expect(row.isDeleted, isTrue);
   });
 
   testWidgets('reduced motion settles immediately', (tester) async {
