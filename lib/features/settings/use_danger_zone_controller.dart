@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/features/settings/use_account_controller.dart' show confirmLogoutAndLeave;
 import 'package:ficshelf/injector.dart';
@@ -25,7 +24,6 @@ DangerZoneControllerState useDangerZoneController() {
   final context = useContext();
   final ficsDao = getIt<FicsDao>();
   final trashService = getIt<TrashService>();
-  final errorReporter = getIt<ErrorReporter>();
   final userService = getIt<UserService>();
   final user = useValueListenable(userService.currentUser);
   final isConnected = useValueListenable(getIt<ConnectionService>().isConnected);
@@ -48,13 +46,12 @@ DangerZoneControllerState useDangerZoneController() {
       confirmPhrase: 'DELETE',
       action: userService.deleteAccount,
       errorMessage: "Couldn't delete account. Try again",
-      errorReporter: errorReporter,
     );
 
     if (didDelete && context.mounted) {
       unawaited(context.router.replaceAll([const LoginRoute()]));
     }
-  }, [context, userService, errorReporter, user]);
+  }, [context, userService, user]);
 
   final onDeleteAllData = useCallback(() async {
     await runConfirmedAction(
@@ -74,9 +71,8 @@ DangerZoneControllerState useDangerZoneController() {
       },
       successMessage: 'Library deleted',
       errorMessage: "Couldn't delete library. Try again",
-      errorReporter: errorReporter,
     );
-  }, [context, errorReporter, ficsDao, trashService, user]);
+  }, [context, ficsDao, trashService, user]);
 
   return (
     user: user,

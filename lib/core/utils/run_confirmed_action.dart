@@ -2,8 +2,8 @@ import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/utils/destructive_style.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
-import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
+import 'package:ficshelf/injector.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +21,6 @@ Future<bool> runConfirmedAction(
   String? confirmPhrase,
   String? successMessage,
   String? errorMessage,
-  ErrorReporter? errorReporter,
 }) async {
   final confirmed = await M3EDialog.show<bool>(
     context,
@@ -81,15 +80,12 @@ Future<bool> runConfirmedAction(
     }
     return true;
   } catch (e, stackTrace) {
-    if (!context.mounted) {
-      return false;
-    }
-
-    if (errorReporter != null) {
-      errorReporter.handle(e, stackTrace, context: context, message: errorMessage);
-    } else {
-      AppNotifications.showError(context, errorMessage ?? userMessage(e));
-    }
+    getIt<ErrorReporter>().handle(
+      e,
+      stackTrace,
+      context: context.mounted ? context : null,
+      message: errorMessage,
+    );
     return false;
   }
 }

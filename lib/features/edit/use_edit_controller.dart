@@ -122,7 +122,6 @@ EditControllerState useEditController({String? ficId, String? url}) {
         confirmIcon: M3EIcons.restore_from_trash_rounded,
         action: () => db.restoreFic(existing.id),
         successMessage: 'Fic restored',
-        errorReporter: errorReporter,
       );
       if (!context.mounted) return true;
       if (!restored) {
@@ -243,14 +242,13 @@ EditControllerState useEditController({String? ficId, String? url}) {
       action: () => db.deleteFic(ficId!),
       successMessage: 'Moved to trash',
       errorMessage: "Couldn't delete fic. Try again",
-      errorReporter: errorReporter,
     );
 
     if (!didDelete || !context.mounted) return;
     context.router.popUntil(
       (route) => route.settings.name != EditRoute.name && route.settings.name != DetailsRoute.name,
     );
-  }, [context, db, errorReporter, ficId, form]);
+  }, [context, db, ficId, form]);
 
   final onClose = useCallback(() async {
     if (isSaving.value) return;
