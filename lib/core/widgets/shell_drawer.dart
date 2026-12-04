@@ -25,23 +25,14 @@ class ShellDrawerScope extends InheritedWidget {
   bool updateShouldNotify(ShellDrawerScope oldWidget) => openDrawer != oldWidget.openDrawer;
 }
 
-Widget? shellDrawerLeading(BuildContext context) =>
-    showsRail(context) ? null : const ShellDrawerButton();
-
-class ShellDrawerButton extends StatelessWidget {
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    if (showsRail(context)) return const SizedBox.shrink();
-    return M3EIconButton(
-      icon: const Icon(M3EIcons.menu),
-      tooltip: 'Navigation menu',
-      onPressed: () => ShellDrawerScope.open(context),
-      variant: .standard,
-    );
-  }
-}
+Widget? shellDrawerLeading(BuildContext context) => showsRail(context)
+    ? null
+    : M3EIconButton(
+        icon: const Icon(M3EIcons.menu),
+        tooltip: 'Navigation menu',
+        onPressed: () => ShellDrawerScope.open(context),
+        variant: .standard,
+      );
 
 class ShellDrawer extends StatelessWidget {
   const new({required this.onLucky, super.key});
