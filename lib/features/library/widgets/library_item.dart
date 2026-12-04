@@ -10,19 +10,16 @@ import 'package:ficshelf/core/navigation/fic_pane_scope.dart';
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
-import 'package:ficshelf/core/widgets/domain/read_status_widgets.dart';
-import 'package:ficshelf/core/widgets/domain/refresh_update_badge.dart';
+import 'package:ficshelf/features/library/widgets/library_item_summary.dart';
 import 'package:ficshelf/features/library/widgets/library_quick_triage.dart';
 import 'package:ficshelf/features/shelves/edit_fic_shelves.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LibraryItem extends HookWidget {
   const new({required this.fic, required this.position, this.update, super.key});
-  static final _wordCountFormat = NumberFormat.compact();
 
   static const double coverWidth = 80;
   static const double padding = AppSpacing.md;
@@ -127,61 +124,7 @@ class LibraryItem extends HookWidget {
               const SizedBox(width: padding),
               SizedBox(
                 height: FicCover.heightFor(coverWidth),
-                child: Column(
-                  crossAxisAlignment: .start,
-                  children: [
-                    Text(
-                      fic.title,
-                      style: theme.typography.emphasized.titleMedium.copyWith(
-                        color: scheme.onSurface,
-                      ),
-                      maxLines: 2,
-                      overflow: .ellipsis,
-                    ),
-                    Text(
-                      fic.author,
-                      style: theme.typeScale.bodySmall.copyWith(
-                        color: scheme.onSurface.alphaPercent(75),
-                      ),
-                      maxLines: 1,
-                      overflow: .ellipsis,
-                    ),
-                    if (fic.description != null) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        fic.description!,
-                        maxLines: 2,
-                        style: theme.typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                        overflow: .ellipsis,
-                      ).expanded(),
-                    ],
-                    const SizedBox(height: AppSpacing.xs),
-                    Row(
-                      children: [
-                        Icon(
-                          M3EIcons.library_books,
-                          size: AppIconSize.sm,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          '${_wordCountFormat.format(fic.words)} words',
-                          style: theme.typeScale.bodySmall.copyWith(
-                            color: scheme.onSurfaceVariant,
-                            fontSize: AppTypeScale.caption,
-                          ),
-                          maxLines: 1,
-                          overflow: .ellipsis,
-                        ).expanded(),
-                        if (update case final update?) ...[
-                          RefreshUpdateBadge(update),
-                          const SizedBox(width: AppSpacing.xs),
-                        ],
-                        ReadStatusPill(fic.readStatus),
-                      ],
-                    ),
-                  ],
-                ),
+                child: LibraryItemSummary(fic: fic, update: update, descriptionMaxLines: 2),
               ).expanded(),
             ],
           ).paddingAll(padding),

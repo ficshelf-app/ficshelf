@@ -16,11 +16,10 @@ import 'package:ficshelf/core/widgets/domain/chapter_count.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/core/widgets/domain/read_status_widgets.dart';
-import 'package:ficshelf/core/widgets/domain/refresh_update_badge.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
+import 'package:ficshelf/features/library/widgets/library_item_summary.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -338,8 +337,6 @@ class _EditorialPreviewCard extends StatelessWidget {
     this.update,
   });
 
-  static final _wordCountFormat = NumberFormat.compact();
-
   final Fic fic;
   final RefreshUpdate? update;
   final VoidCallback onPressed;
@@ -347,25 +344,9 @@ class _EditorialPreviewCard extends StatelessWidget {
   final ValueChanged<int> onStepChapter;
   final ValueChanged<int> onRatingChanged;
 
-  static String _formatReadTime(Fic fic) {
-    final isRemaining = fic.readStatus == .reading && (fic.chapters ?? 0) > 1;
-    final fraction = isRemaining
-        ? (1 - ((fic.readChapter ?? 1) / fic.chapters!).clamp(0.0, 1.0))
-        : 1.0;
-    final minutes = ((fic.words * fraction) / 250).round().clamp(1, 99999);
-    final label = minutes < 60
-        ? '~${minutes}m'
-        : minutes % 60 == 0
-        ? '~${minutes ~/ 60}h'
-        : '~${minutes ~/ 60}h ${minutes % 60}m';
-    return isRemaining ? '$label left' : label;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-    final description = fic.description?.trim();
+    final scheme = M3ETheme.of(context).colorScheme;
 
     return M3ECard(
       key: const ValueKey('library_quick_triage_preview'),
@@ -385,50 +366,10 @@ class _EditorialPreviewCard extends StatelessWidget {
             children: [
               FicCover(fic: fic),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: .start,
-                  children: [
-                    Text(
-                      fic.title,
-                      style: theme.typography.emphasized.titleMedium.copyWith(
-                        color: scheme.onSurface,
-                      ),
-                      maxLines: 2,
-                      overflow: .ellipsis,
-                    ),
-                    Text(
-                      '${fic.author} · ${_wordCountFormat.format(fic.words)} words · ${_formatReadTime(fic)}',
-                      style: theme.typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                      maxLines: 2,
-                      overflow: .ellipsis,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Wrap(
-                      spacing: AppSpacing.xs,
-                      runSpacing: AppSpacing.xs,
-                      crossAxisAlignment: .center,
-                      children: [
-                        ReadStatusPill(fic.readStatus),
-                        if (update case final activeUpdate?) RefreshUpdateBadge(activeUpdate),
-                      ],
-                    ),
-                  ],
-                ),
+                child: LibraryItemSummary(fic: fic, update: update),
               ),
             ],
           ),
-          if (description != null && description.isNotEmpty)
-            Text(
-              description,
-              maxLines: 6,
-              overflow: .ellipsis,
-              style: theme.typeScale.bodyMedium.copyWith(color: scheme.onSurface),
-            )
-          else
-            Text(
-              'No synopsis saved yet.',
-              style: theme.typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-            ),
           _EditorialProgressPill(
             fic: fic,
             onStatusChanged: onStatusChanged,

@@ -128,8 +128,9 @@ void main() {
 
     final previewCard = find.byKey(const ValueKey('library_quick_triage_preview'));
     expect(previewCard, findsOneWidget);
-    expect(find.textContaining('42K words'), findsOneWidget);
-    expect(find.textContaining('left'), findsOneWidget);
+    expect(find.text('42K words'), findsOneWidget);
+    expect(find.text(fic.description!), findsOneWidget);
+    expect(tester.widget<Text>(find.text(fic.description!)).maxLines, isNull);
     expect(find.text('Shelves'), findsOneWidget);
     expect(find.bySemanticsLabel('Move to trash'), findsOneWidget);
 
