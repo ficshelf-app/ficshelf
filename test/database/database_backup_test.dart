@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:ficshelf/core/database/database.dart';
@@ -163,6 +164,31 @@ void main() {
 
       expect(await db.milestonesDao.queryUnlocks().get(), hasLength(1));
     });
+
+    for (final (file, unlockCount) in [
+      ('v2_pre_data_model.json', 0),
+      ('v3_pre_data_model.json', 1),
+      ('v3_row_json.json', 1),
+    ]) {
+      test('imports the $file backup fixture', () async {
+        await db.importLibraryData(
+          jsonDecode(File('test/fixtures/backups/$file').readAsStringSync()),
+        );
+
+        final fic = await db.select(db.fics).getSingle();
+        final shelf = await db.select(db.shelves).getSingle();
+        final assignment = await db.select(db.ficShelves).getSingle();
+        final unlocks = await db.milestonesDao.queryUnlocks().get();
+        expect(assignment.ficId, fic.id);
+        expect(assignment.shelfId, shelf.id);
+        expect(fic.id, '08efe2e3-3ddd-42d2-8caa-d2ba33839a74');
+        expect(shelf.id, '8f5d2d4e-3b2f-4c48-8ae2-6afdd8ef91e6');
+        expect(unlocks, hasLength(unlockCount));
+        for (final unlock in unlocks) {
+          expect(unlock.unlockedAt.isAtSameMomentAs(DateTime.utc(2024)), isTrue);
+        }
+      });
+    }
 
     test('throws FormatException for malformed top-level or nested payloads', () async {
       await expectLater(

@@ -1,0 +1,32 @@
+{
+  "type": "ficshelf_backup",
+  "version": 2,
+  "fics": [
+    {
+      "id": "08efe2e3-3ddd-42d2-8caa-d2ba33839a74",
+      "title": "Backup Fic",
+      "author": "Author",
+      "words": 1234,
+      "status": "complete",
+      "read_status": "unread",
+      "tags": ["mystery"],
+      "added_at": 1704067200000,
+      "modified_at": 1704067200000
+    }
+  ],
+  "shelves": [
+    {
+      "id": "8f5d2d4e-3b2f-4c48-8ae2-6afdd8ef91e6",
+      "name": "Favorites",
+      "created_at": 1704067200000,
+      "modified_at": 1704067200000
+    }
+  ],
+  "fic_shelves": [
+    {
+      "fic_id": "08efe2e3-3ddd-42d2-8caa-d2ba33839a74",
+      "shelf_id": "8f5d2d4e-3b2f-4c48-8ae2-6afdd8ef91e6",
+      "modified_at": "2024-01-01T08:00:00.000"
+    }
+  ]
+}

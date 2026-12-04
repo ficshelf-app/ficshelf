@@ -1,0 +1,58 @@
+{
+  "type": "ficshelf_backup",
+  "version": 3,
+  "exported_at": "2024-01-02T00:00:00.000Z",
+  "fics": [
+    {
+      "id": "08efe2e3-3ddd-42d2-8caa-d2ba33839a74",
+      "title": "Backup Fic",
+      "author": "Author",
+      "words": 1234,
+      "source": null,
+      "description": null,
+      "chapters": null,
+      "status": "complete",
+      "read_status": "unread",
+      "read_chapter": null,
+      "rating": null,
+      "review": null,
+      "tags": [],
+      "pairings": [],
+      "created_at": null,
+      "updated_at": null,
+      "added_at": 1704067200000,
+      "finished_at": null,
+      "modified_at": 1704067200000,
+      "is_deleted": false
+    }
+  ],
+  "shelves": [
+    {
+      "id": "8f5d2d4e-3b2f-4c48-8ae2-6afdd8ef91e6",
+      "name": "Favorites",
+      "color": null,
+      "description": null,
+      "icon": null,
+      "created_at": 1704067200000,
+      "updated_at": null,
+      "modified_at": 1704067200000,
+      "is_deleted": false
+    }
+  ],
+  "fic_shelves": [
+    {
+      "fic_id": "08efe2e3-3ddd-42d2-8caa-d2ba33839a74",
+      "shelf_id": "8f5d2d4e-3b2f-4c48-8ae2-6afdd8ef91e6",
+      "modified_at": 1704096000000,
+      "is_deleted": false
+    }
+  ],
+  "milestone_unlocks": [
+    {
+      "milestone_id": "fics_1",
+      "unlocked_at": 1704067200000,
+      "seen_at": null,
+      "modified_at": 1704067200000
+    }
+  ]
+}
