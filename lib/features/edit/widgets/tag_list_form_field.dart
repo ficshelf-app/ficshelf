@@ -30,7 +30,7 @@ class TagListFormField extends HookWidget {
       inputController.clear();
       if (newTags.length == tags.value.length) {
         if (raw.replaceAll(',', '').trim().isNotEmpty) {
-          AppNotifications.showInfo(context, '${noun.capitalize} already added');
+          AppNotifications.show(context, '${noun.capitalize} already added');
         }
         return;
       }

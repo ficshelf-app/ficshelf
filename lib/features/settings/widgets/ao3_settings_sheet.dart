@@ -1,7 +1,7 @@
 import 'package:ficshelf/core/utils/app_haptics.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/run_working.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/widgets/busy_icon.dart';
 import 'package:ficshelf/core/widgets/m3e_surfaces.dart';
@@ -50,8 +50,7 @@ class _Ao3SessionSettingsSheet extends HookWidget {
       final username = usernameController.text.trim();
       final password = passwordController.text;
 
-      isLoading.value = true;
-      try {
+      final connected = await runWorking(context, isLoading, () async {
         final session = await getIt<MetadataService>().loginAo3(
           username: username,
           password: password,
@@ -60,19 +59,15 @@ class _Ao3SessionSettingsSheet extends HookWidget {
           TextInput.finishAutofillContext();
           AppHaptics.confirm();
           Navigator.pop(context);
-          AppNotifications.showSuccess(
+          AppNotifications.show(
             context,
             session.username != null
                 ? 'Connected to AO3 as @${session.username}'
                 : 'Connected to AO3',
           );
         }
-      } catch (e, st) {
-        getIt<ErrorReporter>().handle(e, st, context: context.mounted ? context : null);
-        if (context.mounted) AppHaptics.error();
-      } finally {
-        if (context.mounted) isLoading.value = false;
-      }
+      });
+      if (!connected && context.mounted) AppHaptics.error();
     }
 
     final connectedMessage = hasCredentials && settings.ao3Username.value != null

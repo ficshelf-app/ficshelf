@@ -61,9 +61,9 @@ AccountControllerState useAccountController() {
     if (syncService.lastError.value != null) {
       AppNotifications.showError(context, "Couldn't sync. Try again");
     } else if (result > 0) {
-      AppNotifications.showSuccess(context, 'Successfully synced $result items');
+      AppNotifications.show(context, 'Successfully synced $result items');
     } else {
-      AppNotifications.showInfo(context, 'Nothing to sync');
+      AppNotifications.show(context, 'Nothing to sync');
     }
   }, [context, isSyncing, syncService, user]);
 

@@ -6,6 +6,7 @@ import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/downloads.dart';
 import 'package:ficshelf/core/utils/error_reporter.dart';
+import 'package:ficshelf/core/utils/run_working.dart';
 import 'package:ficshelf/core/utils/settings.dart';
 import 'package:ficshelf/core/utils/user_message.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
@@ -66,7 +67,7 @@ DownloadControllerState useDownloadController({required String ficId, required S
         if (cancelled) return;
         download.value = result;
         if (fetchedFrom case final s? when context.mounted) {
-          AppNotifications.showInfo(context, 'Downloaded from ${fetchedFromLabel(s)}');
+          AppNotifications.show(context, 'Downloaded from ${fetchedFromLabel(s)}');
         }
       } catch (e, stackTrace) {
         if (cancelled) return;
@@ -80,86 +81,85 @@ DownloadControllerState useDownloadController({required String ficId, required S
     };
   }, [source, attempt.value]);
 
-  Future<void> runWorking(String errorMessage, Future<void> Function() work) async {
-    isWorking.value = true;
-    try {
-      await work();
-    } catch (e, stackTrace) {
-      errorReporter.handle(
-        e,
-        stackTrace,
-        context: context.mounted ? context : null,
-        message: errorMessage,
-      );
-    } finally {
-      if (context.mounted) isWorking.value = false;
-    }
-  }
-
   Future<void> onSave() async {
     final current = download.value;
     if (current == null || isWorking.value) return;
-    await runWorking("Couldn't save the fic. Try again", () async {
-      final path = await ficHub.saveDownloadedFic(current);
+    await runWorking(
+      context,
+      isWorking,
+      errorMessage: "Couldn't save the fic. Try again",
+      () async {
+        final path = await ficHub.saveDownloadedFic(current);
 
-      if (!context.mounted) return;
+        if (!context.mounted) return;
 
-      if (path != null && path.isNotEmpty) {
-        final location = savedLocation(path, current.fileName);
-        AppNotifications.showSuccess(context, 'Fic saved to $location');
-      } else {
-        AppNotifications.showInfo(context, 'Save cancelled');
-      }
-    });
+        if (path != null && path.isNotEmpty) {
+          final location = savedLocation(path, current.fileName);
+          AppNotifications.show(context, 'Fic saved to $location');
+        } else {
+          AppNotifications.show(context, 'Save cancelled');
+        }
+      },
+    );
   }
 
   Future<void> onShare() async {
     final current = download.value;
     if (current == null || isWorking.value) return;
-    await runWorking("Couldn't share the fic. Try again", () async {
-      final name = current.fileName;
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile.fromData(current.bytes, mimeType: 'application/epub+zip')],
-          fileNameOverrides: [name],
-          subject: name,
-        ),
-      );
-    });
+    await runWorking(
+      context,
+      isWorking,
+      errorMessage: "Couldn't share the fic. Try again",
+      () async {
+        final name = current.fileName;
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile.fromData(current.bytes, mimeType: 'application/epub+zip')],
+            fileNameOverrides: [name],
+            subject: name,
+          ),
+        );
+      },
+    );
   }
 
   Future<void> onUploadToBookFusion() async {
     final current = download.value;
     final activeFic = fic;
     if (current == null || activeFic == null || isWorking.value) return;
-    await runWorking("Couldn't upload to BookFusion. Try again", () async {
-      bookFusionStage.value = 'Preparing...';
-      try {
-        Uint8List? coverBytes;
+    await runWorking(
+      context,
+      isWorking,
+      errorMessage: "Couldn't upload to BookFusion. Try again",
+      () async {
+        bookFusionStage.value = 'Preparing...';
         try {
-          coverBytes = await renderFicCoverPng(activeFic, dark: true);
-        } catch (e, stackTrace) {
-          errorReporter.log(e, stackTrace);
+          Uint8List? coverBytes;
+          try {
+            coverBytes = await renderFicCoverPng(activeFic, dark: true);
+          } catch (e, stackTrace) {
+            errorReporter.log(e, stackTrace);
+          }
+
+          final result = await bookFusionService.uploadFic(
+            current,
+            activeFic,
+            coverBytes: coverBytes,
+            onProgress: (stage) {
+              if (context.mounted) bookFusionStage.value = stage;
+            },
+          );
+
+          if (!context.mounted) return;
+
+          final uploadState = result.alreadyExisted ? 'Updated in' : 'Uploaded to';
+          final coverState = result.coverUploaded ? '' : ' without cover';
+          AppNotifications.show(context, '$uploadState BookFusion$coverState');
+        } finally {
+          if (context.mounted) bookFusionStage.value = null;
         }
-
-        final result = await bookFusionService.uploadFic(
-          current,
-          activeFic,
-          coverBytes: coverBytes,
-          onProgress: (stage) {
-            if (context.mounted) bookFusionStage.value = stage;
-          },
-        );
-
-        if (!context.mounted) return;
-
-        final uploadState = result.alreadyExisted ? 'Updated in' : 'Uploaded to';
-        final coverState = result.coverUploaded ? '' : ' without cover';
-        AppNotifications.showSuccess(context, '$uploadState BookFusion$coverState');
-      } finally {
-        if (context.mounted) bookFusionStage.value = null;
-      }
-    });
+      },
+    );
   }
 
   final onRetry = useCallback(() {

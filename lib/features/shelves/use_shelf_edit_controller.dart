@@ -2,8 +2,8 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/shelves_dao.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
-import 'package:ficshelf/core/utils/error_reporter.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
+import 'package:ficshelf/core/utils/run_working.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -72,31 +72,21 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
       icon: Value(selectedIcon.value),
     );
 
-    isWorking.value = true;
-    try {
+    await runWorking(context, isWorking, errorMessage: "Couldn't save shelf. Try again", () async {
       if (shelfId == null) {
         final created = await shelvesDao.createShelf(shelf);
         if (context.mounted) {
-          AppNotifications.showSuccess(context, 'Shelf created');
+          AppNotifications.show(context, 'Shelf created');
           Navigator.of(context).pop<Shelf>(created);
         }
       } else {
         await shelvesDao.updateShelf(shelf);
         if (context.mounted) {
-          AppNotifications.showSuccess(context, 'Shelf updated');
+          AppNotifications.show(context, 'Shelf updated');
           Navigator.of(context).pop<Shelf>();
         }
       }
-    } catch (e, st) {
-      getIt<ErrorReporter>().handle(
-        e,
-        st,
-        context: context.mounted ? context : null,
-        message: "Couldn't save shelf. Try again",
-      );
-    } finally {
-      if (context.mounted) isWorking.value = false;
-    }
+    });
   }
 
   Future<void> delete() async {
@@ -116,7 +106,7 @@ ShelfEditControllerState useShelfEditController({String? shelfId}) {
         try {
           await shelvesDao.deleteShelf(shelfId);
           if (context.mounted) {
-            AppNotifications.showSuccess(context, 'Shelf deleted');
+            AppNotifications.show(context, 'Shelf deleted');
             Navigator.of(context).pop<Shelf>();
           }
         } finally {

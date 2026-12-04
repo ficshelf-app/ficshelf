@@ -89,7 +89,7 @@ void main() {
     return M3ETheme(
       data: Themes.m3e,
       child: MaterialApp(
-        builder: (context, child) => AppNotificationsHost(child: child!),
+        scaffoldMessengerKey: AppNotifications.messengerKey,
         home: const Scaffold(body: SettingsScreen()),
       ),
     );

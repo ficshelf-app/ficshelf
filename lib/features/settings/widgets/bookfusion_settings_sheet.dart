@@ -48,7 +48,7 @@ class _BookFusionSettingsSheet extends HookWidget {
       await settings.saveBookFusionApiKey(controller.text);
       if (context.mounted) {
         Navigator.pop(context);
-        AppNotifications.showSuccess(context, 'BookFusion settings saved');
+        AppNotifications.show(context, 'BookFusion settings saved');
       }
     }
 

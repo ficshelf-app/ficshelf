@@ -84,9 +84,8 @@ class FicShelfApp extends HookWidget {
           color: Theme.of(context).colorScheme.surface,
           theme: Theme.of(context),
           routerConfig: routerConfig,
-          builder: (context, child) {
-            return BiometricGate(child: AppNotificationsHost(child: child!));
-          },
+          scaffoldMessengerKey: AppNotifications.messengerKey,
+          builder: (context, child) => BiometricGate(child: child!),
         ),
       ),
     );

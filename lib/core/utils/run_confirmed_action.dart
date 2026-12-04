@@ -76,7 +76,7 @@ Future<bool> runConfirmedAction(
   try {
     await action();
     if (successMessage != null && context.mounted) {
-      AppNotifications.showSuccess(context, successMessage);
+      AppNotifications.show(context, successMessage);
     }
     return true;
   } catch (e, stackTrace) {

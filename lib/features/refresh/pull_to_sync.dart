@@ -12,7 +12,7 @@ Future<void> pullToSync(BuildContext context) async {
   if (userId == null) return;
 
   if (!getIt<ConnectionService>().isConnected.value) {
-    AppNotifications.showInfo(context, "You're offline. Showing your local library.");
+    AppNotifications.show(context, "You're offline. Showing your local library.");
     return;
   }
 

@@ -44,7 +44,7 @@ TrashControllerState useTrashController() {
       await db.restoreFic(fic.id);
       AppHaptics.confirm();
       if (!context.mounted) return;
-      AppNotifications.showSuccess(context, 'Restored "${fic.title}"');
+      AppNotifications.show(context, 'Restored "${fic.title}"');
     } catch (e, st) {
       errorReporter.handle(
         e,
