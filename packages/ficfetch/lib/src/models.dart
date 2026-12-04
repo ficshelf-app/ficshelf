@@ -51,17 +51,7 @@ class FicMetadata {
 }
 
 /// Where a fetch was answered from.
-enum FicSource {
-  ffnApp('the FanFiction.net app'),
-  direct('the original site'),
-  proxy('the original site'),
-  fichub('FicHub');
-
-  const FicSource(this.label);
-
-  /// Reads naturally after "from": "Fetched from the original site."
-  final String label;
-}
+enum FicSource { ffnApp, direct, proxy, fichub }
 
 /// One chapter of a fic. [html] is the chapter body as raw site HTML.
 class Chapter {
