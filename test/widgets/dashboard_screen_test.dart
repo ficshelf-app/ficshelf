@@ -27,6 +27,9 @@ void main() {
     database = createInMemoryDatabase();
     settings = await createTestSettings(biometricsAvailable: true);
     registerTestDeps(database, settings: settings);
+    getIt.registerSingleton<UpdateService>(
+      UpdateService(settings, MockClient((_) async => http.Response('', 404))),
+    );
   });
 
   tearDown(() async {
@@ -307,6 +310,7 @@ void main() {
       isAndroidOverride: true,
     );
     await updateService.checkIfDue();
+    await getIt.unregister<UpdateService>();
     getIt.registerSingleton<UpdateService>(updateService);
 
     await tester.pumpWidget(createTestWidget());

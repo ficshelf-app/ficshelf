@@ -120,8 +120,8 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
   late CurvedAnimation _dockOpacity;
   late Animation<Offset> _dockSlide;
 
-  Stream<Fic?>? _ficStream;
-  Stream<List<Shelf>>? _shelvesStream;
+  late final Stream<Fic?> _ficStream;
+  late final Stream<List<Shelf>> _shelvesStream;
   double _dragOffsetY = 0;
   double _dragResetStartY = 0;
   bool _dismissing = false;
@@ -135,12 +135,8 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
         setState(() => _dragOffsetY = lerpDouble(_dragResetStartY, 0, t)!);
       });
     _initCurves();
-    if (getIt.isRegistered<FicsDao>()) {
-      _ficStream = getIt<FicsDao>().queryFic(widget.fic.id).watchSingleOrNull();
-    }
-    if (getIt.isRegistered<ShelvesDao>()) {
-      _shelvesStream = getIt<ShelvesDao>().queryShelvesForFic(widget.fic.id).watch();
-    }
+    _ficStream = getIt<FicsDao>().queryFic(widget.fic.id).watchSingleOrNull();
+    _shelvesStream = getIt<ShelvesDao>().queryShelvesForFic(widget.fic.id).watch();
   }
 
   void _initCurves() {
@@ -245,18 +241,15 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
   }
 
   Future<void> _onRatingChanged(Fic fic, int rating) async {
-    if (!getIt.isRegistered<FicsDao>()) return;
     try {
       await getIt<FicsDao>().updateRating(fic.id, rating == 0 ? null : rating);
     } catch (e, stackTrace) {
-      if (getIt.isRegistered<ErrorReporter>()) {
-        getIt<ErrorReporter>().handle(
-          e,
-          stackTrace,
-          context: mounted ? context : null,
-          message: "Couldn't update rating. Try again",
-        );
-      }
+      getIt<ErrorReporter>().handle(
+        e,
+        stackTrace,
+        context: mounted ? context : null,
+        message: "Couldn't update rating. Try again",
+      );
     }
   }
 
@@ -321,8 +314,7 @@ class _LibraryQuickTriageOverlayState extends State<_LibraryQuickTriageOverlay>
                                   _EditorialPreviewCard(
                                     fic: activeFic,
                                     update: widget.update,
-                                    showQuickControls:
-                                        widget.showQuickControls && getIt.isRegistered<FicsDao>(),
+                                    showQuickControls: widget.showQuickControls,
                                     onPressed: () => _dismissAndRun(widget.onOpenDetails),
                                     onStatusChanged: (s) =>
                                         unawaited(_onStatusChanged(activeFic, s)),

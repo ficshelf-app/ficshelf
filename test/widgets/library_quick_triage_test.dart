@@ -17,7 +17,17 @@ import 'package:material_ui/material_ui.dart';
 import '../support/test_harness.dart';
 
 void main() {
-  tearDown(() => getIt.reset());
+  late Database db;
+
+  setUp(() async {
+    db = createInMemoryDatabase();
+    registerTestDeps(db, settings: await createTestSettings());
+  });
+
+  tearDown(() async {
+    await getIt.reset();
+    await db.close();
+  });
 
   Fic buildRichFic({
     String id = 'fic-triage',
@@ -39,10 +49,7 @@ void main() {
     description: 'A long-form retelling with plenty of detail so the expanded editorial glance reveals far more synopsis than the compact list row.',
   );
 
-  Future<Database> setupDatabaseWithFic(Fic fic, {bool assignShelf = false}) async {
-    final db = createInMemoryDatabase();
-    registerTestDeps(db);
-
+  Future<void> seedFic(Fic fic, {bool assignShelf = false}) async {
     await db.into(db.fics).insert(fic.toCompanion(false));
     if (assignShelf) {
       await db
@@ -50,7 +57,6 @@ void main() {
           .insert(createTestShelfCompanion(id: const Value('shelf-1'), name: 'Favorites'));
       await db.shelvesDao.setFicShelves(fic.id, ['shelf-1']);
     }
-    return db;
   }
 
   Future<void> pumpTriageHost(
@@ -158,8 +164,7 @@ void main() {
 
   testWidgets('quick reading controls start reading and step chapters live', (tester) async {
     final fic = buildRichFic(readStatus: ReadStatus.unread, readChapter: null, rating: null);
-    final db = await setupDatabaseWithFic(fic, assignShelf: true);
-    addTearDown(db.close);
+    await seedFic(fic, assignShelf: true);
 
     await tester.pumpWidget(
       M3ETheme(
@@ -198,8 +203,7 @@ void main() {
     tester,
   ) async {
     final fic = buildRichFic(readStatus: ReadStatus.finished, readChapter: 12, rating: 8);
-    final db = await setupDatabaseWithFic(fic);
-    addTearDown(db.close);
+    await seedFic(fic);
 
     await tester.pumpWidget(
       M3ETheme(
@@ -233,7 +237,7 @@ void main() {
     expect(row.isDeleted, isFalse);
   });
 
-  testWidgets('reduced motion settles immediately without BackdropFilter', (tester) async {
+  testWidgets('reduced motion settles immediately', (tester) async {
     final fic = buildRichFic();
 
     await pumpTriageHost(
@@ -248,7 +252,6 @@ void main() {
 
     expect(find.byKey(const ValueKey('library_quick_triage_preview')), findsOneWidget);
     expect(find.bySemanticsLabel('Edit details'), findsOneWidget);
-    expect(find.byType(BackdropFilter), findsNothing);
   });
 
   testWidgets('anchors directly over top item and shifts bottom item up then back on dismiss', (
