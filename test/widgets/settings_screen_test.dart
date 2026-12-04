@@ -17,7 +17,6 @@ import 'package:ficshelf/services/fic_refresh_service.dart';
 import 'package:ficshelf/services/metadata_service.dart';
 import 'package:ficshelf/services/refresh_notifications.dart';
 import 'package:ficshelf/services/sync_service.dart';
-import 'package:ficshelf/services/trash_service.dart';
 import 'package:ficshelf/services/user_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -42,8 +41,6 @@ class FakeConnectionService extends Fake implements ConnectionService {
   @override
   final isConnected = ValueNotifier<bool>(true);
 }
-
-class FakeTrashService extends Fake implements TrashService;
 
 class PasswordUserService extends FakeUserService {
   final updatedPasswords = <String>[];
@@ -76,7 +73,6 @@ void main() {
       ..registerSingleton<ConnectionService>(connectionService)
       ..registerSingleton<AutoSyncService>(autoSyncService)
       ..registerSingleton<UserService>(userService)
-      ..registerSingleton<TrashService>(FakeTrashService())
       ..registerSingleton<RefreshNotifications>(RefreshNotifications(database.refreshDao))
       ..registerSingleton<SweepScheduler>(SweepScheduler(settings))
       ..registerSingleton<FicRefreshService>(

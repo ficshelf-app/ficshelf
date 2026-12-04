@@ -602,6 +602,62 @@ void main() {
     });
   });
 
+  group('SyncService.deleteLibrary', () {
+    SyncService serviceWith(SupabaseClient client) =>
+        SyncService(db.ficsDao, db.shelvesDao, db.milestonesDao, client, errorReporter);
+
+    Map<String, dynamic> remoteUnlock(String userId) => remoteRow(
+      MilestoneUnlock(
+        milestoneId: 'fics_1',
+        unlockedAt: DateTime.utc(2024),
+        modifiedAt: DateTime.utc(2024),
+      ),
+      userId,
+    );
+
+    setUp(() => db.ficsDao.createFic(createTestFicsCompanion(id: 'fic-b', title: 'B')));
+
+    test('clears local fics and unlocks and the users remote unlocks', () async {
+      await db.milestonesDao.insertUnlocks(['fics_1'], DateTime.utc(2024));
+      await supabase.from('milestone_unlocks').insert([
+        remoteUnlock('user-1'),
+        remoteUnlock('user-2'),
+      ]);
+
+      await serviceWith(supabase).deleteLibrary('user-1');
+
+      expect(await db.ficsDao.getAllFicsForSync(), isEmpty);
+      expect(await db.milestonesDao.queryUnlocks().get(), isEmpty);
+      expect(await db.ficsDao.getAllPurgesForSync(), hasLength(1));
+      expect(await supabase.from('milestone_unlocks').select().eq('user_id', 'user-1'), isEmpty);
+      expect(await supabase.from('milestone_unlocks').select().eq('user_id', 'user-2'), isNotEmpty);
+    });
+
+    test('clears the library without an online user', () async {
+      await serviceWith(supabase).deleteLibrary(null);
+
+      expect(await db.ficsDao.getAllFicsForSync(), isEmpty);
+      expect(mockHttpClient.writeRequests, 0);
+    });
+
+    test('clears the library when the remote unlock delete fails', () async {
+      final failing = SupabaseClient(
+        'https://test.supabase.co',
+        'test-anon-key',
+        httpClient: MockSupabaseHttpClient(
+          postgrestExceptionTrigger: (_, _, _, _) =>
+              throw const PostgrestException(message: 'boom', code: '500'),
+        ),
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+      );
+
+      await serviceWith(failing).deleteLibrary('user-1');
+
+      expect(await db.ficsDao.getAllFicsForSync(), isEmpty);
+      expect(errorReporter.logCalls, 1);
+    });
+  });
+
   group('SyncService remote apply guard', () {
     test('isApplyingRemoteChanges is true only while applying, and false after', () async {
       final service = SyncService(

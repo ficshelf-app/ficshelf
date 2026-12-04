@@ -115,6 +115,9 @@ class SyncRemote {
     }
   }
 
+  Future<void> deleteMilestoneUnlocks(String userId) =>
+      _send(_supabase.from('milestone_unlocks').delete().eq('user_id', userId));
+
   Future<void> pushFics(List<Fic> fics, String userId) => _push('fics', fics, userId);
 
   Future<void> pushShelves(List<Shelf> shelves, String userId) => _push('shelves', shelves, userId);
