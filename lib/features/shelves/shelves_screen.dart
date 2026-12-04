@@ -7,6 +7,8 @@ import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/features/shelves/use_shelves_controller.dart';
 import 'package:ficshelf/features/shelves/widgets/shelf_browse_card.dart';
+import 'package:ficshelf/prototype/responsive/prototype_pages.dart';
+import 'package:ficshelf/prototype/responsive/responsive.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +49,17 @@ class ShelvesScreen extends HookWidget {
           onPressed: controller.onOpenShelfDialog,
         ),
       ).paddingLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, bottomInset);
+    } else if (isWide(context)) {
+      body = ShelvesWrapGrid(
+        children: [
+          for (final shelfData in snapshot.data!)
+            ShelfBrowseCard(
+              shelfData: shelfData,
+              onTap: () => controller.onOpenShelf(shelfData.stats.shelf),
+              onEdit: () => controller.onOpenShelfDialog(shelfData.stats.shelf),
+            ),
+        ],
+      );
     } else {
       final shelves = snapshot.data!;
       body = ListView.separated(

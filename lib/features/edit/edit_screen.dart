@@ -11,6 +11,7 @@ import 'package:ficshelf/features/edit/widgets/edit_progress_section.dart';
 import 'package:ficshelf/features/edit/widgets/edit_review_section.dart';
 import 'package:ficshelf/features/edit/widgets/edit_source_section.dart';
 import 'package:ficshelf/features/shelves/shelf_edit_sheet.dart';
+import 'package:ficshelf/prototype/responsive/responsive.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -43,62 +44,64 @@ class EditScreen extends HookWidget {
             variant: .standard,
           ),
         ),
-        body: Column(
-          children: [
-            SingleChildScrollView(
-              padding: .only(bottom: AppChrome.shellScrollClearance(context)),
-              child: Form(
-                key: controller.formKey,
-                child: Column(
-                  crossAxisAlignment: .stretch,
-                  children: AnimateList(
-                    interval: 50.ms,
-                    effects: [
-                      const FadeEffect(duration: Duration(milliseconds: 400)),
-                      const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
-                    ],
-                    children: [
-                      IgnorePointer(
-                        ignoring: controller.isLoading,
-                        child: EditSourceSection(
-                          form: form,
-                          isLoading: controller.isLoading,
-                          fetchError: controller.fetchError,
-                          fetchedVia: controller.fetchedVia,
-                          onFetch: controller.onLoadFromUrl,
-                          onPickSourceAndFetch: controller.onPickSourceAndFetch,
-                          onPasteAndFetch: ficId == null ? controller.onPasteAndFetch : null,
+        body: ReadingColumn(
+          child: Column(
+            children: [
+              SingleChildScrollView(
+                padding: .only(bottom: AppChrome.shellScrollClearance(context)),
+                child: Form(
+                  key: controller.formKey,
+                  child: Column(
+                    crossAxisAlignment: .stretch,
+                    children: AnimateList(
+                      interval: 50.ms,
+                      effects: [
+                        const FadeEffect(duration: Duration(milliseconds: 400)),
+                        const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
+                      ],
+                      children: [
+                        IgnorePointer(
+                          ignoring: controller.isLoading,
+                          child: EditSourceSection(
+                            form: form,
+                            isLoading: controller.isLoading,
+                            fetchError: controller.fetchError,
+                            fetchedVia: controller.fetchedVia,
+                            onFetch: controller.onLoadFromUrl,
+                            onPickSourceAndFetch: controller.onPickSourceAndFetch,
+                            onPasteAndFetch: ficId == null ? controller.onPasteAndFetch : null,
+                          ),
+                        ).paddingOnly(top: AppSpacing.sm),
+                        const M3EDivider(
+                          indent: AppSpacing.lg,
+                          endIndent: AppSpacing.lg,
+                        ).paddingSymmetric(vertical: AppSpacing.lg),
+                        IgnorePointer(
+                          ignoring: controller.isLoading,
+                          child: EditDetailsSection(form: form),
+                        ).paddingOnly(bottom: AppSpacing.lg),
+                        EditProgressSection(form: form).paddingOnly(bottom: AppSpacing.lg),
+                        AppSection.titled(
+                          title: 'Shelves',
+                          child: ShelfSelectionFormField(
+                            labelText: 'Add to shelves',
+                            initialSelectedShelfIds: form.selectedShelfIds.value,
+                            onChanged: (value) => form.selectedShelfIds.value = value,
+                            onCreateShelf: ShelfEditSheet.show,
+                          ),
+                        ).paddingOnly(bottom: AppSpacing.lg),
+                        EditReviewSection(form: form).paddingOnly(bottom: AppSpacing.lg),
+                        IgnorePointer(
+                          ignoring: controller.isLoading,
+                          child: EditMetadataSection(form: form),
                         ),
-                      ).paddingOnly(top: AppSpacing.sm),
-                      const M3EDivider(
-                        indent: AppSpacing.lg,
-                        endIndent: AppSpacing.lg,
-                      ).paddingSymmetric(vertical: AppSpacing.lg),
-                      IgnorePointer(
-                        ignoring: controller.isLoading,
-                        child: EditDetailsSection(form: form),
-                      ).paddingOnly(bottom: AppSpacing.lg),
-                      EditProgressSection(form: form).paddingOnly(bottom: AppSpacing.lg),
-                      AppSection.titled(
-                        title: 'Shelves',
-                        child: ShelfSelectionFormField(
-                          labelText: 'Add to shelves',
-                          initialSelectedShelfIds: form.selectedShelfIds.value,
-                          onChanged: (value) => form.selectedShelfIds.value = value,
-                          onCreateShelf: ShelfEditSheet.show,
-                        ),
-                      ).paddingOnly(bottom: AppSpacing.lg),
-                      EditReviewSection(form: form).paddingOnly(bottom: AppSpacing.lg),
-                      IgnorePointer(
-                        ignoring: controller.isLoading,
-                        child: EditMetadataSection(form: form),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ).expanded(),
-          ],
+              ).expanded(),
+            ],
+          ),
         ),
         bottomNavigationBar: FloatingToolbar(
           isReady: controller.isInitialLoadComplete,

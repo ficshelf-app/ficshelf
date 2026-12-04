@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/navigation/shell_navigation.dart';
 import 'package:ficshelf/core/utils/design_tokens.dart';
+import 'package:ficshelf/prototype/responsive/responsive.dart';
 import 'package:material_3_expressive/components/navigation_rail/components/m3e_rail_item_button.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,6 +30,7 @@ class ShellDrawerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (showsRail(context)) return const SizedBox.shrink();
     return M3EIconButton(
       icon: const Icon(M3EIcons.menu),
       tooltip: 'Navigation menu',

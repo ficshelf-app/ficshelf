@@ -10,6 +10,7 @@ import 'package:ficshelf/features/details/widgets/details_reading_hub.dart';
 import 'package:ficshelf/features/details/widgets/details_sliver_hero.dart';
 import 'package:ficshelf/features/details/widgets/details_synopsis_section.dart';
 import 'package:ficshelf/features/details/widgets/details_tag_cloud.dart';
+import 'package:ficshelf/prototype/responsive/responsive.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,58 +27,63 @@ class DetailsScreen extends HookWidget {
 
     return Scaffold(
       extendBody: true,
-      body: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          DetailsSliverHero(
-            isLoading: controller.isLoading,
-            fic: controller.fic,
-            shelves: controller.shelves,
-            manageShelves: controller.onManageShelves,
-            onOpenSource: controller.onOpenSource,
-            update: controller.unseenUpdate,
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.only(
-                top: AppSpacing.md,
-                bottom: AppChrome.shellScrollClearance(context),
-              ),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                spacing: AppSpacing.lg,
-                children: [
-                  DetailsQuickStats(isLoading: controller.isLoading, fic: controller.fic),
-                  Column(
-                    crossAxisAlignment: .stretch,
-                    spacing: AppSpacing.xl,
-                    children: [
-                      DetailsReadingHub(
-                        isLoading: controller.isLoading,
-                        fic: controller.fic,
-                        onRatingChanged: controller.onRatingChanged,
-                        onFinishedDateChanged: controller.onFinishedDateChanged,
-                        onReviewSaved: controller.onReviewSaved,
-                      ).paddingHorizontal(AppSpacing.lg),
-                      DetailsSynopsisSection(isLoading: controller.isLoading, fic: controller.fic),
-                      DetailsTagCloud(
-                        isLoading: controller.isLoading,
-                        tags: controller.tags,
-                        pairings: controller.pairings,
-                        onTagTapped: controller.onTagTapped,
-                      ),
-                      DetailsMetadataSection(
-                        isLoading: controller.isLoading,
-                        fic: controller.fic,
-                        onOpenSource: controller.onOpenSource,
-                      ),
-                    ],
-                  ),
-                ],
+      body: ReadingColumn(
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            DetailsSliverHero(
+              isLoading: controller.isLoading,
+              fic: controller.fic,
+              shelves: controller.shelves,
+              manageShelves: controller.onManageShelves,
+              onOpenSource: controller.onOpenSource,
+              update: controller.unseenUpdate,
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  top: AppSpacing.md,
+                  bottom: AppChrome.shellScrollClearance(context),
+                ),
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  spacing: AppSpacing.lg,
+                  children: [
+                    DetailsQuickStats(isLoading: controller.isLoading, fic: controller.fic),
+                    Column(
+                      crossAxisAlignment: .stretch,
+                      spacing: AppSpacing.xl,
+                      children: [
+                        DetailsReadingHub(
+                          isLoading: controller.isLoading,
+                          fic: controller.fic,
+                          onRatingChanged: controller.onRatingChanged,
+                          onFinishedDateChanged: controller.onFinishedDateChanged,
+                          onReviewSaved: controller.onReviewSaved,
+                        ).paddingHorizontal(AppSpacing.lg),
+                        DetailsSynopsisSection(
+                          isLoading: controller.isLoading,
+                          fic: controller.fic,
+                        ),
+                        DetailsTagCloud(
+                          isLoading: controller.isLoading,
+                          tags: controller.tags,
+                          pairings: controller.pairings,
+                          onTagTapped: controller.onTagTapped,
+                        ),
+                        DetailsMetadataSection(
+                          isLoading: controller.isLoading,
+                          fic: controller.fic,
+                          onOpenSource: controller.onOpenSource,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: FloatingToolbar(
         isReady: controller.isPageReady,

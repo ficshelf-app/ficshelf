@@ -7,6 +7,8 @@ import 'package:ficshelf/features/settings/widgets/settings_danger_zone_section.
 import 'package:ficshelf/features/settings/widgets/settings_data_section.dart';
 import 'package:ficshelf/features/settings/widgets/settings_integrations_section.dart';
 import 'package:ficshelf/features/settings/widgets/settings_security_section.dart';
+import 'package:ficshelf/prototype/responsive/prototype_pages.dart';
+import 'package:ficshelf/prototype/responsive/responsive.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,8 +18,12 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const appBar = M3EAppBar.top(leading: ShellDrawerButton(), title: Text('Settings'));
+    if (isWide(context)) {
+      return const Scaffold(appBar: appBar, body: SettingsTwoColumn());
+    }
     return Scaffold(
-      appBar: const M3EAppBar.top(leading: ShellDrawerButton(), title: Text('Settings')),
+      appBar: appBar,
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: .stretch,

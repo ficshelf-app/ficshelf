@@ -4,6 +4,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:auto_route/auto_route.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
+import 'package:ficshelf/prototype/responsive/responsive.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -105,6 +106,10 @@ void pushDetailsWithCover(
   GlobalKey? coverKey,
   bool navigate = false,
 }) {
+  if (FicPaneScope.maybeOf(context) case final pane?) {
+    pane.onSelect(fic.id);
+    return;
+  }
   void openRoute() {
     final route = DetailsRoute(ficId: fic.id, initialFic: fic);
     if (navigate) {

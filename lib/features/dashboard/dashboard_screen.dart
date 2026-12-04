@@ -9,6 +9,8 @@ import 'package:ficshelf/features/dashboard/widgets/dashboard_quick_update_carou
 import 'package:ficshelf/features/dashboard/widgets/dashboard_stats_section.dart';
 import 'package:ficshelf/features/dashboard/widgets/discovery_section.dart';
 import 'package:ficshelf/features/dashboard/widgets/fic_updates_summary.dart';
+import 'package:ficshelf/prototype/responsive/prototype_pages.dart';
+import 'package:ficshelf/prototype/responsive/responsive.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,9 +32,33 @@ class DashboardScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final controller = useDashboardController(isAndroidWebOverride: isAndroidWebOverride);
+    final banners = [
+      DashboardBannerDeck(
+        banners: controller.banners,
+        onDismissAll: controller.onDismissAllBanners,
+      ),
+      FicUpdatesSummary(
+        updates: controller.ficUpdates,
+        onMarkSeen: controller.onMarkUpdatesSeen,
+        onOpenFic: controller.onOpenFic,
+      ),
+    ];
+    final stats = DashboardStatsSection(start: start, end: end, preset: preset);
+    const appBar = M3EAppBar.top(leading: ShellDrawerButton(), title: Text('Dashboard'));
+
+    if (isWide(context)) {
+      return Scaffold(
+        appBar: appBar,
+        body: DashboardColumns(
+          banners: banners,
+          reading: controller.currentlyReading,
+          stats: stats,
+        ),
+      );
+    }
 
     return Scaffold(
-      appBar: const M3EAppBar.top(leading: ShellDrawerButton(), title: Text('Dashboard')),
+      appBar: appBar,
       body: M3ERefreshIndicator.contained(
         onRefresh: controller.onRefresh,
         child: SingleChildScrollView(

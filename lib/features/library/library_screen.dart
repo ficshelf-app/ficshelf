@@ -6,6 +6,8 @@ import 'package:ficshelf/features/library/widgets/library_filter_bar.dart';
 import 'package:ficshelf/features/library/widgets/library_paged_list.dart';
 import 'package:ficshelf/features/library/widgets/library_scroll_to_top_fab.dart';
 import 'package:ficshelf/features/library/widgets/library_search_bar.dart';
+import 'package:ficshelf/prototype/responsive/prototype_pages.dart';
+import 'package:ficshelf/prototype/responsive/responsive.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,7 +54,7 @@ class LibraryScreen extends HookWidget {
     );
     final controller = useLibraryController(query: query);
 
-    return PopScope(
+    final screen = PopScope(
       onPopInvokedWithResult: (didPop, result) {
         if (controller.searchFocusNode.hasFocus) {
           controller.searchFocusNode.unfocus();
@@ -113,5 +115,6 @@ class LibraryScreen extends HookWidget {
         floatingActionButtonLocation: .endFloat,
       ),
     );
+    return isWide(context) ? LibraryListDetail(list: screen) : screen;
   }
 }

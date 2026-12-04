@@ -9,6 +9,8 @@ import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/widgets/shell_bottom_bar.dart';
 import 'package:ficshelf/core/widgets/shell_drawer.dart';
 import 'package:ficshelf/injector.dart';
+import 'package:ficshelf/prototype/responsive/prototype_shell_rail.dart';
+import 'package:ficshelf/prototype/responsive/responsive.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +20,7 @@ class LayoutScreen extends HookWidget {
   const new({super.key});
 
   static final _shellScaffoldKey = GlobalKey<ScaffoldState>();
+  static const Set<String> _readingColumnRoutes = {MilestonesRoute.name, TrashRoute.name};
 
   void _openDrawer() => _shellScaffoldKey.currentState?.openDrawer();
 
@@ -57,28 +60,49 @@ class LayoutScreen extends HookWidget {
       ],
       builder: (context, content) {
         final router = context.router;
+        final rail = showsRail(context);
+        final page = ShellCoverScope(
+          covered: ModalRoute.isCurrentOf(context) != true,
+          child: content,
+        );
         return ShellDrawerScope(
           openDrawer: _openDrawer,
           child: Scaffold(
             key: _shellScaffoldKey,
             extendBody: true,
-            body: ShellCoverScope(covered: ModalRoute.isCurrentOf(context) != true, child: content),
+            body: rail
+                ? Row(
+                    children: [
+                      PrototypeShellRail(
+                        onAdd: () => _openAdd(context),
+                        onLucky: () => _showLucky(context),
+                      ),
+                      Expanded(
+                        child: _readingColumnRoutes.contains(router.topRoute.name)
+                            ? ReadingColumn(child: page)
+                            : page,
+                      ),
+                    ],
+                  )
+                : page,
             drawer: ShellDrawer(onLucky: () => _showLucky(context)),
-            bottomNavigationBar: ShellBottomBar(
-              currentIndex: ShellDestinations.bottomBar.indexWhere(
-                (d) => d.name == router.topRoute.name,
-              ),
-              onSelect: (index) {
-                final destination = ShellDestinations.bottomBar[index];
-                if (destination == ShellDestinations.library &&
-                    router.topRoute.name == LibraryRoute.name) {
-                  requestLibrarySearchFocus();
-                  return;
-                }
-                router.goToShellDestination(destination.route());
-              },
-              onAdd: () => _openAdd(context),
-            ),
+            bottomNavigationBar: rail
+                ? null
+                : ShellBottomBar(
+                    currentIndex: ShellDestinations.bottomBar.indexWhere(
+                      (d) => d.name == router.topRoute.name,
+                    ),
+                    onSelect: (index) {
+                      final destination = ShellDestinations.bottomBar[index];
+                      if (destination == ShellDestinations.library &&
+                          router.topRoute.name == LibraryRoute.name) {
+                        requestLibrarySearchFocus();
+                        return;
+                      }
+                      router.goToShellDestination(destination.route());
+                    },
+                    onAdd: () => _openAdd(context),
+                  ),
           ),
         );
       },
