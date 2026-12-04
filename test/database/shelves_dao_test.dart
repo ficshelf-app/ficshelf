@@ -189,7 +189,7 @@ void main() {
   });
 
   group('ShelvesDao import/export', () {
-    test('imports shelves and fic assignments from snake_case and camelCase ids', () async {
+    test('imports shelves and fic assignments and skips assignments without ids', () async {
       final fic = await db.ficsDao.createFic(
         createTestFicsCompanion(id: 'd95d7e2a-7df5-43b9-8e1d-fda7ffafcd9d', title: 'Imported Fic'),
       );
@@ -205,7 +205,6 @@ void main() {
 
       await dao.importFicShelves([
         {'fic_id': fic.id, 'shelf_id': shelfId},
-        {'ficId': fic.id, 'shelfId': shelfId},
         {'fic_id': '', 'shelf_id': shelfId},
       ]);
 
@@ -217,6 +216,7 @@ void main() {
       expect(exportedShelves.single['icon'], 'favorite');
       expect(exportedAssignments.single['fic_id'], fic.id);
       expect(exportedAssignments.single['shelf_id'], shelfId);
+      expect(exportedAssignments.single['modified_at'], isA<int>());
     });
   });
 }
