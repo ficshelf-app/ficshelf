@@ -1,4 +1,5 @@
 import 'package:html/dom.dart';
+import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart';
 
 import '../exceptions.dart';
@@ -37,6 +38,11 @@ String? htmlToText(Node? node) {
       .replaceAll(_blankLineRun, '\n\n')
       .trim();
 }
+
+/// Plain text of [text], which may hold HTML: markup is dropped, entities
+/// are decoded, and its own line breaks are kept.
+String plainText(String text) =>
+    htmlToText(html_parser.parseFragment(text.replaceAll('\n', '<br>')))!;
 
 const htmlAccept =
     'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8';
