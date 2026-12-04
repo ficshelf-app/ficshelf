@@ -63,6 +63,10 @@ class EditScreen extends HookWidget {
       ignoring: controller.isLoading,
       child: EditMetadataSection(form: form),
     );
+    final divider = const M3EDivider(
+      indent: AppSpacing.lg,
+      endIndent: AppSpacing.lg,
+    ).paddingSymmetric(vertical: AppSpacing.lg);
 
     return PopScope(
       canPop: !controller.hasUnsavedChanges && !controller.isSaving,
@@ -87,8 +91,8 @@ class EditScreen extends HookWidget {
                       icon: const Icon(M3EIcons.content_paste),
                       label: const Text('Paste'),
                       onPressed: controller.isLoading ? null : controller.onPasteAndFetch,
-                    ),
-                  if (ficId != null)
+                    )
+                  else
                     M3EIconButton(
                       icon: Icon(M3EIcons.delete_rounded, color: scheme.error),
                       tooltip: 'Delete fic',
@@ -117,80 +121,61 @@ class EditScreen extends HookWidget {
               top: AppSpacing.sm,
               bottom: wide ? AppSpacing.xxl : AppChrome.toolbarScrollClearance(context),
             ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                if (constraints.maxWidth >= 900) {
-                  return Align(
-                    alignment: .topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1120),
-                      child: Padding(
-                        padding: const .symmetric(horizontal: AppSpacing.lg),
-                        child: Row(
-                          crossAxisAlignment: .start,
-                          spacing: AppSpacing.xl,
-                          children: [
-                            Expanded(
-                              flex: 6,
-                              child: Column(
-                                crossAxisAlignment: .stretch,
-                                children: [
-                                  sourceSection,
-                                  const M3EDivider(
-                                    indent: AppSpacing.lg,
-                                    endIndent: AppSpacing.lg,
-                                  ).paddingSymmetric(vertical: AppSpacing.lg),
-                                  detailsSection,
-                                ],
-                              ),
+            child: wide
+                ? ReadingColumn(
+                    maxWidth: 1120,
+                    child: Padding(
+                      padding: const .symmetric(horizontal: AppSpacing.lg),
+                      child: Row(
+                        crossAxisAlignment: .start,
+                        spacing: AppSpacing.xl,
+                        children: [
+                          Expanded(
+                            flex: 6,
+                            child: Column(
+                              crossAxisAlignment: .stretch,
+                              children: [sourceSection, divider, detailsSection],
                             ),
-                            Expanded(
-                              flex: 5,
-                              child: Column(
-                                crossAxisAlignment: .stretch,
-                                spacing: AppSpacing.lg,
-                                children: [
-                                  progressSection,
-                                  shelvesSection,
-                                  reviewSection,
-                                  metadataSection,
-                                ],
-                              ),
+                          ),
+                          Expanded(
+                            flex: 5,
+                            child: Column(
+                              crossAxisAlignment: .stretch,
+                              spacing: AppSpacing.lg,
+                              children: [
+                                progressSection,
+                                shelvesSection,
+                                reviewSection,
+                                metadataSection,
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
-                  );
-                }
-
-                return ReadingColumn(
-                  maxWidth: 640,
-                  child: Column(
-                    crossAxisAlignment: .stretch,
-                    children: AnimateList(
-                      interval: 50.ms,
-                      effects: [
-                        const FadeEffect(duration: Duration(milliseconds: 400)),
-                        const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
-                      ],
-                      children: [
-                        sourceSection,
-                        const M3EDivider(
-                          indent: AppSpacing.lg,
-                          endIndent: AppSpacing.lg,
-                        ).paddingSymmetric(vertical: AppSpacing.lg),
-                        detailsSection.paddingOnly(bottom: AppSpacing.lg),
-                        progressSection.paddingOnly(bottom: AppSpacing.lg),
-                        shelvesSection.paddingOnly(bottom: AppSpacing.lg),
-                        reviewSection.paddingOnly(bottom: AppSpacing.lg),
-                        metadataSection,
-                      ],
+                  )
+                : ReadingColumn(
+                    maxWidth: 640,
+                    child: Column(
+                      crossAxisAlignment: .stretch,
+                      children: AnimateList(
+                        interval: 50.ms,
+                        effects: [
+                          const FadeEffect(duration: Duration(milliseconds: 400)),
+                          const SlideEffect(begin: Offset(0, 0.05), curve: Curves.easeOutQuad),
+                        ],
+                        children: [
+                          sourceSection,
+                          divider,
+                          detailsSection.paddingOnly(bottom: AppSpacing.lg),
+                          progressSection.paddingOnly(bottom: AppSpacing.lg),
+                          shelvesSection.paddingOnly(bottom: AppSpacing.lg),
+                          reviewSection.paddingOnly(bottom: AppSpacing.lg),
+                          metadataSection,
+                        ],
+                      ),
                     ),
                   ),
-                );
-              },
-            ),
           ),
         ),
         bottomNavigationBar: wide
@@ -212,8 +197,8 @@ class EditScreen extends HookWidget {
                       label: 'Paste',
                       onPressed: controller.onPasteAndFetch,
                       enabled: !controller.isLoading,
-                    ),
-                  if (ficId != null)
+                    )
+                  else
                     M3EToolbarAction(
                       icon: M3EIcons.delete_rounded,
                       onPressed: controller.onDelete,
