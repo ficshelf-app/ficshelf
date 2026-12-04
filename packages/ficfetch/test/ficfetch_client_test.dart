@@ -215,7 +215,7 @@ void main() {
         'https://archiveofourown.org/works/12345',
         ao3SessionToken: 'bad token!',
       ),
-      throwsA(isA<UnsupportedUrlError>()),
+      throwsA(isA<AuthRequiredError>()),
     );
   });
 
@@ -721,7 +721,7 @@ void main() {
           'https://archiveofourown.org/works/16957743',
           ao3SessionToken: 'bad;token',
         ),
-        throwsA(isA<UnsupportedUrlError>()),
+        throwsA(isA<AuthRequiredError>()),
       );
     });
 

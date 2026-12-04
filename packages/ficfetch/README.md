@@ -321,8 +321,8 @@ All exceptions extend the sealed `FicfetchException` class. Each `*Exception` al
 
 | Exception | Meaning |
 |-----------|---------|
-| `UnsupportedUrlError` (`UnsupportedUrlException`) | URL host not recognized, missing required identifiers, or invalid AO3 token format |
-| `AuthRequiredError` (`AuthRequiredException`) | Story requires authentication (restricted AO3 work or rejected FFN session token) |
+| `UnsupportedUrlError` (`UnsupportedUrlException`) | URL host not recognized or missing required identifiers |
+| `AuthRequiredError` (`AuthRequiredException`) | Story requires authentication (restricted AO3 work, malformed AO3 session token, or rejected FFN session token) |
 | `AuthFailedError` (`AuthFailedException`) | Login failed (e.g. invalid username/email or password) |
 | `StoryNotFoundError` (`StoryNotFoundException`) | Story not found on the target site |
 | `ChapterLimitError` (`ChapterLimitException`) | FFN story exceeds `ffnScrapeLimit` chapters when scraped without a working FFN app login |

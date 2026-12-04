@@ -642,7 +642,7 @@ class FicfetchClient {
 
   static void _validateAo3Token(Site site, String? token) {
     if (site == Site.ao3 && token != null && !validateSessionToken(token)) {
-      throw UnsupportedUrlError('Invalid AO3 session token');
+      throw AuthRequiredError('Invalid AO3 session token');
     }
   }
 
