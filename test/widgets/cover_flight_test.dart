@@ -1,7 +1,6 @@
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/navigation/cover_flight.dart';
 import 'package:ficshelf/core/theme/themes.dart';
-import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/fic_cover.dart';
 import 'package:ficshelf/features/details/widgets/details_sliver_hero.dart';
 import 'package:ficshelf/features/download/download_screen.dart';
@@ -17,13 +16,11 @@ void main() {
   late Database db;
 
   setUp(() {
-    CustomShimmer.disableShimmer = true;
     db = createInMemoryDatabase();
     registerTestDeps(db);
   });
 
   tearDown(() async {
-    CustomShimmer.disableShimmer = false;
     await getIt.reset();
     await db.close();
   });

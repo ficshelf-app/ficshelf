@@ -3,7 +3,6 @@ import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/settings.dart';
-import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/features/settings/settings_screen.dart';
 import 'package:ficshelf/features/settings/widgets/settings_account_hero.dart';
 import 'package:ficshelf/features/settings/widgets/settings_danger_zone_section.dart';
@@ -437,8 +436,6 @@ void main() {
   testWidgets('fic count hides chevron tell and still opens word cloud after 5 taps', (
     tester,
   ) async {
-    CustomShimmer.disableShimmer = true;
-    addTearDown(() => CustomShimmer.disableShimmer = false);
     setupViewport(tester);
     await database.ficsDao.createFic(createTestFicsCompanion(tags: '["Slow Burn"]'));
 

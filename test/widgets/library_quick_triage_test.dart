@@ -5,7 +5,6 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/theme/themes.dart';
-import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/domain/chapter_step_buttons.dart';
 import 'package:ficshelf/core/widgets/fields/star_rating_form_field.dart';
 import 'package:ficshelf/features/library/widgets/library_item.dart';
@@ -18,11 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import '../support/test_harness.dart';
 
 void main() {
-  setUp(() => CustomShimmer.disableShimmer = true);
-  tearDown(() async {
-    CustomShimmer.disableShimmer = false;
-    await getIt.reset();
-  });
+  tearDown(() => getIt.reset());
 
   Fic buildRichFic({
     String id = 'fic-triage',

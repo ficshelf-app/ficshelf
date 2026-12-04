@@ -1,5 +1,4 @@
 import 'package:ficshelf/core/theme/themes.dart';
-import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/core/widgets/sealed_header.dart';
 import 'package:ficshelf/features/dashboard/widgets/stats/stat_card.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -8,15 +7,8 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  setUp(() {
-    CustomShimmer.disableShimmer = true;
-    Animate.defaultDuration = .zero;
-  });
-
-  tearDown(() {
-    CustomShimmer.disableShimmer = false;
-    Animate.defaultDuration = const Duration(milliseconds: 300);
-  });
+  setUp(() => Animate.defaultDuration = .zero);
+  tearDown(() => Animate.defaultDuration = const Duration(milliseconds: 300));
 
   testWidgets('lead card keeps its tone and seal across loading, error and data', (tester) async {
     final snapshots = [

@@ -5,7 +5,6 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/model/read_status.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/core/utils/settings.dart';
-import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:ficshelf/features/dashboard/dashboard_screen.dart';
 import 'package:ficshelf/features/dashboard/widgets/fic_updates_sheet.dart';
 import 'package:ficshelf/injector.dart';
@@ -24,7 +23,6 @@ void main() {
   late Settings settings;
 
   setUp(() async {
-    CustomShimmer.disableShimmer = true;
     Animate.defaultDuration = .zero;
     database = createInMemoryDatabase();
     settings = await createTestSettings(biometricsAvailable: true);
@@ -32,7 +30,6 @@ void main() {
   });
 
   tearDown(() async {
-    CustomShimmer.disableShimmer = false;
     Animate.defaultDuration = const Duration(milliseconds: 300);
     await getIt.reset();
     await database.close();

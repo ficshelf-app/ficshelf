@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ficshelf/core/widgets/custom_shimmer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// `testWidgets` passes its own `binding.defaultTestTimeout` (10 minutes) to
@@ -14,5 +15,6 @@ class _FastFailBinding extends AutomatedTestWidgetsFlutterBinding {
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   _FastFailBinding();
+  CustomShimmer.disableShimmer = true;
   await testMain();
 }
