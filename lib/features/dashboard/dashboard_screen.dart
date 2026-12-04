@@ -33,7 +33,6 @@ class DashboardScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = isWide(context);
     final controller = useDashboardController(isAndroidWebOverride: isAndroidWebOverride);
     final isRefreshing = useState(false);
     Future<void> refresh() async {
@@ -58,79 +57,65 @@ class DashboardScreen extends HookWidget {
       ),
     ];
     final stats = DashboardStatsSection(start: start, end: end, preset: preset);
-    final appBar = M3EAppBar.top(
-      leading: shellDrawerLeading(context),
-      title: const Text('Dashboard'),
-      actions: showsRail(context)
-          ? [
-              M3EIconButton(
-                tooltip: 'Refresh library',
-                onPressed: isRefreshing.value ? null : refresh,
-                variant: .standard,
-                icon: isRefreshing.value
-                    ? const M3ELoadingIndicator(size: AppIconSize.lg)
-                    : const Icon(M3EIcons.refresh_rounded),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-            ]
-          : null,
-    );
-
-    if (wide) {
-      return Scaffold(
-        appBar: appBar,
-        body: DashboardColumns(
-          banners: banners,
-          reading: controller.currentlyReading,
-          onViewAllReading: controller.onViewAllReading,
-          stats: stats,
-          shelves: controller.shelves,
-          milestoneProgress: controller.milestoneProgress,
-        ),
-      );
-    }
 
     return Scaffold(
-      appBar: appBar,
-      body: M3ERefreshIndicator.contained(
-        onRefresh: controller.onRefresh,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: Column(
-            children: [
-              DashboardBannerDeck(
-                banners: controller.banners,
-                onDismissAll: controller.onDismissAllBanners,
-              ),
-              FicUpdatesSummary(
-                updates: controller.ficUpdates,
-                onMarkSeen: controller.onMarkUpdatesSeen,
-                onOpenFic: controller.onOpenFic,
-              ),
-              DashboardQuickUpdateCarousel(
-                currentlyReading: controller.currentlyReading,
-                onViewAll: controller.onViewAllReading,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              DashboardStatsSection(start: start, end: end, preset: preset),
-              const SizedBox(height: AppSpacing.md),
-              if (controller.milestoneProgress case final progress?) ...[
-                DashboardMilestonesCard(progress),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              const AppSection(
-                header: AppSectionHeader(title: 'Discovery'),
-                child: DiscoverySection(),
-              ),
-              if (controller.shelves.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.md),
-                DashboardShelvesSection(controller.shelves),
-              ],
-              SizedBox(height: AppChrome.shellScrollClearance(context)),
-            ],
-          ),
-        ),
+      appBar: M3EAppBar.top(
+        leading: shellDrawerLeading(context),
+        title: const Text('Dashboard'),
+        actions: showsRail(context)
+            ? [
+                M3EIconButton(
+                  tooltip: 'Refresh library',
+                  onPressed: isRefreshing.value ? null : refresh,
+                  variant: .standard,
+                  icon: isRefreshing.value
+                      ? const M3ELoadingIndicator(size: AppIconSize.lg)
+                      : const Icon(M3EIcons.refresh_rounded),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+              ]
+            : null,
       ),
+      body: isWide(context)
+          ? DashboardColumns(
+              banners: banners,
+              reading: controller.currentlyReading,
+              onViewAllReading: controller.onViewAllReading,
+              stats: stats,
+              shelves: controller.shelves,
+              milestoneProgress: controller.milestoneProgress,
+            )
+          : M3ERefreshIndicator.contained(
+              onRefresh: controller.onRefresh,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Column(
+                  children: [
+                    ...banners,
+                    DashboardQuickUpdateCarousel(
+                      currentlyReading: controller.currentlyReading,
+                      onViewAll: controller.onViewAllReading,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    stats,
+                    const SizedBox(height: AppSpacing.md),
+                    if (controller.milestoneProgress case final progress?) ...[
+                      DashboardMilestonesCard(progress),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                    const AppSection(
+                      header: AppSectionHeader(title: 'Discovery'),
+                      child: DiscoverySection(),
+                    ),
+                    if (controller.shelves.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      DashboardShelvesSection(controller.shelves),
+                    ],
+                    SizedBox(height: AppChrome.shellScrollClearance(context)),
+                  ],
+                ),
+              ),
+            ),
     );
   }
 }
