@@ -134,4 +134,29 @@ void main() {
     expect(stats.topTags, isEmpty);
     expect(stats.waits, isEmpty);
   });
+
+  test('ships match across FFN and AO3 spellings and skip platonic relationships', () async {
+    final june = DateTime(2026, 6, 1, 21);
+    await finish('AO3', june, pairings: '["Harry Potter/Ginny Weasley"]');
+    await finish('AO3 again', june, pairings: '["Harry Potter/Ginny Weasley"]');
+    await finish('FFN', june, pairings: '["Harry P./Ginny W."]');
+    await finish('Reversed', june, pairings: '["Ginny Weasley/Harry Potter (background)"]');
+    await finish(
+      'Gen',
+      june,
+      pairings: '["Hermione Granger & Harry Potter", "Hermione Granger & Harry Potter"]',
+    );
+    await finish('Parents', june, pairings: '["James Potter/Lily Evans Potter"]');
+    await finish('Next gen', june, pairings: '["James Sirius Potter/Lily Evans Potter"]');
+
+    final stats = await db.loadWrappedStats(2026);
+
+    expect(stats.topPairings.first, (name: 'Harry Potter/Ginny Weasley', fics: 4));
+    expect(stats.topPairings.map((p) => p.name), isNot(contains(contains('&'))));
+    expect(stats.topPairings, hasLength(3), reason: 'James Potter and James Sirius Potter differ');
+    expect(
+      stats.withPairing('Harry P./Ginny W.').map((f) => f.title),
+      unorderedEquals(['AO3', 'AO3 again', 'FFN', 'Reversed']),
+    );
+  });
 }

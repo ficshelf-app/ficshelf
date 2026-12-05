@@ -11,6 +11,25 @@ final _nonAlphanumeric = RegExp(r'[^\p{L}\p{N}]', unicode: true);
 
 String _tagKey(String tag) => tag.toLowerCase().replaceAll(_nonAlphanumeric, '');
 
+final _nameQualifier = RegExp(r'\s*[(|].*$');
+final _nameBreak = RegExp(r'[\s.]+');
+
+String _bareName(String name) => name.replaceFirst(_nameQualifier, '');
+
+/// FFN shortens surnames ("Harry P."), AO3 spells them out ("Harry Potter"):
+/// both become "harry p".
+String _personKey(String name) {
+  final words = _bareName(name).toLowerCase().split(_nameBreak).where((w) => w.isNotEmpty);
+  return [?words.firstOrNull, for (final word in words.skip(1)) word[0]].join(' ');
+}
+
+String _pairingKey(String pairing) =>
+    (pairing.split('/').map(_personKey).toList()..sort()).join('/');
+
+int _spelledOutLength(String pairing) => pairing.split('/').map(_bareName).join('/').length;
+
+bool _isRomantic(String pairing) => pairing.contains('/');
+
 final class WrappedStats {
   new({
     required this.year,
@@ -39,11 +58,15 @@ final class WrappedStats {
 
   late final List<Ranked> topTags = _rank(finished.map((f) => f.tagList));
 
-  late final List<Ranked> topPairings = _rank(finished.map((f) => f.pairingList));
+  late final List<Ranked> topPairings = _rank(
+    finished.map((f) => f.pairingList.where(_isRomantic)),
+    keyOf: _pairingKey,
+    fullness: _spelledOutLength,
+  );
 
   List<Fic> withPairing(String pairing) => [
     for (final fic in finished)
-      if (fic.pairingList.any((p) => _tagKey(p) == _tagKey(pairing))) fic,
+      if (fic.pairingList.any((p) => _isRomantic(p) && _pairingKey(p) == _pairingKey(pairing))) fic,
   ];
 
   late final AuthorOfYear? authorOfYear = _authorOfYear();
@@ -117,21 +140,29 @@ final class WrappedStats {
     return counts;
   }
 
-  static List<Ranked> _rank(Iterable<Iterable<String>> perFic) {
+  static List<Ranked> _rank(
+    Iterable<Iterable<String>> perFic, {
+    String Function(String) keyOf = _tagKey,
+    int Function(String spelling)? fullness,
+  }) {
     final ficCounts = <String, int>{};
     final spellings = <String, Map<String, int>>{};
     for (final names in perFic) {
-      final byKey = {for (final name in names) _tagKey(name): name.trim()}..remove('');
+      final byKey = {for (final name in names) keyOf(name): name.trim()}..remove('');
       for (final MapEntry(:key, value: spelling) in byKey.entries) {
         ficCounts.update(key, (n) => n + 1, ifAbsent: () => 1);
         spellings.putIfAbsent(key, () => {}).update(spelling, (n) => n + 1, ifAbsent: () => 1);
       }
     }
-    String commonest(String key) =>
-        spellings[key]!.entries.reduce((a, b) => b.value > a.value ? b : a).key;
+    int compare(MapEntry<String, int> a, MapEntry<String, int> b) =>
+        switch (fullness == null ? 0 : fullness(a.key).compareTo(fullness(b.key))) {
+          0 => a.value.compareTo(b.value),
+          final byLength => byLength,
+        };
+    String best(String key) =>
+        spellings[key]!.entries.reduce((a, b) => compare(b, a) > 0 ? b : a).key;
     return [
-      for (final MapEntry(:key, value: fics) in ficCounts.entries)
-        (name: commonest(key), fics: fics),
+      for (final MapEntry(:key, value: fics) in ficCounts.entries) (name: best(key), fics: fics),
     ]..sort(
       (a, b) => switch (b.fics.compareTo(a.fics)) {
         0 => a.name.compareTo(b.name),
