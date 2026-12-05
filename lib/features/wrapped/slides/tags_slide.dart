@@ -72,7 +72,7 @@ class TagsSlide extends WrappedSlide {
                         ),
                       ],
                     ),
-                    Text(top.name, style: WrappedText.serif(46).copyWith(height: 1.05)),
+                    Text(top.name, style: WrappedText.name(50)),
                     if (share != null)
                       Text(
                         'Tagged on $share of the fics you finished.',
@@ -111,7 +111,7 @@ class TagsSlide extends WrappedSlide {
                         ),
                         Text(
                           tag.name,
-                          style: WrappedText.serif(22).copyWith(height: 1.15),
+                          style: WrappedText.title(19).copyWith(fontWeight: const FontWeight(650)),
                         ).expanded(),
                         Text(
                           plural(tag.fics, 'fic'),

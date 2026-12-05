@@ -50,11 +50,19 @@ class UnfinishedSlide extends WrappedSlide {
               Entrance(100, child: Text('Unfinished business', style: label)),
               Entrance(
                 250,
-                child: Text(
+                child: Text.rich(
                   abandonedCount == 0
-                      ? "You didn't walk away from a single fic."
-                      : 'You walked away from ${plural(abandonedCount, 'fic')}.',
-                  style: WrappedText.serif(44).copyWith(height: 1.05),
+                      ? TextSpan(
+                          text: "You didn't walk away from ",
+                          children: [emphasised('a single fic.', color: palette.accent)],
+                        )
+                      : TextSpan(
+                          text: 'You walked away from ',
+                          children: [
+                            emphasised('${plural(abandonedCount, 'fic')}.', color: palette.accent),
+                          ],
+                        ),
+                  style: WrappedText.headline(46),
                 ),
               ),
               if (abandonPoint != null) ...[

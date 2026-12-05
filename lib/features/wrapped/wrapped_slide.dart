@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 export 'package:ficshelf/features/wrapped/wrapped_tokens.dart';
 
 abstract final class WrappedText {
-  static const serifFamily = 'EBGaramond';
   static const label = TextStyle(
     fontSize: 18,
     fontWeight: FontWeight.w500,
@@ -23,8 +22,28 @@ abstract final class WrappedText {
     fontVariations: [FontVariation('opsz', 13)],
   );
 
-  static TextStyle serif(double size, {FontWeight weight = FontWeight.w600}) =>
-      TextStyle(fontFamily: serifFamily, fontSize: size, height: 1.1, fontWeight: weight);
+  static const heavy = FontWeight(850);
+
+  static TextStyle headline(double size) =>
+      _sized(size, height: 1.02, weight: FontWeight.w300, tracking: -0.025);
+
+  static TextStyle name(double size) => _sized(size, height: 1, weight: heavy, tracking: -0.03);
+
+  static TextStyle title(double size) =>
+      _sized(size, height: 1.15, weight: FontWeight.w700, tracking: -0.01);
+
+  static TextStyle _sized(
+    double size, {
+    required double height,
+    required FontWeight weight,
+    required double tracking,
+  }) => TextStyle(
+    fontSize: size,
+    height: height,
+    fontWeight: weight,
+    letterSpacing: tracking * size,
+    fontVariations: [FontVariation('opsz', size.clamp(8, 144))],
+  );
 
   static TextStyle number(double size) => TextStyle(
     fontSize: size,
@@ -42,6 +61,11 @@ abstract class WrappedSlide extends StatelessWidget {
 
   static const horizontalPadding = EdgeInsets.symmetric(horizontal: WrappedSpace.gutter);
 }
+
+TextSpan emphasised(String text, {Color? color}) => TextSpan(
+  text: text,
+  style: TextStyle(fontWeight: WrappedText.heavy, color: color),
+);
 
 String plural(int n, String unit) =>
     '${NumberFormat.decimalPattern().format(n)} ${n == 1 ? unit : '${unit}s'}';

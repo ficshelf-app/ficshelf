@@ -58,7 +58,7 @@ class AuthorSlide extends WrappedSlide {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(author.name, style: WrappedText.serif(50).copyWith(height: 1)),
+                  child: Text(author.name, style: WrappedText.name(48)),
                 ),
               ),
             ],

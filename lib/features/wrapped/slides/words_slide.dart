@@ -92,7 +92,11 @@ class WordsSlide extends WrappedSlide {
                             '${ratio.toStringAsFixed(1)}×',
                             style: WrappedText.number(56).copyWith(color: palette.accent),
                           ),
-                          Text(yardstick.title, style: WrappedText.serif(22)),
+                          Text(
+                            yardstick.title,
+                            style: WrappedText.title(22)
+                                .copyWith(fontWeight: const FontWeight(750)),
+                          ),
                         ],
                       ),
                     ),
@@ -150,7 +154,12 @@ class _BookStack extends StatelessWidget {
                   maxLines: 1,
                   overflow: .clip,
                   softWrap: false,
-                  style: WrappedText.serif(12).copyWith(color: cloth.accent, letterSpacing: 0.5),
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.4,
+                    color: cloth.accent,
+                  ),
                 ),
         ),
       );

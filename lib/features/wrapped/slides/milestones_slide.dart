@@ -72,13 +72,13 @@ class MilestonesSlide extends WrappedSlide {
                       text: '${plural(milestones.length, 'new badge')}.',
                       children: [
                         if (secret > 0)
-                          TextSpan(
-                            text: '\n$secret ${secret == 1 ? 'was' : 'were'} secret.',
-                            style: TextStyle(color: palette.accent),
+                          emphasised(
+                            '\n$secret ${secret == 1 ? 'was' : 'were'} secret.',
+                            color: palette.accent,
                           ),
                       ],
                     ),
-                    style: WrappedText.serif(44).copyWith(height: 1.05),
+                    style: WrappedText.headline(46),
                   ),
                 ),
               ],

@@ -7,6 +7,22 @@ import 'package:material_ui/material_ui.dart';
 const _minimumShipFics = 3;
 const _rowText = TextStyle(fontSize: 14);
 
+TextSpan _splitName(String name) => switch (name.split(' ')) {
+  [final first, ...final rest] when rest.isNotEmpty => TextSpan(
+    children: [
+      TextSpan(
+        text: first,
+        style: const TextStyle(fontWeight: FontWeight.w900),
+      ),
+      TextSpan(text: '\n${rest.join(' ')}'),
+    ],
+  ),
+  _ => TextSpan(
+    text: name,
+    style: const TextStyle(fontWeight: FontWeight.w900),
+  ),
+};
+
 class ShipSlide extends WrappedSlide {
   const new({
     required this.year,
@@ -71,21 +87,26 @@ class ShipSlide extends WrappedSlide {
                         kind: .pop,
                         child: Text(
                           '/',
-                          style: WrappedText.serif(
-                            120,
-                            weight: FontWeight.w400,
-                          ).copyWith(height: 0.9, color: palette.accent),
+                          style: WrappedText.headline(140).copyWith(
+                            height: 0.85,
+                            fontWeight: FontWeight.w100,
+                            color: palette.accent,
+                          ),
                         ),
                       ),
                     Align(
-                      alignment: i.isEven ? Alignment.centerLeft : Alignment.centerRight,
+                      alignment: i.isEven ? Alignment.centerRight : Alignment.centerLeft,
                       child: Entrance(
                         200,
-                        kind: i.isEven ? .fromLeft : .fromRight,
-                        child: Text(
-                          name,
-                          textAlign: i.isEven ? .start : .end,
-                          style: WrappedText.serif(52).copyWith(height: 1),
+                        kind: i.isEven ? .fromRight : .fromLeft,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text.rich(
+                            _splitName(name),
+                            textAlign: i.isEven ? .end : .start,
+                            style: WrappedText.name(64)
+                                .copyWith(height: 0.95, fontWeight: FontWeight.w200),
+                          ),
                         ),
                       ),
                     ),

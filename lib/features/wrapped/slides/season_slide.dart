@@ -52,14 +52,9 @@ class SeasonSlide extends WrappedSlide {
                 child: Text.rich(
                   TextSpan(
                     text: '${_month(peakIndex)} was ',
-                    children: [
-                      TextSpan(
-                        text: headlineTail,
-                        style: TextStyle(color: palette.accent),
-                      ),
-                    ],
+                    children: [emphasised(headlineTail, color: palette.accent)],
                   ),
-                  style: WrappedText.serif(48).copyWith(height: 1),
+                  style: WrappedText.headline(50).copyWith(height: 1),
                 ),
               ),
             ],

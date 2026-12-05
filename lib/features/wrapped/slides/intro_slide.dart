@@ -64,9 +64,12 @@ class IntroSlide extends WrappedSlide {
               ),
               Entrance(
                 450,
-                child: Text(
-                  'Every fic you finished this year, counted, timed and ranked.',
-                  style: WrappedText.serif(26, weight: FontWeight.w400),
+                child: Text.rich(
+                  TextSpan(
+                    text: 'Every fic you finished this year, ',
+                    children: [emphasised('counted, timed and ranked.')],
+                  ),
+                  style: WrappedText.headline(26).copyWith(height: 1.18),
                 ),
               ),
             ],

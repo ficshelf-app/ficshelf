@@ -52,9 +52,12 @@ class PatienceSlide extends WrappedSlide {
             100,
             child: Padding(
               padding: const .fromLTRB(WrappedSpace.xxs, 0, WrappedSpace.xxs, WrappedSpace.sm),
-              child: Text(
-                "Some fics wait. Some don't.",
-                style: WrappedText.serif(40).copyWith(height: 1.02),
+              child: Text.rich(
+                TextSpan(
+                  text: 'Some fics wait. ',
+                  children: [emphasised("Some don't.", color: palette.accent)],
+                ),
+                style: WrappedText.headline(42),
               ),
             ),
           ),
@@ -190,7 +193,7 @@ class _WaitCard extends StatelessWidget {
                       Text(unit, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
                     ],
                   ),
-                  Text(fic.title, maxLines: 2, overflow: .ellipsis, style: WrappedText.serif(20)),
+                  Text(fic.title, maxLines: 2, overflow: .ellipsis, style: WrappedText.title(18)),
                 ],
               ).expanded(),
             ],

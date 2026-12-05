@@ -85,14 +85,9 @@ class ClockSlide extends WrappedSlide {
                 child: Text.rich(
                   TextSpan(
                     text: "You're ${type.article} ",
-                    children: [
-                      TextSpan(
-                        text: '${type.name}.',
-                        style: TextStyle(color: palette.accent),
-                      ),
-                    ],
+                    children: [emphasised('${type.name}.', color: palette.accent)],
                   ),
-                  style: WrappedText.serif(50).copyWith(height: 1),
+                  style: WrappedText.headline(52).copyWith(height: 1),
                 ),
               ),
             ],

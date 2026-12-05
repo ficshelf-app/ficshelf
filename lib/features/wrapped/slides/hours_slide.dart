@@ -90,9 +90,14 @@ class HoursSlide extends WrappedSlide {
               crossAxisAlignment: .start,
               spacing: WrappedSpace.md,
               children: [
-                Text(
-                  '${_backToBack(hours, unitHours)},\nback to back.',
-                  style: WrappedText.serif(30, weight: FontWeight.w400),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      emphasised(_backToBack(hours, unitHours), color: palette.accent),
+                      const TextSpan(text: ',\nback to back.'),
+                    ],
+                  ),
+                  style: WrappedText.headline(30).copyWith(height: 1.12),
                 ),
                 Text(
                   'Estimated at 250 words a minute, an average adult reading pace.',

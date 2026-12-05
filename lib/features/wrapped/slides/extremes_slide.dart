@@ -51,9 +51,17 @@ class ExtremesSlide extends WrappedSlide {
               ),
               Entrance(
                 250,
-                child: Text(
-                  'Your marathon, and your sprint.',
-                  style: WrappedText.serif(44).copyWith(height: 1.02),
+                child: Text.rich(
+                  TextSpan(
+                    text: 'Your ',
+                    children: [
+                      emphasised('marathon'),
+                      const TextSpan(text: ', and your '),
+                      emphasised('sprint'),
+                      const TextSpan(text: '.'),
+                    ],
+                  ),
+                  style: WrappedText.headline(46),
                 ),
               ),
             ],
@@ -179,7 +187,7 @@ class _FicBar extends StatelessWidget {
                 crossAxisAlignment: .start,
                 spacing: WrappedSpace.hairline,
                 children: [
-                  Text(fic.title, maxLines: 2, overflow: .ellipsis, style: WrappedText.serif(22)),
+                  Text(fic.title, maxLines: 2, overflow: .ellipsis, style: WrappedText.title(19)),
                   Text.rich(
                     TextSpan(
                       children: [
