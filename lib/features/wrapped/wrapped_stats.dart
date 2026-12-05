@@ -11,31 +11,6 @@ final _nonAlphanumeric = RegExp(r'[^\p{L}\p{N}]', unicode: true);
 
 String _tagKey(String tag) => tag.toLowerCase().replaceAll(_nonAlphanumeric, '');
 
-final Set<String> _ao3MetaTags = {
-  for (final tag in [
-    'General Audiences',
-    'Teen And Up Audiences',
-    'Mature',
-    'Explicit',
-    'Not Rated',
-    'Creator Chose Not To Use Archive Warnings',
-    'Choose Not To Use Archive Warnings',
-    'No Archive Warnings Apply',
-    'Graphic Depictions Of Violence',
-    'Major Character Death',
-    'Rape/Non-Con',
-    'Underage',
-    'Underage Sex',
-    'F/F',
-    'F/M',
-    'Gen',
-    'M/M',
-    'Multi',
-    'Other',
-  ])
-    _tagKey(tag),
-};
-
 final class WrappedStats {
   new({
     required this.year,
@@ -62,9 +37,7 @@ final class WrappedStats {
     _finishTimes.where(_wasRecordedLive).map((t) => t.hour),
   );
 
-  late final List<Ranked> topTags = _rank(
-    finished.map((f) => f.tagList.where((t) => !_ao3MetaTags.contains(_tagKey(t)))),
-  );
+  late final List<Ranked> topTags = _rank(finished.map((f) => f.tagList));
 
   late final List<Ranked> topPairings = _rank(finished.map((f) => f.pairingList));
 

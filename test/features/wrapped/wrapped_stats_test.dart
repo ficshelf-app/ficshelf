@@ -45,7 +45,7 @@ void main() {
       words: 400000,
       rating: 10,
       review: 'Wrecked me',
-      tags: '["Explicit", "M/M", "Slow Burn", "Hurt/Comfort"]',
+      tags: '["Slow Burn", "Hurt/Comfort"]',
       pairings: '["Draco Malfoy/Harry Potter"]',
       addedLocal: DateTime(2023, 3, 14),
     );
@@ -104,7 +104,6 @@ void main() {
     expect(stats.finishedByHour[23], 2);
     expect(stats.finishedByHour[0], 0, reason: 'hand-picked dates land on midnight');
     expect(stats.topTags.first, (name: 'Slow Burn', fics: 3));
-    expect(stats.topTags.map((t) => t.name), isNot(contains('Explicit')));
     expect(stats.topPairings.single, (name: 'Draco Malfoy/Harry Potter', fics: 2));
     expect(stats.authorOfYear?.name, 'inkandembers');
     expect(stats.authorOfYear?.words, 400900);
