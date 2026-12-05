@@ -14,7 +14,7 @@ const _signInFailed = "Couldn't sign in. Check your details and try again.";
 String userMessage(Object? error) => switch (error) {
   FetchException() => fetchFailureMessage(error, manualEntry: false),
   UnsupportedUrlException() =>
-    "This URL isn't supported yet. Currently supports AO3, FanFiction.net, and SIYE.",
+    "This URL isn't supported yet. Currently supports AO3, FanFiction.net, SIYE, and Wattpad.",
   AuthRequiredException() => 'This AO3 work requires login. Add your session token in Settings.',
   StoryNotFoundException() => 'Story not found. Check the URL and try again.',
   ChapterLimitException(:final message) => message,

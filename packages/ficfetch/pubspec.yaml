@@ -1,5 +1,5 @@
 name: ficfetch
-description: A Dart library for scraping fanfiction metadata from AO3, FanFiction.net, and SIYE.
+description: A Dart library for scraping fanfiction metadata from AO3, FanFiction.net, SIYE, and Wattpad.
 version: 0.1.0
 publish_to: none
 environment:

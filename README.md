@@ -53,7 +53,7 @@ FicShelf tracks what you're reading, organizes fics into shelves, checks ongoing
 
 1. **Install.** On Android, download the latest `.apk` from [GitHub Releases](https://github.com/ficshelf-app/ficshelf/releases/latest). On desktop or iOS, use the web app (see [Android app vs. web app](#android-app-vs-web-app)).
 2. **Pick a mode.** Choose Guest / Offline mode, or create an account to sync across devices.
-3. **Add your first fic.** Tap Add and paste an AO3, FanFiction.net, or SIYE link, or share a page from your mobile browser. FicShelf fills in the details automatically.
+3. **Add your first fic.** Tap Add and paste an AO3, FanFiction.net, SIYE, or Wattpad link, or share a page from your mobile browser. FicShelf fills in the details automatically.
 4. **Connect accounts (optional).** In Settings → Integrations, add your BookFusion API key, AO3 account, or FanFiction.net account. See [Accounts and integrations](#accounts-and-integrations).
 
 ## Features
@@ -75,6 +75,7 @@ FicShelf tracks what you're reading, organizes fics into shelves, checks ongoing
 | Archive of Our Own (AO3) | Metadata, EPUB generation, restricted works | Sign in via Settings for locked works |
 | FanFiction.net (FFN) | Metadata, EPUB generation | Anonymous web scraping is capped at 15 chapters unless served via FicHub or an FFN email/password login |
 | Sink Into Your Eyes (SIYE) | Metadata, EPUB generation | Full story and author metadata extraction |
+| Wattpad | Metadata, EPUB generation | Story or chapter links. Paid Stories chapters are left out unless free |
 | [FicHub](https://fichub.net) (optional fallback) | Metadata and EPUB downloads | Toggle it in Settings; it can race all sources at once or act as a fallback only |
 
 ## Accounts and integrations
@@ -100,7 +101,7 @@ FicShelf runs as a native mobile app (signed Android APKs on GitHub Releases, iO
 | Capability | Native app (Android / iOS) | Web / PWA |
 | --- | --- | --- |
 | Installation | Install the APK from [GitHub Releases](https://github.com/ficshelf-app/ficshelf/releases/latest) (or build from source) | Open in a modern browser and optionally *Add to Home Screen* |
-| How archives are fetched | Connects directly to AO3, FFN (`v3.geolb.com` app API), and SIYE from your device, racing the proxy/FicHub if enabled | Browsers block cross-origin requests and raw TCP sockets, so archive fetches and AO3/FFN logins are relayed through the FicShelf proxy (`api.ficshelf.app`) |
+| How archives are fetched | Connects directly to AO3, FFN (`v3.geolb.com` app API), SIYE, and Wattpad from your device, racing the proxy/FicHub if enabled | Browsers block cross-origin requests and raw TCP sockets, so archive fetches and AO3/FFN logins are relayed through the FicShelf proxy (`api.ficshelf.app`) |
 | Share-to-Add from browser | Supported: share any fic link directly into FicShelf | Not supported; copy and paste links manually |
 | Background chapter checks | Scheduled automatically in the background (waits for charging and idle on Android, with optional Wi-Fi-only; OS-scheduled charging task on iOS) with a summary notification | Runs only while the app is open (pull to refresh or tap *Check for updates now* in Settings) |
 | Biometric lock | Supported (fingerprint / Face ID on app open) | Not available |

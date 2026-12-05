@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#111318",
     "theme_color": "#111318",
-    "description": "A fanfiction library that lives on your device. Import fics from AO3, FanFiction.net and SIYE, sort them into shelves, track reading progress, and export EPUBs.",
+    "description": "A fanfiction library that lives on your device. Import fics from AO3, FanFiction.net, SIYE and Wattpad, sort them into shelves, track reading progress, and export EPUBs.",
     "categories": ["books", "entertainment", "lifestyle"],
     "orientation": "portrait-primary",
     "prefer_related_applications": false,

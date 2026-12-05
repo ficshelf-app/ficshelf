@@ -1,7 +1,7 @@
 /// FicFetch — a Dart library for scraping fanfiction metadata.
 ///
-/// Supports **AO3** (Archive of Our Own), **FanFiction.net**, and
-/// **SIYE** (Sink Into Your Eyes).
+/// Supports **AO3** (Archive of Our Own), **FanFiction.net**,
+/// **SIYE** (Sink Into Your Eyes), and **Wattpad**.
 ///
 /// ## Usage
 ///

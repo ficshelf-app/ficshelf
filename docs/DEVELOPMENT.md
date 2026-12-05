@@ -55,7 +55,7 @@ ficshelf/
 │       ├── bin/              # CLI (ficfetch.dart) and HTTP proxy (server.dart)
 │       ├── deploy/           # Dockerfile, docker-compose.yml, Caddyfile
 │       ├── docs/specs/       # AO3 & FFN app API protocol specs
-│       ├── lib/              # Scrapers (AO3, FFN, SIYE, FicHub) & EPUB 3 builder
+│       ├── lib/              # Scrapers (AO3, FFN, SIYE, Wattpad, FicHub) & EPUB 3 builder
 │       └── test/             # Offline fixture-based scraper tests
 ├── supabase/
 │   └── migrations/           # PostgreSQL migrations for cloud sync tables & backfills
