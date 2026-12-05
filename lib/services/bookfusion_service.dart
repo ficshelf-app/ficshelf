@@ -174,7 +174,12 @@ class BookFusionService {
       MapEntry('metadata[author_list][]', fic.author),
     ]);
 
-    for (final tag in fic.tagList) {
+    for (final tag in [
+      ...fic.fandomList,
+      ...fic.pairingList,
+      ...fic.characterList,
+      ...fic.tagList,
+    ]) {
       request.fields.add(MapEntry('metadata[tag_list][]', tag));
     }
 
