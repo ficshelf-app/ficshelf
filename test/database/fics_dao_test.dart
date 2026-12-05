@@ -116,6 +116,26 @@ void main() {
 
       expect(found.map((fic) => fic.id), [paired.id]);
     });
+
+    test('finds fics by fandom and by character', () async {
+      final byFandom = await dao.createFic(createTestFicsCompanion(fandoms: '["Naruto"]'));
+      final byCharacter = await dao.createFic(createTestFicsCompanion(characters: '["Sakura H."]'));
+      await dao.createFic(createTestFicsCompanion(title: 'Neither'));
+
+      Future<List<String>> search(String query) => dao
+          .searchFics(
+            criteria: SearchCriteria(query: query),
+            sortField: 'added_at',
+            sortDirection: 'asc',
+            pageKey: 1,
+            pageSize: 10,
+          )
+          .map((fic) => fic.id)
+          .get();
+
+      expect(await search('Naruto'), [byFandom.id]);
+      expect(await search('Sakura'), [byCharacter.id]);
+    });
   });
 
   group('FicsDao sort fallback', () {

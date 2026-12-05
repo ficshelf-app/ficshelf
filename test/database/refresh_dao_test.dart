@@ -203,7 +203,9 @@ void main() {
       createTestFicsCompanion(status: .ongoing, source: const Value('https://example.com/1')),
     );
     await v4.customStatement('DROP TABLE fic_refresh_states');
-    await v4.customStatement('ALTER TABLE fics DROP COLUMN pairings');
+    for (final column in ['pairings', 'fandoms', 'characters']) {
+      await v4.customStatement('ALTER TABLE fics DROP COLUMN $column');
+    }
     await v4.customStatement('PRAGMA user_version = 4');
     await v4.close();
 

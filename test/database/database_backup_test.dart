@@ -25,6 +25,8 @@ void main() {
           title: 'Exported Fic',
           tags: '["tag-a","tag-b"]',
           pairings: '["A/B"]',
+          fandoms: '["F"]',
+          characters: '["C"]',
           source: const Value('https://archiveofourown.org/works/1'),
         ),
       );
@@ -47,6 +49,8 @@ void main() {
       expect(fics.single['id'], fic.id);
       expect(fics.single['tags'], ['tag-a', 'tag-b']);
       expect(fics.single['pairings'], ['A/B']);
+      expect(fics.single['fandoms'], ['F']);
+      expect(fics.single['characters'], ['C']);
 
       expect(shelves, hasLength(1));
       expect(shelves.single['id'], shelf.id);
@@ -74,6 +78,8 @@ void main() {
             'read_status': 'unread',
             'tags': ['mystery'],
             'pairings': ['A/B'],
+            'fandoms': ['F'],
+            'characters': ['C'],
           },
         ],
         'shelves': [
@@ -84,7 +90,10 @@ void main() {
         ],
       });
 
-      expect((await db.select(db.fics).getSingle()).pairings, '["A/B"]');
+      final imported = await db.select(db.fics).getSingle();
+      expect(imported.pairings, '["A/B"]');
+      expect(imported.fandoms, '["F"]');
+      expect(imported.characters, '["C"]');
       expect(await db.select(db.shelves).get(), hasLength(1));
       expect(await db.select(db.ficShelves).get(), hasLength(1));
 
@@ -108,6 +117,7 @@ void main() {
       expect(importedFics.single.title, 'Legacy Fic');
       expect(importedFics.single.tags, '["legacy"]');
       expect(importedFics.single.pairings, '[]');
+      expect(importedFics.single.fandoms, '[]');
     });
 
     test('restoring a backup after clearing the library keeps shelf assignments', () async {

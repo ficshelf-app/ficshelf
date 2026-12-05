@@ -30,6 +30,8 @@ FicFormController createForm() => FicFormController(
   rating: ValueNotifier(0),
   tags: ValueNotifier(const []),
   pairings: ValueNotifier(const []),
+  fandoms: ValueNotifier(const []),
+  characters: ValueNotifier(const []),
   selectedShelfIds: ValueNotifier(const []),
   readChapter: ValueNotifier(1),
   wordsFormatter: NumberFormat.decimalPattern(),
@@ -86,12 +88,22 @@ void main() {
     });
   });
 
-  group('pairings', () {
+  group('pairings, fandoms and characters', () {
     test('survive a save of an edited fic', () {
       final form = createForm()
-        ..applyFic(createTestFic(pairings: '["Harry/Ginny"]'), shelfIds: const []);
+        ..applyFic(
+          createTestFic(
+            pairings: '["Harry/Ginny"]',
+            fandoms: '["Harry Potter"]',
+            characters: '["Luna"]',
+          ),
+          shelfIds: const [],
+        );
 
-      expect(form.toCompanion().pairings.value, '["Harry/Ginny"]');
+      final saved = form.toCompanion();
+      expect(saved.pairings.value, '["Harry/Ginny"]');
+      expect(saved.fandoms.value, '["Harry Potter"]');
+      expect(saved.characters.value, '["Luna"]');
     });
 
     test('come from fetched metadata', () {
@@ -100,16 +112,22 @@ void main() {
           const FicMetadata(
             author: 'a',
             source: '',
-            tags: [],
+            tags: ['Fluff'],
             title: 't',
             wordCount: 1,
             pairings: ['Harry/Ginny'],
+            fandoms: ['Harry Potter'],
+            characters: ['Luna'],
             site: .ao3,
             status: 'Ongoing',
           ),
         );
 
-      expect(form.toCompanion().pairings.value, '["Harry/Ginny"]');
+      final saved = form.toCompanion();
+      expect(saved.tags.value, '["Fluff"]');
+      expect(saved.pairings.value, '["Harry/Ginny"]');
+      expect(saved.fandoms.value, '["Harry Potter"]');
+      expect(saved.characters.value, '["Luna"]');
     });
   });
 

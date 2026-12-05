@@ -42,6 +42,8 @@ class FicFormController {
     required this.rating,
     required this.tags,
     required this.pairings,
+    required this.fandoms,
+    required this.characters,
     required this.selectedShelfIds,
     required this.readChapter,
     required this.wordsFormatter,
@@ -66,6 +68,8 @@ class FicFormController {
   final ValueNotifier<int> rating;
   final ValueNotifier<List<String>> tags;
   final ValueNotifier<List<String>> pairings;
+  final ValueNotifier<List<String>> fandoms;
+  final ValueNotifier<List<String>> characters;
   final ValueNotifier<List<String>> selectedShelfIds;
   final ValueNotifier<int> readChapter;
   final NumberFormat wordsFormatter;
@@ -88,6 +92,8 @@ class FicFormController {
     rating,
     tags,
     pairings,
+    fandoms,
+    characters,
     selectedShelfIds,
     readChapter,
   ]);
@@ -129,6 +135,8 @@ class FicFormController {
       },
       tags: Value(jsonEncode(tags.value)),
       pairings: Value(jsonEncode(pairings.value)),
+      fandoms: Value(jsonEncode(fandoms.value)),
+      characters: Value(jsonEncode(characters.value)),
     );
   }
 
@@ -144,8 +152,10 @@ class FicFormController {
     descriptionController.text = fetched.description.value ?? '';
     updatedDate.value = fetched.updatedAt.value;
     updatedController.text = _dateText(fetched.updatedAt.value);
-    tags.value = List<String>.from(jsonDecode(fetched.tags.value) as List);
+    tags.value = meta.tags;
     pairings.value = meta.pairings;
+    fandoms.value = meta.fandoms;
+    characters.value = meta.characters;
     wordsController.text = wordsFormatter.format(fetched.words.value);
   }
 
@@ -162,6 +172,8 @@ class FicFormController {
     updatedController.text = _dateText(fic.updatedAt);
     tags.value = fic.tagList;
     pairings.value = fic.pairingList;
+    fandoms.value = fic.fandomList;
+    characters.value = fic.characterList;
     wordsController.text = wordsFormatter.format(fic.words);
     readStatus.value = fic.readStatus;
     finishedDate.value = fic.finishedAt ?? DateTime.now().toUtc();
@@ -201,6 +213,8 @@ FicFormController useFicFormController() {
   final rating = useState(0);
   final tags = useState<List<String>>(const []);
   final pairings = useState<List<String>>(const []);
+  final fandoms = useState<List<String>>(const []);
+  final characters = useState<List<String>>(const []);
   final selectedShelfIds = useState<List<String>>(const []);
   final readChapter = useState(1);
 
@@ -242,6 +256,8 @@ FicFormController useFicFormController() {
     rating: rating,
     tags: tags,
     pairings: pairings,
+    fandoms: fandoms,
+    characters: characters,
     selectedShelfIds: selectedShelfIds,
     readChapter: readChapter,
     wordsFormatter: wordsFormatter,

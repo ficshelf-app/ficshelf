@@ -27,7 +27,30 @@ List<String> _decodeStringList(String json) {
 extension FicTags on Fic {
   List<String> get tagList => _decodeStringList(tags);
   List<String> get pairingList => _decodeStringList(pairings);
+  List<String> get fandomList => _decodeStringList(fandoms);
+  List<String> get characterList => _decodeStringList(characters);
 }
+
+const _ao3BuiltInTags = [
+  'General Audiences',
+  'Teen And Up Audiences',
+  'Mature',
+  'Explicit',
+  'Not Rated',
+  'Creator Chose Not To Use Archive Warnings',
+  'No Archive Warnings Apply',
+  'Graphic Depictions Of Violence',
+  'Major Character Death',
+  'Rape/Non-Con',
+  'Underage Sex',
+  'Underage',
+  'F/F',
+  'F/M',
+  'Gen',
+  'M/M',
+  'Multi',
+  'Other',
+];
 
 @singleton
 @DriftDatabase(
@@ -38,7 +61,7 @@ class Database extends _$Database {
   new([@ignoreParam QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration {
@@ -69,9 +92,28 @@ class Database extends _$Database {
         if (from < 7) {
           await m.addColumn(fics, fics.pairings);
         }
+        if (from < 8) {
+          await m.addColumn(fics, fics.fandoms);
+          await m.addColumn(fics, fics.characters);
+          await _stripAo3BuiltInTags();
+        }
       },
     );
   }
+
+  Future<void> _stripAo3BuiltInTags() => customStatement(
+    '''
+    UPDATE fics SET tags = (
+      SELECT json_group_array(value) FROM (
+        SELECT value FROM json_each(fics.tags)
+        WHERE value NOT IN (SELECT value FROM json_each(?1))
+        ORDER BY key
+      )
+    )
+    WHERE source LIKE '%archiveofourown.org%'
+    ''',
+    [jsonEncode(_ao3BuiltInTags)],
+  );
 
   Future<void> clearAllData() async {
     await transaction(() async {
@@ -89,7 +131,9 @@ class Database extends _$Database {
         .map(
           (row) => row.toJson()
             ..['tags'] = row.tagList
-            ..['pairings'] = row.pairingList,
+            ..['pairings'] = row.pairingList
+            ..['fandoms'] = row.fandomList
+            ..['characters'] = row.characterList,
         )
         .get();
     final exportedShelves = await shelvesDao.exportShelves();

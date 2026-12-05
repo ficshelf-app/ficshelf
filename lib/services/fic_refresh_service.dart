@@ -428,6 +428,8 @@ List<String> _changedFields(Fic stored, Fic fetched) => [
   if (fetched.description != stored.description) 'description',
   if (fetched.tags != stored.tags) 'tags',
   if (fetched.pairings != stored.pairings) 'pairings',
+  if (fetched.fandoms != stored.fandoms) 'fandoms',
+  if (fetched.characters != stored.characters) 'characters',
   if (!_sameSecond(fetched.createdAt, stored.createdAt)) 'createdAt',
   if (!_sameSecond(fetched.updatedAt, stored.updatedAt)) 'updatedAt',
 ];

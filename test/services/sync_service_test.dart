@@ -205,6 +205,7 @@ void main() {
         unorderedEquals([
           ...['id', 'user_id', 'title', 'author', 'words', 'source', 'description', 'chapters'],
           ...['status', 'read_status', 'read_chapter', 'rating', 'review', 'tags', 'pairings'],
+          ...['fandoms', 'characters'],
           ...['created_at', 'updated_at', 'added_at', 'finished_at', 'modified_at', 'is_deleted'],
         ]),
       );

@@ -26,6 +26,8 @@ extension FicMetadataCompanion on FicMetadata {
       updatedAt: Value(DateTime.tryParse(updatedDate ?? '')),
       tags: Value(jsonEncode(tags)),
       pairings: Value(jsonEncode(pairings)),
+      fandoms: Value(jsonEncode(fandoms)),
+      characters: Value(jsonEncode(characters)),
     );
   }
 }

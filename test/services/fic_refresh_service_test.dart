@@ -182,6 +182,8 @@ void main() {
       chapterCount: m.chapterCount,
       tags: m.tags,
       pairings: m.pairings,
+      fandoms: m.fandoms,
+      characters: m.characters,
       createdDate: m.createdDate,
       updatedDate: m.updatedDate,
       site: m.site,
@@ -197,7 +199,7 @@ void main() {
       ),
     );
 
-    test('AO3 is rewritten once, then converges', () async {
+    test('AO3 is not rewritten when a scrape follows FicHub', () async {
       const url = '${_ao3}16957743';
       final fic = await seed(url, meta: fichub('fichub_ao3.json', url, Site.ao3));
       metadata.metas[url] = ongoing(
@@ -205,12 +207,8 @@ void main() {
       );
 
       await runOnce();
-      final afterFirst = await ficOf(fic.id);
-      now = now.add(const Duration(hours: 21));
-      await runOnce();
 
-      expect(afterFirst.modifiedAt, isNot(fic.modifiedAt));
-      expect((await ficOf(fic.id)).modifiedAt, afterFirst.modifiedAt);
+      expect((await ficOf(fic.id)).modifiedAt, fic.modifiedAt);
     });
 
     test('FFN is not rewritten when a scrape follows FicHub', () async {

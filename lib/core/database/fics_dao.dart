@@ -68,14 +68,11 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
           fics.title.contains(criteria.query!),
           fics.author.contains(criteria.query!),
           fics.description.contains(criteria.query!),
-          existsQuery(
-            select(fics.tags.jsonEach(this))
-              ..where((tags) => tags.value.cast<String>().contains(criteria.query!)),
-          ),
-          existsQuery(
-            select(fics.pairings.jsonEach(this))
-              ..where((pairings) => pairings.value.cast<String>().contains(criteria.query!)),
-          ),
+          for (final list in [fics.tags, fics.pairings, fics.fandoms, fics.characters])
+            existsQuery(
+              select(list.jsonEach(this))
+                ..where((entry) => entry.value.cast<String>().contains(criteria.query!)),
+            ),
         ]),
       );
     }
@@ -321,6 +318,8 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
             },
             'tags': _encodeStringList(map['tags']),
             'pairings': _encodeStringList(map['pairings']),
+            'fandoms': _encodeStringList(map['fandoms']),
+            'characters': _encodeStringList(map['characters']),
             'added_at': map['added_at'] ?? DateTime.now().toUtc().toIso8601String(),
             'modified_at': DateTime.now().toUtc().toIso8601String(),
             'is_deleted': switch (map['is_deleted']) {

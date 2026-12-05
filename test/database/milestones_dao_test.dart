@@ -61,7 +61,9 @@ void main() {
     final v3 = Database(NativeDatabase(file));
     final fic = await v3.ficsDao.createFic(createTestFicsCompanion(title: 'Survivor'));
     await v3.customStatement('DROP TABLE milestone_unlocks');
-    await v3.customStatement('ALTER TABLE fics DROP COLUMN pairings');
+    for (final column in ['pairings', 'fandoms', 'characters']) {
+      await v3.customStatement('ALTER TABLE fics DROP COLUMN $column');
+    }
     await v3.customStatement('PRAGMA user_version = 3');
     await v3.close();
 

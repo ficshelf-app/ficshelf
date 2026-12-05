@@ -20,6 +20,8 @@ void main() {
     readStatus: .unread,
     tags: '[]',
     pairings: '[]',
+    fandoms: '[]',
+    characters: '[]',
     addedAt: DateTime.utc(2026),
     modifiedAt: DateTime.utc(2026),
     isDeleted: false,

@@ -20,6 +20,8 @@ class Fics extends Table {
   TextColumn get review => text().nullable()();
   TextColumn get tags => text().withDefault(const Constant('[]'))();
   TextColumn get pairings => text().withDefault(const Constant('[]'))();
+  TextColumn get fandoms => text().withDefault(const Constant('[]'))();
+  TextColumn get characters => text().withDefault(const Constant('[]'))();
   @JsonKey('created_at')
   DateTimeColumn get createdAt => dateTime().nullable()();
   @JsonKey('updated_at')
