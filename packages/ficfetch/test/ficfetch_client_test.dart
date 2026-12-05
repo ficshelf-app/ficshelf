@@ -86,6 +86,9 @@ _Handler _sites({String? ffnHtml}) => (request) {
     return _utf8(fixture('siye_author_130812.html'));
   }
   if (url.contains('siye.co.uk')) return _utf8(fixture('siye_130812.html'));
+  if (url.contains('wattpad.com')) {
+    return _utf8(fixture('wattpad_43890942.json'));
+  }
   return _utf8('Not Found', 404);
 };
 
@@ -161,6 +164,11 @@ void main() {
       'https://siye.co.uk/viewstory.php?sid=130812',
       'What the Room Required',
       Site.siye,
+    ),
+    (
+      'https://www.wattpad.com/story/43890942',
+      'How You Get the Girl |Harry Potter|',
+      Site.wattpad,
     ),
   ]) {
     test('fetches ${site.name} metadata', () async {
@@ -431,6 +439,17 @@ void main() {
         hasLength(1),
         reason: 'SIYE must be offered to FicHub like any other site',
       );
+    });
+
+    test('is never asked about Wattpad, which it does not support', () async {
+      final stub = _Stub();
+
+      final meta = await FicfetchClient(
+        stub,
+      ).fetchMetadata('https://www.wattpad.com/story/43890942');
+
+      expect(meta.site, Site.wattpad);
+      expect(stub.fichubRequests, isEmpty);
     });
 
     test('is never asked for metadata when disabled', () async {

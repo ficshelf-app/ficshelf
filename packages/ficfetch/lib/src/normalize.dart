@@ -14,7 +14,14 @@ const ffnHosts = {'fanfiction.net', 'm.fanfiction.net'};
 
 const siyeHosts = {'siye.co.uk'};
 
-const supportedHosts = {...ao3Hosts, ...ffnHosts, ...siyeHosts};
+const wattpadHosts = {'wattpad.com', 'm.wattpad.com'};
+
+const supportedHosts = {
+  ...ao3Hosts,
+  ...ffnHosts,
+  ...siyeHosts,
+  ...wattpadHosts,
+};
 
 const allowedProxyHosts = {...supportedHosts, 'fichub.net'};
 
@@ -66,6 +73,28 @@ const allowedProxyHosts = {...supportedHosts, 'fichub.net'};
       canonicalUrl: 'https://siye.co.uk/viewstory.php?sid=$id',
       site: Site.siye,
       id: id,
+    );
+  }
+
+  if (wattpadHosts.contains(host)) {
+    if (RegExp(r'^/story/(\d+)').firstMatch(uri.path)?.group(1)
+        case final id?) {
+      return (
+        canonicalUrl: 'https://www.wattpad.com/story/$id',
+        site: Site.wattpad,
+        id: id,
+      );
+    }
+    if (RegExp(r'^/(?:amp/)?(\d+)').firstMatch(uri.path)?.group(1)
+        case final partId?) {
+      return (
+        canonicalUrl: 'https://www.wattpad.com/$partId',
+        site: Site.wattpad,
+        id: partId,
+      );
+    }
+    throw UnsupportedUrlException(
+      'Invalid Wattpad URL: not a story or chapter link',
     );
   }
 

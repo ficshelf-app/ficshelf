@@ -59,6 +59,41 @@ void main() {
     });
   });
 
+  group('Wattpad', () {
+    for (final url in const [
+      'https://www.wattpad.com/story/43890942-how-you-get-the-girl',
+      'https://wattpad.com/story/43890942',
+      'https://m.wattpad.com/story/43890942-how-you-get-the-girl/parts',
+    ]) {
+      test('normalizes story URL $url', () {
+        final (:canonicalUrl, :site, :id) = normalizeUrl(url);
+        expect(canonicalUrl, 'https://www.wattpad.com/story/43890942');
+        expect(site, Site.wattpad);
+        expect(id, '43890942');
+      });
+    }
+
+    for (final url in const [
+      'https://www.wattpad.com/144935003-how-you-get-the-girl-prologue',
+      'https://www.wattpad.com/144935003-how-you-get-the-girl/page/2',
+      'https://www.wattpad.com/amp/144935003',
+    ]) {
+      test('normalizes chapter URL $url', () {
+        final (:canonicalUrl, :site, :id) = normalizeUrl(url);
+        expect(canonicalUrl, 'https://www.wattpad.com/144935003');
+        expect(site, Site.wattpad);
+        expect(id, '144935003');
+      });
+    }
+
+    test('rejects user profiles', () {
+      expect(
+        () => normalizeUrl('https://www.wattpad.com/user/themaraudeers'),
+        throwsA(isA<UnsupportedUrlException>()),
+      );
+    });
+  });
+
   group('Unsupported URLs', () {
     test('rejects unknown hosts', () {
       expect(

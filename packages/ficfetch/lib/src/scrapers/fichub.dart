@@ -25,6 +25,9 @@ const fichubBaseUrl = 'https://fichub.net';
 /// rather than leaving this generic package default in place.
 const defaultFichubUserAgent = 'ficfetch (+https://pub.dev/packages/ficfetch)';
 
+/// Whether FicHub archives [site]. It answers "unknown source" for Wattpad.
+bool fichubServes(Site site) => site != Site.wattpad;
+
 /// Fetches metadata for [url] from FicHub and maps it onto [FicMetadata].
 ///
 /// [canonicalUrl] is the ficfetch-normalised URL and is what lands in

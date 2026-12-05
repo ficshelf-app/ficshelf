@@ -288,6 +288,7 @@ Future<Response> getOrThrow(
     Site.ao3 => 'AO3',
     Site.ffn => 'FanFiction.net',
     Site.siye => 'SIYE',
+    Site.wattpad => 'Wattpad',
     null => 'FicHub',
   };
   throw FetchException(

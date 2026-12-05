@@ -182,7 +182,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
           if (site == Site.ffn && settings.hasFfnSession.value) FicSource.ffnApp,
           FicSource.direct,
           if (!kIsWeb) FicSource.proxy,
-          if (settings.fichubEnabled.value) FicSource.fichub,
+          if (settings.fichubEnabled.value && fichubServes(site)) FicSource.fichub,
         ],
       ),
     );

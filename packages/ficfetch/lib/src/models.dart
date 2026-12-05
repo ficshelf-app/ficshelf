@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-enum Site { ao3, ffn, siye }
+enum Site { ao3, ffn, siye, wattpad }
 
 class FicMetadata {
   final String title;

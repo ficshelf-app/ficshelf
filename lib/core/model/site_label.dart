@@ -5,5 +5,6 @@ extension SiteLabel on Site {
     .ao3 => 'AO3',
     .ffn => 'FanFiction.net',
     .siye => 'SIYE',
+    .wattpad => 'Wattpad',
   };
 }

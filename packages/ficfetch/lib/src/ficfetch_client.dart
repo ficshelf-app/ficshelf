@@ -15,6 +15,7 @@ import 'scrapers/ffn.dart';
 import 'scrapers/fichub.dart';
 import 'scrapers/common.dart';
 import 'scrapers/siye.dart';
+import 'scrapers/wattpad.dart';
 
 typedef _Sourced<T> = ({T value, FicSource source});
 typedef _Contestant<T> = ({String name, Future<_Sourced<T>> Function() run});
@@ -187,7 +188,7 @@ class FicfetchClient {
     final transport = _proxyClient ?? _httpClient;
     final canonicalUrl = normalized.canonicalUrl;
     final site = normalized.site;
-    if (useFichub && asks(FicSource.fichub)) {
+    if (useFichub && fichubServes(site) && asks(FicSource.fichub)) {
       contestants.add((
         name: 'FicHub',
         run: () => _from(
@@ -277,6 +278,10 @@ class FicfetchClient {
         );
       case Site.siye:
         return race((client) => fetchSiyeContent(client, canonicalUrl));
+      case Site.wattpad:
+        throw UnsupportedUrlException(
+          'Wattpad downloads are not supported yet',
+        );
       case Site.ffn:
         if (_usesFfnApp(site, ffnSessionToken)) {
           try {
@@ -363,7 +368,7 @@ class FicfetchClient {
           },
         ),
         // Listed last for the same tie-break reason as in [fetchMetadata].
-        if (useFichub)
+        if (useFichub && fichubServes(site))
           (
             name: 'FicHub EPUB',
             run: () async {
@@ -645,6 +650,7 @@ class FicfetchClient {
       Site.ao3 => fetchAo3(client, canonicalUrl, sessionToken: sessionToken),
       Site.ffn => fetchFfn(client, canonicalUrl),
       Site.siye => fetchSiye(client, canonicalUrl),
+      Site.wattpad => fetchWattpad(client, canonicalUrl),
     };
   }
 }
