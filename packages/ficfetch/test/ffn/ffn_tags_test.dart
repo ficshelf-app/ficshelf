@@ -29,9 +29,20 @@ void main() {
     }, source: _url);
 
     for (final meta in [scraped, fichub, appApi]) {
-      expect(meta.tags, isEmpty);
+      expect(meta.tags, ['Drama', 'Humor']);
       expect(meta.fandoms, ['Harry Potter']);
       expect(meta.characters, ['Harry P.', 'Hermione G.']);
     }
+  });
+
+  test('app API drops the genre ids the site does not display', () {
+    final meta = ffnStoryToMetadata({
+      'Title': 'A Story',
+      'UserName': 'Some Author',
+      'GenreId1': 6,
+      'GenreId2': 1,
+    }, source: _url);
+
+    expect(meta.tags, ['Adventure']);
   });
 }

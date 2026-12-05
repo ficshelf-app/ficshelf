@@ -106,8 +106,8 @@ void main() {
       expect(meta.updatedDate, '2015-03-14');
     });
 
-    test('splits fandom and characters out of tags', () {
-      expect(meta.tags, isEmpty);
+    test('takes genres as tags, apart from fandom and characters', () {
+      expect(meta.tags, ['Drama', 'Humor']);
       expect(meta.fandoms, ['Harry Potter']);
       expect(meta.characters, ['Harry P.', 'Hermione G.']);
     });

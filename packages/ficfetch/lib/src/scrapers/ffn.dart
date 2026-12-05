@@ -168,7 +168,7 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     source: canonicalUrl,
     wordCount: wordCount,
     chapterCount: chapterCount,
-    tags: const [],
+    tags: genres,
     pairings: pairings,
     fandoms: _fandoms(doc),
     characters: characters,

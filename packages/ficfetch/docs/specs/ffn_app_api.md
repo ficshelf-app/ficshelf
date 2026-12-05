@@ -221,7 +221,8 @@ The reference parser is `FfnDownload.parse` in [`ffn_models.dart`](../../lib/src
 * `DateSubmit` / `DateUpdate`: Unix timestamps (seconds)
 * `StatusId`: `2` = Complete (observed on a completed story; in-progress is assumed to be `1`)
 * `Pairs`: JSON string of character-id groups, e.g. `"[[1,3],[8,7]]"`; `""` when the story has none. The ids are the non-zero `CharacterId1-4`, and `CharacterNames` lists their names in the same order, so `[8,7]` with ids `[1,3,7,8]` is the 4th name / the 3rd name. Verified live on two stories (`[[1,3],[8,7]]` and `[[3,6]]`). `CharacterInfo` was empty on every story sampled.
-* Numeric ids that are not decoded: `CategoryId1/2`, `GenreId1/2`, `CensorId` (rating), `CharacterId1-4`, `LanguageId`, `VerseId1/2`
+* `GenreId1/2`: genre ids, mapped to their names as `FicMetadata.tags`, in the order the site displays them. Verified live against 82 stories whose genres were known from the story page: 2 Romance, 3 Humor, 4 Drama, 6 Adventure, 7 Mystery, 8 Horror, 10 Angst, 11 Supernatural, 12 Suspense, 13 Sci-Fi, 14 Fantasy, 16 Tragedy, 18 Crime, 19 Family, 20 Hurt/Comfort, 21 Friendship. 5 Poetry, 9 Parody, 15 Spiritual and 17 Western follow the site's search-filter numbering, which every verified id matches. `0` is none; `1` (General) is never displayed beside another genre, so it yields none.
+* Numeric ids that are not decoded: `CategoryId1/2`, `CensorId` (rating), `CharacterId1-4`, `LanguageId`, `VerseId1/2`
 * Counters: `Reviews`, `Likes`, `Favs`, `Follows`
 
 ---

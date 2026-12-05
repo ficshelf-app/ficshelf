@@ -32,7 +32,9 @@ FicMetadata ffnStoryToMetadata(
       source: source,
       wordCount: (story['Words'] as num?)?.toInt(),
       chapterCount: (story['Chapters'] as num?)?.toInt(),
-      tags: const [],
+      tags: [
+        for (final key in ['GenreId1', 'GenreId2']) ?_genreById[story[key]],
+      ],
       pairings: _pairings(story),
       fandoms: [
         for (final key in ['Category1', 'Category2'])
@@ -53,6 +55,30 @@ FicMetadata ffnStoryToMetadata(
     throw ParseException('Unexpected FFN story metadata: $e');
   }
 }
+
+/// `GenreId1/2` as the site names them. The site displays no genre for 0 or 1.
+const _genreById = {
+  2: 'Romance',
+  3: 'Humor',
+  4: 'Drama',
+  5: 'Poetry',
+  6: 'Adventure',
+  7: 'Mystery',
+  8: 'Horror',
+  9: 'Parody',
+  10: 'Angst',
+  11: 'Supernatural',
+  12: 'Suspense',
+  13: 'Sci-Fi',
+  14: 'Fantasy',
+  15: 'Spiritual',
+  16: 'Tragedy',
+  17: 'Western',
+  18: 'Crime',
+  19: 'Family',
+  20: 'Hurt/Comfort',
+  21: 'Friendship',
+};
 
 /// Pairings from `Pairs`, a JSON string of character-id groups (`[[1,3],[8,7]]`).
 ///

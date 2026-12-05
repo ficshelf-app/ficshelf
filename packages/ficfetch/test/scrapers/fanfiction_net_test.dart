@@ -26,8 +26,18 @@ void main() {
     expect(meta.updatedDate, '2015-03-14');
     expect(meta.site, Site.ffn);
     expect(meta.status, 'Completed');
-    expect(meta.tags, isEmpty);
+    expect(meta.tags, ['Drama', 'Humor']);
     expect(meta.fandoms, ['Harry Potter']);
+    expect(meta.characters, ['Harry P.', 'Hermione G.']);
+  });
+
+  test('keeps Hurt/Comfort as one genre', () {
+    final html = _fixture(
+      'ffn_5782108.html',
+    ).replaceFirst('Drama/Humor', 'Romance/Hurt/Comfort');
+    final meta = parseFfn(html, 'https://www.fanfiction.net/s/5782108/1/');
+
+    expect(meta.tags, ['Romance', 'Hurt/Comfort']);
     expect(meta.characters, ['Harry P.', 'Hermione G.']);
   });
 

@@ -6,7 +6,7 @@ import 'package:http/http.dart';
 import '../exceptions.dart';
 import '../models.dart';
 import 'common.dart';
-import 'ffn.dart' show splitFfnCharacters;
+import 'ffn.dart' show splitFfnCharacters, splitFfnGenres;
 
 /// FicHub's v0 metadata endpoint. See <https://fichub.net/api>.
 const fichubMetaEndpoint = 'https://fichub.net/api/v0/meta';
@@ -313,7 +313,7 @@ _Tagging _ffnTagging(Map<String, dynamic> ext) {
     ext['characters']?.toString() ?? '',
   );
   return (
-    tags: const [],
+    tags: splitFfnGenres(ext['genres']?.toString() ?? ''),
     pairings: pairings,
     fandoms: [?fandom],
     characters: characters,

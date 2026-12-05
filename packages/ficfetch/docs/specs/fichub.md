@@ -120,9 +120,9 @@ Tags, matching the first-party parser for each site:
 - **AO3**: `freeform` → `tags`, `relationship` → `pairings`, `fandom` →
   `fandoms`, `character` → `characters`, each a list of strings. `category`
   and `rating` are dropped, as in `parseAo3`.
-- **FFN** (and anything else): `raw_fandom` → `fandoms`, except on a
-  crossover (`crossover: true`); `characters` split on `,` → `characters`.
-  No `tags`.
+- **FFN** (and anything else): `genres` split on `/` (`Hurt/Comfort` kept
+  whole) → `tags`; `raw_fandom` → `fandoms`, except on a crossover
+  (`crossover: true`); `characters` split on `,` → `characters`.
 
 ## Known limits
 

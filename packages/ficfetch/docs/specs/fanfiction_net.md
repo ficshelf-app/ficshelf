@@ -98,8 +98,8 @@ a fic's tags do not change with whichever source answered a refresh:
 - `pairings`: groups written `[A, B]` on the metadata line, as `A/B`. Their
   members stay in `characters`. FicHub's `characters` carries no brackets, so
   FicHub yields no FFN pairings.
-- `tags`: none. Genres are recognised only so they are not mistaken for
-  characters.
+- `tags`: the genres (`Drama/Humor`), split on `/`. `Hurt/Comfort` is one
+  genre. The segment counts as genres only when every part is a known genre.
 
 Example from the metadata line, on a story under `Books > Harry Potter`:
 
