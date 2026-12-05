@@ -167,11 +167,11 @@ void main() {
     }
   });
 
-  test('arch and watermark templates are weighted less common than standard templates', () {
-    const archIndex = 3;
-    const watermarkIndex = 8;
-    expect(coverTemplateWeights[archIndex], lessThan(coverTemplateWeights.first));
-    expect(coverTemplateWeights[watermarkIndex], lessThan(coverTemplateWeights.first));
+  test('medallion, arch and watermark templates are weighted less common than standard', () {
+    const rareIndices = {2, 3, 8};
+    for (final i in rareIndices) {
+      expect(coverTemplateWeights[i], lessThan(coverTemplateWeights.first));
+    }
 
     final counts = List<int>.filled(coverTemplateCount, 0);
     for (var i = 0; i < 2900; i++) {
@@ -185,11 +185,12 @@ void main() {
 
     final standardCounts = [
       for (var i = 0; i < coverTemplateCount; i++)
-        if (i != archIndex && i != watermarkIndex) counts[i],
+        if (!rareIndices.contains(i)) counts[i],
     ];
     final meanStandard = standardCounts.reduce((a, b) => a + b) / standardCounts.length;
-    expect(counts[archIndex], lessThan(meanStandard * 0.6));
-    expect(counts[watermarkIndex], lessThan(meanStandard * 0.6));
+    for (final i in rareIndices) {
+      expect(counts[i], lessThan(meanStandard * 0.6), reason: 'template $i');
+    }
   });
 
   test('folio medallion initial is visually centered vertically and horizontally', () async {

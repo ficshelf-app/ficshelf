@@ -25,7 +25,7 @@ typedef _CoverPainter = void Function(
 const _templates = <({int weight, _CoverPainter draw})>[
   (weight: 3, draw: ClassicFramedCover.draw),
   (weight: 3, draw: QuarterBoundCover.draw),
-  (weight: 3, draw: FolioMedallionCover.draw),
+  (weight: 1, draw: FolioMedallionCover.draw),
   (weight: 1, draw: ArchBookplateCover.draw),
   (weight: 3, draw: BookclothPlaqueCover.draw),
   (weight: 3, draw: BandedMeridianCover.draw),
