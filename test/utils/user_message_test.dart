@@ -51,9 +51,12 @@ void main() {
   });
 
   test('maps supabase auth and postgrest errors', () {
-    expect(userMessage(AuthApiException('Invalid login credentials')), 'Invalid login credentials');
+    expect(
+      userMessage(const AuthApiException('Invalid login credentials')),
+      'Invalid login credentials',
+    );
     expect(userMessage(AuthSessionMissingException()), sessionExpired);
-    expect(userMessage(AuthApiException('gone', code: 'session_expired')), sessionExpired);
+    expect(userMessage(const AuthApiException('gone', code: 'session_expired')), sessionExpired);
     expect(
       userMessage(const AuthException('SocketException: boom at 10.0.0.1')),
       isNot(contains('10.0.0.1')),

@@ -53,7 +53,7 @@ dependencies:
   path_provider: ^2.1.6
   share_plus: ^13.2.0
   shared_preferences: ^2.5.5
-  supabase_flutter: 2.14.2
+  supabase_flutter: ^2.18.3
   url_launcher: ^6.3.2
   uuid: ^4.5.3
   workmanager: ^0.10.10
