@@ -40,6 +40,7 @@ class AppNotifications {
       ..showSnackBar(
         SnackBar(
           behavior: .floating,
+          dismissDirection: .horizontal,
           backgroundColor: Colors.transparent,
           elevation: 0,
           clipBehavior: .none,
