@@ -365,30 +365,6 @@ class FicsDao extends DatabaseAccessor<Database> with _$FicsDaoMixin {
     await _purge((ficId) => ficId.isInQuery(purgedIds));
   }
 
-  Future<Map<String, int>> getTagWordCloud() async {
-    final query = customSelect(
-      '''
-      SELECT json_each.value AS tag, COUNT(*) AS count
-      FROM fics, json_each(fics.tags)
-      WHERE fics.is_deleted = 0
-      GROUP BY json_each.value
-      ORDER BY count DESC
-      LIMIT 100
-    ''',
-      readsFrom: {fics},
-    );
-
-    final result = await query.get();
-
-    final map = <String, int>{};
-    for (final row in result) {
-      final tag = row.read<String>('tag');
-      final count = row.read<int>('count');
-      map[tag] = count;
-    }
-    return map;
-  }
-
   Future<Fic?> getRandomUnread() {
     return (select(fics)
           ..where((f) => f.isDeleted.equals(false))

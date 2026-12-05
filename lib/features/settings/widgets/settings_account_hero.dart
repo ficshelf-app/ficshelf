@@ -83,7 +83,7 @@ class SettingsAccountHero extends HookWidget {
               ).paddingOnly(right: SealedHeader.sealTextClearance),
               GestureDetector(
                 behavior: .opaque,
-                onTap: controller.onOpenWordCloud,
+                onTap: controller.onOpenWrapped,
                 child: Text(
                   controller.ficCount.hasData ? '${controller.ficCount.data} fics' : '... fics',
                   style: typeScale.bodyMedium.copyWith(color: onSurface),

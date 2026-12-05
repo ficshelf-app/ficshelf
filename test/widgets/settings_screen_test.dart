@@ -429,11 +429,11 @@ void main() {
     expect(find.descendant(of: integrations, matching: find.text('Not set')), findsNothing);
   });
 
-  testWidgets('fic count hides chevron tell and still opens word cloud after 5 taps', (
+  testWidgets('fic count hides chevron tell and answers 5 taps with the Wrapped unlock hint', (
     tester,
   ) async {
     setupViewport(tester);
-    await database.ficsDao.createFic(createTestFicsCompanion(tags: '["Slow Burn"]'));
+    await database.ficsDao.createFic(createTestFicsCompanion());
 
     await tester.pumpWidget(createTestWidget());
     await tester.pumpAndSettle();
@@ -445,13 +445,13 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await tester.tap(ficCount);
       await tester.pump();
-      expect(find.text("Your library's tags"), findsNothing);
+      expect(find.textContaining('unlock your Wrapped'), findsNothing);
     }
 
     await tester.tap(ficCount);
     await tester.pump();
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
-    expect(find.text("Your library's tags"), findsOneWidget);
+    expect(find.text('Finish 5 fics in a year to unlock your Wrapped'), findsOneWidget);
   });
 }

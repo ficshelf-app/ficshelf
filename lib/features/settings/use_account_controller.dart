@@ -1,13 +1,15 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/database/fics_dao.dart';
 import 'package:ficshelf/core/network/dto/app_user.dart';
 import 'package:ficshelf/core/utils/app_notifications.dart';
 import 'package:ficshelf/core/utils/run_confirmed_action.dart';
 import 'package:ficshelf/features/auth/logout_screen.dart' show LogoutScreen;
 import 'package:ficshelf/features/settings/widgets/change_password_sheet.dart';
-import 'package:ficshelf/features/settings/widgets/settings_word_cloud.dart';
+import 'package:ficshelf/features/wrapped/wrapped_deck.dart';
+import 'package:ficshelf/features/wrapped/wrapped_stats_query.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/connection_service.dart';
@@ -24,7 +26,7 @@ typedef AccountControllerState = ({
   String? syncError,
   DateTime? lastSyncAt,
   AsyncSnapshot<int?> ficCount,
-  VoidCallback onOpenWordCloud,
+  VoidCallback onOpenWrapped,
   Future<void> Function() onSyncNow,
   VoidCallback onChangePassword,
   VoidCallback onLogout,
@@ -43,14 +45,22 @@ AccountControllerState useAccountController() {
   final ficCount = useStream(useMemoized(() => ficsDao.queryFicCount().watchSingleOrNull()));
   final tapCount = useState(0);
 
-  final onOpenWordCloud = useCallback(() {
+  final onOpenWrapped = useCallback(() async {
     tapCount.value++;
     if (tapCount.value < 5) return;
     tapCount.value = 0;
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => SettingsWordCloud(loadTags: ficsDao.getTagWordCloud)),
-    );
-  }, [context, ficsDao, tapCount]);
+    final years = await getIt<Database>().wrappedYears();
+    if (!context.mounted) return;
+    switch (years) {
+      case [final latest, ...]:
+        await context.router.push(WrappedStoryRoute(year: latest));
+      case []:
+        AppNotifications.show(
+          context,
+          'Finish $kWrappedMinimumFics fics in a year to unlock your Wrapped',
+        );
+    }
+  }, [context, tapCount]);
 
   final onSyncNow = useCallback(() async {
     if (isSyncing || user?.isOnline != true) return;
@@ -82,7 +92,7 @@ AccountControllerState useAccountController() {
     syncError: syncError,
     lastSyncAt: lastSyncAt,
     ficCount: ficCount,
-    onOpenWordCloud: onOpenWordCloud,
+    onOpenWrapped: onOpenWrapped,
     onSyncNow: onSyncNow,
     onChangePassword: onChangePassword,
     onLogout: onLogout,

@@ -517,7 +517,7 @@ void main() {
       expect(untilJanuary, 1500);
     });
 
-    test('reports word cloud, random unread, and milestone stats', () async {
+    test('reports random unread and milestone stats', () async {
       await dao.createFic(
         createTestFicsCompanion(
           title: 'Unread One',
@@ -558,10 +558,6 @@ void main() {
       final statsShelf = await db.shelvesDao.createShelf(
         createTestShelfCompanion(name: 'Stats Shelf'),
       );
-
-      final wordCloud = await dao.getTagWordCloud();
-      expect(wordCloud['tag-a'], 2);
-      expect(wordCloud['tag-b'], 1);
 
       final randomUnread = await dao.getRandomUnread();
       expect(randomUnread?.title, 'Unread One');
