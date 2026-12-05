@@ -42,7 +42,7 @@ void main() {
     final loader = FontLoader('EBGaramond');
     for (final file in const ['EBGaramond-Regular.ttf', 'EBGaramond-SemiBold.ttf']) {
       loader.addFont(
-        Future.value(ByteData.sublistView(File('assets/fonts/$file').readAsBytesSync())),
+        Future.syncValue(ByteData.sublistView(File('assets/fonts/$file').readAsBytesSync())),
       );
     }
     await loader.load();
