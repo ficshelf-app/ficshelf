@@ -76,10 +76,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  # Cover fonts for lib/core/widgets/domain/fic_cover.dart. Bundled so cover
-  # rendering works offline (no google_fonts runtime fetching) and never
-  # hangs tests. Modern Fine Press covers use EB Garamond (600 / 400).
+  # Bundled so text renders offline and identically on every platform (no
+  # google_fonts runtime fetching). Roboto Flex is the app font, instanced to
+  # its wght and opsz axes. Modern Fine Press covers use EB Garamond (600 / 400).
   fonts:
+    - family: RobotoFlex
+      fonts:
+        - asset: assets/fonts/RobotoFlex.ttf
     - family: EBGaramond
       fonts:
         - asset: assets/fonts/EBGaramond-Regular.ttf

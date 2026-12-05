@@ -204,7 +204,7 @@ If a genuine exception is needed, append `// design-ok: <reason>` on the same or
 
 Defined in [`lib/core/database/database.dart`](../lib/core/database/database.dart) (currently `schemaVersion => 7`):
 - `Fics`, `Shelves`, `FicShelves`, `MilestoneUnlocks`, `FicRefreshStates`, `PurgedFics`
-- Cover fonts (`EBGaramond`) are bundled in `pubspec.yaml`, so covers render offline and in tests.
+- The app font (`RobotoFlex`) and cover fonts (`EBGaramond`) are bundled in `pubspec.yaml`, so text renders offline and in tests.
 
 If you change any Drift table or DAO, re-run `build_runner`:
 
