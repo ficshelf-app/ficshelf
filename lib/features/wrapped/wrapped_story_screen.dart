@@ -20,11 +20,23 @@ class WrappedStoryScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final attempt = useState(0);
+    final play = useState((year: year, run: 0));
     final snapshot = useFuture(
-      useMemoized(() => getIt<Database>().loadWrappedStats(year), [year, attempt.value]),
+      useMemoized(() {
+        final db = getIt<Database>();
+        return (db.loadWrappedStats(play.value.year), db.wrappedYears()).wait;
+      }, [play.value, attempt.value]),
+      preserveState: false,
     );
     final slides = useMemoized(
-      () => snapshot.data == null ? null : buildWrappedDeck(snapshot.data!),
+      () => switch (snapshot.data) {
+        (final stats, final years) => buildWrappedDeck(
+          stats,
+          years: years,
+          onPlayYear: (year) => play.value = (year: year, run: play.value.run + 1),
+        ),
+        null => null,
+      },
       [snapshot.data],
     );
 
@@ -32,6 +44,7 @@ class WrappedStoryScreen extends HookWidget {
       backgroundColor: snapshot.hasError ? null : WrappedPalette.navyFoil.background,
       body: switch ((slides, snapshot.error)) {
         (final slides?, _) => WrappedPlayer(
+          key: ValueKey(play.value),
           slides: slides,
           onClose: () => context.router.maybePop(),
         ),

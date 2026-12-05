@@ -1,5 +1,6 @@
 import 'package:ficshelf/features/wrapped/slides/author_slide.dart';
 import 'package:ficshelf/features/wrapped/slides/clock_slide.dart';
+import 'package:ficshelf/features/wrapped/slides/closing_slide.dart';
 import 'package:ficshelf/features/wrapped/slides/critic_slide.dart';
 import 'package:ficshelf/features/wrapped/slides/extremes_slide.dart';
 import 'package:ficshelf/features/wrapped/slides/hours_slide.dart';
@@ -13,6 +14,7 @@ import 'package:ficshelf/features/wrapped/slides/unfinished_slide.dart';
 import 'package:ficshelf/features/wrapped/slides/words_slide.dart';
 import 'package:ficshelf/features/wrapped/wrapped_slide.dart';
 import 'package:ficshelf/features/wrapped/wrapped_stats.dart';
+import 'package:material_ui/material_ui.dart';
 
 const kWrappedMinimumFics = 5;
 
@@ -22,7 +24,11 @@ int? wrappedSeasonYear(DateTime now) => switch (now.month) {
   _ => null,
 };
 
-List<WrappedSlide> buildWrappedDeck(WrappedStats stats) => [
+List<WrappedSlide> buildWrappedDeck(
+  WrappedStats stats, {
+  required List<int> years,
+  required ValueChanged<int> onPlayYear,
+}) => [
   IntroSlide(year: stats.year, fics: stats.finished),
   WordsSlide(words: stats.wordsRead, ficCount: stats.finished.length),
   ?HoursSlide.from(stats.hoursRead),
@@ -36,4 +42,12 @@ List<WrappedSlide> buildWrappedDeck(WrappedStats stats) => [
   ?CriticSlide.from(stats),
   ?UnfinishedSlide.from(stats),
   ?MilestonesSlide.from(year: stats.year, unlocks: stats.unlocks),
+  ClosingSlide(
+    year: stats.year,
+    otherYears: [
+      for (final year in years)
+        if (year != stats.year) year,
+    ],
+    onPlayYear: onPlayYear,
+  ),
 ];

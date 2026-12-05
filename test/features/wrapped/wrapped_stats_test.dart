@@ -135,6 +135,17 @@ void main() {
     expect(stats.waits, isEmpty);
   });
 
+  test('wrapped years are those with five live finished fics, newest first', () async {
+    for (final (year, count) in [(2024, 5), (2025, 4), (2026, 6)]) {
+      for (var i = 0; i < count; i++) {
+        await finish('$year #$i', DateTime(year, 3, 1, 12));
+      }
+    }
+    await finish('Deleted', DateTime(2025, 3, 1, 12), isDeleted: true);
+
+    expect(await db.wrappedYears(), [2026, 2024]);
+  });
+
   test('ships match across FFN and AO3 spellings and skip platonic relationships', () async {
     final june = DateTime(2026, 6, 1, 21);
     await finish('AO3', june, pairings: '["Harry Potter/Ginny Weasley"]');

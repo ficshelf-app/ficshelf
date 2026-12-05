@@ -5,6 +5,7 @@ import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/theme/themes.dart';
 import 'package:ficshelf/features/wrapped/slides/author_slide.dart';
 import 'package:ficshelf/features/wrapped/slides/clock_slide.dart';
+import 'package:ficshelf/features/wrapped/slides/closing_slide.dart';
 import 'package:ficshelf/features/wrapped/slides/critic_slide.dart';
 import 'package:ficshelf/features/wrapped/slides/extremes_slide.dart';
 import 'package:ficshelf/features/wrapped/slides/hours_slide.dart';
@@ -18,6 +19,7 @@ import 'package:ficshelf/features/wrapped/slides/unfinished_slide.dart';
 import 'package:ficshelf/features/wrapped/slides/words_slide.dart';
 import 'package:ficshelf/features/wrapped/widgets/wrapped_player.dart';
 import 'package:ficshelf/features/wrapped/wrapped_deck.dart';
+import 'package:ficshelf/features/wrapped/wrapped_slide.dart';
 import 'package:ficshelf/features/wrapped/wrapped_stats.dart';
 import 'package:ficshelf/features/wrapped/wrapped_stats_query.dart';
 import 'package:flutter/services.dart';
@@ -86,8 +88,14 @@ void main() {
     return await db.loadWrappedStats(2026);
   }
 
+  List<WrappedSlide> deckFor(
+    WrappedStats stats, {
+    List<int> years = const [],
+    ValueChanged<int>? onPlayYear,
+  }) => buildWrappedDeck(stats, years: years, onPlayYear: onPlayYear ?? (_) {});
+
   test('an engaged heavy reader gets every slide', () async {
-    final deck = buildWrappedDeck(await seed(fics: 40, months: 12, words: 120000, engaged: true));
+    final deck = deckFor(await seed(fics: 40, months: 12, words: 120000, engaged: true));
 
     expect(deck.map((s) => s.runtimeType), [
       IntroSlide,
@@ -103,11 +111,12 @@ void main() {
       CriticSlide,
       UnfinishedSlide,
       MilestonesSlide,
+      ClosingSlide,
     ]);
   });
 
   test('a light reader in one month skips the slides they have no data for', () async {
-    final deck = buildWrappedDeck(await seed(fics: 5, months: 1, words: 4000));
+    final deck = deckFor(await seed(fics: 5, months: 1, words: 4000));
 
     expect(deck.map((s) => s.runtimeType), [
       IntroSlide,
@@ -115,6 +124,7 @@ void main() {
       HoursSlide,
       ClockSlide,
       AuthorSlide,
+      ClosingSlide,
     ]);
   });
 
@@ -138,6 +148,7 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       var closed = false;
+      final played = <int>[];
 
       await tester.pumpWidget(
         M3ETheme(
@@ -147,7 +158,10 @@ void main() {
             builder: (context) => MaterialApp(
               theme: Theme.of(context),
               home: Scaffold(
-                body: WrappedPlayer(slides: buildWrappedDeck(stats), onClose: () => closed = true),
+                body: WrappedPlayer(
+                  slides: deckFor(stats, years: [2026, 2024], onPlayYear: played.add),
+                  onClose: () => closed = true,
+                ),
               ),
             ),
           ),
@@ -169,15 +183,21 @@ void main() {
         'The critic',
         'Unfinished business',
         'Milestones unlocked in 2026',
+        'That was',
       ]) {
         await tester.tapAt(Offset(size.width - 20, size.height / 2));
         await tester.pump(const Duration(seconds: 2));
         expect(find.text(expected), findsOneWidget);
       }
 
+      await tester.tap(find.text('2024'));
+      await tester.tap(find.text('Replay 2026'));
+      expect(played, [2024, 2026]);
+      expect(find.text('That was'), findsOneWidget, reason: 'buttons do not advance the story');
+
       await tester.tapAt(Offset(20, size.height / 2));
       await tester.pump(const Duration(seconds: 2));
-      expect(find.text('Unfinished business'), findsOneWidget);
+      expect(find.text('Milestones unlocked in 2026'), findsOneWidget);
 
       await tester.tap(find.byIcon(M3EIcons.close));
       expect(closed, isTrue);

@@ -2,9 +2,32 @@ import 'package:drift/drift.dart';
 import 'package:ficshelf/core/database/database.dart';
 import 'package:ficshelf/core/model/fic_status.dart';
 import 'package:ficshelf/core/model/read_status.dart';
+import 'package:ficshelf/features/wrapped/wrapped_deck.dart';
 import 'package:ficshelf/features/wrapped/wrapped_stats.dart';
 
 extension WrappedStatsQuery on Database {
+  /// Years, newest first, with enough finished fics for a Wrapped.
+  Future<List<int>> wrappedYears() async {
+    final finishedAt = fics.finishedAt;
+    final rows =
+        await (selectOnly(fics)
+              ..addColumns([finishedAt])
+              ..where(
+                fics.isDeleted.equals(false) &
+                    fics.readStatus.equals(ReadStatus.finished.value) &
+                    finishedAt.isNotNull(),
+              ))
+            .get();
+    final counts = <int, int>{};
+    for (final row in rows) {
+      counts.update(row.read(finishedAt)!.toLocal().year, (n) => n + 1, ifAbsent: () => 1);
+    }
+    return [
+      for (final MapEntry(key: year, value: count) in counts.entries)
+        if (count >= kWrappedMinimumFics) year,
+    ]..sort((a, b) => b.compareTo(a));
+  }
+
   Future<WrappedStats> loadWrappedStats(int year) async {
     final start = DateTime(year).toUtc();
     final end = DateTime(year + 1).toUtc();
