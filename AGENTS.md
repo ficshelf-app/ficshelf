@@ -105,6 +105,7 @@ Consult dedicated reference documents before modifying complex subsystems:
 - **BookFusion API & Lifecycle**: [docs/integrations/bookfusion.md](docs/integrations/bookfusion.md)
 - **AO3 Auth & Scraping**: [docs/integrations/ao3.md](docs/integrations/ao3.md) and [packages/ficfetch/docs/specs/ao3.md](packages/ficfetch/docs/specs/ao3.md)
 - **FFN Auth & App API**: [docs/integrations/ffn.md](docs/integrations/ffn.md) and [packages/ficfetch/docs/specs/ffn_app_api.md](packages/ficfetch/docs/specs/ffn_app_api.md)
+- **Wattpad API**: [docs/integrations/wattpad.md](docs/integrations/wattpad.md) and [packages/ficfetch/docs/specs/wattpad.md](packages/ficfetch/docs/specs/wattpad.md)
 - **Scraper Engine (ficfetch)**: [packages/ficfetch/README.md](packages/ficfetch/README.md)
 
 ---

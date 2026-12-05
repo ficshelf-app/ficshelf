@@ -1,6 +1,6 @@
 # FicFetch
 
-A Dart library, CLI, and proxy server for scraping fanfiction metadata, downloading chapter text, and building EPUBs from AO3 (Archive of Our Own), FanFiction.net, and SIYE (Sink Into Your Eyes).
+A Dart library, CLI, and proxy server for scraping fanfiction metadata, downloading chapter text, and building EPUBs from AO3 (Archive of Our Own), FanFiction.net, SIYE (Sink Into Your Eyes), and Wattpad.
 
 Part of the [FicShelf](https://github.com/ficshelf-app/ficshelf) monorepo under `packages/ficfetch`.
 
@@ -13,6 +13,7 @@ It is designed for Flutter. Native clients use `IOClient` (and direct TCP for Fa
 | AO3 | `archiveofourown.org/works/<id>` (also `.com`, `.net`, `.gay`, `archive.transformativeworks.org`, `ao3.org`) | `https://archiveofourown.org/works/<id>` |
 | FanFiction.net | `fanfiction.net/s/<id>/…` (also `m.` and `www.`) | `https://www.fanfiction.net/s/<id>/1/<slug>` |
 | SIYE | `siye.co.uk/viewstory.php?sid=<id>` (also `www.`) | `https://siye.co.uk/viewstory.php?sid=<id>` |
+| Wattpad | `wattpad.com/story/<id>…` or a chapter link `wattpad.com/<partId>…` (also `www.`, `m.`, `/amp/<partId>`) | `https://www.wattpad.com/story/<id>`, or `https://www.wattpad.com/<partId>` for a chapter. `FicMetadata.source` is always the story URL |
 
 ## Installation
 
@@ -157,6 +158,7 @@ final epub = buildEpub(content); // FicEpub, same type downloadEpub returns
 |------|----------|
 | AO3 | One request: `?view_adult=true&view_full_work=true` |
 | SIYE | Story + author pages for metadata, plus one print-view request: `viewstory.php?action=printable&sid=<id>&textsize=0&chapter=all` |
+| Wattpad | Two requests: story metadata from `/api/v3/stories/<id>` (or `/api/v3/story_parts/<partId>`), then every chapter in one zip from `/apiv2/?m=storytext&group_id=<id>&output=zip`. Locked Paid Stories chapters become a short notice |
 | FFN | With `ffnSessionToken`: one app API call (`POST /api/story/download/v2`), falling back to scraping on non-auth errors. Without it (or on fallback): one request per chapter, `chapterDelay` (default 1s) apart; chapter 1 races direct vs. proxy and the rest continue on the winner. `isCancelled` stops the crawl between chapters |
 
 `downloadEpub` races this first-party path against FicHub's EPUB endpoint (unless `useFichub: false`) and returns whichever finishes first. When `coverImage` (PNG bytes) is passed, `buildEpub` embeds it in first-party EPUBs and `addEpubCover` adds it to FicHub EPUBs that do not already declare a cover. When FicHub wins, an in-flight FFN crawl is cancelled. FicHub only ever returns finished EPUBs, so `fetchContent` never involves it.
@@ -205,7 +207,7 @@ Caveats:
 - FicHub never reports "not found". When it cannot produce a fic it returns `err: -1`, which ficfetch surfaces as a `FetchException`: a transient failure, not a deletion. This is deliberate. A live SIYE story returns exactly that response, because FicHub does not fetch SIYE on demand the way it does for AO3 and FFN, and treating that as "gone" would tell callers to cache away a story that is still up. A real `StoryNotFoundException` from ficfetch's own parser still wins the race.
 - A declined answer ranks last. FicHub's `err: -7` ("exports are unavailable for this fic, possibly due to author request") becomes a `FetchException` with `declined: true`. When every contestant fails, a declined answer loses to any other `FetchException`, so a real refusal from the story's own site (such as AO3's 418 while it is down) is the one reported.
 
-All sites ficfetch parses are offered to FicHub, including SIYE. FicHub indexes far more sources than ficfetch has adapters for. Requests to FicHub are serialized per isolate.
+Every site ficfetch parses except Wattpad is offered to FicHub, including SIYE. FicHub answers "unknown source" for Wattpad, so `fichubServes(Site.wattpad)` is false and Wattpad URLs are never sent to it. Requests to FicHub are serialized per isolate.
 
 On web, FicHub is reached through your proxy client if you have one: `fichub.net` serves no CORS headers, so a browser cannot call it directly.
 
@@ -257,7 +259,7 @@ $ dart run ficfetch:ficfetch-server [port] [host]   # defaults: 8080, 0.0.0.0
 
 | Endpoint | Purpose |
 |----------|---------|
-| `GET /fetch?url=<encoded>` | Fetches pages from `allowedProxyHosts` (AO3, FFN, SIYE, and `fichub.net`), reconstructing AO3 cookies from `X-AO3-Session` and `X-AO3-Accepted-TOS` |
+| `GET /fetch?url=<encoded>` | Fetches pages from `allowedProxyHosts` (AO3, FFN, SIYE, Wattpad, and `fichub.net`), reconstructing AO3 cookies from `X-AO3-Session` and `X-AO3-Accepted-TOS` |
 | `POST /ao3/login` | Authenticates `{username, password, remember_me?}` against AO3 and returns an `Ao3AuthSession` JSON object |
 | `POST /ffn/api` | Relays `{path, fields?, token?}` for the app API paths `isAllowedFfnProxyPath` accepts (`/apn/login/v3`, `/api/story/info`, `/api/story/download/v2`) over FFN's encrypted app tunnel |
 
@@ -266,7 +268,7 @@ CORS headers are emitted for `localhost`, `127.0.0.1`, `ficshelf.app`, and `*.fi
 ## Response model
 
 ```dart
-enum Site { ao3, ffn, siye }
+enum Site { ao3, ffn, siye, wattpad }
 
 enum FicSource { ffnApp, direct, proxy, fichub }
 
@@ -280,7 +282,7 @@ class FicMetadata {
   final List<String> pairings;
   final String? createdDate;   // ISO 8601 "yyyy-MM-dd"
   final String? updatedDate;
-  final Site site;             // ao3 | ffn | siye
+  final Site site;             // ao3 | ffn | siye | wattpad
   final String status;         // "Completed" | "Ongoing"
   final String? description;
 
@@ -360,4 +362,5 @@ dart test -t live --run-skipped
 - [`docs/specs/ffn_app_api.md`](docs/specs/ffn_app_api.md): FFN Android app encrypted HTTP/2 protocol spec
 - [`docs/specs/fichub.md`](docs/specs/fichub.md): FicHub v0 integration spec
 - [`docs/specs/siye.md`](docs/specs/siye.md): SIYE scraping spec
+- [`docs/specs/wattpad.md`](docs/specs/wattpad.md): Wattpad API spec
 - [`docs/research/bot_bypass.md`](docs/research/bot_bypass.md): TLS fingerprint and anti-bot measurements
