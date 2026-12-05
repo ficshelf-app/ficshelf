@@ -137,7 +137,6 @@ EditControllerState useEditController({String? ficId, String? url}) {
   }
 
   Future<void> loadFieldsFromUrl(String url, {FicSource? only}) async {
-    if (ficId == null && await openExistingFic(url)) return;
     fetchError.value = null;
     fetchedVia.value = null;
     isLoading.value = true;
@@ -148,7 +147,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
         onSource: (s) => source = s,
         source: only,
       );
-      if (ficId == null && meta.source != url && await openExistingFic(meta.source)) return;
+      if (ficId == null && await openExistingFic(meta.source)) return;
       form.applyMeta(meta);
       if (source case final s?) {
         fetchedVia.value = fetchSourceLabel(s, normalizeUrl(url).site);
