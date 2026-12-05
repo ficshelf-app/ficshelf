@@ -91,7 +91,7 @@ Paragraphs are `<p data-p-id="…">`, with `<em>`/`<i>`, `<strong>`/`<b>`,
 <p data-media-type="video" data-video-source="youtube" data-video-id="…"></p>
 ```
 
-The EPUB builder drops `<img>`, so inline images are lost today.
+The EPUB builder drops `<img>`, so inline images are not included.
 
 ## Paid Stories
 
