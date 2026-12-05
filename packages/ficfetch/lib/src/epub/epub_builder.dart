@@ -134,6 +134,8 @@ String _nav(List<Chapter> chapters) {
 String _introduction(FicMetadata meta) {
   String line(String label, String? value) =>
       value == null ? '' : '<p>$label: ${escapeXml(value)}</p>\n';
+  String list(String label, List<String> values) =>
+      line(label, values.isEmpty ? null : values.join(', '));
   final description = meta.description;
   final source = escapeXml(meta.source);
   return _page(
@@ -146,7 +148,10 @@ String _introduction(FicMetadata meta) {
         '${line('Updated', meta.updatedDate)}'
         '${line('Words', meta.wordCount?.toString())}'
         '${line('Chapters', meta.chapterCount?.toString())}'
-        '${line('Tags', meta.tags.isEmpty ? null : meta.tags.join(', '))}'
+        '${list('Fandoms', meta.fandoms)}'
+        '${list('Relationships', meta.pairings)}'
+        '${list('Characters', meta.characters)}'
+        '${list('Tags', meta.tags)}'
         '<p>Original source: <a href="$source">$source</a></p>\n'
         '<p>Exported with ficshelf</p>',
   );

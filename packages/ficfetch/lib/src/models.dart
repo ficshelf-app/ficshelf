@@ -8,11 +8,15 @@ class FicMetadata {
   final String source;
   final int? wordCount;
   final int? chapterCount;
+
+  /// Freeform tags and genres: never fandoms, characters, pairings, or site
+  /// ratings, warnings and categories.
   final List<String> tags;
 
   /// Romantic or platonic pairings, each as `A/B` (AO3: as the site writes it).
-  /// Never repeated in [tags].
   final List<String> pairings;
+  final List<String> fandoms;
+  final List<String> characters;
   final String? createdDate;
   final String? updatedDate;
   final Site site;
@@ -27,6 +31,8 @@ class FicMetadata {
     this.chapterCount,
     required this.tags,
     this.pairings = const [],
+    this.fandoms = const [],
+    this.characters = const [],
     this.createdDate,
     this.updatedDate,
     required this.site,
@@ -42,6 +48,8 @@ class FicMetadata {
     'chapterCount': chapterCount,
     'tags': tags,
     'pairings': pairings,
+    'fandoms': fandoms,
+    'characters': characters,
     'createdDate': createdDate,
     'updatedDate': updatedDate,
     'site': site.name,

@@ -102,25 +102,17 @@ pairs.
 - `updated_date`: `Updated:` value, same conversion.
 - `status`: `Completed` if `Completed: Yes`, otherwise `In-Progress`.
 
-### Tags (flat normalized list)
+### Tags
 
-Combine from the story page:
+SIYE only hosts Harry Potter stories centred on Harry and Ginny, so:
 
-- Category (e.g. `SIYE Challenges new`)
-- Genres (e.g. `Romance`)
-- Warnings (skip if `None`)
-- Characters
-
-SIYE characters are listed as `Harry/Ginny`. Normalize pairings:
-
-- `Harry/Ginny` → `Harry Potter/Ginny Weasley` is not always correct; SIYE
-  abbreviations vary. For this archive the canonical pairing is Harry/Ginny,
-  so keep the slash form as-is unless the token maps to known full names.
-- In practice, return `Harry/Ginny` as a relationship tag and optionally expand
-  to `Harry Potter` and `Ginny Weasley` if the site convention is known.
-
-For the MVP we will keep the literal `Characters:` value as a relationship tag
-and not auto-expand, to avoid wrong assumptions.
+- `fandoms` is always `Harry Potter`.
+- `pairings` always starts with `Harry Potter/Ginny Weasley`, followed by any
+  other `/` entry of the comma-separated `Characters:` line. `Harry/Ginny` or
+  `Ginny/Harry` there is the implied pairing and is not repeated.
+- `characters` is every other entry of the `Characters:` line.
+- `tags` combines Category (e.g. `SIYE Challenges new`), Genres (e.g.
+  `Romance`) and Warnings (skipped if `None`).
 
 ## Error cases
 

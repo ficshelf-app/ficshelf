@@ -9,7 +9,7 @@ import '../normalize.dart';
 import 'common.dart';
 
 const _storyFields =
-    'id,title,user(name),description,completed,mature,tags,categories,'
+    'id,title,user(name),description,completed,tags,categories,'
     'createDate,lastPublishedPart(createDate),numParts,parts(id,title,wordCount)';
 
 /// Wattpad's `/api/v3/categories`, which rarely changes. Id 0 means none.
@@ -60,7 +60,6 @@ FicMetadata parseWattpad(Map<String, dynamic> story) {
         for (final category in story['categories'] as List? ?? const [])
           ?_categories[category],
         ...(story['tags'] as List? ?? const []).cast<String>(),
-        if (story['mature'] == true) 'Mature',
       ],
       createdDate: createdDate,
       updatedDate: switch (story['lastPublishedPart']) {

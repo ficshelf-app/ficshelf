@@ -100,13 +100,9 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
     }
   }
 
-  final relationshipLinks = doc
-      .querySelectorAll('dd.relationship a.tag, li.relationships a.tag')
-      .toSet();
-  final pairings = [for (final a in relationshipLinks) a.text.trim()];
-  final tags = [
-    for (final a in doc.querySelectorAll('a.tag'))
-      if (!relationshipLinks.contains(a)) a.text.trim(),
+  List<String> tagsIn(String workPage, String blurb) => [
+    for (final a in doc.querySelectorAll('$workPage a.tag, $blurb a.tag'))
+      a.text.trim(),
   ];
 
   // Try the full-work-page selector first, then the blurb selector.
@@ -121,8 +117,10 @@ FicMetadata parseAo3(String html, String canonicalUrl) {
     source: canonicalUrl,
     wordCount: wordCount,
     chapterCount: chapterCount,
-    tags: tags,
-    pairings: pairings,
+    tags: tagsIn('dd.freeform', 'li.freeforms'),
+    pairings: tagsIn('dd.relationship', 'li.relationships'),
+    fandoms: tagsIn('dd.fandom', 'h5.fandoms'),
+    characters: tagsIn('dd.character', 'li.characters'),
     createdDate: created,
     updatedDate: updated,
     site: Site.ao3,

@@ -8,6 +8,7 @@ import 'package:test/test.dart';
 
 import 'package:ficfetch/src/exceptions.dart';
 import 'package:ficfetch/src/models.dart';
+import 'package:ficfetch/src/scrapers/ao3.dart';
 import 'package:ficfetch/src/scrapers/fichub.dart';
 
 import '../test_helper.dart';
@@ -60,23 +61,16 @@ void main() {
       ]);
     });
 
-    test('collects tags in work-page order', () {
-      expect(meta.tags, [
-        'F/M',
-        'Multi',
-        'Harry Potter - J. K. Rowling',
-        'Harry Potter',
-        'Ron Weasley',
-        'Hermione Granger',
-        'George Weasley',
-        'Ginny Weasley',
-        'The Deathly Hallows',
-        'Not Epilogue Compliant',
-        'Plot Twists',
-        'Angst',
-        'Hurt/Comfort',
-        'Teen And Up Audiences',
-      ]);
+    test('splits tags like parseAo3 and drops rating and category', () {
+      final scraped = parseAo3(
+        fixture('ao3_16957743.html'),
+        'https://archiveofourown.org/works/16957743',
+      );
+
+      expect(meta.tags, scraped.tags);
+      expect(meta.fandoms, scraped.fandoms);
+      expect(meta.characters, scraped.characters);
+      expect(meta.pairings, scraped.pairings);
     });
 
     test('strips HTML and decodes entities out of the description', () {
@@ -112,8 +106,10 @@ void main() {
       expect(meta.updatedDate, '2015-03-14');
     });
 
-    test('builds tags as fandom then characters, without genres', () {
-      expect(meta.tags, ['Harry Potter', 'Harry P.', 'Hermione G.']);
+    test('splits fandom and characters out of tags', () {
+      expect(meta.tags, isEmpty);
+      expect(meta.fandoms, ['Harry Potter']);
+      expect(meta.characters, ['Harry P.', 'Hermione G.']);
     });
 
     test('leaves the fandom out of a crossover', () {
@@ -136,7 +132,8 @@ void main() {
         site: Site.ffn,
       );
 
-      expect(meta.tags, ['Harry P.', 'Hermione G.']);
+      expect(meta.fandoms, isEmpty);
+      expect(meta.characters, ['Harry P.', 'Hermione G.']);
     });
   });
 

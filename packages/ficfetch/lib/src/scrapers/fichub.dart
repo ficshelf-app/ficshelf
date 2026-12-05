@@ -222,6 +222,7 @@ FicMetadata parseFichub(
   final ext = extended is Map
       ? Map<String, dynamic>.from(extended)
       : const <String, dynamic>{};
+  final tagging = site == Site.ffn ? _ffnTagging(ext) : _ao3Tagging(ext);
 
   return FicMetadata(
     title: title,
@@ -229,10 +230,10 @@ FicMetadata parseFichub(
     source: canonicalUrl,
     wordCount: _asInt(json['words']),
     chapterCount: _asInt(json['chapters']),
-    tags: site == Site.ffn ? _ffnTags(ext) : _ao3Tags(ext),
-    pairings: site == Site.ffn
-        ? _ffnCharacters(ext).pairings
-        : _stringList(ext, 'relationship'),
+    tags: tagging.tags,
+    pairings: tagging.pairings,
+    fandoms: tagging.fandoms,
+    characters: tagging.characters,
     createdDate: _asDate(json['created']),
     updatedDate: _asDate(json['updated']),
     site: site,
@@ -286,35 +287,35 @@ List<String> _stringList(Map<String, dynamic> ext, String key) {
   return const [];
 }
 
-/// AO3 tags, in the order the work page renders them: category, fandom,
-/// character, freeform, rating. This is exactly the set `parseAo3` collects
-/// from its `a.tag` anchors, less the relationships, which are pairings.
-List<String> _ao3Tags(Map<String, dynamic> ext) => [
-  for (final key in const [
-    'category',
-    'fandom',
-    'character',
-    'freeform',
-    'rating',
-  ])
-    ..._stringList(ext, key),
-];
+typedef _Tagging = ({
+  List<String> tags,
+  List<String> pairings,
+  List<String> fandoms,
+  List<String> characters,
+});
 
-/// FFN tags: fandom then characters, the shape `parseFfn` and the app API
-/// build. Genres are not tags.
-///
-/// A crossover's `raw_fandom` is not known to separate its two fandoms, so
-/// it contributes none, as in `parseFfn`.
-List<String> _ffnTags(Map<String, dynamic> ext) {
+/// The same split `parseAo3` makes; rating and category are dropped.
+_Tagging _ao3Tagging(Map<String, dynamic> ext) => (
+  tags: _stringList(ext, 'freeform'),
+  pairings: _stringList(ext, 'relationship'),
+  fandoms: _stringList(ext, 'fandom'),
+  characters: _stringList(ext, 'character'),
+);
+
+/// The same split `parseFfn` makes. A crossover's `raw_fandom` is not known to
+/// separate its two fandoms, so it yields none. FicHub's `characters` has been
+/// seen without FFN's pairing brackets, in which case there are no pairings.
+_Tagging _ffnTagging(Map<String, dynamic> ext) {
   final fandom = ext['crossover'] == true
       ? null
       : (ext['raw_fandom']?.toString().trim()).nullIfEmpty;
-
-  return [?fandom, ..._ffnCharacters(ext).characters];
+  final (:characters, :pairings) = splitFfnCharacters(
+    ext['characters']?.toString() ?? '',
+  );
+  return (
+    tags: const [],
+    pairings: pairings,
+    fandoms: [?fandom],
+    characters: characters,
+  );
 }
-
-/// FicHub's `characters` has been seen without FFN's pairing brackets, in which
-/// case there are no pairings to find.
-({List<String> characters, List<String> pairings}) _ffnCharacters(
-  Map<String, dynamic> ext,
-) => splitFfnCharacters(ext['characters']?.toString() ?? '');

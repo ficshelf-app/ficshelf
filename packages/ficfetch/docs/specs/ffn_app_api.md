@@ -216,8 +216,8 @@ The reference parser is `FfnDownload.parse` in [`ffn_models.dart`](../../lib/src
 * `_id`: Story ID; `UserId` / `UserName`: author
 * `Title`, `Summary`
 * `Chapters`, `Words`
-* `Category1` / `Category2`: fandom names (`Category2` is `""` unless a crossover)
-* `CharacterNames`: list of character names (e.g. `["Harry P.", "Hermione G."]`)
+* `Category1` / `Category2`: fandom names (`Category2` is `""` unless a crossover), mapped to `FicMetadata.fandoms`
+* `CharacterNames`: list of character names (e.g. `["Harry P.", "Hermione G."]`), mapped to `FicMetadata.characters`
 * `DateSubmit` / `DateUpdate`: Unix timestamps (seconds)
 * `StatusId`: `2` = Complete (observed on a completed story; in-progress is assumed to be `1`)
 * `Pairs`: JSON string of character-id groups, e.g. `"[[1,3],[8,7]]"`; `""` when the story has none. The ids are the non-zero `CharacterId1-4`, and `CharacterNames` lists their names in the same order, so `[8,7]` with ids `[1,3,7,8]` is the 4th name / the 3rd name. Verified live on two stories (`[[1,3],[8,7]]` and `[[3,6]]`). `CharacterInfo` was empty on every story sampled.

@@ -7,6 +7,15 @@ import '../models.dart';
 import '../normalize.dart';
 import 'common.dart';
 
+/// SIYE only hosts Harry Potter stories centred on Harry and Ginny, so every
+/// story implies this pairing, however its `Characters:` line spells it.
+const _siteCouple = 'Harry Potter/Ginny Weasley';
+
+bool _isSiteCouple(String pairing) => switch (pairing.split('/')) {
+  [final a, final b] => {a.trim(), b.trim()}.containsAll({'Harry', 'Ginny'}),
+  _ => false,
+};
+
 /// Extracts label/value pairs from a SIYE metadata table.
 ///
 /// SIYE metadata is structured as `<b>Key:</b> value<br>` sequences.
@@ -175,8 +184,10 @@ FicMetadata parseSiye(
       warnings.split(',').map((w) => w.trim()).where((w) => w.isNotEmpty),
     );
   }
-  final pairings = characters.contains('/') ? [characters] : const <String>[];
-  if (characters.isNotEmpty && pairings.isEmpty) tags.add(characters);
+  final names = [
+    for (final name in characters.split(','))
+      if (name.trim().isNotEmpty) name.trim(),
+  ];
 
   return FicMetadata(
     title: title.isNotEmpty ? title : titleA?.text.trim() ?? '',
@@ -185,7 +196,16 @@ FicMetadata parseSiye(
     wordCount: wordCount,
     chapterCount: chapterCount,
     tags: tags,
-    pairings: pairings,
+    pairings: [
+      _siteCouple,
+      for (final name in names)
+        if (name.contains('/') && !_isSiteCouple(name)) name,
+    ],
+    fandoms: const ['Harry Potter'],
+    characters: [
+      for (final name in names)
+        if (!name.contains('/')) name,
+    ],
     createdDate: created,
     updatedDate: updated,
     site: Site.siye,

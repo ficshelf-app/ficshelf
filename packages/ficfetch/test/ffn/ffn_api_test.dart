@@ -139,7 +139,8 @@ void main() {
       expect(meta.description, 'It happens.');
       expect(meta.createdDate, '2010-01-01');
       expect(meta.updatedDate, '2011-01-01');
-      expect(meta.tags, ['Harry Potter', 'Harry P.', 'Hermione G.']);
+      expect(meta.fandoms, ['Harry Potter']);
+      expect(meta.characters, ['Harry P.', 'Hermione G.']);
       expect(content.chapters.map((c) => (c.index, c.title)), [
         (1, 'First'),
         (2, 'Second'),
@@ -159,7 +160,7 @@ void main() {
       ).metadata;
 
       expect(meta.status, 'Ongoing');
-      expect(meta.tags.take(2), ['Harry Potter', 'Naruto']);
+      expect(meta.fandoms, ['Harry Potter', 'Naruto']);
     });
   });
 

@@ -40,14 +40,7 @@ void main() {
     expect(meta.site, Site.wattpad);
     expect(meta.tags.first, 'Fanfiction');
     expect(meta.tags, containsAll(['harrypotter', 'ravenclaw']));
-    expect(meta.tags, isNot(contains('Mature')));
     expect(meta.description, startsWith('❝I want you for worse'));
-  });
-
-  test('tags mature stories', () {
-    final meta = parseWattpad({..._story(), 'mature': true});
-
-    expect(meta.tags.last, 'Mature');
   });
 
   test('rejects a payload that is not a story', () {

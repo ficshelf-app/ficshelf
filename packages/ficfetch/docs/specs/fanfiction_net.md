@@ -86,22 +86,20 @@ Parsing strategy (based on FanFicFare's adapter):
   exists; otherwise same as `created_date`.
 - `status`: `Completed` if `Status: Complete` appears, otherwise `In-Progress`.
 
-### Tags (flat normalized list)
+### Tags
 
-The same shape the app API produces (`Category1`, `Category2`, then
-`CharacterNames`; see [ffn_app_api.md](ffn_app_api.md)), so a fic's tags do not
-change with whichever source answered a refresh:
+The same split the app API produces (see [ffn_app_api.md](ffn_app_api.md)), so
+a fic's tags do not change with whichever source answered a refresh:
 
-- The fandom, from the last link of the `#pre_story_links` breadcrumb
+- `fandoms`: the last link of the `#pre_story_links` breadcrumb
   (`Books > Harry Potter`). A crossover's breadcrumb joins both fandoms in one
-  link, so it contributes none.
-- Characters from the metadata line, as FFN abbreviates them (`Harry P.`).
-  Pairings written `[A, B]` are also reported as `FicMetadata.pairings`
-  (`A/B`); their members stay in the character list. FicHub's `characters`
-  carries no brackets, so FicHub yields no FFN pairings.
-
-Genres are recognised only so they are not mistaken for characters; they are
-not tags, as the app API does not report them.
+  link, so it yields none.
+- `characters`: from the metadata line, as FFN abbreviates them (`Harry P.`).
+- `pairings`: groups written `[A, B]` on the metadata line, as `A/B`. Their
+  members stay in `characters`. FicHub's `characters` carries no brackets, so
+  FicHub yields no FFN pairings.
+- `tags`: none. Genres are recognised only so they are not mistaken for
+  characters.
 
 Example from the metadata line, on a story under `Books > Harry Potter`:
 

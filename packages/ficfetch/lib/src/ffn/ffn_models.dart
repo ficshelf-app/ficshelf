@@ -32,14 +32,17 @@ FicMetadata ffnStoryToMetadata(
       source: source,
       wordCount: (story['Words'] as num?)?.toInt(),
       chapterCount: (story['Chapters'] as num?)?.toInt(),
-      tags: [
+      tags: const [],
+      pairings: _pairings(story),
+      fandoms: [
         for (final key in ['Category1', 'Category2'])
           ?(story[key] as String?).nullIfEmpty,
+      ],
+      characters: [
         for (final name
             in story['CharacterNames'] as List<dynamic>? ?? const [])
           '$name',
       ],
-      pairings: _pairings(story),
       createdDate: isoDate('DateSubmit'),
       updatedDate: isoDate('DateUpdate'),
       site: Site.ffn,

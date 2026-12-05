@@ -30,8 +30,23 @@ void main() {
     expect(meta.site, Site.siye);
     expect(meta.status, 'Completed');
     expect(meta.tags, contains('Romance'));
-    expect(meta.pairings, ['Harry/Ginny']);
-    expect(meta.tags, isNot(contains('Harry/Ginny')));
+    expect(meta.fandoms, ['Harry Potter']);
+    expect(meta.pairings, ['Harry Potter/Ginny Weasley']);
+    expect(meta.characters, isEmpty);
+  });
+
+  test('splits the characters line around the implied Harry/Ginny', () {
+    final meta = parseSiye(
+      _fixture('siye_130812.html').replaceFirst(
+        'Characters:</b>Harry/Ginny<br>',
+        'Characters:</b>Ginny/Harry, Ron/Hermione, Luna<br>',
+      ),
+      _fixture('siye_author_130812.html'),
+      'https://siye.co.uk/viewstory.php?sid=130812',
+    );
+
+    expect(meta.pairings, ['Harry Potter/Ginny Weasley', 'Ron/Hermione']);
+    expect(meta.characters, ['Luna']);
   });
 
   test('keeps every summary paragraph, separated by blank lines', () {

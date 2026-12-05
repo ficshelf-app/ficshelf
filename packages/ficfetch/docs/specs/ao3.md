@@ -94,23 +94,25 @@ Mapping:
 - `Words:` → `word_count` (strip commas)
 - `Chapters:` → `chapter_count` (integer before the `/`)
 
-### Tags (flat normalized list)
+### Tags
 
-Collect every `a.tag` from the following `dd` blocks:
+Collect the `a.tag` links of each kind into its own list. A work page holds
+them in `dd` blocks; the blurb on the adult-content warning page uses other
+elements:
 
-- `dd.rating.tags`
-- `dd.warning.tags`
-- `dd.category.tags`
-- `dd.fandom.tags`
-- `dd.relationship.tags`
-- `dd.character.tags`
-- `dd.freeform.tags`
+| Field | Work page | Blurb |
+|---|---|---|
+| `fandoms` | `dd.fandom` | `h5.fandoms` |
+| `pairings` | `dd.relationship` | `li.relationships` |
+| `characters` | `dd.character` | `li.characters` |
+| `tags` | `dd.freeform` | `li.freeforms` |
 
-Example relationships are already in `Person/Other Person` form (e.g.
+Rating, archive warnings and category (`dd.rating`, `dd.warning`,
+`dd.category`, and the blurb's `li.warnings`) are dropped.
+
+Relationships are already in `Person/Other Person` form (e.g.
 `Harry Potter/Ginny Weasley`). The AO3 relationship separator `*` is only
 in the URL; the visible text uses `/`, so no extra normalization is needed.
-
-Return the tags as a single flat list.
 
 ### Summary
 

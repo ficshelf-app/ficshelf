@@ -32,8 +32,7 @@ void main() {
       );
 
       expect(meta.pairings, ['Harry P./Hermione G.', 'Lily Evans P./James P.']);
-      expect(meta.tags, [
-        'Harry Potter',
+      expect(meta.characters, [
         'Harry P.',
         'Hermione G.',
         'James P.',

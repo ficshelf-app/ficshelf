@@ -28,9 +28,32 @@ void main() {
     expect(meta.updatedDate, '2018-12-12');
     expect(meta.site, Site.ao3);
     expect(meta.status, 'Completed');
-    expect(meta.pairings, contains('Harry Potter/Ginny Weasley'));
-    expect(meta.tags, isNot(contains('Harry Potter/Ginny Weasley')));
     expect(meta.description, contains('It\u2019s always been the three of us'));
+  });
+
+  test('splits work-page tags by kind, dropping rating, warning, category', () {
+    final meta = parseAo3(_fixture('ao3_16957743.html'), url);
+
+    expect(meta.fandoms, ['Harry Potter - J. K. Rowling']);
+    expect(meta.pairings, [
+      'Hermione Granger/Harry Potter/Ron Weasley',
+      'Harry Potter/Ginny Weasley',
+      'Angelina Johnson/George Weasley',
+    ]);
+    expect(meta.characters, [
+      'Harry Potter',
+      'Ron Weasley',
+      'Hermione Granger',
+      'George Weasley',
+      'Ginny Weasley',
+    ]);
+    expect(meta.tags, [
+      'The Deathly Hallows',
+      'Not Epilogue Compliant',
+      'Plot Twists',
+      'Angst',
+      'Hurt/Comfort',
+    ]);
   });
 
   test('keeps paragraph breaks in the summary', () {
@@ -70,8 +93,11 @@ void main() {
     expect(meta.createdDate, '2018-11-12');
     expect(meta.site, Site.ao3);
     expect(meta.status, 'Completed');
+    expect(meta.fandoms, ['Harry Potter - J. K. Rowling']);
     expect(meta.pairings, contains('Sirius Black/Remus Lupin'));
+    expect(meta.characters, contains('Remus Lupin'));
     expect(meta.tags.any((t) => t.contains('Marauders')), isTrue);
+    expect(meta.tags, isNot(contains('Graphic Depictions Of Violence')));
     expect(meta.description, contains('LONG fic charting the marauders'));
   });
 

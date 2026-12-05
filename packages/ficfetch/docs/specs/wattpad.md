@@ -37,7 +37,7 @@ The second form returns the story under `group`, so a chapter link costs no
 extra request. `fields` used by ficfetch:
 
 ```
-id,title,user(name),description,completed,mature,tags,categories,
+id,title,user(name),description,completed,tags,categories,
 createDate,lastPublishedPart(createDate),numParts,parts(id,title,wordCount)
 ```
 
@@ -49,7 +49,7 @@ The API ignores unknown fields without returning an error.
 | `author` | `user.name` (the username; `user.fullname` is a free-form display name) |
 | `wordCount` | Sum of `parts[].wordCount` |
 | `chapterCount` | `numParts` |
-| `tags` | Category names (`categories`, mapped by a constant copy of `/api/v3/categories`; id 0 means none), then `tags`, then `Mature` when `mature` |
+| `tags` | Category names (`categories`, mapped by a constant copy of `/api/v3/categories`; id 0 means none), then `tags`. The `mature` flag is not kept, as AO3 ratings are not. |
 | `pairings` | Always empty; Wattpad has no such field |
 | `createdDate` | `createDate`, first 10 characters |
 | `updatedDate` | `lastPublishedPart.createDate`. `modifyDate` moves on unrelated edits such as a new cover |

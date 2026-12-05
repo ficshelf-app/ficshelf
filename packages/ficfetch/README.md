@@ -92,8 +92,10 @@ $ dart run ficfetch <url>              # or: dart run bin/ficfetch.dart <url>
   "source": "https://archiveofourown.org/works/16957743",
   "wordCount": 5873,
   "chapterCount": 1,
-  "tags": ["Teen And Up Audiences", "Major Character Death", "..."],
-  "pairings": [],
+  "tags": ["The Deathly Hallows", "Angst", "..."],
+  "pairings": ["Harry Potter/Ginny Weasley", "..."],
+  "fandoms": ["Harry Potter - J. K. Rowling"],
+  "characters": ["Harry Potter", "Ron Weasley", "..."],
   "createdDate": "2018-12-12",
   "updatedDate": "2018-12-12",
   "site": "ao3",
@@ -278,8 +280,10 @@ class FicMetadata {
   final String source;
   final int? wordCount;
   final int? chapterCount;
-  final List<String> tags;
+  final List<String> tags;     // freeform tags and genres only
   final List<String> pairings;
+  final List<String> fandoms;
+  final List<String> characters;
   final String? createdDate;   // ISO 8601 "yyyy-MM-dd"
   final String? updatedDate;
   final Site site;             // ao3 | ffn | siye | wattpad

@@ -12,6 +12,8 @@ const _metadata = FicMetadata(
   author: 'Some/One',
   source: 'https://archiveofourown.org/works/1',
   tags: ['Fluff', 'Angst'],
+  pairings: ['Harry/Ginny'],
+  fandoms: ['Harry Potter'],
   site: Site.ao3,
   status: 'Completed',
   description: 'Summary & stuff',
@@ -75,7 +77,10 @@ void main() {
       expect(page, contains('<b>By: Some/One</b>'));
       expect(page, contains('<p>Summary &amp; stuff</p>'));
       expect(page, contains('<p>Status: Completed</p>'));
+      expect(page, contains('<p>Fandoms: Harry Potter</p>'));
+      expect(page, contains('<p>Relationships: Harry/Ginny</p>'));
       expect(page, contains('<p>Tags: Fluff, Angst</p>'));
+      expect(page, isNot(contains('Characters:')));
       expect(page, isNot(contains('Words:')));
       expect(page, contains('Original source: <a href="https://'));
     });

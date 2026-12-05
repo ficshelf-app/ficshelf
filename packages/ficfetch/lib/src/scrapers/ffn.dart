@@ -10,9 +10,7 @@ import 'common.dart';
 /// login. Longer ones need the app API, which fetches every chapter at once.
 const ffnScrapeChapterLimit = 15;
 
-/// Known FanFiction.net genres used to detect the genre segment
-/// in the metadata line.
-const ffnGenres = {
+const _ffnGenres = {
   'Adventure',
   'Angst',
   'Crime',
@@ -23,7 +21,7 @@ const ffnGenres = {
   'General',
   'Horror',
   'Humor',
-  'Hurt-Comfort',
+  'Hurt/Comfort',
   'Mystery',
   'Parody',
   'Poetry',
@@ -35,6 +33,17 @@ const ffnGenres = {
   'Tragedy',
   'Western',
 };
+
+/// Splits FFN's `/`-joined genre segment (`Romance/Hurt/Comfort`), or returns
+/// none when [text] is not entirely genres.
+List<String> splitFfnGenres(String text) {
+  final genres = [
+    for (final genre
+        in text.replaceAll('Hurt/Comfort', 'Hurt-Comfort').split('/'))
+      genre.trim().replaceAll('Hurt-Comfort', 'Hurt/Comfort'),
+  ];
+  return genres.every(_ffnGenres.contains) ? genres : const [];
+}
 
 // NOTE: no `User-Agent` is set here on purpose.
 //
@@ -104,9 +113,8 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     chapterCount = 1;
   }
 
-  final gray = profile.querySelector('span.xgray.xcontrast_txt');
-  var metatext = gray?.text ?? '';
-  metatext = metatext.replaceAll('Hurt/Comfort', 'Hurt-Comfort');
+  final metatext =
+      profile.querySelector('span.xgray.xcontrast_txt')?.text ?? '';
 
   final status = metatext.contains('Status: Complete')
       ? 'Completed'
@@ -120,10 +128,8 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     parts.removeAt(0); // language
   }
 
-  final hasGenres =
-      parts.isNotEmpty &&
-      parts[0].split('/').every((c) => ffnGenres.contains(c.trim()));
-  if (hasGenres) {
+  final genres = parts.isEmpty ? const <String>[] : splitFfnGenres(parts[0]);
+  if (genres.isNotEmpty) {
     parts.removeAt(0);
   }
 
@@ -153,8 +159,6 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
 
   final (:characters, :pairings) = splitFfnCharacters(charsShips.join(' - '));
 
-  final tags = [..._fandoms(doc), ...characters];
-
   final descEl = profile.querySelector('div[style*="margin-top:2px"]');
   final description = htmlToText(descEl);
 
@@ -164,8 +168,10 @@ FicMetadata parseFfn(String html, String canonicalUrl) {
     source: canonicalUrl,
     wordCount: wordCount,
     chapterCount: chapterCount,
-    tags: tags,
+    tags: const [],
     pairings: pairings,
+    fandoms: _fandoms(doc),
+    characters: characters,
     createdDate: created,
     updatedDate: updated,
     site: Site.ffn,

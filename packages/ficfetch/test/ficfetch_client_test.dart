@@ -364,7 +364,7 @@ void main() {
         661619,
         reason: 'FicHub metadata should be mapped onto the ficfetch shape',
       );
-      expect(meta.tags, ['Harry Potter', 'Harry P.', 'Hermione G.']);
+      expect(meta.characters, ['Harry P.', 'Hermione G.']);
       expect(blocked.fichubRequests, hasLength(1));
     });
 

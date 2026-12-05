@@ -113,16 +113,16 @@ support.
 | `createdDate` / `updatedDate` | `created` / `updated` | `2022-03-05T19:43:19` narrowed to `yyyy-MM-dd`. |
 | `status` | `status` | `complete` becomes `Completed`; anything else is `Ongoing`. |
 | `description` | `description` | HTML blurb converted to plain text, keeping line breaks (see [Summary text](../../README.md#summary-text)). |
-| `tags` | `rawExtendedMeta` | Per site, below. |
+| `tags`, `pairings`, `fandoms`, `characters` | `rawExtendedMeta` | Per site, below. |
 
-Tags:
+Tags, matching the first-party parser for each site:
 
-- **AO3**: `category`, `fandom`, `relationship`, `character`, `freeform`,
-  `rating`, in that order. Each is a list of strings. This matches what
-  `parseAo3` collects from the work page.
-- **FFN** (and anything else): `raw_fandom`, then `characters` split on `,`.
-  Genres are not tags. A crossover (`crossover: true`) contributes no fandom,
-  as in `parseFfn`. This matches `parseFfn` and the FFN app API.
+- **AO3**: `freeform` → `tags`, `relationship` → `pairings`, `fandom` →
+  `fandoms`, `character` → `characters`, each a list of strings. `category`
+  and `rating` are dropped, as in `parseAo3`.
+- **FFN** (and anything else): `raw_fandom` → `fandoms`, except on a
+  crossover (`crossover: true`); `characters` split on `,` → `characters`.
+  No `tags`.
 
 ## Known limits
 

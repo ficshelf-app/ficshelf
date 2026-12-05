@@ -24,13 +24,14 @@ void main() {
       'Category1': 'Harry Potter',
       'Category2': '',
       'CharacterNames': ['Harry P.', 'Hermione G.'],
-      'GenreId1': 6,
+      'GenreId1': 4,
       'GenreId2': 3,
     }, source: _url);
 
-    const expected = ['Harry Potter', 'Harry P.', 'Hermione G.'];
-    expect(appApi.tags, expected);
-    expect(scraped.tags, expected);
-    expect(fichub.tags, expected);
+    for (final meta in [scraped, fichub, appApi]) {
+      expect(meta.tags, isEmpty);
+      expect(meta.fandoms, ['Harry Potter']);
+      expect(meta.characters, ['Harry P.', 'Hermione G.']);
+    }
   });
 }

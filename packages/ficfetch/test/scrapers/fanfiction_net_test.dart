@@ -26,7 +26,9 @@ void main() {
     expect(meta.updatedDate, '2015-03-14');
     expect(meta.site, Site.ffn);
     expect(meta.status, 'Completed');
-    expect(meta.tags, ['Harry Potter', 'Harry P.', 'Hermione G.']);
+    expect(meta.tags, isEmpty);
+    expect(meta.fandoms, ['Harry Potter']);
+    expect(meta.characters, ['Harry P.', 'Hermione G.']);
   });
 
   test('reads bracketed pairings and keeps their members as characters', () {
@@ -36,13 +38,7 @@ void main() {
     );
     final meta = parseFfn(html, 'https://www.fanfiction.net/s/5782108/1/');
 
-    expect(meta.tags, [
-      'Harry Potter',
-      'Harry P.',
-      'Hermione G.',
-      'Ron W.',
-      'Ginny W.',
-    ]);
+    expect(meta.characters, ['Harry P.', 'Hermione G.', 'Ron W.', 'Ginny W.']);
     expect(meta.pairings, ['Harry P./Hermione G.']);
   });
 
