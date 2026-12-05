@@ -29,16 +29,16 @@ class LibraryPagedList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget errorView(VoidCallback onRetry) => AppStateView.error(
+    Widget errorView(Object error, VoidCallback onRetry) => AppStateView.error(
       title: "Couldn't load your library",
-      message: userMessage(pagingController.error),
+      message: userMessage(error),
       onRetry: onRetry,
     );
 
     return PagingListener(
       controller: pagingController,
       builder: (context, state, fetchNextPage) {
-        final itemCount = state.pages?.fold(0, (count, page) => count + page.length) ?? 0;
+        final itemCount = state.pages.fold(0, (count, page) => count + page.length);
         return PagedSliverList<int, Fic>(
           state: state,
           fetchNextPage: fetchNextPage,
@@ -62,8 +62,9 @@ class LibraryPagedList extends StatelessWidget {
                     curve: Curves.easeOut,
                   );
             },
-            firstPageErrorIndicatorBuilder: (context) => errorView(pagingController.refresh),
-            newPageErrorIndicatorBuilder: (context) => errorView(fetchNextPage),
+            firstPageErrorIndicatorBuilder: (context, error) =>
+                errorView(error, pagingController.refresh),
+            newPageErrorIndicatorBuilder: (context, error) => errorView(error, fetchNextPage),
             noItemsFoundIndicatorBuilder: (context) => isDefault
                 ? const AppStateView(
                     icon: M3EIcons.bookmark_add_outlined,

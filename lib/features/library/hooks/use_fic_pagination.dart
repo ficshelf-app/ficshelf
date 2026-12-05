@@ -59,9 +59,8 @@ useFicPagination({
 
   Future<bool> reloadLoadedPages() async {
     final before = pagingController.value;
-    final keys = before.keys;
-    if (keys == null) return false;
-    final pages = [for (final key in keys) await fetchPage(key)];
+    if (!before.hasFetched) return false;
+    final pages = [for (final key in before.keys) await fetchPage(key)];
     if (!context.mounted || refreshPending.value) return false;
     if (pagingController.value != before) return true;
     pagingController.value = before.copyWith(
@@ -134,7 +133,7 @@ useFicPagination({
         disableTimer?.cancel();
         disableTimer = null;
         shouldAnimateItems.value = true;
-      } else if (pagingController.items?.isNotEmpty == true && shouldAnimateItems.value) {
+      } else if (pagingController.items.isNotEmpty && shouldAnimateItems.value) {
         disableTimer ??= Timer(const Duration(seconds: 1), () {
           disableTimer = null;
           if (context.mounted) shouldAnimateItems.value = false;
