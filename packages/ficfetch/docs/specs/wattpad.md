@@ -14,8 +14,8 @@ on 2026-12-05.
 | `wattpad.com/<partId>`, `/<partId>-<slug>`, `/<partId>-<slug>/page/<n>`, `/amp/<partId>` | `https://www.wattpad.com/<partId>` |
 
 Hosts: `wattpad.com`, `www.wattpad.com`, `m.wattpad.com`. Language subdomains
-(`fr.wattpad.com`) only redirect, so they are not accepted. `/user/<name>` is
-rejected. `my.w.tt` (Branch.io) and `w.tt` (Bitly) short links are not
+such as `fr.wattpad.com`, which only redirect to `www`, are rejected, as is
+`/user/<name>`. `my.w.tt` (Branch.io) and `w.tt` (Bitly) short links are not
 supported: the only ones found did not resolve to stories, and resolving one
 takes a request that `normalizeUrl` cannot make.
 
@@ -41,7 +41,7 @@ id,title,user(name),description,completed,mature,tags,categories,
 createDate,lastPublishedPart(createDate),numParts,parts(id,title,wordCount)
 ```
 
-Unknown fields are dropped silently, not rejected.
+The API ignores unknown fields without returning an error.
 
 | `FicMetadata` | Source |
 |---|---|
@@ -68,16 +68,16 @@ GET https://www.wattpad.com/apiv2/?m=storytext&group_id=<id>&output=zip
 
 Returns `application/zip` with one entry per part, named by part id. Each
 entry is the part's HTML with no wrapper and no title. ficfetch pairs entries
-with `parts` by id and orders chapters by `parts`; the zip's own order is not
-relied on. A part listed in `parts` but missing from the zip is a
-`ParseException`, and entries not in `parts` are ignored.
+with `parts` by id and orders chapters by `parts`, ignoring the zip's own
+order. A part listed in `parts` but missing from the zip is a
+`ParseException`; entries not in `parts` are skipped.
 
 Measured: 17 parts in 90 KB, 200 parts in 4.6 MB (2.2 s). `output=json` with
 `group_id` answers 400 `"Too many parts; please request zip"`.
 
-The per-part fallback, unused today, is
-`/apiv2/?m=storytext&id=<partId>` with no `page` parameter, which returns the
-whole part.
+ficfetch does not use the per-part endpoint,
+`/apiv2/?m=storytext&id=<partId>`. Without a `page` parameter it returns the
+whole part, so it can replace the zip if Wattpad removes it.
 
 ## Chapter HTML
 
@@ -121,13 +121,13 @@ on `retryWithBackoff`.
 
 ## Transport
 
-Wattpad sits behind CloudFront, not Cloudflare. Stock curl and `dart:io` are
-both served; only an empty `User-Agent` gets a 403. 60 requests, 6 at a time,
-were not rate limited. There are no CORS headers, so web goes through the
+Wattpad sits behind CloudFront, not Cloudflare. It serves stock curl and
+`dart:io` alike, and returns 403 only for an empty `User-Agent`. Sixty
+requests sent six at a time were not rate limited. There are no CORS headers, so web goes through the
 proxy (`www.wattpad.com` is in `allowedProxyHosts`).
 
-FicHub answers `unknown source` for Wattpad URLs, so `fichubServes` keeps them
-out of FicHub entirely.
+FicHub answers `unknown source` for Wattpad URLs, so `fichubServes` returns
+false for Wattpad and ficfetch never sends them to FicHub.
 
 ## Unverified
 

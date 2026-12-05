@@ -8,33 +8,35 @@ Wattpad's private JSON API. Endpoints, payloads and measurements are in
 
 Wattpad offers no public API, its Terms of Service say "Don't scrape
 Wattpad", and `robots.txt` disallows `/apiv2/*`, which serves chapter text.
-FicShelf supports it anyway, as FanFicFare and others do, keeping traffic to
-what a reader causes: one metadata request per lookup and one more for an
-EPUB.
+FicShelf supports Wattpad anyway, as FanFicFare and WattpadDownloader do, and
+limits traffic to what a reader would cause: one request per metadata lookup
+and one more per EPUB.
 
 ## Architecture
 
-- **Sources:** the device and the FicShelf proxy follow the usual convention:
-  raced when "Fetch from all sources at once" is on, otherwise device first,
-  then proxy. FicHub does not support Wattpad and is never asked; the source
-  picker hides it for Wattpad links.
-- **Proxy:** web needs it, because Wattpad sends no CORS headers. Native
-  reaches Wattpad directly; there is no bot wall.
-- **Requests:** a metadata fetch is one request, from a story or a chapter
-  link. An EPUB is that request plus one zip holding every chapter.
+The device and the FicShelf proxy follow the usual source order. They race
+when "Fetch from all sources at once" is on; otherwise the device goes first
+and the proxy second. FicHub does not support Wattpad, so it is never asked,
+and the source picker hides it for Wattpad links.
+
+Web always needs the proxy because Wattpad sends no CORS headers. Native apps
+can reach Wattpad directly, since it has no bot wall.
+
+A metadata fetch is one request, from either a story or a chapter link. An
+EPUB adds one zip that holds every chapter.
 
 ## Duplicate detection
 
-A chapter link carries the chapter's id, not the story's, so the Add screen
-checks the library only after fetching, against `FicMetadata.source`, which is
-always the story URL. That check applies to every site.
+A chapter link carries the chapter's id, not the story's. The Add screen
+therefore checks the library after fetching, against `FicMetadata.source`,
+which is always the story URL. It does this for every site.
 
 ## Paid Stories
 
-Without a purchase, locked chapters of a Paid Story are Wattpad's promotional
+Wattpad serves each locked chapter of a Paid Story as a promotional
 placeholder. The EPUB keeps every chapter and replaces each locked one with a
-short notice. There is no login: it would only unlock chapters the account
-had bought.
+short notice. FicShelf has no Wattpad login, because a login would only unlock
+chapters the account had bought.
 
 ## Known limitations
 

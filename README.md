@@ -75,7 +75,7 @@ FicShelf tracks what you're reading, organizes fics into shelves, checks ongoing
 | Archive of Our Own (AO3) | Metadata, EPUB generation, restricted works | Sign in via Settings for locked works |
 | FanFiction.net (FFN) | Metadata, EPUB generation | Anonymous web scraping is capped at 15 chapters unless served via FicHub or an FFN email/password login |
 | Sink Into Your Eyes (SIYE) | Metadata, EPUB generation | Full story and author metadata extraction |
-| Wattpad | Metadata, EPUB generation | Story or chapter links. Paid Stories chapters are left out unless free |
+| Wattpad | Metadata, EPUB generation | Accepts story or chapter links. Locked Paid Stories chapters are replaced with a short notice |
 | [FicHub](https://fichub.net) (optional fallback) | Metadata and EPUB downloads | Toggle it in Settings; it can race all sources at once or act as a fallback only |
 
 ## Accounts and integrations

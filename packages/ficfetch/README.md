@@ -207,7 +207,7 @@ Caveats:
 - FicHub never reports "not found". When it cannot produce a fic it returns `err: -1`, which ficfetch surfaces as a `FetchException`: a transient failure, not a deletion. This is deliberate. A live SIYE story returns exactly that response, because FicHub does not fetch SIYE on demand the way it does for AO3 and FFN, and treating that as "gone" would tell callers to cache away a story that is still up. A real `StoryNotFoundException` from ficfetch's own parser still wins the race.
 - A declined answer ranks last. FicHub's `err: -7` ("exports are unavailable for this fic, possibly due to author request") becomes a `FetchException` with `declined: true`. When every contestant fails, a declined answer loses to any other `FetchException`, so a real refusal from the story's own site (such as AO3's 418 while it is down) is the one reported.
 
-Every site ficfetch parses except Wattpad is offered to FicHub, including SIYE. FicHub answers "unknown source" for Wattpad, so `fichubServes(Site.wattpad)` is false and Wattpad URLs are never sent to it. Requests to FicHub are serialized per isolate.
+ficfetch offers every site it parses to FicHub, SIYE included, except Wattpad. FicHub answers "unknown source" for Wattpad URLs, so `fichubServes(Site.wattpad)` returns false and ficfetch never sends them. Requests to FicHub are serialized per isolate.
 
 On web, FicHub is reached through your proxy client if you have one: `fichub.net` serves no CORS headers, so a browser cannot call it directly.
 
