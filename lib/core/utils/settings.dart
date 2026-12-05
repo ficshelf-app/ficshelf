@@ -106,6 +106,7 @@ class Settings {
   final ValueNotifier<bool> refreshWifiOnly = ValueNotifier(true);
   final ValueNotifier<bool> personalProjectNoticeDismissed = ValueNotifier(false);
   final ValueNotifier<bool> androidAppNoticeDismissed = ValueNotifier(false);
+  final ValueNotifier<int> wrappedDismissedYear = ValueNotifier(0);
   final ValueNotifier<bool> hasFfnSession = ValueNotifier(false);
   final ffnAccount = ValueNotifier<String?>(null);
 
@@ -132,6 +133,7 @@ class Settings {
     _persist(refreshWifiOnly, 'refreshWifiOnly', true);
     _persist(personalProjectNoticeDismissed, 'personalProjectNoticeDismissed', false);
     _persist(androidAppNoticeDismissed, 'androidAppNoticeDismissed', false);
+    _persistInt(wrappedDismissedYear, 'wrappedDismissedYear');
     biometricsEnabled.addListener(_unlockWhenBiometricsDisabled);
     _disposers.add(() => biometricsEnabled.removeListener(_unlockWhenBiometricsDisabled));
 
@@ -313,6 +315,15 @@ class Settings {
     if (prefs == null) return;
     notifier.value = prefs.getBool(key) ?? fallback;
     void save() => prefs.setBool(key, notifier.value);
+    notifier.addListener(save);
+    _disposers.add(() => notifier.removeListener(save));
+  }
+
+  void _persistInt(ValueNotifier<int> notifier, String key) {
+    final prefs = _settingsPrefs;
+    if (prefs == null) return;
+    notifier.value = prefs.getInt(key) ?? notifier.value;
+    void save() => prefs.setInt(key, notifier.value);
     notifier.addListener(save);
     _disposers.add(() => notifier.removeListener(save));
   }

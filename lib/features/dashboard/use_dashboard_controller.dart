@@ -14,6 +14,7 @@ import 'package:ficshelf/features/milestones/catalog/catalog.dart';
 import 'package:ficshelf/features/milestones/milestone.dart';
 import 'package:ficshelf/features/milestones/milestone_stats_query.dart';
 import 'package:ficshelf/features/refresh/pull_to_sync.dart';
+import 'package:ficshelf/features/wrapped/wrapped_deck.dart';
 import 'package:ficshelf/injector.dart';
 import 'package:ficshelf/router.gr.dart';
 import 'package:ficshelf/services/update_service.dart';
@@ -50,6 +51,24 @@ DashboardControllerState useDashboardController() {
       isAndroidWeb && !useValueListenable(settings.androidAppNoticeDismissed);
   final availableUpdate = useValueListenable(updateService.availableUpdate);
 
+  final wrappedYear = wrappedSeasonYear(DateTime.now());
+  final wrappedDismissed = useValueListenable(settings.wrappedDismissedYear) == wrappedYear;
+  final wrappedFicCount =
+      useStream(
+        useMemoized(
+          () => switch (wrappedYear) {
+            final year? =>
+              db
+                  .queryReadCount(startDate: DateTime(year), endDate: DateTime(year + 1))
+                  .watchSingle(),
+            null => Stream.value(0),
+          },
+          [wrappedYear],
+        ),
+      ).data ??
+      0;
+  final showWrapped = !wrappedDismissed && wrappedFicCount >= kWrappedMinimumFics;
+
   final currentlyReadingSnapshot = useStream(
     useMemoized(() => db.queryCurrentlyReading(6).watch()),
     initialData: const <Fic>[],
@@ -78,6 +97,16 @@ DashboardControllerState useDashboardController() {
 
   final banners = useMemoized(
     () => [
+      if (showWrapped && wrappedYear != null)
+        DashboardBannerItem(
+          id: 'wrapped_$wrappedYear',
+          title: 'Your $wrappedYear Wrapped',
+          description: 'Every fic you finished this year, counted, timed and ranked.',
+          icon: M3EIcons.auto_stories,
+          shape: M3EShapeKind.cookie9Sided,
+          onTap: () => context.router.push(WrappedStoryRoute(year: wrappedYear)),
+          onDismiss: () => settings.wrappedDismissedYear.value = wrappedYear,
+        ),
       if (showPersonalProjectNotice)
         DashboardBannerItem(
           id: 'personal_project_notice',
@@ -121,6 +150,9 @@ DashboardControllerState useDashboardController() {
         ),
     ],
     [
+      showWrapped,
+      wrappedYear,
+      context,
       showPersonalProjectNotice,
       showAndroidAppNotice,
       settings,
