@@ -60,6 +60,20 @@ class EditMetadataSection extends StatelessWidget {
             labelText: 'Pairings',
             noun: 'pairing',
           ),
+          TagListFormField(
+            inputController: form.fandomInputController,
+            initialTags: form.fandoms.value,
+            onChanged: (value) => form.fandoms.value = value,
+            labelText: 'Fandoms',
+            noun: 'fandom',
+          ),
+          TagListFormField(
+            inputController: form.characterInputController,
+            initialTags: form.characters.value,
+            onChanged: (value) => form.characters.value = value,
+            labelText: 'Characters',
+            noun: 'character',
+          ),
         ],
       ),
     );

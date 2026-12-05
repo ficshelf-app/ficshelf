@@ -14,8 +14,10 @@ void main() {
             home: Scaffold(
               body: DetailsTagCloud(
                 isLoading: false,
-                tags: const ['Harry P.', 'Angst'],
+                tags: const ['Angst'],
                 pairings: const ['Harry P./Hermione G.'],
+                fandoms: const ['Harry Potter'],
+                characters: const ['Luna L.'],
                 onTagTapped: onTagTapped ?? (_) {},
               ),
             ),
@@ -32,6 +34,20 @@ void main() {
       tester.getSize(find.byType(PairingChip)).height,
       tester.getSize(find.widgetWithText(M3EChip, 'Angst')).height,
     );
+  });
+
+  testWidgets('fandoms, pairings, characters and tags show in that order', (tester) async {
+    await pumpCloud(tester);
+
+    final labels = tester.widgetList<Text>(find.byType(Text)).map((text) => text.data);
+    expect(labels.where(['Harry Potter', 'Harry P./Hermione G.', 'Luna L.', 'Angst'].contains), [
+      'Harry Potter',
+      'Harry P./Hermione G.',
+      'Luna L.',
+      'Angst',
+    ]);
+    expect(find.byIcon(M3EIcons.auto_stories_rounded), findsOneWidget);
+    expect(find.byIcon(M3EIcons.person_rounded), findsOneWidget);
   });
 
   testWidgets('tapping a pairing reports its label', (tester) async {

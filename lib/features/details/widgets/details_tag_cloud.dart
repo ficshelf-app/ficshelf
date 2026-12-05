@@ -12,12 +12,16 @@ class DetailsTagCloud extends HookWidget {
     required this.isLoading,
     required this.tags,
     required this.pairings,
+    required this.fandoms,
+    required this.characters,
     required this.onTagTapped,
     super.key,
   });
   final bool isLoading;
   final List<String> tags;
   final List<String> pairings;
+  final List<String> fandoms;
+  final List<String> characters;
   final void Function(String tag) onTagTapped;
 
   @override
@@ -44,7 +48,12 @@ class DetailsTagCloud extends HookWidget {
       );
     }
 
-    final labels = [...pairings, ...tags];
+    final labels = [
+      for (final label in fandoms) (label: label, kind: _Kind.fandom),
+      for (final label in pairings) (label: label, kind: _Kind.pairing),
+      for (final label in characters) (label: label, kind: _Kind.character),
+      for (final label in tags) (label: label, kind: _Kind.tag),
+    ];
     if (labels.isEmpty) return const SizedBox.shrink();
 
     const maxInitial = 8;
@@ -52,6 +61,13 @@ class DetailsTagCloud extends HookWidget {
     final visibleLabels = (hasOverflow && !isExpanded.value)
         ? labels.take(maxInitial).toList()
         : labels;
+
+    Widget chip(String label, IconData icon) => M3EChip(
+      elevated: true,
+      label: label,
+      leading: Icon(icon, size: AppIconSize.sm),
+      onPressed: () => onTagTapped(label),
+    );
 
     return Column(
       crossAxisAlignment: .start,
@@ -65,11 +81,17 @@ class DetailsTagCloud extends HookWidget {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
-              for (final label in visibleLabels)
-                if (pairings.contains(label))
-                  PairingChip(label: label, onPressed: () => onTagTapped(label))
-                else
-                  M3EChip(elevated: true, label: label, onPressed: () => onTagTapped(label)),
+              for (final (:label, :kind) in visibleLabels)
+                switch (kind) {
+                  _Kind.fandom => chip(label, M3EIcons.auto_stories_rounded),
+                  _Kind.pairing => PairingChip(label: label, onPressed: () => onTagTapped(label)),
+                  _Kind.character => chip(label, M3EIcons.person_rounded),
+                  _Kind.tag => M3EChip(
+                    elevated: true,
+                    label: label,
+                    onPressed: () => onTagTapped(label),
+                  ),
+                },
               if (hasOverflow)
                 M3EChip(
                   elevated: true,
@@ -87,3 +109,5 @@ class DetailsTagCloud extends HookWidget {
     );
   }
 }
+
+enum _Kind { fandom, pairing, character, tag }

@@ -78,6 +78,8 @@ class DetailsScreen extends HookWidget {
                           isLoading: controller.isLoading,
                           tags: controller.tags,
                           pairings: controller.pairings,
+                          fandoms: controller.fandoms,
+                          characters: controller.characters,
                           onTagTapped: controller.onTagTapped,
                         ),
                         DetailsMetadataSection(
