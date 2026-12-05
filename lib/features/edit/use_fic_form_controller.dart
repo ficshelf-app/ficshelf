@@ -33,6 +33,8 @@ class FicFormController {
     required this.reviewController,
     required this.tagInputController,
     required this.pairingInputController,
+    required this.fandomInputController,
+    required this.characterInputController,
     required this.wordsFocusNode,
     required this.createdDate,
     required this.updatedDate,
@@ -59,6 +61,8 @@ class FicFormController {
   final TextEditingController reviewController;
   final TextEditingController tagInputController;
   final TextEditingController pairingInputController;
+  final TextEditingController fandomInputController;
+  final TextEditingController characterInputController;
   final FocusNode wordsFocusNode;
   final ValueNotifier<DateTime?> createdDate;
   final ValueNotifier<DateTime?> updatedDate;
@@ -86,6 +90,8 @@ class FicFormController {
     reviewController,
     tagInputController,
     pairingInputController,
+    fandomInputController,
+    characterInputController,
     finishedDate,
     status,
     readStatus,
@@ -100,14 +106,16 @@ class FicFormController {
 
   bool get hasSource => sourceController.text.isNotEmpty;
 
-  void commitTagInput() {
-    tags.value = mergeTags(tags.value, tagInputController.text);
-    tagInputController.clear();
-  }
-
-  void commitPairingInput() {
-    pairings.value = mergeTags(pairings.value, pairingInputController.text);
-    pairingInputController.clear();
+  void commitPendingInputs() {
+    for (final (list, input) in [
+      (tags, tagInputController),
+      (pairings, pairingInputController),
+      (fandoms, fandomInputController),
+      (characters, characterInputController),
+    ]) {
+      list.value = mergeTags(list.value, input.text);
+      input.clear();
+    }
   }
 
   FicsCompanion toCompanion() {
@@ -200,6 +208,8 @@ FicFormController useFicFormController() {
   final reviewController = useTextEditingController();
   final tagInputController = useTextEditingController();
   final pairingInputController = useTextEditingController();
+  final fandomInputController = useTextEditingController();
+  final characterInputController = useTextEditingController();
   final wordsFocusNode = useFocusNode();
 
   useListenable(sourceController);
@@ -247,6 +257,8 @@ FicFormController useFicFormController() {
     reviewController: reviewController,
     tagInputController: tagInputController,
     pairingInputController: pairingInputController,
+    fandomInputController: fandomInputController,
+    characterInputController: characterInputController,
     wordsFocusNode: wordsFocusNode,
     createdDate: createdDate,
     updatedDate: updatedDate,

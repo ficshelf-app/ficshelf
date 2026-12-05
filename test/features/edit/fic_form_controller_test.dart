@@ -21,6 +21,8 @@ FicFormController createForm() => FicFormController(
   reviewController: TextEditingController(),
   tagInputController: TextEditingController(),
   pairingInputController: TextEditingController(),
+  fandomInputController: TextEditingController(),
+  characterInputController: TextEditingController(),
   wordsFocusNode: FocusNode(),
   createdDate: ValueNotifier(null),
   updatedDate: ValueNotifier(null),
@@ -131,15 +133,23 @@ void main() {
     });
   });
 
-  group('commitTagInput', () {
-    test('flows pending text into the saved tags and clears the input', () {
+  group('commitPendingInputs', () {
+    test('flows pending text into the saved lists and clears the inputs', () {
       final form = createForm()
         ..applyFic(createTestFic(tags: '["Fluff"]'), shelfIds: const [])
         ..tagInputController.text = 'fluff, Angst'
-        ..commitTagInput();
+        ..pairingInputController.text = 'Harry/Ginny'
+        ..fandomInputController.text = 'Harry Potter'
+        ..characterInputController.text = 'Luna'
+        ..commitPendingInputs();
 
-      expect(form.toCompanion().tags.value, '["Fluff","Angst"]');
+      final saved = form.toCompanion();
+      expect(saved.tags.value, '["Fluff","Angst"]');
+      expect(saved.pairings.value, '["Harry/Ginny"]');
+      expect(saved.fandoms.value, '["Harry Potter"]');
+      expect(saved.characters.value, '["Luna"]');
       expect(form.tagInputController.text, isEmpty);
+      expect(form.characterInputController.text, isEmpty);
     });
   });
 }
