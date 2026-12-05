@@ -58,7 +58,7 @@ class LoginScreen extends HookWidget {
         const SizedBox(height: AppSpacing.lg),
         AuthErrorText(message: controller.authErrorMessage),
         AuthSubmitButton(
-          label: 'Login',
+          label: controller.isSyncingLibrary ? 'Syncing your library…' : 'Login',
           icon: M3EIcons.login,
           isSubmitting: controller.isSubmitting,
           onPressed: controller.onLogin,
