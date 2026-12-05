@@ -37,14 +37,23 @@ class CoverRandom {
     return weights.length - 1;
   }
 
-  static int _imul(int a, int b) => ((a & 0xFFFFFFFF) * (b & 0xFFFFFFFF)) & 0xFFFFFFFF;
+  /// 32-bit multiply split into 16-bit halves so no intermediate exceeds 2^53,
+  /// keeping results identical on web, where ints are JS doubles.
+  static int _imul(int a, int b) {
+    final aHi = (a >>> 16) & 0xFFFF;
+    final aLo = a & 0xFFFF;
+    final bHi = (b >>> 16) & 0xFFFF;
+    final bLo = b & 0xFFFF;
+    final cross = (aHi * bLo + aLo * bHi) & 0xFFFF;
+    return (cross * 0x10000 + aLo * bLo) & 0xFFFFFFFF;
+  }
 
   /// 32-bit FNV-1a hash.
   static int hashString(String value) {
     var hash = 0x811C9DC5;
     for (final unit in value.codeUnits) {
       hash ^= unit;
-      hash = (hash * 0x01000193) & 0xFFFFFFFF;
+      hash = _imul(hash, 0x01000193);
     }
     return hash;
   }
