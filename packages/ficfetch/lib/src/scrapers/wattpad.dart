@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:archive/archive.dart';
 import 'package:http/http.dart';
 
 import '../exceptions.dart';
@@ -73,6 +74,58 @@ FicMetadata parseWattpad(Map<String, dynamic> story) {
     );
   }
   throw ParseException('Unrecognised Wattpad story payload');
+}
+
+const _paidPlaceholderMarker = 'in-app-purchase-content-public';
+const _paidChapterNotice =
+    '<p><em>This chapter is part of Wattpad\'s Paid Stories program and '
+    'can only be read on Wattpad.</em></p>';
+
+/// Pairs the chapters in Wattpad's whole-story zip, one entry per part named
+/// by part id, with the story's `parts` list. Locked paid chapters, which
+/// Wattpad serves as a promotional placeholder, become a short notice.
+List<Chapter> parseWattpadChapters(Map<String, dynamic> story, List<int> zip) {
+  final texts = {
+    for (final file in ZipDecoder().decodeBytes(zip).files)
+      if (file.isFile)
+        file.name: utf8.decode(file.content, allowMalformed: true),
+  };
+  return [
+    for (final (i, part) in (story['parts'] as List).indexed)
+      if (part case {'id': final Object id, 'title': final String title})
+        Chapter(
+          index: i + 1,
+          title: title,
+          html: switch (texts['$id']) {
+            null => throw ParseException(
+              'Wattpad zip has no text for part $id',
+            ),
+            final text when text.contains(_paidPlaceholderMarker) =>
+              _paidChapterNotice,
+            final text => text,
+          },
+        )
+      else
+        throw ParseException('Unrecognised Wattpad part: $part'),
+  ];
+}
+
+/// Fetches a Wattpad story's metadata and every chapter in two requests.
+Future<FicContent> fetchWattpadContent(Client client, String url) async {
+  final story = await _fetchStory(client, url);
+  final metadata = parseWattpad(story);
+  final zip = await _get(
+    client,
+    Uri.https('www.wattpad.com', '/apiv2/', {
+      'm': 'storytext',
+      'group_id': '${story['id']}',
+      'output': 'zip',
+    }),
+  );
+  return FicContent(
+    metadata: metadata,
+    chapters: parseWattpadChapters(story, zip.bodyBytes),
+  );
 }
 
 String? _day(Object? timestamp) => timestamp is String && timestamp.length >= 10

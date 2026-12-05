@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:archive/archive.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
@@ -12,6 +13,14 @@ import '../test_helper.dart';
 
 Map<String, dynamic> _story() =>
     jsonDecode(fixture('wattpad_43890942.json')) as Map<String, dynamic>;
+
+List<int> _zip(Map<String, String> entries) {
+  final archive = Archive();
+  entries.forEach(
+    (name, text) => archive.addFile(ArchiveFile.string(name, text)),
+  );
+  return ZipEncoder().encodeBytes(archive);
+}
 
 http.Response _json(Object body, [int status = 200]) =>
     http.Response.bytes(utf8.encode(jsonEncode(body)), status);
@@ -91,6 +100,99 @@ void main() {
       ),
     );
   });
+
+  group('parseWattpadChapters', () {
+    final story = {
+      'parts': [
+        {'id': 11, 'title': 'Prologue'},
+        {'id': 12, 'title': 'Locked'},
+        {'id': 10, 'title': 'Epilogue'},
+      ],
+    };
+
+    test('orders chapters by the parts list, not the zip', () {
+      final chapters = parseWattpadChapters(
+        story,
+        _zip({
+          '10': '<p>end</p>',
+          '99': '<p>deleted part</p>',
+          '12': fixture('wattpad_paid_placeholder.html'),
+          '11': '<p>start</p>',
+        }),
+      );
+
+      expect(chapters.map((c) => c.index), [1, 2, 3]);
+      expect(chapters.map((c) => c.title), ['Prologue', 'Locked', 'Epilogue']);
+      expect(chapters.first.html, '<p>start</p>');
+      expect(chapters.last.html, '<p>end</p>');
+    });
+
+    test('replaces locked paid chapters with a notice', () {
+      final chapters = parseWattpadChapters(
+        story,
+        _zip({
+          '10': '<p>end</p>',
+          '11': '<p>start</p>',
+          '12': fixture('wattpad_paid_placeholder.html'),
+        }),
+      );
+
+      expect(chapters[1].html, contains('Paid Stories program'));
+      expect(chapters[1].html, isNot(contains('my.w.tt')));
+    });
+
+    test('fails when a listed part is missing from the zip', () {
+      expect(
+        () => parseWattpadChapters(story, _zip({'11': '<p>start</p>'})),
+        throwsA(isA<ParseException>()),
+      );
+    });
+  });
+
+  test('fetchWattpadContent downloads the whole story as one zip', () async {
+    final requests = <Uri>[];
+    final client = MockClient((request) async {
+      requests.add(request.url);
+      if (request.url.path == '/apiv2/') {
+        return http.Response.bytes(
+          _zip({
+            for (final part in _story()['parts'] as List)
+              '${part['id']}': '<p>${part['title']}</p>',
+          }),
+          200,
+        );
+      }
+      return _json(_story());
+    });
+
+    final content = await fetchWattpadContent(
+      client,
+      'https://www.wattpad.com/story/43890942',
+    );
+
+    expect(requests, hasLength(2));
+    expect(requests.last.queryParameters, {
+      'm': 'storytext',
+      'group_id': '43890942',
+      'output': 'zip',
+    });
+    expect(content.chapters, hasLength(17));
+    expect(content.chapters[1].html, '<p>Prologue</p>');
+  });
+
+  test('fetches live content', () async {
+    final client = http.Client();
+    addTearDown(client.close);
+
+    final content = await fetchWattpadContent(
+      client,
+      'https://www.wattpad.com/144935003',
+    );
+
+    expect(content.chapters, hasLength(content.metadata.chapterCount));
+    expect(content.chapters[1].title, 'Prologue');
+    expect(content.chapters[1].html, contains('<p data-p-id='));
+  }, tags: 'live');
 
   test('fetches live metadata', () async {
     final client = http.Client();

@@ -215,7 +215,8 @@ class FicfetchClient {
 
   /// Fetches the full text of the fanfiction at [url], chapter by chapter.
   ///
-  /// AO3 and SIYE are single-request (a full-work page and a print view).
+  /// AO3 and SIYE are single-request (a full-work page and a print view), and
+  /// Wattpad adds one whole-story zip to its metadata request.
   /// FanFiction.net needs one request per chapter, [chapterDelay] apart: the
   /// first page races the direct client against the proxy, and the rest of the
   /// story then continues on whichever client won. [isCancelled] stops that
@@ -279,9 +280,7 @@ class FicfetchClient {
       case Site.siye:
         return race((client) => fetchSiyeContent(client, canonicalUrl));
       case Site.wattpad:
-        throw UnsupportedUrlException(
-          'Wattpad downloads are not supported yet',
-        );
+        return race((client) => fetchWattpadContent(client, canonicalUrl));
       case Site.ffn:
         if (_usesFfnApp(site, ffnSessionToken)) {
           try {
