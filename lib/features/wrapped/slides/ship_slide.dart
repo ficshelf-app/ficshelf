@@ -95,15 +95,15 @@ class ShipSlide extends WrappedSlide {
                         ),
                       ),
                     Align(
-                      alignment: i.isEven ? Alignment.centerRight : Alignment.centerLeft,
+                      alignment: i.isEven ? Alignment.centerLeft : Alignment.centerRight,
                       child: Entrance(
                         200,
-                        kind: i.isEven ? .fromRight : .fromLeft,
+                        kind: i.isEven ? .fromLeft : .fromRight,
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text.rich(
                             _splitName(name),
-                            textAlign: i.isEven ? .end : .start,
+                            textAlign: i.isEven ? .start : .end,
                             style: WrappedText.name(64)
                                 .copyWith(height: 0.95, fontWeight: FontWeight.w200),
                           ),
