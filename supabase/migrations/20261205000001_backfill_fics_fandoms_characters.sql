@@ -85,7 +85,43 @@ language sql immutable as $$
       'Jeon Jungkook', 'Jung Hoseok | J-Hope', 'Kim Namjoon | RM', 'Kim Seokjin | Jin',
       'Kim Taehyung | V', 'Min Yoongi | Suga', 'Park Jimin (BTS)',
       'Hwang Hyunjin', 'Kim Mingyu (SEVENTEEN)', 'Ilya Rozanov', 'Shane Hollander',
-      'Andrew Minyard', 'Neil Josten'
+      'Andrew Minyard', 'Neil Josten',
+      'Alexander Albon', 'Andrea Kimi Antonelli', 'Carlos Sainz Jr', 'Carmen Montero Mundt',
+      'Charles Leclerc', 'Christian Horner', 'George Russell', 'George Russell (Formula 1 RPF)',
+      'George Russell''s Family (Formula 1 RPF)', 'Jos Verstappen', 'Lando Norris',
+      'Lewis Hamilton (Formula 1 RPF)', 'Liam Lawson', 'Max Verstappen', 'Max Verstappen''s Family',
+      'Nico Rosberg', 'Oliver Bearman', 'Sara Russell',
+      'Anne Cox', 'Gemma Styles', 'Harry Styles', 'Liam Payne', 'Lottie Tomlinson', 'Louis Tomlinson',
+      'Niall Horan', 'Original Styles Child(ren)', 'The Styles Family', 'The Tomlinson Family',
+      'Zayn Malik',
+      'Choi Beomgyu', 'Choi Soobin', 'Choi Yeonjun', 'Huening Kai', 'Kang Taehyun',
+      'Choi Seungcheol | S.Coups', 'Hong Jisoo | Joshua', 'Jeon Wonwoo', 'Kim Mingyu',
+      'Kwon Soonyoung | Hoshi', 'Lee Jihoon | Woozi', 'Lee Seokmin | DK', 'Wen Jun Hui | Jun',
+      'Xu Ming Hao | The8', 'Yoon Jeonghan',
+      'Bang Chan (Stray Kids)', 'Seo Changbin', 'Yang Jeongin | I.N', 'Hwang Yeji',
+      'Jung Wooyoung', 'Jung Wooyoung (ATEEZ)',
+      'Gaara (Naruto)', 'Haruno Sakura', 'Hyuuga Hinata', 'Nara Shikamaru', 'Yamanaka Ino',
+      'Komori Motoya', 'MSBY Black Jackals', 'Sakusa Kiyoomi', 'Tsukishima Kei',
+      'Bakugou Katsuki', 'Midoriya Izuku',
+      'Edd (Eddsworld)', 'Future Tom (Eddsworld)', 'Future Tord | Red Leader (Eddsworld)',
+      'Tom (Eddsworld)', 'Tord (Eddsworld)',
+      'Alana Bloom', 'Bedelia Du Maurier', 'Beverly Katz', 'Freddie Lounds', 'Hannibal Lecter',
+      'Jack Crawford', 'Will Graham',
+      'Craig Tucker', 'Eric Cartman', 'Kenny McCormick', 'Kyle Broflovski', 'Stan Marsh',
+      'Tweek Tweak', 'Wendy Testaburger',
+      'Blonde Blazer | Mandy (Dispatch)', 'Chase | Track Star (Dispatch)',
+      'Coupé | Janelle (Dispatch)', 'Flambae | Chad (Dispatch)', 'Invisigal | Courtney (Dispatch)',
+      'Prism (Dispatch)', 'Prism | Alice (Dispatch)', 'Punch Up (Dispatch)',
+      'Robert Robertson | Mecha Man', 'Sonar (Dispatch)', 'Sonar | Victor (Dispatch)',
+      'Z-Team (Dispatch)',
+      'Chase (Disney Fairies)', 'Fawn (Disney Fairies)', 'Fury (Disney Fairies)',
+      'Nyx (Disney Fairies)', 'Rosetta (Disney Fairies)', 'Silvermist (Disney Fairies)',
+      'Tinker Bell (Peter Pan)',
+      'Derek Hale', 'Stiles Stilinski',
+      'Dennis Whitaker', 'Michael "Robby" Robinavitch',
+      'Diego Campillo', 'Jordán Carrillo', 'Graham Montague',
+      'Fermín López Marín', 'Lamine Yamal', 'Pablo Martín Páez Gavira', 'Pau Cubarsí',
+      'Pedro González López'
   ]
 $$;
 
@@ -117,7 +153,26 @@ begin
       'Marvel Cinematic Universe', 'Fantastic Beasts and Where to Find Them (Movies)',
       'The Avengers (Marvel Movies)', 'Doctor Who', 'Haikyuu!!', 'Naruto (Anime & Manga)',
       'Men''s Football RPF', 'All the Young Dudes - Fandom', '방탄소년단 | Bangtan Boys | BTS',
-      'Heated Rivalry (TV)', 'Arcane: League of Legends (Cartoon 2021)'
+      'Heated Rivalry (TV)', 'Arcane: League of Legends (Cartoon 2021)',
+      'Formula 1 RPF', 'One Direction', 'One Direction (Band)', 'Harry Styles - Fandom',
+      'Louis Tomlinson - Fandom', 'liam payne - Fandom', 'niall horan - Fandom',
+      'zayn malik - Fandom', 'TOMORROW X TOGETHER | TXT (Korea Band)', 'TXT (Korea Band)',
+      'TXT - Fandom', 'SEVENTEEN (Band)', 'Stray Kids (Band)', 'Naruto',
+      'Eddsworld - All Media Types', 'Hannibal (TV)', 'South Park', 'Dispatch (Video Game)',
+      'Disney Fairies | Tinker Bell (Movies)', 'Teen Wolf (TV)', 'The Pitt (TV)',
+      'Hunger Games Trilogy - Suzanne Collins', 'Hunger Games Series - All Media Types',
+      'Spider-Man - All Media Types', 'Spider-Man: Homecoming (2017)',
+      'Twilight Series - Stephenie Meyer', 'Twilight Series - All Media Types', 'Twilight (Movies)',
+      'Victorious (TV)', '응답하라 1988 | Reply 1988 (TV)',
+      '僕のヒーローアカデミア | Boku no Hero Academia | My Hero Academia',
+      '僕のヒーローアカデミア | Boku no Hero Academia | My Hero Academia (Anime & Manga)',
+      '東京卍リベンジャーズ | Tokyo Revengers (Anime)', '東京卍リベンジャーズ | Tokyo Revengers (Manga)',
+      'A Goofy Movie (Movies)', 'All For The Game - Nora Sakavic', 'Bridgerton Series - Julia Quinn',
+      'Bridgerton (TV)', 'Chivas - Fandom', 'Heated Rivalry (TV) RPF',
+      'How to Train Your Dragon (Movies)', 'Murder Drones (Web Series)', 'Original Work',
+      'Predator: Killer of Killers (Movie 2025)', 'Send Help (Movie 2026)',
+      'Stardew Valley (Video Game)', 'Rise of the Guardians (2012)', 'Outlander (TV)',
+      'Kingdom of Heaven (2005)', 'Marauders - Fandom'
     ]) then
       kind := 'fandoms';
     elsif tag = any (pg_temp.ao3_characters()) then
@@ -139,7 +194,7 @@ begin
       'General', 'Romance', 'Humor', 'Drama', 'Poetry', 'Adventure', 'Mystery', 'Horror',
       'Parody', 'Angst', 'Supernatural', 'Suspense', 'Sci-Fi', 'Fantasy', 'Spiritual',
       'Tragedy', 'Western', 'Crime', 'Family', 'Hurt/Comfort', 'Friendship'
-    ]) or tag !~ '^[A-Z]' then
+    ]) or tag !~ '^\[?[A-Z]' then
       return next;
     elsif ffn_fandom then
       kind := 'fandoms';
@@ -151,7 +206,7 @@ begin
         when 'Ginny W. G. Marchbanks' then array['Ginny W.', 'G. Marchbanks']
         when 'Ginny W. George W.' then array['Ginny W.', 'George W.']
         when 'Daphne G. Astoria G.' then array['Daphne G.', 'Astoria G.']
-        else array[tag]
+        else string_to_array(btrim(tag, '[]'), '] [')
       end loop
         value := part;
         return next;
