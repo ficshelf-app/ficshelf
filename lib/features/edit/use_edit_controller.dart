@@ -148,6 +148,7 @@ EditControllerState useEditController({String? ficId, String? url}) {
         onSource: (s) => source = s,
         source: only,
       );
+      if (ficId == null && meta.source != url && await openExistingFic(meta.source)) return;
       form.applyMeta(meta);
       if (source case final s?) {
         fetchedVia.value = fetchSourceLabel(s, normalizeUrl(url).site);
