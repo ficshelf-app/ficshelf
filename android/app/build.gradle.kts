@@ -32,6 +32,10 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        val isDevBuild = project.hasProperty("dev")
+        if (isDevBuild) applicationIdSuffix = ".dev"
+        manifestPlaceholders["appLabel"] = if (isDevBuild) "FicShelf Dev" else "FicShelf"
     }
 
     signingConfigs {
