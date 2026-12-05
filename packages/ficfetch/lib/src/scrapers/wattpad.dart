@@ -38,7 +38,6 @@ const _categories = {
   24: 'ChickLit',
 };
 
-/// Parses a Wattpad `/api/v3/stories/{id}` payload into [FicMetadata].
 FicMetadata parseWattpad(Map<String, dynamic> story) {
   if (story case {
     'id': final String id,
