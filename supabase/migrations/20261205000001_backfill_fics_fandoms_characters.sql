@@ -1,7 +1,8 @@
 -- One-off: move fandoms and characters out of fics.tags, and drop site built-ins.
 -- AO3 fandoms and characters come from curated lists, and an "A & B" tag between two
 -- known characters is a relationship, so it moves to pairings. Anything unrecognised stays a tag.
--- FFN keeps genres as tags and treats the rest of its old tags as fandoms and characters.
+-- FFN keeps genres as tags. Its old tags put the fandom first, so any tag that leads some FFN
+-- fic and is not a genre or a character ("Harry P.") is a fandom; the rest are characters.
 -- SIYE gets its implied fandom and pairing. AO3 ratings, warnings and categories and
 -- Wattpad's Mature flag are dropped.
 -- Rewritten rows get a fresh modified_at so clients pick them up on the next sync.
@@ -75,12 +76,21 @@ language sql immutable as $$
       'Tony Stark', 'Tracey Davis', 'Tracey Davis (Harry Potter)', 'Tracy Davis',
       'Trent Bailey (OC)', 'Various Characters', 'Vernon Dursley', 'Vicky Frobisher',
       'Victoire Weasley', 'Viktor Krum', 'Vincent Crabbe', 'Voldemort',
-      'Voldemort (Harry Potter)', 'Walburga Black', 'Weasley Family (Harry Potter)'
+      'Voldemort (Harry Potter)', 'Walburga Black', 'Weasley Family (Harry Potter)',
+      'Background & Cameo Characters', 'Benjy Fenwick', 'Evan Rosier', 'Lily Evans',
+      'Mulciber Sr. (Harry Potter)', 'Rose Weasley', 'Zacharias Smith',
+      'Akaashi Keiji', 'Bokuto Koutarou', 'Hinata Shouyou', 'Iwaizumi Hajime', 'Kageyama Tobio',
+      'Kuroo Tetsurou', 'Miya Atsumu', 'Miya Osamu', 'Oikawa Tooru', 'Suna Rintarou',
+      'Hatake Kakashi', 'Uchiha Itachi', 'Uchiha Sasuke', 'Umino Iruka', 'Uzumaki Naruto',
+      'Jeon Jungkook', 'Jung Hoseok | J-Hope', 'Kim Namjoon | RM', 'Kim Seokjin | Jin',
+      'Kim Taehyung | V', 'Min Yoongi | Suga', 'Park Jimin (BTS)',
+      'Hwang Hyunjin', 'Kim Mingyu (SEVENTEEN)', 'Ilya Rozanov', 'Shane Hollander',
+      'Andrew Minyard', 'Neil Josten'
   ]
 $$;
 
 -- One tag can become several values; seq keeps them in their original order.
-create function pg_temp.retag(host text, origin text, tag text)
+create function pg_temp.retag(host text, origin text, tag text, ffn_fandom boolean)
 returns table (kind text, value text, seq int)
 language plpgsql immutable as $$
 declare
@@ -105,7 +115,9 @@ begin
       'Harry Potter - J. K. Rowling', 'Harry Potter - Fandom', 'Fairy Tales and Related Fandoms',
       'Percy Jackson and the Olympians & Related Fandoms - All Media Types',
       'Marvel Cinematic Universe', 'Fantastic Beasts and Where to Find Them (Movies)',
-      'The Avengers (Marvel Movies)', 'Doctor Who'
+      'The Avengers (Marvel Movies)', 'Doctor Who', 'Haikyuu!!', 'Naruto (Anime & Manga)',
+      'Men''s Football RPF', 'All the Young Dudes - Fandom', '방탄소년단 | Bangtan Boys | BTS',
+      'Heated Rivalry (TV)', 'Arcane: League of Legends (Cartoon 2021)'
     ]) then
       kind := 'fandoms';
     elsif tag = any (pg_temp.ao3_characters()) then
@@ -129,7 +141,7 @@ begin
       'Tragedy', 'Western', 'Crime', 'Family', 'Hurt/Comfort', 'Friendship'
     ]) or tag !~ '^[A-Z]' then
       return next;
-    elsif tag in ('Harry Potter', 'Doctor Who', 'Harry Potter + Avengers Crossover') then
+    elsif ffn_fandom then
       kind := 'fandoms';
       return next;
     else
@@ -168,8 +180,23 @@ begin
 end
 $$;
 
-with elements as (
-  select f.id, pg_temp.host(f.source) as host, e.origin, e.value, e.position
+with ffn_fandoms as (
+  select distinct t.value
+  from public.fics as f
+  cross join lateral jsonb_array_elements_text(f.tags::jsonb) with ordinality as t(value, position)
+  where pg_temp.host(f.source) = 'fanfiction.net'
+    and t.position = 1
+    and t.value !~ '(^| )[A-Z]\.( |$)'
+    and t.value <> 'Luna Lovegood'
+),
+elements as (
+  select
+    f.id,
+    pg_temp.host(f.source) as host,
+    e.origin,
+    e.value,
+    e.position,
+    e.value in (select value from ffn_fandoms) as ffn_fandom
   from public.fics as f
   cross join lateral (
     select 'fandoms', 'Harry Potter', 0::bigint where pg_temp.host(f.source) = 'siye.co.uk'
@@ -193,7 +220,7 @@ with elements as (
 retagged as (
   select e.id, r.kind, r.value, min(e.position * 100 + r.seq) as position
   from elements as e
-  cross join lateral pg_temp.retag(e.host, e.origin, e.value) as r
+  cross join lateral pg_temp.retag(e.host, e.origin, e.value, e.ffn_fandom) as r
   group by e.id, r.kind, r.value
 ),
 lists as (
