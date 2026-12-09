@@ -19,24 +19,24 @@
 
 <table>
   <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/01-dashboard.png" width="180" alt="Dashboard" /><br />
+    <td align="center" valign="top" width="20%">
+      <img src="docs/screenshots/01-dashboard.png" width="100%" alt="Dashboard" /><br />
       <sub><strong>Dashboard</strong><br />Reading progress, stats &amp; discovery</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/02-library.png" width="180" alt="Library" /><br />
+    <td align="center" valign="top" width="20%">
+      <img src="docs/screenshots/02-library.png" width="100%" alt="Library" /><br />
       <sub><strong>Library</strong><br />Search &amp; shelves</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/03-details.png" width="180" alt="Fic Details" /><br />
+    <td align="center" valign="top" width="20%">
+      <img src="docs/screenshots/03-details.png" width="100%" alt="Fic Details" /><br />
       <sub><strong>Fic Details</strong><br />Synopsis, pairings, tags &amp; EPUBs</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/05-library-scrolled.png" width="180" alt="Generated Covers" /><br />
+    <td align="center" valign="top" width="20%">
+      <img src="docs/screenshots/05-library-scrolled.png" width="100%" alt="Generated Covers" /><br />
       <sub><strong>Cover Art</strong><br />Generated covers</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/04-settings.png" width="180" alt="Settings" /><br />
+    <td align="center" valign="top" width="20%">
+      <img src="docs/screenshots/04-settings.png" width="100%" alt="Settings" /><br />
       <sub><strong>Settings</strong><br />Integrations &amp; offline mode</sub>
     </td>
   </tr>
