@@ -21,7 +21,7 @@ class StatusPill extends StatelessWidget {
       child: Text(
         label.toUpperCase(),
         style: M3ETheme.of(context).typeScale.bodySmall
-            .copyWith(fontSize: AppTypeScale.micro, fontWeight: AppWeight.bold, color: color),
+            .copyWith(fontSize: AppTypeScale.micro, fontWeight: AppWeight.medium, color: color),
       ),
     );
   }

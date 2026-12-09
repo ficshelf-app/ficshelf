@@ -36,7 +36,7 @@ class BrandingHeader extends StatelessWidget {
         Text(
               'FicShelf',
               style: typeScale.headlineLarge.copyWith(
-                fontWeight: AppWeight.bold,
+                fontWeight: AppWeight.display,
                 color: scheme.onSurface,
                 letterSpacing: -1,
               ),
@@ -49,7 +49,7 @@ class BrandingHeader extends StatelessWidget {
           Text(
                 title!,
                 style: typeScale.headlineSmall.copyWith(
-                  fontWeight: AppWeight.medium,
+                  fontWeight: AppWeight.light,
                   color: scheme.secondary,
                 ),
               )

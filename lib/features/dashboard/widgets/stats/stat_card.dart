@@ -44,7 +44,7 @@ class StatCard extends StatelessWidget {
     final colors = tone.colorsOf(scheme);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final valueStyle = (lead ? typeScale.displayMedium : typeScale.headlineLarge).copyWith(
-      fontWeight: AppWeight.bold,
+      fontWeight: AppWeight.display,
       height: 1.1,
       color: colors.onContainer,
     );
