@@ -260,6 +260,10 @@ Build with `--wasm` and deploy `build/web` through Wrangler using [`tool/deploy_
 ./tool/deploy_cloudflare_pages.sh <pages-project-name> <branch-name>
 ```
 
+### iOS Simulator from a Linux host
+
+iOS builds need macOS. [`tool/ios-check.sh`](../tool/ios-check.sh) syncs the repo to a macOS VM over SSH, builds for the iOS Simulator, launches the app and saves a screenshot. VM setup, Marionette driving and pitfalls are in [`docs/ios-vm.md`](ios-vm.md).
+
 ### CI and release pipeline
 
 [`.github/workflows/release.yml`](../.github/workflows/release.yml) runs on published GitHub Releases (or manual `workflow_dispatch`):
@@ -277,3 +281,4 @@ Build with `--wasm` and deploy `build/web` through Wrangler using [`tool/deploy_
 - AO3 auth and scraping: [`docs/integrations/ao3.md`](integrations/ao3.md) and [`packages/ficfetch/docs/specs/ao3.md`](../packages/ficfetch/docs/specs/ao3.md)
 - FFN app API and tunnel: [`docs/integrations/ffn.md`](integrations/ffn.md) and [`packages/ficfetch/docs/specs/ffn_app_api.md`](../packages/ficfetch/docs/specs/ffn_app_api.md)
 - FicFetch scraper package: [`packages/ficfetch/README.md`](../packages/ficfetch/README.md)
+- iOS Simulator VM: [`docs/ios-vm.md`](ios-vm.md)

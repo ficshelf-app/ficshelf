@@ -107,6 +107,7 @@ Consult dedicated reference documents before modifying complex subsystems:
 - **FFN Auth & App API**: [docs/integrations/ffn.md](docs/integrations/ffn.md) and [packages/ficfetch/docs/specs/ffn_app_api.md](packages/ficfetch/docs/specs/ffn_app_api.md)
 - **Wattpad API**: [docs/integrations/wattpad.md](docs/integrations/wattpad.md) and [packages/ficfetch/docs/specs/wattpad.md](packages/ficfetch/docs/specs/wattpad.md)
 - **Scraper Engine (ficfetch)**: [packages/ficfetch/README.md](packages/ficfetch/README.md)
+- **iOS Simulator VM (build and drive iOS from Linux)**: [docs/ios-vm.md](docs/ios-vm.md)
 
 ---
 
