@@ -37,7 +37,10 @@ class SettingsDangerZoneSection extends HookWidget {
                 Icon(M3EIcons.warning_amber_rounded, color: scheme.error, size: AppIconSize.md),
                 Text(
                   'These actions are permanent.',
-                  style: typeScale.bodySmall.copyWith(color: scheme.error, fontWeight: .w500),
+                  style: typeScale.bodySmall.copyWith(
+                    color: scheme.error,
+                    fontWeight: AppWeight.medium,
+                  ),
                 ).expanded(),
               ],
             ),

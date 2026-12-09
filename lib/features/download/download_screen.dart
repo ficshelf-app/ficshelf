@@ -92,7 +92,7 @@ class DownloadBody extends StatelessWidget {
                               Text(
                                 fic.title,
                                 style: theme.typeScale.headlineSmall.copyWith(
-                                  fontWeight: .w700,
+                                  fontWeight: AppWeight.bold,
                                   color: theme.colorScheme.onSurface,
                                 ),
                                 maxLines: 2,

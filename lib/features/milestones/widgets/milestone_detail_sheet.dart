@@ -77,7 +77,10 @@ class MilestoneDetailSheet extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           Text(
             milestone.title,
-            style: typeScale.headlineSmall.copyWith(fontWeight: .w700, color: scheme.onSurface),
+            style: typeScale.headlineSmall.copyWith(
+              fontWeight: AppWeight.bold,
+              color: scheme.onSurface,
+            ),
             textAlign: .center,
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -140,7 +143,7 @@ class _MilestoneDetailCard extends StatelessWidget {
             _DetailRow(
               label: 'Goal',
               value: _decimalFormat.format(milestone.target),
-              valueStyle: typeScale.titleMedium.copyWith(fontWeight: .w600),
+              valueStyle: typeScale.titleMedium.copyWith(fontWeight: AppWeight.medium),
             ),
         ],
       ),

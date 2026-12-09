@@ -102,7 +102,7 @@ class ShelfPreview extends StatelessWidget {
                         'more',
                         style: typeScale.labelSmall.copyWith(
                           color: scheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: AppWeight.medium,
                         ),
                       ),
                     ],

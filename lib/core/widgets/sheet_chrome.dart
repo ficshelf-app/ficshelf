@@ -22,7 +22,7 @@ class SheetTitle extends StatelessWidget {
           child: Text(
             title,
             style: theme.typeScale.titleLarge.copyWith(
-              fontWeight: .w700,
+              fontWeight: AppWeight.bold,
               color: theme.colorScheme.onSurface,
             ),
           ),

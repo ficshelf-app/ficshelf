@@ -53,7 +53,7 @@ class FicUpdatesSummary extends HookWidget {
               _text,
               maxLines: 1,
               overflow: .ellipsis,
-              style: theme.typeScale.bodyMedium.copyWith(fontWeight: .w500),
+              style: theme.typeScale.bodyMedium.copyWith(fontWeight: AppWeight.medium),
             ).expanded(),
             Icon(
               M3EIcons.chevron_right,

@@ -195,6 +195,7 @@ dart analyze
 - Classic Material widgets (`AppBar`, `TextButton`, `ElevatedButton`, `IconButton`, `TextField`, `showDatePicker`, `showModalBottomSheet`, `Divider`, non-M3E wavy progress indicators)
 - Classic `Icons.*` (use `M3EIcons.*`)
 - Raw spacing/radius/icon-size literals instead of `AppSpacing`, `AppRadius`, and `AppIconSize`
+- Raw `FontWeight` values instead of `AppWeight` (Wrapped and covers are exempt)
 
 If a genuine exception is needed, append `// design-ok: <reason>` on the same or preceding line.
 

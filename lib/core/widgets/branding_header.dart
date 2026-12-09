@@ -36,7 +36,7 @@ class BrandingHeader extends StatelessWidget {
         Text(
               'FicShelf',
               style: typeScale.headlineLarge.copyWith(
-                fontWeight: .bold,
+                fontWeight: AppWeight.bold,
                 color: scheme.onSurface,
                 letterSpacing: -1,
               ),
@@ -48,7 +48,10 @@ class BrandingHeader extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
                 title!,
-                style: typeScale.headlineSmall.copyWith(fontWeight: .w500, color: scheme.secondary),
+                style: typeScale.headlineSmall.copyWith(
+                  fontWeight: AppWeight.medium,
+                  color: scheme.secondary,
+                ),
               )
               .animate()
               .fadeIn(delay: 400.ms, duration: 600.ms)

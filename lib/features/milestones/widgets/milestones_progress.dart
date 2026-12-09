@@ -26,7 +26,7 @@ class MilestonesProgress extends StatelessWidget {
     final surface = scheme.warningSurface;
     final onSeal = scheme.onWarningSeal;
     final countStyle = typeScale.displayLarge.copyWith(
-      fontWeight: .w700,
+      fontWeight: AppWeight.bold,
       height: 1,
       color: scheme.onSurface,
     );

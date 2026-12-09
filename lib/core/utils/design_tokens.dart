@@ -36,6 +36,14 @@ class AppIconSize {
   static const double hero = 120;
 }
 
+abstract final class AppWeight {
+  static const FontWeight light = .w300;
+  static const FontWeight regular = .w400;
+  static const FontWeight medium = .w500;
+  static const FontWeight bold = .w700;
+  static const FontWeight display = FontWeight(850);
+}
+
 class AppTypeScale {
   static const double micro = 9;
   static const double caption = 10;

@@ -155,7 +155,10 @@ class _FinishedBody extends StatelessWidget {
           child: Text(
             'Finished',
             maxLines: 1,
-            style: theme.typeScale.headlineMedium.copyWith(fontWeight: .w700, color: foreground),
+            style: theme.typeScale.headlineMedium.copyWith(
+              fontWeight: AppWeight.bold,
+              color: foreground,
+            ),
           ),
         ).expanded(),
         _Pill(

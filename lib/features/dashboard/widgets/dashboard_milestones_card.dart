@@ -48,7 +48,7 @@ class DashboardMilestonesCard extends StatelessWidget {
                       Text(
                         '$unlocked',
                         style: typeScale.headlineSmall.copyWith(
-                          fontWeight: .w700,
+                          fontWeight: AppWeight.bold,
                           height: 1,
                           color: scheme.onSurface,
                         ),
@@ -63,7 +63,10 @@ class DashboardMilestonesCard extends StatelessWidget {
                 if (unseen > 0)
                   Text(
                     '$unseen new',
-                    style: typeScale.labelMedium.copyWith(color: scheme.warning, fontWeight: .w700),
+                    style: typeScale.labelMedium.copyWith(
+                      color: scheme.warning,
+                      fontWeight: AppWeight.bold,
+                    ),
                   ),
                 Icon(
                   M3EIcons.chevron_right,

@@ -30,7 +30,7 @@ class ChapterCount extends StatelessWidget {
       children: [
         Text(
           '$current',
-          style: number.copyWith(fontWeight: .w700, height: 1, color: color),
+          style: number.copyWith(fontWeight: AppWeight.bold, height: 1, color: color),
         ),
         if (total != null) ...[
           Text(

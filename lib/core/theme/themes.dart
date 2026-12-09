@@ -7,7 +7,7 @@ class Themes {
 
   // screenOffset is set to 0 because FicShelf slots already manage their own
   // outer padding and placement. syncWghtToWeight stays off: a synced wght
-  // variation would override every copyWith(fontWeight:).
+  // variation would override every per-style AppWeight.
   static final M3EThemeData m3e = M3EThemeData.light(seedColor: seedColor).copyWith(
     fontFamily: 'RobotoFlex',
     variableFont: const M3EVariableFontConfig(syncWghtToWeight: false),

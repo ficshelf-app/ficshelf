@@ -219,7 +219,7 @@ class _HeroExpanded extends StatelessWidget {
                         Text(
                           fic.title,
                           style: theme.typeScale.headlineSmall.copyWith(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: AppWeight.bold,
                             height: 1.15,
                           ),
                           maxLines: 3,
@@ -242,7 +242,7 @@ class _HeroExpanded extends StatelessWidget {
                                     fic.author,
                                     style: theme.typeScale.bodyMedium.copyWith(
                                       color: color,
-                                      fontWeight: FontWeight.w500,
+                                      fontWeight: AppWeight.medium,
                                     ),
                                     maxLines: 1,
                                     overflow: .ellipsis,

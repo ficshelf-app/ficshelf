@@ -73,7 +73,10 @@ class SettingsAccountHero extends HookWidget {
                 alignment: .centerLeft,
                 child: Text(
                   isOnline ? (user?.email ?? 'Account') : 'Local library',
-                  style: typeScale.headlineSmall.copyWith(fontWeight: .w700, color: onSurface),
+                  style: typeScale.headlineSmall.copyWith(
+                    fontWeight: AppWeight.bold,
+                    color: onSurface,
+                  ),
                   maxLines: 1,
                 ),
               ).paddingOnly(right: SealedHeader.sealTextClearance),

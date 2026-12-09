@@ -92,7 +92,10 @@ class DiscoveryList extends HookWidget {
             children: [
               Text(
                 'View all',
-                style: typeScale.bodySmall.copyWith(color: scheme.primary, fontWeight: .w700),
+                style: typeScale.bodySmall.copyWith(
+                  color: scheme.primary,
+                  fontWeight: AppWeight.bold,
+                ),
               ),
               const SizedBox(width: AppSpacing.xs),
               Icon(M3EIcons.arrow_forward_rounded, size: AppIconSize.sm, color: scheme.primary),

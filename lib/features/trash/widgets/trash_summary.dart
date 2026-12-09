@@ -44,7 +44,7 @@ class TrashSummary extends StatelessWidget {
                 child: Text(
                   '$count',
                   style: typeScale.displayLarge.copyWith(
-                    fontWeight: .w700,
+                    fontWeight: AppWeight.bold,
                     height: 1,
                     color: scheme.onTertiaryContainer,
                   ),
@@ -53,7 +53,7 @@ class TrashSummary extends StatelessWidget {
               Text(
                 count == 1 ? 'fic in the trash' : 'fics in the trash',
                 style: typeScale.titleLarge.copyWith(
-                  fontWeight: .w700,
+                  fontWeight: AppWeight.bold,
                   color: scheme.onTertiaryContainer,
                 ),
               ),

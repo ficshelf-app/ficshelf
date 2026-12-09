@@ -100,7 +100,7 @@ class _BookFusionSettingsSheet extends HookWidget {
                               '${i + 1}.',
                               style: typeScale.bodyMedium.copyWith(
                                 color: scheme.primary,
-                                fontWeight: .w700,
+                                fontWeight: AppWeight.bold,
                               ),
                             ),
                             Expanded(

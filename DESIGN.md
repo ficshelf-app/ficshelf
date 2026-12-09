@@ -60,7 +60,12 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - `bodyMedium` / `bodySmall` for descriptions and supporting text.
 - `labelSmall` for tags, badges, and metadata chips.
 - **Icon sizes come from `AppIconSize`:** `sm` 16, `md` 20, `lg` 24, `xl` 40, `hero` 120. Spinners are 24.
-- **App font is Roboto Flex.** It is bundled as a variable font (`wght` 100–1000, `opsz` 8–144) and set once on the theme, so any `FontWeight` renders on every platform. The theme sets each type role's `opsz` to its font size, so pick the matching role over `copyWith(fontSize:)`, which keeps the old role's `opsz`. UI text still sticks to `w400`, `w500` and `w700` by choice. The only other family is EB Garamond, on covers.
+- **App font is Roboto Flex.** It is bundled as a variable font (`wght` 100–1000, `opsz` 8–144) and set once on the theme, so any `FontWeight` renders on every platform. The theme sets each type role's `opsz` to its font size, so pick the matching role over `copyWith(fontSize:)`, which keeps the old role's `opsz`. Weights come from `AppWeight` (`design_tokens.dart`) and `tool/check_design_tokens.sh` rejects raw `FontWeight` values:
+  - `light` (300): large soft text only, such as the login greeting.
+  - `regular` (400) and `medium` (500): body, labels, badges.
+  - `bold` (700): titles and section headers.
+  - `display` (850): hero numerals and the wordmark (stat values, chapter number). Never below `headlineLarge` size.
+  - Wrapped and covers keep their own expressive scales and are exempt. The only other family is EB Garamond, on covers.
 - **Few sizes, few weights.** A surface uses one display style (a bold headline or the chapter number at `w700`) and one regular body style. Do not stack a titleMedium `w700` status line between them; fold status into the body line.
 - **Numbers lead.** Progress surfaces lead with the chapter number in a large display style (`displaySmall`/`headlineSmall`, `w700`, `height: 1`), baseline-aligned with a quieter "of N chapters" and a percentage at the far end.
 
