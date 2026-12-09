@@ -1,3 +1,4 @@
+import 'package:ficshelf/core/utils/design_tokens.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,7 +18,10 @@ class LibrarySearchBar extends StatelessWidget {
     return M3ESearchBar(
       controller: searchController,
       focusNode: searchFocusNode,
+      leading: const Icon(M3EIcons.search_rounded),
       hintText: 'Search your library...',
+      margin: AppSpacing.sm,
+      focusedMargin: AppSpacing.xs,
       onTapOutside: (_) => searchFocusNode.unfocus(),
       onChanged: onSearchChanged,
     );
