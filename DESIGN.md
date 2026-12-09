@@ -73,7 +73,7 @@ Material 3 Expressive typeScale (`M3ETheme.of(context).typeScale`):
 - Mobile-first adaptive layout with standard content insets (`AppSpacing.md` / `AppSpacing.lg`).
 - **Page inset:** section headers at 16dp, grouped lists and cards at 8dp margin (`AppSpacing.sm`), forms (Details, Edit, Add) at 16dp.
 - **Scroll clearance:** any scroll view under the floating shell bar or page toolbar pads its bottom with `AppChrome.shellScrollClearance(context)`.
-- **App bars:** `M3EAppBar.top` everywhere, with `AppBackButton` on pushed routes. Library keeps the classic `AppBar` because `M3EAppBar.top` has no `bottom` slot for its filter bar and `M3EAppBar.search` is read-only.
+- **App bars:** `M3EAppBar.top` everywhere, with `AppBackButton` on pushed routes. Library keeps the classic `AppBar` because `M3EAppBar.top` has no `bottom` slot for its shelves/filters/sort row and `M3EAppBar.search` is read-only.
 - Grouped list paradigm: Inset container lists with rounded corner groups (`M3EList`), separated by section headers (`AppSectionHeader`).
 - Safe areas and bottom bar padding accounted for with generous scroll clearance.
 
