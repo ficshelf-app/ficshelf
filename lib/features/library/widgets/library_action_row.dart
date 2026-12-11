@@ -23,7 +23,6 @@ class LibraryActionRow extends StatelessWidget implements PreferredSizeWidget {
 
   static const int _groupSize = 3;
   static const double _pillGap = AppSpacing.xxs;
-  static const double _clearGap = AppSpacing.sm;
   static const double _fitSlack = 16;
   static const double _pillChromeWidth = 58;
   static const double _iconPillWidth = 52;
@@ -50,7 +49,7 @@ class LibraryActionRow extends StatelessWidget implements PreferredSizeWidget {
       padding: const .fromLTRB(AppSpacing.sm, 0, AppSpacing.sm, AppSpacing.sm),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final gaps = _pillGap * (_groupSize - 1) + (query.isDefault ? 0 : _clearGap);
+          final gaps = _pillGap * (query.isDefault ? _groupSize - 1 : _groupSize + 1);
           final clearWidth = query.isDefault ? 0.0 : _iconPillWidth;
           final filtersLabel = filterCount == null ? 'Filters' : 'Filters · $filterCount';
           final labelledOthers =
@@ -115,34 +114,32 @@ class LibraryActionRow extends StatelessWidget implements PreferredSizeWidget {
           ];
 
           return Row(
-            mainAxisAlignment: .center,
             spacing: _pillGap,
             children: [
-              for (final (i, pill) in pills.indexed)
-                Padding(
-                  padding: .only(left: i == _groupSize ? _clearGap - _pillGap : 0),
-                  child: ConstrainedBox(
-                    constraints: .loose(
-                      Size(i == 0 && shelfNeedsCap ? shelfMaxWidth : double.infinity, 48),
-                    ),
-                    child: M3EButton(
-                      key: pill.key,
-                      style: .tonal,
-                      decoration: pill.decoration,
-                      tooltip: pill.tooltip,
-                      semanticLabel: pill.tooltip,
-                      icon: pill.icon,
-                      label: pill.label == null
-                          ? null
-                          : Text(pill.label!, maxLines: 1, overflow: .ellipsis),
-                      isSelected: i < _groupSize ? false : null,
-                      isGroupConnected: i < _groupSize,
-                      isFirstInGroup: i == 0,
-                      isLastInGroup: i == _groupSize - 1,
-                      onPressed: pill.onPressed,
-                    ),
+              for (final (i, pill) in pills.indexed) ...[
+                if (i == _groupSize) const Spacer(),
+                ConstrainedBox(
+                  constraints: .loose(
+                    Size(i == 0 && shelfNeedsCap ? shelfMaxWidth : double.infinity, 48),
+                  ),
+                  child: M3EButton(
+                    key: pill.key,
+                    style: .tonal,
+                    decoration: pill.decoration,
+                    tooltip: pill.tooltip,
+                    semanticLabel: pill.tooltip,
+                    icon: pill.icon,
+                    label: pill.label == null
+                        ? null
+                        : Text(pill.label!, maxLines: 1, overflow: .ellipsis),
+                    isSelected: i < _groupSize ? false : null,
+                    isGroupConnected: i < _groupSize,
+                    isFirstInGroup: i == 0,
+                    isLastInGroup: i == _groupSize - 1,
+                    onPressed: pill.onPressed,
                   ),
                 ),
+              ],
             ],
           );
         },
