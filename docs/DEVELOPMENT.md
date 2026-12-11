@@ -217,6 +217,12 @@ dart run build_runner build --delete-conflicting-outputs
 
 SQL migrations live in [`supabase/migrations/`](../supabase/migrations/) and cover `fics`, `shelves`/`fic_shelves`, `milestone_unlocks`, `purged_fics`, and `pairings` backfills. Apply them to your Supabase project with the Supabase CLI (`supabase db push`) or the SQL editor.
 
+### Behavioural invariants
+
+- Drift/SQLite is the authoritative source for the UI. Supabase sync uses last-write-wins (LWW) reconciliation, and network state never blocks access to local data.
+- An earned milestone stays earned when stats later drop. Only Delete All Data erases it; logout clears the local copy, which re-syncs on next login.
+- Ongoing-fic refresh is opt-in and paced per site. It runs on app open and resume, and in a daily background sweep that waits for charging and idle (Android; iOS schedules a charging-only processing task and the OS decides when it runs). A background sweep that finds updates sends one summary notification.
+
 ## Icons and assets
 
 App icons are generated from [`assets/icon/icon.svg`](../assets/icon/icon.svg):
@@ -275,8 +281,7 @@ iOS builds need macOS. [`tool/ios-check.sh`](../tool/ios-check.sh) syncs the rep
 ## Architecture and subsystem docs
 
 - Agent and repo standards: [`AGENTS.md`](../AGENTS.md)
-- Design tokens and M3E guidelines: [`DESIGN.md`](../DESIGN.md)
-- Product overview and principles: [`PRODUCT.md`](../PRODUCT.md)
+- UI conventions (layout, status colour, motifs, copy): [`DESIGN.md`](../DESIGN.md)
 - BookFusion API lifecycle: [`docs/integrations/bookfusion.md`](integrations/bookfusion.md)
 - AO3 auth and scraping: [`docs/integrations/ao3.md`](integrations/ao3.md) and [`packages/ficfetch/docs/specs/ao3.md`](../packages/ficfetch/docs/specs/ao3.md)
 - FFN app API and tunnel: [`docs/integrations/ffn.md`](integrations/ffn.md) and [`packages/ficfetch/docs/specs/ffn_app_api.md`](../packages/ficfetch/docs/specs/ffn_app_api.md)
